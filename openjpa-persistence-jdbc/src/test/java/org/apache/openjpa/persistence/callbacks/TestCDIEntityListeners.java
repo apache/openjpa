@@ -40,7 +40,7 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, "openjpa.EntityListenerFactory", "cdi");
+        setUp(CLEAR_TABLES, "openjpa.CDISupport", "listeners", "openjpa.EntityListenerFactory", "cdi");
         CDIBean.reset();
     }
     

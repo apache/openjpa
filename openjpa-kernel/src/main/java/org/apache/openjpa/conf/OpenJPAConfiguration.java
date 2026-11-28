@@ -22,6 +22,8 @@ import java.util.Collection;
 import java.util.Map;
 
 import org.apache.openjpa.audit.Auditor;
+import org.apache.openjpa.cdi.BeanManagerFactory;
+import org.apache.openjpa.cdi.ConverterFactory;
 import org.apache.openjpa.cdi.EntityListenerFactory;
 import org.apache.openjpa.datacache.CacheDistributionPolicy;
 import org.apache.openjpa.datacache.DataCache;
@@ -2139,6 +2141,23 @@ public interface OpenJPAConfiguration
      * @since 3.1.1
      */
     void setTypesWithoutEnhancement(Collection<Class<?>> typesWithoutEnhancement);
+    
+    /**
+     * Indicates if a bean manager factory was initialized for the BrokerFactory
+     * 
+     * @return true, if a bean manager factory was initialized for the BrokerFactory
+     */
+    boolean isBeanManagerFactoryAvailable();
+    
+    /**
+     * Retrieves a BeanManagerFactory to allow CDI injection of EntityListeners and
+     * AttributeConverters.
+     * 
+     * Defaults to a no-op bean manager factory.
+     * 
+     * @return the BeanManagerFactory.
+     */
+    BeanManagerFactory getBeanManagerFactory();
 
 	/**
 	 * Returns the entity listener factory of this configuration
@@ -2154,6 +2173,10 @@ public interface OpenJPAConfiguration
 	 * @return true, if a entity listener factory was initialized
 	 */
 	boolean isEntityListenerFactoryAvailable();
+
+	boolean isConverterFactoryAvailable();
+
+	ConverterFactory getConverterFactory();
 	
 }
 

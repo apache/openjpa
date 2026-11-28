@@ -59,7 +59,7 @@ public class EntityListenerFactoryValue extends PluginValue implements Configura
 			instance = super.instantiate(type, c, true);
 		} catch (Throwable t) {
 			if (_log.isTraceEnabled()) {
-				_log.trace(_loc.get("cdi-not-available"));
+				_log.trace(_loc.get("cdi-not-available").getMessage());
 			}
 			setClassName(EntityListenerCachedFactory.class.getName());
 			instance = super.instantiate(type, c, true);

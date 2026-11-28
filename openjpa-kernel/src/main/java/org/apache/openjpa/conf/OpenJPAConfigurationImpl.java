@@ -28,6 +28,10 @@ import java.util.Set;
 
 import org.apache.openjpa.audit.AuditLogger;
 import org.apache.openjpa.audit.Auditor;
+import org.apache.openjpa.cdi.BeanManagerFactory;
+import org.apache.openjpa.cdi.BeanManagerFactoryValue;
+import org.apache.openjpa.cdi.ConverterFactory;
+import org.apache.openjpa.cdi.ConverterFactoryValue;
 import org.apache.openjpa.cdi.EntityListenerFactory;
 import org.apache.openjpa.cdi.EntityListenerFactoryValue;
 import org.apache.openjpa.datacache.CacheDistributionPolicy;
@@ -199,7 +203,9 @@ public class OpenJPAConfigurationImpl
     public StringValue loadScriptSource;
     public BooleanValue specCompliantSchemaGeneration;
     
+    public BeanManagerFactoryValue beanManagerFactoryPlugin;    
     public EntityListenerFactoryValue entityListenerFactoryPlugin;
+    public ConverterFactoryValue converterFactoryPlugin;
 
     // custom values
     public BrokerFactoryValue brokerFactoryPlugin;
@@ -694,8 +700,12 @@ public class OpenJPAConfigurationImpl
         useTcclForSelectNew.setDefault("false");
         useTcclForSelectNew.set(false);
         
+        addPlugin("CDISupport", true);
+        beanManagerFactoryPlugin = new BeanManagerFactoryValue();
         addPlugin("EntityListenerFactory", true);
         entityListenerFactoryPlugin = new EntityListenerFactoryValue();
+        addPlugin("ConverterFactory", true);
+        converterFactoryPlugin = new ConverterFactoryValue();
 
         typesWithoutEnhancement = new ClassListValue();
 
@@ -2258,6 +2268,21 @@ public class OpenJPAConfigurationImpl
     }
     
     @Override
+    public boolean isBeanManagerFactoryAvailable() {
+    	return beanManagerFactoryPlugin.get() != null;
+    }
+    
+    @Override
+    public BeanManagerFactory getBeanManagerFactory() {
+    	BeanManagerFactory fac = (BeanManagerFactory) beanManagerFactoryPlugin.get();
+    	if (fac == null) {
+    		beanManagerFactoryPlugin.setConfiguration(this);
+    		fac = (BeanManagerFactory) beanManagerFactoryPlugin.instantiate(BeanManagerFactory.class, this);
+    	}
+    	return fac;
+    }
+    
+    @Override
     public boolean isEntityListenerFactoryAvailable() {
     	return entityListenerFactoryPlugin.get() != null;
     }
@@ -2268,6 +2293,21 @@ public class OpenJPAConfigurationImpl
     	if (fac == null) {
     		entityListenerFactoryPlugin.setConfiguration(this);
     		fac = (EntityListenerFactory) entityListenerFactoryPlugin.instantiate(EntityListenerFactory.class, this, false);
+    	}
+    	return fac;
+    }
+    
+    @Override
+    public boolean isConverterFactoryAvailable() {
+    	return converterFactoryPlugin.get() != null;
+    }
+    
+    @Override
+    public ConverterFactory getConverterFactory() {
+    	ConverterFactory fac = (ConverterFactory) converterFactoryPlugin.get();
+    	if (fac == null) {
+    		converterFactoryPlugin.setConfiguration(this);
+    		fac = (ConverterFactory) converterFactoryPlugin.instantiate(ConverterFactory.class, this);
     	}
     	return fac;
     }

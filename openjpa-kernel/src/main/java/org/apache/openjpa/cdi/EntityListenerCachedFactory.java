@@ -21,6 +21,7 @@ package org.apache.openjpa.cdi;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.apache.openjpa.lib.conf.Configuration;
 import org.apache.openjpa.lib.conf.GenericConfigurable;
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
@@ -52,6 +53,18 @@ public class EntityListenerCachedFactory implements EntityListenerFactory, Gener
 	public void setInto(Options opts) {
 		// drops any invalid configurations when CDI is not available in runtime
 		opts.clear();
+	}
+
+	@Override
+	public void setConfiguration(Configuration conf) {
+	}
+
+	@Override
+	public void startConfiguration() {
+	}
+
+	@Override
+	public void endConfiguration() {
 	}
 
 }

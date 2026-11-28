@@ -413,12 +413,15 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
                 if ((broker != null) && (!broker.isClosed()))
                     broker.close();
             }
-            
-            if (_conf.isEntityListenerFactoryAvailable()) {
-            	// Clean up entity listeners from this BrokerFactory
-            	_conf.getEntityListenerFactory().dispose();
-            }
-            
+            if (_conf.isBeanManagerFactoryAvailable()) {
+            	// Clean up CDI beans initialized by this BrokerFactory
+	            if (_conf.isEntityListenerFactoryAvailable()) {
+	            	_conf.getEntityListenerFactory().dispose();
+	            }
+	            if (_conf.isConverterFactoryAvailable()) {
+	            	_conf.getConverterFactory().dispose();
+	            }
+            }            
             if (_conf.metaDataRepositoryAvailable()) {
                 // remove metadata repository from listener list
                 PCRegistry.removeRegisterClassListener

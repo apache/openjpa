@@ -18,31 +18,28 @@
  */
 package org.apache.openjpa.cdi;
 
-import java.lang.annotation.Annotation;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.naming.Context;
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
-
+import org.apache.openjpa.conf.OpenJPAConfiguration;
+import org.apache.openjpa.lib.conf.Configuration;
+import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.util.UserException;
 
 import jakarta.enterprise.context.spi.CreationalContext;
-import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.spi.AnnotatedType;
-import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.BeanManager;
-import jakarta.enterprise.inject.spi.CDI;
-import jakarta.enterprise.inject.spi.InjectionPoint;
 import jakarta.enterprise.inject.spi.InjectionTarget;
 
 public class EntityListenerCDIFactory implements EntityListenerFactory {
 	
 	private static final Localizer _loc = Localizer.forPackage(EntityListenerCDIFactory.class);
+	
+	private OpenJPAConfiguration _conf;
+	
+	private Log _log;
 	
 	private static final int NORMAL_BEAN_CHECK_DEPTH = 2;
 
@@ -53,14 +50,6 @@ public class EntityListenerCDIFactory implements EntityListenerFactory {
 	private boolean checkCacheability = true;
 	
 	public EntityListenerCDIFactory() {
-		beanManager = lookupBeanManager();
-		if (beanManager == null) {
-			try {
-				beanManager = CDI.current().getBeanManager();
-			} catch (IllegalStateException ex) {
-				throw new IllegalStateException(_loc.get("cdi-not-available").getMessage());
-			}
-		}
 	}
 	
 	@SuppressWarnings("unchecked")
@@ -117,7 +106,7 @@ public class EntityListenerCDIFactory implements EntityListenerFactory {
 			instance = target.produce(creationalContext);
 			target.inject(instance, creationalContext);
 			target.postConstruct(instance);
-			boolean cacheable = checkCacheability ? isCacheable(target) : true;
+			boolean cacheable = checkCacheability ? CDIBeanUtil.isCacheable(beanManager, target, NORMAL_BEAN_CHECK_DEPTH) : true;
 			final EntityListenerWrapper<T> wrapper = new CDIEntityListenerWrapper<>(instance, target, creationalContext, cacheable);
 			return wrapper;
 		} catch (Throwable t) {
@@ -134,51 +123,39 @@ public class EntityListenerCDIFactory implements EntityListenerFactory {
 		}
 	}
 
-	private BeanManager lookupBeanManager() {
-		String[] jndiNames = {"java:comp/BeanManager", "java:comp/env/BeanManager"};
-		Context ctx;
-		try {
-			ctx = new InitialContext();
-			for (String jndi: jndiNames) {
-				try {
-					return (BeanManager) ctx.lookup(jndi);
-				} catch (NamingException ex) {
-					// swallow
+	@Override
+	public void setConfiguration(Configuration conf) {
+		if (conf instanceof OpenJPAConfiguration c) {
+			_conf = c;
+			_log = c.getLog(OpenJPAConfiguration.LOG_RUNTIME);
+		}
+	}
+
+	@Override
+	public void startConfiguration() {
+		BeanManagerFactory bmf = null;
+		if (_conf != null && (bmf = _conf.getBeanManagerFactory()).isBeanManagerAvailable()) {
+			switch (bmf.getAffects()) {
+			case BeanManagerFactoryValue.BOTH_ALIAS:
+			case BeanManagerFactoryValue.LISTENERS_ONLY:
+				beanManager = (BeanManager) bmf.getBeanManager();
+				break;
+			default:
+				if (_log != null && _log.isTraceEnabled()) {
+					_log.trace(_loc.get("cdi-listeners-disabled").getMessage());
 				}
+				throw new IllegalStateException("cdi-listeners-disabled");
 			}
-		} catch (NamingException ex) {
-			// swallow
-		}
-		return null;
-	}
-	
-	private <T> boolean isCacheable(InjectionTarget<T> target) {
-		Set<InjectionPoint> ips = target.getInjectionPoints();
-		boolean hasInjections = !ips.isEmpty();
-		if (hasInjections) {
-			return ips.stream().allMatch(ip -> isCacheable(ip, NORMAL_BEAN_CHECK_DEPTH));
-		}
-		return true;
-	}
-	
-	private boolean isCacheable(InjectionPoint ip, int depth) {
-		Set<Bean<?>> candidateBeans = beanManager.getBeans(ip.getType(), ip.getQualifiers().toArray(new Annotation[0]));
-		Bean<?> bean = beanManager.resolve(candidateBeans);
-		if (depth <= 0) {
-			return beanManager.isNormalScope(bean.getScope());
 		} else {
-			if (bean.getTypes().contains(Instance.class)) {
-				return true;
+			if (_log != null && _log.isTraceEnabled()) {
+				_log.trace(_loc.get("cdi-not-available").getMessage());
 			}
-			if (!beanManager.isNormalScope(bean.getScope())) {
-				return false;
-			}
-			for (InjectionPoint iip: bean.getInjectionPoints()) {
-				if (!isCacheable(iip, depth - 1)) {
-					return false;
-				}
-			}
-			return true;
+			throw new IllegalStateException(_loc.get("cdi-not-available").getMessage());
 		}
 	}
+
+	@Override
+	public void endConfiguration() {
+	}
+	
 }

@@ -18,7 +18,9 @@
  */
 package org.apache.openjpa.cdi;
 
-public interface EntityListenerFactory {
+import org.apache.openjpa.lib.conf.Configurable;
+
+public interface EntityListenerFactory extends Configurable {
 	
 	<T> EntityListenerWrapper<T> getWrapper(Class<T> listenerClass);
 	
