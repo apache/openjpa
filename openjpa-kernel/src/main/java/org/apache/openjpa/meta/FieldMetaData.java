@@ -48,8 +48,8 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.TimeZone;
 
-import org.apache.openjpa.cdi.ConverterWrapper;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
+import org.apache.openjpa.event.BeanWrapper;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
 import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.lib.conf.Configurations;
@@ -1552,8 +1552,9 @@ public class FieldMetaData
     /**
      * Pass the given value to the given method of the converter.
      */
-    private Object invokeConverter(Method m, Object val) {
-    	ConverterWrapper<?> wrapper = null;
+    @SuppressWarnings("unchecked")
+	private Object invokeConverter(Method m, Object val) {
+    	BeanWrapper<?> wrapper = null;
         try {
         	wrapper = getConverterWrapper(getConverter());
             return m.invoke(wrapper.instance(), val);
@@ -1645,26 +1646,8 @@ public class FieldMetaData
      * also a CDI bean is not injected. Adding that requires a provider-wide
      * instance factory first and is out of scope here.
      */
-    private <T> ConverterWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
-    	return _owner.getRepository().getConfiguration().getConverterFactory().getWrapper(cls);
-//        Object instance = _converterInstance;
-//        if (instance != null) {
-//            return instance;
-//        }
-//        synchronized (this) {
-//            instance = _converterInstance;
-//            if (instance == null) {
-//                Class converter = getConverter();
-//                if (converter == null) {
-//                    return null;
-//                }
-//                Constructor ctor = converter.getDeclaredConstructor();
-//                ctor.setAccessible(true);
-//                instance = ctor.newInstance();
-//                _converterInstance = instance;
-//            }
-//            return instance;
-//        }
+    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
+    	return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
     }
 
     /**

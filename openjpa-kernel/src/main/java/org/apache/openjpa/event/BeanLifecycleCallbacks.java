@@ -23,9 +23,8 @@ import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.lang.reflect.Method;
 
-import org.apache.openjpa.cdi.EntityListenerCachedFactory;
-import org.apache.openjpa.cdi.EntityListenerFactory;
-import org.apache.openjpa.cdi.EntityListenerWrapper;
+import org.apache.openjpa.cdi.BeanWrapperFactory;
+import org.apache.openjpa.cdi.NonContextualBeanWrapperFactory;
 
 /**
  * Performs a callback method on a entity listener factory provided bean instance.
@@ -37,7 +36,7 @@ public class BeanLifecycleCallbacks
 
     private final Class<?> listenerClass;
     
-    private final EntityListenerFactory factory;
+    private final BeanWrapperFactory factory;
     
     /**
      * Constructor. Make the callback on an instance of the given type.
@@ -48,7 +47,7 @@ public class BeanLifecycleCallbacks
         this(cls, getMethod(cls, method, arg ? new Class[]{ Object.class, type } : new Class[]{ type }), arg, null);
     }
 
-    public BeanLifecycleCallbacks(Class<?> cls, String method, boolean arg, Class<?> type, EntityListenerFactory factory) {
+    public BeanLifecycleCallbacks(Class<?> cls, String method, boolean arg, Class<?> type, BeanWrapperFactory factory) {
         this(cls, getMethod(cls, method, arg ? new Class[]{ Object.class, type } : new Class[]{ type }), arg, factory);
     }
 
@@ -59,27 +58,27 @@ public class BeanLifecycleCallbacks
         this(cls, method, arg, null);
     }
     
-    public BeanLifecycleCallbacks(Class<?> cls, Method method, boolean arg, EntityListenerFactory factory) {
+    public BeanLifecycleCallbacks(Class<?> cls, Method method, boolean arg, BeanWrapperFactory factory) {
     	super(method, arg);
     	listenerClass = cls;
-    	this.factory = factory != null ? factory : new EntityListenerCachedFactory();
+    	this.factory = factory != null ? factory : new NonContextualBeanWrapperFactory();
     }
 
-    private EntityListenerWrapper<?> getListenerWrapper() {
-    	return factory.getWrapper(listenerClass);
+    private BeanWrapper<?> getListenerWrapper() {
+    	return factory.getListenerWrapper(listenerClass);
     }
 
     @Override
     public void makeCallback(Object obj, Object rel, int eventType) throws Exception {
         Method callback = getCallbackMethod();
-        EntityListenerWrapper<?> wrapper = getListenerWrapper();
+        BeanWrapper<?> wrapper = getListenerWrapper();
         try {
-	        if (!callback.canAccess(wrapper.listener()))
+	        if (!callback.canAccess(wrapper.instance()))
 	            callback.setAccessible(true);
 	        if (requiresArgument())
-	            callback.invoke(wrapper.listener(), new Object[]{ obj, rel });
+	            callback.invoke(wrapper.instance(), new Object[]{ obj, rel });
 	        else
-	            callback.invoke(wrapper.listener(), new Object[]{ obj });
+	            callback.invoke(wrapper.instance(), new Object[]{ obj });
         } finally {
 	        if (!wrapper.cacheable()) {
 	        	wrapper.dispose();

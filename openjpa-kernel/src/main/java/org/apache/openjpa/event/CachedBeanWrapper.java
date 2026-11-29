@@ -16,33 +16,12 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.openjpa.cdi;
+package org.apache.openjpa.event;
 
-import org.apache.openjpa.lib.conf.GenericConfigurable;
-import org.apache.openjpa.lib.util.Options;
-
-/**
- * Default BeanManager factory, intended to be used in non-CDI environments
- * and in CDI environments where there is no intention to use CDI injection
- * on AttributeConverters and EntityListeners.
- */
-public class DisabledBeanManagerFactory implements BeanManagerFactory, GenericConfigurable {
-	
-	@Override
-	public boolean isBeanManagerAvailable() {
-		return false;
-	}
+public record CachedBeanWrapper<T>(T instance) implements BeanWrapper<T> {
 
 	@Override
-	public Object getBeanManager() {
-		return null;
+	public boolean cacheable() {
+		return true;
 	}
-	
-	@Override
-	public void setInto(Options opts) {
-		// swallows without errors any configuration not applicable to this
-		// factory
-		opts.clear();
-	}
-
 }

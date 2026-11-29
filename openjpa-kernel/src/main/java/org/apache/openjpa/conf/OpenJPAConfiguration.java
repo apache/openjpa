@@ -22,9 +22,7 @@ import java.util.Collection;
 import java.util.Map;
 
 import org.apache.openjpa.audit.Auditor;
-import org.apache.openjpa.cdi.BeanManagerFactory;
-import org.apache.openjpa.cdi.ConverterFactory;
-import org.apache.openjpa.cdi.EntityListenerFactory;
+import org.apache.openjpa.cdi.BeanWrapperFactory;
 import org.apache.openjpa.datacache.CacheDistributionPolicy;
 import org.apache.openjpa.datacache.DataCache;
 import org.apache.openjpa.datacache.DataCacheManager;
@@ -2143,40 +2141,39 @@ public interface OpenJPAConfiguration
     void setTypesWithoutEnhancement(Collection<Class<?>> typesWithoutEnhancement);
     
     /**
-     * Indicates if a bean manager factory was initialized for the BrokerFactory
-     * 
-     * @return true, if a bean manager factory was initialized for the BrokerFactory
+     * The CDI BeanManager passed by the container or application under the key
+     * <code>jakarta.persistence.bean.manager</code>. It is kept as passed and only
+     * used when the CDI entity listener factory creates the first listener.
+     * Defaults to <code>null</code>.
+     *
+     * @since 4.3.0
      */
-    boolean isBeanManagerFactoryAvailable();
+    Object getBeanManagerInstance();
+
+    /**
+     * Set the container or application provided CDI BeanManager instance.
+     * If not set, defaults to <code>null</code>.
+     *
+     * @since 4.3.0
+     */
+    void setBeanManager(Object beanManager);
+
+    /**
+     * Indicates if a bean wrapper factory was initialized for the BrokerFactory
+     * 
+     * @return true, if a bean wrapper factory was initialized for the BrokerFactory
+     */
+    boolean isBeanWrapperFactoryAvailable();
     
     /**
-     * Retrieves a BeanManagerFactory to allow CDI injection of EntityListeners and
-     * AttributeConverters.
+     * Retrieves a BeanWrapperFactory to allow CDI injection of contextual 
+     * EntityListeners and AttributeConverters.
      * 
-     * Defaults to a no-op bean manager factory.
+     * Defaults to a no-op, cache aware, bean factory.
      * 
-     * @return the BeanManagerFactory.
+     * @return the BeanWrapperFactory.
      */
-    BeanManagerFactory getBeanManagerFactory();
+    BeanWrapperFactory getBeanWrapperFactory();
 
-	/**
-	 * Returns the entity listener factory of this configuration
-	 * 
-	 * @return
-	 * @since 4.3.0
-	 */
-	EntityListenerFactory getEntityListenerFactory();
-	
-	/**
-	 * Indicates if the entity listener factory is available
-	 * 
-	 * @return true, if a entity listener factory was initialized
-	 */
-	boolean isEntityListenerFactoryAvailable();
-
-	boolean isConverterFactoryAvailable();
-
-	ConverterFactory getConverterFactory();
-	
 }
 

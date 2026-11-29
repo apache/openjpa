@@ -18,10 +18,13 @@
  */
 package org.apache.openjpa.cdi;
 
+import org.apache.openjpa.event.BeanWrapper;
+
 /**
- * Factory that allows to access environment CDI BeanManager
+ * Factory that controls production and cache of EntityListeners 
+ * and AttributeConverters.
  */
-public interface BeanManagerFactory {
+public interface BeanWrapperFactory {
 	
 	/**
 	 * Indicates if there is a BeanManager available during runtiime.
@@ -45,6 +48,13 @@ public interface BeanManagerFactory {
 	 */
 	default String getAffects() {
 		return "none";
+	}
+
+	<T> BeanWrapper<T> getListenerWrapper(Class<T> listenerClass);
+	
+	<T> BeanWrapper<T> getConverterWrapper(Class<T> converterClass);
+	
+	default void dispose() {
 	}
 	
 }

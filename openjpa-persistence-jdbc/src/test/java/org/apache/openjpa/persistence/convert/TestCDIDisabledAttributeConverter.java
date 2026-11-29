@@ -41,8 +41,7 @@ class TestCDIDisabledAttributeConverter extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         setUp(CLEAR_TABLES,
-        	"openjpa.CDISupport", "listener",
-        	"openjpa.ConverterFactory", "cdi",
+        	"openjpa.CDISupport", "cdi(mode=listener)",
             CDIConvertEntity.class);
     }
 

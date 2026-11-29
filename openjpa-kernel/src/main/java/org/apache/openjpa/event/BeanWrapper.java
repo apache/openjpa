@@ -16,24 +16,14 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.openjpa.cdi;
+package org.apache.openjpa.event;
 
-import jakarta.enterprise.context.spi.CreationalContext;
-import jakarta.enterprise.inject.spi.InjectionTarget;
+public interface BeanWrapper<T> {
+	
+	T instance();
+	
+	boolean cacheable();
+	
+	default void dispose() {};
 
-public record CDIEntityListenerWrapper<T>(T listener, InjectionTarget<T> target, CreationalContext<T> context, boolean cacheable) 
-	implements EntityListenerWrapper<T> {
-	
-	@Override
-	public void dispose() {
-		try {
-			target().preDestroy(listener());
-			target().dispose(listener());
-		} finally {
-			if (context != null) {
-				context.release();
-			}
-		}
-	}
-	
 }

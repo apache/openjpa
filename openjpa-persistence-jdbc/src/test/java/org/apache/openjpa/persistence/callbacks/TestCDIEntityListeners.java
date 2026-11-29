@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.apache.openjpa.cdi.EntityListenerFactory;
+import org.apache.openjpa.cdi.BeanWrapperFactory;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +40,7 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, "openjpa.CDISupport", "listeners", "openjpa.EntityListenerFactory", "cdi");
+        setUp(CLEAR_TABLES, "openjpa.CDISupport", "cdi(mode=listeners)");
         CDIBean.reset();
     }
     
@@ -106,12 +106,12 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
     
     @Test
     void checkEntityListenerCacheInstantializationOnce() {
-    	EntityListenerFactory elf = null;
+    	BeanWrapperFactory elf = null;
     	try (EntityManager em = emf.createEntityManager()) {
-    		elf = getEmf().getConfiguration().getEntityListenerFactory();
+    		elf = getEmf().getConfiguration().getBeanWrapperFactory();
     	}
     	try (EntityManager em = emf.createEntityManager()) {
-    		assertEquals(elf, getEmf().getConfiguration().getEntityListenerFactory());
+    		assertEquals(elf, getEmf().getConfiguration().getBeanWrapperFactory());
     	}
     }
 }
