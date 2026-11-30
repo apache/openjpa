@@ -91,6 +91,7 @@
                                  org.apache.openjpa.lib.conf.ProductDerivation
                                  jakarta.persistence.spi.PersistenceProvider
                                  org.apache.openjpa.kernel.exps.ExpressionParser
+                                 javax.annotation.processing.Processor
                                 -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
                             </transformers>
