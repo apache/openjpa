@@ -21,6 +21,7 @@ package org.apache.openjpa.kernel.jpql;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.sql.Time;
 import java.sql.Timestamp;
@@ -67,6 +68,7 @@ import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.Localizer.Message;
 import org.apache.openjpa.lib.util.OrderedMap;
+import org.apache.openjpa.lib.util.StringDistance;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
@@ -1314,10 +1316,15 @@ public class JPQLExpressionBuilder
                 val1 = getValue(first);
                 while (inIterator.hasNext()) {
                     JPQLNode next = inIterator.next();
-                    if (first.id == JJTTYPE && next.id == JJTTYPELITERAL)
+                    if (first.id == JJTTYPE && next.id == JJTTYPELITERAL) {
                         val2 = getTypeLiteral(next);
-                    else
+                    } else {
                         val2 = getValue(next);
+                        if (next.id == JJTPATH && !(val2 instanceof Literal)) {
+                            throw parseException(EX_USER, "not-in-literal",
+                                new Object[]{ assemble(next, ".", 0) }, null);
+                        }
+                    }
                     if (val2 instanceof Parameter) {
                         hasParameterizedInExpression = true;
                     }
@@ -2192,6 +2199,9 @@ public class JPQLExpressionBuilder
         // if so, load it
         String className = assemble(node, ".", 1);
         Class<?> c = resolver.classForName(className, null);
+        if (c == null && !isTraversablePath(node)) {
+            c = nestedClassForName(className);
+        }
         if (c != null) {
             String fieldName = lastChild(node).text;
             int type = (c.isEnum() ? Literal.TYPE_ENUM : Literal.TYPE_UNKNOWN);
@@ -2200,11 +2210,15 @@ public class JPQLExpressionBuilder
                 Object value = field.get(null);
                 return factory.newLiteral(value, type);
             } catch (NoSuchFieldException nsfe) {
-                if (node.inEnumPath)
-                    throw parseException(EX_USER, "no-field",
-                        new Object[]{ c.getName(), fieldName }, nsfe);
-                else
-                    return getPath(node, false, true);
+                if (node.inEnumPath) {
+                    String[] names = Arrays.stream(c.getFields())
+                        .filter(f -> Modifier.isStatic(f.getModifiers()))
+                        .map(Field::getName).toArray(String[]::new);
+                    throw parseException(EX_USER, "no-field", new Object[]{ fieldName, c.getSimpleName(),
+                        StringDistance.getClosestLevenshteinDistance(fieldName, names), c.getName(),
+                        Arrays.toString(names) }, nsfe);
+                }
+                return getPath(node, false, true);
             } catch (Exception e) {
                 throw parseException(EX_USER, "unaccessible-field",
                     new Object[]{ className, fieldName }, e);
@@ -2212,6 +2226,47 @@ public class JPQLExpressionBuilder
         } else {
             return getPath(node, false, true);
         }
+    }
+
+    /**
+     * Whether the given path starts with an identification variable whose
+     * type has a field named like the second path element (or whose type is
+     * unknown).
+     */
+    private boolean isTraversablePath(JPQLNode node) {
+        String name = firstChild(node).text;
+        if (name == null || node.getChildCount() < 2) {
+            return true;
+        }
+        ClassMetaData meta = getMetaDataForAlias(name);
+        if (meta == null) {
+            Context c = ctx().findContext(name.toLowerCase(Locale.ROOT));
+            if (c == null) {
+                return false;
+            }
+            Value var = c.getVariable(name);
+            meta = var.getMetaData() != null ? var.getMetaData() : c.getSchema(name);
+            if (meta == null) {
+                return true;
+            }
+        }
+        return meta.getField(node.children[1].text) != null;
+    }
+
+    /**
+     * Resolve a dotted name such as <code>pkg.Outer.Inner</code> to a nested
+     * class by replacing dots with <code>$</code> from the right.
+     */
+    private Class<?> nestedClassForName(String className) {
+        StringBuilder buf = new StringBuilder(className);
+        for (int dot = className.lastIndexOf('.'); dot > 0; dot = className.lastIndexOf('.', dot - 1)) {
+            buf.setCharAt(dot, '$');
+            Class<?> c = resolver.classForName(buf.toString(), null);
+            if (c != null) {
+                return c;
+            }
+        }
+        return null;
     }
 
     /**
