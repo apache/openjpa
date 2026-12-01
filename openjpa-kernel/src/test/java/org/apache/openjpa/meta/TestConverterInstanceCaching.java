@@ -122,6 +122,11 @@ class TestConverterInstanceCaching {
         }
         assertEquals(1, CONSTRUCTED.get());
 
-        // There is no reset in the same broker.
+
+        // resetting the converter discards the cached instance
+        SECOND_CONSTRUCTION = new CountDownLatch(1);
+        fmd.setConverter(SlowConverter.class);
+        assertEquals("ABC", fmd.getExternalValue("abc", null));
+        assertEquals(2, CONSTRUCTED.get());
     }
 }

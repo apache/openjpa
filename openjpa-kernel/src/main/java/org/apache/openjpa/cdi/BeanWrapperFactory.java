@@ -41,19 +41,14 @@ public interface BeanWrapperFactory {
 	 */
 	Object getBeanManager();
 
-	/**
-	 * Indicates if the CDI support is none, affects listeners, converters or both.
-	 * 
-	 * @return the affected instances
-	 */
-	default String getAffects() {
-		return "none";
-	}
-
 	<T> BeanWrapper<T> getListenerWrapper(Class<T> listenerClass);
 	
 	<T> BeanWrapper<T> getConverterWrapper(Class<T> converterClass);
 	
+	<T> void dropCachedConverter(Class<T> converterClass);
+	
+	<T> void dropCachedListener(Class<T> converterClass);
+
 	default void dispose() {
 	}
 	

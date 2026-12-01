@@ -19,9 +19,9 @@
 package org.apache.openjpa.cdi;
 
 import java.lang.annotation.Annotation;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -55,9 +55,13 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 	
 	private BeanManager beanManager;
 	
-	private Map<Class<?>, BeanWrapper<?>> convertersCache = new HashMap<>();
+	private Map<Class<?>, BeanWrapper<?>> convertersCache = new ConcurrentHashMap<>();
 	
-	private Map<Class<?>, BeanWrapper<?>> listenersCache = new HashMap<>();
+	private Map<Class<?>, BeanWrapper<?>> listenersCache = new ConcurrentHashMap<>();
+	
+	private Map<Class<?>, InjectionInfo<?>> convertersInjectionInfo = new ConcurrentHashMap<>();
+	
+	private Map<Class<?>, InjectionInfo<?>> listenersInjectionInfo = new ConcurrentHashMap<>();
 
 	private String mode = "both";
 	
@@ -103,7 +107,7 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 				if (_log.isTraceEnabled()) {
 					_log.trace(msg);
 				}
-				throw new IllegalStateException("cdi-not-available");
+				throw new IllegalStateException(msg);
 			}
 		}
 	}
@@ -141,24 +145,53 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 	
 	@Override
 	public <T> BeanWrapper<T> getConverterWrapper(Class<T> converterClass) {
-		return getWrapper(converterClass, convertersCache, contextualConverters);
+		return getWrapper(converterClass, convertersCache, convertersInjectionInfo, contextualConverters);
 	}
 	
 	@Override
 	public <T> BeanWrapper<T> getListenerWrapper(Class<T> listenerClass) {
-		return getWrapper(listenerClass, listenersCache, contextualListeners);
+		return getWrapper(listenerClass, listenersCache, listenersInjectionInfo, contextualListeners);
 	}
 	
+	@Override
+	public <T> void dropCachedConverter(Class<T> converterClass) {
+		dropCached(converterClass, convertersCache, convertersInjectionInfo);
+	}
+	
+	@Override
+	public <T> void dropCachedListener(Class<T> listenerClass) {
+		dropCached(listenerClass, listenersCache, listenersInjectionInfo);
+	}
+	
+	@SuppressWarnings("unchecked")
+	private <T> void dropCached(Class<T> cls, Map<Class<?>, BeanWrapper<?>> cache, 
+			Map<Class<?>, InjectionInfo<?>> infoCache) {
+		cache.remove(cls);
+		InjectionInfo<T> info = (InjectionInfo<T>) infoCache.remove(cls);
+		if (info != null) {
+			info.context().release();
+		}
+	}
+
 	@Override
 	public void dispose() {
 		convertersCache.forEach((c, w) -> {
 			w.dispose();
 		});
+		convertersInjectionInfo.forEach((c, i) -> {
+			i.context().release();
+		});
+		convertersCache.clear();
+		convertersInjectionInfo.clear();
+
 		listenersCache.forEach((c, w) -> {
 			w.dispose();
 		});
-		convertersCache.clear();
+		listenersInjectionInfo.forEach((c, i) -> {
+			i.context().release();
+		});
 		listenersCache.clear();
+		listenersInjectionInfo.clear();
 	}
 	
 	public String getMode() {
@@ -196,11 +229,12 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T> BeanWrapper<T> getWrapper(Class<T> cls, Map<Class<?>, BeanWrapper<?>> cache, boolean useCDI) {
+	private <T> BeanWrapper<T> getWrapper(Class<T> cls, Map<Class<?>, BeanWrapper<?>> cache, 
+			Map<Class<?>, InjectionInfo<?>> infoCache, boolean useCDI) {
 		if (cache.containsKey(cls)) {
 			return (BeanWrapper<T>) cache.get(cls);
 		} else {
-			BeanWrapper<T> wrapper = createWrapper(beanManager, cls, useCDI);
+			BeanWrapper<T> wrapper = createWrapper(beanManager, cls, infoCache, useCDI);
 			if (wrapper.cacheable()) {
 				cache.putIfAbsent(cls, wrapper);
 			}
@@ -208,8 +242,8 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 		}
 	}
 
-	private <T> BeanWrapper<T> createWrapper(BeanManager bm, Class<T> cls, boolean useCDI) {
-		return bm == null || !useCDI ? createNonContextualWrapper(cls) : createContextualWrapper(bm, cls); 
+	private <T> BeanWrapper<T> createWrapper(BeanManager bm, Class<T> cls, Map<Class<?>, InjectionInfo<?>> infoCache, boolean useCDI) {
+		return bm == null || !useCDI ? createNonContextualWrapper(cls) : getContextualWrapper(bm, cls, infoCache); 
 	}
 	
 	private <T> BeanWrapper<T> createNonContextualWrapper(Class<T> cls) {
@@ -221,29 +255,42 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 		}
 	}
 	
-	private <T> BeanWrapper<T> createContextualWrapper(BeanManager bm, Class<T> cls) {
-		// based on DeltaSpike BeanProvider#injectFields
-		// added map to allow disposing afterwards as expected by JPA API
-		final AnnotatedType<T> type = beanManager.createAnnotatedType(cls);
-		final InjectionTarget<T> target = beanManager.getInjectionTargetFactory(type).createInjectionTarget(null);
-		final CreationalContext<T> creationalContext = beanManager.createCreationalContext(null);
+	@SuppressWarnings("unchecked")
+	private <T> BeanWrapper<T> getContextualWrapper(final BeanManager bm, final Class<T> cls, final Map<Class<?>, InjectionInfo<?>> infoCache) {
+		InjectionInfo<T> info = (InjectionInfo<T>) infoCache.computeIfAbsent(cls, clazz -> {
+			// based on DeltaSpike BeanProvider#injectFields
+			AnnotatedType<T> type = bm.createAnnotatedType(cls);
+			InjectionTarget<T> target = bm.getInjectionTargetFactory(type).createInjectionTarget(null);
+			CreationalContext<T> creationalContext = bm.createCreationalContext(null);
+			boolean cacheable = checkCacheability ? isCacheable(bm, target, cacheabilityCheckDepth) : true;
+			return new InjectionInfo<T>(target, creationalContext, cacheable);
+		});
+		if (info.cacheable()) {
+			infoCache.remove(cls);
+		}
+		return createContextualWrapper(bm, cls, info, infoCache);
+	}
+	
+	private <T> BeanWrapper<T> createContextualWrapper(BeanManager bm, Class<?> cls, InjectionInfo<T> info, 
+			Map<Class<?>, InjectionInfo<?>> infoCache) {
 		T instance = null;
 		try {
-			instance = target.produce(creationalContext);
-			target.inject(instance, creationalContext);
+			InjectionTarget<T> target = info.target();
+			CreationalContext<T> ctx = info.context();
+			instance = target.produce(ctx);
+			target.inject(instance, ctx);
 			target.postConstruct(instance);
-			boolean cacheable = checkCacheability ? isCacheable(beanManager, target, cacheabilityCheckDepth) : true;
-			final BeanWrapper<T> wrapper = new CDIBeanWrapper<>(instance, target, creationalContext, cacheable);
-			return wrapper;
+			return new CDIBeanWrapper<T>(instance, target, ctx, info.cacheable());
 		} catch (Throwable t) {
 			try {
 				if (instance != null) {
-					target.dispose(instance);
+					info.target().dispose(instance);
 				}
 			} finally {
-				if (creationalContext != null) {
-					creationalContext.release();
+				if (info.context() != null) {
+					info.context().release();
 				}
+				infoCache.remove(cls);
 			}
 			throw new UserException(_loc.get("cdi-bean-constructor", cls.getName(), t));
 		}
@@ -277,6 +324,10 @@ public class CDIBeanWrapperFactory implements BeanWrapperFactory, Configurable {
 			}
 			return true;
 		}
+	}
+	
+	private record InjectionInfo<T>(InjectionTarget<T> target, CreationalContext<T> context, boolean cacheable) {
+		
 	}
 
 }

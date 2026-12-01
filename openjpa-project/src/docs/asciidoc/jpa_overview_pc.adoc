@@ -602,7 +602,8 @@ OpenJPA implements that keeping a cache of entity listeners and attribute conver
 
 If you want to avoid the analysis of cacheability when using CDI enabled factory, please set the property ``checkCacheability`` to ``false`` using ``cdi(checkCacheability=false)``.
 
-Due backwards compatibility, these feature is *not* enabled by default. Please add property ``openjpa.CDISupport`` with value ``cdi``. You may limit the scope of CDI integration by setting the ``mode`` to ``both`` (default), ``listeners`` or ``converters``.
+Due backwards compatibility, this feature is *not* enabled by default except in environments where property ``jakarta.persistence.bean.manager`` is set with a given BeanManager. To enable it in environments where this property is not set, but CDI is available, add property ``openjpa.CDISupport`` with value ``cdi``. 
+You may limit the scope of CDI integration by setting the ``mode`` to ``listeners`` or ``converters``, as in ``cdi(mode=listeners)`` or ``cdi(mode=converters)``. 
 
 The ``BeanManager`` used for the injection is the one passed in the properties map of ``createContainerEntityManagerFactory`` or ``createEntityManagerFactory`` under the key ``jakarta.persistence.bean.manager``.
 The object is only used once the first entity listener or attribute converter is created, so a container may pass a proxy that resolves the real ``BeanManager`` later.

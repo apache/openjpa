@@ -68,6 +68,16 @@ public class NonContextualBeanWrapperFactory implements BeanWrapperFactory, Gene
 	public void setInto(Options opts) {
 		opts.clear();
 	}
+	
+	@Override
+	public <T> void dropCachedConverter(Class<T> converterClass) {
+		converterCache.remove(converterClass);
+	}
+	
+	@Override
+	public <T> void dropCachedListener(Class<T> listenerClass) {
+		listenerCache.remove(listenerClass);
+	}
 
 	private <T> BeanWrapper<T> createCacheableListener(Class<T> cls) {
 		return createCachedWrapper(cls, "listener-bean-constructor");

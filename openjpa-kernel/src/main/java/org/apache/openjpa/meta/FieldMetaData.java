@@ -217,6 +217,7 @@ public class FieldMetaData
     private transient volatile Method _converterFactMethod;
     private transient volatile Class _converterDbType;
     private transient volatile Class _converterAttrType;
+    private transient volatile BeanWrapper<?> _converterWrapper;
 
     // intermediate and impl data
     private boolean _intermediate = true;
@@ -1475,13 +1476,19 @@ public class FieldMetaData
      * Set the AttributeConverter class of this field. Any cached converter
      * state is discarded.
      */
-    public void setConverter(Class converter) {
+    @SuppressWarnings("unchecked")
+	public void setConverter(Class converter) {
         synchronized (this) {
+        	if (_converterWrapper != null) {
+        		getRepository().getConfiguration().getBeanWrapperFactory().dropCachedConverter(_converter);
+        		_converterWrapper = null;
+        	}
             _converter = converter;
             _converterExtMethod = null;
             _converterFactMethod = null;
             _converterDbType = null;
             _converterAttrType = null;
+        	_converterWrapper = null;
         }
     }
 
@@ -1554,9 +1561,14 @@ public class FieldMetaData
      */
     @SuppressWarnings("unchecked")
 	private Object invokeConverter(Method m, Object val) {
-    	BeanWrapper<?> wrapper = null;
+    	BeanWrapper<?> wrapper = _converterWrapper;
         try {
-        	wrapper = getConverterWrapper(getConverter());
+        	if (wrapper == null) {
+        		wrapper = getConverterWrapper(getConverter());
+        		if (wrapper.cacheable()) {
+        			_converterWrapper = wrapper;
+        		}
+        	}
             return m.invoke(wrapper.instance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
@@ -1630,21 +1642,16 @@ public class FieldMetaData
     }
 
     /**
-     * Get (or create) the cached instance of the converter class.
+     * Get (or create) the cached wrapped instance of the converter class.
      * <p>
-     * The instance is created through the ConverterFactory defined in 
+     * The instance is created through the BeanWrapperFactory defined in 
      * configuration. There are two implementations of it:
      * <ul>
-     * <li>ConverterCachedFactory: instantiates only one no-arg constructor 
+     * <li>NonContextualBeanWrapperFactory: instantiates only one no-arg constructor 
      * instance by class, that is thus cached</li>
-     * <li>ConverterCDIFactory: instantiates a CDI injected instance of the
-     * converter, caching it except if the converter is configured not to
-     * cache, in which case it will create and </li>
+     * <li>CDIBeanWrapperFactory: instantiates a CDI injected instance of the
+     * converter, caching it except when possible</li>
      * </ul>
-     * container hook (no BeanManager / InjectionTarget plumbing anywhere in
-     * the runtime, cf. {@code BeanLifecycleCallbacks}), so a converter that is
-     * also a CDI bean is not injected. Adding that requires a provider-wide
-     * instance factory first and is out of scope here.
      */
     private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
     	return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);

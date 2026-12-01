@@ -56,9 +56,7 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
     public void setUp() {
     	assertNotNull(beanManager);
     	spy = spy(BeanManager.class, beanManager, counter);
-        setUp(CLEAR_TABLES,
-        		JPAProperties.BEAN_MANAGER, spy,
-        		"openjpa.CDISupport", "cdi");
+        setUp(CLEAR_TABLES, JPAProperties.BEAN_MANAGER, spy);
         CDIBean.reset();
     }
     
@@ -96,7 +94,7 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
     void passedBeanManagerIsNotUsedWithoutCDIFactory() {
         int callsBefore = counter.get();
         try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF(
-                "jakarta.persistence.bean.manager", spy);
+                "jakarta.persistence.bean.manager", spy, "openjpa.CDISupport", "none");
              EntityManager em = statelessEmf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
@@ -111,8 +109,9 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
     @Test
     void invalidPassedBeanManagerIsReported() {
         BufferedLogFactory logs = new BufferedLogFactory();
-        try (OpenJPAEntityManagerFactorySPI invalidEmf = createEMF("openjpa.CDISupport", "cdi",
-                "jakarta.persistence.bean.manager", new Object(), "openjpa.Log", logs);
+        try (OpenJPAEntityManagerFactorySPI invalidEmf = createEMF(
+        		"jakarta.persistence.bean.manager", new Object(), 
+        		"openjpa.Log", logs);
              EntityManager em = invalidEmf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();

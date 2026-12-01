@@ -24,4 +24,5 @@ public record CachedBeanWrapper<T>(T instance) implements BeanWrapper<T> {
 	public boolean cacheable() {
 		return true;
 	}
+	
 }
