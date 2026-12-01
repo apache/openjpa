@@ -58,8 +58,8 @@ abstract class StringFunction
      * operand is not a path or has no column at that index.
      */
     protected Column getColumn(ExpState state, int index) {
-        if (_val instanceof PCPath) {
-            Column[] cols = ((PCPath) _val).getColumns(state);
+        if (_val instanceof PCPath pathVal) {
+            Column[] cols = pathVal.getColumns(state);
             if (index < cols.length) {
                 return cols[index];
             }
