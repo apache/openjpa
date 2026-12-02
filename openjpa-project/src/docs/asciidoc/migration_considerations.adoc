@@ -34,6 +34,14 @@ As required by Jakarta API 3.2, entity listeners will receive CDI injection when
 In the remaining cases, the listener will be created and disposed for each lifecycle callback cycle.
 Non-CDI injected entity listeners will keep previous behavior and will be cached at startup of the container.
 
+[[jpa_4.3_NonDeterministicConverters]]
+==== Converters that convert the same value differently
+An attribute converted as a whole, such as a collection, a map or an object, whose converter returns a different column value for the same attribute on each call, for example when it encrypts with a random salt, was written at every flush, and the flush failed after a bulk or native `DELETE` removed its row (OPENJPA-3106).
+Such an attribute is now compared by `equals()` with the value converted back from its last loaded or flushed column value, and only written when it changed.
+A change made in place to state that `equals()` of its type, or of the elements of such a collection or map, does not cover is therefore not written.
+Set `openjpa.Compatibility=CompareConvertedValuesByEquals=false` (default ``true``) to write such an attribute at every flush as before.
+Each such comparison converts the attribute twice and the saved column value back once.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
