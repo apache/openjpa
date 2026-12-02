@@ -196,7 +196,8 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
             assertEquals("bar", un.getStringField());
             assertPersistenceContext(em, un, true, true, sub);
             em.flush();
-            assertPersistenceContext(em, un, true, true, sub);
+            // flushed and unchanged since, as with an enhanced type
+            assertPersistenceContext(em, un, true, false, sub);
             assertTrue(un.getId() != 0);
             UnenhancedType un2 = em.find(getUnenhancedClass(), un.getId());
             assertSame(un, un2);
