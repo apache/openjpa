@@ -21,6 +21,7 @@ package org.apache.openjpa.jdbc.kernel.exps;
 import java.sql.SQLException;
 
 import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
+import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.sql.Result;
 import org.apache.openjpa.jdbc.sql.SQLBuffer;
 import org.apache.openjpa.jdbc.sql.Select;
@@ -50,6 +51,20 @@ abstract class StringFunction
 
     public Val getValue() {
         return _val;
+    }
+
+    /**
+     * Return the column of the operand at the given index, or null if the
+     * operand is not a path or has no column at that index.
+     */
+    protected Column getColumn(ExpState state, int index) {
+        if (_val instanceof PCPath pathVal) {
+            Column[] cols = pathVal.getColumns(state);
+            if (index < cols.length) {
+                return cols[index];
+            }
+        }
+        return null;
     }
 
     @Override
