@@ -1903,14 +1903,16 @@ public class QueryImpl implements Query {
 
         OrderedMap<Object,Class<?>> paramTypes = ex.getOrderedParameterTypes(q);
         for (Object actual : params.keySet()) {
-            if (!paramTypes.containsKey(actual))
-            throw new UserException(_loc.get("unbound-params",
-                actual, paramTypes.keySet()));
+            if (!paramTypes.containsKey(actual)) {
+                throw new UserException(_loc.get("undeclared-param",
+                    actual, paramTypes.keySet()));
+            }
         }
         for (Object expected : paramTypes.keySet()) {
-            if (!params.containsKey(expected))
-            throw new UserException(_loc.get("unbound-params",
-                expected, paramTypes.keySet()));
+            if (!params.containsKey(expected)) {
+                throw new UserException(_loc.get("unbound-params",
+                    expected, paramTypes.keySet()));
+            }
         }
 
         for (Entry<Object, Class<?>> entry : paramTypes.entrySet()) {
