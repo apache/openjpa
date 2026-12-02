@@ -85,7 +85,7 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().begin();
             em.persist(new UnenhancedBulkDeleteFieldPerson("a", 1));
             em.flush();
-            assertEquals(1, em.createNativeQuery("DELETE FROM UnenhancedBulkDeleteFieldPerson").executeUpdate());
+            assertEquals(1, em.createNativeQuery("DELETE FROM UBD_FIELD_PERSON").executeUpdate());
             resetSQL();
             em.getTransaction().commit();
             assertNoUpdate();
