@@ -628,8 +628,12 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
 
         // setup new sequence range
         synchronized (stat) {
-            if (updateStatSeq && stat.seq < cur)
+            // the values from stat.seq up to stat.max can only be kept if the
+            // new range directly follows them; otherwise the values in between
+            // were taken by someone else and the sequence continues at cur
+            if (stat.seq < cur && (updateStatSeq || stat.max < cur)) {
                 stat.seq = cur;
+            }
             if (stat.max < cur + inc)
                 stat.max = cur + inc;
         }
