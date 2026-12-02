@@ -231,10 +231,15 @@ public class AnnotationProcessor6 extends AbstractProcessor {
 
     /**
      * The entry point for java compiler.
+     * Does not claim the annotations unless metamodel generation is enabled, so that
+     * other processors still get them when this one is only found on the processor path.
      */
     @Override
     public boolean process(Set<? extends TypeElement> annos, RoundEnvironment roundEnv) {
-        if (active && !roundEnv.processingOver()) {
+        if (!active) {
+            return false;
+        }
+        if (!roundEnv.processingOver()) {
             Set<? extends Element> elements = roundEnv.getRootElements();
             for (Element e : elements) {
                 if (e instanceof TypeElement) {
