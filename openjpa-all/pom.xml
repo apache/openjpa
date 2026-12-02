@@ -89,10 +89,11 @@
                                  from shaded openjpa.jar get lost in the shading
                             -->
                             <transformers>
-                                <!-- Need to concatinate the services resources:
+                                <!-- Need to concatenate the services resources:
                                  org.apache.openjpa.lib.conf.ProductDerivation
                                  jakarta.persistence.spi.PersistenceProvider
                                  org.apache.openjpa.kernel.exps.ExpressionParser
+                                 javax.annotation.processing.Processor
                                 -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
                                 <!-- Need to add some MANIFEST.MF metadata -->

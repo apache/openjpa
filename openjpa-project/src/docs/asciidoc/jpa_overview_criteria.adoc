@@ -121,12 +121,22 @@ public interface OpenJPACriteriaQuery extends CriteriaQuery {
 ==== Generation of Canonical MetaModel classes
 
 Annotation processing tool generates source code for a metamodel class given the annotated source code of persistent entity.
-This tool is invoked during compilation for JDK6 compiler if OpenJPA and JPA libraries are specified in the compiler `-classpath` option _and_ Annotation processor option `-Aopenjpa.metamodel=true` is specified.
+The processor `org.apache.openjpa.persistence.meta.AnnotationProcessor6` is registered as a `javax.annotation.processing.Processor` service in `openjpa-persistence.jar` and in the aggregate `openjpa.jar` and `openjpa-all.jar`.
+It generates source code only if the annotation processor option `-Aopenjpa.metamodel=true` is specified; otherwise it does nothing.
 
 [source, shell]
 ----
 
  $ javac -classpath path/to/openjpa-all.jar -Aopenjpa.metamodel=true mypackage/MyEntity.java
+----
+
+Up to JDK 22, `javac` runs the processors it finds on the `-classpath`.
+From JDK 23 on, `javac` no longer does this by default. Either put the OpenJPA and JPA libraries on the `-processorpath`, specify `-proc:full`, or name the processor with `-processor org.apache.openjpa.persistence.meta.AnnotationProcessor6`:
+
+[source, shell]
+----
+
+ $ javac -classpath path/to/openjpa-all.jar -processorpath path/to/openjpa-all.jar -Aopenjpa.metamodel=true mypackage/MyEntity.java
 ----
 
 will generate source code for canonical meta-model class ``mypackage.MyEntity_``.

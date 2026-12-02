@@ -34,6 +34,14 @@ As required by Jakarta API 3.2, entity listeners will receive CDI injection when
 In the remaining cases, the listener will be created and disposed for each lifecycle callback cycle.
 Non-CDI injected entity listeners will keep previous behavior and will be cached at startup of the container.
 
+[[jpa_4.3_annotation_processor]]
+==== Metamodel annotation processor registration
+`openjpa-persistence.jar` now registers the metamodel annotation processor `org.apache.openjpa.persistence.meta.AnnotationProcessor6` as a `javax.annotation.processing.Processor` service.
+Before, only the aggregate `openjpa.jar` and `openjpa-all.jar` registered it.
+Builds that depend on the individual `openjpa-persistence` jar therefore find the processor without `-processor`.
+The processor generates metamodel classes only when `-Aopenjpa.metamodel=true` is specified and does nothing otherwise.
+On JDK 21 and 22, `javac` prints a note that annotation processing is enabled because a processor was found on the class path; use `-proc:none` to turn it off where no processing is wanted.
+
 [[jpa_4.3_NonDeterministicConverters]]
 ==== Converters that convert the same value differently
 An attribute converted as a whole, such as a collection, a map or an object, whose converter returns a different column value for the same attribute on each call, for example when it encrypts with a random salt, was written at every flush, and the flush failed after a bulk or native `DELETE` removed its row (OPENJPA-3106).
