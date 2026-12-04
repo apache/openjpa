@@ -53,6 +53,24 @@ class TestEnumsInJPQL
     }
 
     @Test
+    void enumLiteralsInList() {
+        Query q = em.createQuery("select count(o) from EnumFieldType o where o.enumField in ("
+            + "org.apache.openjpa.persistence.fields.SampleEnum.FOO, "
+            + "org.apache.openjpa.persistence.fields.SampleEnum.BAR)");
+        assertEquals(1, ((Number) q.getSingleResult()).intValue());
+    }
+
+    @Test
+    void enumLiteralAndParameterNotInList() {
+        Query q = em.createQuery("select count(o) from EnumFieldType o where o.enumField not in ("
+            + ":e, org.apache.openjpa.persistence.fields.SampleEnum.BAZ)");
+        q.setParameter("e", SampleEnum.FOO);
+        assertEquals(1, ((Number) q.getSingleResult()).intValue());
+        q.setParameter("e", SampleEnum.BAR);
+        assertEquals(0, ((Number) q.getSingleResult()).intValue());
+    }
+
+    @Test
     void enumLiteralInSetInUpdate() {
         enumLiteralInSelect();
         em.getTransaction().begin();
