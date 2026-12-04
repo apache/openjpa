@@ -1046,14 +1046,17 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             // a new instance has no saved value until its first check
             boolean saved = _wholeConvertedSaved != null
                 && _wholeConvertedSaved.get(i);
-            Object last = saved ? _wholeConverted[i] : null;
-            Object val = toWholeConverted(i, fetchField(i, false));
-            // dirty the field before its new value is saved, so that the
-            // value saved for rollback is converted from the last one
-            if (saved && !Objects.deepEquals(last, val)) {
+            Object cur = fetchField(i, false);
+            Object val = toWholeConverted(i, cur);
+            if (!saved) {
+                saveWholeConverted(i, val);
+            } else if (isWholeConvertedChanged(i, _wholeConverted[i], cur,
+                val)) {
+                // dirty the field before its new value is saved, so that the
+                // value saved for rollback is converted from the last one
                 dirty(i);
+                saveWholeConverted(i, val);
             }
-            saveWholeConverted(i, val);
         }
     }
 
@@ -1067,10 +1070,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         if (!_loaded.get(field)) {
             return true;
         }
-        Object cur = (_wholeConvertedSaved != null
+        Object last = (_wholeConvertedSaved != null
             && _wholeConvertedSaved.get(field)) ? _wholeConverted[field]
             : toWholeConverted(field, fetchField(field, false));
-        return !Objects.deepEquals(cur, toWholeConverted(field, val));
+        return isWholeConvertedChanged(field, last, val,
+            toWholeConverted(field, val));
     }
 
     /**
@@ -1090,8 +1094,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             if (!_loaded.get(i) || !_wholeConvertedSaved.get(i)) {
                 continue;
             }
-            Object val = toWholeConverted(i, fetchField(i, false));
-            if (!Objects.deepEquals(_wholeConverted[i], val)) {
+            Object cur = fetchField(i, false);
+            if (isWholeConvertedChanged(i, _wholeConverted[i], cur,
+                toWholeConverted(i, cur))) {
                 if (changed == null) {
                     changed = new BitSet(_wholeConverted.length);
                 }
@@ -1116,8 +1121,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             return cur;
         }
         Object last = _wholeConverted[field];
-        if (last == UNCONVERTIBLE
-            || Objects.deepEquals(last, toWholeConverted(field, cur))) {
+        if (last == UNCONVERTIBLE || !isWholeConvertedChanged(field, last,
+            cur, toWholeConverted(field, cur))) {
             return cur;
         }
         try {
@@ -1203,6 +1208,34 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             return _meta.getField(field).getExternalValue(val, _broker);
         } catch (RuntimeException re) {
             return UNCONVERTIBLE;
+        }
+    }
+
+    /**
+     * Whether the given value of a field converted as a whole, with its
+     * converted value, differs from the given saved converted value. A
+     * converter that converts the same value differently on each call, as
+     * one that encrypts with a random salt does, compares the value by
+     * <code>equals</code> with the one converted back from the saved value
+     * instead, unless the <code>CompareConvertedValuesByEquals</code>
+     * compatibility option is off.
+     */
+    private boolean isWholeConvertedChanged(int field, Object last,
+        Object val, Object ext) {
+        if (Objects.deepEquals(last, ext)) {
+            return false;
+        }
+        if (last == UNCONVERTIBLE || ext == UNCONVERTIBLE
+            || !_broker.getConfiguration().getCompatibilityInstance()
+                .getCompareConvertedValuesByEquals()
+            || Objects.deepEquals(ext, toWholeConverted(field, val))) {
+            return true;
+        }
+        try {
+            return !Objects.deepEquals(
+                _meta.getField(field).getFieldValue(last, _broker), val);
+        } catch (RuntimeException re) {
+            return true;
         }
     }
 

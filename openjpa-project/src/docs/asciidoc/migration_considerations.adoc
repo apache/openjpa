@@ -42,6 +42,14 @@ Builds that depend on the individual `openjpa-persistence` jar therefore find th
 The processor generates metamodel classes only when `-Aopenjpa.metamodel=true` is specified and does nothing otherwise.
 On JDK 21 and 22, `javac` prints a note that annotation processing is enabled because a processor was found on the class path; use `-proc:none` to turn it off where no processing is wanted.
 
+[[jpa_4.3_NonDeterministicConverters]]
+==== Converters that convert the same value differently
+An attribute converted as a whole, such as a collection, a map or an object, whose converter returns a different column value for the same attribute on each call, for example when it encrypts with a random salt, was written at every flush, and the flush failed after a bulk or native `DELETE` removed its row (OPENJPA-3106).
+Such an attribute is now compared by `equals()` with the value converted back from its last loaded or flushed column value, and only written when it changed.
+A change made in place to state that `equals()` of its type, or of the elements of such a collection or map, does not cover is therefore not written.
+Set `openjpa.Compatibility=CompareConvertedValuesByEquals=false` (default ``true``) to write such an attribute at every flush as before.
+Each such comparison converts the attribute twice and the saved column value back once.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
