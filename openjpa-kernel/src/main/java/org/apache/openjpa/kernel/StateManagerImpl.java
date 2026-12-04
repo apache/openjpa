@@ -979,22 +979,41 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * @since 1.0.0
      */
     public void dirtyCheck() {
-        if (!needsDirtyCheck())
+        if (isIntercepting() || isDeleted()) {
             return;
+        }
 
+        // a new instance is inserted with all its fields; a flush records
+        // the values it writes for the next check
+        boolean insert = isNew() && !isFlushed();
+        boolean flushing = _broker.isFlushing();
+        if (insert && !flushing) {
+            return;
+        }
         SaveFieldManager saved = getSaveFieldManager();
-        if (saved == null)
+        if (saved == null) {
+            if (insert) {
+                return;
+            }
             throw new InternalException(_loc.get("no-saved-fields",
                 getMetaData().getDescribedType().getName()));
+        }
 
+        // a field that needs its preFlush is not dirtied after the preFlush
+        // ran; the next flush writes it
+        boolean preFlushed = (_flags & FLAG_PRE_FLUSHED) != 0;
         FieldMetaData[] fmds = getMetaData().getFields();
         for (int i = 0; i < fmds.length; i++) {
             // pk and version fields cannot be mutated; don't mark them
             // as such. ##### validate?
             if (!fmds[i].isPrimaryKey() && !fmds[i].isVersion()
                 && _loaded.get(i)) {
-                if (!saved.isFieldEqual(i, fetch(i))) {
+                if (!insert && !(preFlushed && needsPreFlush(fmds[i]))
+                    && !saved.isFieldEqual(i, fetch(i))) {
                     dirty(i);
+                }
+                if (flushing && (insert || (isFieldDirty(i) && !isFieldFlushed(i)))) {
+                    saved.checkField(i);
                 }
             }
         }
@@ -1199,14 +1218,6 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         }
         _wholeConverted[field] = val;
         _wholeConvertedSaved.set(field);
-    }
-
-    private boolean needsDirtyCheck() {
-        if (isIntercepting())
-            return false;
-        if (isDeleted())
-            return false;
-        return !isNew() || isFlushed();
     }
 
     @Override
@@ -1439,6 +1450,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         else
             setPCState(_state.rollback(this));
         resetWholeConverted();
+        clearCheckedFields();
     }
 
     /**
@@ -1459,6 +1471,30 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _version = savepoint.getVersion();
         _loadVersion = savepoint.getLoadVersion();
         resetWholeConverted();
+        clearCheckedFields();
+    }
+
+    /**
+     * Whether the field preFlush may persist, embed or check the value.
+     */
+    private static boolean needsPreFlush(FieldMetaData fmd) {
+        return fmd.isExternalized() || fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION
+            || isRelation(fmd) || isRelation(fmd.getKey()) || isRelation(fmd.getElement());
+    }
+
+    private static boolean isRelation(ValueMetaData vmd) {
+        return vmd.getDeclaredTypeCode() == JavaTypes.PC
+            || vmd.getDeclaredTypeCode() == JavaTypes.PC_UNTYPED;
+    }
+
+    /**
+     * Compare untracked fields with their saved values again, as the
+     * values last written are no longer known.
+     */
+    private void clearCheckedFields() {
+        if (_saved != null) {
+            _saved.clearCheckedFields();
+        }
     }
 
     /**
@@ -1575,6 +1611,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // nothing to do for non persistent or new unflushed instances
         if (!isPersistent() || (isNew() && !isFlushed()))
             return false;
+
+        // the fields of an untracked instance are not reloaded
+        if (!isIntercepting()) {
+            clearCheckedFields();
+        }
 
         lock();
         try {
@@ -3412,6 +3453,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             else if (!(isNew() && !isFlushed())
 				&& (ImplHelper.getUpdateFields(this) != null))
                 fireLifecycleEvent(LifecycleEvent.BEFORE_UPDATE);
+            // detect changes the callbacks made to an untracked instance
+            if (!isNew() || isFlushed()) {
+                dirtyCheck();
+            }
             _flags |= FLAG_PRE_FLUSHED;
         }
 
@@ -3643,6 +3688,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
         if (isLoaded) {
             _loaded.set(field);
+            // an untracked instance compares the loaded value
+            if (_saved != null && !isFieldDirty(field) && !isIntercepting()) {
+                _saved.checkField(field);
+            }
         } else {
             _loaded.clear(field);
             if (_wholeConvertedSaved != null) {

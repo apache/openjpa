@@ -26,11 +26,14 @@ import java.util.BitSet;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
+import org.apache.openjpa.util.Proxy;
 import org.apache.openjpa.util.ProxyManager;
+import org.apache.openjpa.util.Serialization;
 
 /**
  * FieldManager type used to store information for rollback.
@@ -48,6 +51,10 @@ public class SaveFieldManager
     private BitSet _saved = null;
     private int[] _copyField = null;
     private transient PersistenceCapable _state = null;
+
+    // values loaded or last written of an untracked instance, for its dirty check
+    private transient BitSet _checked = null;
+    private transient PersistenceCapable _checkedState = null;
 
     // used to track field value during store/fetch cycle
     private Object _field = null;
@@ -105,15 +112,7 @@ public class SaveFieldManager
             return false;
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
-        boolean mutable = false;
-        switch (fmd.getDeclaredTypeCode()) {
-            case JavaTypes.DATE:
-            case JavaTypes.ARRAY:
-            case JavaTypes.COLLECTION:
-            case JavaTypes.MAP:
-            case JavaTypes.OBJECT:
-                mutable = true;
-        }
+        boolean mutable = isMutable(fmd);
 
         // if this is not an inverse field and the proper restore flag is
         // not set, skip it
@@ -180,17 +179,130 @@ public class SaveFieldManager
      * state and in the saved state; otherwise, <code>false</code>.
      */
     public boolean isFieldEqual(int field, Object current) {
-        // if the field is not available, assume that it has changed.
-        if (_saved == null || !_saved.get(field))
+        Object old;
+        if (_checked != null && _checked.get(field)) {
+            old = fetchField(_checkedState, field);
+        } else if (_saved != null && _saved.get(field)) {
+            old = fetchField(getState(), field);
+        } else {
+            // if the field is not available, assume that it has changed.
             return false;
-        if (!(getState().pcGetStateManager() instanceof StateManagerImpl))
+        }
+        // an embedded value without a state manager of this instance is not
+        // dirty checked itself
+        if (current != null && _sm.getMetaData().getField(field).isEmbeddedPC()
+            && !(current instanceof PersistenceCapable pc
+            && pc.pcGetStateManager() instanceof StateManagerImpl sm && sm.getOwner() == _sm)) {
             return false;
+        }
+        return Objects.deepEquals(current, old);
+    }
 
-        StateManagerImpl sm = (StateManagerImpl) getState().pcGetStateManager();
-        SingleFieldManager single = new SingleFieldManager(sm, sm.getBroker());
-        sm.provideField(getState(), single, field);
-        Object old = single.fetchObjectField(field);
-        return current == old || current != null && current.equals(old);
+    /**
+     * Record the current value of the given field, as loaded or about to be
+     * written, as the one the dirty check of an untracked instance compares
+     * with.
+     */
+    void checkField(int field) {
+        if (_checkedState == null) {
+            _checkedState = _sm.getPersistenceCapable().pcNewInstance(_sm, true);
+            _checked = new BitSet(_sm.getMetaData().getFields().length);
+        }
+        FieldMetaData fmd = _sm.getMetaData().getField(field);
+        if (isMutable(fmd)) {
+            TransferFieldManager fm = new TransferFieldManager();
+            _sm.provideField(_sm.getPersistenceCapable(), fm, field);
+            Object val = fm.fetchObjectField(field);
+            Object copy = val == null ? null : checkedCopy(fmd, val);
+            if (val != null && (copy == null || copy == val)) {
+                // an in place change cannot be detected without a copy
+                _checked.clear(field);
+                return;
+            }
+            fm.storeObjectField(field, copy);
+            _sm.replaceField(_checkedState, fm, field);
+        } else {
+            _checkedState.pcCopyFields(_sm.getPersistenceCapable(), new int[]{ field });
+        }
+        _checked.set(field);
+    }
+
+    /**
+     * Copy the given value of a mutable field for {@link #checkField}, or
+     * return null if it cannot be copied.
+     */
+    @SuppressWarnings("unchecked")
+    private Object checkedCopy(FieldMetaData fmd, Object val) {
+        if (val instanceof Proxy) {
+            return copy(fmd, val);
+        }
+        switch (fmd.getDeclaredTypeCode()) {
+            case JavaTypes.COLLECTION:
+            case JavaTypes.MAP:
+                // a value not yet proxied may be of a type that cannot be
+                // proxied, so copy it into a proxy of the field type
+                Object proxy = _sm.newFieldProxy(fmd.getIndex());
+                if (proxy instanceof Collection<?> && val instanceof Collection<?> coll) {
+                    ((Collection<Object>) proxy).addAll(coll);
+                    return proxy;
+                }
+                if (proxy instanceof Map<?, ?> && val instanceof Map<?, ?> map) {
+                    ((Map<Object, Object>) proxy).putAll(map);
+                    return proxy;
+                }
+                return null;
+            case JavaTypes.OBJECT:
+                if (val instanceof Collection || val instanceof Map) {
+                    return null;
+                }
+                Object copied = copy(fmd, val);
+                if ((copied == null || copied == val) && !fmd.isConvertedObject()
+                    && val instanceof Serializable) {
+                    // copy a value that cannot be proxied through serialization
+                    try {
+                        copied = Serialization.deserialize(Serialization.serialize(val, _sm.getBroker()),
+                            _sm.getBroker());
+                    } catch (RuntimeException e) {
+                        return null;
+                    }
+                }
+                return copied;
+            default:
+                return copy(fmd, val);
+        }
+    }
+
+    /**
+     * Forget the values recorded by {@link #checkField}.
+     */
+    void clearCheckedFields() {
+        _checked = null;
+        _checkedState = null;
+    }
+
+    private Object fetchField(PersistenceCapable pc, int field) {
+        TransferFieldManager fm = new TransferFieldManager();
+        _sm.provideField(pc, fm, field);
+        switch (_sm.getMetaData().getField(field).getDeclaredTypeCode()) {
+            case JavaTypes.BOOLEAN:
+                return fm.fetchBooleanField(field);
+            case JavaTypes.BYTE:
+                return fm.fetchByteField(field);
+            case JavaTypes.CHAR:
+                return fm.fetchCharField(field);
+            case JavaTypes.DOUBLE:
+                return fm.fetchDoubleField(field);
+            case JavaTypes.FLOAT:
+                return fm.fetchFloatField(field);
+            case JavaTypes.INT:
+                return fm.fetchIntField(field);
+            case JavaTypes.LONG:
+                return fm.fetchLongField(field);
+            case JavaTypes.SHORT:
+                return fm.fetchShortField(field);
+            default:
+                return fm.fetchObjectField(field);
+        }
     }
 
     @Override
@@ -201,44 +313,56 @@ public class SaveFieldManager
 
     @Override
     public void storeObjectField(int field, Object curVal) {
-        // copy mutable fields
-        ProxyManager proxy = _sm.getBroker().getConfiguration().
-            getProxyManagerInstance();
-        FieldMetaData fmd = _sm.getMetaData().getField(field);
-        switch (fmd.getDeclaredTypeCode()) {
-            case JavaTypes.ARRAY:
-                _field = proxy.copyArray(curVal);
-                break;
-            case JavaTypes.COLLECTION:
-                _field = proxy.copyCollection((Collection) curVal);
-                break;
-            case JavaTypes.MAP:
-                _field = proxy.copyMap((Map) curVal);
-                break;
-            case JavaTypes.DATE:
-                _field = proxy.copyDate((Date) curVal);
-                break;
-            case JavaTypes.OBJECT:
-                // a converted value is copied through its converter, and
-                // is not saved when that fails
-                if (fmd.isConvertedObject()) {
-                    _field = fmd.copyConvertedValue(curVal, _sm.getBroker());
-                    break;
-                }
-                _field = proxy.copyCustom(curVal);
-                if (_field == null)
-                    _field = curVal;
-                break;
-            default:
-                _field = curVal;
-        }
+        _field = copy(_sm.getMetaData().getField(field), curVal);
 
         // if we couldn't get a copy of the sco, act like it wasn't saved
         if (curVal != null && _field == null) {
             _unloaded.set(field);
             _saved.clear(field);
-		}
-	}
+        }
+    }
+
+    private static boolean isMutable(FieldMetaData fmd) {
+        switch (fmd.getDeclaredTypeCode()) {
+            case JavaTypes.DATE:
+            case JavaTypes.ARRAY:
+            case JavaTypes.COLLECTION:
+            case JavaTypes.MAP:
+            case JavaTypes.OBJECT:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Copy the given value of a mutable field, or return null if it cannot
+     * be copied.
+     */
+    private Object copy(FieldMetaData fmd, Object curVal) {
+        ProxyManager proxy = _sm.getBroker().getConfiguration().
+            getProxyManagerInstance();
+        switch (fmd.getDeclaredTypeCode()) {
+            case JavaTypes.ARRAY:
+                return proxy.copyArray(curVal);
+            case JavaTypes.COLLECTION:
+                return proxy.copyCollection((Collection) curVal);
+            case JavaTypes.MAP:
+                return proxy.copyMap((Map) curVal);
+            case JavaTypes.DATE:
+                return proxy.copyDate((Date) curVal);
+            case JavaTypes.OBJECT:
+                // a converted value is copied through its converter, and
+                // is not saved when that fails
+                if (fmd.isConvertedObject()) {
+                    return fmd.copyConvertedValue(curVal, _sm.getBroker());
+                }
+                Object copy = proxy.copyCustom(curVal);
+                return copy == null ? curVal : copy;
+            default:
+                return curVal;
+        }
+    }
 
     private void writeObject(ObjectOutputStream oos) throws IOException {
         oos.defaultWriteObject();
