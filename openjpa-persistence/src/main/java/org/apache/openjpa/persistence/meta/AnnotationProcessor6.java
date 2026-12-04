@@ -377,10 +377,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     }
 
     private void addQueryConstant(SourceCode.Class modelClass, String queryName) {
-        String constName = "QUERY_" + toConstantName(queryName);
-        SourceCode.Field f = modelClass.addField(constName, "String");
-        f.setInitialValue("\"" + queryName + "\"");
-        f.makePublic().makeStatic().makeFinal();
+        addStringConstant(modelClass, "QUERY_" + toConstantName(queryName), queryName);
     }
 
     private void addResultSetMappingConstants(TypeElement e, SourceCode.Class modelClass) {
@@ -397,10 +394,37 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     }
 
     private void addMappingConstant(SourceCode.Class modelClass, String mappingName) {
-        String constName = "MAPPING_" + toConstantName(mappingName);
-        SourceCode.Field f = modelClass.addField(constName, "String");
-        f.setInitialValue("\"" + mappingName + "\"");
+        addStringConstant(modelClass, "MAPPING_" + toConstantName(mappingName), mappingName);
+    }
+
+    /**
+     * Adds a String constant, skipping one whose name is already taken.
+     */
+    private void addStringConstant(SourceCode.Class modelClass, String constName, String value) {
+        SourceCode.Field f;
+        try {
+            f = modelClass.addField(constName, "String");
+        } catch (IllegalArgumentException e) {
+            logger.warn(_loc.get("mmg-duplicate-constant", constName, value));
+            return;
+        }
+        f.setInitialValue(toStringLiteral(value));
         f.makePublic().makeStatic().makeFinal();
+    }
+
+    private static String toStringLiteral(String value) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') {
+                sb.append('\\').append(c);
+            } else if (c < ' ') {
+                sb.append(String.format("\\%03o", (int) c));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.append('"').toString();
     }
 
     private static String toConstantName(String name) {

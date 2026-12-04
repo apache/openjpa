@@ -25,6 +25,7 @@ import static jakarta.persistence.metamodel.Type.PersistenceType.MAPPED_SUPERCLA
 
 import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.util.Collection;
 import java.util.HashMap;
@@ -74,6 +75,11 @@ public class MetamodelImpl implements Metamodel, Resolver {
     private Map<Class<?>, Types.PseudoEntity<?>> _pseudos = new HashMap<>();
 
     private static Localizer _loc = Localizer.forPackage(MetamodelImpl.class);
+
+    /**
+     * Name of the JPA 3.2 metamodel field that holds the managed type itself.
+     */
+    private static final String MANAGED_TYPE_FIELD = "class_";
 
     /**
      * Constructs a model with the current content of the supplied non-null repository.
@@ -379,10 +385,27 @@ public class MetamodelImpl implements Metamodel, Resolver {
                     mcls.getName(), cls.getName(), anno.value()).getMessage());
         }
 
-        ParameterizedType mfType = null;
-        Attribute<? super X, ?> f = null;
-        Field[] mfields = mcls.getDeclaredFields();
-        for (Field mf : mfields) {
+        for (Field mf : mcls.getDeclaredFields()) {
+            int mod = mf.getModifiers();
+            if (Modifier.isStatic(mod) && Modifier.isFinal(mod)) {
+                // JPA 3.2 String constants such as QUERY_ and MAPPING_
+                continue;
+            }
+            if (MANAGED_TYPE_FIELD.equals(mf.getName()) && ManagedType.class.isAssignableFrom(mf.getType())) {
+                populateManagedTypeField(mf, type);
+                continue;
+            }
+            if (!Attribute.class.isAssignableFrom(mf.getType())) {
+                // such as TypedQueryReference or EntityGraph of other generators
+                Log log = repos.getLog();
+                if (log.isTraceEnabled()) {
+                    log.trace(_loc.get("meta-field-not-param", mcls, mf.getName(),
+                        toTypeName(mf.getGenericType())).getMessage());
+                }
+                continue;
+            }
+            ParameterizedType mfType = null;
+            Attribute<? super X, ?> f = null;
             try {
                 mfType = getParameterizedType(mf); // metamodel type
                 if (mfType == null) {
@@ -394,10 +417,41 @@ public class MetamodelImpl implements Metamodel, Resolver {
                 mf.set(null, f);
             } catch (Exception e) {
                 throw new RuntimeException(_loc.get("meta-field-mismatch",
-                        new Object[] { mf.getName(), mcls.getName(), toTypeName(mfType), f.getJavaType().toString() })
+                        new Object[] { mf.getName(), mcls.getName(),
+                            mfType == null ? toTypeName(mf.getGenericType()) : toTypeName(mfType),
+                            f == null ? "none" : f.getJavaType().getName() })
                         .getMessage(), e);
             }
         }
+    }
+
+    /**
+     * Sets the JPA 3.2 class_ field of a canonical metamodel class to the given managed type.
+     * An embeddable is populated as embeddable and then as entity, the embeddable type is
+     * preferred if the field can hold it.
+     */
+    private void populateManagedTypeField(Field mf, AbstractManagedType<?> type) {
+        Class<?> fieldType = mf.getType();
+        EmbeddableType<?> embeddable = _embeddables.get(type.getJavaType());
+        ManagedType<?> value = fieldType.isInstance(embeddable) ? embeddable : type;
+        if (!fieldType.isInstance(value)) {
+            if (value == embeddable) {
+                // the entity pass follows
+                return;
+            }
+            throw new IllegalStateException(managedTypeFieldMismatch(mf, type));
+        }
+        try {
+            mf.set(null, value);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(managedTypeFieldMismatch(mf, type), e);
+        }
+    }
+
+    private String managedTypeFieldMismatch(Field mf, AbstractManagedType<?> type) {
+        return _loc.get("meta-class-field-mismatch", new Object[] { mf.getName(),
+            mf.getDeclaringClass().getName(), toTypeName(mf.getGenericType()), type.getPersistenceType() })
+            .getMessage();
     }
 
     /**
@@ -433,9 +487,11 @@ public class MetamodelImpl implements Metamodel, Resolver {
             return toTypeName(((GenericArrayType)type).
                 getGenericComponentType())+"[]";
         }
-        if (!(type instanceof ParameterizedType)) {
-            Class<?> cls = (Class<?>)type;
+        if (type instanceof Class<?> cls) {
             return cls.getName();
+        }
+        if (!(type instanceof ParameterizedType)) {
+            return type.getTypeName();
         }
         ParameterizedType pType = (ParameterizedType)type;
         java.lang.reflect.Type[] args = pType.getActualTypeArguments();
