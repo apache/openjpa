@@ -25,6 +25,7 @@ import java.lang.reflect.Method;
 
 import org.apache.openjpa.cdi.BeanWrapperFactory;
 import org.apache.openjpa.cdi.NonContextualBeanWrapperFactory;
+import org.apache.openjpa.util.UserException;
 
 /**
  * Performs a callback method on a entity listener factory provided bean instance.
@@ -37,6 +38,8 @@ public class BeanLifecycleCallbacks
     private final Class<?> listenerClass;
     
     private final BeanWrapperFactory factory;
+    
+    private boolean disabled = false;
     
     /**
      * Constructor. Make the callback on an instance of the given type.
@@ -65,13 +68,24 @@ public class BeanLifecycleCallbacks
     }
 
     private BeanWrapper<?> getListenerWrapper() {
-    	return factory.getListenerWrapper(listenerClass);
+    	try {
+    		return factory.getListenerWrapper(listenerClass);
+    	} catch (UserException ex) {
+    		disabled = true;
+    		return null;
+    	}
     }
 
     @Override
     public void makeCallback(Object obj, Object rel, int eventType) throws Exception {
-        Method callback = getCallbackMethod();
+    	if (disabled) {
+    		return;
+    	}
         BeanWrapper<?> wrapper = getListenerWrapper();
+        if (wrapper == null && disabled) {
+        	return;
+        }
+        Method callback = getCallbackMethod();
         try {
 	        if (!callback.canAccess(wrapper.instance()))
 	            callback.setAccessible(true);
@@ -80,7 +94,7 @@ public class BeanLifecycleCallbacks
 	        else
 	            callback.invoke(wrapper.instance(), new Object[]{ obj });
         } finally {
-	        if (!wrapper.cacheable()) {
+	        if (wrapper != null && !wrapper.cacheable()) {
 	        	wrapper.dispose();
 	        }
         }

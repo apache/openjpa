@@ -28,8 +28,14 @@ public record CDIBeanWrapper<T>(T instance, InjectionTarget<T> target, Creationa
 	
 	@Override
 	public void dispose() {
-		target().preDestroy(instance());
-		target().dispose(instance());
+		try {
+			target().preDestroy(instance());
+			target().dispose(instance());
+		} finally {
+			if (context != null) {
+				context.release();
+			}
+		}
 	}
 	
 }

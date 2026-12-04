@@ -217,6 +217,7 @@ public class FieldMetaData
     private transient volatile Method _converterFactMethod;
     private transient volatile Class _converterDbType;
     private transient volatile Class _converterAttrType;
+    private transient volatile boolean _converterDisabled = false;
     private transient volatile BeanWrapper<?> _converterWrapper;
 
     // intermediate and impl data
@@ -1489,6 +1490,7 @@ public class FieldMetaData
             _converterDbType = null;
             _converterAttrType = null;
         	_converterWrapper = null;
+        	_converterDisabled = false;
         }
     }
 
@@ -1561,10 +1563,16 @@ public class FieldMetaData
      */
     @SuppressWarnings("unchecked")
 	private Object invokeConverter(Method m, Object val) {
+    	if (_converterDisabled) {
+    		return val;
+    	}
     	BeanWrapper<?> wrapper = _converterWrapper;
         try {
         	if (wrapper == null) {
         		wrapper = getConverterWrapper(getConverter());
+        		if (wrapper == null && _converterDisabled) {
+        			return val;
+        		}
         		if (wrapper.cacheable()) {
         			_converterWrapper = wrapper;
         		}
@@ -1654,7 +1662,12 @@ public class FieldMetaData
      * </ul>
      */
     private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
-    	return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
+    	try {
+    		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
+    	} catch (UserException ex) {
+    		_converterDisabled = true;
+    		return null;
+    	}
     }
 
     /**

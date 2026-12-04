@@ -312,7 +312,7 @@ See <<ref_guide_runtime_broker_extension>> on for details.
 
 *Description:* A plugin string (see <<ref_guide_conf_plugins>>) describing the link:../../apidocs/org/apache/openjpa/cdi/BeanWrapperFactory.html[
 org.apache.openjpa.cdi.BeanWrapperFactory] type to use at runtime.
-See <<jpa_overview_entity_listeners_cdi>> for details.
+See <<jpa_overview_cdi_integration>> for details.
 
 
 [[openjpa.Callbacks]]

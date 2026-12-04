@@ -64,10 +64,10 @@ public class BeanWrapperFactoryValue extends PluginValue implements Configurable
 		} catch (Throwable t) {
 			Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
 			if (log.isTraceEnabled()) {
-				log.trace(_loc.get("bean-wrapper-instantiation-exception", t.getMessage()));
+				log.trace(_loc.get("bean-wrapper-instantiation-exception", t.getMessage()), t);
 			}
 			if (_conf.getBeanManagerInstance() != null) {
-				log.warn(_loc.get("cdi-passed-bean-manager-not-used", t.getMessage()));
+				log.warn(_loc.get("cdi-passed-bean-manager-not-used", t.getMessage()), t);
 			}
 			setClassName(NonContextualBeanWrapperFactory.class.getName());
 			instance = super.instantiate(type, conf, true);

@@ -600,7 +600,9 @@ Entity listeners and converters, when called in CDI managed environments, may ha
 OpenJPA implements that keeping a cache of entity listeners and attribute converters that have ``@NormalScoped`` CDI beans or, when applicable, when the injected fields are ``Instance<?>``s.
 ``EntityListener``'s and ``AttributeConverters``'s with non-``@NormalScoped`` injected beans are created and disposed for each lifecycle call, so library clients should consider the corresponding performance penalty when designing their listeners and converters.
 
-If you want to avoid the analysis of cacheability when using CDI enabled factory, please set the property ``checkCacheability`` to ``false`` using ``cdi(checkCacheability=false)``.
+If you want to avoid the analysis of cacheability when using CDI enabled factory, please set the property ``checkCacheability`` of ``openjpa.CDISupport``to ``false`` using ``cdi(checkCacheability=false)``.
+
+You may also forbid usage of CDI injected entity listeners and attribute converters when CDI is not available setting the property ``strict`` of ``openjpa.CDISupport``mode to true as in ``none(strict=true`` or ``cdi(strict=true)``. 
 
 Due backwards compatibility, this feature is *not* enabled by default except in environments where property ``jakarta.persistence.bean.manager`` is set with a given BeanManager. To enable it in environments where this property is not set, but CDI is available, add property ``openjpa.CDISupport`` with value ``cdi``. 
 You may limit the scope of CDI integration by setting the ``mode`` to ``listeners`` or ``converters``, as in ``cdi(mode=listeners)`` or ``cdi(mode=converters)``. 

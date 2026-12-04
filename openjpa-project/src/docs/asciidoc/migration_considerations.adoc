@@ -29,12 +29,15 @@
 [[jpa_4.3_cdi_support]]
 ==== Entity listeners and attribute converters
 As required by Jakarta API 3.2, entity listeners and attribute converters will receive CDI injection when available in runtime and property ``openjpa.CDISupport`` is set to ``cdi``.
+In environments where ``jakarta.persistence.bean.manager`` is set to a BeanManager, CDI injection will also be active by default.
 
-You may limit the CDI support when using this feature setting the ``mode`` property to ``listeners`` or to ``containers``.
+You may limit the CDI support when using this feature setting the ``mode`` property to ``listeners`` or to ``converters``.
 
 The specification does not clarify how to cache the created beans, thus those with all @NormalScoped injection points will be cached, as will be cached beans where injection points are Instance<T> beans.
 In the remaining cases, the bean will be created and disposed for each lifecycle callback cycle or conversion.
 Non-CDI injected entity listeners and converters will keep previous behavior and will be cached at startup of the container.
+
+If a CDI injected entity listener or converter is called in a non-CDI environment, it will be called - possibly leading to a NullPointerException -, except if ``openjpa.CDISupport`` is set to use strict mode, as in ``cdi(string=true)`` or ``none(strict=true)``. 
 
 [[jpa_4.2]]
 == OpenJPA 4.2.0

@@ -28,6 +28,8 @@ public class CDIStringPrefixConverter
 	
 	@Inject
 	private CDISpy spy;
+	
+	protected static int calls = 0; 
 
     @Override
     public String convertToDatabaseColumn(String attribute) {
@@ -47,6 +49,7 @@ public class CDIStringPrefixConverter
     }
 
     private void countCalls() {
+    	calls++;
     	if (spy != null) {
     		spy.count();
     	}

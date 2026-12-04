@@ -20,7 +20,11 @@ package org.apache.openjpa.persistence.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
+import org.apache.openjpa.persistence.common.utils.BufferedLogFactory;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,7 +64,28 @@ class TestCDIDisabledAttributeConverter extends SingleEMFTestCase {
     		assertNotNull(f);
     		em.getTransaction().commit();
     		assertEquals(0, spy.getCount());
+    		assertTrue(CDIStringPrefixConverter.calls > 0);
     	}
     }
-
+    
+    @Test
+    void testCDIStrictMode() {
+    	assertNotNull(spy);
+        BufferedLogFactory logs = new BufferedLogFactory();
+    	try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF(CDIConvertEntity.class, 
+    			"openjpa.CDISupport", "none(strict=true)",
+    			"openjpa.Log", logs);
+             EntityManager em = statelessEmf.createEntityManager()) {
+    		em.getTransaction().begin();
+    		CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
+    		em.persist(e);
+    		em.getTransaction().commit();
+    		fail("Should throw exception because attribute converter was disabled");
+        }  catch (Throwable t) {
+	    	assertTrue(logs.getBuffer().stream()
+	    			.anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")), 
+	    			"No warning for the strict CDI requirement in" + logs.getBuffer());    
+	    }
+    }
+    
 }
