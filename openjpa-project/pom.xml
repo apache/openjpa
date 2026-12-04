@@ -224,12 +224,16 @@
                             <execution>
                                 <id>timestamp-property</id>
                                 <goals>
-                                    <goal>timestamp-property</goal>
+                                    <goal>regex-property</goal>
                                 </goals>
                                 <phase>generate-resources</phase>
                                 <configuration>
                                     <name>current.year</name>
-                                    <pattern>yyyy</pattern>
+                                    <!-- the year of the release (reproducible builds), not of the build -->
+                                    <value>${project.build.outputTimestamp}</value>
+                                    <regex>^(\d{4}).*$</regex>
+                                    <replacement>$1</replacement>
+                                    <failIfNoMatch>true</failIfNoMatch>
                                 </configuration>
                             </execution>
                             <execution>
@@ -302,6 +306,11 @@
                                 <project-version>${project.version}</project-version>
                                 <current-year>${current.year}</current-year>
                                 <publish-date>${project.build.outputTimestamp}</publish-date>
+                                <!-- reproducible builds: no "Last updated" footer with the time of the checkout,
+                                     and the document dates of the PDF from publish-date -->
+                                <reproducible>true</reproducible>
+                                <docdatetime>${project.build.outputTimestamp}</docdatetime>
+                                <localdatetime>${project.build.outputTimestamp}</localdatetime>
                             </attributes>
                             <preserveDirectories>true</preserveDirectories>
                             <sourceDocumentName>manual.adoc</sourceDocumentName>
