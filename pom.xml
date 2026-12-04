@@ -46,6 +46,9 @@
         <openjpa.version>${project.version}</openjpa.version>
         <openjpa.Log>DefaultLevel=INFO</openjpa.Log>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Reproducible builds, see https://maven.apache.org/guides/mini/guide-reproducible-builds.html.
+             maven-release-plugin sets it to the release time. -->
+        <project.build.outputTimestamp>2026-11-16T19:53:40Z</project.build.outputTimestamp>
         <checkstyle.suppressions.location>openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
         <!-- apache-rat-plugin 0.17/0.18 are not thread safe (CME and ignored excludes in parallel builds, mvn -T).
              Fixed in RAT 1.0.0 (https://issues.apache.org/jira/browse/RAT-573); update once it is released -->
@@ -1880,6 +1883,20 @@
             <plugins>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-assembly-plugin</artifactId>
+                    <configuration>
+                        <!-- Reproducible builds: store every entry as 0644 (file) or 0755 (directory), so that
+                             the archives do not depend on the umask of the machine or on the file modes of
+                             the checkout. This keeps the source release in the Maven staging repository and
+                             in Apache Trusted Releases (ATR) the same file. -->
+                        <archiverConfig>
+                            <fileMode>420</fileMode>
+                            <directoryMode>493</directoryMode>
+                        </archiverConfig>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
                         <release>${java.class.version}</release>
@@ -1951,28 +1968,6 @@
                     <version>3.0.5</version>
                 </plugin>
                 <plugin>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>buildnumber-maven-plugin</artifactId>
-                    <version>3.3.1</version>
-                    <configuration>
-                        <getRevisionOnlyOnce>true</getRevisionOnlyOnce>
-                        <revisionOnScmFailure>offline</revisionOnScmFailure>
-                        <useLastCommittedRevision>true</useLastCommittedRevision>
-                        <format>{0,date,long} at {0,time,short}</format>
-                        <items>
-                            <item>timestamp</item>
-                        </items>
-                    </configuration>
-                    <executions>
-                        <execution>
-                            <phase>validate</phase>
-                            <goals>
-                                <goal>create</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
                     <configuration>
@@ -2034,8 +2029,8 @@
                                        <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                                     </manifest>
                                     <manifestEntries>
-                                        <Implementation-Build>${buildNumber}</Implementation-Build>
-                                        <Implementation-Date>${timestamp}</Implementation-Date>
+                                        <!-- the time of the release (reproducible builds), not the time of the build -->
+                                        <Implementation-Date>${project.build.outputTimestamp}</Implementation-Date>
                                     </manifestEntries>
                                 </archive>
                             </configuration>
@@ -2096,10 +2091,6 @@
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>buildnumber-maven-plugin</artifactId>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

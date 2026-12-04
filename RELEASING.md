@@ -42,6 +42,7 @@ version, for example `4.1.1` (`tagNameFormat` `@{project.version}` in the root `
 - [After the vote](#after-the-vote)
 - [Local pre-checks before uploading to ATR](#local-pre-checks-before-uploading-to-atr)
 - [Verifying a release candidate](#verifying-a-release-candidate)
+- [Reproducible builds](#reproducible-builds)
 - [Older release documentation](#older-release-documentation)
 
 ## Preparation
@@ -590,13 +591,47 @@ say what you checked. A typical review:
    `dev-tools/atr/check-release.sh -k KEYS *.zip` runs these checks together with the LICENSE, NOTICE,
    header and RAT checks.
 3. Check the source archive: LICENSE and NOTICE are correct, it contains no compiled code, and it matches the
-   git tag (for example `diff -r` against `git archive x.y.z` extracted, apart from generated files).
+   git tag (for example `diff -r` against `git archive x.y.z` extracted, apart from generated files). Its SHA-512 is
+   also the one of `openjpa-parent-x.y.z-source-release.zip` in the staging repository and of a build of the tag,
+   see [Reproducible builds](#reproducible-builds).
 4. Run Apache RAT on the extracted source archive, either with the script above or with the build:
    `mvn apache-rat:check` from the extracted directory.
 5. Build from the source archive and run the tests: `mvn clean install` (Derby, the default), or with other
    databases through the `test-*` profiles of the root `pom.xml`.
 6. Try the binary archive or the staged Maven artifacts with your application, the examples in the binary
    archive, or the Jakarta Persistence TCK.
+
+## Reproducible builds
+
+The build is [reproducible](https://maven.apache.org/guides/mini/guide-reproducible-builds.html): two builds of
+the same commit give the same jars and archives, byte for byte. `project.build.outputTimestamp` in the root
+`pom.xml` is the time written into the archives, the manifests (`Implementation-Date`) and the manual;
+`release:prepare` sets it to the release time. The assemblies store fixed file permissions, so
+`openjpa-parent-x.y.z-source-release.zip` does not depend on the machine: the file in the Maven staging
+repository, the one in `target/checkout/target/` and one built from the tag have the same SHA-512.
+
+Use the same major version of the JDK as the release build; it is in the `Build-Jdk-Spec` entry of the jar
+manifests. The jars also store the file permissions of the build tree, so build with a umask of `022` or
+`002`; a stricter umask such as `077` changes the jars, but not the archives of the assemblies.
+
+To check a build against a first one of the same commit (`-Dbuilddocs` needs the modules in the local
+repository, so install first, as `release:prepare` does):
+
+```bash
+mvn clean install -DskipTests
+mvn clean install -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip
+mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip artifact:compare
+```
+
+To check a release, check out its tag and compare with the artifacts on Maven Central, or with a staging
+repository through `-Dreference.repo=<url>`:
+
+```bash
+mvn clean install -DskipTests
+mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip artifact:compare
+```
+
+`artifact:compare` lists the files that differ in `target/*.buildcompare` and fails the build if there are any.
 
 ## Older release documentation
 
