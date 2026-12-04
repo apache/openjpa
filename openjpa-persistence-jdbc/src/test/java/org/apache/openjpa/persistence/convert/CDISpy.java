@@ -16,13 +16,25 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.openjpa.cdi;
+package org.apache.openjpa.persistence.convert;
 
-public interface EntityListenerFactory {
+import jakarta.enterprise.context.ApplicationScoped;
+
+@ApplicationScoped
+public class CDISpy {
 	
-	<T> EntityListenerWrapper<T> getWrapper(Class<T> listenerClass);
+	private int counter;
 	
-	default void dispose() {
+	public void count() {
+		counter++;
 	}
 	
+	public int getCount() {
+		return counter;
+	}
+	
+	public void reset() {
+		counter = 0;
+	}
+
 }

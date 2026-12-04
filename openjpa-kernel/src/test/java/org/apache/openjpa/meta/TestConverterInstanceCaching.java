@@ -30,6 +30,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.openjpa.cdi.BeanWrapperFactory;
+import org.apache.openjpa.cdi.NonContextualBeanWrapperFactory;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -75,10 +77,17 @@ class TestConverterInstanceCaching {
 
         // a bare configuration is enough; the kernel module has no product
         // derivations to build a real one
+        final BeanWrapperFactory bwf = new NonContextualBeanWrapperFactory(); 
         final OpenJPAConfiguration conf = (OpenJPAConfiguration)
             Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] { OpenJPAConfiguration.class },
-                (proxy, method, args) -> null);
+                (proxy, method, args) -> {
+                	if (method.getName().equals("getBeanWrapperFactory")) {
+                		return bwf;
+                	} else {
+                		return null;
+                	}
+                });
         MetaDataRepository repos = new MetaDataRepository() {
             @Override
             public OpenJPAConfiguration getConfiguration() {
@@ -112,6 +121,7 @@ class TestConverterInstanceCaching {
             pool.shutdownNow();
         }
         assertEquals(1, CONSTRUCTED.get());
+
 
         // resetting the converter discards the cached instance
         SECOND_CONSTRUCTION = new CountDownLatch(1);
