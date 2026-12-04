@@ -310,6 +310,11 @@ See <<ref_guide_runtime_broker_extension>> on for details.
 
 *Possible values:* ``none``, ``cdi``
 
+*Factory properties*: 
+* ``strict``: boolean, by default false, that defines if JPA check of injection will be strict, thus turning off usage of converters or listeners that have injection when no CDI environment is available;
+* ``checkCacheability``: boolean, by default true, that defines if the factory will check if CDI beans injected in converters or listeners are cacheable;
+* ``mode``: string, possible values ``both`` (default), ``listeners``, ``converters``, indicating if CDI support will be available for converters and listeners, for listeners or for converters, respectivelly.
+
 *Description:* A plugin string (see <<ref_guide_conf_plugins>>) describing the link:../../apidocs/org/apache/openjpa/cdi/BeanWrapperFactory.html[
 org.apache.openjpa.cdi.BeanWrapperFactory] type to use at runtime.
 See <<jpa_overview_cdi_integration>> for details.
