@@ -2381,6 +2381,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private void flushAdditions(Collection transactional, int reason) {
         boolean loop;
         do {
+            // detect changes of untracked instances made by callbacks
+            _cache.dirtyCheck();
             // flush new transactional instances; note logical or
             loop = flushTransAdditions(transactional, reason)
                 | deleteDerefAdditions(_derefCache);

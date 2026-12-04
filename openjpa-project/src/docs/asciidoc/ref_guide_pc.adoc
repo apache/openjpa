@@ -267,6 +267,16 @@ First, there is a performance penalty at flush / commit time, since OpenJPA must
 Second, there is a memory penalty, since OpenJPA must hold hard references to all instances that were loaded at any time in a given transaction, and since OpenJPA must keep a copy of all the initial values of the loaded data for later comparison.
 Additionally, OpenJPA will ignore requests to evict persistent state for these types of instances.
 Finally, the default lazy loading configuration will be ignored for single-valued fields (one-to-one, many-to-one, and any other non-collection or non-map field that has a lazy loading configuration). If you use fetch groups or programmatically configure your fetch plan, OpenJPA will obey these directives, but will be unable to lazily load any data that you exclude from loading.
+
+State comparison has further known gaps (OPENJPA-3105):
+
+* A rollback or savepoint rollback can leave rolled-back values in an instance, and a later commit may write them; with `RestoreState=none` it always does.
+* `refresh()` does not reload fields that are already loaded.
+* `merge()` of an unchanged detached instance may write its element collections, embedded values and version.
+* A value that cannot be copied or compared by `equals()`, such as a converted or externalized value or a `Serializable` value without `equals()`, is written at every flush.
+* The flush before a query does not see changes of such instances, so a query may miss them and a bulk update may overwrite them.
+* A relation, embedded or externalized field that a lifecycle callback or listener changes during a flush is written by the next flush.
+
 As a result of these limitations, it is not recommended that you use field access if you are not either running the enhancer or using OpenJPA with a javaagent or in a Java 6 environment.
 
 
