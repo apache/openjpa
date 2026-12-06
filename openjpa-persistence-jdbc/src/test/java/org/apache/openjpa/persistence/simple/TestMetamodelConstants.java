@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
@@ -78,6 +79,15 @@ class TestMetamodelConstants extends SingleEMFTestCase {
         assertTrue(Modifier.isStatic(mod), "Should be static");
         assertTrue(Modifier.isVolatile(mod), "Should be volatile");
         assertEquals(EntityType.class, f.getType());
+    }
+
+    @Test
+    void entityTypeFieldIsPopulated() {
+        EntityType<MetamodelConstantsEntity> type = emf.getMetamodel().entity(MetamodelConstantsEntity.class);
+        assertSame(type, MetamodelConstantsEntity_.class_);
+        assertSame(type.getAttribute("name"), MetamodelConstantsEntity_.name);
+        assertEquals("MetamodelConstantsEntity.findAll",
+            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDALL);
     }
 
     @Test
