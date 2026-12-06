@@ -54,6 +54,19 @@ of the <a href="https://openjpa.apache.org/documentation.html">reference
 guide</a>, together with the <code>openjpa.Compatibility</code> options that
 restore the behaviour of OpenJPA 4.1.x where one exists.</p>
 <ul>
+  <li>4.3.0: an attribute converted as a whole (a collection, a map or an
+  object) whose <code>AttributeConverter</code> returns a different column
+  value for the same attribute on each call, for example when it encrypts
+  with a random salt, is now compared by <code>equals()</code> with the value
+  converted back from its last loaded or flushed column value and only
+  written when it changed. Before, it was written at every flush, and the
+  flush failed after a bulk or native <code>DELETE</code> removed its row. A
+  change made in place to state that <code>equals()</code> of its type does
+  not cover is no longer written; set
+  <code>openjpa.Compatibility=CompareConvertedValuesByEquals=false</code> to
+  write such attributes at every flush as before
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3106'>OPENJPA-3106</a>).
+  </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that
   extends <code>AttributeConverter</code> now maps its attribute to a column

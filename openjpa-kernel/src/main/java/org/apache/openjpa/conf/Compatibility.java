@@ -88,6 +88,7 @@ public class Compatibility {
     private boolean _flushAfterInMemoryBulkOperation = true; // OPENJPA-2951
     private boolean _resolveConverterTypeHierarchy = true; // OPENJPA-2944
     private boolean _updatedReservedWords = true; // OPENJPA-3074
+    private boolean _compareConvertedValuesByEquals = true; // OPENJPA-3106
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1107,5 +1108,31 @@ public class Compatibility {
      */
     public void setUpdatedReservedWords(boolean b) {
         _updatedReservedWords = b;
+    }
+
+    /**
+     * Whether a value converted as a whole by a converter that converts the
+     * same value differently on each call, such as one that encrypts with a
+     * random salt, is compared by <code>equals</code> with the value
+     * converted back from its last loaded or flushed column value to find
+     * whether it changed. A change made in place to state that
+     * <code>equals</code> does not cover is then not written. Defaults to
+     * true. Set to false to write such a value at every flush, as before
+     * 4.3.0.
+     *
+     * @since 4.3.0
+     */
+    public boolean getCompareConvertedValuesByEquals() {
+        return _compareConvertedValuesByEquals;
+    }
+
+    /**
+     * Whether a value converted as a whole by a converter that converts the
+     * same value differently on each call is compared by <code>equals</code>.
+     *
+     * @since 4.3.0
+     */
+    public void setCompareConvertedValuesByEquals(boolean b) {
+        _compareConvertedValuesByEquals = b;
     }
 }
