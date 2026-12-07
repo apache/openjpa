@@ -1647,7 +1647,7 @@
          <profile>
             <id>checkstyle-block-check</id>
             <properties>
-                <checkstyle.suppressions.location>openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
+                <checkstyle.suppressions.location>${maven.multiModuleProjectDirectory}${file.separator}openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
             </properties>
             <build>
                 <plugins>
@@ -1685,36 +1685,6 @@
                     </plugin>
                 </plugins>
             </build>
-         </profile>
-         <profile>
-            <id>checkstyle-one-up</id>
-            <activation>
-                <file>
-                    <exists>
-                        ${basedir}${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
-                    </exists>
-                </file>
-            </activation>
-            <properties>
-                <checkstyle.suppressions.location>
-                    ${basedir}${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
-                </checkstyle.suppressions.location>
-            </properties>
-         </profile>
-         <profile>
-            <id>checkstyle-two-up</id>
-            <activation>
-                <file>
-                    <exists>
-                        ${basedir}${file.separator}..${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
-                    </exists>
-                </file>
-            </activation>
-            <properties>
-                <checkstyle.suppressions.location>
-                    ${basedir}${file.separator}..${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
-                </checkstyle.suppressions.location>
-            </properties>
          </profile>
     </profiles>
 
