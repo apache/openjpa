@@ -28,8 +28,8 @@ import java.util.Set;
 
 import org.apache.openjpa.audit.AuditLogger;
 import org.apache.openjpa.audit.Auditor;
-import org.apache.openjpa.cdi.EntityListenerFactory;
-import org.apache.openjpa.cdi.EntityListenerFactoryValue;
+import org.apache.openjpa.cdi.BeanWrapperFactory;
+import org.apache.openjpa.cdi.BeanWrapperFactoryValue;
 import org.apache.openjpa.datacache.CacheDistributionPolicy;
 import org.apache.openjpa.datacache.ConcurrentDataCache;
 import org.apache.openjpa.datacache.ConcurrentQueryCache;
@@ -199,7 +199,8 @@ public class OpenJPAConfigurationImpl
     public StringValue loadScriptSource;
     public BooleanValue specCompliantSchemaGeneration;
     
-    public EntityListenerFactoryValue entityListenerFactoryPlugin;
+    public ObjectValue beanManager;
+    public BeanWrapperFactoryValue beanWrapperFactoryPlugin;    
 
     // custom values
     public BrokerFactoryValue brokerFactoryPlugin;
@@ -694,8 +695,8 @@ public class OpenJPAConfigurationImpl
         useTcclForSelectNew.setDefault("false");
         useTcclForSelectNew.set(false);
         
-        addPlugin("EntityListenerFactory", true);
-        entityListenerFactoryPlugin = new EntityListenerFactoryValue();
+        addPlugin("CDISupport", true);
+        beanWrapperFactoryPlugin = new BeanWrapperFactoryValue();
 
         typesWithoutEnhancement = new ClassListValue();
 
@@ -2258,20 +2259,20 @@ public class OpenJPAConfigurationImpl
     }
     
     @Override
-    public boolean isEntityListenerFactoryAvailable() {
-    	return entityListenerFactoryPlugin.get() != null;
+    public boolean isBeanWrapperFactoryAvailable() {
+    	return beanWrapperFactoryPlugin.get() != null;
     }
     
     @Override
-    public EntityListenerFactory getEntityListenerFactory() {
-    	EntityListenerFactory fac = (EntityListenerFactory) entityListenerFactoryPlugin.get();
+    public BeanWrapperFactory getBeanWrapperFactory() {
+    	BeanWrapperFactory fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.get();
     	if (fac == null) {
-    		entityListenerFactoryPlugin.setConfiguration(this);
-    		fac = (EntityListenerFactory) entityListenerFactoryPlugin.instantiate(EntityListenerFactory.class, this, false);
+    		beanWrapperFactoryPlugin.setConfiguration(this);
+    		fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.instantiate(BeanWrapperFactory.class, this);
     	}
     	return fac;
     }
-
+    
     @Override
     public boolean getPostLoadOnMerge() {
         return postLoadOnMerge.get();
@@ -2427,5 +2428,18 @@ public class OpenJPAConfigurationImpl
     public void setTypesWithoutEnhancement(Collection<Class<?>> value) {
         typesWithoutEnhancement.set(value.toArray(new Class[value.size()]));
     }
+    
+    @Override
+    public Object getBeanManagerInstance() {
+        return beanManager == null ? null : beanManager.get();
+    }
+    
+	@Override
+	public void setBeanManager(Object beanManager) {
+		if (this.beanManager != null) {
+			this.beanManager.set(beanManager);
+		}
+	}
+
 }
 

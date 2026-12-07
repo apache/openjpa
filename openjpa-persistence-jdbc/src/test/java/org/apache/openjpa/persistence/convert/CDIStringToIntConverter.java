@@ -16,13 +16,36 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.openjpa.cdi;
+package org.apache.openjpa.persistence.convert;
 
-public record CacheableListener<T>(T listener) implements EntityListenerWrapper<T>{
+import jakarta.inject.Inject;
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
-	@Override
-	public boolean cacheable() {
-		return true;
-	}
+@Converter
+public class CDIStringToIntConverter
+        implements AttributeConverter<String, Integer> {
+	
+	@Inject
+	private CDISpy spy;
 
+    @Override
+    public Integer convertToDatabaseColumn(String attribute) {
+    	countCalls();
+        if (attribute == null) return null;
+        return Integer.parseInt(attribute);
+    }
+
+    @Override
+    public String convertToEntityAttribute(Integer dbData) {
+    	countCalls();
+        if (dbData == null) return null;
+        return dbData.toString();
+    }
+    
+    private void countCalls() {
+    	if (spy != null) {
+    		spy.count();
+    	}
+    }
 }

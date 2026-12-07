@@ -297,6 +297,29 @@ org.apache.openjpa.conf.OpenJPAConfiguration.getBrokerImpl
 org.apache.openjpa.kernel.Broker] type to use at runtime.
 See <<ref_guide_runtime_broker_extension>> on for details.
 
+[[openjpa.CDISupport]]
+===== openjpa.CDISupport
+
+*Property name:* ``openjpa.CDISupport``
+
+*Configuration API:* link:../../apidocs/org/apache/openjpa/conf/OpenJPAConfiguration.html#getBeanWrapperFactory()[org.apache.openjpa.conf.OpenJPAConfiguration.getBeanWrapperFactory]
+
+*Resource adaptor config property:* ``CDISupport``
+
+*Default:* ``none``
+
+*Possible values:* ``none``, ``cdi``
+
+*Factory properties*: 
+* ``strict``: boolean, by default false, that defines if JPA check of injection will be strict, thus turning off usage of converters or listeners that have injection when no CDI environment is available;
+* ``checkCacheability``: boolean, by default true, that defines if the factory will check if CDI beans injected in converters or listeners are cacheable;
+* ``mode``: string, possible values ``both`` (default), ``listeners``, ``converters``, indicating if CDI support will be available for converters and listeners, for listeners or for converters, respectivelly.
+
+*Description:* A plugin string (see <<ref_guide_conf_plugins>>) describing the link:../../apidocs/org/apache/openjpa/cdi/BeanWrapperFactory.html[
+org.apache.openjpa.cdi.BeanWrapperFactory] type to use at runtime.
+See <<jpa_overview_cdi_integration>> for details.
+
+
 [[openjpa.Callbacks]]
 ===== openjpa.Callbacks
 (((Callbacks)))
@@ -770,23 +793,6 @@ Therefore, only set this property to `true` if you have a long-running applicati
 The agent is loaded through the Attach API of the `jdk.attach` module, which requires the JVM to be started with ``-Djdk.attach.allowAttachSelf=true``.
 
 See the reference guide for more information <<ref_guide_pc_enhance_dynamic>>
-
-[[openjpa.EntityListenerFactory]]
-===== openjpa.EntityListenerFactory
-
-*Property name:* ``openjpa.EntityListenerFactory``
-
-*Configuration API:* link:../../apidocs/org/apache/openjpa/conf/OpenJPAConfiguration.html#getEntityListenerFactory()[org.apache.openjpa.conf.OpenJPAConfiguration.getEntityListenerFactory]
-
-*Resource adaptor config property:* ``EntityListenerFactory``
-
-*Default:* ``stateless``
-
-*Possible values:* ``stateless``, ``cdi``
-
-*Description:* A plugin string (see <<ref_guide_conf_plugins>>) describing the link:../../apidocs/org/apache/openjpa/cdi/EntityListenerFactory.html[
-org.apache.openjpa.cdi.EntityListenerFactory] type to use at runtime.
-See <<jpa_overview_entity_listeners_cdi>> for details.
 
 [[openjpa.FetchBatchSize]]
 ===== openjpa.FetchBatchSize

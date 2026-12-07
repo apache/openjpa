@@ -49,6 +49,7 @@ import java.util.Set;
 import java.util.TimeZone;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
+import org.apache.openjpa.event.BeanWrapper;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
 import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.lib.conf.Configurations;
@@ -212,15 +213,12 @@ public class FieldMetaData
     private transient Method _extMethod = DEFAULT_METHOD;
     private transient Member _factMethod = DEFAULT_METHOD;
 
-    // Lazily populated converter caches. FieldMetaData is shared across
-    // brokers and threads, so these are volatile to guarantee safe
-    // publication. The converter instance is created at most once while
-    // holding this instance's monitor (see getConverterInstance).
-    private transient volatile Object _converterInstance;
     private transient volatile Method _converterExtMethod;
     private transient volatile Method _converterFactMethod;
     private transient volatile Class _converterDbType;
     private transient volatile Class _converterAttrType;
+    private transient volatile boolean _converterDisabled = false;
+    private transient volatile BeanWrapper<?> _converterWrapper;
 
     // intermediate and impl data
     private boolean _intermediate = true;
@@ -1479,14 +1477,20 @@ public class FieldMetaData
      * Set the AttributeConverter class of this field. Any cached converter
      * state is discarded.
      */
-    public void setConverter(Class converter) {
+    @SuppressWarnings("unchecked")
+	public void setConverter(Class converter) {
         synchronized (this) {
+        	if (_converterWrapper != null) {
+        		getRepository().getConfiguration().getBeanWrapperFactory().dropCachedConverter(_converter);
+        		_converterWrapper = null;
+        	}
             _converter = converter;
             _converterExtMethod = null;
             _converterFactMethod = null;
-            _converterInstance = null;
             _converterDbType = null;
             _converterAttrType = null;
+        	_converterWrapper = null;
+        	_converterDisabled = false;
         }
     }
 
@@ -1557,9 +1561,23 @@ public class FieldMetaData
     /**
      * Pass the given value to the given method of the converter.
      */
-    private Object invokeConverter(Method m, Object val) {
+    @SuppressWarnings("unchecked")
+	private Object invokeConverter(Method m, Object val) {
+    	if (_converterDisabled) {
+    		return val;
+    	}
+    	BeanWrapper<?> wrapper = _converterWrapper;
         try {
-            return m.invoke(getConverterInstance(), val);
+        	if (wrapper == null) {
+        		wrapper = getConverterWrapper(getConverter());
+        		if (wrapper == null && _converterDisabled) {
+        			return val;
+        		}
+        		if (wrapper.cacheable()) {
+        			_converterWrapper = wrapper;
+        		}
+        	}
+            return m.invoke(wrapper.instance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
             if (cause instanceof RuntimeException) {
@@ -1580,6 +1598,10 @@ public class FieldMetaData
         } catch (Exception e) {
             throw new MetaDataException(_loc.get("converter-err", this,
                 Exceptions.toString(val), e.toString())).setCause(e);
+        } finally {
+        	if (wrapper != null && !wrapper.cacheable()) {
+        		wrapper.dispose();
+        	}
         }
     }
 
@@ -1628,37 +1650,24 @@ public class FieldMetaData
     }
 
     /**
-     * Get (or create) the cached instance of the converter class.
+     * Get (or create) the cached wrapped instance of the converter class.
      * <p>
-     * A single converter instance is created lazily and shared by all
-     * brokers and threads using this field, so AttributeConverter
-     * implementations must be stateless / thread-safe.
-     * <p>
-     * The instance is created through its no-arg constructor. OpenJPA has no
-     * container hook (no BeanManager / InjectionTarget plumbing anywhere in
-     * the runtime, cf. {@code BeanLifecycleCallbacks}), so a converter that is
-     * also a CDI bean is not injected. Adding that requires a provider-wide
-     * instance factory first and is out of scope here.
+     * The instance is created through the BeanWrapperFactory defined in 
+     * configuration. There are two implementations of it:
+     * <ul>
+     * <li>NonContextualBeanWrapperFactory: instantiates only one no-arg constructor 
+     * instance by class, that is thus cached</li>
+     * <li>CDIBeanWrapperFactory: instantiates a CDI injected instance of the
+     * converter, caching it except when possible</li>
+     * </ul>
      */
-    private Object getConverterInstance() throws Exception {
-        Object instance = _converterInstance;
-        if (instance != null) {
-            return instance;
-        }
-        synchronized (this) {
-            instance = _converterInstance;
-            if (instance == null) {
-                Class converter = getConverter();
-                if (converter == null) {
-                    return null;
-                }
-                Constructor ctor = converter.getDeclaredConstructor();
-                ctor.setAccessible(true);
-                instance = ctor.newInstance();
-                _converterInstance = instance;
-            }
-            return instance;
-        }
+    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
+    	try {
+    		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
+    	} catch (UserException ex) {
+    		_converterDisabled = true;
+    		return null;
+    	}
     }
 
     /**
