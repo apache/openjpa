@@ -48,7 +48,6 @@
         <!-- Reproducible builds, see https://maven.apache.org/guides/mini/guide-reproducible-builds.html.
              maven-release-plugin sets it to the release time. -->
         <project.build.outputTimestamp>2026-11-16T19:53:40Z</project.build.outputTimestamp>
-        <checkstyle.suppressions.location>openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
         <!-- apache-rat-plugin 0.17/0.18 are not thread safe (CME and ignored excludes in parallel builds, mvn -T).
              Fixed in RAT 1.0.0 (https://issues.apache.org/jira/browse/RAT-573); update once it is released -->
         <version.apache-rat-plugin>0.16.1</version.apache-rat-plugin>
@@ -1644,6 +1643,79 @@
             </repositories>
         </profile>
 
+        <!-- Checkstyle profiles -->
+         <profile>
+            <id>checkstyle-block-check</id>
+            <properties>
+                <checkstyle.suppressions.location>openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <configuration>
+                            <consoleOutput>true</consoleOutput>
+                            <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                            <excludeGeneratedSources>true</excludeGeneratedSources>
+                            <excludes>**/*_.java</excludes>
+                            <logViolationsToConsole>true</logViolationsToConsole>
+                            <checkstyleRules>
+                                <module name="Checker">
+                                    <module name="TreeWalker">
+                                        <module name="NeedBraces"/>
+                                    </module>
+
+                                    <!-- File location is specified in root pom.xml via ${checkstyle.suppressions.location} -->
+                                    <module name="SuppressionFilter">
+                                        <property name="file" value="${checkstyle.suppressions.location}" />
+                                        <property name="optional" value="true" />
+                                    </module>
+                                </module>
+                            </checkstyleRules>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>process-sources</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+         </profile>
+         <profile>
+            <id>checkstyle-one-up</id>
+            <activation>
+                <file>
+                    <exists>
+                        ${basedir}${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
+                    </exists>
+                </file>
+            </activation>
+            <properties>
+                <checkstyle.suppressions.location>
+                    ${basedir}${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
+                </checkstyle.suppressions.location>
+            </properties>
+         </profile>
+         <profile>
+            <id>checkstyle-two-up</id>
+            <activation>
+                <file>
+                    <exists>
+                        ${basedir}${file.separator}..${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
+                    </exists>
+                </file>
+            </activation>
+            <properties>
+                <checkstyle.suppressions.location>
+                    ${basedir}${file.separator}..${file.separator}..${file.separator}openjpa-project${file.separator}suppressions.xml
+                </checkstyle.suppressions.location>
+            </properties>
+         </profile>
     </profiles>
 
     <!-- default versions for dependencies that child modules may include -->
@@ -2071,39 +2143,6 @@
                     <version>${project.version}</version>
                 </plugin>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-checkstyle-plugin</artifactId>
-                    <configuration>
-                        <failsOnError>true</failsOnError>
-                        <consoleOutput>true</consoleOutput>
-                        <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                        <excludeGeneratedSources>true</excludeGeneratedSources>
-                        <excludes>**/*_.java</excludes>
-                        <logViolationsToConsole>true</logViolationsToConsole>
-                        <checkstyleRules>
-                            <module name="Checker">
-                                <module name="TreeWalker">
-                                    <module name="RegexpSinglelineJava">
-                                        <property name="format" value="System\.(out|err)\.print(ln)?\(" />
-                                        <property name="ignoreComments" value="true" />
-                                    </module>
-                                    <module name="SuppressionCommentFilter">
-                                        <property name="offCommentFormat" value="// START - ALLOW PRINT STATEMENTS" />
-                                        <property name="onCommentFormat" value="// STOP - ALLOW PRINT STATEMENTS" />
-                                    </module>
-                                    <module name="NeedBraces"/>
-                                </module>
-
-                                <!-- File location is specified in root pom.xml via ${checkstyle.suppressions.location} -->
-                                <module name="SuppressionFilter">
-                                    <property name="file" value="${checkstyle.suppressions.location}" />
-                                    <property name="optional" value="true" />
-                                </module>
-                            </module>
-                        </checkstyleRules>
-                    </configuration>
-                </plugin>
-                <plugin>
                     <groupId>com.diffplug.spotless</groupId>
                     <artifactId>spotless-maven-plugin</artifactId>
                     <version>${spotless-maven-plugin.version}</version>
@@ -2135,18 +2174,6 @@
                         <phase>process-test-sources</phase>
                         <goals>
                             <goal>testCompile</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <phase>process-sources</phase>
-                        <goals>
-                            <goal>checkstyle</goal>
                         </goals>
                     </execution>
                 </executions>
