@@ -1538,6 +1538,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private RuntimeException endStoreManagerTransaction(boolean rollback) {
         boolean forcedRollback = false;
         boolean releaseConn = false;
+        boolean committed = false;
         RuntimeException err = null;
         try {
             if ((_flags & FLAG_STORE_ACTIVE) != 0) {
@@ -1545,23 +1546,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 if (rollback)
                     _store.rollback();
                 else {
-                    // and notify the query cache.  notify in one batch to reduce synch
-                    QueryCache queryCache = getConfiguration().
-                    getDataCacheManagerInstance().getSystemQueryCache();
-                    if (queryCache != null) {
-                        Collection<Class<?>> pers = getPersistedTypes();
-                        Collection<Class<?>> del = getDeletedTypes();
-                        Collection<Class<?>> up = getUpdatedTypes();
-                        int size = pers.size() + del.size() + up.size();
-                        if (size > 0) {
-                            Collection<Class<?>> types = new ArrayList<>(size);
-                            types.addAll(pers);
-                            types.addAll(del);
-                            types.addAll(up);
-                            queryCache.onTypesChanged(new TypesChangedEvent(this, types));
-                        }
-                    }
                     _store.commit();
+                    committed = true;
                 }
             } else {
                 releaseConn = _connRetainMode == CONN_RETAIN_TRANS;
@@ -1576,6 +1562,31 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             err = re;
         } finally {
             _flags &= ~FLAG_STORE_ACTIVE;
+        }
+
+        if (committed) {
+            try {
+                // notify the query cache after commit so concurrent queries cannot
+                // repopulate it with stale pre-commit data; notify in one batch to reduce synch
+                QueryCache queryCache = getConfiguration().
+                    getDataCacheManagerInstance().getSystemQueryCache();
+                if (queryCache != null) {
+                    Collection<Class<?>> pers = getPersistedTypes();
+                    Collection<Class<?>> del = getDeletedTypes();
+                    Collection<Class<?>> up = getUpdatedTypes();
+                    int size = pers.size() + del.size() + up.size();
+                    if (size > 0) {
+                        Collection<Class<?>> types = new ArrayList<>(size);
+                        types.addAll(pers);
+                        types.addAll(del);
+                        types.addAll(up);
+                        queryCache.onTypesChanged(new TypesChangedEvent(this, types));
+                    }
+                }
+            } catch (RuntimeException re) {
+                if (err == null)
+                    err = re;
+            }
         }
 
         if (releaseConn) {
