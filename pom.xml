@@ -2118,8 +2118,12 @@
                     <version>${spotless-maven-plugin.version}</version>
                     <configuration>
                         <java>
-                            <shortenFullyQualifiedTypes />
-                            <importOrder />
+                            <toggleOffOn/>
+                            <replaceRegex>
+                                <name>Unwrap multi-line imports</name>
+                                <searchRegex>(?m)(^import\s+[^\r\n;]*?)\r?\n\s*([^\r\n;]*?;)</searchRegex>
+                                <replacement>$1$2</replacement>
+                            </replaceRegex>
                             <removeUnusedImports />
                             <cleanthat>
                                 <sourceJdk>${javaVersion}</sourceJdk>
@@ -2127,6 +2131,9 @@
                             </cleanthat>
                             <palantirJavaFormat />
                             <trimTrailingWhitespace />
+                            <importOrder>
+                                <order>java,jakarta,javax,org,com,</order>
+                            </importOrder>
                             <endWithNewline />
                         </java>
                     </configuration>

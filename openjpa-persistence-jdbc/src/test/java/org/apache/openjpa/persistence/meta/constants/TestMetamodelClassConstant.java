@@ -193,9 +193,13 @@ class TestMetamodelClassConstant extends SingleEMFTestCase {
      */
     private static String body(Path source) throws IOException {
         String text = new String(Files.readAllBytes(source), StandardCharsets.UTF_8);
-        return text.substring(text.indexOf("package ")).lines()
-            .map(String::stripTrailing)
-            .collect(Collectors.joining("\n"));
+        return text.substring(text.indexOf("@jakarta."))
+                .lines()
+                .map(String::strip)
+                .map(l -> l.replaceAll("\\s+", " "))
+                .map(l -> l.replaceAll(",(\\S)", ", $1"))
+                .map(l -> l.replaceAll("\\s=\\s", "="))
+            .collect(Collectors.joining(""));
     }
 
     private void persist(long id, String name, String city) {
