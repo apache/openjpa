@@ -17,27 +17,8 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
-/*
- * TestByteArrayAppId.java
- *
- * Created on October 2, 2006, 10:56 AM
- *
- * To change this template, choose Tools | Template Manager
- * and open the template in the editor.
- */
-
 
 import static org.junit.jupiter.api.Assertions.*;
-
-/*
- * TestByteArrayAppId.java
- *
- * Created on October 2, 2006, 10:56 AM
- *
- * To change this template, choose Tools | Template Manager
- * and open the template in the editor.
- */
-
 
 import java.util.Collection;
 import java.util.HashMap;

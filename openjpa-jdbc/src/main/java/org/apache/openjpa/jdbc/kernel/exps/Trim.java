@@ -18,7 +18,9 @@
  */
 package org.apache.openjpa.jdbc.kernel.exps;
 
+// spotless:off
 import java.lang.Math;
+// spotless:on
 import java.sql.SQLException;
 
 import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
