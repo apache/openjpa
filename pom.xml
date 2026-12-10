@@ -38,8 +38,7 @@
     <version>4.3.0-SNAPSHOT</version>
 
     <properties>
-        <java.class.version>17</java.class.version>
-        <java.testclass.version>17</java.testclass.version>
+        <javaVersion>17</javaVersion>
 
         <doclint>none</doclint>
 
@@ -49,7 +48,6 @@
         <!-- Reproducible builds, see https://maven.apache.org/guides/mini/guide-reproducible-builds.html.
              maven-release-plugin sets it to the release time. -->
         <project.build.outputTimestamp>2026-11-16T19:53:40Z</project.build.outputTimestamp>
-        <checkstyle.suppressions.location>openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
         <!-- apache-rat-plugin 0.17/0.18 are not thread safe (CME and ignored excludes in parallel builds, mvn -T).
              Fixed in RAT 1.0.0 (https://issues.apache.org/jira/browse/RAT-573); update once it is released -->
         <version.apache-rat-plugin>0.16.1</version.apache-rat-plugin>
@@ -117,7 +115,8 @@
         <jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
         <jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
         <jakarta.enterprise.cdi-api.version>4.1.0</jakarta.enterprise.cdi-api.version>
-		<owb.jupiter.version>4.1.1</owb.jupiter.version>
+        <owb.jupiter.version>4.1.1</owb.jupiter.version>
+        <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
     </properties>
 
     <licenses>
@@ -1644,6 +1643,49 @@
             </repositories>
         </profile>
 
+        <!-- Checkstyle profiles -->
+         <profile>
+            <id>checkstyle-block-check</id>
+            <properties>
+                <checkstyle.suppressions.location>${maven.multiModuleProjectDirectory}${file.separator}openjpa-project${file.separator}suppressions.xml</checkstyle.suppressions.location>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <configuration>
+                            <consoleOutput>true</consoleOutput>
+                            <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                            <excludeGeneratedSources>true</excludeGeneratedSources>
+                            <excludes>**/*_.java</excludes>
+                            <logViolationsToConsole>true</logViolationsToConsole>
+                            <checkstyleRules>
+                                <module name="Checker">
+                                    <module name="TreeWalker">
+                                        <module name="NeedBraces"/>
+                                    </module>
+
+                                    <!-- File location is specified in root pom.xml via ${checkstyle.suppressions.location} -->
+                                    <module name="SuppressionFilter">
+                                        <property name="file" value="${checkstyle.suppressions.location}" />
+                                        <property name="optional" value="true" />
+                                    </module>
+                                </module>
+                            </checkstyleRules>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>process-sources</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+         </profile>
     </profiles>
 
     <!-- default versions for dependencies that child modules may include -->
@@ -1899,7 +1941,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
-                        <release>${java.class.version}</release>
                         <encoding>${project.build.sourceEncoding}</encoding>
                     </configuration>
                 </plugin>
@@ -1907,7 +1948,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-javadoc-plugin</artifactId>
                     <configuration>
-                        <release>${java.class.version}</release>
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <doclint>none</doclint>
                         <links>
@@ -2072,6 +2112,32 @@
                     <artifactId>openjpa-maven-plugin</artifactId>
                     <version>${project.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>${spotless-maven-plugin.version}</version>
+                    <configuration>
+                        <java>
+                            <toggleOffOn/>
+                            <replaceRegex>
+                                <name>Unwrap multi-line imports</name>
+                                <searchRegex>(?m)(^import\s+[^\r\n;]*?)\r?\n\s*([^\r\n;]*?;)</searchRegex>
+                                <replacement>$1$2</replacement>
+                            </replaceRegex>
+                            <removeUnusedImports />
+                            <cleanthat>
+                                <sourceJdk>${javaVersion}</sourceJdk>
+                                <includeDraft>false</includeDraft>
+                            </cleanthat>
+                            <palantirJavaFormat />
+                            <trimTrailingWhitespace />
+                            <importOrder>
+                                <order>java,jakarta,javax,org,com,</order>
+                            </importOrder>
+                            <endWithNewline />
+                        </java>
+                    </configuration>
+                </plugin>
             </plugins>
         </pluginManagement>
 
@@ -2086,55 +2152,12 @@
                         <goals>
                             <goal>testCompile</goal>
                         </goals>
-                        <configuration>
-                            <release>${java.class.version}</release>
-                        </configuration>
                     </execution>
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <phase>process-sources</phase>
-                        <goals>
-                            <goal>checkstyle</goal>
-                        </goals>
-                        <configuration>
-                            <failsOnError>true</failsOnError>
-                            <consoleOutput>true</consoleOutput>
-                            <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                            <excludeGeneratedSources>true</excludeGeneratedSources>
-                            <excludes>**/*_.java</excludes>
-                            <logViolationsToConsole>true</logViolationsToConsole>
-                            <checkstyleRules>
-                                <module name="Checker">
-                                    <module name="NewlineAtEndOfFile" />
-                                    <module name="LineLength">
-                                        <property name="max" value="150" />
-                                    </module>
-                                    <module name="TreeWalker">
-                                        <module name="RegexpSinglelineJava">
-                                            <property name="format" value="System\.(out|err)\.print(ln)?\(" />
-                                            <property name="ignoreComments" value="true" />
-                                        </module>
-                                        <module name="SuppressionCommentFilter">
-                                            <property name="offCommentFormat" value="// START - ALLOW PRINT STATEMENTS" />
-                                            <property name="onCommentFormat" value="// STOP - ALLOW PRINT STATEMENTS" />
-                                        </module>
-                                    </module>
-
-                                    <!-- File location is specified in root pom.xml via ${checkstyle.suppressions.location} -->
-                                    <module name="SuppressionFilter">
-                                        <property name="file" value="${checkstyle.suppressions.location}" />
-                                        <property name="optional" value="true" />
-                                    </module>
-                                </module>
-                            </checkstyleRules>
-                        </configuration>
-                    </execution>
-                </executions>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -2151,7 +2174,7 @@
                                     <version>[3.3.9,)</version>
                                 </requireMavenVersion>
                                 <requireJavaVersion>
-                                    <version>[11,)</version>
+                                    <version>[${javaVersion},)</version>
                                 </requireJavaVersion>
                             </rules>
                         </configuration>
@@ -2211,9 +2234,8 @@
                 -->
                 <configuration>
                     <quiet>true</quiet>
-                    <release>${java.class.version}</release>
                     <links>
-                        <link>https://docs.oracle.com/en/java/javase/17/docs/api/</link>
+                        <link>https://docs.oracle.com/en/java/javase/${javaVersion}/docs/api/</link>
                         <link>https://jakarta.ee/specifications/persistence/${jakarta.persistence.level}/apidocs/</link>
                     </links>
                     <skippedModules>openjpa-maven-plugin</skippedModules>
