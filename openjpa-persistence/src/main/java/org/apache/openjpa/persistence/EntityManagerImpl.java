@@ -2361,6 +2361,7 @@ public class EntityManagerImpl
      */
     @Override
     public Map<String, Object> getProperties() {
+        assertNotCloseInvoked();
         if (properties != null) {
             return properties;
         }
