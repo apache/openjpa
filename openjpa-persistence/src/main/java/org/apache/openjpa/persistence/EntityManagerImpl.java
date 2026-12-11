@@ -1202,6 +1202,7 @@ public class EntityManagerImpl
         assertValidAttchedEntity(REFRESH, entity);
 
         _broker.assertWriteOperation();
+        properties = cloneProperties(properties);
         configureCurrentCacheModes(pushFetchPlan(), properties);
         configureCurrentFetchPlan(getFetchPlan(), properties, mode, true);
         DataCacheRetrieveMode rmode = getFetchPlan().getCacheRetrieveMode();
@@ -2486,7 +2487,8 @@ public class EntityManagerImpl
     /**
      * Populate the fetch configuration with specified cache mode properties.
      * The cache mode properties modify the fetch configuration and remove those
-     * properties. This method should be called <em>before</em> the fetch configuration of the current
+     * properties, so callers must pass a copy of a map they received from the application.
+     * This method should be called <em>before</em> the fetch configuration of the current
      * context has been pushed.
      * @param fetch the fetch configuration of the current context. Not the
      * new configuration pushed (and later popped) during a single operation.
