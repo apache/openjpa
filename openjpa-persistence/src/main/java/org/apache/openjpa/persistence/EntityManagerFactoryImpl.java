@@ -919,21 +919,23 @@ public class EntityManagerFactoryImpl
     			}
     		}
     		return result;
-    	} catch (Exception ex) {
-    		if (jtaTransaction) {
-    			if (startedTransaction) {
-    				broker.rollback();
-    			} else {
-    				broker.setRollbackOnly();
-    			}
-    		} else {
-    			try {
+    	} catch (Throwable ex) {
+    		// roll back and rethrow the exception or error of the function or
+    		// of the commit unchanged, as required by the specification
+    		try {
+    			if (jtaTransaction) {
+    				if (startedTransaction) {
+    					broker.rollback();
+    				} else {
+    					broker.setRollbackOnly();
+    				}
+    			} else if (em.getTransaction().isActive()) {
     				em.getTransaction().rollback();
-    			} catch (Exception rollbackEx) {
-    				// Transaction may already be rolled back
     			}
+    		} catch (Exception rollbackEx) {
+    			ex.addSuppressed(rollbackEx);
     		}
-    		throw new PersistenceException(ex.getMessage(), new Throwable[] {ex}, null, true);
+    		throw ex;
     	} finally {
     		em.close();
     	}

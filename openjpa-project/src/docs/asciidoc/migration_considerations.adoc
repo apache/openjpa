@@ -50,6 +50,14 @@ A change made in place to state that `equals()` of its type, or of the elements 
 Set `openjpa.Compatibility=CompareConvertedValuesByEquals=false` (default ``true``) to write such an attribute at every flush as before.
 Each such comparison converts the attribute twice and the saved column value back once.
 
+[[jpa_4.3_CallInTransactionExceptions]]
+==== Exceptions of runInTransaction and callInTransaction
+`EntityManagerFactory.runInTransaction` and `callInTransaction` now rethrow the exception thrown by the function, or by the commit, unchanged after the transaction is rolled back, as required by the specification (OPENJPA-3126).
+Before, every such exception was wrapped in an `org.apache.openjpa.persistence.PersistenceException`.
+Code that catches `PersistenceException` around these calls to handle exceptions of the function must catch the exception types the function throws instead.
+A failed commit is reported as `jakarta.persistence.RollbackException`.
+An `Error` thrown by the function now also rolls the transaction back.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
