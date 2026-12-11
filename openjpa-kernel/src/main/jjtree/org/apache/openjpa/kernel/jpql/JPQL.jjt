@@ -527,7 +527,8 @@ void outer_join() #OUTERJOIN : { }
 
 void join_on_clause() #JOINON : { }
 {
-	<ON> "(" conditional_expression() ")"
+	// a parenthesized condition is matched by conditional_primary()
+	<ON> conditional_expression()
 }
 
 
