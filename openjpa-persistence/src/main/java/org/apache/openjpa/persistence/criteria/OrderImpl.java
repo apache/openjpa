@@ -29,13 +29,12 @@ import jakarta.persistence.criteria.Order;
  *
  */
 class OrderImpl implements Order, CriteriaExpression {
-	private boolean _ascending;
+	private final boolean _ascending;
 	private final ExpressionImpl<?> e;
-	private Nulls _nullPrecedence = Nulls.NONE;
+	private final Nulls _nullPrecedence;
 
 	public OrderImpl(Expression<?> e, boolean asc) {
-		this.e = (ExpressionImpl<?>) e;
-		_ascending = asc;
+		this(e, asc, Nulls.NONE);
 	}
 
 	public OrderImpl(Expression<?> e) {
@@ -60,8 +59,7 @@ class OrderImpl implements Order, CriteriaExpression {
 
 	@Override
     public Order reverse() {
-		_ascending = !_ascending;
-		return this;
+		return new OrderImpl(e, !_ascending, _nullPrecedence);
 	}
 
     @Override
