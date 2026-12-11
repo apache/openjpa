@@ -460,6 +460,36 @@ public interface FetchConfiguration
     int requiresFetch(FieldMetaData fm);
 
     /**
+     * Affirms if the given field is in the default fetch group <em>as far as this configuration is
+     * concerned</em>. Identical to {@link FieldMetaData#isInDefaultFetchGroup()} unless a fetch graph constrains
+     * the path this configuration sits at, in which case that path has no default fetch group and only the
+     * attributes the graph specifies are fetched.
+     *
+     * @see #setGraphConstrainedPaths
+     */
+    default boolean isInDefaultFetchGroup(FieldMetaData fm) {
+        return fm.isInDefaultFetchGroup();
+    }
+
+    /**
+     * Declares the paths a fetch graph constrains, so that the default fetch group is suppressed at them and
+     * retained everywhere else. Only a <em>fetch</em> graph suppresses the default fetch group; a load graph
+     * augments it and therefore declares no paths. Passing null means no fetch graph is in effect.
+     *
+     * <p>Each path is the sequence of traversed relation fields from the type the graph is rooted at, as
+     * {@link FieldMetaData#getFullName(boolean)} joined by <code>/</code>; the empty path is the root type
+     * itself, which a fetch graph always constrains. Paths are what is declared rather than type names because
+     * a graph can reach the same type along two paths and constrain only one of them. A relation the graph
+     * names without a subgraph for contributes no path, so the type it refers to keeps its default fetch group,
+     * as the specification requires.
+     *
+     * @param paths the constrained paths, or null for no fetch graph
+     * @see #isInDefaultFetchGroup
+     */
+    default void setGraphConstrainedPaths(Set<String> paths) {
+    }
+
+    /**
      * Return false if we know that the object being fetched with this
      * configuration does not require a load, because this configuration came
      * from a traversal of a {@link #FETCH_REF} field.
