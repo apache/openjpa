@@ -42,6 +42,7 @@ import jakarta.persistence.criteria.Subquery;
 
 import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
+import org.apache.openjpa.kernel.exps.DateTimeExtractPart;
 import org.apache.openjpa.kernel.exps.ExpressionFactory;
 import org.apache.openjpa.kernel.exps.Literal;
 import org.apache.openjpa.kernel.exps.Value;
@@ -490,6 +491,31 @@ class Expressions {
         @Override
         public StringBuilder asValue(AliasContext q) {
             return Expressions.asValue(q, "EXTRACT(" + field.name() + " FROM ", e, CLOSE_BRACE);
+        }
+    }
+
+    public static class ExtractPart<N> extends UnaryFunctionalExpression<N> {
+        private final DateTimeExtractPart part;
+
+        public ExtractPart(Class<N> resultType, DateTimeExtractPart part, Expression<?> temporal) {
+            super(resultType, temporal);
+            this.part = part;
+        }
+
+        public DateTimeExtractPart getPart() {
+            return part;
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            Value value = factory.getDateTimePart(part, Expressions.toValue(e, factory, q));
+            value.setImplicitType(getJavaType());
+            return value;
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            return Expressions.asValue(q, "EXTRACT(" + part.name() + " FROM ", e, CLOSE_BRACE);
         }
     }
 
