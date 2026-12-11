@@ -102,6 +102,32 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
     }
 
     @Test
+    void getPropertiesAfterClose() {
+        EntityManager em = emf.createEntityManager();
+        em.close();
+        try {
+            em.getProperties();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+    }
+
+    @Test
+    void getPropertiesAfterCloseWhenPropertiesWereRead() {
+        // the first call caches the properties, a later call must still check the state
+        EntityManager em = emf.createEntityManager();
+        assertFalse(em.getProperties().isEmpty());
+        em.close();
+        try {
+            em.getProperties();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+    }
+
+    @Test
     void queryGetFlushModeAfterClose() {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
