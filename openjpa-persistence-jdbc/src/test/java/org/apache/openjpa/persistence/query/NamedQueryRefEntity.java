@@ -20,6 +20,7 @@ package org.apache.openjpa.persistence.query;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.NamedNativeQueries;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
@@ -40,11 +41,19 @@ import jakarta.persistence.Table;
         query = "select o.name from NamedQueryRefEntity o",
         resultClass = String.class),
     @NamedQuery(name = "NQRef.untyped",
-        query = "select o from NamedQueryRefEntity o where o.name = 'x'")
+        query = "select o from NamedQueryRefEntity o where o.name = 'x'"),
+    @NamedQuery(name = "NQRef.untypedPairs",
+        query = "select o.id, o.name from NamedQueryRefEntity o"),
+    @NamedQuery(name = "NQRef.rename",
+        query = "update NamedQueryRefEntity o set o.name = 'y'")
 })
-@NamedNativeQuery(name = "NQRef.native",
-    query = "select id, name from NQ_REF_ENTITY",
-    resultClass = NamedQueryRefEntity.class)
+@NamedNativeQueries({
+    @NamedNativeQuery(name = "NQRef.native",
+        query = "select id, name from NQ_REF_ENTITY",
+        resultClass = NamedQueryRefEntity.class),
+    @NamedNativeQuery(name = "NQRef.nativeUntyped",
+        query = "select id, name from NQ_REF_ENTITY")
+})
 public class NamedQueryRefEntity {
 
     @Id
