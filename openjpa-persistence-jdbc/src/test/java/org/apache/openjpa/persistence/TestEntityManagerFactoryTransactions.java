@@ -26,12 +26,15 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.RollbackException;
 
 public class TestEntityManagerFactoryTransactions {
 	
@@ -89,6 +92,73 @@ public class TestEntityManagerFactoryTransactions {
 		} catch (Throwable t) {
 			assertTrue(t.getMessage().startsWith("some-exception"));
 		}
+	}
+
+    /**
+     * OPENJPA-3126: the exception thrown by the function is rethrown
+     * unchanged after the transaction is rolled back.
+     */
+    @Test
+    void callInTransactionRethrowsExceptionOfFunction() {
+		IllegalArgumentException thrown = new IllegalArgumentException("from work");
+		RuntimeException caught = assertThrows(RuntimeException.class, () -> emf.callInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+
+		caught = assertThrows(RuntimeException.class, () -> emf.runInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+
+		EntityManager em = emf.createEntityManager();
+		assertNull(em.find(Country.class, 49));
+		em.close();
+	}
+
+    /**
+     * OPENJPA-3126: an error thrown by the function also rolls the
+     * transaction back and is rethrown unchanged.
+     */
+    @Test
+    void callInTransactionRethrowsErrorOfFunction() {
+		AssertionError thrown = new AssertionError("from work");
+		AssertionError caught = assertThrows(AssertionError.class, () -> emf.runInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			em.flush();
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+
+		EntityManager em = emf.createEntityManager();
+		assertNull(em.find(Country.class, 49));
+		em.close();
+	}
+
+    /**
+     * OPENJPA-3126: callInTransaction returns the instance returned by the
+     * function for an enhanced entity.
+     */
+    @Test
+    void callInTransactionReturnsResultOfFunction() {
+		Country created = new Country(41, "Switzerland");
+		Country returned = emf.callInTransaction(em -> {
+			em.persist(created);
+			return created;
+		});
+		assertSame(created, returned);
+	}
+
+    /**
+     * OPENJPA-3126: an exception thrown by the commit is rethrown as it is.
+     */
+    @Test
+    void callInTransactionRethrowsExceptionOfCommit() {
+		emf.runInTransaction(em -> em.persist(new Country(39, "Italy")));
+		assertThrows(RollbackException.class,
+			() -> emf.runInTransaction(em -> em.persist(new Country(39, "Italy"))));
 	}
 
     /**
