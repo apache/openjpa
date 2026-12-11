@@ -26,9 +26,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.SynchronizationType;
+import jakarta.transaction.TransactionManager;
 
+import org.apache.openjpa.jta.JTAManagedRuntime;
+import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,6 +81,73 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
         } catch (IllegalStateException e) {
             // expected
         }
+    }
+
+    /**
+     * createEntityManager(SynchronizationType) with SYNCHRONIZED on a
+     * RESOURCE_LOCAL EMF must throw IllegalStateException as well.
+     */
+    @Test
+    void createEMSyncTypeSynchronizedThrowsIllegalState() {
+        try {
+            emf.createEntityManager(SynchronizationType.SYNCHRONIZED);
+            fail("createEntityManager(SYNCHRONIZED) on RESOURCE_LOCAL EMF "
+                + "should throw IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+    }
+
+    /**
+     * createEntityManager(SynchronizationType, Map) with SYNCHRONIZED on a
+     * RESOURCE_LOCAL EMF must throw IllegalStateException as well.
+     */
+    @Test
+    void createEMSyncTypeMapSynchronizedThrowsIllegalState() {
+        Map<String, Object> props = new HashMap<>();
+        try {
+            emf.createEntityManager(SynchronizationType.SYNCHRONIZED, props);
+            fail("createEntityManager(SYNCHRONIZED, Map) on RESOURCE_LOCAL "
+                + "EMF should throw IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+    }
+
+    /**
+     * createEntityManager(SynchronizationType) with SYNCHRONIZED on a JTA
+     * EMF still returns an open EntityManager.
+     */
+    @Test
+    void createEMSyncTypeSynchronizedOnJta() throws Exception {
+        OpenJPAEntityManagerFactorySPI jtaEmf = createEMF(AllFieldTypes.class,
+            "openjpa.TransactionMode", "managed",
+            "openjpa.ManagedRuntime", JTAManagedRuntime.class.getName());
+        TransactionManager tm = jtaEmf.getConfiguration()
+            .getManagedRuntimeInstance().getTransactionManager();
+        tm.begin();
+        try {
+            EntityManager em = jtaEmf.createEntityManager(SynchronizationType.SYNCHRONIZED);
+            assertTrue(em.isOpen());
+            em.close();
+            em = jtaEmf.createEntityManager(SynchronizationType.SYNCHRONIZED, new HashMap<>());
+            assertTrue(em.isOpen());
+            em.close();
+        } finally {
+            tm.rollback();
+            jtaEmf.close();
+        }
+    }
+
+    /**
+     * createEntityManager(Map) on a RESOURCE_LOCAL EMF is not affected by
+     * the SynchronizationType check.
+     */
+    @Test
+    void createEMWithMapOnResourceLocal() {
+        EntityManager em = emf.createEntityManager(new HashMap<>());
+        assertTrue(em.isOpen());
+        em.close();
     }
 
     /**
