@@ -1528,9 +1528,12 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             joined = !canJoin;
             fms = subMapping.getDefinedFieldMappings();
             for (FieldMapping fm : fms) {
-                // make sure in one of configured fetch groups
+                // make sure in one of configured fetch groups; the fetch configuration, not the metadata,
+                // decides whether the field is in the default fetch group, because a fetch graph suppresses
+                // that group for the paths it constrains -- asking the metadata instead would report the
+                // field eagerly fetched and select it regardless of the graph
                 if (fetch.requiresFetch(fm) != FetchConfiguration.FETCH_LOAD
-                        && ((!fm.isInDefaultFetchGroup()
+                        && ((!fetch.isInDefaultFetchGroup(fm)
                         && fm.isDefaultFetchGroupExplicit())
                         || fm.supportsSelect(sel, Select.TYPE_TWO_PART, sm, this,
                         fetch) <= 0))

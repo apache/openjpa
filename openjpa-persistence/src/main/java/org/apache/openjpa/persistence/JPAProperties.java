@@ -65,6 +65,14 @@ public class JPAProperties {
 
     public static final String QUERY_TIMEOUT        = PREFIX + "query.timeout";
 
+    /**
+     * Names of the two entity graph hints defined by the JPA specification. Both accept a
+     * {@link jakarta.persistence.EntityGraph} value, or the name of a named entity graph, either as a query
+     * hint or as a property of the {@code find(Class, Object, Map)} operation.
+     */
+    public static final String FETCH_GRAPH          = PREFIX + "fetchgraph";
+    public static final String LOAD_GRAPH           = PREFIX + "loadgraph";
+
     public static final String CACHE_MODE           = PREFIX + "sharedCache.mode";
     public static final String CACHE_STORE_MODE     = PREFIX + "cache.storeMode";
     public static final String CACHE_RETRIEVE_MODE  = PREFIX + "cache.retrieveMode";
