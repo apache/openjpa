@@ -964,8 +964,9 @@ public class EntityManagerFactoryImpl
      * type by the metadata parsers, exactly as {@code createNamedQuery(name, resultClass)} would do.
      * Named queries without any declared result type (i.e. a JPQL {@code @NamedQuery} without
      * {@code resultClass}, or a query declared in XML - the bundled orm_3_2 schema does not allow a
-     * {@code result-class} attribute on {@code named-query}) are never returned, for any result type
-     * including {@code Object.class}, because their result type cannot be proven.
+     * {@code result-class} attribute on {@code named-query}) are returned only for
+     * {@code Object.class}, which means all queries, with {@code Object} as their result type.
+     * For any other result type they are skipped, because their result type cannot be proven.
      * <p>
      * The hints carried by the returned references are the hints of the named query, including the
      * OpenJPA specific hints synthesized by the parsers (e.g. {@code openjpa.FetchPlan.ReadLockMode}
@@ -988,6 +989,9 @@ public class EntityManagerFactoryImpl
             Class<?> declared = qmd.getResultType();
             if (declared == null) {
                 declared = qmd.getCandidateType();
+            }
+            if (declared == null && resultType == Object.class) {
+                declared = Object.class;
             }
             if (declared == null || !resultType.isAssignableFrom(declared)) {
                 continue;

@@ -2977,7 +2977,11 @@ public class EntityManagerImpl
 			throw new IllegalArgumentException("TypedQueryReference name must not be null");
 		}
 		Class<? extends T> resultType = reference.getResultType();
-		Query query = (resultType == null) ? createNamedQuery(name) : createNamedQuery(name, resultType);
+		// Object as result type comes from getNamedQueries(Object.class) for a query that declares
+		// no result type; setting it as result class would turn a native multi-column row into its
+		// first column and reject bulk updates, so the query runs as declared
+		Query query = (resultType == null || resultType == Object.class)
+			? createNamedQuery(name) : createNamedQuery(name, resultType);
 		Map<String, Object> hints = reference.getHints();
 		if (hints != null) {
 			try {
