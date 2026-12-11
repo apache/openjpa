@@ -2093,6 +2093,25 @@ class TestTypesafeCriteria extends CriteriaTest {
     }
 
     @Test
+    void criteriaOrderReverse() {
+        String jpql = "SELECT u.name FROM CompUser u ORDER BY u.name DESC NULLS FIRST";
+        CriteriaQuery<String> q = cb.createQuery(String.class);
+        Root<CompUser> r = q.from(CompUser.class);
+        jakarta.persistence.criteria.Order asc =
+            cb.asc(r.get("name"), jakarta.persistence.criteria.Nulls.FIRST);
+        jakarta.persistence.criteria.Order reversed = asc.reverse();
+
+        assertNotSame(asc, reversed);
+        assertTrue(asc.isAscending());
+        assertFalse(reversed.isAscending());
+        assertSame(asc.getExpression(), reversed.getExpression());
+        assertEquals(jakarta.persistence.criteria.Nulls.FIRST, reversed.getNullPrecedence());
+
+        q.select(r.<String>get("name")).orderBy(reversed);
+        assertEquivalence(q, jpql);
+    }
+
+    @Test
     void criteriaListPredicates() {
         String jpql = "SELECT u FROM CompUser u WHERE u.age > 20 AND u.name LIKE 'S%'";
         CriteriaQuery<CompUser> q = cb.createQuery(CompUser.class);
