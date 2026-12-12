@@ -25,6 +25,7 @@ import java.util.Map;
 
 import jakarta.persistence.CacheRetrieveMode;
 import jakarta.persistence.CacheStoreMode;
+import jakarta.persistence.LockModeType;
 
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.persistence.JPAProperties;
@@ -229,6 +230,35 @@ class TestRefresh extends SingleEMTestCase {
         assertEquals(CacheStoreMode.USE, mode);
         mode = em.getProperties().get(JPAProperties.CACHE_RETRIEVE_MODE);
         assertEquals(CacheRetrieveMode.USE, mode);
+    }
+
+    /**
+     * Refresh must not modify the properties map passed by the caller.
+     */
+    @Test
+    void refreshDoesNotModifyProperties() {
+        em.getTransaction().begin();
+        Item item = new Item();
+        item.setItemData("Test Data");
+        em.persist(item);
+        em.flush();
+
+        Map<String, Object> properties = new HashMap<>();
+        properties.put(JPAProperties.CACHE_STORE_MODE, CacheStoreMode.REFRESH);
+        properties.put(JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.BYPASS);
+        em.refresh(item, properties);
+        assertEquals(2, properties.size());
+        assertEquals(CacheStoreMode.REFRESH, properties.get(JPAProperties.CACHE_STORE_MODE));
+        assertEquals(CacheRetrieveMode.BYPASS, properties.get(JPAProperties.CACHE_RETRIEVE_MODE));
+
+        em.refresh(item, LockModeType.NONE, properties);
+        assertEquals(2, properties.size());
+
+        // an immutable map must be accepted as well
+        em.refresh(item, Map.of(JPAProperties.CACHE_STORE_MODE, CacheStoreMode.REFRESH));
+        em.refresh(item, LockModeType.NONE, Map.of(JPAProperties.CACHE_STORE_MODE, CacheStoreMode.REFRESH));
+        assertEquals("Test Data", item.getItemData());
+        em.getTransaction().rollback();
     }
 
     void assertCached(Class<?> cls, Object oid) {

@@ -224,6 +224,22 @@ public class TestEJBQLFunction extends AbstractTestCase {
     }
 
     @Test
+    void concatFuncMoreThanThreeArguments() {
+        EntityManager em = currentEntityManager();
+
+        List<?> result = em.createQuery("SELECT CONCAT(e.name, '-', 'a', 'b') FROM CompUser e "
+            + "WHERE e.name = 'Seetha'").getResultList();
+        assertEquals(List.of("Seetha-ab"), result);
+
+        result = em.createQuery("SELECT e.name FROM CompUser e "
+            + "WHERE CONCAT(e.name, '-', e.computerName, '-', e.address.city) = 'Seetha-MAC-SF'")
+            .getResultList();
+        assertEquals(List.of("Seetha"), result);
+
+        endEm(em);
+    }
+
+    @Test
     void trimFunc3() {
         EntityManager em = currentEntityManager();
         startTx(em);

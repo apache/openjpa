@@ -263,6 +263,44 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
     }
 
     /**
+     * Test JOIN ... ON condition clause without parentheses around the condition.
+     */
+    @Test
+    void joinOnExpressionWithoutParentheses() {
+        EntityManager em = emf.createEntityManager();
+
+        assertEquals(1, em.createQuery(
+            "SELECT o FROM TOrder o INNER JOIN o.lineItems l ON l.quantity > 5",
+            TOrder.class).getResultList().size());
+
+        assertEquals(List.of(3), em.createQuery(
+            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity > 2 AND l.quantity < 5"
+                + " WHERE o.id IS NOT NULL",
+            Integer.class).getResultList());
+
+        assertEquals(List.of(3), em.createQuery(
+            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON (l.quantity > 2) AND l.quantity < 5",
+            Integer.class).getResultList());
+
+        assertEquals(List.of(1), em.createQuery(
+            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity < 5"
+                + " JOIN l.product p ON p.name = 'Hardware X' OR p.name = 'Software B'",
+            Integer.class).getResultList());
+
+        assertEquals(List.of(1), em.createQuery(
+            "SELECT l.quantity FROM TOrder o LEFT JOIN o.lineItems l ON l.quantity < 5"
+                + " JOIN l.product p ON p.name = 'Hardware X' ORDER BY l.quantity",
+            Integer.class).getResultList());
+
+        assertEquals(1, em.createQuery(
+            "SELECT o FROM TOrder o WHERE EXISTS (SELECT l FROM TOrder o2 JOIN o2.lineItems l"
+                + " ON l.quantity = 10 WHERE o2 = o)",
+            TOrder.class).getResultList().size());
+
+        em.close();
+    }
+
+    /**
      * Test that embeddable objects returned from query projections are not managed.
      * Corresponds to TCK embeddableNotManagedTest
      */
