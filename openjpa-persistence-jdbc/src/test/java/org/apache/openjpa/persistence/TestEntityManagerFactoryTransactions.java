@@ -28,8 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -63,59 +61,45 @@ public class TestEntityManagerFactoryTransactions {
 			em.persist(c);
 			return c;
 		});
-		EntityManager em = emf.createEntityManager();
-		Country c1 = em.find(Country.class, 250l);
-		assertNotNull(c1);
-		assertEquals(country.getId(), c1.getId());
-		assertEquals("France", c1.getName());
-		em.close();
+		try (EntityManager em = emf.createEntityManager()) {
+			Country c1 = em.find(Country.class, 250l);
+			assertNotNull(c1);
+			assertEquals(country.getId(), c1.getId());
+			assertEquals("France", c1.getName());
+		}
 	}
 
     @Test
     void runInTransaction() {
 		Country a = new Country(36, "Australia");
 		emf.runInTransaction(em -> em.persist(a));
-		EntityManager em = emf.createEntityManager();
-		assertNotNull(em.find(Country.class, 36));
-		em.close();
+		assertNotNull(emf.callInTransaction(em -> em.find(Country.class, 36)));
 	}
 
     @Test
     void callInTransactionException() {
-		try {
-			Country b = new Country(44, "Bahamas");
-			emf.runInTransaction(em -> {
-				em.persist(b);
-				throw new IllegalStateException("some-exception");
-			});
-			fail("Should have rethrown exception");
-		} catch (Throwable t) {
-			assertTrue(t.getMessage().startsWith("some-exception"));
-		}
+		Country b = new Country(44, "Bahamas");
+		final IllegalStateException ise = new IllegalStateException("some-exception");
+		Throwable t = assertThrows(IllegalStateException.class, 
+				() -> emf.callInTransaction(em -> {
+					em.persist(b);
+					throw ise;
+				}));
+		assertSame(ise, t);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 44)));
 	}
 
-    /**
-     * OPENJPA-3126: the exception thrown by the function is rethrown
-     * unchanged after the transaction is rolled back.
-     */
     @Test
-    void callInTransactionRethrowsExceptionOfFunction() {
-		IllegalArgumentException thrown = new IllegalArgumentException("from work");
-		RuntimeException caught = assertThrows(RuntimeException.class, () -> emf.callInTransaction(em -> {
-			em.persist(new Country(49, "Germany"));
-			throw thrown;
-		}));
-		assertSame(thrown, caught);
-
-		caught = assertThrows(RuntimeException.class, () -> emf.runInTransaction(em -> {
-			em.persist(new Country(49, "Germany"));
-			throw thrown;
-		}));
-		assertSame(thrown, caught);
-
-		EntityManager em = emf.createEntityManager();
-		assertNull(em.find(Country.class, 49));
-		em.close();
+    void runInTransactionException() {
+		Country b = new Country(44, "Bahamas");
+		final IllegalStateException ise = new IllegalStateException("some-exception");
+		Throwable t = assertThrows(IllegalStateException.class, 
+				() -> emf.runInTransaction(em -> {
+					em.persist(b);
+					throw ise;
+				}));
+		assertSame(ise, t);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 44)));
 	}
 
     /**
@@ -123,7 +107,23 @@ public class TestEntityManagerFactoryTransactions {
      * transaction back and is rethrown unchanged.
      */
     @Test
-    void callInTransactionRethrowsErrorOfFunction() {
+    void callInTransactionError() {
+		AssertionError thrown = new AssertionError("from work");
+		AssertionError caught = assertThrows(AssertionError.class, () -> emf.callInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			em.flush();
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 49)));
+	}
+
+    /**
+     * OPENJPA-3126: an error thrown by the function also rolls the
+     * transaction back and is rethrown unchanged.
+     */
+    @Test
+    void runInTransactionError() {
 		AssertionError thrown = new AssertionError("from work");
 		AssertionError caught = assertThrows(AssertionError.class, () -> emf.runInTransaction(em -> {
 			em.persist(new Country(49, "Germany"));
@@ -131,10 +131,7 @@ public class TestEntityManagerFactoryTransactions {
 			throw thrown;
 		}));
 		assertSame(thrown, caught);
-
-		EntityManager em = emf.createEntityManager();
-		assertNull(em.find(Country.class, 49));
-		em.close();
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 49)));
 	}
 
     /**
