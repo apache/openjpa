@@ -26,12 +26,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.RollbackException;
 
 public class TestEntityManagerFactoryTransactions {
 	
@@ -60,35 +61,101 @@ public class TestEntityManagerFactoryTransactions {
 			em.persist(c);
 			return c;
 		});
-		EntityManager em = emf.createEntityManager();
-		Country c1 = em.find(Country.class, 250l);
-		assertNotNull(c1);
-		assertEquals(country.getId(), c1.getId());
-		assertEquals("France", c1.getName());
-		em.close();
+		try (EntityManager em = emf.createEntityManager()) {
+			Country c1 = em.find(Country.class, 250l);
+			assertNotNull(c1);
+			assertEquals(country.getId(), c1.getId());
+			assertEquals("France", c1.getName());
+		}
 	}
 
     @Test
     void runInTransaction() {
 		Country a = new Country(36, "Australia");
 		emf.runInTransaction(em -> em.persist(a));
-		EntityManager em = emf.createEntityManager();
-		assertNotNull(em.find(Country.class, 36));
-		em.close();
+		assertNotNull(emf.callInTransaction(em -> em.find(Country.class, 36)));
 	}
 
     @Test
     void callInTransactionException() {
-		try {
-			Country b = new Country(44, "Bahamas");
-			emf.runInTransaction(em -> {
-				em.persist(b);
-				throw new IllegalStateException("some-exception");
-			});
-			fail("Should have rethrown exception");
-		} catch (Throwable t) {
-			assertTrue(t.getMessage().startsWith("some-exception"));
-		}
+		Country b = new Country(44, "Bahamas");
+		final IllegalStateException ise = new IllegalStateException("some-exception");
+		Throwable t = assertThrows(IllegalStateException.class, 
+				() -> emf.callInTransaction(em -> {
+					em.persist(b);
+					throw ise;
+				}));
+		assertSame(ise, t);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 44)));
+	}
+
+    @Test
+    void runInTransactionException() {
+		Country b = new Country(44, "Bahamas");
+		final IllegalStateException ise = new IllegalStateException("some-exception");
+		Throwable t = assertThrows(IllegalStateException.class, 
+				() -> emf.runInTransaction(em -> {
+					em.persist(b);
+					throw ise;
+				}));
+		assertSame(ise, t);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 44)));
+	}
+
+    /**
+     * OPENJPA-3126: an error thrown by the function also rolls the
+     * transaction back and is rethrown unchanged.
+     */
+    @Test
+    void callInTransactionError() {
+		AssertionError thrown = new AssertionError("from work");
+		AssertionError caught = assertThrows(AssertionError.class, () -> emf.callInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			em.flush();
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 49)));
+	}
+
+    /**
+     * OPENJPA-3126: an error thrown by the function also rolls the
+     * transaction back and is rethrown unchanged.
+     */
+    @Test
+    void runInTransactionError() {
+		AssertionError thrown = new AssertionError("from work");
+		AssertionError caught = assertThrows(AssertionError.class, () -> emf.runInTransaction(em -> {
+			em.persist(new Country(49, "Germany"));
+			em.flush();
+			throw thrown;
+		}));
+		assertSame(thrown, caught);
+		assertNull(emf.callInTransaction(em -> em.find(Country.class, 49)));
+	}
+
+    /**
+     * OPENJPA-3126: callInTransaction returns the instance returned by the
+     * function for an enhanced entity.
+     */
+    @Test
+    void callInTransactionReturnsResultOfFunction() {
+		Country created = new Country(41, "Switzerland");
+		Country returned = emf.callInTransaction(em -> {
+			em.persist(created);
+			return created;
+		});
+		assertSame(created, returned);
+	}
+
+    /**
+     * OPENJPA-3126: an exception thrown by the commit is rethrown as it is.
+     */
+    @Test
+    void callInTransactionRethrowsExceptionOfCommit() {
+		emf.runInTransaction(em -> em.persist(new Country(39, "Italy")));
+		assertThrows(RollbackException.class,
+			() -> emf.runInTransaction(em -> em.persist(new Country(39, "Italy"))));
 	}
 
     /**
