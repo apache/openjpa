@@ -20,6 +20,7 @@ package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -36,6 +37,8 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Tests for EMF lifecycle behavior per JPA 3.2 spec:
@@ -54,64 +57,28 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
     /**
      * Per JPA spec 7.3.1, createEntityManager(SynchronizationType) with
-     * UNSYNCHRONIZED on a RESOURCE_LOCAL EMF must throw IllegalStateException.
+     * on a RESOURCE_LOCAL EMF must throw IllegalStateException.
      */
-    @Test
-    void createEMSyncTypeUnsynchronizedThrowsIllegalState() {
-        try {
-            emf.createEntityManager(SynchronizationType.UNSYNCHRONIZED);
-            fail("createEntityManager(UNSYNCHRONIZED) on RESOURCE_LOCAL EMF "
-                + "should throw IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+    @ParameterizedTest
+    @EnumSource(SynchronizationType.class)
+    void createEMSyncTypeThrowsIllegalState(SynchronizationType type) {
+    	assertThrows(IllegalStateException.class, 
+    			() -> emf.createEntityManager(type),
+    			"createEntityManager(" + type + ") on RESOURCE_LOCAL EMF should throw IllegalStateException");
     }
 
     /**
      * Per JPA spec 7.3.1, createEntityManager(SynchronizationType, Map) with
-     * UNSYNCHRONIZED on a RESOURCE_LOCAL EMF must throw IllegalStateException.
+     * on a RESOURCE_LOCAL EMF must throw IllegalStateException.
      */
-    @Test
-    void createEMSyncTypeMapUnsynchronizedThrowsIllegalState() {
+    @ParameterizedTest
+    @EnumSource(SynchronizationType.class)
+    void createEMSyncTypeMapThrowsIllegalState(SynchronizationType type) {
         Map<String, Object> props = new HashMap<>();
-        try {
-            emf.createEntityManager(SynchronizationType.UNSYNCHRONIZED, props);
-            fail("createEntityManager(UNSYNCHRONIZED, Map) on RESOURCE_LOCAL "
-                + "EMF should throw IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
-    }
-
-    /**
-     * createEntityManager(SynchronizationType) with SYNCHRONIZED on a
-     * RESOURCE_LOCAL EMF must throw IllegalStateException as well.
-     */
-    @Test
-    void createEMSyncTypeSynchronizedThrowsIllegalState() {
-        try {
-            emf.createEntityManager(SynchronizationType.SYNCHRONIZED);
-            fail("createEntityManager(SYNCHRONIZED) on RESOURCE_LOCAL EMF "
-                + "should throw IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
-    }
-
-    /**
-     * createEntityManager(SynchronizationType, Map) with SYNCHRONIZED on a
-     * RESOURCE_LOCAL EMF must throw IllegalStateException as well.
-     */
-    @Test
-    void createEMSyncTypeMapSynchronizedThrowsIllegalState() {
-        Map<String, Object> props = new HashMap<>();
-        try {
-            emf.createEntityManager(SynchronizationType.SYNCHRONIZED, props);
-            fail("createEntityManager(SYNCHRONIZED, Map) on RESOURCE_LOCAL "
-                + "EMF should throw IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(
+                IllegalStateException.class,
+                () -> emf.createEntityManager(SynchronizationType.UNSYNCHRONIZED, props),
+    			"createEntityManager(" + type + ", Map) on RESOURCE_LOCAL EMF should throw IllegalStateException");
     }
 
     /**
@@ -145,9 +112,9 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
      */
     @Test
     void createEMWithMapOnResourceLocal() {
-        EntityManager em = emf.createEntityManager(new HashMap<>());
-        assertTrue(em.isOpen());
-        em.close();
+        try (EntityManager em = emf.createEntityManager(new HashMap<>())) {
+        	assertTrue(em.isOpen());
+        }
     }
 
     /**
