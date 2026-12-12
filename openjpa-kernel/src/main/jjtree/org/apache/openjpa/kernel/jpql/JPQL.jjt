@@ -1355,7 +1355,7 @@ void string_cast_function() #STRINGCAST : { }
 
 void concat() #CONCAT : { }
 {
-	<CONCAT> "(" string_expression() <COMMA> string_expression() [ <COMMA> string_expression() ] ")"
+	<CONCAT> "(" string_expression() (<COMMA> string_expression())+ ")"
 }
 
 
