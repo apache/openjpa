@@ -555,6 +555,20 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         return this;
     }
 
+    /**
+     * Applies the entity graph named by a {@code jakarta.persistence.fetchgraph} or
+     * {@code jakarta.persistence.loadgraph} hint to the fetch plan of this query. Because the query pushes its
+     * own fetch plan for the duration of the execution, the graph affects this query only, not the entity
+     * manager it was created from.
+     *
+     * @param value the hint value, either a {@code jakarta.persistence.EntityGraph} or the name of a named
+     * entity graph
+     * @param fetchGraph whether the hint key was the fetch graph one
+     */
+    void applyGraphHint(Object value, boolean fetchGraph) {
+        _em.applyGraphHint(getFetchPlan(), value, fetchGraph);
+    }
+
     @Override
     public Set<String> getSupportedHints() {
         if (_hintHandler == null) {

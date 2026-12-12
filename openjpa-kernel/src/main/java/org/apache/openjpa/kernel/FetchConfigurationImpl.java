@@ -142,6 +142,16 @@ public class FetchConfigurationImpl
         public int writeLockLevel = LOCK_NONE;
         public Set<String> fetchGroups = null;
         public Set<String> fields = null;
+        /**
+         * The paths an entity graph constrains. Non-null only for a fetch plan configured from a fetch graph;
+         * at a constrained path the default fetch group does not apply, the graph alone decides what is
+         * fetched. Every path is the sequence of the traversed relation fields as
+         * {@link FieldMetaData#getFullName(boolean)}, joined by <code>/</code>, so it is the same chain the
+         * {@link #_parent} chain of this configuration spells out. The empty path is the type the graph is
+         * rooted at. Types reached along a path the graph gives no subgraph for are absent and keep their
+         * default fetch group.
+         */
+        public Set<String> graphPaths = null;
         public Set<Class<?>> rootClasses;
         public Set<Object> rootInstances;
         public Map<String,Object> hints = null;
@@ -158,6 +168,11 @@ public class FetchConfigurationImpl
     private FetchConfigurationImpl _parent;
     private String _fromField;
     private Class<?> _fromType;
+    /**
+     * The relation path down to the type fetched by this configuration; derived from {@link #_parent} and
+     * {@link #_fromField}, cached because it is consulted for every field of every select.
+     */
+    private String _path;
     private String _directRelationOwner;
     private boolean _load = true;
     private int _availableRecursion;
@@ -245,6 +260,9 @@ public class FetchConfigurationImpl
         setCacheRetrieveMode(fetch.getCacheRetrieveMode());
         setCacheStoreMode(fetch.getCacheStoreMode());
         addFields(fetch.getFields());
+        if (fetch instanceof FetchConfigurationImpl fetchCfgImpl) {
+            _state.graphPaths = fetchCfgImpl._state.graphPaths;
+        }
 
         // don't use setters because require active transaction
         _state.readLockLevel = fetch.getReadLockLevel();
@@ -1019,7 +1037,7 @@ public class FetchConfigurationImpl
      * Whether our configuration state includes the given field.
      */
     private boolean includes(FieldMetaData fmd) {
-        if ((hasFetchGroupDefault() && fmd.isInDefaultFetchGroup())
+        if ((hasFetchGroupDefault() && isInDefaultFetchGroup(fmd))
         || hasFetchGroupAll()
         || hasField(fmd.getFullName(false))
         || hasExtendedLookupPath(fmd))
@@ -1029,6 +1047,67 @@ public class FetchConfigurationImpl
             if (hasFetchGroup(fg))
                 return true;
         return false;
+    }
+
+    /**
+     * Whether the given field is in the default fetch group <em>as far as this configuration is
+     * concerned</em>. A fetch plan derived from an entity graph that constrains the type now being fetched
+     * has no default fetch group for that type: the graph alone decides what of it is fetched, which
+     * {@link #includes(FieldMetaData)} observes through {@link #hasField(String)}. Types the graph does not
+     * constrain -- in particular the target of a graphed relation that has no subgraph -- keep their
+     * default fetch group.
+     */
+    @Override
+    public boolean isInDefaultFetchGroup(FieldMetaData fmd) {
+        return fmd.isInDefaultFetchGroup() && !constrainsFetchType();
+    }
+
+    /**
+     * Affirms if the fetch graph of this configuration constrains the type currently being fetched, that is,
+     * the path this configuration sits at. The path is spelled out by walking the {@link #_parent} chain and
+     * is exactly the chain the graph was walked to build, so a type reached along two different paths is told
+     * apart -- a cyclic graph reaches the same type both bare and through the cycle, and only the path the
+     * graph gives a subgraph for is constrained.
+     */
+    private boolean constrainsFetchType() {
+        return _state.graphPaths != null && _state.graphPaths.contains(path());
+    }
+
+    /**
+     * The relation path from the type this configuration chain started at down to the type being fetched here,
+     * as the traversed fields {@link FieldMetaData#getFullName(boolean)}, joined by <code>/</code>. Empty for a
+     * top level configuration. Cached because it is consulted for every field of every select; the inputs are
+     * only ever assigned to a fresh clone, so the cache cannot go stale.
+     */
+    private String path() {
+        if (_path == null) {
+            if (_parent == null) {
+                _path = "";
+            } else {
+                String parentPath = _parent.path();
+                _path = parentPath.isEmpty() ? _fromField : parentPath + '/' + _fromField;
+            }
+        }
+        return _path;
+    }
+
+    @Override
+    public void setGraphConstrainedPaths(Set<String> paths) {
+        lock();
+        try {
+            // an empty but non-null set means a fetch graph is in effect that constrains nothing but its root
+            if (paths == null) {
+                _state.graphPaths = null;
+                return;
+            }
+            _state.graphPaths = new HashSet<>(paths);
+            // SQL shaped by the graph must not reach other operations through the SQL cache. Adding the graph
+            // attributes as fields already clears the flag, but a fetch graph can name no attribute at all and
+            // still constrain its root, so clear it here too rather than depend on the graph not being empty.
+            _state.fetchGroupIsPUDefault = false;
+        } finally {
+            unlock();
+        }
     }
 
     private boolean hasExtendedLookupPath(FieldMetaData fmd) {
@@ -1063,7 +1142,7 @@ public class FetchConfigurationImpl
         // calculate fetch groups max
         ClassMetaData meta = fm.getDefiningMetaData();
         int max = Integer.MIN_VALUE;
-        if (fm.isInDefaultFetchGroup())
+        if (isInDefaultFetchGroup(fm))
             max = meta.getFetchGroup(FetchGroup.NAME_DEFAULT).
                 getRecursionDepth(fm);
         String[] groups = fm.getCustomFetchGroups();

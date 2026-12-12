@@ -587,6 +587,24 @@ public class DelegatingFetchConfiguration
     }
 
     @Override
+    public boolean isInDefaultFetchGroup(FieldMetaData fmd) {
+        try {
+            return _fetch.isInDefaultFetchGroup(fmd);
+        } catch (RuntimeException re) {
+            throw translate(re);
+        }
+    }
+
+    @Override
+    public void setGraphConstrainedPaths(Set<String> paths) {
+        try {
+            _fetch.setGraphConstrainedPaths(paths);
+        } catch (RuntimeException re) {
+            throw translate(re);
+        }
+    }
+
+    @Override
     public boolean requiresLoad() {
         try {
             return _fetch.requiresLoad();

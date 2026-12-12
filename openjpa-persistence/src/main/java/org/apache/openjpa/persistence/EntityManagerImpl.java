@@ -36,6 +36,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -723,7 +724,7 @@ public class EntityManagerImpl
         Map<String, Object> properties){
         return find(cls, oid, null, properties);
     }
-    
+
 	@Override
 	public <T> T find(Class<T> cls, Object oid, FindOption... options) {
 		Map<String, Object> props = new HashMap<>();
@@ -770,7 +771,11 @@ public class EntityManagerImpl
             validateFindArguments(cls, oid);
             properties = cloneProperties(properties);
             configureCurrentCacheModes(pushFetchPlan(), properties);
+            GraphHint graph = removeGraphHint(properties, cls);
             configureCurrentFetchPlan(getFetchPlan(), properties, mode, true);
+            if (graph != null) {
+                applyEntityGraph(getFetchPlan(), graph.graph(), graph.fetchGraph());
+            }
             try {
                 oid = _broker.newObjectId(cls, oid);
                 return (T) _broker.find(oid, true, this);
@@ -2730,22 +2735,45 @@ public class EntityManagerImpl
 	}
 
 	/**
-	 * Applies the given entity graph to the given (already pushed) fetch plan as a load graph, and raises the
-	 * plan's maximum fetch depth if - and only if - the graph is nested deeper than the currently configured
-	 * finite depth. A max fetch depth of {@link FetchPlan#DEPTH_INFINITE} already covers any graph and is never
-	 * lowered.
+	 * Applies the given entity graph to the given (already pushed) fetch plan as a <em>load</em> graph.
 	 */
 	private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph) {
+		applyEntityGraph(fetch, graph, false);
+	}
+
+	/**
+	 * Applies the given entity graph to the given (already pushed) fetch plan, and raises the plan's maximum
+	 * fetch depth if - and only if - the graph is nested deeper than the currently configured finite depth. A
+	 * max fetch depth of {@link FetchPlan#DEPTH_INFINITE} already covers any graph and is never lowered.
+	 *
+	 * <p>As a <em>load</em> graph the graph only augments the declared fetch behaviour, so the default fetch
+	 * group is left untouched. As a <em>fetch</em> graph it additionally replaces the default fetch group of
+	 * every type the graph constrains, which is done by handing those types' <em>paths</em> to the kernel: the
+	 * relation fields walked to reach them, exactly as {@link org.apache.openjpa.kernel.FetchConfiguration}
+	 * spells the chain it traverses. A path is used rather than a type name because a graph can reach the same
+	 * type along two paths and constrain only one of them, which is precisely what a cyclic graph does. A
+	 * relation the graph names but gives no subgraph for contributes no path, so the type it refers to keeps
+	 * its default fetch group, as the specification requires.
+	 *
+	 * @param fetchGraph whether to interpret the graph as a fetch graph rather than as a load graph
+	 */
+	private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph, boolean fetchGraph) {
 		MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
 		ClassMetaData meta = toMetaData(repos, graph.getEntityType());
 		if (meta == null) {
 			return;
 		}
+		// a fetch graph always constrains its root: what the graph does not name there is lazy.
+		// null means "no fetch graph", which is the load graph case.
+		Set<String> constrained = fetchGraph ? new HashSet<>(Set.of("")) : null;
 		int depth = applyGraphNodes(fetch, meta, graph.getAttributeNodes(), repos,
-			Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>()));
+			Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>()), "", constrained);
 		int max = fetch.getMaxFetchDepth();
 		if (max != FetchPlan.DEPTH_INFINITE && max < depth) {
 			fetch.setMaxFetchDepth(depth);
+		}
+		if (fetchGraph) {
+			((FetchPlanImpl) fetch).getDelegate().setGraphConstrainedPaths(constrained);
 		}
 	}
 
@@ -2754,10 +2782,13 @@ public class EntityManagerImpl
 	 * subgraphs. Nodes that do not name a persistent attribute of the given type are silently skipped, so a
 	 * loosely declared named entity graph cannot turn a find() into a hard failure.
 	 *
+	 * @param prefix the path walked down to the given type, empty at the graph root
+	 * @param constrained collects the paths of the types the graph constrains; null to collect nothing, which
+	 * is the case for a load graph
 	 * @return the number of relation levels spanned by the given nodes, 0 if there are none
 	 */
 	private int applyGraphNodes(FetchPlan fetch, ClassMetaData meta, List<AttributeNode<?>> nodes,
-		MetaDataRepository repos, Set<Object> path) {
+		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained) {
 		if (meta == null || nodes == null || nodes.isEmpty()) {
 			return 0;
 		}
@@ -2772,10 +2803,18 @@ public class EntityManagerImpl
 			fetch.addField(fmd.getFullName(false));
 			ValueMetaData element = fmd.getElement();
 			ValueMetaData key = fmd.getKey();
+			// a subgraph means the type reached through this relation is constrained by the graph; the
+			// relation name is the only path component the kernel needs, the type plays no part in the key
+			String child = prefix.isEmpty() ? fmd.getFullName(false)
+				: prefix + '/' + fmd.getFullName(false);
+			boolean subgraphed = node.getSubgraphs() != null && !node.getSubgraphs().isEmpty();
+			if (constrained != null && subgraphed) {
+				constrained.add(child);
+			}
 			depth = Math.max(depth, 1 + applySubgraphs(fetch, node.getSubgraphs(),
-				(element == null) ? null : element.getDeclaredType(), repos, path));
+				(element == null) ? null : element.getDeclaredType(), repos, path, child, constrained));
 			depth = Math.max(depth, 1 + applySubgraphs(fetch, node.getKeySubgraphs(),
-				(key == null) ? null : key.getDeclaredType(), repos, path));
+				(key == null) ? null : key.getDeclaredType(), repos, path, child, constrained));
 		}
 		return depth;
 	}
@@ -2786,10 +2825,12 @@ public class EntityManagerImpl
 	 * the owning value is used instead. Recursion is bounded by a path scoped identity guard, so a graph that
 	 * references itself terminates while a subgraph shared by sibling branches is still expanded.
 	 *
+	 * @param prefix the path walked down to the given subgraphs
+	 * @param constrained collects the paths of the types the graph constrains; null to collect nothing
 	 * @return the number of relation levels spanned below the given subgraphs
 	 */
 	private int applySubgraphs(FetchPlan fetch, Map<Class, Subgraph> subgraphs, Class<?> fallbackType,
-		MetaDataRepository repos, Set<Object> path) {
+		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained) {
 		int depth = 0;
 		if (subgraphs == null || subgraphs.isEmpty()) {
 			return depth;
@@ -2803,7 +2844,8 @@ public class EntityManagerImpl
 				if (subMeta == null) {
 					subMeta = toMetaData(repos, fallbackType);
 				}
-				depth = Math.max(depth, applyGraphNodes(fetch, subMeta, sub.getAttributeNodes(), repos, path));
+				depth = Math.max(depth, applyGraphNodes(fetch, subMeta, sub.getAttributeNodes(), repos,
+					path, prefix, constrained));
 			} finally {
 				path.remove(sub);
 			}
@@ -2814,6 +2856,86 @@ public class EntityManagerImpl
 	private ClassMetaData toMetaData(MetaDataRepository repos, Class<?> cls) {
 		return (cls == null) ? null : repos.getMetaData(cls, _broker.getClassLoader(), false);
 	}
+
+    /**
+     * An entity graph together with the way it is to be interpreted.
+     *
+     * @param graph the graph
+     * @param fetchGraph whether to read it as a fetch graph, which also suppresses the default fetch group of
+     * every type it constrains, rather than as a load graph, which only augments it
+     */
+    private record GraphHint(EntityGraphImpl<?> graph, boolean fetchGraph) {
+    }
+
+    /**
+     * Removes the {@code jakarta.persistence.fetchgraph} and {@code jakarta.persistence.loadgraph} entries from
+     * the given property map and resolves the one that is set. Draining the map keeps the graph instance from
+     * being handed to the kernel as an ordinary hint.
+     *
+     * @param properties the (mutable) property map to drain, may be null
+     * @param expectedType the root type the operation is about to look up; used to reject a graph of another
+     * type, may be null to accept any graph
+     * @return the hint to apply, or null if the map names no graph
+     */
+    private GraphHint removeGraphHint(Map<String, Object> properties, Class<?> expectedType) {
+        if (properties == null) {
+            return null;
+        }
+        Object load = properties.remove(JPAProperties.LOAD_GRAPH);
+        Object fetch = properties.remove(JPAProperties.FETCH_GRAPH);
+        // both keys given: the fetch graph is the more specific request, so it wins
+        return (fetch != null) ? resolveGraphHint(fetch, true, expectedType)
+            : resolveGraphHint(load, false, expectedType);
+    }
+
+    /**
+     * Resolves the value of a {@code jakarta.persistence.fetchgraph} or {@code jakarta.persistence.loadgraph}
+     * hint, which is either an entity graph or the name of a named entity graph.
+     *
+     * @param value the hint value, may be null
+     * @param fetchGraph whether the hint key was the fetch graph one
+     * @param expectedType the type the graph must be applicable to, may be null to accept any graph
+     * @return the resolved hint, or null if the given value is null
+     * @throws IllegalArgumentException if the value is neither a graph nor a graph name, names an unknown graph,
+     * is a foreign {@link EntityGraph} implementation, or is rooted at a type unrelated to the given type
+     */
+    private GraphHint resolveGraphHint(Object value, boolean fetchGraph, Class<?> expectedType) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String name) {
+            EntityGraphImpl<?> named = _emf.getEntityGraphImpl(name);
+            if (named == null) {
+                throw new IllegalArgumentException("No EntityGraph found with name: " + name);
+            }
+            value = named;
+        }
+        if (!(value instanceof EntityGraphImpl)) {
+            throw new IllegalArgumentException("Unsupported EntityGraph hint value: " + value.getClass());
+        }
+        EntityGraphImpl<?> graph = (EntityGraphImpl<?>) value;
+        Class<?> root = graph.getEntityType();
+        if (expectedType != null && !expectedType.isAssignableFrom(root) && !root.isAssignableFrom(expectedType)) {
+            throw new IllegalArgumentException("EntityGraph of " + root.getName()
+                + " can not be applied to " + expectedType.getName());
+        }
+        return new GraphHint(graph, fetchGraph);
+    }
+
+    /**
+     * Applies the entity graph given as the value of a {@code jakarta.persistence.fetchgraph} or
+     * {@code jakarta.persistence.loadgraph} query hint to the given fetch plan.
+     *
+     * @param fetch the fetch plan to configure, typically the fetch plan of a query
+     * @param value the hint value, either an {@link EntityGraph} or the name of a named entity graph
+     * @param fetchGraph whether the hint key was the fetch graph one
+     */
+    void applyGraphHint(FetchPlan fetch, Object value, boolean fetchGraph) {
+        GraphHint hint = resolveGraphHint(value, fetchGraph, null);
+        if (hint != null) {
+            applyEntityGraph(fetch, hint.graph(), hint.fetchGraph());
+        }
+    }
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -3063,5 +3185,5 @@ public class EntityManagerImpl
 		int timeout = getFetchPlan().getQueryTimeout();
 		return timeout > 0 ? timeout : null;
 	}
-	
+
 }
