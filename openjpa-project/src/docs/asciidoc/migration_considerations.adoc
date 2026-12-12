@@ -50,6 +50,12 @@ A change made in place to state that `equals()` of its type, or of the elements 
 Set `openjpa.Compatibility=CompareConvertedValuesByEquals=false` (default ``true``) to write such an attribute at every flush as before.
 Each such comparison converts the attribute twice and the saved column value back once.
 
+[[jpa_4.3_SynchronizationTypeResourceLocal]]
+==== createEntityManager(SynchronizationType) on a RESOURCE_LOCAL unit
+As required by the `EntityManagerFactory` API, `createEntityManager(SynchronizationType)` and `createEntityManager(SynchronizationType, Map)` now throw [class]``IllegalStateException`` for a `RESOURCE_LOCAL` persistence unit for any synchronization type (OPENJPA-3122).
+Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
+Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
