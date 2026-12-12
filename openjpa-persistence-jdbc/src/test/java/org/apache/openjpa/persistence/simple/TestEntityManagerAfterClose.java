@@ -19,12 +19,12 @@
 package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
-import jakarta.persistence.TypedQuery;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,60 +45,51 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
     void getEntityManagerFactoryAfterClose() {
         EntityManager em = emf.createEntityManager();
         em.close();
-        try {
-            em.getEntityManagerFactory();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> em.getEntityManagerFactory());
     }
 
     @Test
     void getCriteriaBuilderAfterClose() {
         EntityManager em = emf.createEntityManager();
         em.close();
-        try {
-            em.getCriteriaBuilder();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> em.getCriteriaBuilder());
     }
 
     @Test
     void getMetamodelAfterClose() {
         EntityManager em = emf.createEntityManager();
         em.close();
-        try {
-            em.getMetamodel();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> em.getMetamodel());
     }
 
     @Test
     void isJoinedToTransactionAfterClose() {
         EntityManager em = emf.createEntityManager();
         em.close();
-        try {
-            em.isJoinedToTransaction();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> em.isJoinedToTransaction());
     }
 
     @Test
     void setPropertyAfterClose() {
         EntityManager em = emf.createEntityManager();
         em.close();
-        try {
-            em.setProperty("foo", "bar");
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> em.setProperty("foo", "bar"));
+    }
+
+    @Test
+    void getPropertiesAfterClose() {
+        EntityManager em = emf.createEntityManager();
+        em.close();
+        assertThrows(IllegalStateException.class, () -> em.getProperties());
+    }
+
+    @Test
+    void getPropertiesAfterCloseWhenPropertiesWereRead() {
+        // the first call caches the properties, a later call must still check the state
+        EntityManager em = emf.createEntityManager();
+        assertFalse(em.getProperties().isEmpty());
+        em.close();
+        assertThrows(IllegalStateException.class, () -> em.getProperties());
     }
 
     @Test
@@ -106,12 +97,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.getFlushMode();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.getFlushMode());
     }
 
     @Test
@@ -119,12 +105,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.getHints();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.getHints());
     }
 
     @Test
@@ -132,12 +113,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.getLockMode();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.getLockMode());
     }
 
     @Test
@@ -145,12 +121,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.getParameters();
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.getParameters());
     }
 
     @Test
@@ -158,12 +129,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.setFlushMode(jakarta.persistence.FlushModeType.AUTO);
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.setFlushMode(jakarta.persistence.FlushModeType.AUTO));
     }
 
     @Test
@@ -171,12 +137,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.setHint("foo", "bar");
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.setHint("foo", "bar"));
     }
 
     @Test
@@ -184,12 +145,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a");
         em.close();
-        try {
-            query.setLockMode(jakarta.persistence.LockModeType.NONE);
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.setLockMode(jakarta.persistence.LockModeType.NONE));
     }
 
     @Test
@@ -198,12 +154,7 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         Query query = em.createQuery("SELECT a FROM AllFieldTypes a WHERE a.intField = :p");
         jakarta.persistence.Parameter<?> param = query.getParameter("p");
         em.close();
-        try {
-            query.isBound(param);
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException e) {
-            // expected
-        }
+        assertThrows(IllegalStateException.class, () -> query.isBound(param));
     }
 
     /**
