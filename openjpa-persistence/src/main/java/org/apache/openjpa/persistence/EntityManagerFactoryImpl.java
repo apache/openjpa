@@ -209,7 +209,7 @@ public class EntityManagerFactoryImpl
 
     @Override
     public OpenJPAEntityManagerSPI createEntityManager(Map props) {
-        return createEntityManager(SynchronizationType.SYNCHRONIZED, props);
+        return doCreateEM(props, false);
     }
 
 
@@ -222,12 +222,6 @@ public class EntityManagerFactoryImpl
      */
     @Override
     public OpenJPAEntityManagerSPI createEntityManager(SynchronizationType synchronizationType, Map props) {
-        return doCreateEM(synchronizationType, props, false);
-    }
-
-    private OpenJPAEntityManagerSPI doCreateEM(SynchronizationType synchronizationType,
-                                               Map props,
-                                               boolean byPassSynchronizeMappings) {
         if (_factory.isClosed()) {
             throw new IllegalStateException(
                 "EntityManagerFactory is closed.");
@@ -236,15 +230,23 @@ public class EntityManagerFactoryImpl
             throw new NullPointerException("SynchronizationType must not be null");
         }
         // Per JPA spec, SynchronizationType is only for JTA EntityManagerFactories.
-        // A RESOURCE_LOCAL EMF must throw IllegalStateException.
+        // A RESOURCE_LOCAL EMF must throw IllegalStateException for any type.
+        if (getTransactionType() == PersistenceUnitTransactionType.RESOURCE_LOCAL) {
+            throw new IllegalStateException(
+                "createEntityManager(SynchronizationType) is not supported for " +
+                "RESOURCE_LOCAL EntityManagerFactory.");
+        }
         if (SynchronizationType.UNSYNCHRONIZED.equals(synchronizationType)) {
-            if (getTransactionType() == PersistenceUnitTransactionType.RESOURCE_LOCAL) {
-                throw new IllegalStateException(
-                    "SynchronizationType.UNSYNCHRONIZED is not supported for " +
-                    "RESOURCE_LOCAL EntityManagerFactory.");
-            }
             throw new IllegalStateException(
                 "SynchronizationType.UNSYNCHRONIZED is not yet supported.");
+        }
+        return doCreateEM(props, false);
+    }
+
+    private OpenJPAEntityManagerSPI doCreateEM(Map props, boolean byPassSynchronizeMappings) {
+        if (_factory.isClosed()) {
+            throw new IllegalStateException(
+                "EntityManagerFactory is closed.");
         }
 
         if (props == null) {
