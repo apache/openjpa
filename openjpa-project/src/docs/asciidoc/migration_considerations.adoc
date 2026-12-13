@@ -63,6 +63,13 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_GenerateSchemaDefaultAction]]
+==== Persistence.generateSchema without a database action
+As required by the specification, `Persistence.generateSchema` and `PersistenceProvider.generateSchema` no longer create the tables when neither `jakarta.persistence.schema-generation.database.action` nor `jakarta.persistence.schema-generation.scripts.action` is given (OPENJPA-3143).
+Before, `database.action` defaulted to `create` in that case.
+Applications that rely on the tables being created must pass `jakarta.persistence.schema-generation.database.action=create`, in the properties or in `persistence.xml`.
+`PersistenceProvider.generateSchema(String, Map)` now returns `false` for a persistence unit this provider does not handle instead of throwing a [class]``NullPointerException``.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
