@@ -211,8 +211,7 @@ class TestQueryEscapeCharacters
         // a char parameter must still be bound as a string when the
         // dictionary binds other char values as numbers
         dict.storeCharsAsNumbers = true;
-        EntityManager em = emf.createEntityManager();
-        try {
+        try (EntityManager em = emf.createEntityManager()) {
             for (int i = 0; i < 3; i++) {
                 Query q = em.createQuery(jpql);
                 q.setParameter("name", "M\\%%");
@@ -237,7 +236,6 @@ class TestQueryEscapeCharacters
             }
         } finally {
             dict.storeCharsAsNumbers = charsAsNumbers;
-            em.close();
         }
     }
 

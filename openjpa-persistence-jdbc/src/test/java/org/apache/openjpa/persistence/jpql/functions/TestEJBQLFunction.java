@@ -273,8 +273,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         String trimLeading = dict.trimLeadingFunction;
         String trimBoth = dict.trimBothFunction;
         boolean charsAsNumbers = dict.storeCharsAsNumbers;
-        EntityManager em = currentEntityManager();
-        try {
+        try (EntityManager em = getEmf().createEntityManager()) {
             // a char parameter must still be bound as a string when the
             // dictionary binds other char values as numbers
             dict.storeCharsAsNumbers = true;
@@ -300,7 +299,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
             dict.trimLeadingFunction = trimLeading;
             dict.trimBothFunction = trimBoth;
             dict.storeCharsAsNumbers = charsAsNumbers;
-            endEm(em);
         }
     }
 
