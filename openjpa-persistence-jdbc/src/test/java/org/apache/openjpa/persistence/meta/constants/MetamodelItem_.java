@@ -29,10 +29,13 @@ import jakarta.persistence.metamodel.SingularAttribute;
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelItem.class)
 public class MetamodelItem_ extends MetamodelBase_  {
-    public static final String MAPPING_METAMODEL_ITEM_NAMES = "MetamodelItem.names";
-    public static final String QUERY_METAMODEL_ITEM_ALL = "MetamodelItem.all";
-    public static final String QUERY_METAMODEL_ITEM_BY_NAME = "MetamodelItem.byName";
-    public static final String QUERY_METAMODEL_ITEM_NATIVE = "MetamodelItem.native";
+    public static final String ADDRESS = "address";
+    public static final String MAPPING_METAMODELITEM_NAMES = "MetamodelItem.names";
+    public static final String NAME = "name";
+    public static final String QUERY_METAMODELITEM_ALL = "MetamodelItem.all";
+    public static final String QUERY_METAMODELITEM_BYNAME = "MetamodelItem.byName";
+    public static final String QUERY_METAMODELITEM_NATIVE = "MetamodelItem.native";
+    public static final String TAGS = "tags";
     public static volatile SingularAttribute<MetamodelItem,MetamodelAddress> address;
     public static volatile EntityType<MetamodelItem> class_;
     public static volatile SingularAttribute<MetamodelItem,java.lang.String> name;

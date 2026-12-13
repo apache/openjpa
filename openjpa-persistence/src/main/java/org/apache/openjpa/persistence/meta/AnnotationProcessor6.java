@@ -277,6 +277,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
             PrintWriter writer = createSourceFile(originalClass, metaClass, e);
             SourceCode.Class modelClass = source.getTopLevelClass();
             Set<? extends Element> members = handler.getPersistentMembers(e);
+            List<String> attributeNames = new ArrayList<>();
 
             for (Element m : members) {
                 boolean isPersistentCollection = m.getAnnotation(PersistentCollection.class) != null;
@@ -315,6 +316,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
                     break;
                 }
                 modelField.makePublic().makeStatic().makeVolatile();
+                attributeNames.add(fieldName);
             }
 
             // JPA 3.2: managed type constant
@@ -325,6 +327,12 @@ public class AnnotationProcessor6 extends AbstractProcessor {
 
             // JPA 3.2: String constants for result set mappings
             addResultSetMappingConstants(e, modelClass);
+
+            // JPA 3.2: String constants for attribute names, added last so that attribute
+            // fields and query and mapping constants keep their names if one is the same
+            for (String attributeName : attributeNames) {
+                addStringConstant(modelClass, toConstantName(attributeName), attributeName);
+            }
 
             source.write(writer);
             writer.flush();
@@ -428,10 +436,11 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     }
 
     /**
-     * Derives the suffix of a QUERY_ or MAPPING_ constant from the given name as defined in
-     * section 5.1.1 of the JPA specification: lowercase characters are turned into uppercase,
-     * with an underscore inserted where one is followed by an uppercase character, and any
-     * other character that is not a letter or digit becomes an underscore.
+     * Derives an attribute constant or the suffix of a QUERY_ or MAPPING_ constant from the
+     * given name as defined in section 5.1.1 of the JPA specification: lowercase characters
+     * are turned into uppercase, with an underscore inserted where one is followed by an
+     * uppercase character, and any other character that is not a letter or digit becomes
+     * an underscore.
      */
     private static String toConstantName(String name) {
         StringBuilder sb = new StringBuilder();
