@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.EntityManager;
@@ -99,7 +100,7 @@ class TestGetNamedQueries extends SingleEMFTestCase {
     }
 
     /**
-     * Queries without a declared result type are never returned - not even for Object.class.
+     * Queries without a declared result type are not returned for a specific result type.
      */
     @Test
     void supertypeIsAssignable() {
@@ -107,7 +108,75 @@ class TestGetNamedQueries extends SingleEMFTestCase {
         assertTrue(refs.containsKey("NQRef.all"));
         assertTrue(refs.containsKey("NQRef.names"));
         assertTrue(refs.containsKey("NQRef.native"));
-        assertFalse(refs.containsKey("NQRef.untyped"));
+        assertEquals(NamedQueryRefEntity.class, refs.get("NQRef.all").getResultType());
+        assertEquals(String.class, refs.get("NQRef.names").getResultType());
+
+        Map<String, TypedQueryReference<Comparable>> comparables = emf.getNamedQueries(Comparable.class);
+        assertTrue(comparables.containsKey("NQRef.names"));
+        assertFalse(comparables.containsKey("NQRef.untyped"));
+        assertFalse(comparables.containsKey("NQRef.untypedPairs"));
+    }
+
+    /**
+     * Object.class means all queries, so queries without a declared result type are returned
+     * with Object as their result type.
+     */
+    @Test
+    void objectReturnsQueriesWithoutResultType() {
+        Map<String, TypedQueryReference<Object>> refs = emf.getNamedQueries(Object.class);
+        assertTrue(refs.containsKey("NQRef.untyped"), refs.keySet().toString());
+        assertTrue(refs.containsKey("NQRef.untypedPairs"), refs.keySet().toString());
+        assertEquals(Object.class, refs.get("NQRef.untyped").getResultType());
+        assertTrue(refs.containsKey("NQRef.nativeUntyped"), refs.keySet().toString());
+        assertTrue(refs.containsKey("NQRef.rename"), refs.keySet().toString());
+        assertEquals(Object.class, refs.get("NQRef.untypedPairs").getResultType());
+        assertEquals(Object.class, refs.get("NQRef.nativeUntyped").getResultType());
+    }
+
+    /**
+     * A reference with Object as result type must run the named query as declared, also when
+     * the query selects more than one item, is a native query or is a bulk update.
+     */
+    @Test
+    void createQueryFromUntypedReference() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            NamedQueryRefEntity e = new NamedQueryRefEntity();
+            e.setId(1);
+            e.setName("x");
+            em.persist(e);
+            em.getTransaction().commit();
+            em.clear();
+
+            Map<String, TypedQueryReference<Object>> refs = emf.getNamedQueries(Object.class);
+            List<Object> untyped = em.createQuery(refs.get("NQRef.untyped")).getResultList();
+            assertEquals(1, untyped.size());
+            assertTrue(untyped.get(0) instanceof NamedQueryRefEntity);
+
+            List<Object> pairs = em.createQuery(refs.get("NQRef.untypedPairs")).getResultList();
+            assertEquals(1, pairs.size());
+            Object[] pair = (Object[]) pairs.get(0);
+            assertEquals(1, ((Number) pair[0]).intValue());
+            assertEquals("x", pair[1]);
+
+            List<Object> nativePairs = em.createQuery(refs.get("NQRef.nativeUntyped")).getResultList();
+            assertEquals(1, nativePairs.size());
+            Object[] nativePair = (Object[]) nativePairs.get(0);
+            assertEquals(1, ((Number) nativePair[0]).intValue());
+            assertEquals("x", nativePair[1]);
+
+            em.getTransaction().begin();
+            assertEquals(1, em.createQuery(refs.get("NQRef.rename")).executeUpdate());
+            em.getTransaction().commit();
+            em.clear();
+            assertEquals("y", em.find(NamedQueryRefEntity.class, 1).getName());
+        } finally {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            em.close();
+        }
     }
 
     @Test
