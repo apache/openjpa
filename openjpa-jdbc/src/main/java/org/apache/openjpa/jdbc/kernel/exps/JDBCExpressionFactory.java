@@ -250,6 +250,14 @@ public class JDBCExpressionFactory
     }
 
     @Override
+    public Expression joinCondition(Value var, Expression cond) {
+        if (!(var instanceof Variable)) {
+            return cond;
+        }
+        return new JoinOnExpression((Variable) var, (Exp) cond);
+    }
+
+    @Override
     public Expression bindVariable(Value var, Value val) {
         // handle the strange case of using a constant path to bind a
         // variable; in these cases the variable acts like an unbound

@@ -910,6 +910,12 @@ public class JPQLExpressionBuilder
         // Then evaluate ON condition (which may reference the join variable)
         if (onClauseNode != null) {
             Expression onCondition = getExpression(onClauseNode.children[0]);
+            // the ON condition of an outer join restricts the joined values
+            // only; for an inner join it is the same as a WHERE condition
+            if (!inner && alias != null) {
+                onCondition = factory.joinCondition(
+                    getVariable(alias.text, false), onCondition);
+            }
             joinExp = and(joinExp, onCondition);
         }
         return joinExp;

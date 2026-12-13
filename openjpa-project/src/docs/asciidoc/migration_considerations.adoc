@@ -63,6 +63,15 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_LeftJoinOn]]
+==== ON condition of a LEFT JOIN
+The `ON` condition of a JPQL `LEFT JOIN`, and of a Criteria API join of type `JoinType.LEFT` restricted with `Join.on(...)`, now goes to the `ON` clause of the SQL outer join, as required by the specification (OPENJPA-3163).
+Before, it went to the `WHERE` clause, so a row without a matching joined value was not returned, as with an inner join.
+Such a row is now returned with null for the join variable, and `COUNT` of the join variable is 0 for it.
+For a relation mapped with a join table, the join table and the related table are joined in parentheses, as in `LEFT OUTER JOIN (JOIN_TABLE t1 INNER JOIN RELATED t2 ON ...) ON ...`, and so are the joins for a path in the `ON` condition that starts at the join variable.
+The discriminator condition of a `LEFT JOIN TREAT(...)` with an `ON` condition goes to the `ON` clause as well.
+Queries that relied on the previous result must move the condition to the `WHERE` clause or use an inner join.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

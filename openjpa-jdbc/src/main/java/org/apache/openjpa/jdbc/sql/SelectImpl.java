@@ -26,6 +26,7 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.AbstractList;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -147,6 +148,9 @@ public class SelectImpl
     private SQLBuffer _grouping = null;
     private SQLBuffer _having = null;
     private SQLBuffer _full = null;
+
+    // conditions for the ON clauses of outer joins
+    private List<JoinCondition> _joinConds = null;
 
     // joins to add to the end of our where clause, and joins to prepend to
     // all selects (see select(classmapping) method)
@@ -723,6 +727,87 @@ public class SelectImpl
     @Override
     public SQLBuffer getHaving() {
         return _having;
+    }
+
+    @Override
+    public JoinCondition joinCondition(Joins varJoins, Joins joins,
+        Table varTable, boolean joinTable) {
+        if (_joinSyntax != JoinSyntaxes.SYNTAX_SQL92) {
+            return null;
+        }
+        PathJoins vpj = (PathJoins) varJoins;
+        if (vpj == null || vpj.isEmpty()) {
+            return null;
+        }
+
+        // only an outer join to the variable keeps the rows the condition
+        // does not match; for an inner join the WHERE clause is the same
+        boolean outer = false;
+        BitSet varAliases = new BitSet();
+        BitSet varTableAliases = new BitSet();
+        BitSet varTableSources = new BitSet();
+        for (Iterator itr = vpj.joins().iterator(); itr.hasNext();) {
+            Join join = (Join) itr.next();
+            if (join.isCorrelated() || join.isNotMyJoin()) {
+                return null;
+            }
+            if (join.getType() == Join.TYPE_OUTER) {
+                outer = true;
+            }
+            varAliases.set(join.getIndex2());
+            if (varTable != null && join.getTable2() == varTable) {
+                varTableAliases.set(join.getIndex2());
+                varTableSources.set(join.getIndex1());
+            }
+        }
+        if (!outer) {
+            return null;
+        }
+
+        // the alias of the variable is the last one of its table on the
+        // path, as in a path over a relation of a type to itself
+        varTableAliases.andNot(varTableSources);
+        int varAlias = varTableAliases.cardinality() == 1
+            ? varTableAliases.nextSetBit(0) : -1;
+
+        BitSet aliases = new BitSet();
+        if (!addAliases(vpj, aliases) || !addAliases((PathJoins) joins, aliases)) {
+            return null;
+        }
+        JoinCondition cond = new JoinCondition(aliases, varAliases, varAlias,
+            joinTable);
+        if (_joinConds == null) {
+            _joinConds = new ArrayList<>();
+        }
+        _joinConds.add(cond);
+        return cond;
+    }
+
+    /**
+     * Add the indexes of the table aliases of the given joins to the given
+     * set. Return false if a join belongs to another select.
+     */
+    private static boolean addAliases(PathJoins pj, BitSet aliases) {
+        if (pj == null || pj.isEmpty()) {
+            return true;
+        }
+        for (Iterator itr = pj.joins().iterator(); itr.hasNext();) {
+            Join join = (Join) itr.next();
+            if (join.isCorrelated() || join.isNotMyJoin()) {
+                return false;
+            }
+            aliases.set(join.getIndex1());
+            aliases.set(join.getIndex2());
+        }
+        return true;
+    }
+
+    @Override
+    public List<JoinCondition> getJoinConditions() {
+        if (_joinConds == null) {
+            return Collections.emptyList();
+        }
+        return _joinConds;
     }
 
     @Override
@@ -1858,6 +1943,12 @@ public class SelectImpl
                 sel._joins = _joins.clone(sel);
             if (_where != null)
                 sel._where = new SQLBuffer(_where);
+            if (_joinConds != null) {
+                sel._joinConds = new ArrayList<>(_joinConds.size());
+                for (JoinCondition cond : _joinConds) {
+                    sel._joinConds.add(cond.copy());
+                }
+            }
             if (_from != null) {
                 sel._from = (SelectImpl) _from.whereClone(1);
                 sel._from._outer = sel;
@@ -1873,6 +1964,13 @@ public class SelectImpl
                     sel._subsels.add(selSub);
                     if (sel._where != null)
                         sel._where.replace(sub, selSub);
+                    if (sel._joinConds != null) {
+                        for (JoinCondition cond : sel._joinConds) {
+                            if (cond.getSQL() != null) {
+                                cond.getSQL().replace(sub, selSub);
+                            }
+                        }
+                    }
                 }
             }
 

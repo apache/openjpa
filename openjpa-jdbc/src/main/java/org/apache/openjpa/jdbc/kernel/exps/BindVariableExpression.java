@@ -70,7 +70,16 @@ class BindVariableExpression
      * and needs a discriminator condition.
      */
     boolean hasTreatDiscriminator() {
-        ClassMetaData varMeta = _var.getMetaData();
+        // the ON condition of an outer join takes the discriminator condition
+        return !_var.hasJoinCondition() && hasTreatDiscriminator(_var);
+    }
+
+    /**
+     * Returns true if the given variable was narrowed via TREAT to a
+     * subclass and needs a discriminator condition.
+     */
+    static boolean hasTreatDiscriminator(Variable var) {
+        ClassMetaData varMeta = var.getMetaData();
         if (varMeta instanceof ClassMapping varMapping) {
             ClassMapping sup = varMapping;
             while (sup.getMappedPCSuperclassMapping() != null) {
@@ -96,7 +105,16 @@ class BindVariableExpression
      */
     void appendTreatDiscriminator(Select sel, ExpContext ctx, ExpState state,
         SQLBuffer buf) {
-        ClassMapping varMapping = (ClassMapping) _var.getMetaData();
+        appendTreatDiscriminator(_var, sel, ctx, state, buf);
+    }
+
+    /**
+     * Appends the discriminator condition for the given TREAT-narrowed
+     * variable.
+     */
+    static void appendTreatDiscriminator(Variable var, Select sel,
+        ExpContext ctx, ExpState state, SQLBuffer buf) {
+        ClassMapping varMapping = (ClassMapping) var.getMetaData();
         Discriminator disc = varMapping.getDiscriminator();
         ctx.store.loadSubclasses(varMapping);
         buf.append(disc.getClassConditions(sel, state.joins, varMapping,

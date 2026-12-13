@@ -57,6 +57,7 @@ import java.time.Year;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
@@ -64,7 +65,9 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -3152,6 +3155,13 @@ public class DBDictionary
                 if (itr.hasNext())
                     fromSQL.append(", ");
             }
+            // without SQL92 joins there is no ON clause for the conditions
+            for (JoinCondition cond : sel.getJoinConditions()) {
+                if (cond.getSQL() != null && !cond.getSQL().isEmpty()) {
+                    sel.where(cond.getSQL());
+                    cond.setSQL(null);
+                }
+            }
             if (aliases.size() < 2 && sel.getParent() != null) {
                 // subquery may contain correlated joins
                 Iterator itr = sel.getJoinIterator();
@@ -3166,20 +3176,43 @@ public class DBDictionary
                 }
             }
         } else {
-            Iterator itr = sel.getJoinIterator();
+            List<Join> joins = new ArrayList<>();
+            for (Iterator itr = sel.getJoinIterator(); itr.hasNext();) {
+                joins.add((Join) itr.next());
+            }
+            Map<Join, List<SQLBuffer>> onConds = new IdentityHashMap<>();
+            Map<Join, List<Join>> nested = new IdentityHashMap<>();
+            Set<Join> nestedInner = Collections.newSetFromMap(
+                new IdentityHashMap<>());
+            joins = placeJoinConditions(sel, joins, onConds, nested,
+                nestedInner);
+
             boolean first = true;
-            while (itr.hasNext()) {
-                Join join = (Join) itr.next();
+            for (int i = 0; i < joins.size(); i++) {
+                Join join = joins.get(i);
                 if (correlatedJoinCondition(join, sel))
                     continue;
 
-                if (join.isCorrelated())
+                if (join.isCorrelated()) {
                     toCorrelatedJoin(sel, join, forUpdate, first);
-                else
-                    fromSQL.append(toSQL92Join(sel, join, forUpdate,
-                        first));
+                } else {
+                    if (nested.containsKey(join)) {
+                        fromSQL.append(toNestedSQL92Join(join,
+                            nested.get(join), nestedInner, forUpdate,
+                            first));
+                    } else {
+                        fromSQL.append(toSQL92Join(sel, join, forUpdate,
+                            first));
+                    }
+                    List<SQLBuffer> conds = onConds.get(join);
+                    if (conds != null) {
+                        for (SQLBuffer cond : conds) {
+                            fromSQL.append(" AND (").append(cond).append(")");
+                        }
+                    }
+                }
                 first = false;
-                if (itr.hasNext() && join.isCorrelated()) {
+                if (i < joins.size() - 1 && join.isCorrelated()) {
                     if (fromSQL.getSQL().length() > 0)
                         fromSQL.append(", ");
                     first = true;
@@ -3199,6 +3232,274 @@ public class DBDictionary
             }
         }
         return fromSQL;
+    }
+
+    /**
+     * Decide which join gets each of the ON conditions of the given select
+     * and return the joins in the order of the FROM clause, without the
+     * joins nested in other joins.
+     * <p>
+     * A condition goes to the ON clause of the outer join to its variable.
+     * If the relation of the variable goes through a join table, the join to
+     * the related table is nested in the outer join to the join table and
+     * the condition goes to the ON clause of the latter, so that a join
+     * table row whose related row does not match is not returned. A join
+     * the condition needs that comes after the outer join is nested in it
+     * if it joins to the tables of the variable, or moved before it if it
+     * joins to the tables before it. A condition that cannot be placed this
+     * way goes to the WHERE clause.
+     *
+     * @param joins the joins in the order of the FROM clause
+     * @param onConds filled with the conditions of each join
+     * @param nested filled with the joins nested in each outer join
+     * @param nestedInner filled with the nested joins to render as inner
+     * joins
+     */
+    private List<Join> placeJoinConditions(Select sel, List<Join> joins,
+        Map<Join, List<SQLBuffer>> onConds, Map<Join, List<Join>> nested,
+        Set<Join> nestedInner) {
+        List<JoinCondition> conds = sel.getJoinConditions();
+        if (conds.isEmpty()) {
+            return joins;
+        }
+
+        // the table aliases in the FROM clause before each join
+        List<BitSet> before = new ArrayList<>(joins.size());
+        BitSet aliases = new BitSet();
+        for (Join join : joins) {
+            aliases.set(join.getIndex1());
+            before.add((BitSet) aliases.clone());
+            aliases.set(join.getIndex2());
+        }
+
+        // the joins to move before each join, and the joins that are moved
+        Map<Join, List<Join>> moved = new IdentityHashMap<>();
+        Map<Join, Join> movedTo = new IdentityHashMap<>();
+        for (JoinCondition cond : conds) {
+            SQLBuffer sql = cond.getSQL();
+            if (sql == null || sql.isEmpty()) {
+                continue;
+            }
+            if (!placeJoinCondition(cond, joins, before, onConds, nested,
+                nestedInner, moved, movedTo)) {
+                sel.where(sql);
+                cond.setSQL(null);
+            }
+        }
+        if (movedTo.isEmpty()) {
+            return joins;
+        }
+
+        List<Join> order = new ArrayList<>(joins.size());
+        for (Join join : joins) {
+            if (movedTo.containsKey(join)) {
+                continue;
+            }
+            List<Join> movedBefore = moved.get(join);
+            if (movedBefore != null) {
+                order.addAll(movedBefore);
+            }
+            order.add(join);
+        }
+        return order;
+    }
+
+    /**
+     * Place the given ON condition as described in
+     * {@link #placeJoinConditions}. Return false if the condition has to go
+     * to the WHERE clause.
+     */
+    private boolean placeJoinCondition(JoinCondition cond, List<Join> joins,
+        List<BitSet> before, Map<Join, List<SQLBuffer>> onConds,
+        Map<Join, List<Join>> nested, Set<Join> nestedInner,
+        Map<Join, List<Join>> moved, Map<Join, Join> movedTo) {
+        // the outer join to the variable
+        int varIdx = -1;
+        for (int i = 0; i < joins.size(); i++) {
+            Join join = joins.get(i);
+            if (cond.getVarAlias() >= 0 ? join.getIndex2() == cond.getVarAlias()
+                : cond.getVarAliases().get(join.getIndex2())) {
+                varIdx = i;
+            }
+        }
+        if (varIdx == -1 || !isOuterJoin(joins.get(varIdx))) {
+            return false;
+        }
+        Join varJoin = joins.get(varIdx);
+
+        // the join that takes the condition, with the joins nested in it
+        Join head = varJoin;
+        int headIdx = varIdx;
+        List<Join> newNested = new ArrayList<>();
+        if (movedTo.containsKey(varJoin)) {
+            head = movedTo.get(varJoin);
+            if (!nested.containsKey(head)
+                || !nested.get(head).contains(varJoin)) {
+                return false;
+            }
+            headIdx = joins.indexOf(head);
+        } else if (cond.isJoinTable()) {
+            int jtIdx = getJoinTableJoin(joins, varJoin, movedTo);
+            if (jtIdx != -1) {
+                head = joins.get(jtIdx);
+                headIdx = jtIdx;
+                newNested.add(varJoin);
+            }
+        }
+        if (movedTo.containsKey(head)) {
+            return false;
+        }
+
+        // the aliases of the head and the joins nested in it, and the
+        // aliases before the head
+        BitSet group = new BitSet();
+        group.set(head.getIndex2());
+        for (Join join : newNested) {
+            group.set(join.getIndex2());
+        }
+        List<Join> headNested = nested.get(head);
+        if (headNested != null) {
+            for (Join join : headNested) {
+                group.set(join.getIndex2());
+            }
+        }
+        BitSet outside = (BitSet) before.get(headIdx).clone();
+        List<Join> headMoved = moved.get(head);
+        if (headMoved != null) {
+            for (Join join : headMoved) {
+                outside.set(join.getIndex2());
+            }
+        }
+
+        BitSet missing = (BitSet) cond.getAliases().clone();
+        missing.andNot(group);
+        missing.andNot(outside);
+        List<Join> newMoved = new ArrayList<>();
+        for (int i = headIdx + 1; i < joins.size() && !missing.isEmpty();
+            i++) {
+            Join join = joins.get(i);
+            if (!missing.get(join.getIndex2())) {
+                continue;
+            }
+            if (movedTo.containsKey(join) || join.isCorrelated()
+                || join.getForeignKey() == null) {
+                return false;
+            }
+            if (outside.get(join.getIndex1())) {
+                newMoved.add(join);
+                outside.set(join.getIndex2());
+            } else if (group.get(join.getIndex1())) {
+                newNested.add(join);
+                group.set(join.getIndex2());
+            } else {
+                return false;
+            }
+            missing.clear(join.getIndex2());
+        }
+        if (!missing.isEmpty()) {
+            return false;
+        }
+
+        if (!newNested.isEmpty()) {
+            if (cond.isJoinTable() && head != varJoin
+                && newNested.get(0) == varJoin) {
+                nestedInner.add(varJoin);
+            }
+            nested.computeIfAbsent(head, j -> new ArrayList<>())
+                .addAll(newNested);
+            for (Join join : newNested) {
+                movedTo.put(join, head);
+            }
+        }
+        if (!newMoved.isEmpty()) {
+            moved.computeIfAbsent(head, j -> new ArrayList<>())
+                .addAll(newMoved);
+            for (Join join : newMoved) {
+                movedTo.put(join, head);
+            }
+        }
+        onConds.computeIfAbsent(head, j -> new ArrayList<>())
+            .add(cond.getSQL());
+        return true;
+    }
+
+    /**
+     * Whether the given join is an outer join that can take an ON
+     * condition.
+     */
+    private static boolean isOuterJoin(Join join) {
+        return join.getType() == Join.TYPE_OUTER && !join.isCorrelated()
+            && join.getForeignKey() != null;
+    }
+
+    /**
+     * Return the index of the outer join to the join table that the given
+     * outer join to the related table can be nested in, or -1 if there is
+     * none. The join table has to be joined only to the owner and the
+     * related table.
+     */
+    private static int getJoinTableJoin(List<Join> joins, Join varJoin,
+        Map<Join, Join> movedTo) {
+        int joinTable = varJoin.getIndex1();
+        int jtIdx = -1;
+        for (int i = 0; i < joins.size(); i++) {
+            Join join = joins.get(i);
+            if (join == varJoin) {
+                continue;
+            }
+            if (join.getIndex2() == joinTable && jtIdx == -1) {
+                jtIdx = i;
+            } else if (join.getIndex1() == joinTable
+                || join.getIndex2() == joinTable) {
+                return -1;
+            }
+        }
+        if (jtIdx == -1 || !isOuterJoin(joins.get(jtIdx))
+            || movedTo.containsKey(joins.get(jtIdx))) {
+            return -1;
+        }
+        return jtIdx;
+    }
+
+    /**
+     * Use the given outer join and the joins nested in it to create SQL
+     * joining their tables in the SQL92 style, as in
+     * <code>LEFT OUTER JOIN (B t1 INNER JOIN C t2 ON ...) ON ...</code>.
+     *
+     * @param inner the nested joins to render as inner joins
+     */
+    private SQLBuffer toNestedSQL92Join(Join join, List<Join> nested,
+        Set<Join> inner, boolean forUpdate, boolean first) {
+        SQLBuffer buf = new SQLBuffer(this);
+        if (first) {
+            buf.append(join.getTable1()).append(" ").
+                append(join.getAlias1());
+            if (forUpdate && tableForUpdateClause != null) {
+                buf.append(" ").append(tableForUpdateClause);
+            }
+        }
+
+        buf.append(" ").append(outerJoinClause).append(" (");
+        buf.append(join.getTable2()).append(" ").append(join.getAlias2());
+        if (forUpdate && tableForUpdateClause != null) {
+            buf.append(" ").append(tableForUpdateClause);
+        }
+        for (Join nest : nested) {
+            buf.append(" ");
+            if (inner.contains(nest) || nest.getType() == Join.TYPE_INNER) {
+                buf.append(innerJoinClause);
+            } else {
+                buf.append(outerJoinClause);
+            }
+            buf.append(" ");
+            buf.append(nest.getTable2()).append(" ").append(nest.getAlias2());
+            if (forUpdate && tableForUpdateClause != null) {
+                buf.append(" ").append(tableForUpdateClause);
+            }
+            buf.append(" ON ").append(toTraditionalJoin(nest));
+        }
+        buf.append(") ON ").append(toTraditionalJoin(join));
+        return buf;
     }
 
     private boolean correlatedJoinCondition(Join join, Select sel) {

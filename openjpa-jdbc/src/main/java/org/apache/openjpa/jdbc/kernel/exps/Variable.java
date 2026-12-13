@@ -48,6 +48,7 @@ class Variable
     private ClassMetaData _meta;
     private PCPath _path = null;
     private Class _cast = null;
+    private boolean _joinCondition = false;
 
     /**
      * Constructor. Supply variable name and type.
@@ -89,6 +90,21 @@ class Variable
      */
     public void setPCPath(PCPath path) {
         _path = path;
+    }
+
+    /**
+     * Whether the outer join to this variable has an ON condition, which
+     * also takes the discriminator condition of a TREAT join.
+     */
+    public boolean hasJoinCondition() {
+        return _joinCondition;
+    }
+
+    /**
+     * Set whether the outer join to this variable has an ON condition.
+     */
+    public void setJoinCondition(boolean joinCondition) {
+        _joinCondition = joinCondition;
     }
 
     @Override
