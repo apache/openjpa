@@ -40,7 +40,8 @@ import org.apache.openjpa.datacache.DataCacheManagerImpl;
 import org.apache.openjpa.datacache.QueryCache;
 import org.apache.openjpa.datacache.TypesChangedEvent;
 import org.apache.openjpa.event.LifecycleEventManager;
-import org.apache.openjpa.lib.log.NoneLogFactory;
+import org.apache.openjpa.lib.log.AbstractLog;
+import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.meta.MetaDataFactory;
 import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.meta.NoneMetaDataFactory;
@@ -134,7 +135,7 @@ class TestBrokerImplQueryCacheEviction {
         }
     }
 
-    private static OpenJPAConfiguration createStubConfig(DataCacheManager cacheManager) {
+    private static OpenJPAConfiguration createStubConfig(DataCacheManager cacheManager, Log log) {
         Compatibility compatibility = new Compatibility();
         LifecycleEventManager lifecycleEventManager = new LifecycleEventManager();
         InMemorySavepointManager savepointManager = new InMemorySavepointManager();
@@ -165,7 +166,7 @@ class TestBrokerImplQueryCacheEviction {
                         case "getCompatibilityInstance":
                             return compatibility;
                         case "getLog":
-                            return NoneLogFactory.NoneLog.getInstance();
+                            return log;
                         case "getLifecycleEventManagerInstance":
                             return lifecycleEventManager;
                         case "newLockManagerInstance":
@@ -229,8 +230,10 @@ class TestBrokerImplQueryCacheEviction {
     }
 
     private static BrokerImpl createBroker(List<String> events,
+            List<Throwable> loggedWarnings,
             RuntimeException commitFailure,
-            RuntimeException cacheFailure) {
+            RuntimeException cacheFailure,
+            RuntimeException clearFailure) {
         QueryCache recordingQueryCache = new ConcurrentQueryCache() {
             private static final long serialVersionUID = 1L;
 
@@ -239,6 +242,14 @@ class TestBrokerImplQueryCacheEviction {
                 events.add("queryCache.onTypesChanged");
                 if (cacheFailure != null) {
                     throw cacheFailure;
+                }
+            }
+
+            @Override
+            public void clear() {
+                events.add("queryCache.clear");
+                if (clearFailure != null) {
+                    throw clearFailure;
                 }
             }
         };
@@ -250,7 +261,24 @@ class TestBrokerImplQueryCacheEviction {
             }
         };
 
-        OpenJPAConfiguration conf = createStubConfig(cacheManager);
+        Log warningLog = new AbstractLog() {
+            @Override
+            protected boolean isEnabled(short level) {
+                return level == Log.WARN;
+            }
+
+            @Override
+            protected void log(short level, String message, Throwable t) {
+                if (level == Log.WARN) {
+                    events.add("log.warn");
+                    if (loggedWarnings != null) {
+                        loggedWarnings.add(t);
+                    }
+                }
+            }
+        };
+
+        OpenJPAConfiguration conf = createStubConfig(cacheManager, warningLog);
         RecordingStoreManager store = new RecordingStoreManager(events, commitFailure);
         StubBrokerFactory factory = new StubBrokerFactory(conf, store);
         BrokerImpl broker = new BrokerImpl() {
@@ -268,7 +296,7 @@ class TestBrokerImplQueryCacheEviction {
     @Test
     void testQueryCacheEvictedAfterStoreCommit() {
         List<String> events = new ArrayList<>();
-        BrokerImpl broker = createBroker(events, null, null);
+        BrokerImpl broker = createBroker(events, null, null, null, null);
 
         broker.begin();
         broker.beginStore();
@@ -288,7 +316,7 @@ class TestBrokerImplQueryCacheEviction {
     void testQueryCacheNotEvictedWhenStoreCommitFails() {
         List<String> events = new ArrayList<>();
         RuntimeException commitFailure = new RuntimeException("commit failed");
-        BrokerImpl broker = createBroker(events, commitFailure, null);
+        BrokerImpl broker = createBroker(events, null, commitFailure, null, null);
 
         broker.begin();
         broker.beginStore();
@@ -303,29 +331,45 @@ class TestBrokerImplQueryCacheEviction {
     }
 
     @Test
-    void testQueryCacheFailureAfterCommitDoesNotRollbackStore() {
+    void testQueryCacheFailureAfterCommitLogsAndClearsQueryCache() {
         List<String> events = new ArrayList<>();
+        List<Throwable> loggedWarnings = new ArrayList<>();
         RuntimeException cacheFailure = new RuntimeException("cache eviction failed");
-        BrokerImpl broker = createBroker(events, null, cacheFailure);
+        BrokerImpl broker = createBroker(events, loggedWarnings, null, cacheFailure, null);
 
         broker.begin();
         broker.beginStore();
-        RuntimeException thrown = assertThrows(RuntimeException.class,
-                () -> broker.endTransaction(Status.STATUS_COMMITTED));
+        broker.endTransaction(Status.STATUS_COMMITTED);
 
-        assertSame(cacheFailure, thrown);
-        assertTrue(events.contains("store.commit"), "Expected store.commit(): " + events);
-        assertTrue(events.contains("queryCache.onTypesChanged"), "Expected eviction attempt: " + events);
-        assertFalse(events.contains("store.rollback"),
-                "Must not roll back store after store.commit() already succeeded: " + events);
-        assertTrue(events.contains("store.releaseConnection"),
-                "Connection must still be released: " + events);
+        assertEquals(Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged",
+                "log.warn", "queryCache.clear", "store.releaseConnection"), events);
+        assertEquals(1, loggedWarnings.size());
+        assertSame(cacheFailure, loggedWarnings.get(0));
+    }
+
+    @Test
+    void testQueryCacheClearFailureAfterEvictionFailureStillSucceedsAndReleasesConnection() {
+        List<String> events = new ArrayList<>();
+        List<Throwable> loggedWarnings = new ArrayList<>();
+        RuntimeException cacheFailure = new RuntimeException("cache eviction failed");
+        RuntimeException clearFailure = new RuntimeException("cache clear failed");
+        BrokerImpl broker = createBroker(events, loggedWarnings, null, cacheFailure, clearFailure);
+
+        broker.begin();
+        broker.beginStore();
+        broker.endTransaction(Status.STATUS_COMMITTED);
+
+        assertEquals(Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged",
+                "log.warn", "queryCache.clear", "log.warn", "store.releaseConnection"), events);
+        assertEquals(2, loggedWarnings.size());
+        assertSame(cacheFailure, loggedWarnings.get(0));
+        assertSame(clearFailure, loggedWarnings.get(1));
     }
 
     @Test
     void testQueryCacheNotEvictedOnRollback() {
         List<String> events = new ArrayList<>();
-        BrokerImpl broker = createBroker(events, null, null);
+        BrokerImpl broker = createBroker(events, null, null, null, null);
 
         broker.begin();
         broker.beginStore();

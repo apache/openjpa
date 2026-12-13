@@ -1565,10 +1565,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
 
         if (committed) {
+            QueryCache queryCache = null;
             try {
                 // notify the query cache after commit so concurrent queries cannot
                 // repopulate it with stale pre-commit data; notify in one batch to reduce synch
-                QueryCache queryCache = getConfiguration().
+                queryCache = getConfiguration().
                     getDataCacheManagerInstance().getSystemQueryCache();
                 if (queryCache != null) {
                     Collection<Class<?>> pers = getPersistedTypes();
@@ -1584,8 +1585,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                     }
                 }
             } catch (RuntimeException re) {
-                if (err == null)
-                    err = re;
+                if (_log.isWarnEnabled()) {
+                    _log.warn(_loc.get("query-cache-evict-err"), re);
+                }
+                if (queryCache != null) {
+                    try {
+                        queryCache.clear();
+                    } catch (RuntimeException clearEx) {
+                        if (_log.isWarnEnabled()) {
+                            _log.warn(_loc.get("query-cache-clear-err"), clearEx);
+                        }
+                    }
+                }
             }
         }
 
