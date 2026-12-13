@@ -252,6 +252,33 @@ class TestPersistenceProductDerivation {
 
     }
 
+    /*
+     * Verifies that elements of another namespace inside a persistence-unit
+     * are ignored and do not change the persistence unit.
+     */
+    @Test
+    void extensionElementsOfOtherNamespaceIgnored() throws Exception {
+        PersistenceProductDerivation.ConfigurationParser cp =
+            new PersistenceProductDerivation.ConfigurationParser(new HashMap());
+
+        List<URL> urls = getResourceURL("META-INF/persistence-3_2-extension.xml");
+        assertNotNull(urls);
+        assertEquals(1, urls.size());
+        cp.parse(urls.get(0));
+
+        List<PersistenceUnitInfoImpl> units = cp.getResults();
+        assertEquals(1, units.size());
+        PersistenceUnitInfoImpl pui = units.get(0);
+        assertEquals("extension_elements", pui.getPersistenceUnitName());
+        assertEquals(Collections.singletonList("com.example.jpa.Listed"), pui.getManagedClassNames());
+        assertTrue(pui.excludeUnlistedClasses());
+        assertEquals(Collections.singletonList("com.example.jpa.StandardQualifier"),
+            pui.getQualifierAnnotationNames());
+        assertEquals("com.example.jpa.StandardScope", pui.getScopeAnnotationName());
+        assertTrue(pui.getMappingFileNames().isEmpty());
+        assertFalse(pui.getProperties().containsKey("extension.key"));
+    }
+
     private static List<URL> getResourceURL(String rsrc)
         throws IOException {
 	    Enumeration<URL> urls = null;

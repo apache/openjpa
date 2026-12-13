@@ -63,6 +63,12 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_PersistenceXmlExtensionElements]]
+==== Extension elements in persistence.xml
+Elements of another namespace inside a `persistence-unit` of `persistence.xml`, such as `<cdi:scope>` and `<cdi:qualifier>`, are now ignored, as allowed by the `xsd:any namespace="##other"` extension point of the schema (OPENJPA-3142).
+Before, such elements were read by the first letter of their qualified name, so `<cdi:scope>` was added as a managed class, and other prefixes were read as `exclude-unlisted-classes`, `jar-file`, `mapping-file` or another standard element.
+Only elements of the namespace of the `persistence` root element are read.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
