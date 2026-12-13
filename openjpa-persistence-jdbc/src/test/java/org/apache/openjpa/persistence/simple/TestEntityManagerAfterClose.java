@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
+import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,6 +91,14 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
         assertFalse(em.getProperties().isEmpty());
         em.close();
         assertThrows(IllegalStateException.class, () -> em.getProperties());
+    }
+
+    @Test
+    void unwrapAfterClose() {
+        EntityManager em = emf.createEntityManager();
+        em.close();
+        assertThrows(IllegalStateException.class, () -> em.unwrap(EntityManager.class));
+        assertThrows(IllegalStateException.class, () -> em.unwrap(Broker.class));
     }
 
     @Test

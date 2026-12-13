@@ -63,6 +63,12 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_UnwrapAfterClose]]
+==== EntityManager.unwrap after close
+As required by the specification, `EntityManager.unwrap(Class)` now throws [class]``IllegalStateException`` after the [class]``EntityManager`` has been closed (OPENJPA-3164).
+Before, it still returned the requested delegate, such as the [class]``Broker``.
+Applications that need such a delegate must unwrap it before calling `close()`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
