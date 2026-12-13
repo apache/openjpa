@@ -24,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import jakarta.persistence.CacheRetrieveMode;
+import jakarta.persistence.CacheStoreMode;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.NonUniqueResultException;
@@ -302,6 +304,34 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
 
             assertEquals(40000, callSumAsShort(em, 30000, 10000));
             assertEquals((short) 40, callSumAsShort(em, 30, 10));
+        } finally {
+            em.close();
+        }
+    }
+
+    /**
+     * getCacheRetrieveMode() and getCacheStoreMode() report the mode of the entity manager unless the
+     * query sets its own, also through a String hint.
+     */
+    @Test
+    void cacheModesFollowEntityManagerAndHints() throws Exception {
+        EntityManager em = emf.createEntityManager();
+        try {
+            exec(em, "DROP PROCEDURE XTWO", true);
+            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
+                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
+                    "'" + Procedures.class.getName() + ".x2'", false);
+
+            em.setCacheRetrieveMode(CacheRetrieveMode.BYPASS);
+            em.setCacheStoreMode(CacheStoreMode.REFRESH);
+            StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO");
+            assertEquals(CacheRetrieveMode.BYPASS, spq.getCacheRetrieveMode());
+            assertEquals(CacheStoreMode.REFRESH, spq.getCacheStoreMode());
+
+            spq.setHint("jakarta.persistence.cache.retrieveMode", "USE");
+            spq.setHint("jakarta.persistence.cache.storeMode", "BYPASS");
+            assertEquals(CacheRetrieveMode.USE, spq.getCacheRetrieveMode());
+            assertEquals(CacheStoreMode.BYPASS, spq.getCacheStoreMode());
         } finally {
             em.close();
         }

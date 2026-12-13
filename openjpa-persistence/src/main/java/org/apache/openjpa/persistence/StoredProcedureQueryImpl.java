@@ -556,20 +556,12 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
 
 	@Override
 	public CacheRetrieveMode getCacheRetrieveMode() {
-		Object val = getHints().get(JPAProperties.CACHE_RETRIEVE_MODE);
-		if (val instanceof CacheRetrieveMode) {
-			return (CacheRetrieveMode) val;
-		}
-		return CacheRetrieveMode.USE;
+		return _delegate.getCacheRetrieveMode();
 	}
 
 	@Override
 	public CacheStoreMode getCacheStoreMode() {
-		Object val = getHints().get(JPAProperties.CACHE_STORE_MODE);
-		if (val instanceof CacheStoreMode) {
-			return (CacheStoreMode) val;
-		}
-		return CacheStoreMode.USE;
+		return _delegate.getCacheStoreMode();
 	}
 
 	@Override
