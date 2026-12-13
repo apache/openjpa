@@ -1381,7 +1381,9 @@ void right() #RIGHT : { }
 
 void trim() #TRIM : { }
 {
-	<TRIM> "(" [LOOKAHEAD(2)[trim_specification()] [trim_character()] <FROM>]
+	<TRIM> "("
+		[LOOKAHEAD([trim_specification()] [trim_character() | input_parameter()] <FROM>)
+			[trim_specification()] [trim_character() | input_parameter()] <FROM>]
 		string_expression() ")"
 }
 
@@ -1794,7 +1796,7 @@ void positional_input_parameter() #POSITIONALINPUTPARAMETER :
 void pattern_value() #PATTERNVALUE : { }
 {
 	(input_parameter() | string_literal() | string_literal2())
-	[(<ESCAPE> escape_character() #ESCAPECHARACTER)]
+	[(<ESCAPE> (escape_character() | input_parameter()) #ESCAPECHARACTER)]
 }
 
 

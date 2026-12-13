@@ -49,6 +49,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 
 public class TestEJBQLFunction extends AbstractTestCase {
 
@@ -260,6 +261,60 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         endTx(em);
         endEm(em);
+    }
+
+    /**
+     * The trim character can be an input parameter, given as a char or as a
+     * string (OPENJPA-3116).
+     */
+    @Test
+    void trimCharacterParameter() {
+        DBDictionary dict = getDbDictionary(getEmf());
+        String trimLeading = dict.trimLeadingFunction;
+        String trimBoth = dict.trimBothFunction;
+        boolean charsAsNumbers = dict.storeCharsAsNumbers;
+        EntityManager em = currentEntityManager();
+        try {
+            // a char parameter must still be bound as a string when the
+            // dictionary binds other char values as numbers
+            dict.storeCharsAsNumbers = true;
+            // Derby trims only blanks by default, but accepts the trim
+            // character of the standard TRIM as a statement parameter
+            if (dict instanceof DerbyDictionary) {
+                dict.trimLeadingFunction = "TRIM(LEADING {1} FROM {0})";
+                dict.trimBothFunction = "TRIM(BOTH {1} FROM {0})";
+            }
+            if (!dict.trimLeadingFunction.contains("{1}")
+                || !dict.trimBothFunction.contains("{1}")) {
+                // the dictionary cannot trim another character than a blank
+                em.createQuery("SELECT TRIM(LEADING :c FROM e.name) FROM CompUser e");
+                return;
+            }
+            assertTrimmed(em, "SELECT TRIM(LEADING :c FROM e.name) FROM CompUser e "
+                + "WHERE e.name = '_Jacob'", '_', "Jacob");
+            assertTrimmed(em, "SELECT TRIM(?1 FROM e.name) FROM CompUser e "
+                + "WHERE e.name = '_Jacob'", "_", "Jacob");
+            assertTrimmed(em, "SELECT e.name FROM CompUser e "
+                + "WHERE TRIM(LEADING :c FROM e.name) = 'Jacob'", '_', "_Jacob");
+        } finally {
+            dict.trimLeadingFunction = trimLeading;
+            dict.trimBothFunction = trimBoth;
+            dict.storeCharsAsNumbers = charsAsNumbers;
+            endEm(em);
+        }
+    }
+
+    private void assertTrimmed(EntityManager em, String jpql, Object trimChar, String expected) {
+        // the second run executes the query from the prepared query cache
+        for (int i = 0; i < 2; i++) {
+            Query q = em.createQuery(jpql);
+            if (jpql.contains("?1")) {
+                q.setParameter(1, trimChar);
+            } else {
+                q.setParameter("c", trimChar);
+            }
+            assertEquals(List.of(expected), q.getResultList(), "run " + i);
+        }
     }
 
     @Test

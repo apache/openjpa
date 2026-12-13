@@ -315,6 +315,21 @@ public class JDBCExpressionFactory
     }
 
     @Override
+    public Expression notMatches(Value v1, Value v2,
+        String single, String multi, Value esc) {
+        return not(matches(v1, v2, single, multi, esc));
+    }
+
+    @Override
+    public Expression matches(Value v1, Value v2,
+        String single, String multi, Value esc) {
+        if (!(v2 instanceof Const) || !(esc instanceof Const))
+            throw new UserException(_loc.get("const-only", "matches"));
+        return new MatchesExpression((Val) v1, (Const) v2, single, multi,
+            (Const) esc);
+    }
+
+    @Override
     public Subquery newSubquery(ClassMetaData candidate, boolean subs,
         String alias) {
         DBDictionary dict = _type.getMappingRepository().getDBDictionary();

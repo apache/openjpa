@@ -122,6 +122,13 @@ The discriminator condition of a `LEFT JOIN TREAT(...)` with an `ON` condition g
 On databases using the `(+)` join syntax, such as Oracle by default, a query with an `ON` condition on an outer join is now rendered with SQL-92 joins.
 Queries that relied on the previous result must move the condition to the `WHERE` clause or use an inner join.
 
+[[jpa_4.3_EscapeTrimParameters]]
+==== Input parameters as ESCAPE and TRIM character
+As required by the specification, the escape character of `LIKE` and the trim character of `TRIM` can now be an input parameter of type `char`, `Character` or a single-character `String` (OPENJPA-3116).
+Both are bound as statement parameters.
+A database dictionary whose trim functions have no `{1}` placeholder, such as the ones for DB2, Derby and H2, still trims only blanks and rejects any other trim character.
+Custom implementations of `org.apache.openjpa.kernel.exps.ExpressionFactory` must implement the new `matches` and `notMatches` methods that take the escape character as a `Value`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
