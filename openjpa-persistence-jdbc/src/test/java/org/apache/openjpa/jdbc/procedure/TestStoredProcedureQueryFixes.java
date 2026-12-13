@@ -315,8 +315,7 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
      */
     @Test
     void cacheModesFollowEntityManagerAndHints() throws Exception {
-        EntityManager em = emf.createEntityManager();
-        try {
+        try (EntityManager em = emf.createEntityManager()) {
             exec(em, "DROP PROCEDURE XTWO", true);
             exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
                     "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
@@ -332,8 +331,6 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
             spq.setHint("jakarta.persistence.cache.storeMode", "BYPASS");
             assertEquals(CacheRetrieveMode.USE, spq.getCacheRetrieveMode());
             assertEquals(CacheStoreMode.BYPASS, spq.getCacheStoreMode());
-        } finally {
-            em.close();
         }
     }
 
