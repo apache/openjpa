@@ -31,7 +31,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "CONV_DISABLED")
-@Convert(attributeName = "classRaw", disableConversion = true)
+@Convert(attributeName = "classPlain", disableConversion = true)
 public class ConvertDisabledEntity {
 
     @Id
@@ -40,9 +40,9 @@ public class ConvertDisabledEntity {
     private String cooked;
 
     @Convert(disableConversion = true)
-    private String raw;
+    private String plain;
 
-    private String classRaw;
+    private String classPlain;
 
     @Embedded
     @Convert(attributeName = "street", disableConversion = true)
@@ -54,8 +54,8 @@ public class ConvertDisabledEntity {
     public ConvertDisabledEntity(long id, String value, ConvertAddress address) {
         this.id = id;
         this.cooked = value;
-        this.raw = value;
-        this.classRaw = value;
+        this.plain = value;
+        this.classPlain = value;
         this.address = address;
     }
 
@@ -67,12 +67,12 @@ public class ConvertDisabledEntity {
         return cooked;
     }
 
-    public String getRaw() {
-        return raw;
+    public String getPlain() {
+        return plain;
     }
 
-    public String getClassRaw() {
-        return classRaw;
+    public String getClassPlain() {
+        return classPlain;
     }
 
     public ConvertAddress getAddress() {

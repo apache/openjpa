@@ -51,7 +51,7 @@ class TestConvertDisabled extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         Object[] row = (Object[]) em.createNativeQuery(
-            "SELECT COOKED, RAW, CLASSRAW, STREET, CITY FROM CONV_DISABLED "
+            "SELECT COOKED, PLAIN, CLASSPLAIN, STREET, CITY FROM CONV_DISABLED "
             + "WHERE ID = 1").getSingleResult();
         // the auto-apply converter itself is in effect
         assertEquals("AA_abc", row[0]);
@@ -62,8 +62,8 @@ class TestConvertDisabled extends SingleEMFTestCase {
 
         ConvertDisabledEntity found = em.find(ConvertDisabledEntity.class, 1L);
         assertEquals("abc", found.getCooked());
-        assertEquals("abc", found.getRaw());
-        assertEquals("abc", found.getClassRaw());
+        assertEquals("abc", found.getPlain());
+        assertEquals("abc", found.getClassPlain());
         assertEquals("main", found.getAddress().getStreet());
         assertEquals("town", found.getAddress().getCity());
         em.close();
