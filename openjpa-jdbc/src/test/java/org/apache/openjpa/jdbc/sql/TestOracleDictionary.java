@@ -21,10 +21,14 @@ package org.apache.openjpa.jdbc.sql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Proxy;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 
+import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.apache.openjpa.jdbc.kernel.exps.FilterValue;
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
 import org.apache.openjpa.kernel.exps.DateTimeExtractPart;
+import org.apache.openjpa.lib.conf.Configurations;
 import org.junit.jupiter.api.Test;
 
 class TestOracleDictionary {
@@ -106,6 +110,101 @@ class TestOracleDictionary {
         buf = new SQLBuffer(dict);
         dict.right(buf, value(null, "t0.NAME"), value(null, "t0.LEN"));
         assertEquals("SUBSTR(t0.NAME, GREATEST(LENGTH(t0.NAME) - (t0.LEN) + 1, 1))", buf.getSQL());
+    }
+
+    /**
+     * Oracle uses its (+) join syntax by default, but since Oracle 9 a
+     * select with the ON condition of an outer join uses SQL-92 joins, so
+     * that the condition goes to the ON clause. A configured join syntax
+     * other than the native one is kept.
+     */
+    @Test
+    void joinConditionSyntax() throws Exception {
+        OracleDictionary dict = newConfiguredDictionary(null);
+        dict.connectedConfiguration(connection(23));
+        assertEquals(JoinSyntaxes.SYNTAX_DATABASE, dict.joinSyntax);
+        assertEquals(JoinSyntaxes.SYNTAX_SQL92,
+            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
+        assertEquals(JoinSyntaxes.SYNTAX_SQL92,
+            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_SQL92));
+        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL,
+            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_TRADITIONAL));
+
+        dict = newConfiguredDictionary("JoinSyntax=traditional");
+        dict.connectedConfiguration(connection(23));
+        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL,
+            dict.getJoinConditionSyntax(dict.joinSyntax));
+    }
+
+    /**
+     * Oracle 8 has no SQL-92 joins, so an ON condition of an outer join
+     * stays in the WHERE clause there.
+     */
+    @Test
+    void noSQL92JoinsBeforeOracle9() throws Exception {
+        OracleDictionary dict = newConfiguredDictionary(null);
+        dict.connectedConfiguration(connection(8));
+        assertEquals(JoinSyntaxes.SYNTAX_DATABASE, dict.joinSyntax);
+        assertEquals(JoinSyntaxes.SYNTAX_DATABASE,
+            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
+    }
+
+    private static OracleDictionary newConfiguredDictionary(String props) {
+        OracleDictionary dict = new OracleDictionary();
+        Configurations.configureInstance(dict, new JDBCConfigurationImpl(),
+            props, "DBDictionary");
+        return dict;
+    }
+
+    /**
+     * A {@link Connection} whose {@link DatabaseMetaData} reports an Oracle
+     * database of the given release, accessed through the Oracle driver.
+     */
+    private static Connection connection(int release) {
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
+            TestOracleDictionary.class.getClassLoader(),
+            new Class<?>[] { DatabaseMetaData.class },
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getDatabaseProductName":
+                        return "Oracle";
+                    case "getDatabaseProductVersion":
+                        return "Oracle Database Release " + release + ".1.0.0.0";
+                    case "getDatabaseMajorVersion":
+                        return release;
+                    case "getDriverName":
+                        return "Oracle JDBC driver";
+                    case "getDriverMajorVersion":
+                        return 23;
+                    case "getURL":
+                        return "jdbc:oracle:thin:@localhost:1521/FREEPDB1";
+                    case "getIdentifierQuoteString":
+                        return "\"";
+                    default:
+                        return defaultValue(method.getReturnType());
+                }
+            });
+        return (Connection) Proxy.newProxyInstance(
+            TestOracleDictionary.class.getClassLoader(),
+            new Class<?>[] { Connection.class },
+            (proxy, method, args) -> "getMetaData".equals(method.getName())
+                ? meta : defaultValue(method.getReturnType()));
+    }
+
+    private static Object defaultValue(Class<?> type) {
+        if (type == boolean.class) {
+            return Boolean.FALSE;
+        }
+        if (type == int.class) {
+            return 0;
+        }
+        if (type == long.class) {
+            return 0L;
+        }
+        if (type == short.class) {
+            return (short) 0;
+        }
+        return null;
     }
 
     /**

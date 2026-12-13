@@ -563,6 +563,14 @@ public class DBDictionary
     protected final Set<String> fixedSizeTypeNameSet = new HashSet<>();
 
     /**
+     * Whether the database supports SQL-92 joins, also when the dictionary
+     * uses another join syntax by default.
+     *
+     * @see #getJoinConditionSyntax
+     */
+    protected boolean supportsSQL92Joins = true;
+
+    /**
      * set of types that might have an optional fraction (sub-second) part.
      * @{code @Column(scale=-1)} sets the fraction to zero.
      * @{code @Column(scale=0)} will use the default behaviour (no fraction information generated)
@@ -2597,6 +2605,23 @@ public class DBDictionary
 
     public boolean isImplicitJoin() {
         return false;
+    }
+
+    /**
+     * Return the join syntax for a select with the given join syntax that
+     * has the ON condition of an outer join. Only a SQL-92 join has an ON
+     * clause, so a select that would use the database's native join syntax
+     * uses SQL-92 joins instead if the database supports them. Otherwise
+     * the given syntax is returned, and the ON condition goes to the WHERE
+     * clause.
+     *
+     * @since 4.3.0
+     */
+    public int getJoinConditionSyntax(int syntax) {
+        if (syntax == SYNTAX_DATABASE && supportsSQL92Joins) {
+            return SYNTAX_SQL92;
+        }
+        return syntax;
     }
 
     /**

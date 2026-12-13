@@ -70,6 +70,7 @@ Before, it went to the `WHERE` clause, so a row without a matching joined value 
 Such a row is now returned with null for the join variable, and `COUNT` of the join variable is 0 for it.
 For a relation mapped with a join table, the join table and the related table are joined in parentheses, as in `LEFT OUTER JOIN (JOIN_TABLE t1 INNER JOIN RELATED t2 ON ...) ON ...`, and so are the joins for a path in the `ON` condition that starts at the join variable.
 The discriminator condition of a `LEFT JOIN TREAT(...)` with an `ON` condition goes to the `ON` clause as well.
+On databases using the `(+)` join syntax, such as Oracle by default, a query with an `ON` condition on an outer join is now rendered with SQL-92 joins.
 Queries that relied on the previous result must move the condition to the `WHERE` clause or use an inner join.
 
 [[jpa_4.2]]

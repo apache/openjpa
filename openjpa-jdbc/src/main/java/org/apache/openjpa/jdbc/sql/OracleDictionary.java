@@ -350,6 +350,7 @@ public class OracleDictionary
                     if (joinSyntax == SYNTAX_SQL92 && log.isWarnEnabled())
                         log.warn(_loc.get("oracle-syntax"));
                     joinSyntax = SYNTAX_DATABASE;
+                    supportsSQL92Joins = false; // added oracle 9
                     dateTypeName = "DATE"; // added oracle 9
                     timestampTypeName = "DATE"; // added oracle 9
                     supportsXMLColumn = false;

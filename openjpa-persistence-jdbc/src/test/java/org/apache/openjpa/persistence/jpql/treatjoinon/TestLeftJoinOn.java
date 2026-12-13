@@ -51,8 +51,11 @@ class TestLeftJoinOn extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TProduct.class, TSoftwareProduct.class, TLineItem.class,
-            TOrder.class, DROP_TABLES);
+        List<Object> props = new ArrayList<>(List.of(TProduct.class,
+            TSoftwareProduct.class, TLineItem.class, TOrder.class,
+            DROP_TABLES));
+        props.addAll(List.of(getProperties()));
+        setUp(props.toArray());
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -102,6 +105,13 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             _names.put(li3.getId(), "li3");
             _names.put(li4.getId(), "li4");
         }
+    }
+
+    /**
+     * Return the additional properties of the persistence unit.
+     */
+    protected Object[] getProperties() {
+        return new Object[0];
     }
 
     private static TLineItem newLineItem(EntityManager em, TOrder order,
@@ -348,7 +358,7 @@ class TestLeftJoinOn extends SingleEMFTestCase {
         throw new IllegalArgumentException(name);
     }
 
-    private List<String> rows(String jpql) {
+    protected List<String> rows(String jpql) {
         try (EntityManager em = emf.createEntityManager()) {
             return toRows(em.createQuery(jpql).getResultList());
         }
@@ -357,7 +367,7 @@ class TestLeftJoinOn extends SingleEMFTestCase {
     /**
      * Return the given result rows as sorted strings of the names of the ids.
      */
-    private List<String> toRows(List<?> results) {
+    protected List<String> toRows(List<?> results) {
         List<String> rows = new ArrayList<>();
         for (Object result : results) {
             Object[] row = result instanceof Object[] ? (Object[]) result
