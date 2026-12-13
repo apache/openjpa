@@ -427,12 +427,22 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         return sb.append('"').toString();
     }
 
+    /**
+     * Derives the suffix of a QUERY_ or MAPPING_ constant from the given name as defined in
+     * section 5.1.1 of the JPA specification: lowercase characters are turned into uppercase,
+     * with an underscore inserted where one is followed by an uppercase character, and any
+     * other character that is not a letter or digit becomes an underscore.
+     */
     private static String toConstantName(String name) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
             if (Character.isLetterOrDigit(c)) {
                 sb.append(Character.toUpperCase(c));
+                if (Character.isLowerCase(c) && i + 1 < name.length()
+                    && Character.isUpperCase(name.charAt(i + 1))) {
+                    sb.append('_');
+                }
             } else {
                 sb.append('_');
             }

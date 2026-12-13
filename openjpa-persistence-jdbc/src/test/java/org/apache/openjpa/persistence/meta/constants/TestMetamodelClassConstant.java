@@ -118,10 +118,10 @@ class TestMetamodelClassConstant extends SingleEMFTestCase {
     @Test
     void stringConstantsAreKept() {
         emf.getMetamodel();
-        assertEquals("MetamodelItem.byName", MetamodelItem_.QUERY_METAMODELITEM_BYNAME);
-        assertEquals("MetamodelItem.all", MetamodelItem_.QUERY_METAMODELITEM_ALL);
-        assertEquals("MetamodelItem.native", MetamodelItem_.QUERY_METAMODELITEM_NATIVE);
-        assertEquals("MetamodelItem.names", MetamodelItem_.MAPPING_METAMODELITEM_NAMES);
+        assertEquals("MetamodelItem.byName", MetamodelItem_.QUERY_METAMODEL_ITEM_BY_NAME);
+        assertEquals("MetamodelItem.all", MetamodelItem_.QUERY_METAMODEL_ITEM_ALL);
+        assertEquals("MetamodelItem.native", MetamodelItem_.QUERY_METAMODEL_ITEM_NATIVE);
+        assertEquals("MetamodelItem.names", MetamodelItem_.MAPPING_METAMODEL_ITEM_NAMES);
     }
 
     @Test
@@ -140,7 +140,7 @@ class TestMetamodelClassConstant extends SingleEMFTestCase {
             assertEquals(2, result.get(0).getId());
             assertEquals("b", result.get(0).getName());
 
-            TypedQuery<MetamodelItem> named = em.createNamedQuery(MetamodelItem_.QUERY_METAMODELITEM_BYNAME,
+            TypedQuery<MetamodelItem> named = em.createNamedQuery(MetamodelItem_.QUERY_METAMODEL_ITEM_BY_NAME,
                 MetamodelItem.class);
             named.setParameter("name", "a");
             assertEquals(1, named.getResultList().size());

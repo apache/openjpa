@@ -63,6 +63,14 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_MetamodelConstantNames]]
+==== Names of generated QUERY_ and MAPPING_ constants
+The metamodel annotation processor now inserts an underscore where a lowercase character of a query or result set mapping name is followed by an uppercase character, as required by section 5.1.1 of the specification (OPENJPA-3157).
+For example, the named query `Book.findByName` now yields the constant `QUERY_BOOK_FIND_BY_NAME` instead of `QUERY_BOOK_FINDBYNAME`.
+Code that refers to such constants must use the new names after the metamodel classes are generated again.
+Names that differ only by an underscore at such a boundary, for example `Book.findByName` and `Book.find_by_name`, now map to the same constant.
+In that case only the constant for the first name is generated and a warning is logged for the other one.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
