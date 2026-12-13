@@ -20,6 +20,7 @@ package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -69,6 +70,7 @@ class TestGenerateSchemaDefaults {
 
     @Test
     void noDatabaseActionCreatesNoTableForNamedUnit() throws SQLException {
+        assumeDerby();
         String url = "jdbc:derby:memory:generateSchemaNamedUnit;create=true";
         Map<String, Object> props = new HashMap<>();
         props.put("openjpa.ConnectionDriverName", BasicDataSource.class.getName());
@@ -93,6 +95,7 @@ class TestGenerateSchemaDefaults {
     }
 
     private PersistenceUnitInfoImpl unit(String db) {
+        assumeDerby();
         ds = new BasicDataSource();
         ds.setDriverClassName("org.apache.derby.jdbc.EmbeddedDriver");
         ds.setUrl("jdbc:derby:memory:" + db + ";create=true");
@@ -103,6 +106,21 @@ class TestGenerateSchemaDefaults {
         pui.setTransactionType(PersistenceUnitTransactionType.RESOURCE_LOCAL);
         pui.addManagedClassName(Item.class.getName());
         return pui;
+    }
+
+    /**
+     * These tests use an in-memory Derby database of their own, so they only run
+     * when Derby is on the class path, like the other Derby specific tests.
+     */
+    private static void assumeDerby() {
+        boolean derby;
+        try {
+            Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
+            derby = true;
+        } catch (ClassNotFoundException e) {
+            derby = false;
+        }
+        assumeTrue(derby, "Derby is not on the class path");
     }
 
     private boolean tableExists(String table) throws SQLException {
