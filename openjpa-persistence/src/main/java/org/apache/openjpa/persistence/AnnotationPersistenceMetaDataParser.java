@@ -1389,27 +1389,40 @@ public class AnnotationPersistenceMetaDataParser
     /**
      * Apply a field-level @Convert annotation. If attributeName is specified,
      * the converter is stored as an embedded converter; otherwise it is the
-     * direct converter for this field.
+     * direct converter for this field. With disableConversion the converter
+     * is recorded as null, which keeps any auto-apply converter off.
      */
     private void applyFieldConvert(FieldMetaData fmd, Convert convert) {
-        if (convert.disableConversion())
-            return;
+        Class converter = convert.disableConversion() ? null
+            : convert.converter();
         String attrName = convert.attributeName();
         if (attrName != null && !attrName.isEmpty()) {
             // Embedded converter: the converter applies to an attribute
             // within the embedded object
-            fmd.addEmbeddedConverter(attrName, convert.converter());
+            fmd.addEmbeddedConverter(attrName, converter);
             // Also set the converter on the embedded metadata's field
             // if it already exists
             ClassMetaData embMeta = fmd.getEmbeddedMetaData();
             if (embMeta != null) {
                 FieldMetaData embField = embMeta.getField(attrName);
                 if (embField != null) {
-                    embField.setConverter(convert.converter());
+                    setConverter(embField, converter);
                 }
             }
         } else {
-            fmd.setConverter(convert.converter());
+            setConverter(fmd, converter);
+        }
+    }
+
+    /**
+     * Set the given converter on the field, or disable its conversion if
+     * the converter is null.
+     */
+    private static void setConverter(FieldMetaData fmd, Class converter) {
+        if (converter == null) {
+            fmd.disableConversion();
+        } else {
+            fmd.setConverter(converter);
         }
     }
 
@@ -1419,8 +1432,9 @@ public class AnnotationPersistenceMetaDataParser
      * for class-level @Convert.
      */
     private void parseClassLevelConvert(ClassMetaData meta, Convert convert) {
-        if (convert.disableConversion())
-            return;
+        // a null converter disables the conversion of the attribute
+        Class converter = convert.disableConversion() ? null
+            : convert.converter();
         String attrName = convert.attributeName();
         if (attrName == null || attrName.isEmpty()) {
             // Class-level @Convert without attributeName - ignore silently
@@ -1437,7 +1451,7 @@ public class AnnotationPersistenceMetaDataParser
                 fmd = meta.getField(fieldName);
             }
             if (fmd != null) {
-                fmd.addEmbeddedConverter(embAttr, convert.converter());
+                fmd.addEmbeddedConverter(embAttr, converter);
             }
         } else {
             // Simple attribute name - first check if it is a field declared
@@ -1449,17 +1463,16 @@ public class AnnotationPersistenceMetaDataParser
             FieldMetaData directField = meta.getDeclaredField(attrName);
             if (directField != null) {
                 // Direct field - override converter
-                directField.setConverter(convert.converter());
+                setConverter(directField, converter);
             }
             // Also store as a pending override in case the field doesn't
             // exist yet (MappedSuperclass fields are inherited later)
-            meta.addConverterOverride(attrName, convert.converter());
+            meta.addConverterOverride(attrName, converter);
             if (directField == null && meta.getField(attrName) == null) {
                 // Not a direct field - applies to embedded field attributes
                 for (FieldMetaData fmd : meta.getDeclaredFields()) {
                     if (fmd.isEmbedded()) {
-                        fmd.addEmbeddedConverter(attrName,
-                            convert.converter());
+                        fmd.addEmbeddedConverter(attrName, converter);
                     }
                 }
             }

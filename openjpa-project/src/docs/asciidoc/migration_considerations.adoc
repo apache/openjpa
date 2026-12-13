@@ -63,6 +63,13 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_DisableConversion]]
+==== @Convert(disableConversion=true) and auto-apply converters
+As required by the specification, an auto-apply converter is no longer applied to an attribute annotated `@Convert(disableConversion=true)` (OPENJPA-3151).
+This also holds for a `@Convert` with `disableConversion=true` and an `attributeName` on the entity class or on an embedded attribute.
+Before, the annotation was ignored and the auto-apply converter of the attribute type was applied.
+The column of such an attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated, or the annotation removed.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
