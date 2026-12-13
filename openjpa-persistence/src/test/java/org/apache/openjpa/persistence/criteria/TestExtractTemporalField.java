@@ -34,6 +34,7 @@ import jakarta.persistence.criteria.LocalTimeField;
 import jakarta.persistence.criteria.TemporalField;
 
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
+import org.apache.openjpa.kernel.exps.DateTimeExtractPart;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -73,15 +74,21 @@ class TestExtractTemporalField {
     }
 
     /**
-     * DATE and TIME are extracted as a part rather than as a field; OpenJPA supports them in
-     * JPQL only, so the criteria API must reject them with a meaningful error.
+     * DATE and TIME are extracted as a part of the datetime rather than as a number.
      */
     @Test
+    void localDateTimeParts() {
+        Expression<LocalDate> date = extract(LocalDateTimeField.DATE, LocalDateTime.class);
+        assertSame(DateTimeExtractPart.DATE, ((Expressions.ExtractPart<LocalDate>) date).getPart());
+        assertEquals(LocalDate.class, date.getJavaType());
+
+        Expression<LocalTime> time = extract(LocalDateTimeField.TIME, LocalDateTime.class);
+        assertSame(DateTimeExtractPart.TIME, ((Expressions.ExtractPart<LocalTime>) time).getPart());
+        assertEquals(LocalTime.class, time.getJavaType());
+    }
+
+    @Test
     void unsupportedFieldIsRejected() {
-        assertThrows(IllegalArgumentException.class,
-            () -> extract(LocalDateTimeField.DATE, LocalDateTime.class));
-        assertThrows(IllegalArgumentException.class,
-            () -> extract(LocalDateTimeField.TIME, LocalDateTime.class));
         assertThrows(IllegalArgumentException.class,
             () -> extract(new TemporalField<Integer, LocalDate>() { }, LocalDate.class));
     }

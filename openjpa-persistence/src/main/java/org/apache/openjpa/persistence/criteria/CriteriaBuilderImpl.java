@@ -68,6 +68,7 @@ import jakarta.persistence.metamodel.Metamodel;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.kernel.ExpressionStoreQuery;
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
+import org.apache.openjpa.kernel.exps.DateTimeExtractPart;
 import org.apache.openjpa.kernel.exps.ExpressionFactory;
 import org.apache.openjpa.kernel.exps.ExpressionParser;
 import org.apache.openjpa.kernel.exps.QueryExpressions;
@@ -115,6 +116,17 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         fields.put(LocalDateTimeField.MINUTE, DateTimeExtractField.MINUTE);
         fields.put(LocalDateTimeField.SECOND, DateTimeExtractField.SECOND);
         EXTRACT_FIELDS = Collections.unmodifiableMap(fields);
+    }
+
+    /**
+     * The temporal fields EXTRACT returns as a part of the datetime rather than as a number.
+     */
+    private static final Map<TemporalField<?, ?>, DateTimeExtractPart> EXTRACT_PARTS;
+    static {
+        Map<TemporalField<?, ?>, DateTimeExtractPart> parts = new IdentityHashMap<>();
+        parts.put(LocalDateTimeField.DATE, DateTimeExtractPart.DATE);
+        parts.put(LocalDateTimeField.TIME, DateTimeExtractPart.TIME);
+        EXTRACT_PARTS = Collections.unmodifiableMap(parts);
     }
 
     private MetamodelImpl _model;
@@ -1308,6 +1320,13 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
 	@Override
 	public <N, T extends Temporal> Expression<N> extract(TemporalField<N, T> field, Expression<T> temporal) {
+		DateTimeExtractPart extractPart = EXTRACT_PARTS.get(field);
+		if (extractPart != null) {
+			@SuppressWarnings("unchecked")
+			Class<N> partType = (Class<N>) (extractPart == DateTimeExtractPart.DATE
+					? LocalDate.class : LocalTime.class);
+			return new Expressions.ExtractPart<>(partType, extractPart, temporal);
+		}
 		DateTimeExtractField extractField = EXTRACT_FIELDS.get(field);
 		if (extractField == null) {
 			throw new IllegalArgumentException("Unsupported temporal field for EXTRACT: " + field);

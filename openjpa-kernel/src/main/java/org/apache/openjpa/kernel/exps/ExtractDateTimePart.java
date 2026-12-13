@@ -38,6 +38,7 @@ class ExtractDateTimePart
     private static final long serialVersionUID = 1L;
     private final DateTimeExtractPart _part;
     private final Val _val;
+    private Class<?> _type = null;
 
     /**
      * Constructor. Provide target field and the value.
@@ -49,6 +50,9 @@ class ExtractDateTimePart
 
     @Override
     public Class getType() {
+        if (_type != null) {
+            return _type;
+        }
         if (_part == DateTimeExtractPart.TIME) {
             return Time.class;
         } else if (_part == DateTimeExtractPart.DATE) {
@@ -57,8 +61,16 @@ class ExtractDateTimePart
         throw new IllegalStateException();
     }
 
+    /**
+     * Accepts {@link LocalDate} for the date part and {@link LocalTime} for the time part,
+     * so that the extracted value is loaded as the java.time type the criteria API declares.
+     */
     @Override
     public void setImplicitType(Class type) {
+        if ((_part == DateTimeExtractPart.DATE && type == LocalDate.class)
+            || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
+            _type = type;
+        }
     }
 
     @Override
@@ -74,12 +86,12 @@ class ExtractDateTimePart
             if (_part == DateTimeExtractPart.TIME) {
                 LocalTime time = t.query(TemporalQueries.localTime());
                 if (time != null) {
-                    return Time.valueOf(time);
+                    return _type == LocalTime.class ? time : Time.valueOf(time);
                 }
             } else if (_part == DateTimeExtractPart.DATE) {
                 LocalDate date = t.query(TemporalQueries.localDate());
                 if (date != null) {
-                    return Date.valueOf(date);
+                    return _type == LocalDate.class ? date : Date.valueOf(date);
                 }
             }
         }

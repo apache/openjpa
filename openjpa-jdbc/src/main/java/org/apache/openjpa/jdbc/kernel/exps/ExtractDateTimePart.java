@@ -21,6 +21,8 @@ package org.apache.openjpa.jdbc.kernel.exps;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
 import org.apache.openjpa.jdbc.sql.Joins;
@@ -43,6 +45,7 @@ public class ExtractDateTimePart
     private final Val _val;
     private final DateTimeExtractPart _part;
     private ClassMetaData _meta = null;
+    private Class<?> _type = null;
 
     /**
      * Constructor. Provide the date and the field to operate on.
@@ -68,6 +71,9 @@ public class ExtractDateTimePart
 
     @Override
     public Class getType() {
+        if (_type != null) {
+            return _type;
+        }
         if (_part == DateTimeExtractPart.TIME) {
             return Time.class;
         } else if (_part == DateTimeExtractPart.DATE) {
@@ -76,8 +82,16 @@ public class ExtractDateTimePart
         throw new IllegalStateException();
     }
 
+    /**
+     * Accepts {@link LocalDate} for the date part and {@link LocalTime} for the time part,
+     * so that the extracted value is loaded as the java.time type the criteria API declares.
+     */
     @Override
     public void setImplicitType(Class type) {
+        if ((_part == DateTimeExtractPart.DATE && type == LocalDate.class)
+            || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
+            _type = type;
+        }
     }
 
     @Override

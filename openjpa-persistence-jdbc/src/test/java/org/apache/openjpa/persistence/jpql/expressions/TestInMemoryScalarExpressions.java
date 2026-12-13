@@ -39,6 +39,9 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.LocalDateTimeField;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
@@ -293,6 +296,38 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
         q1.setParameter("d", null);
         assertNull(q1.getResultList().get(0));
+
+        endEm(em);
+    }
+
+    /**
+     * OPENJPA-3160: the DATE and TIME parts of the criteria API evaluated in memory are
+     * the LocalDate and LocalTime the criteria API declares.
+     */
+    @Test
+    void criteriaExtractDateAndTimeInMemory() {
+        EntityManager em = currentEntityManager();
+        List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
+        LocalDateTime ldt = LocalDateTime.of(2021, 11, 3, 18, 19, 23);
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+
+        CriteriaQuery<LocalDate> date = cb.createQuery(LocalDate.class);
+        date.from(CompUser.class);
+        date.select(cb.extract(LocalDateTimeField.DATE, cb.parameter(LocalDateTime.class, "d")));
+        org.apache.openjpa.persistence.QueryImpl q1 =
+            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(date);
+        ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
+        q1.setParameter("d", ldt);
+        assertEquals(ldt.toLocalDate(), q1.getResultList().get(0));
+
+        CriteriaQuery<LocalTime> time = cb.createQuery(LocalTime.class);
+        time.from(CompUser.class);
+        time.select(cb.extract(LocalDateTimeField.TIME, cb.parameter(LocalDateTime.class, "d")));
+        org.apache.openjpa.persistence.QueryImpl q2 =
+            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(time);
+        ((QueryImpl) q2.getDelegate()).setCandidateCollection(rsall);
+        q2.setParameter("d", ldt);
+        assertEquals(ldt.toLocalTime(), q2.getResultList().get(0));
 
         endEm(em);
     }

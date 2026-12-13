@@ -303,6 +303,36 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
         }
     }
 
+    @Test
+    void criteriaExtractDateAndTime() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+
+            CriteriaQuery<LocalDate> date = cb.createQuery(LocalDate.class);
+            Root<Java8TimeTypes> r1 = date.from(Java8TimeTypes.class);
+            date.select(cb.extract(LocalDateTimeField.DATE, r1.get("localDateTimeField")))
+                    .orderBy(cb.asc(r1.get("id")));
+            assertEquals(List.of(LocalDate.of(2024, 5, 17), LocalDate.of(2023, 11, 2)),
+                    em.createQuery(date).getResultList());
+
+            CriteriaQuery<LocalTime> time = cb.createQuery(LocalTime.class);
+            Root<Java8TimeTypes> r2 = time.from(Java8TimeTypes.class);
+            time.select(cb.extract(LocalDateTimeField.TIME, r2.get("localDateTimeField")))
+                    .orderBy(cb.asc(r2.get("id")));
+            assertEquals(List.of(LocalTime.of(13, 45, 30), LocalTime.of(7, 5, 9)),
+                    em.createQuery(time).getResultList());
+
+            CriteriaQuery<Integer> ids = cb.createQuery(Integer.class);
+            Root<Java8TimeTypes> r3 = ids.from(Java8TimeTypes.class);
+            ids.select(r3.get("id")).where(
+                    cb.lessThan(cb.extract(LocalDateTimeField.DATE, r3.<LocalDateTime> get("localDateTimeField")),
+                            LocalDate.of(2024, 1, 1)),
+                    cb.equal(cb.extract(LocalDateTimeField.TIME, r3.get("localDateTimeField")),
+                            r3.get("localTimeField")));
+            assertEquals(List.of(2), em.createQuery(ids).getResultList());
+        }
+    }
+
     private List<Integer> extract(String field, String attribute) {
         try (EntityManager em = emf.createEntityManager()) {
             return em.createQuery("SELECT EXTRACT(" + field + " FROM e." + attribute + ") "
