@@ -30,6 +30,8 @@ import java.lang.String;
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelDual.class)
 public class MetamodelDual_ {
+    public static final String CITY = "city";
+    public static final String ID = "id";
     public static volatile SingularAttribute<MetamodelDual,String> city;
     public static volatile EntityType<MetamodelDual> class_;
     public static volatile SingularAttribute<MetamodelDual,Long> id;

@@ -29,6 +29,8 @@ import java.lang.String;
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelAddress.class)
 public class MetamodelAddress_ {
+    public static final String CITY = "city";
+    public static final String STREET = "street";
     public static volatile SingularAttribute<MetamodelAddress,String> city;
     public static volatile EmbeddableType<MetamodelAddress> class_;
     public static volatile SingularAttribute<MetamodelAddress,String> street;
