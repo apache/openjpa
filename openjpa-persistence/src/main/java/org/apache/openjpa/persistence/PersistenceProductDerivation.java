@@ -108,6 +108,8 @@ public class PersistenceProductDerivation
     static {
         _hints.add("jakarta.persistence.lock.timeout");
         _hints.add("jakarta.persistence.query.timeout");
+        _hints.add(JPAProperties.CACHE_RETRIEVE_MODE);
+        _hints.add(JPAProperties.CACHE_STORE_MODE);
 
         _hints.add("openjpa.FetchPlan.ExtendedPathLookup");
         _hints.add("openjpa.FetchBatchSize");

@@ -105,6 +105,13 @@ Elements of another namespace inside a `persistence-unit` of `persistence.xml`, 
 Before, such elements were read by the first letter of their qualified name, so `<cdi:scope>` was added as a managed class, and other prefixes were read as `exclude-unlisted-classes`, `jar-file`, `mapping-file` or another standard element.
 Only elements of the namespace of the `persistence` root element are read.
 
+[[jpa_4.3_QueryCacheModes]]
+==== Cache modes of a query
+A cache retrieve or store mode set on a `Query` or `StoredProcedureQuery`, with `setCacheRetrieveMode`, `setCacheStoreMode` or the hints `jakarta.persistence.cache.retrieveMode` and `jakarta.persistence.cache.storeMode`, now applies to the executions of that query and takes precedence over the mode of the [class]``EntityManager`` (OPENJPA-3130).
+Before, the mode was ignored with a warning about an unsupported hint, and the query used the mode of the [class]``EntityManager``.
+A hint value may be the enum constant or its name as a `String`.
+`getCacheRetrieveMode()` and `getCacheStoreMode()` now return the mode the query executes with, which is the mode of the [class]``EntityManager`` when the query does not set its own; before, they returned `USE`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

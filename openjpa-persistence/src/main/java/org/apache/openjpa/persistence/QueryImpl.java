@@ -41,6 +41,8 @@ import jakarta.persistence.TypedQuery;
 import org.apache.openjpa.conf.Compatibility;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.kernel.Broker;
+import org.apache.openjpa.kernel.DataCacheRetrieveMode;
+import org.apache.openjpa.kernel.DataCacheStoreMode;
 import org.apache.openjpa.kernel.DelegatingQuery;
 import org.apache.openjpa.kernel.DelegatingResultList;
 import org.apache.openjpa.kernel.DistinctResultList;
@@ -776,22 +778,31 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
 		return this;
 	}
 
+	/**
+	 * The cache retrieve mode this query executes with: the mode set on this
+	 * query, through this method or a hint, or else the mode of the entity
+	 * manager the query was created with.
+	 */
 	@Override
 	public CacheRetrieveMode getCacheRetrieveMode() {
-		Object val = getHints().get(JPAProperties.CACHE_RETRIEVE_MODE);
-		if (val instanceof CacheRetrieveMode) {
-			return (CacheRetrieveMode) val;
-		}
-		return CacheRetrieveMode.USE;
+		_em.assertNotCloseInvoked();
+		DataCacheRetrieveMode mode = _query.getFetchConfiguration().getCacheRetrieveMode();
+		return mode == DataCacheRetrieveMode.BYPASS ? CacheRetrieveMode.BYPASS : CacheRetrieveMode.USE;
 	}
 
+	/**
+	 * The cache store mode this query executes with: the mode set on this
+	 * query, through this method or a hint, or else the mode of the entity
+	 * manager the query was created with.
+	 */
 	@Override
 	public CacheStoreMode getCacheStoreMode() {
-		Object val = getHints().get(JPAProperties.CACHE_STORE_MODE);
-		if (val instanceof CacheStoreMode) {
-			return (CacheStoreMode) val;
+		_em.assertNotCloseInvoked();
+		DataCacheStoreMode mode = _query.getFetchConfiguration().getCacheStoreMode();
+		if (mode == DataCacheStoreMode.BYPASS) {
+			return CacheStoreMode.BYPASS;
 		}
-		return CacheStoreMode.USE;
+		return mode == DataCacheStoreMode.REFRESH ? CacheStoreMode.REFRESH : CacheStoreMode.USE;
 	}
 
 	@Override
