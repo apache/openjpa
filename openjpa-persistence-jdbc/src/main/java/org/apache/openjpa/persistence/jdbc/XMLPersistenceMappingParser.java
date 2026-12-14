@@ -709,12 +709,14 @@ public class XMLPersistenceMappingParser
      * Parse enumerated.
      */
     private void endEnumerated() {
+        FieldMapping fm = (FieldMapping) currentElement();
+        // an auto-apply converter never applies to an enumerated attribute
+        fm.setAutoApplyConverterExcluded(true);
         String text = currentText();
         if (StringUtil.isEmpty(text))
             return;
         EnumType type = Enum.valueOf(EnumType.class, text);
 
-        FieldMapping fm = (FieldMapping) currentElement();
         String strat = EnumValueHandler.strategy(
             AnnotationPersistenceMappingParser.enumeratedType(fm),
             type == EnumType.ORDINAL);
@@ -773,6 +775,10 @@ public class XMLPersistenceMappingParser
         throws SAXException {
         // setup columns with cached lob and temporal info
         FieldMapping fm = (FieldMapping) field;
+        // an auto-apply converter never applies to a temporal attribute
+        if (_temporal != null) {
+            fm.setAutoApplyConverterExcluded(true);
+        }
         if (_lob || _temporal != null) {
             int typeCode = fm.isElementCollection() ? fm.getElement().getDeclaredTypeCode() :
                 fm.getDeclaredTypeCode();
