@@ -251,7 +251,10 @@ public class JDBCExpressionFactory
 
     @Override
     public Expression joinCondition(Value var, Expression cond) {
-        if (!(var instanceof Variable)) {
+        if (!(var instanceof Variable variable)) {
+            return cond;
+        }
+        return new JoinOnExpression(variable, (Exp) cond);
             return cond;
         }
         return new JoinOnExpression((Variable) var, (Exp) cond);
