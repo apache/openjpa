@@ -64,6 +64,12 @@ As required by the `EntityManagerFactory` API, `createEntityManager(Synchronizat
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
 
+[[jpa_4.3_UnwrapAfterClose]]
+==== EntityManager.unwrap after close
+As required by the specification, `EntityManager.unwrap(Class)` now throws [class]``IllegalStateException`` after the [class]``EntityManager`` has been closed (OPENJPA-3164).
+Before, it still returned the requested delegate, such as the [class]``Broker``.
+Applications that need such a delegate must unwrap it before calling `close()`.
+
 [[jpa_4.3_CaseCoalesceJavaType]]
 ==== Java type of Criteria Case, SimpleCase and Coalesce expressions
 `getJavaType()` of the expressions built by `CriteriaBuilder.selectCase()`, `selectCase(Expression)` and `coalesce()` now returns the most specific common superclass of the types of the result operands added so far, or the type given by the numeric promotion rules for numeric operands, as required by the specification (OPENJPA-3162).
