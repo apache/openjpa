@@ -323,10 +323,10 @@ public class JDBCExpressionFactory
     @Override
     public Expression matches(Value v1, Value v2,
         String single, String multi, Value esc) {
-        if (!(v2 instanceof Const) || !(esc instanceof Const))
+        if (!(v2 instanceof Const cV2) || !(esc instanceof Const cEsc)) {
             throw new UserException(_loc.get("const-only", "matches"));
-        return new MatchesExpression((Val) v1, (Const) v2, single, multi,
-            (Const) esc);
+        }
+        return new MatchesExpression((Val) v1, cV2, single, multi, cEsc);
     }
 
     @Override
