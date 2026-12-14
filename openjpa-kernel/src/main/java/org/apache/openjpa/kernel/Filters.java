@@ -560,10 +560,16 @@ public class Filters {
     }
 
     /**
-     * Power the base to the exponent
+     * Power the base to the exponent. As in SQL, the result is a double,
+     * whatever the types of the values, and null if either value is null.
      */
     public static Object power(Object o1, Class<?> c1, Object o2, Class<?> c2) {
-        return op(o1, c1, o2, c2, OP_POWER);
+        if (o1 == null || o2 == null) {
+            return null;
+        }
+        double base = ((Number) convert(o1, Double.class)).doubleValue();
+        double exponent = ((Number) convert(o2, Double.class)).doubleValue();
+        return Math.pow(base, exponent);
     }
 
     public static Object round(Object o1, Class<?> c1, Object o2, Class<?> c2) {

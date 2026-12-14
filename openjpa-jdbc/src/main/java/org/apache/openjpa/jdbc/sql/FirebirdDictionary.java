@@ -129,6 +129,9 @@ public class FirebirdDictionary
             "SUB_TYPE", "SUSPEND", "TERMINATOR", "TRIGGER", "VARIABLE",
             "VERSION", "WAIT", "WEEKDAY", "WHILE" }));
 
+        // AVG of an INTEGER column returns an INTEGER
+        requiresCastForAverage = true;
+
         binaryTypeName = "BLOB";
         bitTypeName = "SMALLINT";
         charTypeName = "CHAR(1)";

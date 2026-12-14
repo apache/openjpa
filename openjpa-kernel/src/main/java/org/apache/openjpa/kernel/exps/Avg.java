@@ -40,9 +40,12 @@ class Avg
         super(val);
     }
 
+    /**
+     * AVG returns a Double, whatever the type of the averaged values.
+     */
     @Override
     protected Class getType(Class c) {
-        return c;
+        return Double.class;
     }
 
     @Override
@@ -50,19 +53,17 @@ class Avg
         if (os.isEmpty())
             return null;
 
-        Object sum = Filters.convert(0, c);
-        Object cur;
+        double sum = 0;
         int size = 0;
         for (Object o : os) {
-            cur = o;
-            if (cur == null)
+            if (o == null)
                 continue;
 
-            sum = Filters.add(sum, c, cur, c);
+            sum += ((Number) Filters.convert(o, Double.class)).doubleValue();
             size++;
         }
         if (size == 0)
             return null;
-        return Filters.divide(sum, c, size, int.class);
+        return sum / size;
     }
 }

@@ -109,6 +109,7 @@ public class DerbyDictionary
         requiresCastForMathFunctions = true;
         requiresCastForComparisons = true;
         requiresCastForExtractOperand = true;
+        requiresCastForAverage = true;
         supportsSimpleCaseExpression = false;
         supportsNullUniqueColumn = false;
 

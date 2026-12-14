@@ -53,6 +53,16 @@ import org.junit.jupiter.api.Test;
  */
 class TestJPQLSubquery extends CriteriaTest {
 
+    /**
+     * Return the SQL of AVG over the given integral column, which is averaged
+     * as a DOUBLE where the database would truncate the average.
+     */
+    private String avg(String column) {
+        DBDictionary dict = getDictionary();
+        return dict.requiresCastForAverage
+            ? "AVG(CAST(" + column + " AS " + dict.doubleTypeName + "))" : "AVG(" + column + ")";
+    }
+
     @Test
     void subqueries1() {
         String jpql = "SELECT goodCustomer FROM Customer goodCustomer WHERE "
@@ -63,7 +73,7 @@ class TestJPQLSubquery extends CriteriaTest {
             + "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, t0.status "
             + "FROM CR_CUST t0 LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
             + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
-            + "WHERE (t0.balanceOwed < (SELECT AVG(t1.balanceOwed) FROM CR_CUST t1))";
+            + "WHERE (t0.balanceOwed < (SELECT " + avg("t1.balanceOwed") + " FROM CR_CUST t1))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -959,7 +969,7 @@ class TestJPQLSubquery extends CriteriaTest {
             + " (select avg(o.quantity) from Order o)";
 
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT AVG(t1.quantity) FROM CR_ODR t1))";
+            + "SELECT " + avg("t1.quantity") + " FROM CR_ODR t1))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1018,7 +1028,7 @@ class TestJPQLSubquery extends CriteriaTest {
         String expectedSQL = "SELECT t0.name "
             + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE ("
             + "t1.quantity >= (SELECT MAX(t2.quantity) FROM CR_ODR t2) AND "
-            + "t1.quantity <= (SELECT AVG(t3.quantity) FROM CR_ODR t3))";
+            + "t1.quantity <= (SELECT " + avg("t3.quantity") + " FROM CR_ODR t3))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
@@ -1071,7 +1081,7 @@ class TestJPQLSubquery extends CriteriaTest {
             + " o2)";
 
         String expectedSQL = "SELECT t4.id FROM CR_ODR t4 WHERE (t4.quantity >= ("
-            + "SELECT AVG(t1.quantity) "
+            + "SELECT " + avg("t1.quantity") + " "
             + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID) AND "
             + "t4.quantity <= ("
             + "SELECT MIN(t3.quantity) "

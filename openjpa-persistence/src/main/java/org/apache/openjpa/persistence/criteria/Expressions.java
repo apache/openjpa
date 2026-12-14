@@ -572,7 +572,7 @@ class Expressions {
 
     public static class Power<X, Y extends Number> extends BinaryFunctionalExpression<Double> {
         public Power(Expression<X> x, Expression<Y> y) {
-            super(double.class, x, y);
+            super(Double.class, x, y);
         }
         public Power(Expression<X> x, Y y) {
             this(x,new Constant<>(y));

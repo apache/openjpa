@@ -139,6 +139,8 @@ public class DB2Dictionary
         supportsNullTableForGetColumns = false;
         requiresCastForMathFunctions = true;
         requiresCastForComparisons = true;
+        requiresCastForAverage = true;
+        requiresCastForPower = true;
 
         reservedWordSet.addAll(Arrays.asList(new String[]{
             "AFTER", "ALIAS", "ALLOW", "APPLICATION", "ASSOCIATE", "ASUTIME",

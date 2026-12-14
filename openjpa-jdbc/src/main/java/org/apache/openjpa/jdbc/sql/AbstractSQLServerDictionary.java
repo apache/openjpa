@@ -55,6 +55,10 @@ public abstract class AbstractSQLServerDictionary
         trimBothFunction = "LTRIM(RTRIM({0}))";
         concatenateFunction = "({0}+{1})";
         supportsModOperator = true;
+        // AVG of an INT column returns an INT
+        requiresCastForAverage = true;
+        // POWER of an INT base returns an INT
+        requiresCastForPower = true;
 
         currentDateFunction = "CONVERT(DATE, GETDATE())";
         currentTimeFunction = "CONVERT(TIME, GETDATE())";

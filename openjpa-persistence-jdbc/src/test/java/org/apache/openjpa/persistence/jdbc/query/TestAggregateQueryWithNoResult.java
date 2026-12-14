@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests Aggregate Query that has no record.
  *
- * SUM() and COUNT() always return Long.
- * AVG(), MAX(), MIN() preserves the type of aggregated field.
+ * SUM() and COUNT() always return Long, AVG() always returns Double.
+ * MAX(), MIN() preserves the type of aggregated field.
  *
  * @author Pinaki Poddar
  *
@@ -68,10 +68,10 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
     void avgWithNoResult() {
         String jpql = "SELECT AVG(g.nTile) FROM Scrabble g";
 
-        Integer result = (Integer)em.createQuery(jpql).getSingleResult();
+        Double result = (Double)em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
-        assertEquals(result, Integer.valueOf(0));
+        assertEquals(result, Double.valueOf(0));
     }
 
     @Test

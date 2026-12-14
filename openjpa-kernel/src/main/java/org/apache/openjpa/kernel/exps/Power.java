@@ -38,6 +38,14 @@ class Power
         super(val1, val2);
     }
 
+    /**
+     * POWER returns a double, whatever the types of its arguments.
+     */
+    @Override
+    public Class getType() {
+        return Double.class;
+    }
+
     @Override
     protected Object operate(Object o1, Class c1, Object o2, Class c2) {
         return Filters.power(o1, c1, o2, c2);
