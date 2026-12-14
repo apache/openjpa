@@ -30,7 +30,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
@@ -51,10 +53,24 @@ class TestMetamodelProcessorConstants {
         "@Entity",
         "@NamedQueries({",
         "    @NamedQuery(name = \"Coll.byName\", query = \"SELECT c FROM Coll c\"),",
-        "    @NamedQuery(name = \"Coll.byname\", query = \"SELECT c FROM Coll c\"),",
+        "    @NamedQuery(name = \"Coll.by_name\", query = \"SELECT c FROM Coll c\"),",
         "    @NamedQuery(name = \"Quote \\\"q\\\" \\\\ x\\t\", query = \"SELECT c FROM Coll c\")",
         "})",
         "public class Coll {",
+        "    @Id private long id;",
+        "}");
+
+    private static final String CAMEL_SOURCE = String.join("\n",
+        "package p;",
+        "import jakarta.persistence.*;",
+        "@Entity",
+        "@NamedQueries({",
+        "    @NamedQuery(name = \"MBook.findByName\", query = \"SELECT b FROM MBook b\"),",
+        "    @NamedQuery(name = \"MBook.findByURL\", query = \"SELECT b FROM MBook b\"),",
+        "    @NamedQuery(name = \"isbn13Lookup\", query = \"SELECT b FROM MBook b\")",
+        "})",
+        "@SqlResultSetMapping(name = \"MBook.titleAndAuthor\", columns = @ColumnResult(name = \"title\"))",
+        "public class MBook {",
         "    @Id private long id;",
         "}");
 
@@ -63,14 +79,36 @@ class TestMetamodelProcessorConstants {
 
     @Test
     void collidingAndQuotedQueryNames() throws Exception {
+        Map<String, String> constants = generateConstants("Coll", SOURCE);
+        assertEquals(2, constants.size(), constants.toString());
+        assertEquals("Coll.byName", constants.get("QUERY_COLL_BY_NAME"), constants.toString());
+        assertTrue(constants.containsValue("Quote \"q\" \\ x\t"), constants.toString());
+    }
+
+    @Test
+    void underscoreAtCamelCaseBoundary() throws Exception {
+        Map<String, String> constants = generateConstants("MBook", CAMEL_SOURCE);
+        assertEquals("MBook.findByName", constants.get("QUERY_MBOOK_FIND_BY_NAME"), constants.toString());
+        assertEquals("MBook.findByURL", constants.get("QUERY_MBOOK_FIND_BY_URL"), constants.toString());
+        assertEquals("isbn13Lookup", constants.get("QUERY_ISBN13LOOKUP"), constants.toString());
+        assertEquals("MBook.titleAndAuthor", constants.get("MAPPING_MBOOK_TITLE_AND_AUTHOR"),
+            constants.toString());
+        assertEquals(4, constants.size(), constants.toString());
+    }
+
+    /**
+     * Compiles the given entity source with the annotation processor and returns the String
+     * constants of the generated metamodel class by field name.
+     */
+    private Map<String, String> generateConstants(String type, String source) throws Exception {
         Path src = tmp.resolve("src");
         Path generated = tmp.resolve("generated");
         Path classes = tmp.resolve("classes");
         Files.createDirectories(src.resolve("p"));
         Files.createDirectories(generated);
         Files.createDirectories(classes);
-        Path entity = src.resolve("p").resolve("Coll.java");
-        Files.write(entity, SOURCE.getBytes(StandardCharsets.UTF_8));
+        Path entity = src.resolve("p").resolve(type + ".java");
+        Files.write(entity, source.getBytes(StandardCharsets.UTF_8));
 
         List<String> options = new ArrayList<>();
         options.add("-classpath");
@@ -92,19 +130,17 @@ class TestMetamodelProcessorConstants {
             assertTrue(ok, "compilation failed: " + diagnostics.getDiagnostics());
         }
 
-        List<String> values = new ArrayList<>();
+        Map<String, String> constants = new HashMap<>();
         try (URLClassLoader loader = new URLClassLoader(new URL[] { classes.toUri().toURL() },
             getClass().getClassLoader())) {
-            for (Field f : loader.loadClass("p.Coll_").getDeclaredFields()) {
+            for (Field f : loader.loadClass("p." + type + "_").getDeclaredFields()) {
                 if (Modifier.isFinal(f.getModifiers()) && f.getType() == String.class) {
-                    values.add((String) f.get(null));
+                    constants.put(f.getName(), (String) f.get(null));
                 }
             }
         } catch (IOException e) {
             throw new AssertionError(e);
         }
-        assertEquals(2, values.size(), values.toString());
-        assertTrue(values.contains("Coll.byName"), values.toString());
-        assertTrue(values.contains("Quote \"q\" \\ x\t"), values.toString());
+        return constants;
     }
 }
