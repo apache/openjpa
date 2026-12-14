@@ -137,6 +137,12 @@ public class HintHandler  {
 
     public void setHint(String key, Object value) {
         Boolean status = record(key, value);
+        if (isGraphHint(key)) {
+            // a graph is translated into the fetch groups and fields of the fetch plan,
+            // never passed on to the fetch configuration as an opaque hint value
+            owner.applyGraphHint(value, isFetchGraphHint(key));
+            return;
+        }
         if (Boolean.FALSE.equals(status))
             return;
         FetchPlan plan = owner.getFetchPlan();
@@ -192,6 +198,26 @@ public class HintHandler  {
         } else { // default
             plan.setHint(key, value);
         }
+    }
+
+    /**
+     * Affirms if the given key is one of the two entity graph hints defined by the JPA specification. Like any
+     * supported hint it is recorded, but its value is translated into the fetch plan instead of being passed
+     * to the fetch configuration.
+     *
+     * @param key the hint key to test, may be null
+     */
+    protected static boolean isGraphHint(String key) {
+        return JPAProperties.FETCH_GRAPH.equals(key) || JPAProperties.LOAD_GRAPH.equals(key);
+    }
+
+    /**
+     * Affirms if the given key asks for a <em>fetch</em> graph rather than a load graph.
+     *
+     * @param key the hint key to test, may be null
+     */
+    protected static boolean isFetchGraphHint(String key) {
+        return JPAProperties.FETCH_GRAPH.equals(key);
     }
 
     /**

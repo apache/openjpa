@@ -128,7 +128,7 @@ public class FetchConfigurationImpl
     protected static class ConfigurationState
         implements Serializable
     {
-        
+
         private static final long serialVersionUID = 1L;
         public transient StoreContext ctx = null;
         public int fetchBatchSize = 0;
@@ -142,6 +142,20 @@ public class FetchConfigurationImpl
         public int writeLockLevel = LOCK_NONE;
         public Set<String> fetchGroups = null;
         public Set<String> fields = null;
+        /**
+         * The paths a fetch graph constrains below its root; null for no fetch graph. See
+         * {@link FetchConfiguration#setFetchGraphConstraint}.
+         */
+        public Set<String> graphPaths = null;
+        /**
+         * The type a fetch graph is rooted at, which it constrains along with its subclasses. Keyed by type
+         * rather than by the empty path, which would also constrain the other types of a multi-select query.
+         */
+        public Class<?> graphRootType = null;
+        /**
+         * The attributes the current graph contributed to {@link #fields}, so a later graph can withdraw them.
+         */
+        public Set<String> graphFields = null;
         public Set<Class<?>> rootClasses;
         public Set<Object> rootInstances;
         public Map<String,Object> hints = null;
@@ -158,6 +172,11 @@ public class FetchConfigurationImpl
     private FetchConfigurationImpl _parent;
     private String _fromField;
     private Class<?> _fromType;
+    /**
+     * The relation path down to the type fetched by this configuration; derived from {@link #_parent} and
+     * {@link #_fromField}, cached because it is consulted for every field of every select.
+     */
+    private String _path;
     private String _directRelationOwner;
     private boolean _load = true;
     private int _availableRecursion;
@@ -245,6 +264,11 @@ public class FetchConfigurationImpl
         setCacheRetrieveMode(fetch.getCacheRetrieveMode());
         setCacheStoreMode(fetch.getCacheStoreMode());
         addFields(fetch.getFields());
+        if (fetch instanceof FetchConfigurationImpl fetchCfgImpl) {
+            _state.graphPaths = fetchCfgImpl._state.graphPaths;
+            _state.graphRootType = fetchCfgImpl._state.graphRootType;
+            _state.graphFields = fetchCfgImpl._state.graphFields;
+        }
 
         // don't use setters because require active transaction
         _state.readLockLevel = fetch.getReadLockLevel();
@@ -1019,7 +1043,7 @@ public class FetchConfigurationImpl
      * Whether our configuration state includes the given field.
      */
     private boolean includes(FieldMetaData fmd) {
-        if ((hasFetchGroupDefault() && fmd.isInDefaultFetchGroup())
+        if ((hasFetchGroupDefault() && isInDefaultFetchGroup(fmd))
         || hasFetchGroupAll()
         || hasField(fmd.getFullName(false))
         || hasExtendedLookupPath(fmd))
@@ -1029,6 +1053,80 @@ public class FetchConfigurationImpl
             if (hasFetchGroup(fg))
                 return true;
         return false;
+    }
+
+    /**
+     * Whether the given field is in the default fetch group <em>as far as this configuration is
+     * concerned</em>. A type the fetch graph constrains has no default fetch group, so only what the graph
+     * names is fetched, which {@link #includes(FieldMetaData)} sees through {@link #hasField(String)}.
+     */
+    @Override
+    public boolean isInDefaultFetchGroup(FieldMetaData fmd) {
+        return fmd.isInDefaultFetchGroup() && !constrainsFetchType(fmd);
+    }
+
+    /**
+     * Affirms if the fetch graph constrains the given field: either this configuration sits at a subgraphed
+     * path, or it is at the top level and the field's type is the graph root or a subclass of it. The
+     * {@link #_parent} chain spells out the same path the graph was walked to build, so two paths reaching one
+     * type are told apart.
+     * <p>
+     * The type comes from the defining metadata, not from {@link #_fromType} -- at the top level one
+     * configuration serves every type the operation fetches -- and not from the declaring type, which for an
+     * inherited field names the superclass and would let inherited fields escape the graph.
+     */
+    private boolean constrainsFetchType(FieldMetaData fmd) {
+        if (_state.graphPaths == null) {
+            return false;
+        }
+        if (path().isEmpty()) {
+            Class<?> root = _state.graphRootType;
+            Class<?> declaring = fmd.getDefiningMetaData().getDescribedType();
+            return root != null && declaring != null && root.isAssignableFrom(declaring);
+        }
+        return _state.graphPaths.contains(path());
+    }
+
+    /**
+     * The relation path down to the type fetched here, as the traversed fields
+     * {@link FieldMetaData#getFullName(boolean)} joined by <code>/</code>; empty at the top level. Cached
+     * because it is consulted per field of every select; {@link #_parent} and {@link #_fromField} are only ever
+     * assigned to a fresh instance, so the cache cannot go stale.
+     */
+    private String path() {
+        if (_path == null) {
+            if (_parent == null) {
+                _path = "";
+            } else {
+                String parentPath = _parent.path();
+                _path = parentPath.isEmpty() ? _fromField : parentPath + '/' + _fromField;
+            }
+        }
+        return _path;
+    }
+
+    @Override
+    public void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {
+        lock();
+        try {
+            // withdraw the previous graph before installing the new one, so that an attribute named by both
+            // survives the replacement
+            if (_state.graphFields != null && !_state.graphFields.isEmpty()) {
+                removeFields(_state.graphFields);
+            }
+            _state.graphFields = (fields == null) ? null : new HashSet<>(fields);
+            addFields(_state.graphFields);
+
+            _state.graphRootType = rootType;
+            _state.graphPaths = rootType == null || paths == null ? null : new HashSet<>(paths);
+            verifyDefaultPUFetchGroups();
+            if (rootType != null) {
+                // a fetch graph constraining only its root names no attribute, so the flag is not yet stale
+                _state.fetchGroupIsPUDefault = false;
+            }
+        } finally {
+            unlock();
+        }
     }
 
     private boolean hasExtendedLookupPath(FieldMetaData fmd) {
@@ -1063,9 +1161,9 @@ public class FetchConfigurationImpl
         // calculate fetch groups max
         ClassMetaData meta = fm.getDefiningMetaData();
         int max = Integer.MIN_VALUE;
-        if (fm.isInDefaultFetchGroup())
-            max = meta.getFetchGroup(FetchGroup.NAME_DEFAULT).
-                getRecursionDepth(fm);
+        if (isInDefaultFetchGroup(fm)) {
+            max = meta.getFetchGroup(FetchGroup.NAME_DEFAULT).getRecursionDepth(fm);
+        }
         String[] groups = fm.getCustomFetchGroups();
         int cur;
         for (int i = 0; max != FetchGroup.DEPTH_INFINITE
