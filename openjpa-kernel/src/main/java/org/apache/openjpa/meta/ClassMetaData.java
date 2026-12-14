@@ -2940,7 +2940,8 @@ public class ClassMetaData
     /**
      * Add a pending converter override for a field that may not yet
      * exist (e.g. inherited from a MappedSuperclass). The override
-     * will be applied when the field is resolved.
+     * will be applied when the field is resolved. A null converter class
+     * disables the conversion of the field.
      */
     public void addConverterOverride(String fieldName, Class converterClass) {
         if (_converterOverrides == null) {
@@ -2969,7 +2970,12 @@ public class ClassMetaData
                 // called again from there.
                 fmd = getDefinedSuperclassField(entry.getKey());
             }
-            if (fmd != null) {
+            if (fmd == null) {
+                continue;
+            }
+            if (entry.getValue() == null) {
+                fmd.disableConversion();
+            } else {
                 fmd.setConverter(entry.getValue());
             }
         }

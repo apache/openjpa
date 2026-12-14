@@ -85,6 +85,13 @@ Code that refers to such constants must use the new names after the metamodel cl
 Names that differ only by an underscore at such a boundary, for example `Book.findByName` and `Book.find_by_name`, now map to the same constant.
 In that case only the constant for the first name is generated and a warning is logged for the other one.
 
+[[jpa_4.3_DisableConversion]]
+==== @Convert(disableConversion=true) and auto-apply converters
+As required by the specification, an auto-apply converter is no longer applied to an attribute annotated `@Convert(disableConversion=true)` (OPENJPA-3151).
+This also holds for a `@Convert` with `disableConversion=true` and an `attributeName` on the entity class or on an embedded attribute.
+Before, the annotation was ignored and the auto-apply converter of the attribute type was applied.
+The column of such an attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated, or the annotation removed.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
