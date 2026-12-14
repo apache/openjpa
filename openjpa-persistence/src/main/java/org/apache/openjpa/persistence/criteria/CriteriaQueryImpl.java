@@ -89,6 +89,8 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
     private final TranslationLock _translationLock;
 
     private Set<RootImpl.TreatedRoot<?>> _treatedRoots;
+    private Set<PathImpl.TreatedPath<?,?>> _treatedPaths;
+    private Set<PathImpl.TreatedPath<?,?>> _predicateTreatedPaths;
     private Set<ClassMetaData> _navigatedAccessPath;
 
     // AliasContext
@@ -508,6 +510,65 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
      */
     Set<RootImpl.TreatedRoot<?>> getTreatedRoots() {
         return _treatedRoots;
+    }
+
+    /**
+     * Registers a treated path so that a type-restriction predicate can be
+     * added during query compilation. A treated path that is converted as part of
+     * a predicate restricts that predicate, any other restricts the query.
+     */
+    void addTreatedPath(PathImpl.TreatedPath<?,?> treatedPath) {
+        if (_predicateTreatedPaths != null) {
+            _predicateTreatedPaths.add(treatedPath);
+            return;
+        }
+        if (_treatedPaths == null) {
+            _treatedPaths = new LinkedHashSet<>();
+        }
+        _treatedPaths.add(treatedPath);
+    }
+
+    /**
+     * Converts the given predicate to a kernel expression that is false for an instance that a
+     * treated path used in the predicate does not narrow to, as the JPQL parser does for a
+     * predicate over a TREAT path. A predicate created by not() is the negation of the
+     * restricted predicate it was created from, as NOT is in JPQL.
+     * The operands of a compound predicate and of a negation are converted by this method
+     * too, so the restriction is added to the innermost predicate that uses the treated path.
+     */
+    org.apache.openjpa.kernel.exps.Expression toRestrictedExpression(ExpressionFactory factory,
+        ExpressionImpl<?> predicate) {
+        Set<PathImpl.TreatedPath<?,?>> outer = _predicateTreatedPaths;
+        Set<PathImpl.TreatedPath<?,?>> treatedPaths = new LinkedHashSet<>();
+        _predicateTreatedPaths = treatedPaths;
+        try {
+            org.apache.openjpa.kernel.exps.Expression result = predicate.toKernelExpression(factory, this);
+            if (treatedPaths.isEmpty()) {
+                return result;
+            }
+            // converting the original paths must not register their treated parents again
+            _predicateTreatedPaths = new LinkedHashSet<>();
+            org.apache.openjpa.kernel.exps.Expression restriction = null;
+            for (PathImpl.TreatedPath<?,?> treated : treatedPaths) {
+                Value originalPath = treated.getOriginal().toValue(factory, this);
+                restriction = Expressions.and(factory,
+                    factory.isInstance(originalPath, treated.getJavaType()), restriction);
+            }
+            if (predicate instanceof PredicateImpl && ((PredicateImpl) predicate).isOddNegation()) {
+                // NOT (restriction AND p) where result is NOT p
+                return factory.or(factory.not(restriction), result);
+            }
+            return factory.and(restriction, result);
+        } finally {
+            _predicateTreatedPaths = outer;
+        }
+    }
+
+    /**
+     * Returns the treated paths registered on this query outside a predicate, or null if none.
+     */
+    Set<PathImpl.TreatedPath<?,?>> getTreatedPaths() {
+        return _treatedPaths;
     }
 
     /**

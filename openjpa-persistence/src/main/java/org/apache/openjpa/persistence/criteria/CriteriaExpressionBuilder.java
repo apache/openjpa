@@ -152,12 +152,16 @@ class CriteriaExpressionBuilder {
     }
 
     /**
-     * Adds a type-restriction predicate for each treated root used in the query.
-     * TREAT(root AS SubType) restricts the query to instances of SubType and of its subtypes.
+     * Adds a type-restriction predicate for each treated root used in the query and for each
+     * treated path used outside a predicate, for example in the selection.
+     * TREAT(root AS SubType) restricts the query to instances of SubType and of its subtypes,
+     * and so does TREAT(path AS SubType) for the instances the path navigates to. A treated path
+     * used in a predicate restricts that predicate only, see
+     * {@link CriteriaQueryImpl#toRestrictedExpression(ExpressionFactory, ExpressionImpl)}.
      * Called after the projection and ordering terms have been evaluated, because a treated
-     * root registers itself on the query when it is converted to a kernel value. Being the last
-     * step that contributes to the filter, it also substitutes an empty filter if the query is
-     * unrestricted.
+     * root or path registers itself on the query when it is converted to a kernel value. Being
+     * the last step that contributes to the filter, it also substitutes an empty filter if the
+     * query is unrestricted.
      */
     protected void evalTreatedRoots(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         Set<RootImpl.TreatedRoot<?>> treatedRoots = q.getTreatedRoots();
@@ -166,6 +170,15 @@ class CriteriaExpressionBuilder {
                 Value originalPath = treated.getOriginal().toValue(factory, q);
                 exps.filter = Expressions.and(factory,
                     factory.isInstance(originalPath, treated.getTreatedType()), exps.filter);
+            }
+        }
+        Set<PathImpl.TreatedPath<?,?>> treatedPaths = q.getTreatedPaths();
+        if (treatedPaths != null) {
+            // converting a path registers the treated paths it is reached from once more
+            for (PathImpl.TreatedPath<?,?> treated : new ArrayList<>(treatedPaths)) {
+                Value originalPath = treated.getOriginal().toValue(factory, q);
+                exps.filter = Expressions.and(factory,
+                    factory.isInstance(originalPath, treated.getJavaType()), exps.filter);
             }
         }
         if (exps.filter == null) {
@@ -240,7 +253,7 @@ class CriteriaExpressionBuilder {
             exps.grouping[i] = Expressions.toValue((ExpressionImpl<?>)groupBy, factory, q);
         }
 
-        exps.having = having == null ? null : having.toKernelExpression(factory, q);
+        exps.having = having == null ? null : q.toRestrictedExpression(factory, having);
     }
 
     protected void evalDistinct(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
@@ -289,7 +302,7 @@ class CriteriaExpressionBuilder {
         }
 
         if (where != null) {
-            filter = Expressions.and(factory, where.toKernelExpression(factory, q), filter);
+            filter = Expressions.and(factory, q.toRestrictedExpression(factory, where), filter);
         }
 
         // an empty filter is substituted by evalTreatedRoots(), which is the last step that

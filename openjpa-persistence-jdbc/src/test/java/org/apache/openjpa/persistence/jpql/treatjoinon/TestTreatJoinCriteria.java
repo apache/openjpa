@@ -248,20 +248,137 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
     }
 
     /**
-     * Narrowing an arbitrary path expression is not implemented and must be diagnosed instead of
-     * returning the path unnarrowed.
+     * A single-valued association path that is narrowed by treat() resolves attributes that are
+     * declared by the treated class only (JPA 6.3.7, example 2).
      */
     @Test
-    void treatOfPlainPathIsRejected() {
+    void treatedPathResolvesSubclassAttribute() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<String> cq = cb.createQuery(String.class);
+            Root<TLineItem> li = cq.from(TLineItem.class);
+            Path<TGameProduct> game = cb.treat(li.<TProduct>get("product"), TGameProduct.class);
+            cq.select(li.get("product").<String>get("name")).where(cb.equal(game.get("genre"), "FPS"));
+
+            assertEquals(List.of("Game"), em.createQuery(cq).getResultList());
+        }
+    }
+
+    /**
+     * A predicate over a narrowed path is false for an instance that is not of the treated
+     * type, as it is for the equivalent JPQL TREAT path.
+     */
+    @Test
+    void treatedPathRestrictsToSubclasses() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<String> cq = cb.createQuery(String.class);
+            Root<TLineItem> li = cq.from(TLineItem.class);
+            Path<TSoftwareProduct> software = cb.treat(li.<TProduct>get("product"), TSoftwareProduct.class);
+            cq.select(li.get("product").<String>get("name")).where(cb.notEqual(software.get("name"), "None"));
+
+            List<String> results = em.createQuery(cq).getResultList();
+            Collections.sort(results);
+            assertEquals(List.of("Game", "Software"), results);
+
+            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
+                + "WHERE TREAT(p AS TSoftwareProduct).name <> 'None'", String.class).getResultList();
+            Collections.sort(jpql);
+            assertEquals(jpql, results);
+        }
+    }
+
+    /**
+     * The narrowed path restricts only the operand of a disjunction that uses it, as a JPQL TREAT
+     * restricts only the predicate it occurs in.
+     */
+    @Test
+    void treatedPathInDisjunctionRestrictsItsOperandOnly() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<String> cq = cb.createQuery(String.class);
+            Root<TLineItem> li = cq.from(TLineItem.class);
+            Path<TProduct> product = li.get("product");
+            Path<TGameProduct> game = cb.treat(product, TGameProduct.class);
+            cq.select(product.<String>get("name")).where(cb.or(
+                cb.equal(game.get("genre"), "FPS"), cb.equal(product.get("name"), "Hardware")));
+
+            List<String> results = em.createQuery(cq).getResultList();
+            Collections.sort(results);
+            assertEquals(List.of("Game", "Hardware"), results);
+
+            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
+                + "WHERE TREAT(p AS TGameProduct).genre = 'FPS' OR p.name = 'Hardware'", String.class)
+                .getResultList();
+            Collections.sort(jpql);
+            assertEquals(jpql, results);
+        }
+    }
+
+    /**
+     * The negation of a predicate over the narrowed path is true for an instance that is not of
+     * the treated type, as for NOT of a JPQL TREAT predicate. A double negation restricts again.
+     */
+    @Test
+    void treatedPathInNegation() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<String> cq = cb.createQuery(String.class);
+            Root<TLineItem> li = cq.from(TLineItem.class);
+            Path<TProduct> product = li.get("product");
+            Path<TGameProduct> game = cb.treat(product, TGameProduct.class);
+            cq.select(product.<String>get("name")).where(cb.not(cb.equal(game.get("genre"), "FPS")));
+
+            List<String> results = em.createQuery(cq).getResultList();
+            Collections.sort(results);
+            assertEquals(List.of("Hardware", "Software"), results);
+
+            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
+                + "WHERE NOT (TREAT(p AS TGameProduct).genre = 'FPS')", String.class).getResultList();
+            Collections.sort(jpql);
+            assertEquals(jpql, results);
+
+            cq.where(cb.not(cb.and(cb.equal(game.get("genre"), "FPS"), cb.equal(li.get("quantity"), 1))));
+            results = em.createQuery(cq).getResultList();
+            Collections.sort(results);
+            assertEquals(List.of("Hardware", "Software"), results);
+
+            cq.where(cb.equal(game.get("genre"), "FPS").not().not());
+            assertEquals(List.of("Game"), em.createQuery(cq).getResultList());
+        }
+    }
+
+    /**
+     * The narrowed path used in the selection only restricts the query to instances of the
+     * treated type.
+     */
+    @Test
+    void treatedPathInSelectionRestrictsQuery() {
+        try (EntityManager em = emf.createEntityManager()) {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<String> cq = cb.createQuery(String.class);
+            Root<TLineItem> li = cq.from(TLineItem.class);
+            Path<TGameProduct> game = cb.treat(li.<TProduct>get("product"), TGameProduct.class);
+            cq.select(game.<String>get("genre"));
+
+            assertEquals(List.of("FPS"), em.createQuery(cq).getResultList());
+        }
+    }
+
+    /**
+     * A type that is not a subtype of the path can not be a TREAT target.
+     */
+    @Test
+    void treatOfPathToUnrelatedTypeIsRejected() {
         try (EntityManager em = emf.createEntityManager()) {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<String> cq = cb.createQuery(String.class);
             Root<TLineItem> li = cq.from(TLineItem.class);
             Path<TProduct> product = li.get("product");
             try {
-                cb.treat(product, TGameProduct.class);
-                fail("Expected an UnsupportedOperationException for TREAT of a plain path");
-            } catch (UnsupportedOperationException expected) {
+                cb.treat(product, (Class) TOrder.class);
+                fail("Expected an IllegalArgumentException for an unrelated TREAT target");
+            } catch (IllegalArgumentException expected) {
                 // no-op
             }
         }
