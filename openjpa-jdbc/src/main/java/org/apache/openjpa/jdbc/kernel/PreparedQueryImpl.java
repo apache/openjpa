@@ -444,6 +444,9 @@ public class PreparedQueryImpl implements PreparedQuery {
                         } else {
                             val = ((Enum)val).name();
                         }
+                    } else if (val instanceof Character && _template.get(j) instanceof String) {
+                        // a char bound as a string, such as an escape or trim character
+                        val = val.toString();
                     }
                     result.put(j, val);
                 }

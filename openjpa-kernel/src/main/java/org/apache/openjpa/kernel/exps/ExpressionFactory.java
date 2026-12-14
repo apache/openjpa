@@ -179,6 +179,34 @@ public interface ExpressionFactory {
         String multi, String escape);
 
     /**
+     * Return whether the string matches the matching pattern, where the
+     * escape character is given by a value such as an input parameter.
+     *
+     * @param str the value to compare
+     * @param regexp the pattern against which to compare
+     * @param single the token that signifies a single-character match
+     * @param multi the token that signifies a multi-character match
+     * @param escape the value of the escape character
+     * @since 4.3.0
+     */
+    Expression matches(Value str, Value regexp,
+        String single, String multi, Value escape);
+
+    /**
+     * Return whether the string does not match the given pattern, where the
+     * escape character is given by a value such as an input parameter.
+     *
+     * @param str the value to compare
+     * @param regexp the pattern against which to compare
+     * @param single the token that signifies a single-character match
+     * @param multi the token that signifies a multi-character match
+     * @param escape the value of the escape character
+     * @since 4.3.0
+     */
+    Expression notMatches(Value str, Value regexp, String single,
+        String multi, Value escape);
+
+    /**
      * Return whether the first string starts with the second.
      */
     Expression startsWith(Value str1, Value str2);

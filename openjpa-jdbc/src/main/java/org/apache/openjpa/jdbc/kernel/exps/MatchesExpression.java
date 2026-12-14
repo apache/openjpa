@@ -23,6 +23,7 @@ import java.util.Map;
 
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
+import org.apache.openjpa.jdbc.sql.Joins;
 import org.apache.openjpa.jdbc.sql.SQLBuffer;
 import org.apache.openjpa.jdbc.sql.Select;
 import org.apache.openjpa.kernel.exps.ExpressionVisitor;
@@ -45,6 +46,7 @@ class MatchesExpression
     private final String _single;
     private final String _multi;
     private final String _escape;
+    private final Const _escapeVal;
 
     /**
      * Constructor. Supply values.
@@ -56,13 +58,49 @@ class MatchesExpression
         _single = single;
         _multi = multi;
         _escape = escape;
+        _escapeVal = null;
+    }
+
+    /**
+     * Constructor. Supply values; the escape character is given by a value
+     * such as an input parameter, and is bound as a parameter of the
+     * statement.
+     */
+    public MatchesExpression(Val val, Const con,
+        String single, String multi, Const escape) {
+        _val = val;
+        _const = con;
+        _single = single;
+        _multi = multi;
+        _escape = null;
+        _escapeVal = escape;
     }
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, Map contains) {
         ExpState s1 = _val.initialize(sel, ctx, 0);
         ExpState s2 = _const.initialize(sel, ctx, 0);
-        return new BinaryOpExpState(sel.and(s1.joins, s2.joins), s1, s2);
+        if (_escapeVal == null) {
+            return new BinaryOpExpState(sel.and(s1.joins, s2.joins), s1, s2);
+        }
+        ExpState s3 = _escapeVal.initialize(sel, ctx, 0);
+        return new MatchesExpState(sel.and(sel.and(s1.joins, s2.joins),
+            s3.joins), s1, s2, s3);
+    }
+
+    /**
+     * Expression state that also holds the state of the escape value.
+     */
+    private static class MatchesExpState
+        extends BinaryOpExpState {
+
+        public final ExpState escapeState;
+
+        public MatchesExpState(Joins joins, ExpState state1, ExpState state2,
+            ExpState escapeState) {
+            super(joins, state1, state2);
+            this.escapeState = escapeState;
+        }
     }
 
     @Override
@@ -113,9 +151,19 @@ class MatchesExpression
 
             // escape out characters by using the database's escape sequence
             DBDictionary dict = ctx.store.getDBDictionary();
+            if (_escapeVal != null) {
+                // bind the escape character as a parameter, as a string so
+                // that a char value is not stored as a number
+                ExpState escapeState = ((MatchesExpState) state).escapeState;
+                _escapeVal.calculateValue(sel, ctx, escapeState, null, null);
+                Object escape = _escapeVal.getValue(ctx, escapeState);
+                buf.append(" ESCAPE ").appendValue(escape == null ? null
+                    : escape.toString(), null, _escapeVal instanceof Parameter
+                    ? (Parameter) _escapeVal : null);
+            }
             // an empty escape character means the same as none at all; the
             // JPQL grammar accepts ESCAPE '' and some databases reject it
-            if (StringUtil.isNotEmpty(_escape)) {
+            else if (StringUtil.isNotEmpty(_escape)) {
                 if (_escape.equals("\\"))
                     buf.append(" ESCAPE '").append(dict.searchStringEscape).append("'");
                 else
@@ -172,6 +220,10 @@ class MatchesExpression
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val.selectColumns(sel, ctx, bstate.state1, true);
         _const.selectColumns(sel, ctx, bstate.state2, true);
+        if (_escapeVal != null) {
+            _escapeVal.selectColumns(sel, ctx,
+                ((MatchesExpState) state).escapeState, true);
+        }
     }
 
     @Override
@@ -179,6 +231,9 @@ class MatchesExpression
         visitor.enter(this);
         _val.acceptVisit(visitor);
         _const.acceptVisit(visitor);
+        if (_escapeVal != null) {
+            _escapeVal.acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }

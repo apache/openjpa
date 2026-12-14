@@ -1412,8 +1412,19 @@ public class JPQLExpressionBuilder
                 String escape = null;
                 JPQLNode escapeNode = right(node).
                     findChildByID(JJTESCAPECHARACTER, true);
-                if (escapeNode != null)
-                    escape = trimQuotes(onlyChild(escapeNode).text);
+                if (escapeNode != null) {
+                    JPQLNode escapeChar = onlyChild(escapeNode);
+                    if (escapeChar.id != JJTESCAPECHARACTER) {
+                        // the escape character is an input parameter
+                        Value escapeVal = getValue(escapeChar);
+                        if (not) {
+                            return factory.notMatches(val1, val2, "_", "%", escapeVal);
+                        } else {
+                            return factory.matches(val1, val2, "_", "%", escapeVal);
+                        }
+                    }
+                    escape = trimQuotes(escapeChar.text);
+                }
 
                 if (not)
                     return factory.notMatches(val1, val2, "_", "%", escape);

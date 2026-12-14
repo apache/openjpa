@@ -49,6 +49,8 @@ import org.apache.openjpa.util.UserException;
 public class InMemoryExpressionFactory
     implements ExpressionFactory {
 
+    private static final Localizer _loc = Localizer.forPackage
+        (InMemoryExpressionFactory.class);
     private static final Value NULL = new Null();
     private static final Object UNIQUE = new Object();
 
@@ -485,6 +487,20 @@ public class InMemoryExpressionFactory
         String single, String multi, String esc) {
         return new MatchesExpression((Val) v1, (Val) v2, single, multi, esc,
             false);
+    }
+
+    @Override
+    public Expression matches(Value v1, Value v2,
+        String single, String multi, Value esc) {
+        throw new UnsupportedException(_loc.get(
+            "escape-for-inmem-query-not-supported"));
+    }
+
+    @Override
+    public Expression notMatches(Value v1, Value v2,
+        String single, String multi, Value esc) {
+        throw new UnsupportedException(_loc.get(
+            "escape-for-inmem-query-not-supported"));
     }
 
     @Override

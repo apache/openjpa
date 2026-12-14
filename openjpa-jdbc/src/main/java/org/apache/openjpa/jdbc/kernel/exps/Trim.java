@@ -155,6 +155,13 @@ public class Trim
         TrimExpState tstate = (TrimExpState) state;
         _val.calculateValue(sel, ctx, tstate.valueState, null, null);
         _trimChar.calculateValue(sel, ctx, tstate.charState, null, null);
+        // bind a char parameter as a string, not as a number
+        if (tstate.charState instanceof Param.ParamExpState) {
+            Param.ParamExpState pstate = (Param.ParamExpState) tstate.charState;
+            if (pstate.sqlValue instanceof Character) {
+                pstate.sqlValue = pstate.sqlValue.toString();
+            }
+        }
     }
 
     @Override

@@ -195,6 +195,50 @@ class TestQueryEscapeCharacters
         }
     }
 
+    /**
+     * The escape character of LIKE can be an input parameter, given as a
+     * char or as a string. It is bound as a parameter of the statement, so
+     * re-executing the query from the prepared query cache with another
+     * escape character stays correct (OPENJPA-3116).
+     */
+    @Test
+    void escapeCharacterParameter() {
+        String jpql = "Select e from Employee e where e.name LIKE :name ESCAPE :esc";
+        String notLike = "Select e from Employee e where e.name NOT LIKE ?1 ESCAPE ?2";
+
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
+        boolean charsAsNumbers = dict.storeCharsAsNumbers;
+        // a char parameter must still be bound as a string when the
+        // dictionary binds other char values as numbers
+        dict.storeCharsAsNumbers = true;
+        try (EntityManager em = emf.createEntityManager()) {
+            for (int i = 0; i < 3; i++) {
+                Query q = em.createQuery(jpql);
+                q.setParameter("name", "M\\%%");
+                q.setParameter("esc", '\\');
+                assertEquals(1, q.getResultList().size(), "run " + i);
+
+                q = em.createQuery(jpql);
+                q.setParameter("name", "M|%%");
+                q.setParameter("esc", "|");
+                assertEquals(1, q.getResultList().size(), "run " + i);
+
+                // the backslash is an ordinary character with another escape
+                q = em.createQuery(jpql);
+                q.setParameter("name", "M\\%%");
+                q.setParameter("esc", '|');
+                assertEquals(0, q.getResultList().size(), "run " + i);
+
+                q = em.createQuery(notLike);
+                q.setParameter(1, "M|%%");
+                q.setParameter(2, '|');
+                assertEquals(3, q.getResultList().size(), "run " + i);
+            }
+        } finally {
+            dict.storeCharsAsNumbers = charsAsNumbers;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private void performFind (String namedQuery, String parameter,
             int expected) {
