@@ -290,10 +290,14 @@ abstract class Joins {
                 filter = factory.equal(parentPath, path);
                 result = Expressions.and(factory, expr, filter);
             }
-            // Apply ON clause predicate if set
+            // Apply ON clause predicate if set; the ON condition of an outer
+            // join restricts the joined values only
             if (_onPredicate != null) {
                 org.apache.openjpa.kernel.exps.Expression onExpr =
                     ((PredicateImpl) _onPredicate).toKernelExpression(factory, c);
+                if (joinType != JoinType.INNER && bind && c.isRegistered(this)) {
+                    onExpr = factory.joinCondition(c.getRegisteredVariable(this), onExpr);
+                }
                 result = Expressions.and(factory, result, onExpr);
             }
             return result;
@@ -554,10 +558,14 @@ abstract class Joins {
                 }
                 result = Expressions.and(factory, expr, filter);
             }
-            // Apply ON clause predicate if set
+            // Apply ON clause predicate if set; the ON condition of an outer
+            // join restricts the joined values only
             if (_onPredicate != null) {
                 org.apache.openjpa.kernel.exps.Expression onExpr =
                     ((PredicateImpl) _onPredicate).toKernelExpression(factory, c);
+                if (joinType != JoinType.INNER && bind && c.isRegistered(this)) {
+                    onExpr = factory.joinCondition(c.getRegisteredVariable(this), onExpr);
+                }
                 result = Expressions.and(factory, result, onExpr);
             }
             return result;

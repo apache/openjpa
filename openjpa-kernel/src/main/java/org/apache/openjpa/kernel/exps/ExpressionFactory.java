@@ -122,6 +122,19 @@ public interface ExpressionFactory {
     Expression not(Expression exp);
 
     /**
+     * Return the ON condition of the outer join to the given variable. The
+     * condition restricts the joined values only, so that the outer join
+     * keeps the values it joins to when no joined value matches, instead of
+     * restricting the query results. Returns the condition unchanged by
+     * default.
+     *
+     * @since 4.3.0
+     */
+    default Expression joinCondition(Value var, Expression cond) {
+        return cond;
+    }
+
+    /**
      * Bind the given variable to the given collection value.
      */
     Expression bindVariable(Value var, Value coll);

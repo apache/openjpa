@@ -573,6 +573,17 @@ public class LogicalUnion
         }
 
         @Override
+        public JoinCondition joinCondition(Joins varJoins, Joins joins,
+            Table varTable, boolean joinTable) {
+            return sel.joinCondition(varJoins, joins, varTable, joinTable);
+        }
+
+        @Override
+        public List<JoinCondition> getJoinConditions() {
+            return sel.getJoinConditions();
+        }
+
+        @Override
         public void addJoinClassConditions() {
             sel.addJoinClassConditions();
         }

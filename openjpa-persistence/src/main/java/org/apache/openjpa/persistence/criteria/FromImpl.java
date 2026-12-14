@@ -21,6 +21,7 @@ package org.apache.openjpa.persistence.criteria;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 import jakarta.persistence.criteria.CollectionJoin;
@@ -291,8 +292,10 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
     }
 
     private void addJoin(Join<X,?> join) {
+        // keep the order of the joins, so that an ON condition can use a
+        // join created before
         if (_joins == null)
-            _joins = new HashSet<>();
+            _joins = new LinkedHashSet<>();
          _joins.add(join);
     }
 

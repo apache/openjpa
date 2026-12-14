@@ -144,7 +144,7 @@ public class SelectConstructor
         Select sel = parent != null ? subselect
             : ctx.store.getSQLFactory().newSelect();
         sel.setAutoDistinct((exps.distinct & QueryExpressions.DISTINCT_AUTO) != 0);
-        sel.setJoinSyntax(ctx.fetch.getJoinSyntax());
+        sel.setJoinSyntax(getJoinSyntax(ctx, parent, exps));
         sel.setParent(parent, alias);
 
         Context[] qryCtx = JDBCStoreQuery.getThreadLocalContext();
@@ -216,6 +216,31 @@ public class SelectConstructor
             }
         }
         return sel;
+    }
+
+    /**
+     * Return the join syntax of a new select for the given expressions. The
+     * syntax is set before the joins of the select are made, because the
+     * joins depend on it. A query with the ON condition of an outer join,
+     * also in a subquery, may need SQL-92 joins to render the condition in
+     * the ON clause, see {@link DBDictionary#getJoinConditionSyntax}. The
+     * subselects of a select that uses them do so as well.
+     */
+    private static int getJoinSyntax(ExpContext ctx, Select parent,
+        QueryExpressions exps) {
+        int syntax = ctx.fetch.getJoinSyntax();
+        int condSyntax = ctx.store.getDBDictionary()
+            .getJoinConditionSyntax(syntax);
+        if (condSyntax == syntax) {
+            return syntax;
+        }
+        if (parent != null && parent.getJoinSyntax() == condSyntax) {
+            return condSyntax;
+        }
+        if (JoinConditionExpressionVisitor.hasJoinCondition(exps)) {
+            return condSyntax;
+        }
+        return syntax;
     }
 
     /**
@@ -434,6 +459,44 @@ public class SelectConstructor
         @Override
         public void exit(Value val) {
             _level--;
+        }
+    }
+
+    /**
+     * Used to check whether a query or one of its subqueries has the ON
+     * condition of an outer join.
+     */
+    private static class JoinConditionExpressionVisitor
+        extends AbstractExpressionVisitor {
+
+        private boolean _found = false;
+
+        public static boolean hasJoinCondition(QueryExpressions exps) {
+            JoinConditionExpressionVisitor v =
+                new JoinConditionExpressionVisitor();
+            if (exps.filter != null) {
+                exps.filter.acceptVisit(v);
+            }
+            if (exps.having != null) {
+                exps.having.acceptVisit(v);
+            }
+            for (Value val : exps.projections) {
+                val.acceptVisit(v);
+            }
+            for (Value val : exps.grouping) {
+                val.acceptVisit(v);
+            }
+            for (Value val : exps.ordering) {
+                val.acceptVisit(v);
+            }
+            return v._found;
+        }
+
+        @Override
+        public void enter(Expression exp) {
+            if (exp instanceof JoinOnExpression) {
+                _found = true;
+            }
         }
     }
 }

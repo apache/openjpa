@@ -19,6 +19,7 @@
 package org.apache.openjpa.jdbc.sql;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -194,6 +195,35 @@ public interface Select
      * Return the HAVING clause, or null if none.
      */
     SQLBuffer getHaving();
+
+    /**
+     * Return a condition that goes to the ON clause of the outer join to a
+     * variable instead of the WHERE clause, or null if the condition has to
+     * go to the WHERE clause, because the join to the variable is not an
+     * outer join or the join syntax has no ON clause. Set the SQL of the
+     * returned condition once it is known. Returns null by default.
+     *
+     * @param varJoins the joins to the table of the variable
+     * @param joins the joins the condition needs
+     * @param varTable the table of the variable, or null if not known
+     * @param joinTable whether the relation to the variable goes through a
+     * join table
+     * @since 4.3.0
+     */
+    default JoinCondition joinCondition(Joins varJoins, Joins joins,
+        Table varTable, boolean joinTable) {
+        return null;
+    }
+
+    /**
+     * Return the conditions for the ON clauses of outer joins, or an empty
+     * list if none. Returns an empty list by default.
+     *
+     * @since 4.3.0
+     */
+    default List<JoinCondition> getJoinConditions() {
+        return Collections.emptyList();
+    }
 
     /**
      * Apply class conditions from relation joins.  This may affect the return
