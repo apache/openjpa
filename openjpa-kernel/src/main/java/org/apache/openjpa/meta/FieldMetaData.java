@@ -199,8 +199,11 @@ public class FieldMetaData
     private boolean _generated = false;
     private boolean _useSchemaElement = true;
     private Class _converter;
+    // whether conversion is disabled, so no auto-apply converter is applied
+    private boolean _converterDisabled = false;
     // Map of attributeName -> converterClass for embedded converters
-    // e.g., from @Convert(converter=X.class, attributeName="foo") on an embedded field
+    // e.g., from @Convert(converter=X.class, attributeName="foo") on an embedded field;
+    // a null converterClass disables the conversion of that attribute
     private Map<String, Class> _embeddedConverters;
 
     // Members aren't serializable. Use a proxy that can provide a Member
@@ -1491,6 +1494,25 @@ public class FieldMetaData
     }
 
     /**
+     * Disable the conversion of this field: no converter is set and no
+     * auto-apply converter is applied, as for
+     * <code>@Convert(disableConversion = true)</code>.
+     */
+    public void disableConversion() {
+        setConverter(null);
+        _converterDisabled = true;
+    }
+
+    /**
+     * Whether the conversion of this field is disabled.
+     *
+     * @see #disableConversion
+     */
+    public boolean isConversionDisabled() {
+        return _converterDisabled;
+    }
+
+    /**
      * Whether this field's value as a whole is passed through an
      * AttributeConverter. Collection and map fields convert their elements
      * instead (see {@code ConverterElementHandler}), so they are excluded
@@ -2399,9 +2421,9 @@ public class FieldMetaData
         if (externalizer != null)
             setType(externalizer.getReturnType());
 
-        // Apply auto-apply converters if no explicit converter is set
-        // and no externalizer is configured
-        if (_converter == null && externalizer == null
+        // Apply auto-apply converters if no explicit converter is set,
+        // the conversion is not disabled and no externalizer is configured
+        if (_converter == null && !_converterDisabled && externalizer == null
                 && _manage == MANAGE_PERSISTENT) {
             applyAutoApplyConverter();
         }
@@ -2494,7 +2516,11 @@ public class FieldMetaData
 
             FieldMetaData embField = embeddedMeta.getField(attrName);
             if (embField != null) {
-                embField.setConverter(convClass);
+                if (convClass == null) {
+                    embField.disableConversion();
+                } else {
+                    embField.setConverter(convClass);
+                }
             }
         }
     }
@@ -2637,6 +2663,7 @@ public class FieldMetaData
         _orderDec = field._orderDec;
         _useSchemaElement = field._useSchemaElement;
         _converter = field._converter;
+        _converterDisabled = field._converterDisabled;
         if (field._embeddedConverters != null) {
             _embeddedConverters = new HashMap<>(field._embeddedConverters);
         }
@@ -3143,6 +3170,7 @@ public class FieldMetaData
     /**
      * Add a converter for an attribute within an embedded object.
      * Used when @Convert specifies an attributeName on an embedded field.
+     * A null converter class disables the conversion of the attribute.
      */
     public void addEmbeddedConverter(String attributeName, Class converterClass) {
         if (_embeddedConverters == null)

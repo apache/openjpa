@@ -35,14 +35,14 @@ public class MetamodelConstantsEntity_ {
     public static volatile EntityType<MetamodelConstantsEntity> class_;
 
     // JPA 3.2: Named query constants
-    public static final String QUERY_METAMODELCONSTANTSENTITY_FINDALL =
+    public static final String QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL =
         "MetamodelConstantsEntity.findAll";
-    public static final String QUERY_METAMODELCONSTANTSENTITY_FINDBYNAME =
+    public static final String QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME =
         "MetamodelConstantsEntity.findByName";
-    public static final String QUERY_METAMODELCONSTANTSENTITY_FINDNATIVE =
+    public static final String QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_NATIVE =
         "MetamodelConstantsEntity.findNative";
 
     // JPA 3.2: Result set mapping constants
-    public static final String MAPPING_METAMODELCONSTANTSENTITY_RESULTMAPPING =
+    public static final String MAPPING_METAMODEL_CONSTANTS_ENTITY_RESULT_MAPPING =
         "MetamodelConstantsEntity.resultMapping";
 }

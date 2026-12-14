@@ -129,8 +129,12 @@ public class EmbedFieldStrategy
                         : embConvs.entrySet()) {
                     FieldMapping embField =
                         embMapping.getFieldMapping(entry.getKey());
-                    if (embField != null
-                            && embField.getConverter() == null) {
+                    if (embField == null) {
+                        continue;
+                    }
+                    if (entry.getValue() == null) {
+                        embField.disableConversion();
+                    } else if (embField.getConverter() == null) {
                         embField.setConverter(entry.getValue());
                     }
                 }

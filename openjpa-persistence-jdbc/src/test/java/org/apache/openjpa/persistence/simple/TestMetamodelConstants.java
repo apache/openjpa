@@ -47,23 +47,23 @@ class TestMetamodelConstants extends SingleEMFTestCase {
     @Test
     void queryConstantsExist() {
         assertEquals("MetamodelConstantsEntity.findAll",
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDALL);
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
         assertEquals("MetamodelConstantsEntity.findByName",
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDBYNAME);
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME);
         assertEquals("MetamodelConstantsEntity.findNative",
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDNATIVE);
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_NATIVE);
     }
 
     @Test
     void resultSetMappingConstantExists() {
         assertEquals("MetamodelConstantsEntity.resultMapping",
-            MetamodelConstantsEntity_.MAPPING_METAMODELCONSTANTSENTITY_RESULTMAPPING);
+            MetamodelConstantsEntity_.MAPPING_METAMODEL_CONSTANTS_ENTITY_RESULT_MAPPING);
     }
 
     @Test
     void queryConstantsArePublicStaticFinal() throws Exception {
         Field f = MetamodelConstantsEntity_.class
-            .getDeclaredField("QUERY_METAMODELCONSTANTSENTITY_FINDALL");
+            .getDeclaredField("QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL");
         int mod = f.getModifiers();
         assertTrue(Modifier.isPublic(mod), "Should be public");
         assertTrue(Modifier.isStatic(mod), "Should be static");
@@ -87,7 +87,7 @@ class TestMetamodelConstants extends SingleEMFTestCase {
         assertSame(type, MetamodelConstantsEntity_.class_);
         assertSame(type.getAttribute("name"), MetamodelConstantsEntity_.name);
         assertEquals("MetamodelConstantsEntity.findAll",
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDALL);
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
     }
 
     @Test
@@ -103,12 +103,12 @@ class TestMetamodelConstants extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         TypedQuery<MetamodelConstantsEntity> q = em.createNamedQuery(
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDALL,
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL,
             MetamodelConstantsEntity.class);
         assertEquals(1, q.getResultList().size());
 
         q = em.createNamedQuery(
-            MetamodelConstantsEntity_.QUERY_METAMODELCONSTANTSENTITY_FINDBYNAME,
+            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME,
             MetamodelConstantsEntity.class);
         q.setParameter("name", "test");
         assertEquals(1, q.getResultList().size());

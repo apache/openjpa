@@ -72,7 +72,9 @@ class TestSnakeCaseDDL {
         ds.setUrl("jdbc:derby:memory:ddlInSnakeCase;create=true");
         persistenceUnitInfo.setJtaDataSource(ds);
         persistenceUnitInfo.setProperty("openjpa.jdbc.DBDictionary", "derby(javaToDbColumnNameProcessing=snake_case)");
-        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, new HashMap<>());
+        final Map<String, Object> createSchema = new HashMap<>();
+        createSchema.put("jakarta.persistence.schema-generation.database.action", "create");
+        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, createSchema);
         final Map<String, String> createdTables = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         final Map<String, Collection<String>> columns = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         try (final Connection connection = ds.getConnection()) {

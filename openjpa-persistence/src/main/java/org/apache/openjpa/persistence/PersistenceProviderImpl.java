@@ -245,8 +245,10 @@ public class PersistenceProviderImpl
             return;
         }
 
-        setDefaultDatabaseAction(runMap);
         final OpenJPAEntityManagerFactory factory = createContainerEntityManagerFactory(info, runMap);
+        if (factory == null) {
+            return;
+        }
         try {
             synchronizeMappings(factory);
         } finally {
@@ -262,22 +264,16 @@ public class PersistenceProviderImpl
             return false;
         }
 
-        setDefaultDatabaseAction(runMap);
         final OpenJPAEntityManagerFactory factory = createEntityManagerFactory(persistenceUnitName, runMap);
+        // a unit this provider does not handle is left to the next provider
+        if (factory == null) {
+            return false;
+        }
         try {
             final Object obj = synchronizeMappings(factory);
             return (Boolean) obj ? (Boolean) obj : true;
         } finally {
             factory.close();
-        }
-    }
-
-    private void setDefaultDatabaseAction(Map map) {
-        // Only default database.action to "create" if neither database.action
-        // nor scripts.action is already specified by the caller.
-        if (!map.containsKey("jakarta.persistence.schema-generation.database.action")
-            && !map.containsKey("jakarta.persistence.schema-generation.scripts.action")) {
-            map.put("jakarta.persistence.schema-generation.database.action", "create");
         }
     }
 
