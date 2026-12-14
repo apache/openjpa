@@ -146,6 +146,13 @@ On databases whose `AVG` returns the type of an integral argument, such as Derby
 On databases whose `POWER` returns the type of its base, such as DB2 and SQL Server, an integral base is cast to `DOUBLE` in the same way.
 The new dictionary properties `RequiresCastForAverage` and `RequiresCastForPower` control these casts.
 
+[[jpa_4.3_EntityGraphSubgraphType]]
+==== Type of an entity graph subgraph
+A subgraph added with `addSubgraph`, `addElementSubgraph(String)` or `addKeySubgraph` without an explicit type now has the element type of a collection or map attribute, or the key type of a map attribute for a key subgraph (OPENJPA-3135).
+Before, it had the type of the attribute, such as `java.util.List`, and adding an attribute node to it failed.
+For a relation with a `targetEntity` on a field of an interface type, the subgraph has the target entity type.
+These methods, `addElementSubgraph(PluralAttribute)` and `addMapKeySubgraph` now throw `IllegalArgumentException` when the subgraph type is not an entity, embeddable or mapped superclass, and `addKeySubgraph` throws it for an attribute that is not a map.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

@@ -24,11 +24,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.apache.openjpa.meta.FieldMetaData;
+import org.apache.openjpa.meta.ValueMetaData;
+import org.apache.openjpa.persistence.meta.Members;
 import org.apache.openjpa.persistence.meta.MetamodelImpl;
 
 import jakarta.persistence.AttributeNode;
 import jakarta.persistence.Subgraph;
 import jakarta.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.Bindable;
 import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.MapAttribute;
 import jakarta.persistence.metamodel.PluralAttribute;
@@ -148,9 +152,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(Attribute<? super T, X> attribute) {
+        Class<X> type = (Class<X>) managedTargetType(attribute, metamodel);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attribute.getName(), AttributeNodeImpl::new);
-        SubgraphImpl<X> sg = new SubgraphImpl<>(attribute.getJavaType(), metamodel);
-        node.addSubgraph(attribute.getJavaType(), sg);
+        SubgraphImpl<X> sg = new SubgraphImpl<>(type, metamodel);
+        node.addSubgraph(type, sg);
         return sg;
     }
 
@@ -175,10 +180,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(classType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) managedTargetType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> sg = new SubgraphImpl<>(type, metamodel);
         node.addSubgraph(type, sg);
         return sg;
@@ -196,9 +201,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <E> Subgraph<E> addElementSubgraph(PluralAttribute<? super T, ?, E> attribute) {
+        Class<E> type = (Class<E>) managedTargetType(attribute, metamodel);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attribute.getName(), AttributeNodeImpl::new);
-        SubgraphImpl<E> sg = new SubgraphImpl<>(attribute.getBindableJavaType(), metamodel);
-        node.addSubgraph(attribute.getBindableJavaType(), sg);
+        SubgraphImpl<E> sg = new SubgraphImpl<>(type, metamodel);
+        node.addSubgraph(type, sg);
         return sg;
     }
 
@@ -214,10 +220,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addElementSubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(classType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) managedTargetType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> sg = new SubgraphImpl<>(type, metamodel);
         node.addSubgraph(type, sg);
         return sg;
@@ -235,9 +241,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <K> Subgraph<K> addMapKeySubgraph(MapAttribute<? super T, K, ?> attribute) {
+        Class<K> type = (Class<K>) managedKeyType(attribute, metamodel);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attribute.getName(), AttributeNodeImpl::new);
-        SubgraphImpl<K> sg = new SubgraphImpl<>(attribute.getKeyJavaType(), metamodel);
-        node.addKeySubgraph(attribute.getKeyJavaType(), sg);
+        SubgraphImpl<K> sg = new SubgraphImpl<>(type, metamodel);
+        node.addKeySubgraph(type, sg);
         return sg;
     }
 
@@ -252,8 +259,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @Override
     @SuppressWarnings({"unchecked", "deprecation"})
     public <X> Subgraph<X> addKeySubgraph(Attribute<? super T, X> attribute) {
+        Class<X> type = (Class<X>) managedKeyType(attribute, metamodel);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attribute.getName(), AttributeNodeImpl::new);
-        Class<X> type = attribute.getJavaType();
         SubgraphImpl<X> sg = new SubgraphImpl<>(type, metamodel);
         node.addKeySubgraph(type, sg);
         return sg;
@@ -272,10 +279,10 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addKeySubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(classType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) managedKeyType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> sg = new SubgraphImpl<>(type, metamodel);
         node.addKeySubgraph(type, sg);
         return sg;
@@ -312,5 +319,69 @@ public class SubgraphImpl<T> implements Subgraph<T> {
 
     void addAttributeNodeDirect(String attributeName) {
         nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
+    }
+
+    /**
+     * Return the target type of the given attribute: the element type of a plural attribute, the
+     * attribute type otherwise. A target entity given in the mapping, such as
+     * {@code @ManyToOne(targetEntity=...)} on a field of an interface type, takes precedence over
+     * the declared type.
+     *
+     * @throws IllegalArgumentException if the target type is not a managed type
+     */
+    static Class<?> managedTargetType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
+        Class<?> type = attribute instanceof Bindable
+            ? ((Bindable<?>) attribute).getBindableJavaType()
+            : attribute.getJavaType();
+        if (attribute instanceof Members.Member) {
+            FieldMetaData fmd = ((Members.Member<?, ?>) attribute).fmd;
+            ValueMetaData value = attribute instanceof PluralAttribute ? fmd.getElement() : fmd.getValue();
+            type = overriddenType(value, type);
+        }
+        return requireManagedType(attribute, type, metamodel);
+    }
+
+    /**
+     * Return the key type of the given map attribute.
+     *
+     * @throws IllegalArgumentException if the attribute is not a map attribute or its key type is
+     * not a managed type
+     */
+    static Class<?> managedKeyType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
+        if (!(attribute instanceof MapAttribute)) {
+            throw new IllegalArgumentException(
+                "The attribute [" + attribute.getName() + "] is not a map attribute");
+        }
+        Class<?> type = ((MapAttribute<?, ?, ?>) attribute).getKeyJavaType();
+        if (attribute instanceof Members.Member) {
+            type = overriddenType(((Members.Member<?, ?>) attribute).fmd.getKey(), type);
+        }
+        return requireManagedType(attribute, type, metamodel);
+    }
+
+    /**
+     * Return the type set by a type override of the given value, or the given declared type if
+     * the value has no type override.
+     */
+    private static Class<?> overriddenType(ValueMetaData value, Class<?> declaredType) {
+        if (value == null || value.getTypeOverride() == null || value.getType() == null) {
+            return declaredType;
+        }
+        return value.getType();
+    }
+
+    private static Class<?> requireManagedType(Attribute<?, ?> attribute, Class<?> type,
+        MetamodelImpl metamodel) {
+        if (metamodel == null) {
+            return type;
+        }
+        try {
+            metamodel.managedType(type);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                "The target type [" + type.getName() + "] of the attribute ["
+                + attribute.getName() + "] is not a managed type", e);
+        }
+        return type;
     }
 }
