@@ -78,9 +78,11 @@ class TestDelimitIdentifiers {
         persistenceUnitInfo.setNonJtaDataSource(ds);
         // reproducer for OPENJPA-2818 delimitIdentifiers=true,delimitedCase=lower,schemaCase=lower
         persistenceUnitInfo.setProperty("openjpa.jdbc.DBDictionary", LowercaseSchemaDerbyDBDictionary.class.getName());        
-        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, new HashMap<>());
+        final Map<String, Object> createSchema = new HashMap<>();
+        createSchema.put("jakarta.persistence.schema-generation.database.action", "create");
+        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, createSchema);
         // try rebuild the schema
-        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, new HashMap<>());
+        new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, createSchema);
         
         final Map<String, Collection<String>> columns = new HashMap<>();
         final Collection<String> createdTables = new HashSet<>();
