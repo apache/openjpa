@@ -89,6 +89,8 @@ class TestQueryHints extends SingleEMFTestCase {
     @Test
     void supportedHintsContainJPAQueryHints() {
         assertSupportedHint("jakarta.persistence.query.timeout", true);
+        assertSupportedHint("jakarta.persistence.cache.retrieveMode", true);
+        assertSupportedHint("jakarta.persistence.cache.storeMode", true);
     }
 
     @Test

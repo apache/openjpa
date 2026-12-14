@@ -25,6 +25,8 @@ import java.util.TreeMap;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.enhance.Reflection;
+import org.apache.openjpa.kernel.DataCacheRetrieveMode;
+import org.apache.openjpa.kernel.DataCacheStoreMode;
 import org.apache.openjpa.kernel.FetchConfiguration;
 import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.QueryHints;
@@ -179,6 +181,14 @@ public class HintHandler  {
         } else if (QueryHints.HINT_USE_LITERAL_IN_SQL.equals(key)) {
             Boolean convertedValue = (Boolean)Filters.convert(value, Boolean.class);
             plan.setHint(key, convertedValue);
+        } else if (JPAProperties.CACHE_RETRIEVE_MODE.equals(key)) {
+            DataCacheRetrieveMode mode = JPAProperties.convertToKernelValue(DataCacheRetrieveMode.class, key, value);
+            plan.setCacheRetrieveMode(mode != null ? mode
+                : owner.getEntityManager().getFetchPlan().getCacheRetrieveMode());
+        } else if (JPAProperties.CACHE_STORE_MODE.equals(key)) {
+            DataCacheStoreMode mode = JPAProperties.convertToKernelValue(DataCacheStoreMode.class, key, value);
+            plan.setCacheStoreMode(mode != null ? mode
+                : owner.getEntityManager().getFetchPlan().getCacheStoreMode());
         } else { // default
             plan.setHint(key, value);
         }
