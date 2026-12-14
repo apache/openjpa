@@ -2898,10 +2898,9 @@ public class EntityManagerImpl
             }
             value = named;
         }
-        if (!(value instanceof EntityGraphImpl)) {
+        if (!(value instanceof EntityGraphImpl<?> graph)) {
             throw new IllegalArgumentException("Unsupported EntityGraph hint value: " + value.getClass());
         }
-        EntityGraphImpl<?> graph = (EntityGraphImpl<?>) value;
         Class<?> root = graph.getEntityType();
         if (expectedType != null && !expectedType.isAssignableFrom(root) && !root.isAssignableFrom(expectedType)) {
             throw new IllegalArgumentException("EntityGraph of " + root.getName()
