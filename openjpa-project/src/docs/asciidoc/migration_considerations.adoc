@@ -163,6 +163,15 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_QueryLockModeOutsideTransaction]]
+==== Lock mode of a query outside a transaction
+`Query.setLockMode` with a lock mode other than `NONE` no longer requires an active transaction (OPENJPA-3129).
+As required by the specification, a `TransactionRequiredException` is thrown when such a query is executed without an active transaction.
+This applies to a lock mode set with `setLockMode`, with the `lockMode` of a named query or with a read lock hint.
+Before, `setLockMode` threw the `TransactionRequiredException` at once, and a named query with a pessimistic lock mode failed on execution with an `InvalidStateException`.
+The read lock level a query takes on from a transaction with `openjpa.Optimistic=false` does not count as a lock mode set for the query, so such a query can still be executed after the transaction has ended.
+`FetchPlan.setReadLockMode` still requires an active transaction.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
