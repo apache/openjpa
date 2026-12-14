@@ -2118,6 +2118,10 @@
                     <version>${spotless-maven-plugin.version}</version>
                     <configuration>
                         <java>
+                            <excludes>
+                                <!-- metamodel classes are kept as the annotation processor writes them -->
+                                <exclude>**/*_.java</exclude>
+                            </excludes>
                             <toggleOffOn/>
                             <replaceRegex>
                                 <name>Unwrap multi-line imports</name>
