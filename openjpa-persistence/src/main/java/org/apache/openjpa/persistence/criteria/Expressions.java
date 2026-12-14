@@ -149,6 +149,57 @@ class Expressions {
          return -1;
      }
 
+     /**
+      * Gets the result type of a Case, SimpleCase or Coalesce expression from
+      * the types of the given result operands. Operands that are null or of
+      * unknown type are skipped. Numeric operands of different types have the
+      * type given by the numeric promotion rules, other operands the most
+      * specific common superclass of their types. If the result type is the
+      * wrapped type of the first operand that is not a literal, that type is
+      * kept as it is, primitive or not; otherwise primitive types are wrapped.
+      *
+      * @param fallback the type to use if no operand has a known type
+      */
+     static Class<?> resultType(Class<?> fallback, List<? extends Expression<?>> operands) {
+         Class<?> result = null;
+         Class<?> base = null;
+         boolean baseIsLiteral = false;
+         int rank = -1;
+         boolean numeric = true;
+         for (Expression<?> operand : operands) {
+             Class<?> type = operand == null ? null : operand.getJavaType();
+             if (type == null) {
+                 continue;
+             }
+             boolean literal = operand instanceof Constant;
+             if (base == null || (baseIsLiteral && !literal)) {
+                 base = type;
+                 baseIsLiteral = literal;
+             }
+             type = Filters.wrap(type);
+             int r = numericRank(type);
+             numeric &= r >= 0;
+             rank = java.lang.Math.max(rank, r);
+             if (result == null) {
+                 result = type;
+             } else if (result != type) {
+                 while (result != null && !result.isAssignableFrom(type)) {
+                     result = result.getSuperclass();
+                 }
+                 if (result == null) {
+                     result = Object.class;
+                 }
+                 if (numeric) {
+                     result = NUMERIC_PROMOTION_ORDER[rank];
+                 }
+             }
+         }
+         if (result == null) {
+             return fallback;
+         }
+         return Filters.wrap(base) == result ? base : result;
+     }
+
      static void setImplicitTypes(Value v1, Value v2, Class<?> expected, CriteriaQueryImpl<?> q) {
          JPQLExpressionBuilder.setImplicitTypes(v1, v2, expected, q.getMetamodel(),
              q.getParameterTypes(), q.toString());
@@ -1735,6 +1786,15 @@ class Expressions {
             super(cls);
         }
 
+        /**
+         * Gets the common type of the values added so far, or the type given
+         * at construction if no value has a known type.
+         */
+        @Override
+        public Class<T> getJavaType() {
+            return (Class<T>) resultType(super.getJavaType(), values);
+        }
+
         @Override
         public Coalesce<T> value(T value) {
             values.add(new Constant<>(value));
@@ -2005,6 +2065,17 @@ class Expressions {
             super(cls);
         }
 
+        /**
+         * Gets the common type of the results added so far, or the type given
+         * at construction if no result has a known type.
+         */
+        @Override
+        public Class<T> getJavaType() {
+            List<Expression<?>> results = new ArrayList<>(thens);
+            results.add(otherwise);
+            return (Class<T>) resultType(super.getJavaType(), results);
+        }
+
         @Override
         public Case<T> when(Expression<Boolean> when, Expression<? extends T> then) {
             whens.add(when);
@@ -2077,8 +2148,19 @@ class Expressions {
         }
 
         public SimpleCase(Expression<C> expr) {
-            super(null);
+            super((Class<R>) Object.class);
             this.caseOperand = expr;
+        }
+
+        /**
+         * Gets the common type of the results added so far, or the type given
+         * at construction if no result has a known type.
+         */
+        @Override
+        public Class<R> getJavaType() {
+            List<Expression<?>> results = new ArrayList<>(thens);
+            results.add(otherwise);
+            return (Class<R>) resultType(super.getJavaType(), results);
         }
 
         @Override

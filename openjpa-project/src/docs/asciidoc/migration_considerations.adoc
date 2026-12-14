@@ -57,11 +57,25 @@ Before, every such exception was wrapped in an `org.apache.openjpa.persistence.P
 Code that catches `PersistenceException` around these calls to handle exceptions of the function must catch the exception types the function throws instead.
 A failed commit is reported as `jakarta.persistence.RollbackException`.
 An `Error` thrown by the function now also rolls the transaction back.
+
 [[jpa_4.3_SynchronizationTypeResourceLocal]]
 ==== createEntityManager(SynchronizationType) on a RESOURCE_LOCAL unit
 As required by the `EntityManagerFactory` API, `createEntityManager(SynchronizationType)` and `createEntityManager(SynchronizationType, Map)` now throw [class]``IllegalStateException`` for a `RESOURCE_LOCAL` persistence unit for any synchronization type (OPENJPA-3122).
 Before, `SynchronizationType.SYNCHRONIZED` returned an [class]``EntityManager`` and only `UNSYNCHRONIZED` was rejected.
 Applications that pass `SYNCHRONIZED` to a `RESOURCE_LOCAL` factory must call `createEntityManager()` or `createEntityManager(Map)` instead.
+
+[[jpa_4.3_UnwrapAfterClose]]
+==== EntityManager.unwrap after close
+As required by the specification, `EntityManager.unwrap(Class)` now throws [class]``IllegalStateException`` after the [class]``EntityManager`` has been closed (OPENJPA-3164).
+Before, it still returned the requested delegate, such as the [class]``Broker``.
+Applications that need such a delegate must unwrap it before calling `close()`.
+
+[[jpa_4.3_CaseCoalesceJavaType]]
+==== Java type of Criteria Case, SimpleCase and Coalesce expressions
+`getJavaType()` of the expressions built by `CriteriaBuilder.selectCase()`, `selectCase(Expression)` and `coalesce()` now returns the most specific common superclass of the types of the result operands added so far, or the type given by the numeric promotion rules for numeric operands, as required by the specification (OPENJPA-3162).
+If that type is the wrapper of the primitive type of the first operand that is not a literal, the primitive type is kept, as for arithmetic expressions.
+Before, it returned `Object` for `Case` and `Coalesce` and `null` for `SimpleCase`, and `coalesce(x, y)` returned the type of `x`.
+Code that compares this type, and constructor expressions (`CriteriaBuilder.construct`) with such an expression as argument, now see the computed type; a constructor declared with an `Object` parameter for such an argument must declare the computed type instead.
 
 [[jpa_4.3_MetamodelConstantNames]]
 ==== Names of generated QUERY_ and MAPPING_ constants
