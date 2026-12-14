@@ -76,6 +76,15 @@ As required by the specification, `EntityManager.unwrap(Class)` now throws [clas
 Before, it still returned the requested delegate, such as the [class]``Broker``.
 Applications that need such a delegate must unwrap it before calling `close()`.
 
+[[jpa_4.3_PersistenceUnitUtilExceptions]]
+==== Exceptions of PersistenceUnitUtil getClass, isInstance, getVersion and load
+As required by the `PersistenceUnitUtil` API, `getClass`, `isInstance`, `getVersion` and the `load` methods now throw [class]``IllegalArgumentException`` for an object, including `null`, that is not an instance of an entity class of the persistence unit, such as an embeddable (OPENJPA-3128).
+`isInstance` also throws [class]``IllegalArgumentException`` if the given class, including `null`, is not an entity class of the persistence unit, and `getIdentifier` now also throws it for an embeddable.
+`getClass`, `isInstance` and the `load` methods throw [class]``jakarta.persistence.PersistenceException`` for an entity that is not managed by an open [class]``EntityManager`` of the factory, such as a new or detached entity.
+Before, `isInstance` returned `false` in these cases, `getClass` threw [class]``PersistenceException`` for a non-entity, and `load` threw [class]``IllegalArgumentException`` for a detached entity.
+`getVersion` now returns the version of a new or detached entity instead of throwing [class]``IllegalArgumentException``.
+`load(Object)` now loads only the state of the entity and of the entities reached through its eager fields that is not loaded yet; before, it refreshed the entity from the database and discarded changes that were not flushed.
+
 [[jpa_4.3_CaseCoalesceJavaType]]
 ==== Java type of Criteria Case, SimpleCase and Coalesce expressions
 `getJavaType()` of the expressions built by `CriteriaBuilder.selectCase()`, `selectCase(Expression)` and `coalesce()` now returns the most specific common superclass of the types of the result operands added so far, or the type given by the numeric promotion rules for numeric operands, as required by the specification (OPENJPA-3162).
