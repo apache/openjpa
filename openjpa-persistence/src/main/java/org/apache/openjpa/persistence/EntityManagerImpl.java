@@ -2412,10 +2412,12 @@ public class EntityManagerImpl
      *
      * @exception if the given class is null, generic <code>Object.class</code> or a class
      * that is not wrapped by this receiver.
+     * @throws IllegalStateException if this receiver has been closed.
      */
     @Override
     @SuppressWarnings("unchecked")
     public <T> T unwrap(Class<T> cls) {
+        assertNotCloseInvoked();
         if (cls != null && cls != Object.class) {
             Object[] delegates = new Object[] { _broker.getInnermostDelegate(), _broker.getDelegate(), _broker, this };
             for (Object o : delegates) {
