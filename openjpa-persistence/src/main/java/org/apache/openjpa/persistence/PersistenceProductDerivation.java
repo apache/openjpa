@@ -790,6 +790,8 @@ public class PersistenceProductDerivation
         private String _persistenceVersion;
         private String _schemaLocation;
         private boolean _excludeUnlistedSet = false;
+        private String _namespace = null;
+        private boolean _otherNamespace = false;
 
         public ConfigurationParser(Map map) {
             _map = map;
@@ -872,11 +874,33 @@ public class PersistenceProductDerivation
             _info = null;
             _source = null;
             _excludeUnlistedSet = false;
+            _namespace = null;
+            _otherNamespace = false;
+        }
+
+        /**
+         * Record whether the element belongs to the namespace of the root
+         * element. Elements of other namespaces are extension elements
+         * (xsd:any ##other) and are not read.
+         */
+        @Override
+        public void startElement(String uri, String name, String qName,
+            Attributes attrs) throws SAXException {
+            if (currentDepth() == -1) {
+                _namespace = uri;
+                _otherNamespace = false;
+            } else {
+                _otherNamespace = !uri.equals(_namespace);
+            }
+            super.startElement(uri, name, qName, attrs);
         }
 
         @Override
         protected boolean startElement(String name, Attributes attrs)
             throws SAXException {
+            if (_otherNamespace) {
+                return false;
+            }
             if (currentDepth() == 1)
                 startPersistenceUnit(attrs);
             else if (currentDepth() == 3 && "property".equals(name))

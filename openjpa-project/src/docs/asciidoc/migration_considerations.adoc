@@ -99,6 +99,12 @@ Before, `database.action` defaulted to `create` in that case.
 Applications that rely on the tables being created must pass `jakarta.persistence.schema-generation.database.action=create`, in the properties or in `persistence.xml`.
 `PersistenceProvider.generateSchema(String, Map)` now returns `false` for a persistence unit this provider does not handle instead of throwing a [class]``NullPointerException``.
 
+[[jpa_4.3_PersistenceXmlExtensionElements]]
+==== Extension elements in persistence.xml
+Elements of another namespace inside a `persistence-unit` of `persistence.xml`, such as `<cdi:scope>` and `<cdi:qualifier>`, are now ignored, as allowed by the `xsd:any namespace="##other"` extension point of the schema (OPENJPA-3142).
+Before, such elements were read by the first letter of their qualified name, so `<cdi:scope>` was added as a managed class, and other prefixes were read as `exclude-unlisted-classes`, `jar-file`, `mapping-file` or another standard element.
+Only elements of the namespace of the `persistence` root element are read.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
