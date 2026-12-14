@@ -163,6 +163,14 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_DatabaseActionValidate]]
+==== Schema generation database action validate
+The value `validate` of `jakarta.persistence.schema-generation.database.action` is now accepted, as required by the specification (OPENJPA-3141).
+Before, it was rejected with a [class]``ParseException`` when the [class]``EntityManagerFactory`` was created.
+The schema is validated against the mappings like `openjpa.jdbc.SynchronizeMappings=validate(ForeignKeys=true)` and `SchemaManager.validate()` do, when the first [class]``EntityManager`` is created, and a mismatch, such as a missing column, is reported with an [class]``ArgumentException``.
+As long as the validation fails, it is run again and the mismatch is reported by every further call to [class]``createEntityManager``.
+The database is not changed: a `buildSchema` or `refresh` action set in `openjpa.jdbc.SynchronizeMappings` is not run when `database.action` is `validate`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
