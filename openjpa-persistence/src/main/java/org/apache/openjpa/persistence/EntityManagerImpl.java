@@ -142,6 +142,7 @@ public class EntityManagerImpl
     private boolean _convertPositionalParams = false;
     private boolean _isJoinedToTransaction;
     private boolean _closedMethodCall;
+    private Integer _txTimeout;
     private Map<String, Object> properties;
 
     public EntityManagerImpl() {
@@ -3167,19 +3168,26 @@ public class EntityManagerImpl
 		}
 	}
 
+	/**
+	 * Sets the transaction timeout in seconds. A resource-local transaction
+	 * has no timeout that OpenJPA can apply, so the value is only kept as a
+	 * hint and returned by {@link #getTimeout()}. It does not change the query
+	 * timeout of this entity manager. A null value clears the timeout.
+	 */
 	@Override
 	public void setTimeout(Integer timeout) {
 		assertNotCloseInvoked();
-		if (timeout != null) {
-			getFetchPlan().setQueryTimeout(timeout);
-		}
+		_txTimeout = timeout;
 	}
 
+	/**
+	 * Returns the transaction timeout in seconds set by
+	 * {@link #setTimeout(Integer)}, or null if none is set.
+	 */
 	@Override
 	public Integer getTimeout() {
 		assertNotCloseInvoked();
-		int timeout = getFetchPlan().getQueryTimeout();
-		return timeout > 0 ? timeout : null;
+		return _txTimeout;
 	}
 
 }
