@@ -25,6 +25,7 @@ package org.apache.openjpa.persistence.meta.constants;
 import jakarta.persistence.metamodel.MappedSuperclassType;
 import jakarta.persistence.metamodel.SingularAttribute;
 import java.lang.Long;
+import java.lang.String;
 
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelBase.class)
@@ -32,6 +33,6 @@ public class MetamodelBase_ {
     public static final String CREATED_BY = "createdBy";
     public static final String ID = "id";
     public static volatile MappedSuperclassType<MetamodelBase> class_;
-    public static volatile SingularAttribute<MetamodelBase,java.lang.String> createdBy;
+    public static volatile SingularAttribute<MetamodelBase,String> createdBy;
     public static volatile SingularAttribute<MetamodelBase,Long> id;
 }

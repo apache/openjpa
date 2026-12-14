@@ -25,13 +25,14 @@ package org.apache.openjpa.persistence.meta.constants;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
 import java.lang.Long;
+import java.lang.String;
 
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelDual.class)
 public class MetamodelDual_ {
     public static final String CITY = "city";
     public static final String ID = "id";
-    public static volatile SingularAttribute<MetamodelDual,java.lang.String> city;
+    public static volatile SingularAttribute<MetamodelDual,String> city;
     public static volatile EntityType<MetamodelDual> class_;
     public static volatile SingularAttribute<MetamodelDual,Long> id;
 }

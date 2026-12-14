@@ -411,7 +411,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     private void addStringConstant(SourceCode.Class modelClass, String constName, String value) {
         SourceCode.Field f;
         try {
-            f = modelClass.addField(constName, "String");
+            f = modelClass.addField(constName, "java.lang.String");
         } catch (IllegalArgumentException e) {
             logger.warn(_loc.get("mmg-duplicate-constant", constName, value));
             return;
