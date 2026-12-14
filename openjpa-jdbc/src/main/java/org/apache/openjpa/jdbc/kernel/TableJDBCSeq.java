@@ -24,6 +24,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.transaction.NotSupportedException;
@@ -37,6 +38,7 @@ import org.apache.openjpa.jdbc.identifier.Normalizer;
 import org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
 import org.apache.openjpa.jdbc.schema.Column;
+import org.apache.openjpa.jdbc.schema.Index;
 import org.apache.openjpa.jdbc.schema.PrimaryKey;
 import org.apache.openjpa.jdbc.schema.Schema;
 import org.apache.openjpa.jdbc.schema.SchemaGroup;
@@ -275,11 +277,24 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                 schema = group.addSchema(schemaName);
             }
 
+            // several sequences can share one table; importTable() replaces
+            // the table, so keep the indexes the other sequences declared
+            Table previous = schema.getTable(_pkColumn.getTable().getIdentifier());
+            Index[] previousIndexes = (previous == null) ? new Index[0] : previous.getIndexes();
+
             Table copy = schema.importTable(_pkColumn.getTable());
-            // importTable() does not import unique constraints
+            // importTable() does not import unique constraints and indexes
             Unique[] uniques = _pkColumn.getTable().getUniques();
             for (Unique u : uniques) {
                 copy.importUnique(u);
+            }
+            for (Index idx : _pkColumn.getTable().getIndexes()) {
+                copy.importIndex(idx);
+            }
+            for (Index idx : previousIndexes) {
+                if (copy.getIndex(idx.getIdentifier()) == null && hasColumns(copy, idx)) {
+                    copy.importIndex(idx);
+                }
             }
             // we need to reset the table name in the column with the
             // fully qualified name for matching the table name from the
@@ -289,6 +304,18 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             _conf.getDBDictionaryInstance().createIndexIfNecessary(schema,
                     _table, _pkColumn);
         }
+    }
+
+    /**
+     * Return true if the given table has all columns of the given index.
+     */
+    private static boolean hasColumns(Table table, Index idx) {
+        for (Column col : idx.getColumns()) {
+            if (table.getColumn(col.getIdentifier()) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -441,6 +468,42 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     		}
         }
 
+    }
+
+    /**
+     * Add an index to the sequence table.
+     *
+     * @param template the name, uniqueness and column names of the index
+     */
+    public void addIndex(Index template) {
+        DBDictionary dict = _conf.getDBDictionaryInstance();
+        Table table = _pkColumn.getTable();
+        Column[] templateColumns = template.getColumns();
+        Column[] cols = new Column[templateColumns.length];
+        for (int i = 0; i < cols.length; i++) {
+            DBIdentifier columnName = templateColumns[i].getIdentifier();
+            if (!table.containsColumn(columnName, dict)) {
+                throw new UserException(_loc.get("index-missing-column",
+                    columnName, table.getIdentifier(), Arrays.toString(table.getColumnNames())));
+            }
+            cols[i] = table.getColumn(columnName);
+        }
+        DBIdentifier name = template.getIdentifier();
+        if (DBIdentifier.isEmpty(name)) {
+            String[] names = new String[cols.length];
+            for (int i = 0; i < cols.length; i++) {
+                names[i] = cols[i].getIdentifier().getName();
+            }
+            name = dict.getValidIndexName(DBIdentifier.combine(DBIdentifierType.INDEX, names), table);
+        }
+        Index idx = table.addIndex(name);
+        idx.setUnique(template.isUnique());
+        idx.setColumns(cols);
+        for (Column col : cols) {
+            if (template.isColumnDescending(col)) {
+                idx.setColumnSortDirection(col.getIdentifier(), true);
+            }
+        }
     }
 
     /**

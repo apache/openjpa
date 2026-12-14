@@ -102,6 +102,7 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
+import org.apache.openjpa.meta.MetaDataContext;
 import org.apache.openjpa.meta.MultiQueryMetaData;
 import org.apache.openjpa.meta.QueryMetaData;
 import org.apache.openjpa.persistence.PersistenceStrategy;
@@ -234,6 +235,12 @@ public class XMLPersistenceMappingParser
         switch (tag) {
             case TABLE_GEN:
                 ret = startTableGenerator(attrs);
+                break;
+            case INDEX:
+                ret = currentParent() == TABLE_GEN;
+                if (ret) {
+                    startTableIndex(attrs, attrs.getValue("column-list"));
+                }
                 break;
             case SQL_RESULT_SET_MAPPING:
                 ret = startSQLResultSetMapping(attrs);
@@ -1912,6 +1919,13 @@ public class XMLPersistenceMappingParser
 
     private boolean startIndex(Attributes attrs)
         throws SAXException {
+        // only the index of a table, secondary table, join table, collection
+        // table or table generator has a column list
+        String columnList = attrs.getValue("column-list");
+        if (columnList != null) {
+            startTableIndex(attrs, columnList);
+            return true;
+        }
 
         FieldMapping fm = (FieldMapping) peekElement();
 
@@ -1921,6 +1935,32 @@ public class XMLPersistenceMappingParser
             Boolean.parseBoolean(attrs.getValue("unique")));
 
         return true;
+    }
+
+    /**
+     * Add the index of a table, secondary table, join table, collection table
+     * or table generator to the mapping of the enclosing element.
+     */
+    private void startTableIndex(Attributes attrs, String columnList) {
+        Object parent = currentParent();
+        Object elem = currentElement();
+        org.apache.openjpa.jdbc.schema.Index idx = AnnotationPersistenceMappingParser.createIndex(
+            _dict, delimit(), (MetaDataContext) elem, attrs.getValue("name"), columnList,
+            Boolean.parseBoolean(attrs.getValue("unique")));
+        if (parent == TABLE_GEN) {
+            ((SequenceMapping) elem).addIndex(idx);
+        } else if (parent == JOIN_TABLE || parent == COLLECTION_TABLE) {
+            FieldMapping fm = (elem instanceof ClassMapping)
+                ? getAttributeOverride((ClassMapping) elem) : (FieldMapping) elem;
+            if (fm != null) {
+                fm.getMappingInfo().addJoinTableIndex(idx);
+            }
+        } else if (parent == SECONDARY_TABLE || parent == TABLE) {
+            ClassMappingInfo info = ((ClassMapping) elem).getMappingInfo();
+            DBIdentifier table = (parent == TABLE) ? info.getTableIdentifier()
+                : _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
+            info.addIndex(table, idx);
+        }
     }
 
     private void parseIndex(MappingInfo info, String name,
