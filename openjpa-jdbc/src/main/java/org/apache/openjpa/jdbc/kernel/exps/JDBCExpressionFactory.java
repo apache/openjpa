@@ -52,7 +52,7 @@ import org.apache.openjpa.util.UserException;
 public class JDBCExpressionFactory
     implements ExpressionFactory, Serializable {
 
-    
+
     private static final long serialVersionUID = 1L;
 
     private static final Val NULL = new Null();
@@ -255,9 +255,6 @@ public class JDBCExpressionFactory
             return cond;
         }
         return new JoinOnExpression(variable, (Exp) cond);
-            return cond;
-        }
-        return new JoinOnExpression((Variable) var, (Exp) cond);
     }
 
     @Override
@@ -388,16 +385,16 @@ public class JDBCExpressionFactory
     public Value getDateTimePart(DateTimeExtractPart part, Value value) {
         return new ExtractDateTimePart((Val) value, part);
     }
-    
+
     @Override
     public Value newTypecastAsString(Value value) {
     	return new TypecastAsString((Val) value);
     }
-    
+
     @Override
     public Value newTypecastAsNumber(Value value, Class<? extends Number> numberType) {
     	if (numberType == null ||
-    			(numberType != Integer.class && 
+    			(numberType != Integer.class &&
     			numberType != Long.class &&
     			numberType != Float.class &&
     			numberType != Double.class)) {
@@ -491,7 +488,7 @@ public class JDBCExpressionFactory
     public Value abs(Value val) {
         return new Abs((Val) val);
     }
-    
+
     @Override
     public Value ceiling(Value val) {
     	return new Ceiling((Val) val);
@@ -556,17 +553,17 @@ public class JDBCExpressionFactory
     public Value substring(Value v1, Value v2) {
         return new Substring((Val) v1, (Val) v2);
     }
-    
+
     @Override
     public Value replace(Value orig, Value pattern, Value replacement) {
     	return new Replace((Val) orig, (Val) pattern, (Val) replacement);
     }
-    
+
     @Override
     public Value left(Value str, Value length) {
     	return new Left((Val) str, (Val) length);
     }
-    
+
     @Override
     public Value right(Value str, Value length) {
     	return new Right((Val) str, (Val) length);
@@ -660,7 +657,7 @@ public class JDBCExpressionFactory
             return new ConstGetObjectId((Const) val);
         return new GetObjectId((PCPath) val);
     }
-    
+
     @Override
     public Value getNativeObjectId(Value val) {
     	if (val instanceof Const) {
@@ -668,7 +665,7 @@ public class JDBCExpressionFactory
     	}
     	return new GetNativeObjectId((PCPath) val);
     }
-    
+
     @Override
     public Value version(Value val) {
     	return new VersionVal((PCPath) val);
