@@ -461,32 +461,40 @@ public interface FetchConfiguration
 
     /**
      * Affirms if the given field is in the default fetch group <em>as far as this configuration is
-     * concerned</em>. Identical to {@link FieldMetaData#isInDefaultFetchGroup()} unless a fetch graph constrains
-     * the path this configuration sits at, in which case that path has no default fetch group and only the
-     * attributes the graph specifies are fetched.
+     * concerned</em>. Equals {@link FieldMetaData#isInDefaultFetchGroup()} unless a fetch graph constrains the
+     * path this configuration sits at, in which case only the attributes the graph specifies are fetched.
      *
-     * @see #setGraphConstrainedPaths
+     * @see #setFetchGraphConstraint
      */
     default boolean isInDefaultFetchGroup(FieldMetaData fm) {
         return fm.isInDefaultFetchGroup();
     }
 
     /**
-     * Declares the paths a fetch graph constrains, so that the default fetch group is suppressed at them and
-     * retained everywhere else. Only a <em>fetch</em> graph suppresses the default fetch group; a load graph
-     * augments it and therefore declares no paths. Passing null means no fetch graph is in effect.
+     * Declares the constraint a fetch graph imposes, which suppresses the default fetch group where the graph
+     * applies and retains it everywhere else. A load graph augments rather than suppresses, so it passes a null
+     * root type, as does no graph at all.
      *
-     * <p>Each path is the sequence of traversed relation fields from the type the graph is rooted at, as
-     * {@link FieldMetaData#getFullName(boolean)} joined by <code>/</code>; the empty path is the root type
-     * itself, which a fetch graph always constrains. Paths are what is declared rather than type names because
-     * a graph can reach the same type along two paths and constrain only one of them. A relation the graph
-     * names without a subgraph for contributes no path, so the type it refers to keeps its default fetch group,
-     * as the specification requires.
+     * <ul>
+     * <li><code>rootType</code> and its subclasses are always constrained by the graph.</li>
+     * <li><code>paths</code> covers each relation the graph gives a subgraph for: the traversed relation fields
+     * from the root, as {@link FieldMetaData#getFullName(boolean)} joined by <code>/</code>. A relation named
+     * without a subgraph contributes no path, so its type keeps its default fetch group.</li>
+     * <li><code>fields</code> are the attributes the graph contributes to the fetch plan. Declaring a graph
+     * replaces the previous one, whose fields are then removed; recorded for a load graph too, which adds
+     * fields without constraining anything.</li>
+     * </ul>
      *
-     * @param paths the constrained paths, or null for no fetch graph
+     * <p>The root is keyed by type because it has no path: the empty path stands for the top level of any
+     * fetch, which would also constrain the other types a multi-select query fetches. Paths key everything
+     * below it, since a graph can reach one type along two paths and constrain only one.
+     *
+     * @param rootType the type the graph is rooted at, or null for no fetch graph
+     * @param paths the paths below the root that the graph constrains
+     * @param fields the attributes this graph contributes to the fetch plan
      * @see #isInDefaultFetchGroup
      */
-    default void setGraphConstrainedPaths(Set<String> paths) {
+    default void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {
     }
 
     /**

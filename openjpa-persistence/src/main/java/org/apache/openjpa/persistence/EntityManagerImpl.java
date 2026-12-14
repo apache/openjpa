@@ -2745,20 +2745,10 @@ public class EntityManagerImpl
 	}
 
 	/**
-	 * Applies the given entity graph to the given (already pushed) fetch plan, and raises the plan's maximum
-	 * fetch depth if - and only if - the graph is nested deeper than the currently configured finite depth. A
-	 * max fetch depth of {@link FetchPlan#DEPTH_INFINITE} already covers any graph and is never lowered.
-	 *
-	 * <p>As a <em>load</em> graph the graph only augments the declared fetch behaviour, so the default fetch
-	 * group is left untouched. As a <em>fetch</em> graph it additionally replaces the default fetch group of
-	 * every type the graph constrains, which is done by handing those types' <em>paths</em> to the kernel: the
-	 * relation fields walked to reach them, exactly as {@link org.apache.openjpa.kernel.FetchConfiguration}
-	 * spells the chain it traverses. A path is used rather than a type name because a graph can reach the same
-	 * type along two paths and constrain only one of them, which is precisely what a cyclic graph does. A
-	 * relation the graph names but gives no subgraph for contributes no path, so the type it refers to keeps
-	 * its default fetch group, as the specification requires.
-	 *
-	 * @param fetchGraph whether to interpret the graph as a fetch graph rather than as a load graph
+	 * Applies the given entity graph to the given (already pushed) fetch plan, raising the plan's maximum fetch
+	 * depth if the graph is nested deeper than the configured finite depth. A fetch graph also suppresses the
+	 * default fetch group of the type it is rooted at and of the paths it gives a subgraph for; a load graph
+	 * only augments it.
 	 */
 	private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph, boolean fetchGraph) {
 		MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
@@ -2766,32 +2756,30 @@ public class EntityManagerImpl
 		if (meta == null) {
 			return;
 		}
-		// a fetch graph always constrains its root: what the graph does not name there is lazy.
-		// null means "no fetch graph", which is the load graph case.
-		Set<String> constrained = fetchGraph ? new HashSet<>(Set.of("")) : null;
-		int depth = applyGraphNodes(fetch, meta, graph.getAttributeNodes(), repos,
-			Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>()), "", constrained);
+		Set<String> constrained = fetchGraph ? new HashSet<String>() : null;
+		Set<String> fields = new HashSet<String>();
+		int depth = applyGraphNodes(meta, graph.getAttributeNodes(), repos,
+			Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>()), "", constrained, fields);
 		int max = fetch.getMaxFetchDepth();
 		if (max != FetchPlan.DEPTH_INFINITE && max < depth) {
 			fetch.setMaxFetchDepth(depth);
 		}
-		if (fetchGraph) {
-			((FetchPlanImpl) fetch).getDelegate().setGraphConstrainedPaths(constrained);
-		}
+		((FetchPlanImpl) fetch).getDelegate().setFetchGraphConstraint(
+			fetchGraph ? graph.getEntityType() : null, constrained, fields);
 	}
 
 	/**
-	 * Adds every attribute named by the given graph nodes to the given fetch plan and recurses into their
-	 * subgraphs. Nodes that do not name a persistent attribute of the given type are silently skipped, so a
-	 * loosely declared named entity graph cannot turn a find() into a hard failure.
+	 * Collects the attributes named by the given graph nodes and the paths they give subgraphs for, recursing
+	 * into those subgraphs. <code>prefix</code> is the path walked down to the given type, empty at the graph
+	 * root; <code>constrained</code> and <code>fields</code> collect the results, <code>constrained</code> being
+	 * null for a load graph. Nodes that do not name a persistent attribute of the given type are silently
+	 * skipped, so a loosely declared named entity graph cannot turn a find() into a hard failure.
 	 *
-	 * @param prefix the path walked down to the given type, empty at the graph root
-	 * @param constrained collects the paths of the types the graph constrains; null to collect nothing, which
-	 * is the case for a load graph
 	 * @return the number of relation levels spanned by the given nodes, 0 if there are none
 	 */
-	private int applyGraphNodes(FetchPlan fetch, ClassMetaData meta, List<AttributeNode<?>> nodes,
-		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained) {
+	private int applyGraphNodes(ClassMetaData meta, List<AttributeNode<?>> nodes,
+		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained,
+		Set<String> fields) {
 		if (meta == null || nodes == null || nodes.isEmpty()) {
 			return 0;
 		}
@@ -2801,39 +2789,38 @@ public class EntityManagerImpl
 			if (fmd == null) {
 				continue;
 			}
-			// the full name is declaringType.fieldName, which is what FetchConfiguration matches against;
-			// building the name from the root class instead would silently miss inherited attributes
-			fetch.addField(fmd.getFullName(false));
+			// declaringType.fieldName, which is what FetchConfiguration matches against; the root class
+			// instead would silently miss inherited attributes
+			fields.add(fmd.getFullName(false));
 			ValueMetaData element = fmd.getElement();
 			ValueMetaData key = fmd.getKey();
-			// a subgraph means the type reached through this relation is constrained by the graph; the
-			// relation name is the only path component the kernel needs, the type plays no part in the key
 			String child = prefix.isEmpty() ? fmd.getFullName(false)
 				: prefix + '/' + fmd.getFullName(false);
 			boolean subgraphed = node.getSubgraphs() != null && !node.getSubgraphs().isEmpty();
 			if (constrained != null && subgraphed) {
 				constrained.add(child);
 			}
-			depth = Math.max(depth, 1 + applySubgraphs(fetch, node.getSubgraphs(),
-				(element == null) ? null : element.getDeclaredType(), repos, path, child, constrained));
-			depth = Math.max(depth, 1 + applySubgraphs(fetch, node.getKeySubgraphs(),
-				(key == null) ? null : key.getDeclaredType(), repos, path, child, constrained));
+			depth = Math.max(depth, 1 + applySubgraphs(node.getSubgraphs(),
+				(element == null) ? null : element.getDeclaredType(), repos, path, child, constrained, fields));
+			depth = Math.max(depth, 1 + applySubgraphs(node.getKeySubgraphs(),
+				(key == null) ? null : key.getDeclaredType(), repos, path, child, constrained, fields));
 		}
 		return depth;
 	}
 
 	/**
-	 * Recurses into the given subgraphs. The type declared by a subgraph is preferred, but for a plural
-	 * attribute it may be the collection type rather than the element type, in which case the declared type of
-	 * the owning value is used instead. Recursion is bounded by a path scoped identity guard, so a graph that
-	 * references itself terminates while a subgraph shared by sibling branches is still expanded.
+	 * Recurses into the given subgraphs, collecting into <code>constrained</code> and <code>fields</code> as
+	 * {@link #applyGraphNodes} does. The type declared by a subgraph is preferred, but for a plural attribute it
+	 * may be the collection type rather than the element type, in which case <code>fallbackType</code>, the
+	 * declared type of the owning value, is used instead. Recursion is bounded by a path scoped identity guard
+	 * in <code>path</code>, so a graph that references itself terminates while a subgraph shared by sibling
+	 * branches is still expanded.
 	 *
-	 * @param prefix the path walked down to the given subgraphs
-	 * @param constrained collects the paths of the types the graph constrains; null to collect nothing
 	 * @return the number of relation levels spanned below the given subgraphs
 	 */
-	private int applySubgraphs(FetchPlan fetch, Map<Class, Subgraph> subgraphs, Class<?> fallbackType,
-		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained) {
+	private int applySubgraphs(Map<Class, Subgraph> subgraphs, Class<?> fallbackType,
+		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained,
+		Set<String> fields) {
 		int depth = 0;
 		if (subgraphs == null || subgraphs.isEmpty()) {
 			return depth;
@@ -2847,8 +2834,8 @@ public class EntityManagerImpl
 				if (subMeta == null) {
 					subMeta = toMetaData(repos, fallbackType);
 				}
-				depth = Math.max(depth, applyGraphNodes(fetch, subMeta, sub.getAttributeNodes(), repos,
-					path, prefix, constrained));
+				depth = Math.max(depth, applyGraphNodes(subMeta, sub.getAttributeNodes(), repos,
+					path, prefix, constrained, fields));
 			} finally {
 				path.remove(sub);
 			}
@@ -2856,16 +2843,14 @@ public class EntityManagerImpl
 		return depth;
 	}
 
+
 	private ClassMetaData toMetaData(MetaDataRepository repos, Class<?> cls) {
 		return (cls == null) ? null : repos.getMetaData(cls, _broker.getClassLoader(), false);
 	}
 
     /**
-     * An entity graph together with the way it is to be interpreted.
-     *
-     * @param graph the graph
-     * @param fetchGraph whether to read it as a fetch graph, which also suppresses the default fetch group of
-     * every type it constrains, rather than as a load graph, which only augments it
+     * An entity graph together with the way it is to be interpreted: as a fetch graph, which suppresses the
+     * default fetch group of every type it constrains, or as a load graph, which only augments it.
      */
     private record GraphHint(EntityGraphImpl<?> graph, boolean fetchGraph) {
     }
@@ -2928,6 +2913,11 @@ public class EntityManagerImpl
     /**
      * Applies the entity graph given as the value of a {@code jakarta.persistence.fetchgraph} or
      * {@code jakarta.persistence.loadgraph} query hint to the given fetch plan.
+     * <p>
+     * Unlike {@link #find(Class, Object, LockModeType, Map)}, no root type is checked: a query has no single
+     * one, a multi-select fetching several and a constructor or tuple query none that is an entity. A graph
+     * rooted at a type the query does not fetch is simply inert. The value itself is still resolved, so an
+     * unknown graph name or a non-graph value fails.
      *
      * @param fetch the fetch plan to configure, typically the fetch plan of a query
      * @param value the hint value, either an {@link EntityGraph} or the name of a named entity graph

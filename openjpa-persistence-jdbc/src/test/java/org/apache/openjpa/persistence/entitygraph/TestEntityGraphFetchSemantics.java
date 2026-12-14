@@ -219,12 +219,9 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
     }
 
     /**
-     * The case that makes the path, rather than the type, the unit of suppression. One fetch graph reaches the
-     * same type along two paths: through {@code primary}, which has a subgraph, and through
-     * {@code secondary}, which does not. Those are two different instances of {@link FgCustomer}, so the one
-     * reached through the subgraph must have its un-named basic forced lazy while the one reached without a
-     * subgraph keeps its default fetch group. Keying suppression on the type name would wrongly apply the
-     * subgraph to both.
+     * The case that makes the path, not the type, the unit of suppression: {@code primary} has a subgraph and
+     * {@code secondary} does not, and they are two instances of the same type. Keying on the type name would
+     * constrain both.
      */
     @Test
     void fetchGraphConstrainsThePathNotTheType() {
@@ -348,6 +345,163 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             assertTrue(isLoaded(order, "comment"), "a load graph must not force an eager attribute lazy");
             assertTrue(isLoaded(order.getPrimary(), "tier"), "nor of a type it only names in passing");
             assertTrue(isLoaded(order.getSecondary(), "tier"));
+        }
+    }
+
+    /**
+     * A graph for {@link FgOrder} says nothing about {@link FgCustomer}, so a customer in the same result keeps
+     * its default fetch group. Invisible on a single-entity query, which is why this needs a multi-select.
+     */
+    @Test
+    void fetchGraphOnQueryDoesNotConstrainOtherSelectedTypes() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
+            graph.addAttributeNodes("reference");
+            OpenJPAQuery<Object[]> query = OpenJPAPersistence.cast(
+                    em.createQuery("SELECT o, c FROM FgOrder o, FgCustomer c WHERE o.id = :id", Object[].class)
+                      .setParameter("id", ORDER_ID)
+                      .setHint("jakarta.persistence.fetchgraph", graph));
+            List<Object[]> rows = query.getResultList();
+            assertEquals(2, rows.size(), "the one order paired with each of the two customers");
+            for (Object[] row : rows) {
+                FgOrder order = (FgOrder) row[0];
+                FgCustomer customer = (FgCustomer) row[1];
+                assertFalse(isLoaded(order, "comment"),
+                        "the type the graph is rooted at is constrained");
+                assertTrue(isLoaded(customer, "name"),
+                        "a type the graph says nothing about must keep its default fetch group");
+                assertTrue(isLoaded(customer, "tier"),
+                        "a type the graph says nothing about must keep its default fetch group");
+            }
+        }
+    }
+
+    /**
+     * The converse of the test above, and the reason a query cannot be validated against a single type: the
+     * graph is rooted at {@link FgCustomer}, which the query selects but which is not the type it was written
+     * against. A fetch graph constrains the type it is rooted at wherever that type is fetched, so a graph
+     * aimed at the second item of the select is a legitimate request rather than a mistake. The two selected
+     * types are deliberately unrelated: were the customer reachable from the order by an eager relation it
+     * would also be fetched along a path the graph does not name, which keeps its default fetch group and
+     * would obscure what is being asserted here.
+     */
+    @Test
+    void fetchGraphOnQueryConstrainsItsOwnTypeAmongSeveralSelected() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgCustomer> graph = em.createEntityGraph(FgCustomer.class);
+            graph.addAttributeNodes("name");
+            OpenJPAQuery<Object[]> query = OpenJPAPersistence.cast(
+                    em.createQuery("SELECT c, i FROM FgCustomer c, FgItem i", Object[].class)
+                      .setHint("jakarta.persistence.fetchgraph", graph));
+            List<Object[]> rows = query.getResultList();
+            assertEquals(4, rows.size(), "each of the two customers paired with each of the two items");
+            for (Object[] row : rows) {
+                FgCustomer customer = (FgCustomer) row[0];
+                FgItem item = (FgItem) row[1];
+                assertTrue(isLoaded(customer, "name"), "named by the graph, so fetched");
+                assertFalse(isLoaded(customer, "tier"),
+                        "the type the graph is rooted at is constrained, wherever the query selects it");
+                assertTrue(isLoaded(item, "sku"),
+                        "the other selected type is untouched by a graph rooted elsewhere");
+                assertTrue(isLoaded(item, "quantity"),
+                        "the other selected type is untouched by a graph rooted elsewhere");
+            }
+        }
+    }
+
+    /**
+     * A fetch graph rooted at a type the query does not select at all constrains nothing. Reporting that as a
+     * user error is not available on the query path, because a query has no single type to compare against --
+     * a multi-select has several, a constructor or tuple query has none that is an entity -- so an unusable
+     * graph is simply inert. The hint value itself is still validated, so a malformed value or an unknown graph
+     * name does fail.
+     */
+    @Test
+    void fetchGraphUnapplicableToQueryConstrainsNothing() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
+            graph.addAttributeNodes("reference");
+            OpenJPAQuery<FgCustomer> query = OpenJPAPersistence.cast(
+                    em.createQuery("SELECT c FROM FgCustomer c ORDER BY c.id", FgCustomer.class)
+                      .setHint("jakarta.persistence.fetchgraph", graph));
+            List<FgCustomer> customers = query.getResultList();
+            assertEquals(2, customers.size());
+            for (FgCustomer customer : customers) {
+                assertTrue(isLoaded(customer, "name"),
+                        "a graph rooted at a type the query does not fetch leaves this type alone");
+                assertTrue(isLoaded(customer, "tier"),
+                        "a graph rooted at a type the query does not fetch leaves this type alone");
+            }
+        }
+    }
+
+    /**
+     * The same on find(), where the graph is validated against the type being looked up, as the control for
+     * the query case above.
+     */
+    @Test
+    void fetchGraphOnFindConstrainsOnlyTheRootType() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
+            graph.addAttributeNodes("reference");
+            FgOrder order = em.find(FgOrder.class, ORDER_ID,
+                    Map.of("jakarta.persistence.fetchgraph", graph));
+            assertFalse(isLoaded(order, "comment"), "the root type is constrained");
+            // reaching the customer through a path the graph does not name must leave it untouched
+            assertTrue(isLoaded(order.getSecondary(), "tier"),
+                    "the target of an un-named relation keeps its default fetch group");
+        }
+    }
+
+    /**
+     * A query holds one fetch plan for its whole life, so a second graph given to the same query must replace
+     * the first rather than add to it. The two graphs here name different attributes of the same type, so what
+     * the second one does not name has to go back to being lazy: an attribute left behind by the first graph
+     * shows up as fetched state the second graph never asked for.
+     */
+    @Test
+    void secondGraphHintReplacesTheFirst() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgCustomer> first = em.createEntityGraph(FgCustomer.class);
+            first.addAttributeNodes("name");
+            EntityGraph<FgCustomer> second = em.createEntityGraph(FgCustomer.class);
+            second.addAttributeNodes("tier");
+            OpenJPAQuery<FgCustomer> query = OpenJPAPersistence.cast(
+                    em.createQuery("SELECT c FROM FgCustomer c ORDER BY c.id", FgCustomer.class));
+            query.setHint("jakarta.persistence.fetchgraph", first);
+            query.setHint("jakarta.persistence.fetchgraph", second);
+            List<FgCustomer> customers = query.getResultList();
+            assertEquals(2, customers.size());
+            for (FgCustomer customer : customers) {
+                assertTrue(isLoaded(customer, "tier"), "named by the graph that applies");
+                assertFalse(isLoaded(customer, "name"),
+                        "named only by the graph the second one replaced");
+            }
+        }
+    }
+
+    /**
+     * The same when the second graph is a load graph: it must not inherit the fields of the fetch graph it
+     * replaces, because those fields came from a graph that is no longer in effect.
+     */
+    @Test
+    void loadGraphHintAfterFetchGraphReplacesIt() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<FgCustomer> fetchGraph = em.createEntityGraph(FgCustomer.class);
+            fetchGraph.addAttributeNodes("name");
+            EntityGraph<FgOrder> loadGraph = em.createEntityGraph(FgOrder.class);
+            loadGraph.addAttributeNodes("reference");
+            OpenJPAQuery<FgCustomer> query = OpenJPAPersistence.cast(
+                    em.createQuery("SELECT c FROM FgCustomer c ORDER BY c.id", FgCustomer.class));
+            query.setHint("jakarta.persistence.fetchgraph", fetchGraph);
+            query.setHint("jakarta.persistence.loadgraph", loadGraph);
+            List<FgCustomer> customers = query.getResultList();
+            assertEquals(2, customers.size());
+            for (FgCustomer customer : customers) {
+                assertTrue(isLoaded(customer, "name"),
+                        "the fetch graph is gone, so the default fetch group applies to this type again");
+                assertTrue(isLoaded(customer, "tier"), "and so it does to this one");
+            }
         }
     }
 

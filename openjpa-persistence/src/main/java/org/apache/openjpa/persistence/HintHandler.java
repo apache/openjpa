@@ -201,9 +201,9 @@ public class HintHandler  {
     }
 
     /**
-     * Affirms if the given key is one of the two entity graph hints defined by the JPA specification.
-     * A graph hint is not recorded and is not passed to the fetch configuration as a value: its graph is
-     * translated into the fetch groups and fields of the fetch plan instead.
+     * Affirms if the given key is one of the two entity graph hints defined by the JPA specification. Like any
+     * supported hint it is recorded, but its value is translated into the fetch plan instead of being passed
+     * to the fetch configuration.
      *
      * @param key the hint key to test, may be null
      */
@@ -212,8 +212,7 @@ public class HintHandler  {
     }
 
     /**
-     * Affirms if the given key is the entity graph hint that asks for a <em>fetch</em> graph, as opposed to
-     * the one that asks for a load graph.
+     * Affirms if the given key asks for a <em>fetch</em> graph rather than a load graph.
      *
      * @param key the hint key to test, may be null
      */

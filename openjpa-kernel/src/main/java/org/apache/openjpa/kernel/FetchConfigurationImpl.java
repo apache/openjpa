@@ -143,15 +143,19 @@ public class FetchConfigurationImpl
         public Set<String> fetchGroups = null;
         public Set<String> fields = null;
         /**
-         * The paths an entity graph constrains. Non-null only for a fetch plan configured from a fetch graph;
-         * at a constrained path the default fetch group does not apply, the graph alone decides what is
-         * fetched. Every path is the sequence of the traversed relation fields as
-         * {@link FieldMetaData#getFullName(boolean)}, joined by <code>/</code>, so it is the same chain the
-         * {@link #_parent} chain of this configuration spells out. The empty path is the type the graph is
-         * rooted at. Types reached along a path the graph gives no subgraph for are absent and keep their
-         * default fetch group.
+         * The paths a fetch graph constrains below its root; null for no fetch graph. See
+         * {@link FetchConfiguration#setFetchGraphConstraint}.
          */
         public Set<String> graphPaths = null;
+        /**
+         * The type a fetch graph is rooted at, which it constrains along with its subclasses. Keyed by type
+         * rather than by the empty path, which would also constrain the other types of a multi-select query.
+         */
+        public Class<?> graphRootType = null;
+        /**
+         * The attributes the current graph contributed to {@link #fields}, so a later graph can withdraw them.
+         */
+        public Set<String> graphFields = null;
         public Set<Class<?>> rootClasses;
         public Set<Object> rootInstances;
         public Map<String,Object> hints = null;
@@ -262,6 +266,8 @@ public class FetchConfigurationImpl
         addFields(fetch.getFields());
         if (fetch instanceof FetchConfigurationImpl fetchCfgImpl) {
             _state.graphPaths = fetchCfgImpl._state.graphPaths;
+            _state.graphRootType = fetchCfgImpl._state.graphRootType;
+            _state.graphFields = fetchCfgImpl._state.graphFields;
         }
 
         // don't use setters because require active transaction
@@ -1051,33 +1057,41 @@ public class FetchConfigurationImpl
 
     /**
      * Whether the given field is in the default fetch group <em>as far as this configuration is
-     * concerned</em>. A fetch plan derived from an entity graph that constrains the type now being fetched
-     * has no default fetch group for that type: the graph alone decides what of it is fetched, which
-     * {@link #includes(FieldMetaData)} observes through {@link #hasField(String)}. Types the graph does not
-     * constrain -- in particular the target of a graphed relation that has no subgraph -- keep their
-     * default fetch group.
+     * concerned</em>. A type the fetch graph constrains has no default fetch group, so only what the graph
+     * names is fetched, which {@link #includes(FieldMetaData)} sees through {@link #hasField(String)}.
      */
     @Override
     public boolean isInDefaultFetchGroup(FieldMetaData fmd) {
-        return fmd.isInDefaultFetchGroup() && !constrainsFetchType();
+        return fmd.isInDefaultFetchGroup() && !constrainsFetchType(fmd);
     }
 
     /**
-     * Affirms if the fetch graph of this configuration constrains the type currently being fetched, that is,
-     * the path this configuration sits at. The path is spelled out by walking the {@link #_parent} chain and
-     * is exactly the chain the graph was walked to build, so a type reached along two different paths is told
-     * apart -- a cyclic graph reaches the same type both bare and through the cycle, and only the path the
-     * graph gives a subgraph for is constrained.
+     * Affirms if the fetch graph constrains the given field: either this configuration sits at a subgraphed
+     * path, or it is at the top level and the field's type is the graph root or a subclass of it. The
+     * {@link #_parent} chain spells out the same path the graph was walked to build, so two paths reaching one
+     * type are told apart.
+     * <p>
+     * The type comes from the defining metadata, not from {@link #_fromType} -- at the top level one
+     * configuration serves every type the operation fetches -- and not from the declaring type, which for an
+     * inherited field names the superclass and would let inherited fields escape the graph.
      */
-    private boolean constrainsFetchType() {
-        return _state.graphPaths != null && _state.graphPaths.contains(path());
+    private boolean constrainsFetchType(FieldMetaData fmd) {
+        if (_state.graphPaths == null) {
+            return false;
+        }
+        if (path().isEmpty()) {
+            Class<?> root = _state.graphRootType;
+            Class<?> declaring = fmd.getDefiningMetaData().getDescribedType();
+            return root != null && declaring != null && root.isAssignableFrom(declaring);
+        }
+        return _state.graphPaths.contains(path());
     }
 
     /**
-     * The relation path from the type this configuration chain started at down to the type being fetched here,
-     * as the traversed fields {@link FieldMetaData#getFullName(boolean)}, joined by <code>/</code>. Empty for a
-     * top level configuration. Cached because it is consulted for every field of every select; the inputs are
-     * only ever assigned to a fresh clone, so the cache cannot go stale.
+     * The relation path down to the type fetched here, as the traversed fields
+     * {@link FieldMetaData#getFullName(boolean)} joined by <code>/</code>; empty at the top level. Cached
+     * because it is consulted per field of every select; {@link #_parent} and {@link #_fromField} are only ever
+     * assigned to a fresh instance, so the cache cannot go stale.
      */
     private String path() {
         if (_path == null) {
@@ -1092,19 +1106,25 @@ public class FetchConfigurationImpl
     }
 
     @Override
-    public void setGraphConstrainedPaths(Set<String> paths) {
+    public void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {
         lock();
         try {
-            // an empty but non-null set means a fetch graph is in effect that constrains nothing but its root
-            if (paths == null) {
-                _state.graphPaths = null;
-                return;
+            // withdraw the previous graph before installing the new one, so that an attribute named by both
+            // survives the replacement
+            if (_state.graphFields != null && !_state.graphFields.isEmpty()) {
+                removeFields(_state.graphFields);
             }
-            _state.graphPaths = new HashSet<>(paths);
-            // SQL shaped by the graph must not reach other operations through the SQL cache. Adding the graph
-            // attributes as fields already clears the flag, but a fetch graph can name no attribute at all and
-            // still constrain its root, so clear it here too rather than depend on the graph not being empty.
-            _state.fetchGroupIsPUDefault = false;
+            _state.graphFields = (fields == null) ? null : new HashSet<>(fields);
+            addFields(_state.graphFields);
+
+            _state.graphRootType = rootType;
+            _state.graphPaths = (rootType == null || paths == null)
+                ? null : new HashSet<>(paths);
+            verifyDefaultPUFetchGroups();
+            if (rootType != null) {
+                // a fetch graph constraining only its root names no attribute, so the flag is not yet stale
+                _state.fetchGroupIsPUDefault = false;
+            }
         } finally {
             unlock();
         }

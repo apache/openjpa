@@ -596,9 +596,9 @@ public class DelegatingFetchConfiguration
     }
 
     @Override
-    public void setGraphConstrainedPaths(Set<String> paths) {
+    public void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {
         try {
-            _fetch.setGraphConstrainedPaths(paths);
+            _fetch.setFetchGraphConstraint(rootType, paths, fields);
         } catch (RuntimeException re) {
             throw translate(re);
         }
