@@ -128,7 +128,7 @@ public class FetchConfigurationImpl
     protected static class ConfigurationState
         implements Serializable
     {
-        
+
         private static final long serialVersionUID = 1L;
         public transient StoreContext ctx = null;
         public int fetchBatchSize = 0;
@@ -1118,8 +1118,7 @@ public class FetchConfigurationImpl
             addFields(_state.graphFields);
 
             _state.graphRootType = rootType;
-            _state.graphPaths = (rootType == null || paths == null)
-                ? null : new HashSet<>(paths);
+            _state.graphPaths = rootType == null || paths == null ? null : new HashSet<>(paths);
             verifyDefaultPUFetchGroups();
             if (rootType != null) {
                 // a fetch graph constraining only its root names no attribute, so the flag is not yet stale
@@ -1162,9 +1161,9 @@ public class FetchConfigurationImpl
         // calculate fetch groups max
         ClassMetaData meta = fm.getDefiningMetaData();
         int max = Integer.MIN_VALUE;
-        if (isInDefaultFetchGroup(fm))
-            max = meta.getFetchGroup(FetchGroup.NAME_DEFAULT).
-                getRecursionDepth(fm);
+        if (isInDefaultFetchGroup(fm)) {
+            max = meta.getFetchGroup(FetchGroup.NAME_DEFAULT).getRecursionDepth(fm);
+        }
         String[] groups = fm.getCustomFetchGroups();
         int cur;
         for (int i = 0; max != FetchGroup.DEPTH_INFINITE
