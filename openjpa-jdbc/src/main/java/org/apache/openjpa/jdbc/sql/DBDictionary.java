@@ -331,6 +331,18 @@ public class DBDictionary
     public boolean requiresCastForMathFunctions = false;
     public boolean requiresCastForComparisons = false;
     /**
+     * If true, the operand of AVG is cast to DOUBLE when it is an integral
+     * value, for databases whose AVG returns the type of its operand and so
+     * truncates the average.
+     */
+    public boolean requiresCastForAverage = false;
+    /**
+     * If true, the base of POWER is cast to DOUBLE unless it is a floating
+     * point value, for databases whose POWER returns the type of its base and
+     * so truncates the result for an integral base.
+     */
+    public boolean requiresCastForPower = false;
+    /**
      * If true, a parameter or bound literal operand of EXTRACT is cast to DATE, TIME
      * or TIMESTAMP, for databases whose date and time functions reject an untyped
      * parameter.
@@ -4121,6 +4133,13 @@ public class DBDictionary
         boolean mod = "MOD".equals(op);
         boolean power = "POWER".equals(op);
         boolean round = "ROUND".equals(op);
+        if (power && requiresCastForPower) {
+            // the result of POWER takes the type of the base on this
+            // database, so compute it on DOUBLE operands
+            castlhs |= lc != Double.class && lc != Float.class;
+            type = Types.DOUBLE;
+            rtype = Types.DOUBLE;
+        }
         if (round && castrhs) {
             // the second argument of ROUND is an integer scale; casting it to
             // the promoted numeric type of the first argument produces e.g.

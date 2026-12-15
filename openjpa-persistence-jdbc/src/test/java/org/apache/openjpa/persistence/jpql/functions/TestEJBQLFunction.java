@@ -38,6 +38,7 @@ import org.apache.openjpa.jdbc.sql.SybaseDictionary;
 import org.apache.openjpa.kernel.PreparedQueryCache;
 import org.apache.openjpa.persistence.ArgumentException;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
+import org.apache.openjpa.persistence.QueryImpl;
 import org.apache.openjpa.persistence.common.apps.Address;
 import org.apache.openjpa.persistence.common.apps.CompUser;
 import org.apache.openjpa.persistence.common.apps.CompVerUser;
@@ -50,6 +51,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 
 public class TestEJBQLFunction extends AbstractTestCase {
 
@@ -709,9 +713,42 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertTrue(result.contains(25));
+        assertEquals(List.of(25.5), result);
 
         endEm(em);
+    }
+
+    /**
+     * AVG returns a Double that is not truncated to the type of an integral
+     * argument, in the projection, in a HAVING clause, in the criteria API and
+     * in memory (OPENJPA-3121).
+     */
+    @Test
+    void avgOfIntegralValueReturnsDouble() {
+        try (EntityManager em = getEmf().createEntityManager()) {
+            assertEquals(23.4, em.createQuery("SELECT AVG(DISTINCT e.age) FROM CompUser e",
+                Double.class).getSingleResult(), 0.0001);
+
+            // PC users are 36 and 19 years old, an average truncated to 27
+            // would not match
+            assertEquals(List.of("PC"), em.createQuery("SELECT e.computerName FROM CompUser e "
+                + "GROUP BY e.computerName HAVING AVG(e.age) BETWEEN 27.2 AND 30", String.class)
+                .getResultList());
+
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Double> cq = cb.createQuery(Double.class);
+            Root<CompUser> user = cq.from(CompUser.class);
+            cq.select(cb.avg(user.<Integer> get("age")));
+            assertEquals(25.5, em.createQuery(cq).getSingleResult(), 0.0001);
+
+            List<?> users = em.createQuery("SELECT e FROM CompUser e").getResultList();
+            // the query must differ from the ones above, which are kept in
+            // the prepared query cache and do not take a candidate collection
+            Query q = em.createQuery("SELECT AVG(m.age) FROM CompUser m");
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
+                .setCandidateCollection(users);
+            assertEquals(List.of(25.5), q.getResultList());
+        }
     }
 
     @Test
@@ -862,6 +899,37 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals(1000, ((Number) result.get(0)).intValue());
 
         endEm(em);
+    }
+
+    /**
+     * POWER returns a Double for integral arguments, which is not truncated
+     * for a negative or decimal exponent, both from the database and in
+     * memory (OPENJPA-3121).
+     */
+    @Test
+    void powerOfIntegralValuesReturnsDouble() {
+        try (EntityManager em = getEmf().createEntityManager()) {
+            String query = "SELECT POWER(c.age, 2) FROM CompUser c WHERE c.name = 'Ugo'";
+            assertEquals(List.of(361.0), em.createQuery(query).getResultList());
+            assertEquals(1.0 / 19, em.createQuery("SELECT POWER(c.age, -1) FROM CompUser c "
+                + "WHERE c.name = 'Ugo'", Double.class).getSingleResult(), 0.0001);
+            assertEquals(Math.sqrt(19), em.createQuery("SELECT POWER(c.age, 0.5) FROM CompUser c "
+                + "WHERE c.name = 'Ugo'", Double.class).getSingleResult(), 0.0001);
+
+            List<?> users = em.createQuery("SELECT e FROM CompUser e").getResultList();
+            // the queries must differ from the ones above, which are kept in
+            // the prepared query cache and do not take a candidate collection
+            Query q = em.createQuery("SELECT POWER(m.age, 2) FROM CompUser m WHERE m.name = 'Ugo'");
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
+                .setCandidateCollection(users);
+            assertEquals(List.of(361.0), q.getResultList());
+
+            // a decimal exponent must not be truncated to an integer
+            q = em.createQuery("SELECT POWER(m.age, 0.5) FROM CompUser m WHERE m.name = 'Ugo'");
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
+                .setCandidateCollection(users);
+            assertEquals(Math.sqrt(19), (Double) q.getSingleResult(), 0.0001);
+        }
     }
 
     @Test

@@ -94,6 +94,7 @@ public class HSQLDictionary extends DBDictionary {
 
         requiresCastForMathFunctions = true;
         requiresCastForComparisons = true;
+        requiresCastForAverage = true;
         // EXTRACT(SECOND FROM ?) fails with "data type cast needed for parameter"
         requiresCastForExtractOperand = true;
         // a string literal is a CHAR, so CASE WHEN ... THEN 'young' ELSE 'old'

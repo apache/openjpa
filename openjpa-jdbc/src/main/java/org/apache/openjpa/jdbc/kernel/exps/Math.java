@@ -91,6 +91,10 @@ public class Math
     public Class getType() {
         if (_cast != null)
             return _cast;
+        if (POWER.equals(_op)) {
+            // POWER returns a double, whatever the types of its arguments
+            return Double.class;
+        }
         Class c1 = _val1.getType();
         Class c2 = _val2.getType();
         return Filters.promoteArithmetic(c1, c2);
@@ -154,6 +158,9 @@ public class Math
     private Class getType(ExpContext ctx) {
         if (_cast != null) {
             return _cast;
+        }
+        if (POWER.equals(_op)) {
+            return Double.class;
         }
         return Filters.promoteArithmetic(operandType(_val1, ctx), operandType(_val2, ctx));
     }

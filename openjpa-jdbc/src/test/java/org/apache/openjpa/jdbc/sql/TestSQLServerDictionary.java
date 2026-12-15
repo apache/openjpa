@@ -385,6 +385,54 @@ class TestSQLServerDictionary {
     }
 
     /**
+     * POWER of an INT base returns an INT on SQL Server, so an integral base
+     * is cast to a floating point type and the result is not truncated
+     * (OPENJPA-3121).
+     */
+    @Test
+    void powerOfIntegralBaseIsCast() {
+        DBDictionary dict = new SQLServerDictionary();
+        SQLBuffer buf = new SQLBuffer(dict);
+        dict.mathFunction(buf, "POWER", typedValue(Integer.class, null, "t0.age"), typedValue(Integer.class, -1, "?"));
+        assertEquals("POWER(CAST(t0.age AS FLOAT(32)), ?)", buf.getSQL());
+
+        buf = new SQLBuffer(dict);
+        dict.mathFunction(buf, "POWER", typedValue(double.class, null, "t0.d"), typedValue(Integer.class, -1, "?"));
+        assertEquals("POWER(t0.d, ?)", buf.getSQL());
+
+        DBDictionary generic = new DBDictionary();
+        buf = new SQLBuffer(generic);
+        generic.mathFunction(buf, "POWER", typedValue(Integer.class, null, "t0.age"),
+            typedValue(Integer.class, -1, "?"));
+        assertEquals("POWER(t0.age, ?)", buf.getSQL());
+    }
+
+    /**
+     * A query value of the given type, constant when a constant value is
+     * given, appending the given SQL.
+     */
+    private static FilterValue typedValue(Class<?> type, Object constant, String sql) {
+        return (FilterValue) Proxy.newProxyInstance(FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class},
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getType":
+                        return type;
+                    case "isConstant":
+                        return constant != null;
+                    case "getValue":
+                        return constant;
+                    case "appendTo":
+                        if (args[0] instanceof SQLBuffer buf) {
+                            buf.append(sql);
+                        }
+                        return null;
+                    default:
+                        throw new UnsupportedOperationException(method.getName());
+                }
+            });
+    }
+
+    /**
      * A query value with the given constant value, appending the given SQL.
      */
     private static FilterValue value(Object constant, String sql) {

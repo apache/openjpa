@@ -135,6 +135,17 @@ Both are bound as statement parameters.
 A database dictionary whose trim functions have no `{1}` placeholder, such as the ones for DB2, Derby and H2, still trims only blanks and rejects any other trim character.
 Custom implementations of `org.apache.openjpa.kernel.exps.ExpressionFactory` must implement the new `matches` and `notMatches` methods that take the escape character as a `Value`.
 
+[[jpa_4.3_AvgPowerDouble]]
+==== Result type of AVG and POWER
+As required by the specification, `AVG` and `POWER` in JPQL queries now return a `Double`, whatever the types of their arguments (OPENJPA-3121).
+Before, they returned the type of the argument, so `AVG` of an `int` field returned an `Integer` holding the truncated average, and `POWER` of `int` arguments returned an `Integer` or a `Long`.
+Code that casts such a result to `Integer` or `Long` must use `Double` or `Number` instead.
+`avg` and `power` of the Criteria API already returned a `Double`.
+
+On databases whose `AVG` returns the type of an integral argument, such as Derby, DB2, Firebird, HSQLDB and SQL Server, the argument is now cast to `DOUBLE` in the generated SQL, so the average is no longer truncated, in JPQL and in the Criteria API.
+On databases whose `POWER` returns the type of its base, such as DB2 and SQL Server, an integral base is cast to `DOUBLE` in the same way.
+The new dictionary properties `RequiresCastForAverage` and `RequiresCastForPower` control these casts.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
