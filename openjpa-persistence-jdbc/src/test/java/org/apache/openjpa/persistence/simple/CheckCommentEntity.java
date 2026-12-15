@@ -29,7 +29,10 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "CC_ITEM",
-    check = @CheckConstraint(name = "CC_ITEM_MIN_CHK", constraint = "CC_AMOUNT >= 0"),
+    check = {
+        @CheckConstraint(name = "CC_ITEM_MIN_CHK", constraint = "CC_AMOUNT >= 0"),
+        @CheckConstraint(name = "CC_ITEM_NOT13_CHK", constraint = "CC_AMOUNT <> 13")
+    },
     comment = "CC table comment")
 public class CheckCommentEntity {
 
@@ -37,7 +40,10 @@ public class CheckCommentEntity {
     private long id;
 
     @Column(name = "CC_AMOUNT",
-        check = @CheckConstraint(name = "CC_AMOUNT_MAX_CHK", constraint = "CC_AMOUNT < 1000"),
+        check = {
+            @CheckConstraint(name = "CC_AMOUNT_MAX_CHK", constraint = "CC_AMOUNT < 1000"),
+            @CheckConstraint(name = "CC_AMOUNT_NOT500_CHK", constraint = "CC_AMOUNT <> 500")
+        },
         comment = "CC column comment")
     private int amount;
 

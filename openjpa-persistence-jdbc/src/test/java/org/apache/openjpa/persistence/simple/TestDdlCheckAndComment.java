@@ -59,13 +59,15 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
         ClassMapping mapping = getMapping();
         Table table = mapping.getTable();
         assertEquals("CC table comment", table.getComment());
-        assertEquals(1, table.getCheckConstraints().length);
+        assertEquals(2, table.getCheckConstraints().length);
         assertEquals("CC_AMOUNT >= 0", table.getCheckConstraints()[0].getConstraint());
+        assertEquals("CC_AMOUNT <> 13", table.getCheckConstraints()[1].getConstraint());
 
         Column col = mapping.getFieldMapping("amount").getColumns()[0];
         assertEquals("CC column comment", col.getComment());
-        assertEquals(1, col.getCheckConstraints().length);
+        assertEquals(2, col.getCheckConstraints().length);
         assertEquals("CC_AMOUNT < 1000", col.getCheckConstraints()[0].getConstraint());
+        assertEquals("CC_AMOUNT <> 500", col.getCheckConstraints()[1].getConstraint());
     }
 
     @Test
@@ -77,9 +79,13 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
 
         if (dict.supportsCheckConstraints) {
             assertTrue(sql.contains("CC_ITEM_MIN_CHK") && sql.contains("CHECK (CC_AMOUNT >= 0)"),
-                "DDL should contain the table check constraint: " + Arrays.toString(ddl));
+                "DDL should contain the first table check constraint: " + Arrays.toString(ddl));
+            assertTrue(sql.contains("CC_ITEM_NOT13_CHK") && sql.contains("CHECK (CC_AMOUNT <> 13)"),
+                "DDL should contain the second table check constraint: " + Arrays.toString(ddl));
             assertTrue(sql.contains("CC_AMOUNT_MAX_CHK") && sql.contains("CHECK (CC_AMOUNT < 1000)"),
-                "DDL should contain the column check constraint: " + Arrays.toString(ddl));
+                "DDL should contain the first column check constraint: " + Arrays.toString(ddl));
+            assertTrue(sql.contains("CC_AMOUNT_NOT500_CHK") && sql.contains("CHECK (CC_AMOUNT <> 500)"),
+                "DDL should contain the second column check constraint: " + Arrays.toString(ddl));
         }
         if (dict instanceof AbstractMySQLDictionary) {
             assertTrue(sql.contains("COMMENT = 'CC TABLE COMMENT'"),
@@ -109,7 +115,9 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
             em.getTransaction().commit();
         }
         assertViolation(2, -1);
-        assertViolation(3, 1000);
+        assertViolation(3, 13);
+        assertViolation(4, 1000);
+        assertViolation(5, 500);
         try (EntityManager em = emf.createEntityManager()) {
             CheckCommentEntity loaded = em.find(CheckCommentEntity.class, 1L);
             assertNotNull(loaded);
