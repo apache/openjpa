@@ -2939,18 +2939,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * flushing the instance.
      */
     private static boolean isGeneratedBeforeFlush(int strategy) {
-        switch (strategy) {
-            case ValueStrategies.SEQUENCE:
-            case ValueStrategies.UUID_STRING:
-            case ValueStrategies.UUID_HEX:
-            case ValueStrategies.UUID_TYPE4_STRING:
-            case ValueStrategies.UUID_TYPE4_HEX:
-            case ValueStrategies.UUID_TYPE4_CANON:
-            case ValueStrategies.UUID_JPA:
-                return true;
-            default:
-                return false;
-        }
+        return switch (strategy) {
+            case ValueStrategies.SEQUENCE,
+                 ValueStrategies.UUID_STRING,
+                 ValueStrategies.UUID_HEX,
+                 ValueStrategies.UUID_TYPE4_STRING,
+                 ValueStrategies.UUID_TYPE4_HEX,
+                 ValueStrategies.UUID_TYPE4_CANON,
+                 ValueStrategies.UUID_JPA -> true;
+            default -> false;
+        };
     }
 
     /**
