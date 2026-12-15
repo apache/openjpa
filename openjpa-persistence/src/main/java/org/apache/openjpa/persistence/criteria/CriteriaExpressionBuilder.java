@@ -174,9 +174,8 @@ class CriteriaExpressionBuilder {
         }
         Set<PathImpl.TreatedPath<?,?>> treatedPaths = q.getTreatedPaths();
         if (treatedPaths != null) {
-            // converting a path registers the treated paths it is reached from once more
-            for (PathImpl.TreatedPath<?,?> treated : new ArrayList<>(treatedPaths)) {
-                Value originalPath = treated.getOriginal().toValue(factory, q);
+            for (PathImpl.TreatedPath<?,?> treated : treatedPaths) {
+                Value originalPath = q.toOriginalValue(factory, treated);
                 exps.filter = Expressions.and(factory,
                     factory.isInstance(originalPath, treated.getJavaType()), exps.filter);
             }

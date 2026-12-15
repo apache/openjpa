@@ -19,7 +19,7 @@
 package org.apache.openjpa.persistence.jpql.treatjoinon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Collections;
 import java.util.List;
@@ -183,12 +183,7 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             CriteriaQuery<String> cq = cb.createQuery(String.class);
             Root<TLineItem> li = cq.from(TLineItem.class);
             Join<TLineItem, TProduct> product = li.join("product");
-            try {
-                cb.treat(product, (Class) TOrder.class);
-                fail("Expected an IllegalArgumentException for an unrelated TREAT target");
-            } catch (IllegalArgumentException expected) {
-                // no-op
-            }
+            assertThrows(IllegalArgumentException.class, () -> cb.treat(product, (Class) TOrder.class));
         }
     }
 
@@ -238,12 +233,7 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             CollectionJoin<TOrder, TProduct> products = order.joinCollection("products");
             Subquery<Long> sq = cq.subquery(Long.class);
             CollectionJoin<TOrder, TProduct> correlated = sq.correlate(products);
-            try {
-                cb.treat(correlated, TGameProduct.class);
-                fail("Expected an UnsupportedOperationException for TREAT of a correlated join");
-            } catch (UnsupportedOperationException expected) {
-                // no-op
-            }
+            assertThrows(UnsupportedOperationException.class, () -> cb.treat(correlated, TGameProduct.class));
         }
     }
 
@@ -375,12 +365,7 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             CriteriaQuery<String> cq = cb.createQuery(String.class);
             Root<TLineItem> li = cq.from(TLineItem.class);
             Path<TProduct> product = li.get("product");
-            try {
-                cb.treat(product, (Class) TOrder.class);
-                fail("Expected an IllegalArgumentException for an unrelated TREAT target");
-            } catch (IllegalArgumentException expected) {
-                // no-op
-            }
+            assertThrows(IllegalArgumentException.class, () -> cb.treat(product, (Class) TOrder.class));
         }
     }
 }

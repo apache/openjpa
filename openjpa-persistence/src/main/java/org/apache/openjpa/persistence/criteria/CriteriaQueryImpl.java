@@ -565,6 +565,21 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
     }
 
     /**
+     * Converts the original path of the given treated path. Converting a path below another
+     * treated path registers that treated path again; such registrations are not kept, so the
+     * set of treated paths of this query is not changed while it is iterated.
+     */
+    Value toOriginalValue(ExpressionFactory factory, PathImpl.TreatedPath<?,?> treated) {
+        Set<PathImpl.TreatedPath<?,?>> outer = _predicateTreatedPaths;
+        _predicateTreatedPaths = new LinkedHashSet<>();
+        try {
+            return treated.getOriginal().toValue(factory, this);
+        } finally {
+            _predicateTreatedPaths = outer;
+        }
+    }
+
+    /**
      * Returns the treated paths registered on this query outside a predicate, or null if none.
      */
     Set<PathImpl.TreatedPath<?,?>> getTreatedPaths() {
