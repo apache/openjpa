@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Iterator;
@@ -108,6 +109,9 @@ class TestStoredProcedure extends SingleEMFTestCase {
         assertFalse(procedure.execute());
         // assertEquals(10, procedure.getOutputParameterValue("result")); //  not impl by derby
         assertEquals(10, procedure.getOutputParameterValue(2));
+        // SOME_NUMBER is an IN parameter of the named query
+        assertThrows(IllegalArgumentException.class, () -> procedure.getOutputParameterValue(1));
+        assertThrows(IllegalArgumentException.class, () -> procedure.getOutputParameterValue("SOME_NUMBER"));
         em.close();
     }
 

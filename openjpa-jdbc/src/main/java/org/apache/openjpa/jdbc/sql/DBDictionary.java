@@ -6103,6 +6103,11 @@ public class DBDictionary
     /**
      * Gets the metadata of the stored procedure by the given name either from the cached version or
      * by enquiring the database.
+     * If neither catalog nor schema is given, the procedure name may be qualified: {@code SCHEMA.PROC}
+     * is looked up in the schema or, if not found there, in the catalog of the given name (e.g. a
+     * MySQL database or an Oracle package), {@code CATALOG.SCHEMA.PROC} in the given catalog and schema
+     * or, if not found there, as {@code SCHEMA.PACKAGE.PROC}. A procedure found by a qualified name is
+     * called with that qualifier.
      * @param meta the database meta data
      * @param catalog the catalog name or null
      * @param schema the schema name or null
@@ -6116,16 +6121,51 @@ public class DBDictionary
             return _procs.get(procedure);
         }
         StoredProcedure sp = null;
-        for (String name : getStoredProcedureNameCandidates(procedure)) {
-            sp = findStoredProcedure(meta, catalog, schema, name);
-            if (sp != null) {
-                break;
+        int dot = procedure.lastIndexOf('.');
+        if (DBIdentifier.isNull(catalog) && DBIdentifier.isNull(schema) && dot > 0 && dot < procedure.length() - 1) {
+            String qualifier = procedure.substring(0, dot);
+            String name = procedure.substring(dot + 1);
+            int catalogDot = qualifier.indexOf('.');
+            if (catalogDot > 0) {
+                String first = qualifier.substring(0, catalogDot);
+                String second = qualifier.substring(catalogDot + 1);
+                sp = findStoredProcedure(meta, DBIdentifier.newCatalog(first), DBIdentifier.newSchema(second), name);
+                if (sp == null) {
+                    // SCHEMA.PACKAGE.PROC, e.g. an Oracle package, which the metadata reports as catalog
+                    sp = findStoredProcedure(meta, DBIdentifier.newCatalog(second), DBIdentifier.newSchema(first),
+                            name);
+                }
+            } else {
+                sp = findStoredProcedure(meta, null, DBIdentifier.newSchema(qualifier), name);
+                if (sp == null) {
+                    sp = findStoredProcedure(meta, DBIdentifier.newCatalog(qualifier), null, name);
+                }
             }
+            if (sp != null) {
+                sp.setQualifier(qualifier);
+            }
+        } else {
+            sp = findStoredProcedure(meta, catalog, schema, procedure);
         }
         if (sp != null) {
             _procs.put(procedure, sp);
         }
         return sp;
+    }
+
+    /**
+     * Looks up the procedure of the given name under each of its
+     * {@linkplain #getStoredProcedureNameCandidates(String) name candidates}.
+     */
+    private StoredProcedure findStoredProcedure(DatabaseMetaData meta, DBIdentifier catalog, DBIdentifier schema,
+                                                String procedure) throws SQLException {
+        for (String name : getStoredProcedureNameCandidates(procedure)) {
+            StoredProcedure sp = findStoredProcedureByName(meta, catalog, schema, name);
+            if (sp != null) {
+                return sp;
+            }
+        }
+        return null;
     }
 
     /**
@@ -6155,8 +6195,8 @@ public class DBDictionary
         return procedure.getCallSQL();
     }
 
-    private StoredProcedure findStoredProcedure(DatabaseMetaData meta, DBIdentifier catalog, DBIdentifier schema,
-                                                String procedure) throws SQLException {
+    private StoredProcedure findStoredProcedureByName(DatabaseMetaData meta, DBIdentifier catalog,
+                                                      DBIdentifier schema, String procedure) throws SQLException {
         try (ResultSet rs = meta.getProcedureColumns(
                 getCatalogNameForMetadata(catalog),
                 getSchemaNameForMetadata(schema),

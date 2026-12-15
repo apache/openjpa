@@ -52,6 +52,7 @@ public class StoredProcedure {
     private DBIdentifier _catalog;
     private DBIdentifier _schema;
     private DBIdentifier _name;
+    private String _qualifier;
     private final List<Column> _cols = new ArrayList<>();
     private final List<String> _params = new ArrayList<>();
 
@@ -211,6 +212,30 @@ public class StoredProcedure {
     }
 
     /**
+     * Sets the schema or catalog the procedure is called with, as in {@code SCHEMA.PROC}.
+     * @param qualifier the qualifier, null to call the procedure by its unqualified name
+     */
+    public void setQualifier(String qualifier) {
+        _qualifier = qualifier;
+    }
+
+    /**
+     * Gets the schema or catalog the procedure is called with, or null if it is called by its
+     * unqualified name.
+     */
+    public String getQualifier() {
+        return _qualifier;
+    }
+
+    /**
+     * Gets the name to call this procedure by: its name, prefixed with the
+     * {@linkplain #getQualifier() qualifier} if one is set.
+     */
+    public String getQualifiedName() {
+        return _qualifier == null ? getName() : _qualifier + '.' + getName();
+    }
+
+    /**
      * Adds an {@code IN} parameter of the given name and type.
      * @param var name of the variable
      * @param typeName name of the SQL type e.g. {@code VARCAR(32)}
@@ -274,7 +299,7 @@ public class StoredProcedure {
     public String getCallSQL() {
         StringBuilder buf = new StringBuilder();
         buf.append("CALL ");
-        buf.append(_name); buf.append(" (");
+        buf.append(getQualifiedName()); buf.append(" (");
         for (Iterator<String> p = _params.iterator(); p.hasNext();) {
             p.next();
             buf.append("?");

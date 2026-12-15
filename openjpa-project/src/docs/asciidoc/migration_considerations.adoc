@@ -163,6 +163,17 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_StoredProcedureQuery]]
+==== StoredProcedureQuery
+`EntityManager.createStoredProcedureQuery` now accepts a procedure name qualified by a schema, such as `SCHEMA.PROC`, and calls the procedure in that schema (OPENJPA-3131).
+A qualifier that is not a schema is looked up as a catalog, such as a MySQL database or an Oracle package.
+`CATALOG.SCHEMA.PROC` is also accepted, as is `SCHEMA.PACKAGE.PROC` for an Oracle package in another schema.
+Before, a qualified name was rejected with a `RuntimeException`.
+
+As required by the specification, `getOutputParameterValue` now throws an `IllegalArgumentException` for a parameter registered with `ParameterMode.IN`, where it returned the value bound to it or `null` before.
+`getResultList` returns `null` and `getResultStream` an empty stream when the current result of the procedure is not a result set, instead of throwing a `PersistenceException`.
+`setMaxResults` and `setFirstResult` return the `StoredProcedureQuery` itself.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
