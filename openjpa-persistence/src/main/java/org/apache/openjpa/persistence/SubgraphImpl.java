@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.ValueMetaData;
 import org.apache.openjpa.persistence.meta.Members;
@@ -43,6 +44,8 @@ import jakarta.persistence.metamodel.PluralAttribute;
  * @since 4.2.0
  */
 public class SubgraphImpl<T> implements Subgraph<T> {
+
+    private static final Localizer _loc = Localizer.forPackage(SubgraphImpl.class);
 
     private final Class<T> classType;
     private final Map<String, AttributeNodeImpl<?>> nodes = new LinkedHashMap<>();
@@ -90,7 +93,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.get(attributeName);
         if (node == null) {
-            throw new NoSuchElementException("No attribute node for: " + attributeName);
+            throw new NoSuchElementException(_loc.get("graph-no-attribute-node", attributeName).getMessage());
         }
         return (AttributeNode<Y>) node;
     }
@@ -100,7 +103,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     public <Y> AttributeNode<Y> getAttributeNode(Attribute<? super T, Y> attribute) {
         AttributeNodeImpl<?> node = nodes.get(attribute.getName());
         if (node == null) {
-            throw new NoSuchElementException("No attribute node for: " + attribute.getName());
+            throw new NoSuchElementException(_loc.get("graph-no-attribute-node", attribute.getName()).getMessage());
         }
         return (AttributeNode<Y>) node;
     }
@@ -350,7 +353,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     static Class<?> managedKeyType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
         if (!(attribute instanceof MapAttribute<?, ?, ?> map)) {
             throw new IllegalArgumentException(
-                "The attribute [" + attribute.getName() + "] is not a map attribute");
+                _loc.get("graph-not-map-attribute", attribute.getName()).getMessage());
         }
         Class<?> type = map.getKeyJavaType();
         if (attribute instanceof Members.Member<?, ?> member) {
@@ -379,8 +382,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
             metamodel.managedType(type);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                "The target type [" + type.getName() + "] of the attribute ["
-                + attribute.getName() + "] is not a managed type", e);
+                _loc.get("graph-target-not-managed", type.getName(), attribute.getName()).getMessage(), e);
         }
         return type;
     }
