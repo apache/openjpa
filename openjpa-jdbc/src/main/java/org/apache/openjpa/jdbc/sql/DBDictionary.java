@@ -4849,14 +4849,15 @@ public class DBDictionary
 
     /**
      * Return the SQL for the check constraints of the given table and of its
-     * columns, to be added to the <code>CREATE TABLE</code> statement.
-     * Returns an empty list if {@link #supportsCheckConstraints} is false.
+     * columns, to be added to the <code>CREATE TABLE</code> statement, as an
+     * unmodifiable list. Returns an empty list if
+     * {@link #supportsCheckConstraints} is false.
      *
      * @since 4.3.0
      */
     protected List<String> getCheckConstraintSQL(Table table) {
         if (!supportsCheckConstraints) {
-            return new ArrayList<>();
+            return List.of();
         }
         // the same check can be declared for several columns, for example
         // when an embeddable is embedded more than once
@@ -4869,7 +4870,7 @@ public class DBDictionary
                 checks.add(getCheckConstraintSQL(check));
             }
         }
-        return new ArrayList<>(checks);
+        return List.copyOf(checks);
     }
 
     /**
