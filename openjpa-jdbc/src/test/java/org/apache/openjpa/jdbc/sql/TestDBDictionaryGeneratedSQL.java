@@ -19,6 +19,7 @@
 package org.apache.openjpa.jdbc.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -265,12 +266,9 @@ public class TestDBDictionaryGeneratedSQL {
         dict.maxConstraintNameLength = 5;
         for (String mode : new String[] { DBDictionary.CONS_NAME_BEFORE, DBDictionary.CONS_NAME_AFTER }) {
             dict.constraintNameMode = mode;
-            try {
-                dict.getCreateTableSQL(newCheckCommentTable());
-                fail("Expected a UserException in mode " + mode);
-            } catch (UserException ue) {
-                assertTrue(ue.getMessage().contains("CC_MIN_CHK"), ue.getMessage());
-            }
+            UserException ue = assertThrows(UserException.class,
+                () -> dict.getCreateTableSQL(newCheckCommentTable()), "mode " + mode);
+            assertTrue(ue.getMessage().contains("CC_MIN_CHK"), ue.getMessage());
         }
     }
 
