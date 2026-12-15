@@ -46,7 +46,7 @@ public class ConvertExcludedKey implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ConvertExcludedKey && Objects.equals(code, ((ConvertExcludedKey) o).code);
+        return o instanceof ConvertExcludedKey other && Objects.equals(code, other.code);
     }
 
     @Override
