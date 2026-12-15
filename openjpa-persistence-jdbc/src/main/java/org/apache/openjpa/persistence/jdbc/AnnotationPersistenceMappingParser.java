@@ -749,12 +749,13 @@ public class AnnotationPersistenceMappingParser
         for (jakarta.persistence.Index anno : indices) {
             org.apache.openjpa.jdbc.schema.Index idx = createIndex(ctx, anno);
             idx.setTableIdentifier(_dict.normalize(DBIdentifier.newTable(table, delimit())));
-            if (info instanceof ClassMappingInfo)
-                ((ClassMappingInfo) info).addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
-            else if (info instanceof FieldMappingInfo)
-                ((FieldMappingInfo) info).addJoinTableIndex(idx);
-            else
+            if (info instanceof ClassMappingInfo classInfo) {
+                classInfo.addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
+            } else if (info instanceof FieldMappingInfo fieldInfo) {
+                fieldInfo.addJoinTableIndex(idx);
+            } else {
                 throw new InternalException();
+            }
         }
     }
 

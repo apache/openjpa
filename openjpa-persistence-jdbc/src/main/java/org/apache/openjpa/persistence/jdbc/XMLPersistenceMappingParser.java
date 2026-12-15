@@ -1950,8 +1950,8 @@ public class XMLPersistenceMappingParser
         if (parent == TABLE_GEN) {
             ((SequenceMapping) elem).addIndex(idx);
         } else if (parent == JOIN_TABLE || parent == COLLECTION_TABLE) {
-            FieldMapping fm = (elem instanceof ClassMapping)
-                ? getAttributeOverride((ClassMapping) elem) : (FieldMapping) elem;
+            FieldMapping fm = (elem instanceof ClassMapping cm)
+                ? getAttributeOverride(cm) : (FieldMapping) elem;
             if (fm != null) {
                 fm.getMappingInfo().addJoinTableIndex(idx);
             }

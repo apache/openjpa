@@ -277,9 +277,9 @@ public class SequenceMapping extends SequenceMetaData {
         SequenceMapping fallback = tableSequenceFallback();
         if (fallback == null) {
             Seq seq = super.instantiate(envLoader);
-            if (_indexes != null && seq instanceof TableJDBCSeq) {
+            if (_indexes != null && seq instanceof TableJDBCSeq tableSeq) {
                 for (Index idx : _indexes) {
-                    ((TableJDBCSeq) seq).addIndex(idx);
+                    tableSeq.addIndex(idx);
                 }
             }
             return seq;
