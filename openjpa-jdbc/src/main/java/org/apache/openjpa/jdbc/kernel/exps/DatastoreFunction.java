@@ -18,6 +18,10 @@
  */
 package org.apache.openjpa.jdbc.kernel.exps;
 
+import java.sql.SQLException;
+
+import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
+import org.apache.openjpa.jdbc.sql.Result;
 import org.apache.openjpa.jdbc.sql.SQLBuffer;
 import org.apache.openjpa.jdbc.sql.Select;
 import org.apache.openjpa.kernel.exps.Arguments;
@@ -47,7 +51,10 @@ public class DatastoreFunction extends UnaryOp {
     public void appendTo(Select sel, ExpContext ctx, ExpState state,
         SQLBuffer sql, int index) {
         Args args = (Args) getValue();
-        if (!ctx.store.getDBDictionary().requiresCastForMathFunctions || args.getValues().length == 1) {
+        if (args.getValues().length == 0) {
+            sql.append(getOperator());
+            sql.append("()");
+        } else if (!ctx.store.getDBDictionary().requiresCastForMathFunctions || args.getValues().length == 1) {
             super.appendTo(sel, ctx, state, sql, index);
         } else {
             sql.append(getOperator());
@@ -55,5 +62,16 @@ public class DatastoreFunction extends UnaryOp {
             args.appendTo(sel, ctx, state, sql, 0, getOperator());
             sql.append(")");
         }
+    }
+
+    @Override
+    public Object load(ExpContext ctx, ExpState state, Result res)
+        throws SQLException {
+        // the result type of the function is not known: return the value
+        // the driver gives instead of reading it as a serialized object
+        if (getType() == Object.class) {
+            return res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null);
+        }
+        return super.load(ctx, state, res);
     }
 }

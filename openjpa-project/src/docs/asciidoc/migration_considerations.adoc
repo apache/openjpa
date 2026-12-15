@@ -163,6 +163,14 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_FunctionInvocation]]
+==== FUNCTION in JPQL
+JPQL queries can now call a database function with `FUNCTION('name', arg, ...)`, as defined by the specification (OPENJPA-3113).
+The name must be an identifier, optionally qualified with `.`, such as `MYSCHEMA.MYFUNC`; other names are rejected.
+The result of the function is returned as the driver reads it, since its Java type is not known.
+The same applies to `function` of the Criteria API with the result type `Object`, which before failed to read a non-binary result, and a Criteria function without arguments now works on all databases.
+`FUNCTION` is now a reserved identifier. It can no longer be used as an identification variable, a result variable, an entity type literal, or a package or class name segment in a constructor expression (such as `NEW com.acme.function.Dto(...)`); a field named `function` can still be used in a path expression.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

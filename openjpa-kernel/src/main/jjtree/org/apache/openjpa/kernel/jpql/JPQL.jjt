@@ -190,6 +190,7 @@ TOKEN [ IGNORE_CASE ]: /* basics */
 	|   < DOUBLE: "DOUBLE" >
 	|   < TREAT: "TREAT" >
 	|   < ON: "ON" >
+	|   < FUNCTION: "FUNCTION" >
 }
 
 TOKEN [ IGNORE_CASE ]: /* aggregates */
@@ -868,7 +869,7 @@ void between_expression() #BETWEEN : { }
 
 void in_expression() #IN : { }
 {
-	(path() | scalar_function() | type_discriminator()) [ LOOKAHEAD(1) <NOT> { jjtThis.not = true; }] <IN>
+	(path() | scalar_function() | function_invocation() | type_discriminator()) [ LOOKAHEAD(1) <NOT> { jjtThis.not = true; }] <IN>
 		("(" (literal_or_param()
 			(<COMMA> (literal_or_param()))* | subquery())
 		 ")"
@@ -906,6 +907,7 @@ void null_comparison_expression() #ISNULL : { }
 	 | LOOKAHEAD(qualified_path()) qualified_path()
 	 | <VALUE> "(" identification_variable() ")"
 	 | LOOKAHEAD(aggregate_select_expression()) aggregate_select_expression()
+	 | function_invocation()
 	) <IS> [<NOT> { jjtThis.not = true; }] <NULL>
 }
 
@@ -1090,6 +1092,7 @@ void arithmetic_primary() : { }
 	LOOKAHEAD("("  arithmetic_expression()) "("  arithmetic_expression() ")" |
 	LOOKAHEAD(functions_returning_numerics()) functions_returning_numerics() |
 	LOOKAHEAD(arithmetic_cast_function()) arithmetic_cast_function() |
+	function_invocation() |
 	LOOKAHEAD(aggregate_select_expression()) aggregate_select_expression() |
 	LOOKAHEAD(case_expression()) case_expression() |
 	LOOKAHEAD("(" subquery()) "(" subquery() ")"
@@ -1176,6 +1179,12 @@ void version_function() #VERSIONFUNCTION : { }
 	<VERSION> "(" ( general_identification_variable() | simple_entity_expression() ) ")"
 }
 
+/* function_invocation ::= FUNCTION(function_name {, function_arg}*) */
+void function_invocation() #FUNCTIONINVOCATION : { }
+{
+	<FUNCTION> "(" string_literal() (<COMMA> scalar_expression())* ")"
+}
+
 void arithmetic_cast_function() #CASTTONUMBER : { }
 {
 	<CAST> "(" string_expression() <AS> ( <INTEGER> #INTEGER | <LONG> #LONG | <FLOAT> #FLOAT | <DOUBLE> #DOUBLE ) ")"
@@ -1259,6 +1268,7 @@ void string_primary() : { }
 	LOOKAHEAD("(" string_expression()) "(" string_expression() ")" |
 	functions_returning_strings() | 
 	string_cast_function() |
+	function_invocation() |
 	LOOKAHEAD("(" subquery()) "(" subquery() ")" | case_expression()
 }
 
@@ -1273,6 +1283,7 @@ void datetime_primary() : { }
 {
     date_literal() | time_literal() | timestamp_literal() |
 	LOOKAHEAD(treat_path()) treat_path() | LOOKAHEAD(path()) path() | functions_returning_datetime() | input_parameter() | aggregate_select_expression()
+	| function_invocation()
 	| LOOKAHEAD(qualified_path()) qualified_path()
 	| LOOKAHEAD(general_identification_variable()) general_identification_variable()
 	| LOOKAHEAD(identification_variable()) identification_variable()
@@ -1295,6 +1306,7 @@ void boolean_expression() : { }
 void boolean_primary() : { }
 {
 	LOOKAHEAD(treat_path()) treat_path() | LOOKAHEAD(path()) path() | boolean_literal() | input_parameter()
+	| function_invocation()
 	| LOOKAHEAD(qualified_path()) qualified_path()
 	| LOOKAHEAD(general_identification_variable()) general_identification_variable()
 	| LOOKAHEAD(identification_variable()) identification_variable()
@@ -1696,6 +1708,7 @@ void path_component() #IDENTIFICATIONVARIABLE :
 	| t = <EXCEPT>
 	| t = <TREAT>
 	| t = <ON>
+	| t = <FUNCTION>
     ) { jjtThis.setToken (t); }
 }
 
