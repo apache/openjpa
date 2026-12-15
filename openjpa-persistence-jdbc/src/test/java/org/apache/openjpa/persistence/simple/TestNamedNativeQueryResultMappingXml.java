@@ -146,8 +146,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     void entityResultLockModeOutsideTransactionXml() {
         try (EntityManager em = emf.createEntityManager()) {
             Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
-            assertInstanceOf(NativeQueryResultEntity.class, result);
-            assertEquals("Alice", ((NativeQueryResultEntity) result).getName());
+            NativeQueryResultEntity entity = assertInstanceOf(NativeQueryResultEntity.class, result);
+            assertEquals("Alice", entity.getName());
         }
     }
 

@@ -133,8 +133,8 @@ class TestNamedNativeQueryResultMapping extends SingleEMFTestCase {
     void entityResultLockModeOutsideTransaction() {
         try (EntityManager em = emf.createEntityManager()) {
             Object result = em.createNamedQuery("NativeQueryResultEntity.findLocked").getSingleResult();
-            assertInstanceOf(NativeQueryResultEntity.class, result);
-            assertEquals("Alice", ((NativeQueryResultEntity) result).getName());
+            NativeQueryResultEntity entity = assertInstanceOf(NativeQueryResultEntity.class, result);
+            assertEquals("Alice", entity.getName());
         }
     }
 
