@@ -1529,10 +1529,10 @@ public class XMLPersistenceMappingParser
      */
     private void endEntityResultLockMode() {
         String lockMode = currentText();
-        if (!(currentElement() instanceof PCResult) || StringUtil.isEmpty(lockMode)) {
+        if (!(currentElement() instanceof PCResult result) || StringUtil.isEmpty(lockMode)) {
             return;
         }
-        ((PCResult) currentElement()).setLockLevel(MixedLockLevelsHelper.toLockLevel(
+        result.setLockLevel(MixedLockLevelsHelper.toLockLevel(
             LockModeType.valueOf(lockMode.trim())));
     }
 
