@@ -40,6 +40,7 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
+import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -122,6 +123,27 @@ class TestMetamodelClassConstant extends SingleEMFTestCase {
         assertEquals("MetamodelItem.all", MetamodelItem_.QUERY_METAMODEL_ITEM_ALL);
         assertEquals("MetamodelItem.native", MetamodelItem_.QUERY_METAMODEL_ITEM_NATIVE);
         assertEquals("MetamodelItem.names", MetamodelItem_.MAPPING_METAMODEL_ITEM_NAMES);
+    }
+
+    @Test
+    void namedQueryAndEntityGraphFieldsArePopulated() {
+        persist(1, "a", "Berlin");
+        emf.getMetamodel();
+        assertEquals("MetamodelItem.withTags", MetamodelItem_.GRAPH_METAMODEL_ITEM_WITH_TAGS);
+        assertEquals("MetamodelItem.byName", MetamodelItem_._MetamodelItem_byName_.getName());
+        assertEquals(MetamodelItem.class, MetamodelItem_._MetamodelItem_byName_.getResultType());
+        assertEquals("MetamodelItem.all", MetamodelItem_._MetamodelItem_all_.getName());
+        assertEquals("MetamodelItem.native", MetamodelItem_._MetamodelItem_native_.getName());
+        EntityGraph<MetamodelItem> graph = MetamodelItem_._MetamodelItem_withTags;
+        assertSame(emf.getNamedEntityGraphs(MetamodelItem.class).get("MetamodelItem.withTags"), graph);
+        assertEquals("tags", graph.getAttributeNodes().get(0).getAttributeName());
+
+        try (EntityManager em = emf.createEntityManager()) {
+            TypedQuery<MetamodelItem> q = em.createQuery(MetamodelItem_._MetamodelItem_byName_);
+            q.setParameter("name", "a");
+            assertEquals(1, q.getResultList().size());
+            assertEquals(1, em.createQuery(MetamodelItem_._MetamodelItem_all_).getResultList().size());
+        }
     }
 
     @Test

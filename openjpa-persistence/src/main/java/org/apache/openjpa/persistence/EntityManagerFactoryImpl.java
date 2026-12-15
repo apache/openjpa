@@ -91,7 +91,9 @@ public class EntityManagerFactoryImpl
     private transient Constructor<FetchPlan> _plan = null;
     private transient StoreCache _cache = null;
     private transient QueryResultCache _queryCache = null;
-    private transient MetamodelImpl _metaModel;
+    private transient volatile MetamodelImpl _metaModel;
+    // internal lock: must stay serializable, this factory is serialized as-is
+    private final ReentrantLock _metaModelLock = new ReentrantLock();
     private final java.util.concurrent.ConcurrentHashMap<String, EntityGraphImpl<?>>
         _entityGraphs = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile boolean _entityGraphsInitialized;
@@ -469,14 +471,63 @@ public class EntityManagerFactoryImpl
             throw new IllegalStateException(
                 "EntityManagerFactory is closed.");
         }
-        if (_metaModel == null) {
-            preparePersistentTypes();
-            MetaDataRepository mdr = getConfiguration().getMetaDataRepositoryInstance();
-            mdr.setValidate(MetaDataRepository.VALIDATE_RUNTIME, true);
-            mdr.setResolve(MetaDataModes.MODE_MAPPING_INIT, true);
-            _metaModel = new MetamodelImpl(mdr);
+        MetamodelImpl mm = _metaModel;
+        if (mm != null) {
+            return mm;
         }
-        return _metaModel;
+        _metaModelLock.lock();
+        try {
+            if (_metaModel == null) {
+                preparePersistentTypes();
+                MetaDataRepository mdr = getConfiguration().getMetaDataRepositoryInstance();
+                mdr.setValidate(MetaDataRepository.VALIDATE_RUNTIME, true);
+                mdr.setResolve(MetaDataModes.MODE_MAPPING_INIT, true);
+                MetamodelImpl created = new MetamodelImpl(mdr);
+                // set the TypedQueryReference and EntityGraph fields before the metamodel is published
+                created.populateNamedReferences(this::getNamedQueryReferences,
+                    () -> getNamedEntityGraphReferences(created));
+                _metaModel = created;
+            }
+            return _metaModel;
+        } finally {
+            _metaModelLock.unlock();
+        }
+    }
+
+    /**
+     * Gets the named queries with the class that declares each of them, to set the
+     * TypedQueryReference fields of the metamodel.
+     */
+    private List<MetamodelImpl.NamedReference> getNamedQueryReferences() {
+        Map<String, TypedQueryReference<Object>> queries = getNamedQueries(Object.class);
+        List<MetamodelImpl.NamedReference> result = new ArrayList<>();
+        for (QueryMetaData qmd : getConfiguration().getMetaDataRepositoryInstance().getQueryMetaDatas()) {
+            TypedQueryReference<Object> query = queries.get(qmd.getName());
+            if (query == null) {
+                continue;
+            }
+            Class<?> declaringType = qmd.getDefiningType();
+            if (declaringType == null && qmd.getSourceScope() instanceof Class<?> scope) {
+                // a named native query declared by annotation only records its class as scope
+                declaringType = scope;
+            }
+            result.add(new MetamodelImpl.NamedReference(qmd.getName(), declaringType, query));
+        }
+        return result;
+    }
+
+    /**
+     * Gets the named entity graphs with their entity types, to set the EntityGraph fields of the
+     * given metamodel while it is created.
+     */
+    private List<MetamodelImpl.NamedReference> getNamedEntityGraphReferences(MetamodelImpl mm) {
+        initEntityGraphs(mm);
+        List<MetamodelImpl.NamedReference> result = new ArrayList<>();
+        for (Map.Entry<String, EntityGraphImpl<?>> entry : _entityGraphs.entrySet()) {
+            result.add(new MetamodelImpl.NamedReference(entry.getKey(), entry.getValue().getEntityType(),
+                entry.getValue()));
+        }
+        return result;
     }
 
     /**
@@ -624,8 +675,14 @@ public class EntityManagerFactoryImpl
         return result;
     }
 
-    @SuppressWarnings("unchecked")
     private void initEntityGraphs() {
+        if (_entityGraphsInitialized) return;
+        // creating the metamodel initializes the graphs if it has EntityGraph fields to set
+        initEntityGraphs(getMetamodel());
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initEntityGraphs(MetamodelImpl mm) {
         if (_entityGraphsInitialized) return;
         synchronized (_entityGraphs) {
             if (_entityGraphsInitialized) return;
@@ -635,7 +692,6 @@ public class EntityManagerFactoryImpl
             // First, check MDR for annotation-parser-sourced metadata
             Collection<EntityGraphMetaData> metas =
                 mdr.getEntityGraphMetaDatas();
-            MetamodelImpl mm = getMetamodel();
 
             if (metas.isEmpty()) {
                 // Annotation parser may not have run in the right mode.

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
@@ -38,12 +39,15 @@ import javax.annotation.processing.SupportedOptions;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Elements;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.NamedEntityGraphs;
 import jakarta.persistence.NamedNativeQueries;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.NamedQuery;
@@ -322,14 +326,17 @@ public class AnnotationProcessor6 extends AbstractProcessor {
             // JPA 3.2: managed type constant
             addManagedTypeConstant(e, modelClass, originalSimpleClass);
 
-            // JPA 3.2: String constants for named queries
-            addNamedQueryConstants(e, modelClass);
+            // JPA 3.2: String constants and TypedQueryReference fields for named queries
+            addNamedQueryConstants(e, modelClass, originalSimpleClass);
+
+            // JPA 3.2: String constants and EntityGraph fields for named entity graphs
+            addNamedEntityGraphConstants(e, modelClass, originalSimpleClass);
 
             // JPA 3.2: String constants for result set mappings
             addResultSetMappingConstants(e, modelClass);
 
             // JPA 3.2: String constants for attribute names, added last so that attribute
-            // fields and query and mapping constants keep their names if one is the same
+            // fields and query, graph and mapping constants keep their names if one is the same
             for (String attributeName : attributeNames) {
                 addStringConstant(modelClass, toConstantName(attributeName), attributeName);
             }
@@ -361,31 +368,108 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         classField.makePublic().makeStatic().makeVolatile();
     }
 
-    private void addNamedQueryConstants(TypeElement e, SourceCode.Class modelClass) {
+    private void addNamedQueryConstants(TypeElement e, SourceCode.Class modelClass,
+            String originalSimpleClass) {
         NamedQuery nq = e.getAnnotation(NamedQuery.class);
         if (nq != null) {
-            addQueryConstant(modelClass, nq.name());
+            addQuery(e, modelClass, originalSimpleClass, nq.name(), nq::resultClass);
         }
         NamedQueries nqs = e.getAnnotation(NamedQueries.class);
         if (nqs != null) {
             for (NamedQuery q : nqs.value()) {
-                addQueryConstant(modelClass, q.name());
+                addQuery(e, modelClass, originalSimpleClass, q.name(), q::resultClass);
             }
         }
         NamedNativeQuery nnq = e.getAnnotation(NamedNativeQuery.class);
         if (nnq != null) {
-            addQueryConstant(modelClass, nnq.name());
+            addQuery(e, modelClass, originalSimpleClass, nnq.name(), nnq::resultClass);
         }
         NamedNativeQueries nnqs = e.getAnnotation(NamedNativeQueries.class);
         if (nnqs != null) {
             for (NamedNativeQuery q : nnqs.value()) {
-                addQueryConstant(modelClass, q.name());
+                addQuery(e, modelClass, originalSimpleClass, q.name(), q::resultClass);
             }
         }
     }
 
-    private void addQueryConstant(SourceCode.Class modelClass, String queryName) {
+    /**
+     * Adds the QUERY_ constant and the TypedQueryReference field of a named query. The type
+     * argument of the field is the result class of the query, or Object if it declares none.
+     */
+    private void addQuery(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass,
+            String queryName, Supplier<Class<?>> resultClass) {
         addStringConstant(modelClass, "QUERY_" + toConstantName(queryName), queryName);
+
+        String resultType = "java.lang.Object";
+        TypeMirror mirror = getTypeMirror(resultClass);
+        if (mirror != null && mirror.getKind() != TypeKind.VOID) {
+            if (processingEnv.getTypeUtils().isSameType(mirror, e.asType())) {
+                resultType = originalSimpleClass;
+            } else {
+                resultType = handler.getDeclaredTypeName(mirror);
+            }
+        }
+        addReferenceField(modelClass, MetamodelImpl.toQueryReferenceFieldName(queryName),
+            "jakarta.persistence.TypedQueryReference", resultType, queryName);
+    }
+
+    /**
+     * Gets the type of a Class valued annotation member, which is not loadable at compile time.
+     */
+    private static TypeMirror getTypeMirror(Supplier<Class<?>> member) {
+        try {
+            member.get();
+            return null;
+        } catch (MirroredTypeException ex) {
+            return ex.getTypeMirror();
+        }
+    }
+
+    private void addNamedEntityGraphConstants(TypeElement e, SourceCode.Class modelClass,
+            String originalSimpleClass) {
+        NamedEntityGraph neg = e.getAnnotation(NamedEntityGraph.class);
+        if (neg != null) {
+            addEntityGraph(e, modelClass, originalSimpleClass, neg);
+        }
+        NamedEntityGraphs negs = e.getAnnotation(NamedEntityGraphs.class);
+        if (negs != null) {
+            for (NamedEntityGraph g : negs.value()) {
+                addEntityGraph(e, modelClass, originalSimpleClass, g);
+            }
+        }
+    }
+
+    /**
+     * Adds the GRAPH_ constant and the EntityGraph field of a named entity graph. A graph
+     * without a name is named after the entity.
+     */
+    private void addEntityGraph(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass,
+            NamedEntityGraph graph) {
+        String graphName = graph.name();
+        if (graphName.isEmpty()) {
+            Entity entity = e.getAnnotation(Entity.class);
+            graphName = entity != null && !entity.name().isEmpty() ? entity.name() : originalSimpleClass;
+        }
+        addStringConstant(modelClass, "GRAPH_" + toConstantName(graphName), graphName);
+        addReferenceField(modelClass, MetamodelImpl.toEntityGraphFieldName(graphName),
+            "jakarta.persistence.EntityGraph", originalSimpleClass, graphName);
+    }
+
+    /**
+     * Adds a static volatile field of the given parameterized type, skipping one whose name is
+     * already taken.
+     */
+    private void addReferenceField(SourceCode.Class modelClass, String fieldName, String type,
+            String typeArgument, String value) {
+        SourceCode.Field f;
+        try {
+            f = modelClass.addField(fieldName, type);
+        } catch (IllegalArgumentException ex) {
+            logger.warn(_loc.get("mmg-duplicate-constant", fieldName, value));
+            return;
+        }
+        f.addParameter(typeArgument);
+        f.makePublic().makeStatic().makeVolatile();
     }
 
     private void addResultSetMappingConstants(TypeElement e, SourceCode.Class modelClass) {
@@ -436,7 +520,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     }
 
     /**
-     * Derives an attribute constant or the suffix of a QUERY_ or MAPPING_ constant from the
+     * Derives an attribute constant or the suffix of a QUERY_, GRAPH_ or MAPPING_ constant from the
      * given name as defined in section 5.1.1 of the JPA specification: lowercase characters
      * are turned into uppercase, with an underscore inserted where one is followed by an
      * uppercase character, and any other character that is not a letter or digit becomes
