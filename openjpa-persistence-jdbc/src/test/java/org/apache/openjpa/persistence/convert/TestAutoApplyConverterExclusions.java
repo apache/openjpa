@@ -19,8 +19,8 @@
 package org.apache.openjpa.persistence.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
 
@@ -86,7 +86,7 @@ class TestAutoApplyConverterExclusions extends SingleEMFTestCase {
             assertEquals("k1", row[0]);
             assertEquals("RED", row[1]);
             assertEquals("C_RED", row[2]);
-            assertTrue(row[3] instanceof Number, "converted date column holds " + row[3]);
+            assertInstanceOf(Number.class, row[3], "converted date column holds " + row[3]);
             assertEquals(CREATED.getTime(), ((Number) row[3]).longValue());
             assertEquals("AA_abc", row[4]);
 

@@ -19,8 +19,8 @@
 package org.apache.openjpa.persistence.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
 
@@ -76,10 +76,10 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
                 "SELECT COLOR, ORDINALCOLOR, CONVERTEDCOLOR, CONVERTEDCREATED FROM CONV_XML_EXCLUDED")
                 .getSingleResult();
             assertEquals("GREEN", row[0]);
-            assertTrue(row[1] instanceof Number, "ordinal column holds " + row[1]);
+            assertInstanceOf(Number.class, row[1], "ordinal column holds " + row[1]);
             assertEquals(ConvertColor.GREEN.ordinal(), ((Number) row[1]).intValue());
             assertEquals("C_GREEN", row[2]);
-            assertTrue(row[3] instanceof Number, "converted date column holds " + row[3]);
+            assertInstanceOf(Number.class, row[3], "converted date column holds " + row[3]);
             assertEquals(CREATED.getTime(), ((Number) row[3]).longValue());
 
             ConvertXmlExcludedEntity found = em.find(ConvertXmlExcludedEntity.class, 1L);
