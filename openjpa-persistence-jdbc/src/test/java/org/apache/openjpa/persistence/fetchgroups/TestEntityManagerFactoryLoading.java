@@ -20,10 +20,9 @@ package org.apache.openjpa.persistence.fetchgroups;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +37,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.PersistenceException;
 import jakarta.persistence.metamodel.Attribute;
 
 class TestEntityManagerFactoryLoading {
@@ -126,32 +126,24 @@ class TestEntityManagerFactoryLoading {
 		FGManager manager = new FGManager();
 		manager.setId(1);
 
-		try {
-			emf.getPersistenceUnitUtil().load(manager);
-			fail("Should have thrown IllegalArgumentException");
-		} catch (IllegalArgumentException ex) {
-			assertTrue(ex.getMessage().contains("not persistent"));
-		}
-
+		PersistenceException ex = assertThrows(PersistenceException.class,
+			() -> emf.getPersistenceUnitUtil().load(manager));
+		assertTrue(ex.getMessage().contains("not persistent"));
 	}
 
     @Test
     void loadingEntity() {
-		EntityManager em = null;
-		try {
-			em = emf.createEntityManager();
-			FGManager manager = em.find(FGManager.class, 1);
-			String originalName = manager.getFirstName();
-			manager.setFirstName("Changed name");
-			assertNotEquals(originalName, manager.getFirstName());
+		try (EntityManager em = emf.createEntityManager()) {
+			FGManager manager = em.getReference(FGManager.class, 1);
+			assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager));
 			emf.getPersistenceUnitUtil().load(manager);
-			assertEquals(originalName, manager.getFirstName());
-		} finally {
-			if (em != null && em.isOpen()) {
-				em.close();
-			}
-		}
+			assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager));
 
+			// loading a managed entity must not discard changes of its state
+			manager.setFirstName("Changed name");
+			emf.getPersistenceUnitUtil().load(manager);
+			assertEquals("Changed name", manager.getFirstName());
+		}
 	}
 
     private void loadTestData(EntityManager em) {

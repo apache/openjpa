@@ -46,6 +46,7 @@ import jakarta.persistence.metamodel.Attribute;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
+import org.apache.openjpa.persistence.fetchgroups.FGManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -421,21 +422,17 @@ class TestPersistenceUnitUtil {
 
     @Test
     void loadingUnmanagedEntity() {
-		try {
-			PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
-			LazyEntity e = emf.callInTransaction(em -> {
-				LazyEntity le = createLazyEntity();
-				em.persist(le);
-				return le;
-			});
-			LazyEntity ue = new LazyEntity();
-			ue.setId(e.getId());
-			
-			puu.load(ue);
-			fail("Should have thrown IllegalArgumentException");
-		} catch (IllegalArgumentException ex) {
-			assertTrue(ex.getMessage().contains("not persistent"));
-		}
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		LazyEntity e = emf.callInTransaction(em -> {
+			LazyEntity le = createLazyEntity();
+			em.persist(le);
+			return le;
+		});
+		LazyEntity ue = new LazyEntity();
+		ue.setId(e.getId());
+
+		PersistenceException ex = assertThrows(PersistenceException.class, () -> puu.load(ue));
+		assertTrue(ex.getMessage().contains("not persistent"));
 	}
 
     @Test
@@ -457,8 +454,7 @@ class TestPersistenceUnitUtil {
     @Test
     void unmanagedEntity() {
         Eager ee = createEagerEntity();
-        assertThrows(IllegalArgumentException.class, () ->
-            emf.getPersistenceUnitUtil().getVersion(ee));
+        assertNull(emf.getPersistenceUnitUtil().getVersion(ee));
     }
 
     @Test
@@ -561,8 +557,131 @@ class TestPersistenceUnitUtil {
     void isInstanceNonManaged() {
 		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
 		EagerEntity ee = createEagerEntity();
-		// Not managed, so isInstance should return false
-		assertFalse(puu.isInstance(ee, EagerEntity.class));
+		// Not associated with an open persistence context
+		assertThrows(PersistenceException.class, () -> puu.isInstance(ee, EagerEntity.class));
+	}
+
+    /*
+     * Verifies that an object which is not an entity of the persistence unit is
+     * rejected with an IllegalArgumentException.
+     */
+    @Test
+    void nonEntityArguments() {
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		Object notAnEntity = new Object();
+		assertThrows(IllegalArgumentException.class, () -> puu.getClass(notAnEntity));
+		assertThrows(IllegalArgumentException.class, () -> puu.getClass(null));
+		assertThrows(IllegalArgumentException.class, () -> puu.isInstance(notAnEntity, EagerEntity.class));
+		assertThrows(IllegalArgumentException.class, () -> puu.getVersion(notAnEntity));
+		assertThrows(IllegalArgumentException.class, () -> puu.load(notAnEntity));
+		assertThrows(IllegalArgumentException.class, () -> puu.load(notAnEntity, "name"));
+
+		// an embeddable is not an entity
+		EagerEmbed embed = new EagerEmbed();
+		assertThrows(IllegalArgumentException.class, () -> puu.getClass(embed));
+		assertThrows(IllegalArgumentException.class, () -> puu.isInstance(embed, EagerEmbed.class));
+		assertThrows(IllegalArgumentException.class, () -> puu.getVersion(embed));
+		assertThrows(IllegalArgumentException.class, () -> puu.load(embed));
+		assertThrows(IllegalArgumentException.class, () -> puu.load(embed, "startDate"));
+
+		// an entity of a class that is not listed in the persistence unit
+		FGManager other = new FGManager();
+		assertThrows(IllegalArgumentException.class, () -> puu.getVersion(other));
+		assertThrows(IllegalArgumentException.class, () -> puu.getClass(other));
+		assertThrows(IllegalArgumentException.class, () -> puu.load(other));
+	}
+
+    /*
+     * Verifies that isInstance rejects a class which is not an entity class of the
+     * persistence unit with an IllegalArgumentException.
+     */
+    @Test
+    void isInstanceNonEntityClass() {
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		EagerEntity ee = createEagerEntity();
+		em.getTransaction().begin();
+		try {
+			em.persist(ee);
+			assertTrue(puu.isInstance(ee, EagerEntity.class));
+			assertFalse(puu.isInstance(ee, LazyEntity.class));
+			assertThrows(IllegalArgumentException.class, () -> puu.isInstance(ee, null));
+			assertThrows(IllegalArgumentException.class, () -> puu.isInstance(ee, Object.class));
+			assertThrows(IllegalArgumentException.class, () -> puu.isInstance(ee, String.class));
+			assertThrows(IllegalArgumentException.class, () -> puu.isInstance(ee, EagerEmbed.class));
+		} finally {
+			em.getTransaction().rollback();
+		}
+	}
+
+    /*
+     * Verifies that load(Object) loads a related entity reached through an eager
+     * relation which is no longer loaded, so that isLoaded returns true afterwards.
+     */
+    @Test
+    void loadEvictedEagerRelation() {
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		OneToEntity ote = new OneToEntity();
+		List<ToManyEager> tmes = new ArrayList<>();
+		tmes.add(new ToManyEager("ToMany0"));
+		ote.setToManyEager(tmes);
+		emf.runInTransaction(em1 -> em1.persist(ote));
+
+		try (EntityManager em2 = emf.createEntityManager()) {
+			OneToEntity managed = em2.find(OneToEntity.class, ote.getId());
+			assertTrue(puu.isLoaded(managed));
+			ToManyEager child = managed.getToManyEager().iterator().next();
+			((OpenJPAEntityManager) em2).evict(child);
+			assertFalse(puu.isLoaded(managed));
+
+			puu.load(managed);
+			assertTrue(puu.isLoaded(managed));
+			assertTrue(puu.isLoaded(child, "name"));
+		}
+	}
+
+    /*
+     * Verifies that a detached entity is rejected with a PersistenceException where
+     * an open persistence context is required, and that its version is returned.
+     */
+    @Test
+    void detachedEntity() {
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		EagerEntity ee = createEagerEntity();
+		emf.runInTransaction(em -> em.persist(ee));
+
+		EagerEntity detached;
+		try (EntityManager em2 = emf.createEntityManager()) {
+			detached = em2.find(EagerEntity.class, ee.getId());
+		}
+		assertEquals(1, ((Number) puu.getVersion(detached)).intValue());
+		assertThrows(PersistenceException.class, () -> puu.getClass(detached));
+		assertThrows(PersistenceException.class, () -> puu.isInstance(detached, EagerEntity.class));
+		assertThrows(PersistenceException.class, () -> puu.load(detached));
+		assertThrows(PersistenceException.class, () -> puu.load(detached, "name"));
+	}
+
+    /*
+     * Verifies that loading a managed entity does not discard changes that were
+     * not flushed yet.
+     */
+    @Test
+    void loadKeepsUnflushedChanges() {
+		PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
+		EagerEntity ee = createEagerEntity();
+		emf.runInTransaction(em -> em.persist(ee));
+
+		try (EntityManager em2 = emf.createEntityManager()) {
+			em2.getTransaction().begin();
+			try {
+				EagerEntity managed = em2.find(EagerEntity.class, ee.getId());
+				managed.setName("changed");
+				puu.load(managed);
+				assertEquals("changed", managed.getName());
+				assertTrue(puu.isLoaded(managed));
+			} finally {
+				em2.getTransaction().rollback();
+			}
+		}
 	}
 
     @Test
