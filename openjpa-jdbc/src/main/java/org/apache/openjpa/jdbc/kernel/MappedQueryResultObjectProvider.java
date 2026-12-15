@@ -191,34 +191,32 @@ class MappedQueryResultObjectProvider
         }
 
         code = JavaTypes.getTypeCode(type);
-        switch (code) {
-            case JavaTypes.BOOLEAN:
-            case JavaTypes.BOOLEAN_OBJ:
-            case JavaTypes.BYTE:
-            case JavaTypes.BYTE_OBJ:
-            case JavaTypes.CHAR:
-            case JavaTypes.CHAR_OBJ:
-            case JavaTypes.DOUBLE:
-            case JavaTypes.DOUBLE_OBJ:
-            case JavaTypes.FLOAT:
-            case JavaTypes.FLOAT_OBJ:
-            case JavaTypes.INT:
-            case JavaTypes.INT_OBJ:
-            case JavaTypes.LONG:
-            case JavaTypes.LONG_OBJ:
-            case JavaTypes.SHORT:
-            case JavaTypes.SHORT_OBJ:
-            case JavaTypes.STRING:
-            case JavaTypes.BIGDECIMAL:
-            case JavaTypes.BIGINTEGER:
-            case JavaTypes.NUMBER:
-            case JavaTypes.CALENDAR:
-            case JavaTypes.INSTANT:
-            case JavaTypes.YEAR:
-                return code;
-            default:
-                return JavaSQLTypes.JDBC_DEFAULT;
-        }
+        return switch (code) {
+            case JavaTypes.BOOLEAN,
+                 JavaTypes.BOOLEAN_OBJ,
+                 JavaTypes.BYTE,
+                 JavaTypes.BYTE_OBJ,
+                 JavaTypes.CHAR,
+                 JavaTypes.CHAR_OBJ,
+                 JavaTypes.DOUBLE,
+                 JavaTypes.DOUBLE_OBJ,
+                 JavaTypes.FLOAT,
+                 JavaTypes.FLOAT_OBJ,
+                 JavaTypes.INT,
+                 JavaTypes.INT_OBJ,
+                 JavaTypes.LONG,
+                 JavaTypes.LONG_OBJ,
+                 JavaTypes.SHORT,
+                 JavaTypes.SHORT_OBJ,
+                 JavaTypes.STRING,
+                 JavaTypes.BIGDECIMAL,
+                 JavaTypes.BIGINTEGER,
+                 JavaTypes.NUMBER,
+                 JavaTypes.CALENDAR,
+                 JavaTypes.INSTANT,
+                 JavaTypes.YEAR -> code;
+            default -> JavaSQLTypes.JDBC_DEFAULT;
+        };
     }
 
     /**
