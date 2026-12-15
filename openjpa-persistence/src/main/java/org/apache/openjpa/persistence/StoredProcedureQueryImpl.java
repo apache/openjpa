@@ -152,16 +152,12 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
     }
 
     private static ParameterMode toParameterMode(MultiQueryMetaData.Parameter.Mode mode) {
-        switch (mode) {
-            case OUT:
-                return ParameterMode.OUT;
-            case INOUT:
-                return ParameterMode.INOUT;
-            case CURSOR:
-                return ParameterMode.REF_CURSOR;
-            default:
-                return ParameterMode.IN;
-        }
+        return switch (mode) {
+            case OUT -> ParameterMode.OUT;
+            case INOUT -> ParameterMode.INOUT;
+            case CURSOR -> ParameterMode.REF_CURSOR;
+            default -> ParameterMode.IN;
+        };
     }
 
     /**
