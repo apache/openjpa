@@ -554,7 +554,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
                 restriction = Expressions.and(factory,
                     factory.isInstance(originalPath, treated.getJavaType()), restriction);
             }
-            if (predicate instanceof PredicateImpl && ((PredicateImpl) predicate).isOddNegation()) {
+            if (predicate instanceof PredicateImpl impl && impl.isOddNegation()) {
                 // NOT (restriction AND p) where result is NOT p
                 return factory.or(factory.not(restriction), result);
             }
