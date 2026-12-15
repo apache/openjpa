@@ -35,6 +35,11 @@ public class PrePersistSequenceIdEntity {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
+    /**
+     * A name that makes the PrePersist callback throw.
+     */
+    public static final String FAIL = "fail";
+
     private String name;
 
     @Transient
@@ -71,5 +76,8 @@ public class PrePersistSequenceIdEntity {
     void prePersist() {
         prePersistCalled = true;
         idInPrePersist = id;
+        if (FAIL.equals(name)) {
+            throw new IllegalStateException(FAIL);
+        }
     }
 }

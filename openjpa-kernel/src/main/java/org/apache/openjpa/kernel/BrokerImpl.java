@@ -2833,7 +2833,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 && _lifeEventManager.hasPersistListeners(obj, meta) && assignGeneratedPrimaryKeys(pc, meta)) {
                 generatedId = ApplicationIds.create(pc, meta);
             }
-            fireLifecycleEvent(obj, null, meta, LifecycleEvent.BEFORE_PERSIST);
+            try {
+                fireLifecycleEvent(obj, null, meta, LifecycleEvent.BEFORE_PERSIST);
+            } catch (RuntimeException re) {
+                // the instance is not persisted; clear the generated values
+                // so that it can be persisted again
+                if (generatedId != null && generatedId.equals(ApplicationIds.create(pc, meta))) {
+                    clearGeneratedPrimaryKeys(pc, meta);
+                }
+                throw re;
+            }
         }
 
         // create id for instance
@@ -2929,6 +2938,24 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 pk.setValueGenerated(true);
             }
             return true;
+        } finally {
+            sm.release(true);
+        }
+    }
+
+    /**
+     * Reset the generated primary key fields of the given unmanaged instance
+     * to their default values.
+     */
+    private void clearGeneratedPrimaryKeys(PersistenceCapable pc, ClassMetaData meta) {
+        StateManagerImpl sm = newStateManagerImpl(StateManagerId.newInstance(this), meta);
+        sm.initialize(pc, PCState.TLOADED);
+        try {
+            for (FieldMetaData pk : meta.getPrimaryKeyFields()) {
+                if (pk.getValueStrategy() != ValueStrategies.NONE) {
+                    sm.replaceField(pc, ClearFieldManager.getInstance(), pk.getIndex());
+                }
+            }
         } finally {
             sm.release(true);
         }

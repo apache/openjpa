@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.persistence.EntityManager;
@@ -203,6 +204,30 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
             assertNotNull(em.find(PrePersistTableIdEntity.class, table.getId()));
             assertEquals(1L, em.createQuery("select count(e) from PrePersistUuidIdEntity e")
                 .getSingleResult());
+        }
+    }
+
+    @Test
+    void persistAgainAfterFailedPrePersist() {
+        PrePersistSequenceIdEntity pc = new PrePersistSequenceIdEntity();
+        pc.setName(PrePersistSequenceIdEntity.FAIL);
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            assertThrows(IllegalStateException.class, () -> em.persist(pc));
+            assertNotNull(pc.getIdInPrePersist());
+            // the instance was not persisted, so the generated value is cleared again
+            assertNull(pc.getId());
+            em.getTransaction().rollback();
+
+            em.getTransaction().begin();
+            pc.setName("ok");
+            em.persist(pc);
+            em.getTransaction().commit();
+            assertNotNull(pc.getId());
+            assertEquals(pc.getIdInPrePersist(), pc.getId());
+        }
+        try (EntityManager em = emf.createEntityManager()) {
+            assertNotNull(em.find(PrePersistSequenceIdEntity.class, pc.getId()));
         }
     }
 
