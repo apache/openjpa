@@ -73,6 +73,7 @@ import org.apache.openjpa.kernel.exps.ExpressionFactory;
 import org.apache.openjpa.kernel.exps.ExpressionParser;
 import org.apache.openjpa.kernel.exps.QueryExpressions;
 import org.apache.openjpa.kernel.exps.Value;
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.persistence.meta.MetamodelImpl;
 import org.apache.openjpa.persistence.meta.Types;
@@ -89,6 +90,8 @@ import org.apache.openjpa.persistence.meta.Types;
  *
  */
 public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionParser {
+    private static final Localizer _loc = Localizer.forPackage(CriteriaBuilderImpl.class);
+
     private static final long serialVersionUID = 1L;
 
     /**
@@ -584,9 +587,8 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         // path, so they could not be restricted to the given type. Fail loudly instead.
         PathImpl<?, X> impl = (PathImpl<?, X>) path;
         if (impl.getParentPath() == null || impl.getCorrelatedJoin(impl) != null) {
-            throw new UnsupportedOperationException("TREAT(" + path + " AS " + type.getName()
-                + ") is not supported for a path that does not navigate an attribute "
-                + "or that is reached from a join correlated to an outer query.");
+            throw new UnsupportedOperationException(
+                _loc.get("treat-path-unsupported", path, type.getName()).getMessage());
         }
         return new PathImpl.TreatedPath<>(impl, (Types.Entity<T>) _model.entity(type));
     }
