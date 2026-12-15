@@ -29,6 +29,7 @@ import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier.DBIdentifierType;
 import org.apache.openjpa.jdbc.identifier.Normalizer;
 import org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier;
+import org.apache.openjpa.jdbc.schema.CheckConstraint;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ColumnIO;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
@@ -884,6 +885,14 @@ public abstract class MappingInfo implements Serializable {
 
         if (tmplate.hasComment())
             col.setComment(tmplate.getComment());
+        if (given != null) {
+            if (given.getComment() != null) {
+                col.setComment(given.getComment());
+            }
+            for (CheckConstraint check : given.getCheckConstraints()) {
+                col.addCheckConstraint(check);
+            }
+        }
         if (tmplate.isXML())
             col.setXML(tmplate.isXML());
         return col;

@@ -31,6 +31,7 @@ import java.util.Map.Entry;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier;
 import org.apache.openjpa.jdbc.meta.strats.FullClassStrategy;
+import org.apache.openjpa.jdbc.schema.CheckConstraint;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
 import org.apache.openjpa.jdbc.schema.Index;
@@ -66,6 +67,8 @@ public class ClassMappingInfo
     private DBIdentifier _tableName = DBIdentifier.NULL;
     private DBIdentifier _schemaName = DBIdentifier.NULL;
     private String _tableOptions = null;
+    private String _tableComment = null;
+    private List<CheckConstraint> _tableChecks = null;
     private boolean _joined = false;
     private Map<DBIdentifier, List<Column>> _seconds = null;
     private String _subStrat = null;
@@ -142,6 +145,46 @@ public class ClassMappingInfo
 
     public void setTableOptions(String options) {
         _tableOptions = options;
+    }
+
+    /**
+     * The comment given for the primary table, or null.
+     *
+     * @since 4.3.0
+     */
+    public String getTableComment() {
+        return _tableComment;
+    }
+
+    /**
+     * The comment given for the primary table, or null.
+     *
+     * @since 4.3.0
+     */
+    public void setTableComment(String comment) {
+        _tableComment = comment;
+    }
+
+    /**
+     * The check constraints given for the primary table.
+     *
+     * @since 4.3.0
+     */
+    public CheckConstraint[] getTableCheckConstraints() {
+        return (_tableChecks == null) ? new CheckConstraint[0]
+            : _tableChecks.toArray(new CheckConstraint[0]);
+    }
+
+    /**
+     * Add a check constraint for the primary table.
+     *
+     * @since 4.3.0
+     */
+    public void addTableCheckConstraint(CheckConstraint check) {
+        if (_tableChecks == null) {
+            _tableChecks = new ArrayList<>();
+        }
+        _tableChecks.add(check);
     }
 
     /**
@@ -365,11 +408,16 @@ public class ClassMappingInfo
                     getTableIdentifier(cls, schema);
             }
         }, _schemaName, tableName, adapt);
-        t.setComment(cls.getTypeAlias() == null
-            ? cls.getDescribedType().getName()
-            : cls.getTypeAlias());
+        if (_tableComment != null) {
+            t.setComment(_tableComment);
+        }
         if (_tableOptions != null)
             t.setOptions(_tableOptions);
+        if (_tableChecks != null) {
+            for (CheckConstraint check : _tableChecks) {
+                t.addCheckConstraint(check);
+            }
+        }
         return t;
     }
 
@@ -474,6 +522,12 @@ public class ClassMappingInfo
             _tableName = cinfo.getTableIdentifier();
         if (_subStrat == null)
             _subStrat = cinfo.getHierarchyStrategy();
+        if (_tableComment == null) {
+            _tableComment = cinfo.getTableComment();
+        }
+        if (_tableChecks == null && cinfo._tableChecks != null) {
+            _tableChecks = new ArrayList<>(cinfo._tableChecks);
+        }
         if (cinfo._seconds != null) {
             if (_seconds == null)
                 _seconds = new HashMap<>();

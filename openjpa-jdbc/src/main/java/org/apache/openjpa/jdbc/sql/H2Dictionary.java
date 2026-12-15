@@ -189,6 +189,7 @@ public class H2Dictionary extends DBDictionary {
         supportsSelectEndIndex = true;
         rangePosition = RANGE_POST_LOCK;
         supportsDeferredConstraints = false;
+        supportsCommentOn = true;
 
         supportsNullTableForGetPrimaryKeys = true;
         supportsNullTableForGetIndexInfo = true;
@@ -376,6 +377,10 @@ public class H2Dictionary extends DBDictionary {
             unqStr = getUniqueConstraintSQL(unq);
             if (unqStr != null)
                 buf.append(", ").append(unqStr);
+        }
+
+        for (String check : getCheckConstraintSQL(table)) {
+            buf.append(", ").append(check);
         }
 
         buf.append(")");

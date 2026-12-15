@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -67,6 +68,7 @@ public class Table
     private Unique[] _unqs = null;
     private String _comment = null;
     private String _options = null;
+    private final List<CheckConstraint> _checks = new ArrayList<>();
     private int _lineNum = 0;
     private int _colNum = 0;
     private boolean _isAssociation = false;
@@ -968,6 +970,27 @@ public class Table
 
     public void setOptions(String options) {
         _options = options;
+    }
+
+    /**
+     * Return the check constraints declared for this table.
+     *
+     * @since 4.3.0
+     */
+    public CheckConstraint[] getCheckConstraints() {
+        return _checks.toArray(new CheckConstraint[0]);
+    }
+
+    /**
+     * Add a check constraint for this table, unless an equal one is
+     * already present.
+     *
+     * @since 4.3.0
+     */
+    public void addCheckConstraint(CheckConstraint check) {
+        if (check != null && !_checks.contains(check)) {
+            _checks.add(check);
+        }
     }
 
     @Override

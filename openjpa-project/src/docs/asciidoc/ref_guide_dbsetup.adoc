@@ -598,7 +598,9 @@ Defaults to ``false``.
 * [[DBDictionary.SupportsCascadeDeleteAction]]``SupportsCascadeDeleteAction``: When true, the database supports the `CASCADE` delete action on foreign keys. Defaults to ``true``.
 * (((foreign keys , SupportsCascadeUpdateAction)))[[DBDictionary.SupportsCascadeUpdateAction]]``SupportsCascadeUpdateAction``: When true, the database supports the `CASCADE` update action on foreign keys.
 Defaults to ``true``.
+* [[DBDictionary.SupportsCheckConstraints]]``SupportsCheckConstraints``: When true, the check constraints of the mapping, such as the ``check`` member of ``@Table`` and ``@Column``, are added to the table creation statement. Defaults to ``true``.
 * [[DBDictionary.SupportsComments]]``SupportsComments``: When true, comments can be associated with the table in the table creation statement. Defaults to ``false``.
+* [[DBDictionary.SupportsCommentOn]]``SupportsCommentOn``: When true, the comments of the mapping, such as the ``comment`` member of ``@Table`` and ``@Column``, are set with ``COMMENT ON TABLE`` and ``COMMENT ON COLUMN`` statements after the table is created. Defaults to ``false``.
 * (((SQL , SupportsCorrelatedSubselect)))[[DBDictionary.SupportsCorrelatedSubselect]]``SupportsCorrelatedSubselect``: When true, the database supports correlated subselects.
 Correlated subselects are select statements nested within select statements that refers to a column in the outer select statement.
 For performance reasons, correlated subselects are generally a last resort.
