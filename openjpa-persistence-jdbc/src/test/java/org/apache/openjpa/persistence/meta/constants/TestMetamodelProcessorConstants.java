@@ -49,66 +49,70 @@ import org.junit.jupiter.api.io.TempDir;
  * processor.
  */
 class TestMetamodelProcessorConstants {
-    private static final String SOURCE = String.join("\n",
-        "package p;",
-        "import jakarta.persistence.*;",
-        "@Entity",
-        "@NamedQueries({",
-        "    @NamedQuery(name = \"Coll.byName\", query = \"SELECT c FROM Coll c\"),",
-        "    @NamedQuery(name = \"Coll.by_name\", query = \"SELECT c FROM Coll c\"),",
-        "    @NamedQuery(name = \"Quote \\\"q\\\" \\\\ x\\t\", query = \"SELECT c FROM Coll c\")",
-        "})",
-        "public class Coll {",
-        "    @Id private long id;",
-        "}");
+    private static final String SOURCE = """
+        package p;
+        import jakarta.persistence.*;
+        @Entity
+        @NamedQueries({
+            @NamedQuery(name = "Coll.byName", query = "SELECT c FROM Coll c"),
+            @NamedQuery(name = "Coll.by_name", query = "SELECT c FROM Coll c"),
+            @NamedQuery(name = "Quote \\"q\\" \\\\ x\\t", query = "SELECT c FROM Coll c")
+        })
+        public class Coll {
+            @Id private long id;
+        }
+        """;
 
-    private static final String CAMEL_SOURCE = String.join("\n",
-        "package p;",
-        "import jakarta.persistence.*;",
-        "@Entity",
-        "@NamedQueries({",
-        "    @NamedQuery(name = \"MBook.findByName\", query = \"SELECT b FROM MBook b\"),",
-        "    @NamedQuery(name = \"MBook.findByURL\", query = \"SELECT b FROM MBook b\"),",
-        "    @NamedQuery(name = \"isbn13Lookup\", query = \"SELECT b FROM MBook b\")",
-        "})",
-        "@SqlResultSetMapping(name = \"MBook.titleAndAuthor\", columns = @ColumnResult(name = \"title\"))",
-        "public class MBook {",
-        "    @Id private long id;",
-        "}");
+    private static final String CAMEL_SOURCE = """
+        package p;
+        import jakarta.persistence.*;
+        @Entity
+        @NamedQueries({
+            @NamedQuery(name = "MBook.findByName", query = "SELECT b FROM MBook b"),
+            @NamedQuery(name = "MBook.findByURL", query = "SELECT b FROM MBook b"),
+            @NamedQuery(name = "isbn13Lookup", query = "SELECT b FROM MBook b")
+        })
+        @SqlResultSetMapping(name = "MBook.titleAndAuthor", columns = @ColumnResult(name = "title"))
+        public class MBook {
+            @Id private long id;
+        }
+        """;
 
-    private static final String ATTRIBUTE_SOURCE = String.join("\n",
-        "package p;",
-        "import jakarta.persistence.*;",
-        "import java.util.*;",
-        "@Entity",
-        "@NamedQuery(name = \"all\", query = \"SELECT a FROM Attr a\")",
-        "@SqlResultSetMapping(name = \"names\")",
-        "public class Attr {",
-        "    @Id private long id;",
-        "    private String firstName;",
-        "    private String URL;",
-        "    private String ab_c;",
-        "    private String abC;",
-        "    @ElementCollection private List<String> nickNames;",
-        "    @ElementCollection private Map<String, String> phoneByType;",
-        "    private String queryAll;",
-        "    private String mappingNames;",
-        "}");
+    private static final String ATTRIBUTE_SOURCE = """
+        package p;
+        import jakarta.persistence.*;
+        import java.util.*;
+        @Entity
+        @NamedQuery(name = "all", query = "SELECT a FROM Attr a")
+        @SqlResultSetMapping(name = "names")
+        public class Attr {
+            @Id private long id;
+            private String firstName;
+            private String URL;
+            private String ab_c;
+            private String abC;
+            @ElementCollection private List<String> nickNames;
+            @ElementCollection private Map<String, String> phoneByType;
+            private String queryAll;
+            private String mappingNames;
+        }
+        """;
 
-    private static final String GRAPH_SOURCE = String.join("\n",
-        "package p;",
-        "import jakarta.persistence.*;",
-        "@Entity(name = \"Book\")",
-        "@NamedQuery(name = \"MBook.findByName\", query = \"SELECT b FROM Book b\", resultClass = MBook.class)",
-        "@NamedQuery(name = \"MBook.count\", query = \"SELECT COUNT(b) FROM Book b\", resultClass = long.class)",
-        "@NamedQuery(name = \"MBook.all\", query = \"SELECT b FROM Book b\")",
-        "@NamedNativeQuery(name = \"MBook.native\", query = \"SELECT ID FROM MBOOK\", resultClass = MBook.class)",
-        "@NamedEntityGraph(name = \"withTitle\", attributeNodes = @NamedAttributeNode(\"firstName\"))",
-        "@NamedEntityGraph(attributeNodes = @NamedAttributeNode(\"id\"))",
-        "public class MBook {",
-        "    @Id private long id;",
-        "    private String firstName;",
-        "}");
+    private static final String GRAPH_SOURCE = """
+        package p;
+        import jakarta.persistence.*;
+        @Entity(name = "Book")
+        @NamedQuery(name = "MBook.findByName", query = "SELECT b FROM Book b", resultClass = MBook.class)
+        @NamedQuery(name = "MBook.count", query = "SELECT COUNT(b) FROM Book b", resultClass = long.class)
+        @NamedQuery(name = "MBook.all", query = "SELECT b FROM Book b")
+        @NamedNativeQuery(name = "MBook.native", query = "SELECT ID FROM MBOOK", resultClass = MBook.class)
+        @NamedEntityGraph(name = "withTitle", attributeNodes = @NamedAttributeNode("firstName"))
+        @NamedEntityGraph(attributeNodes = @NamedAttributeNode("id"))
+        public class MBook {
+            @Id private long id;
+            private String firstName;
+        }
+        """;
 
     @TempDir
     Path tmp;
