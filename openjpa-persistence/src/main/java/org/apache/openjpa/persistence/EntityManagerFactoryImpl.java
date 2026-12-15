@@ -676,16 +676,22 @@ public class EntityManagerFactoryImpl
     }
 
     private void initEntityGraphs() {
-        if (_entityGraphsInitialized) return;
+        if (_entityGraphsInitialized) {
+            return;
+        }
         // creating the metamodel initializes the graphs if it has EntityGraph fields to set
         initEntityGraphs(getMetamodel());
     }
 
     @SuppressWarnings("unchecked")
     private void initEntityGraphs(MetamodelImpl mm) {
-        if (_entityGraphsInitialized) return;
+        if (_entityGraphsInitialized) {
+            return;
+        }
         synchronized (_entityGraphs) {
-            if (_entityGraphsInitialized) return;
+            if (_entityGraphsInitialized) {
+                return;
+            }
             MetaDataRepository mdr = getConfiguration()
                 .getMetaDataRepositoryInstance();
 
