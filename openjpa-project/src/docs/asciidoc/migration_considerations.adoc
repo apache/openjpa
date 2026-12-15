@@ -163,6 +163,17 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_GeneratorNameDefaulting]]
+==== Default generator names
+As required by the specification, a `@SequenceGenerator` or `@TableGenerator` without a name on an entity class or its id is now named after the entity, and an unnamed one on a package is the recipe for the default generator of the entities of the package (OPENJPA-3149).
+Before, an unnamed generator was rejected.
+A `@GeneratedValue` of strategy `SEQUENCE` or `TABLE` that names no generator now uses the unnamed generator of its entity, or else a generator created from the unnamed generator of the same kind on the package of the `@GeneratedValue`, and the `openjpa.Sequence` system sequence only if there is neither.
+An id inherited from a mapped superclass uses the unnamed generator of the entity that inherits it, if there is one.
+
+A generator that declares the entity name as its name, which an entity could declare before without referencing it, is not used by default, so that such an entity keeps taking its ids from the system sequence.
+Set `openjpa.Compatibility=UseGeneratorNamedAfterEntity=true` (default ``false``) to use it, as the specification requires; it may then be declared on any class of the persistence unit.
+The next value of such a generator may already be in use in existing tables.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

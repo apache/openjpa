@@ -163,6 +163,7 @@ import jakarta.persistence.EntityResult;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FieldResult;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.JoinColumn;
@@ -205,6 +206,10 @@ public class AnnotationPersistenceMappingParser
         new HashMap<>();
 
     private final DBDictionary _dict;
+
+    // unnamed package-level table generators, the recipe for the default
+    // generator of the entities in the package
+    private final Map<Package, TableGenerator> _pkgTableGens = new HashMap<>();
 
     static {
         _tags.put(AssociationOverride.class, ASSOC_OVERRIDE);
@@ -294,6 +299,24 @@ public class AnnotationPersistenceMappingParser
     }
 
     @Override
+    public void clear() {
+        super.clear();
+        _pkgTableGens.clear();
+    }
+
+    @Override
+    protected boolean addPackageGenerator(Package pkg, String name,
+        GenerationType strategy) {
+        TableGenerator gen = (pkg == null || strategy != GenerationType.TABLE)
+            ? null : _pkgTableGens.get(pkg);
+        if (gen == null) {
+            return super.addPackageGenerator(pkg, name, strategy);
+        }
+        parseTableGenerator(pkg, gen, name);
+        return true;
+    }
+
+    @Override
     protected void parsePackageMappingAnnotations(Package pkg) {
         MappingTag tag;
         for (Annotation anno : pkg.getDeclaredAnnotations()) {
@@ -332,9 +355,22 @@ public class AnnotationPersistenceMappingParser
      */
     private void parseTableGenerator(AnnotatedElement el, TableGenerator gen) {
         String name = gen.name();
-        if (StringUtil.isEmpty(name))
-            throw new MetaDataException(_loc.get("no-gen-name", el));
+        if (StringUtil.isEmpty(name)) {
+            if (el instanceof Package pkg) {
+                // the recipe for the default generator of the package
+                _pkgTableGens.put(pkg, gen);
+                return;
+            }
+            name = nameUnnamedGenerator();
+        }
+        parseTableGenerator(el, gen, name);
+    }
 
+    /**
+     * Parse @TableGenerator under the given generator name.
+     */
+    private void parseTableGenerator(AnnotatedElement el, TableGenerator gen,
+        String name) {
         Log log = getLog();
         if (log.isTraceEnabled())
             log.trace(_loc.get("parse-gen", name));
