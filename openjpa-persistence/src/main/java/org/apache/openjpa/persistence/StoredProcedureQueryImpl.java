@@ -362,8 +362,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
                     + " does not correspond to a parameter of the query");
         }
         if (_modes.get(key) == ParameterMode.IN) {
-            throw new IllegalArgumentException(
-                "Parameter position " + position + " is not an INOUT or OUT parameter");
+            throw new IllegalArgumentException(_loc.get("sp-param-not-out", position).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(position), declared);
     }
@@ -387,8 +386,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
                     + "' does not correspond to a parameter of the query");
         }
         if (_modes.get(parameterName) == ParameterMode.IN) {
-            throw new IllegalArgumentException(
-                "Parameter name '" + parameterName + "' is not an INOUT or OUT parameter");
+            throw new IllegalArgumentException(_loc.get("sp-param-not-out", parameterName).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(parameterName), declared);
     }
