@@ -163,6 +163,11 @@ The value is now kept as a hint in seconds and returned by `getTimeout`, and `se
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
 
+[[jpa_4.3_IdVersionPath]]
+==== ID and VERSION of a relationship path
+As required by the specification, the JPQL functions `ID` and `VERSION` now accept a path to a one-to-one or many-to-one relationship field, such as `ID(e.dept)`, in addition to an identification variable (OPENJPA-3119).
+A path that ends in any other field, such as a collection or a basic field, is rejected when the query is parsed.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

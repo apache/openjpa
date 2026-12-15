@@ -1168,12 +1168,12 @@ void entity_id_or_version_function(): { }
 
 void id_function() #IDFUNCTION : { }
 {
-	<ID> "(" ( general_identification_variable() | simple_entity_expression() ) ")"
+	<ID> "(" ( LOOKAHEAD(path()) path() | general_identification_variable() | simple_entity_expression() ) ")"
 }
 
 void version_function() #VERSIONFUNCTION : { }
 {
-	<VERSION> "(" ( general_identification_variable() | simple_entity_expression() ) ")"
+	<VERSION> "(" ( LOOKAHEAD(path()) path() | general_identification_variable() | simple_entity_expression() ) ")"
 }
 
 void arithmetic_cast_function() #CASTTONUMBER : { }
