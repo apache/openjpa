@@ -20,8 +20,11 @@ package org.apache.openjpa.persistence;
 
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import jakarta.persistence.spi.LoadState;
 
@@ -157,7 +160,10 @@ public class OpenJPAPersistenceUtil {
     }
 
     /**
-     * Loads the given entity from it's entity manager if it is managed.
+     * Loads the fields of the current fetch groups of the given entity from
+     * it's entity manager if it is managed, together with the related entities
+     * reached through these fields. Fields that are already loaded, including
+     * changed fields, are kept.
      *
      * @param emf the entity manager factory that contains the manager of the entity
      * @param entity the entity that must be loaded
@@ -165,8 +171,53 @@ public class OpenJPAPersistenceUtil {
     public static void load(OpenJPAEntityManagerFactory emf, Object entity) {
         if (isManagedBy(emf, entity)) {
             PersistenceCapable pc = toPC(entity, emf);
-            if (pc != null && pc.pcGetGenericContext() instanceof Broker broker && !broker.isClosed()) {
-                JPAFacadeHelper.toEntityManager(broker).refresh(entity);
+            if (pc != null && pc.pcGetGenericContext() instanceof Broker broker && !broker.isClosed()
+                    && pc.pcGetStateManager() instanceof OpenJPAStateManager sm) {
+                load(JPAFacadeHelper.toEntityManager(broker), sm,
+                    Collections.newSetFromMap(new IdentityHashMap<>()));
+            }
+        }
+    }
+
+    /**
+     * Retrieves the fields of the current fetch groups of the given instance
+     * that are not loaded yet, then does the same for the instances reached
+     * through these fields.
+     */
+    private static void load(OpenJPAEntityManager em, OpenJPAStateManager sm,
+        Set<OpenJPAStateManager> visited) {
+        if (!visited.add(sm) || sm.isDeleted()) {
+            return;
+        }
+        if (!sm.isEmbedded()) {
+            em.retrieve(sm.getManagedInstance());
+        }
+        FieldMetaData[] fmds = sm.getMetaData().getFields();
+        BitSet loadSet = sm.getLoaded();
+        for (FieldMetaData fmd : fmds) {
+            if (!requiresFetch(sm, fmd) || !loadSet.get(fmd.getIndex())) {
+                continue;
+            }
+            Object value = sm.fetchField(fmd.getIndex(), false);
+            if (value instanceof Collection<?> coll) {
+                loadAll(em, coll.toArray(), visited);
+            } else if (value instanceof Object[] arr) {
+                loadAll(em, arr, visited);
+            } else if (value instanceof Map<?, ?> map) {
+                loadAll(em, map.keySet().toArray(), visited);
+                loadAll(em, map.values().toArray(), visited);
+            } else {
+                loadAll(em, new Object[] { value }, visited);
+            }
+        }
+    }
+
+    private static void loadAll(OpenJPAEntityManager em, Object[] values,
+        Set<OpenJPAStateManager> visited) {
+        for (Object value : values) {
+            OpenJPAStateManager vsm = getStateManager(value);
+            if (vsm != null) {
+                load(em, vsm, visited);
             }
         }
     }
