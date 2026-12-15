@@ -2123,6 +2123,11 @@
                                 <exclude>**/*_.java</exclude>
                             </excludes>
                             <toggleOffOn/>
+                            <forbidRegex>
+                                <name>System.out/System.err</name>
+                                <searchRegex>System\.(out|err)\b</searchRegex>
+                                <lintDetail>Use a logger instead of System.out/System.err</lintDetail>
+                            </forbidRegex>
                             <replaceRegex>
                                 <name>Unwrap multi-line imports</name>
                                 <searchRegex>(?m)(^import\s+[^\r\n;]*?)\r?\n\s*([^\r\n;]*?;)</searchRegex>
@@ -2162,6 +2167,11 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
