@@ -330,11 +330,11 @@ public class SubgraphImpl<T> implements Subgraph<T> {
      * @throws IllegalArgumentException if the target type is not a managed type
      */
     static Class<?> managedTargetType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
-        Class<?> type = attribute instanceof Bindable
-            ? ((Bindable<?>) attribute).getBindableJavaType()
+        Class<?> type = attribute instanceof Bindable<?> bindable
+            ? bindable.getBindableJavaType()
             : attribute.getJavaType();
-        if (attribute instanceof Members.Member) {
-            FieldMetaData fmd = ((Members.Member<?, ?>) attribute).fmd;
+        if (attribute instanceof Members.Member<?, ?> member) {
+            FieldMetaData fmd = member.fmd;
             ValueMetaData value = attribute instanceof PluralAttribute ? fmd.getElement() : fmd.getValue();
             type = overriddenType(value, type);
         }
@@ -348,13 +348,13 @@ public class SubgraphImpl<T> implements Subgraph<T> {
      * not a managed type
      */
     static Class<?> managedKeyType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
-        if (!(attribute instanceof MapAttribute)) {
+        if (!(attribute instanceof MapAttribute<?, ?, ?> map)) {
             throw new IllegalArgumentException(
                 "The attribute [" + attribute.getName() + "] is not a map attribute");
         }
-        Class<?> type = ((MapAttribute<?, ?, ?>) attribute).getKeyJavaType();
-        if (attribute instanceof Members.Member) {
-            type = overriddenType(((Members.Member<?, ?>) attribute).fmd.getKey(), type);
+        Class<?> type = map.getKeyJavaType();
+        if (attribute instanceof Members.Member<?, ?> member) {
+            type = overriddenType(member.fmd.getKey(), type);
         }
         return requireManagedType(attribute, type, metamodel);
     }
