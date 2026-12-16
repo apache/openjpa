@@ -402,7 +402,31 @@ public abstract class AbstractMySQLDictionary
         if (!StringUtil.isEmpty(tableType)) {
             sql[0] = sql[0] + " ENGINE = " + tableType;
         }
+        if (table.hasComment()) {
+            sql[0] = sql[0] + " COMMENT = " + toCommentLiteral(table.getComment());
+        }
         return sql;
+    }
+
+    /**
+     * Adds the column comment as <code>COMMENT '&lt;comment&gt;'</code>.
+     */
+    @Override
+    protected String getDeclareColumnSQL(Column col, boolean alter) {
+        String declare = super.getDeclareColumnSQL(col, alter);
+        if (col.hasComment()) {
+            declare = declare + " COMMENT " + toCommentLiteral(col.getComment());
+        }
+        return declare;
+    }
+
+    /**
+     * Escapes backslashes as well, as MySQL treats them as escape characters
+     * in string literals.
+     */
+    @Override
+    protected String toCommentLiteral(String comment) {
+        return super.toCommentLiteral(comment.replace("\\", "\\\\"));
     }
 
     @Override

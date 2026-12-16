@@ -89,6 +89,8 @@ public class Compatibility {
     private boolean _resolveConverterTypeHierarchy = true; // OPENJPA-2944
     private boolean _updatedReservedWords = true; // OPENJPA-3074
     private boolean _compareConvertedValuesByEquals = true; // OPENJPA-3106
+    private boolean _applyEntityResultOptimisticLock = false; // OPENJPA-3150
+    private boolean _useGeneratorNamedAfterEntity = false; // OPENJPA-3149
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1134,5 +1136,65 @@ public class Compatibility {
      */
     public void setCompareConvertedValuesByEquals(boolean b) {
         _compareConvertedValuesByEquals = b;
+    }
+
+    /**
+     * Whether a native query executed in a transaction obtains an
+     * <code>OPTIMISTIC</code> or <code>READ</code> lock mode of an entity
+     * result (<code>@EntityResult(lockMode)</code> or the
+     * <code>lock-mode</code> of an <code>entity-result</code> in
+     * <code>orm.xml</code>) on the entities it returns. Defaults to false:
+     * <code>OPTIMISTIC</code> is the default lock mode of an entity result,
+     * and a mapping cannot tell it from an explicit one, so these entities
+     * are loaded without a lock, as before 4.3.0. The other lock modes of an
+     * entity result are obtained regardless of this option.
+     *<p>
+     * Set to true for the behaviour Jakarta Persistence requires. The version
+     * of each returned versioned entity is then checked for concurrent
+     * changes at commit, which takes one additional <code>SELECT</code> per
+     * entity, and with <code>openjpa.LockManager=pessimistic</code> the row of
+     * each returned entity is locked.
+     *
+     * @since 4.3.0
+     */
+    public boolean getApplyEntityResultOptimisticLock() {
+        return _applyEntityResultOptimisticLock;
+    }
+
+    /**
+     * Whether a native query executed in a transaction obtains an
+     * <code>OPTIMISTIC</code> or <code>READ</code> lock mode of an entity
+     * result on the entities it returns.
+     *
+     * @since 4.3.0
+     */
+    public void setApplyEntityResultOptimisticLock(boolean b) {
+        _applyEntityResultOptimisticLock = b;
+    }
+
+    /**
+     * Whether a <code>GeneratedValue</code> of strategy <code>SEQUENCE</code>
+     * or <code>TABLE</code> that names no generator uses a generator that
+     * declares the entity name as its name, as the specification requires.
+     * Defaults to false: such a field takes its values from the system
+     * sequence, as before 4.3.0, so that an existing generator that was
+     * never referenced does not start to hand out values already in use.
+     * A generator that declares no name, or one created from an unnamed
+     * generator of the package, is used in either case.
+     *
+     * @since 4.3.0
+     */
+    public boolean getUseGeneratorNamedAfterEntity() {
+        return _useGeneratorNamedAfterEntity;
+    }
+
+    /**
+     * Whether a <code>GeneratedValue</code> that names no generator uses a
+     * generator that declares the entity name as its name.
+     *
+     * @since 4.3.0
+     */
+    public void setUseGeneratorNamedAfterEntity(boolean b) {
+        _useGeneratorNamedAfterEntity = b;
     }
 }

@@ -144,6 +144,7 @@ import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.MetaDataContext;
 import org.apache.openjpa.persistence.AnnotationPersistenceMetaDataParser;
+import org.apache.openjpa.persistence.MixedLockLevelsHelper;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.MetaDataException;
 import org.apache.openjpa.util.UnsupportedException;
@@ -153,6 +154,7 @@ import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.AssociationOverrides;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstraintMode;
@@ -163,6 +165,7 @@ import jakarta.persistence.EntityResult;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FieldResult;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.JoinColumn;
@@ -205,6 +208,10 @@ public class AnnotationPersistenceMappingParser
         new HashMap<>();
 
     private final DBDictionary _dict;
+
+    // unnamed package-level table generators, the recipe for the default
+    // generator of the entities in the package
+    private final Map<Package, TableGenerator> _pkgTableGens = new HashMap<>();
 
     static {
         _tags.put(AssociationOverride.class, ASSOC_OVERRIDE);
@@ -294,6 +301,24 @@ public class AnnotationPersistenceMappingParser
     }
 
     @Override
+    public void clear() {
+        super.clear();
+        _pkgTableGens.clear();
+    }
+
+    @Override
+    protected boolean addPackageGenerator(Package pkg, String name,
+        GenerationType strategy) {
+        TableGenerator gen = (pkg == null || strategy != GenerationType.TABLE)
+            ? null : _pkgTableGens.get(pkg);
+        if (gen == null) {
+            return super.addPackageGenerator(pkg, name, strategy);
+        }
+        parseTableGenerator(pkg, gen, name);
+        return true;
+    }
+
+    @Override
     protected void parsePackageMappingAnnotations(Package pkg) {
         MappingTag tag;
         for (Annotation anno : pkg.getDeclaredAnnotations()) {
@@ -332,9 +357,22 @@ public class AnnotationPersistenceMappingParser
      */
     private void parseTableGenerator(AnnotatedElement el, TableGenerator gen) {
         String name = gen.name();
-        if (StringUtil.isEmpty(name))
-            throw new MetaDataException(_loc.get("no-gen-name", el));
+        if (StringUtil.isEmpty(name)) {
+            if (el instanceof Package pkg) {
+                // the recipe for the default generator of the package
+                _pkgTableGens.put(pkg, gen);
+                return;
+            }
+            name = nameUnnamedGenerator();
+        }
+        parseTableGenerator(el, gen, name);
+    }
 
+    /**
+     * Parse @TableGenerator under the given generator name.
+     */
+    private void parseTableGenerator(AnnotatedElement el, TableGenerator gen,
+        String name) {
         Log log = getLog();
         if (log.isTraceEnabled())
             log.trace(_loc.get("parse-gen", name));
@@ -369,6 +407,9 @@ public class AnnotationPersistenceMappingParser
         	break;
         default:
         	log.warn(_loc.get("unique-many-on-seq-unsupported", el, name));
+        }
+        for (jakarta.persistence.Index index : gen.indexes()) {
+            meta.addIndex(createIndex(meta, index));
         }
     }
 
@@ -637,6 +678,7 @@ public class AnnotationPersistenceMappingParser
                 info.setSecondaryTableForeignKey(sName, fk);
             }
             addUniqueConstraints(sName.getName(), cm, info, table.uniqueConstraints());
+            addIndices(sName.getName(), cm, info, table.indexes());
         }
     }
 
@@ -652,6 +694,12 @@ public class AnnotationPersistenceMappingParser
         }
         if (!StringUtil.isEmpty(table.options()))
             cm.getMappingInfo().setTableOptions(table.options());
+        if (!StringUtil.isEmpty(table.comment())) {
+            cm.getMappingInfo().setTableComment(table.comment());
+        }
+        for (CheckConstraint check : table.check()) {
+            cm.getMappingInfo().addTableCheckConstraint(newCheckConstraint(check));
+        }
         addUniqueConstraints(tName.getName(), cm, cm.getMappingInfo(),
             table.uniqueConstraints());
         addIndices(tName.getName(), cm, cm.getMappingInfo(), table.indexes());
@@ -693,7 +741,15 @@ public class AnnotationPersistenceMappingParser
 
 
     org.apache.openjpa.jdbc.schema.Index createIndex(MetaDataContext ctx, jakarta.persistence.Index anno) {
-        String columnNames = anno.columnList();
+        return createIndex(_dict, delimit(), ctx, anno.name(), anno.columnList(), anno.unique());
+    }
+
+    /**
+     * Create an index from the name, column list and uniqueness of a
+     * <code>jakarta.persistence.Index</code> or its mapping file equivalent.
+     */
+    static org.apache.openjpa.jdbc.schema.Index createIndex(DBDictionary dict, boolean delimit,
+        MetaDataContext ctx, String name, String columnNames, boolean unique) {
         if (StringUtil.isEmpty(columnNames)) {
             throw new UserException(_loc.get("index-no-column", ctx));
         }
@@ -712,7 +768,7 @@ public class AnnotationPersistenceMappingParser
             }
             rawCols[i] = col;
         }
-        DBIdentifier[] sColNames = DBIdentifier.toArray(rawCols, DBIdentifierType.COLUMN, delimit());
+        DBIdentifier[] sColNames = DBIdentifier.toArray(rawCols, DBIdentifierType.COLUMN, delimit);
         org.apache.openjpa.jdbc.schema.Index indx = new org.apache.openjpa.jdbc.schema.Index();
         for (int i = 0; i < sColNames.length; i++) {
             if (DBIdentifier.isEmpty(sColNames[i]))
@@ -725,9 +781,9 @@ public class AnnotationPersistenceMappingParser
                 indx.setColumnSortDirection(sColNames[i], true);
             }
         }
-        indx.setUnique(anno.unique());
-        if (!StringUtil.isEmpty(anno.name())) {
-            indx.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit())));
+        indx.setUnique(unique);
+        if (!StringUtil.isEmpty(name)) {
+            indx.setIdentifier(dict.normalize(DBIdentifier.newConstraint(name, delimit)));
         }
         return indx;
     }
@@ -737,10 +793,13 @@ public class AnnotationPersistenceMappingParser
         for (jakarta.persistence.Index anno : indices) {
             org.apache.openjpa.jdbc.schema.Index idx = createIndex(ctx, anno);
             idx.setTableIdentifier(_dict.normalize(DBIdentifier.newTable(table, delimit())));
-            if (info instanceof ClassMappingInfo)
-                ((ClassMappingInfo) info).addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
-            else
+            if (info instanceof ClassMappingInfo classInfo) {
+                classInfo.addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
+            } else if (info instanceof FieldMappingInfo fieldInfo) {
+                fieldInfo.addJoinTableIndex(idx);
+            } else {
                 throw new InternalException();
+            }
         }
     }
 
@@ -786,6 +845,7 @@ public class AnnotationPersistenceMappingParser
             for (EntityResult entity : anno.entities()) {
                 QueryResultMapping.PCResult entityResult = result.addPCResult
                     (entity.entityClass());
+                entityResult.setLockLevel(MixedLockLevelsHelper.toLockLevel(entity.lockMode()));
                 if (!StringUtil.isEmpty(entity.discriminatorColumn()))
                     entityResult.addMapping(PCResult.DISCRIMINATOR,
                         entity.discriminatorColumn());
@@ -804,7 +864,7 @@ public class AnnotationPersistenceMappingParser
             }
             for (ColumnResult column : anno.columns()) {
                 DBIdentifier sName = _dict.normalize(DBIdentifier.newColumn(column.name(), delimit()));
-                result.addColumnResult(sName.getName());
+                result.addColumnResult(sName.getName(), toColumnResultType(column));
             }
         }
     }
@@ -843,6 +903,7 @@ public class AnnotationPersistenceMappingParser
             for (EntityResult entity : entities) {
                 QueryResultMapping.PCResult entityResult =
                     result.addPCResult(entity.entityClass());
+                entityResult.setLockLevel(MixedLockLevelsHelper.toLockLevel(entity.lockMode()));
                 if (!StringUtil.isEmpty(entity.discriminatorColumn()))
                     entityResult.addMapping(
                         QueryResultMapping.PCResult.DISCRIMINATOR,
@@ -857,7 +918,7 @@ public class AnnotationPersistenceMappingParser
             for (ColumnResult column : columns) {
                 DBIdentifier sName =
                     _dict.normalize(DBIdentifier.newColumn(column.name(), delimit()));
-                result.addColumnResult(sName.getName());
+                result.addColumnResult(sName.getName(), toColumnResultType(column));
             }
 
             // set the mapping name on the query metadata
@@ -868,6 +929,14 @@ public class AnnotationPersistenceMappingParser
                 meta.setResultSetMappingName(mappingName);
             }
         }
+    }
+
+    /**
+     * Return the Java type of the given scalar column result, or null if the
+     * default JDBC type mapping of the column is used.
+     */
+    private static Class<?> toColumnResultType(ColumnResult column) {
+        return (column.type() == void.class) ? null : column.type();
     }
 
     /**
@@ -1754,6 +1823,8 @@ public class AnnotationPersistenceMappingParser
      * precedence over the @Enumerated strategy.
      */
     private void parseEnumerated(FieldMapping fm, Enumerated anno) {
+        // an auto-apply converter never applies to an enumerated attribute
+        fm.setAutoApplyConverterExcluded(true);
         String strat = EnumValueHandler.strategy(enumeratedType(fm),
             anno.value() == EnumType.ORDINAL);
         if (fm.isElementCollection())
@@ -1791,6 +1862,8 @@ public class AnnotationPersistenceMappingParser
      * Parse @Temporal.
      */
     private void parseTemporal(FieldMapping fm, Temporal anno) {
+        // an auto-apply converter never applies to a temporal attribute
+        fm.setAutoApplyConverterExcluded(true);
         List<Column> cols = fm.getValueInfo().getColumns();
         if (!cols.isEmpty() && cols.size() != 1)
             throw new MetaDataException(_loc.get("num-cols-mismatch", fm,
@@ -1931,8 +2004,26 @@ public class AnnotationPersistenceMappingParser
             col.setSecondPrecision(anno.secondPrecision());
         if (!StringUtil.isEmpty(anno.options()))
             col.setOptions(anno.options());
+        if (!StringUtil.isEmpty(anno.comment())) {
+            col.setComment(anno.comment());
+        }
+        for (CheckConstraint check : anno.check()) {
+            col.addCheckConstraint(newCheckConstraint(check));
+        }
         col.setFlag(Column.FLAG_UNINSERTABLE, !anno.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !anno.updatable());
+    }
+
+    /**
+     * Create a schema check constraint from the given annotation.
+     */
+    private org.apache.openjpa.jdbc.schema.CheckConstraint newCheckConstraint(CheckConstraint anno) {
+        DBIdentifier name = DBIdentifier.NULL;
+        if (!StringUtil.isEmpty(anno.name())) {
+            name = _dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit()));
+        }
+        return new org.apache.openjpa.jdbc.schema.CheckConstraint(name, anno.constraint(),
+            StringUtil.isEmpty(anno.options()) ? null : anno.options());
     }
 
     /**
@@ -2275,6 +2366,7 @@ public class AnnotationPersistenceMappingParser
         parseJoinColumns(fm, fm.getMappingInfo(), false, ctbl.joinColumns());
         addUniqueConstraints(info.getTableIdentifier().getName(), fm.getDefiningMetaData(),
             info, ctbl.uniqueConstraints());
+        addIndices(info.getTableIdentifier().getName(), fm, info, ctbl.indexes());
     }
 
     /**

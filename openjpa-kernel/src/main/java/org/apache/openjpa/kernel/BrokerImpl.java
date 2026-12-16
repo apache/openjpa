@@ -2825,8 +2825,24 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
 
         ClassMetaData meta = _repo.getMetaData(obj.getClass(), _loader, true);
+        Object generatedId = null;
         if (fireEvent) {
-            fireLifecycleEvent(obj, null, meta, LifecycleEvent.BEFORE_PERSIST);
+            // primary key values generated from a sequence or as UUID must
+            // be available to PrePersist callbacks
+            if (id == null && sm == null && _lifeEventManager != null && _lifeEventManager.isActive(meta)
+                && _lifeEventManager.hasPersistListeners(obj, meta) && assignGeneratedPrimaryKeys(pc, meta)) {
+                generatedId = ApplicationIds.create(pc, meta);
+            }
+            try {
+                fireLifecycleEvent(obj, null, meta, LifecycleEvent.BEFORE_PERSIST);
+            } catch (RuntimeException re) {
+                // the instance is not persisted; clear the generated values
+                // so that it can be persisted again
+                if (generatedId != null && generatedId.equals(ApplicationIds.create(pc, meta))) {
+                    clearGeneratedPrimaryKeys(pc, meta);
+                }
+                throw re;
+            }
         }
 
         // create id for instance
@@ -2851,6 +2867,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
         // create new sm
         sm = newStateManagerImpl(id, meta);
+        if (generatedId != null) {
+            // the generated values are already in the primary key fields;
+            // keep them from being generated again. Use a separate oid
+            // instance, as for other new instances, so that the instance is
+            // recached under its permanent oid on commit
+            sm.setObjectId(ApplicationIds.create(pc, meta));
+            if (generatedId.equals(id)) {
+                // the callbacks kept the generated values; clear them again
+                // if the transaction rolls back before a flush
+                sm.setPrimaryKeyGeneratedOnPersist();
+            }
+        }
         if ((_flags & FLAG_ACTIVE) != 0) {
             if (explicit) {
                 sm.initialize(pc, PCState.PNEW);
@@ -2864,6 +2892,90 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             sm.cascadePersist(call);
         }
         return sm;
+    }
+
+    /**
+     * Assign values to the primary key fields of the given new instance that
+     * are generated from a sequence or as UUID, so that they are available to
+     * PrePersist callbacks. Other generated values, such as IDENTITY columns,
+     * are still assigned at flush.
+     *
+     * @return true if values were assigned to all generated primary key fields
+     */
+    private boolean assignGeneratedPrimaryKeys(PersistenceCapable pc, ClassMetaData meta) {
+        if (meta.getIdentityType() != ClassMetaData.ID_APPLICATION || pc.pcGetStateManager() != null) {
+            return false;
+        }
+
+        List<FieldMetaData> generated = new ArrayList<>();
+        for (FieldMetaData pk : meta.getPrimaryKeyFields()) {
+            if (pk.getValueStrategy() == ValueStrategies.NONE) {
+                continue;
+            }
+            if (pk.getDeclaredTypeCode() == JavaTypes.OID || !isGeneratedBeforeFlush(pk.getValueStrategy())) {
+                return false;
+            }
+            generated.add(pk);
+        }
+        if (generated.isEmpty()) {
+            return false;
+        }
+
+        // temporarily manage the instance to set its fields
+        StateManagerImpl sm = newStateManagerImpl(StateManagerId.newInstance(this), meta);
+        sm.initialize(pc, PCState.TLOADED);
+        try {
+            // leave values set by the application to the check at flush
+            for (FieldMetaData pk : generated) {
+                if (!sm.isDefaultValue(pk.getIndex())) {
+                    return false;
+                }
+            }
+            for (FieldMetaData pk : generated) {
+                if (!_store.assignField(sm, pk.getIndex(), false)) {
+                    return false;
+                }
+                pk.setValueGenerated(true);
+            }
+            return true;
+        } finally {
+            sm.release(true);
+        }
+    }
+
+    /**
+     * Reset the generated primary key fields of the given unmanaged instance
+     * to their default values.
+     */
+    private void clearGeneratedPrimaryKeys(PersistenceCapable pc, ClassMetaData meta) {
+        StateManagerImpl sm = newStateManagerImpl(StateManagerId.newInstance(this), meta);
+        sm.initialize(pc, PCState.TLOADED);
+        try {
+            for (FieldMetaData pk : meta.getPrimaryKeyFields()) {
+                if (pk.getValueStrategy() != ValueStrategies.NONE) {
+                    sm.replaceField(pc, ClearFieldManager.getInstance(), pk.getIndex());
+                }
+            }
+        } finally {
+            sm.release(true);
+        }
+    }
+
+    /**
+     * Whether values of the given strategy can be generated without
+     * flushing the instance.
+     */
+    private static boolean isGeneratedBeforeFlush(int strategy) {
+        return switch (strategy) {
+            case ValueStrategies.SEQUENCE,
+                 ValueStrategies.UUID_STRING,
+                 ValueStrategies.UUID_HEX,
+                 ValueStrategies.UUID_TYPE4_STRING,
+                 ValueStrategies.UUID_TYPE4_HEX,
+                 ValueStrategies.UUID_TYPE4_CANON,
+                 ValueStrategies.UUID_JPA -> true;
+            default -> false;
+        };
     }
 
     /**

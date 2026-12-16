@@ -47,7 +47,11 @@ import org.apache.openjpa.jdbc.sql.AbstractResult;
 import org.apache.openjpa.jdbc.sql.Joins;
 import org.apache.openjpa.jdbc.sql.Result;
 import org.apache.openjpa.jdbc.sql.SQLExceptions;
+import org.apache.openjpa.kernel.LockLevels;
+import org.apache.openjpa.kernel.MixedLockLevels;
+import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.lib.rop.ResultObjectProvider;
+import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.StoreException;
 import org.apache.openjpa.util.UnsupportedException;
 
@@ -96,15 +100,16 @@ class MappedQueryResultObjectProvider
         throws SQLException {
         QueryResultMapping.PCResult[] pcs = _map.getPCResults();
         Object[] cols = _map.getColumnResults();
+        Class<?>[] colTypes = _map.getColumnResultTypes();
         QueryResultMapping.ConstructorResultInfo[] constructors =
             _map.getConstructorResults();
 
         // single object cases
         if (constructors.length == 0) {
             if (pcs.length == 0 && cols.length == 1)
-                return _mres.getObject(cols[0], JavaSQLTypes.JDBC_DEFAULT, null);
+                return getColumnResult(cols[0], colTypes[0]);
             if (pcs.length == 1 && cols.length == 0)
-                return _mres.load(pcs[0], _store, _fetch);
+                return load(pcs[0]);
         }
 
         // single constructor result with no other mappings
@@ -115,14 +120,103 @@ class MappedQueryResultObjectProvider
         Object[] ret = new Object[pcs.length + cols.length
             + constructors.length];
         for (int i = 0; i < pcs.length; i++)
-            ret[i] = _mres.load(pcs[i], _store, _fetch);
+            ret[i] = load(pcs[i]);
         for (int i = 0; i < cols.length; i++)
-            ret[pcs.length + i] = _mres.getObject(cols[i],
-                JavaSQLTypes.JDBC_DEFAULT, null);
+            ret[pcs.length + i] = getColumnResult(cols[i], colTypes[i]);
         for (int i = 0; i < constructors.length; i++)
             ret[pcs.length + cols.length + i] =
                 constructFromResult(constructors[i]);
         return ret;
+    }
+
+    /**
+     * Load the instance of the given persistence-capable result and obtain
+     * the lock level of the result on it if a transaction is active.
+     */
+    private Object load(QueryResultMapping.PCResult pc)
+        throws SQLException {
+        Object obj = _mres.load(pc, _store, _fetch);
+        int level = getLockLevel(pc);
+        StoreContext ctx = _store.getContext();
+        if (obj != null && level > LockLevels.LOCK_NONE && ctx.isActive()) {
+            ctx.getBroker().lock(obj, level, _fetch.getLockTimeout(), null);
+        }
+        return obj;
+    }
+
+    /**
+     * Return the lock level to obtain on the instances of the given
+     * persistence-capable result. An optimistic lock level, which is the
+     * default lock mode of an entity result, is not obtained unless the
+     * <code>ApplyEntityResultOptimisticLock</code> compatibility option is
+     * set.
+     */
+    private int getLockLevel(QueryResultMapping.PCResult pc) {
+        int level = pc.getLockLevel();
+        if ((level == LockLevels.LOCK_READ || level == MixedLockLevels.LOCK_OPTIMISTIC)
+            && !_store.getConfiguration().getCompatibilityInstance()
+                .getApplyEntityResultOptimisticLock()) {
+            return LockLevels.LOCK_NONE;
+        }
+        return level;
+    }
+
+    /**
+     * Return the value of the given scalar column, read as the given Java
+     * type if it is one the result can read directly.
+     *
+     * @param type the Java type of the column result, or null to use the
+     * default JDBC type mapping of the column
+     */
+    private Object getColumnResult(Object col, Class<?> type)
+        throws SQLException {
+        return _mres.getObject(col, getColumnTypeCode(type), null);
+    }
+
+    /**
+     * Return the type code to read a scalar column of the given Java type
+     * with, or {@link JavaSQLTypes#JDBC_DEFAULT} if the result cannot read
+     * the type directly.
+     */
+    private static int getColumnTypeCode(Class<?> type) {
+        if (type == null || type == void.class) {
+            return JavaSQLTypes.JDBC_DEFAULT;
+        }
+        if (type == byte[].class) {
+            return JavaSQLTypes.BYTES;
+        }
+        int code = JavaSQLTypes.getDateTypeCode(type);
+        if (code != JavaTypes.OBJECT) {
+            return code;
+        }
+
+        code = JavaTypes.getTypeCode(type);
+        return switch (code) {
+            case JavaTypes.BOOLEAN,
+                 JavaTypes.BOOLEAN_OBJ,
+                 JavaTypes.BYTE,
+                 JavaTypes.BYTE_OBJ,
+                 JavaTypes.CHAR,
+                 JavaTypes.CHAR_OBJ,
+                 JavaTypes.DOUBLE,
+                 JavaTypes.DOUBLE_OBJ,
+                 JavaTypes.FLOAT,
+                 JavaTypes.FLOAT_OBJ,
+                 JavaTypes.INT,
+                 JavaTypes.INT_OBJ,
+                 JavaTypes.LONG,
+                 JavaTypes.LONG_OBJ,
+                 JavaTypes.SHORT,
+                 JavaTypes.SHORT_OBJ,
+                 JavaTypes.STRING,
+                 JavaTypes.BIGDECIMAL,
+                 JavaTypes.BIGINTEGER,
+                 JavaTypes.NUMBER,
+                 JavaTypes.CALENDAR,
+                 JavaTypes.INSTANT,
+                 JavaTypes.YEAR -> code;
+            default -> JavaSQLTypes.JDBC_DEFAULT;
+        };
     }
 
     /**

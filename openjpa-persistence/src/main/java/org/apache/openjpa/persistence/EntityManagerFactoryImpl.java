@@ -61,6 +61,7 @@ import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.Closeable;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
+import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.EntityGraphMetaData;
 import org.apache.openjpa.meta.MetaDataModes;
 import org.apache.openjpa.meta.MetaDataRepository;
@@ -849,16 +850,7 @@ public class EntityManagerFactoryImpl
      */
     @Override
     public Object getIdentifier(Object entity) {
-        boolean manageable = ImplHelper.isManageable(entity);
-        if (!manageable && entity != null) {
-            // an unenhanced type is only manageable once it was prepared
-            preparePersistentTypes();
-            manageable = ImplHelper.isManageable(entity);
-        }
-        if (!manageable) {
-            throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                    "getIdentifier", entity == null ? "null" : Exceptions.toString(entity)).getMessage());
-        }
+        assertEntity("getIdentifier", entity);
         Object id = OpenJPAPersistenceUtil.getIdentifier(this, entity);
         if (id != null) {
             return id;
@@ -870,6 +862,57 @@ public class EntityManagerFactoryImpl
     }
 
     /**
+     * Throws an {@link IllegalArgumentException} if the given object is not an
+     * instance of an entity class of this persistence unit.
+     *
+     * @return the metadata of the entity class
+     */
+    private ClassMetaData assertEntity(String method, Object entity) {
+        boolean manageable = ImplHelper.isManageable(entity);
+        if (!manageable && entity != null) {
+            // an unenhanced type is only manageable once it was prepared
+            preparePersistentTypes();
+            manageable = ImplHelper.isManageable(entity);
+        }
+        ClassMetaData meta = manageable ? getEntityMetaData(entity.getClass()) : null;
+        if (meta == null) {
+            throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
+                    method, entity == null ? "null" : Exceptions.toString(entity)).getMessage());
+        }
+        return meta;
+    }
+
+    /**
+     * Returns the metadata of the given class if it is an entity class of this
+     * persistence unit, or null if it is not, such as an embeddable or a mapped
+     * superclass.
+     */
+    private ClassMetaData getEntityMetaData(Class<?> cls) {
+        if (cls == null) {
+            return null;
+        }
+        MetaDataRepository repos = _factory.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(cls, null, false);
+        if (meta == null || meta.isEmbeddedOnly() || meta.isAbstract()) {
+            return null;
+        }
+        return meta;
+    }
+
+    /**
+     * Throws an {@link IllegalArgumentException} if the given object is not an
+     * instance of a persistent type, or a {@link jakarta.persistence.PersistenceException}
+     * if it is not managed by an open entity manager of this factory.
+     */
+    private void assertManagedEntity(String method, Object entity) {
+        assertEntity(method, entity);
+        if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
+            throw new jakarta.persistence.PersistenceException(_loc.get("invalid_entity_argument",
+                    method, Exceptions.toString(entity)).getMessage());
+        }
+    }
+
+    /**
      * Reads the identity field value directly from the entity using
      * metadata, supporting both enhanced and unenhanced entities.
      */
@@ -878,8 +921,7 @@ public class EntityManagerFactoryImpl
             MetaDataRepository repos = _factory.getConfiguration()
                 .getMetaDataRepositoryInstance();
             Class<?> cls = entity.getClass();
-            org.apache.openjpa.meta.ClassMetaData meta =
-                repos.getMetaData(cls, null, false);
+            ClassMetaData meta = repos.getMetaData(cls, null, false);
             if (meta == null) {
                 return null;
             }
@@ -889,14 +931,30 @@ public class EntityManagerFactoryImpl
                 return null;
             }
             if (pkFields.length == 1) {
-                java.lang.reflect.Member member = pkFields[0].getBackingMember();
-                if (member instanceof java.lang.reflect.Field f) {
-                    f.setAccessible(true);
-                    return f.get(entity);
-                } else if (member instanceof java.lang.reflect.Method m) {
-                    m.setAccessible(true);
-                    return m.invoke(entity);
-                }
+                return readField(entity, pkFields[0]);
+            }
+        } catch (Exception e) {
+            // If reflection fails, return null
+        }
+        return null;
+    }
+
+    /**
+     * Reads the value of the given field directly from the entity through its
+     * backing member. Returns null if the field is null or cannot be read.
+     */
+    private static Object readField(Object entity, org.apache.openjpa.meta.FieldMetaData fmd) {
+        if (fmd == null) {
+            return null;
+        }
+        try {
+            java.lang.reflect.Member member = fmd.getBackingMember();
+            if (member instanceof java.lang.reflect.Field f) {
+                f.setAccessible(true);
+                return f.get(entity);
+            } else if (member instanceof java.lang.reflect.Method m) {
+                m.setAccessible(true);
+                return m.invoke(entity);
             }
         } catch (Exception e) {
             // If reflection fails, return null
@@ -1015,10 +1073,7 @@ public class EntityManagerFactoryImpl
 
     @Override
     public <T> Class<? extends T> getClass(T entity) {
-    	if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-    		throw new jakarta.persistence.PersistenceException(_loc.get("invalid_entity_argument",
-                    "getClass", entity == null ? "null" : Exceptions.toString(entity)).getMessage());
-    	}
+    	assertManagedEntity("getClass", entity);
     	return OpenJPAPersistenceUtil.getClass(this, entity);
     }
 
@@ -1109,20 +1164,20 @@ public class EntityManagerFactoryImpl
 
     @Override
     public Object getVersion(Object entity) {
-        if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-            throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                    "getVersion", entity == null ? "null" : Exceptions.toString(entity)).getMessage());
+        ClassMetaData meta = assertEntity("getVersion", entity);
+        if (OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
+            return OpenJPAPersistenceUtil.getVersion(this, entity);
         }
-        return OpenJPAPersistenceUtil.getVersion(this, entity);
+        // For unmanaged entities (new or detached) read the version field
+        return readField(entity, meta.getVersionField());
     }
 
     @Override
     public boolean isInstance(Object entity, Class<?> entityClass) {
-        if (entity == null || entityClass == null) {
-            return false;
-        }
-        if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-            return false;
+        assertManagedEntity("isInstance", entity);
+        if (getEntityMetaData(entityClass) == null) {
+            throw new IllegalArgumentException(_loc.get("invalid_entity_class_argument",
+                    "isInstance", entityClass == null ? "null" : entityClass.getName()).getMessage());
         }
         // Use the metadata's described type to handle unenhanced entity subclasses
         Class<?> entityType = OpenJPAPersistenceUtil.getClass(this, entity);
@@ -1134,19 +1189,13 @@ public class EntityManagerFactoryImpl
 
     @Override
     public void load(Object entity) {
-    	if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-    		throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                    "load", entity == null ? "null" : Exceptions.toString(entity)).getMessage());
-    	}
+    	assertManagedEntity("load", entity);
     	OpenJPAPersistenceUtil.load(this, entity);
     }
 
     @Override
     public void load(Object entity, String attributeName) {
-    	if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-    		throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                    "load", entity == null ? "null" : Exceptions.toString(entity)).getMessage());
-    	}
+    	assertManagedEntity("load", entity);
     	OpenJPAPersistenceUtil.load(this, entity, attributeName);
     }
 
