@@ -19,6 +19,10 @@
 
 package org.apache.openjpa.persistence.meta;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectInputStream;
+import java.io.ObjectStreamException;
+import java.io.Serializable;
 import java.util.Collection;
 
 import jakarta.persistence.metamodel.Attribute;
@@ -31,9 +35,12 @@ import jakarta.persistence.metamodel.SetAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
 import jakarta.persistence.metamodel.Type;
 
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
+import org.apache.openjpa.meta.MetaDataRepository;
+import org.apache.openjpa.meta.ValueMetaData;
 
 /**
  * Persistent attribute according to JPA 2.0 metamodel.
@@ -46,6 +53,8 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  */
 public class Members {
+    private static final Localizer _loc = Localizer.forPackage(Members.class);
+
     /**
      * An attribute of a Java type. A persistent attribute is realized as a field and getter/setter
      * method of a Java class. This implementation adapts kernel's {@link FieldMetaData} construct
@@ -55,9 +64,11 @@ public class Members {
      * @param <X> The type that contains this attribute
      * @param <Y> The type of this attribute
 	 */
-    public static abstract class Member<X, Y> implements Attribute<X, Y>, Comparable<Member<X,Y>> {
-        public final AbstractManagedType<X> owner;
-        public final FieldMetaData fmd;
+    public static abstract class Member<X, Y> implements Attribute<X, Y>, Comparable<Member<X,Y>>, Serializable {
+        private static final long serialVersionUID = 1L;
+
+        public final transient AbstractManagedType<X> owner;
+        public final transient FieldMetaData fmd;
 
         /**
          * Supply immutable parts.
@@ -164,6 +175,124 @@ public class Members {
         @Override
         public String toString() {
         	return fmd.getFullName(true);
+        }
+
+        /**
+         * Writes this attribute as its owner and field, see {@link SerializedMember}.
+         */
+        protected Object writeReplace() {
+            return new SerializedMember(MemberKind.of(this), owner, FieldRef.of(fmd));
+        }
+
+        private void readObject(ObjectInputStream in) throws InvalidObjectException {
+            throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+        }
+    }
+
+    /**
+     * Kinds of attribute implementations.
+     */
+    private enum MemberKind {
+        SINGULAR, COLLECTION, LIST, SET, KEY, MAP;
+
+        static MemberKind of(Member<?, ?> member) {
+            if (member instanceof KeyAttributeImpl<?, ?>) {
+                return KEY;
+            }
+            if (member instanceof SetAttributeImpl<?, ?>) {
+                return SET;
+            }
+            if (member instanceof ListAttributeImpl<?, ?>) {
+                return LIST;
+            }
+            if (member instanceof CollectionAttributeImpl<?, ?>) {
+                return COLLECTION;
+            }
+            if (member instanceof MapAttributeImpl<?, ?, ?>) {
+                return MAP;
+            }
+            return SINGULAR;
+        }
+
+        Member<?, ?> create(AbstractManagedType<Object> owner, FieldMetaData fmd) {
+            return switch (this) {
+                case SINGULAR -> new SingularAttributeImpl<>(owner, fmd);
+                case COLLECTION -> new CollectionAttributeImpl<>(owner, fmd);
+                case LIST -> new ListAttributeImpl<>(owner, fmd);
+                case SET -> new SetAttributeImpl<>(owner, fmd);
+                case KEY -> new KeyAttributeImpl<>(owner, fmd);
+                case MAP -> new MapAttributeImpl<>(owner, fmd);
+            };
+        }
+    }
+
+    /**
+     * Serialized form of an attribute. It resolves to the attribute of the deserialized owner
+     * for the same field, or to a new attribute if the owner does not list it.
+     */
+    private record SerializedMember(MemberKind kind, AbstractManagedType<?> owner, FieldRef field)
+        implements Serializable {
+        @SuppressWarnings("unchecked")
+        private Object readResolve() throws ObjectStreamException {
+            FieldMetaData fmd = field.resolve(owner.model.getRepository());
+            if (fmd == null) {
+                throw new InvalidObjectException(_loc.get("serial-no-field", field.name(),
+                    owner.getJavaType().getName()).getMessage());
+            }
+            if (owner.meta != null) {
+                for (Attribute<?, ?> attr : owner.getAttributes()) {
+                    if (attr instanceof Member<?, ?> member && member.fmd == fmd && MemberKind.of(member) == kind) {
+                        return member;
+                    }
+                }
+            }
+            return kind.create((AbstractManagedType<Object>) owner, fmd);
+        }
+    }
+
+    /**
+     * Where an embedded type is held by the field that embeds it.
+     */
+    private enum Slot {
+        VALUE, ELEMENT, KEY
+    }
+
+    /**
+     * Serialized reference to the metadata of a field, by the class that defines the field or,
+     * for a field of an embedded type, by the field that embeds that type.
+     */
+    private record FieldRef(Class<?> definingType, FieldRef embedding, Slot slot, String name)
+        implements Serializable {
+
+        static FieldRef of(FieldMetaData fmd) {
+            ClassMetaData defining = fmd.getDefiningMetaData();
+            ValueMetaData embedding = defining.getEmbeddingMetaData();
+            if (embedding == null) {
+                return new FieldRef(defining.getDescribedType(), null, Slot.VALUE, fmd.getName());
+            }
+            FieldMetaData owner = embedding.getFieldMetaData();
+            Slot slot = embedding == owner.getElement() ? Slot.ELEMENT
+                : embedding == owner.getKey() ? Slot.KEY : Slot.VALUE;
+            return new FieldRef(null, of(owner), slot, fmd.getName());
+        }
+
+        FieldMetaData resolve(MetaDataRepository repos) {
+            ClassMetaData meta;
+            if (embedding == null) {
+                meta = repos.getMetaData(definingType, null, false);
+            } else {
+                FieldMetaData owner = embedding.resolve(repos);
+                if (owner == null) {
+                    return null;
+                }
+                ValueMetaData vmd = switch (slot) {
+                    case ELEMENT -> owner.getElement();
+                    case KEY -> owner.getKey();
+                    case VALUE -> owner.getValue();
+                };
+                meta = vmd.getEmbeddedMetaData();
+            }
+            return meta == null ? null : meta.getField(name);
         }
     }
 

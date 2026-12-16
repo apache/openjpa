@@ -23,6 +23,10 @@ import static jakarta.persistence.metamodel.Type.PersistenceType.EMBEDDABLE;
 import static jakarta.persistence.metamodel.Type.PersistenceType.ENTITY;
 import static jakarta.persistence.metamodel.Type.PersistenceType.MAPPED_SUPERCLASS;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectInputStream;
+import java.io.ObjectStreamException;
+import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Modifier;
@@ -35,6 +39,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import jakarta.persistence.EntityGraph;
@@ -60,6 +65,7 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.MetaDataRepository;
+import org.apache.openjpa.persistence.EntityManagerFactoryImpl;
 import org.apache.openjpa.persistence.meta.Members.Member;
 import org.apache.openjpa.util.Exceptions;
 import org.apache.openjpa.util.InternalException;
@@ -70,8 +76,11 @@ import org.apache.openjpa.util.InternalException;
  * @author Pinaki Poddar
  *
  */
-public class MetamodelImpl implements Metamodel, Resolver {
-    private final MetaDataRepository repos;
+public class MetamodelImpl implements Metamodel, Resolver, Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final transient MetaDataRepository repos;
+    private final transient String _id = UUID.randomUUID().toString();
     private Map<Class<?>, Type<?>> _basics = new HashMap<>();
     private Map<Class<?>, EntityType<?>> _entities = new HashMap<>();
     private Set<EntityType<?>> _entitiesOnlySet = null;
@@ -139,6 +148,46 @@ public class MetamodelImpl implements Metamodel, Resolver {
 
     public MetaDataRepository getRepository() {
         return repos;
+    }
+
+    /**
+     * Gets the identifier of this metamodel, unique across JVMs.
+     *
+     * @since 4.3.0
+     */
+    public String getId() {
+        return _id;
+    }
+
+    /**
+     * Writes this metamodel as its persistence unit name and managed classes, see {@link SerializedMetamodel}.
+     */
+    private Object writeReplace() {
+        Set<String> managed = new HashSet<>();
+        for (ManagedType<?> type : getManagedTypes()) {
+            managed.add(type.getJavaType().getName());
+        }
+        return new SerializedMetamodel(repos.getConfiguration().getId(), _id, managed);
+    }
+
+    private void readObject(ObjectInputStream in) throws InvalidObjectException {
+        throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+    }
+
+    /**
+     * Serialized form of a metamodel. It resolves to the metamodel of an open persistence unit of
+     * the same name, preferring the metamodel it was written from, then the one that manages most
+     * of its classes.
+     */
+    private record SerializedMetamodel(String unitName, String id, Set<String> managedClasses)
+        implements Serializable {
+        private Object readResolve() throws ObjectStreamException {
+            MetamodelImpl model = EntityManagerFactoryImpl.findMetamodel(unitName, id, managedClasses);
+            if (model == null) {
+                throw new InvalidObjectException(_loc.get("serial-no-unit", unitName).getMessage());
+            }
+            return model;
+        }
     }
 
     /**
@@ -277,7 +326,7 @@ public class MetamodelImpl implements Metamodel, Resolver {
                 return (Type<X>)_pseudos.get(cls);
             if (java.util.Map.class.isAssignableFrom(cls)) {
                 Types.PseudoEntity<X> pseudo = new Types.PseudoEntity(cls, this);
-                _pseudos.put(cls, new Types.PseudoEntity(cls, this));
+                _pseudos.put(cls, pseudo);
                 return pseudo;
             } else {
                 Type<X> basic = new Types.Basic<>(cls);

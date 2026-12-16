@@ -68,7 +68,7 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
     private final AbstractQuery<?> _parent;
     private final CriteriaQueryImpl<T> _delegate;
     private final MetamodelImpl  _model;
-    private org.apache.openjpa.kernel.exps.Subquery _subq;
+    private transient org.apache.openjpa.kernel.exps.Subquery _subq;
     private List<Join<?,?>> _corrJoins = null;
 
     /**

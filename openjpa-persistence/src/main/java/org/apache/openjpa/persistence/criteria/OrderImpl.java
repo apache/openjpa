@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
+
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Nulls;
 import jakarta.persistence.criteria.Order;
@@ -28,7 +30,9 @@ import jakarta.persistence.criteria.Order;
  * @author Pinaki Poddar
  *
  */
-class OrderImpl implements Order, CriteriaExpression {
+class OrderImpl implements Order, CriteriaExpression, Serializable {
+    private static final long serialVersionUID = 1L;
+
 	private final boolean _ascending;
 	private final ExpressionImpl<?> e;
 	private final Nulls _nullPrecedence;
