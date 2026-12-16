@@ -225,7 +225,7 @@ public class FieldMetaData
     private transient volatile Method _converterFactMethod;
     private transient volatile Class _converterDbType;
     private transient volatile Class _converterAttrType;
-    private transient volatile boolean _converterDisabled = false;
+    private transient volatile boolean _converterWrapperDisabled = false;
     private transient volatile BeanWrapper<?> _converterWrapper;
 
     // intermediate and impl data
@@ -1539,7 +1539,7 @@ public class FieldMetaData
             _converterDbType = null;
             _converterAttrType = null;
         	_converterWrapper = null;
-        	_converterDisabled = false;
+        	_converterWrapperDisabled = false;
         }
     }
 
@@ -1649,14 +1649,14 @@ public class FieldMetaData
      */
     @SuppressWarnings("unchecked")
 	private Object invokeConverter(Method m, Object val) {
-    	if (_converterDisabled) {
+    	if (_converterWrapperDisabled) {
     		return val;
     	}
     	BeanWrapper<?> wrapper = _converterWrapper;
         try {
         	if (wrapper == null) {
         		wrapper = getConverterWrapper(getConverter());
-        		if (wrapper == null && _converterDisabled) {
+        		if (wrapper == null && _converterWrapperDisabled) {
         			return val;
         		}
         		if (wrapper.cacheable()) {
@@ -1738,10 +1738,10 @@ public class FieldMetaData
     /**
      * Get (or create) the cached wrapped instance of the converter class.
      * <p>
-     * The instance is created through the BeanWrapperFactory defined in 
+     * The instance is created through the BeanWrapperFactory defined in
      * configuration. There are two implementations of it:
      * <ul>
-     * <li>NonContextualBeanWrapperFactory: instantiates only one no-arg constructor 
+     * <li>NonContextualBeanWrapperFactory: instantiates only one no-arg constructor
      * instance by class, that is thus cached</li>
      * <li>CDIBeanWrapperFactory: instantiates a CDI injected instance of the
      * converter, caching it except when possible</li>
@@ -1751,7 +1751,7 @@ public class FieldMetaData
     	try {
     		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
     	} catch (UserException ex) {
-    		_converterDisabled = true;
+    		_converterWrapperDisabled = true;
     		return null;
     	}
     }
