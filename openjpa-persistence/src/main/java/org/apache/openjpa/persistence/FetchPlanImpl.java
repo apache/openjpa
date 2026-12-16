@@ -32,7 +32,10 @@ import org.apache.openjpa.kernel.DataCacheRetrieveMode;
 import org.apache.openjpa.kernel.DataCacheStoreMode;
 import org.apache.openjpa.kernel.DelegatingFetchConfiguration;
 import org.apache.openjpa.kernel.FetchConfiguration;
+import org.apache.openjpa.kernel.LockLevels;
 import org.apache.openjpa.kernel.QueryFlushModes;
+import org.apache.openjpa.kernel.StoreContext;
+import org.apache.openjpa.lib.util.Localizer;
 
 /**
  * Implements FetchPlan via delegation to FetchConfiguration.
@@ -43,6 +46,8 @@ import org.apache.openjpa.kernel.QueryFlushModes;
  */
 public class FetchPlanImpl
 	implements FetchPlan {
+
+    private static final Localizer _loc = Localizer.forPackage(FetchPlanImpl.class);
 
     private final DelegatingFetchConfiguration _fetch;
 
@@ -364,8 +369,22 @@ public class FetchPlanImpl
 
     @Override
     public FetchPlan setReadLockMode(LockModeType mode) {
-        _fetch.setReadLockLevel(MixedLockLevelsHelper.toLockLevel(mode));
+        int level = MixedLockLevelsHelper.toLockLevel(mode);
+        if (level != LockLevels.LOCK_NONE) {
+            assertActiveTransaction();
+        }
+        _fetch.setReadLockLevel(level);
         return this;
+    }
+
+    /**
+     * Throw an exception if the context of this fetch plan has no active transaction.
+     */
+    private void assertActiveTransaction() {
+        StoreContext ctx = _fetch.getContext();
+        if (ctx != null && !ctx.isActive()) {
+            throw new TransactionRequiredException(_loc.get("no-transaction"), null, null, false);
+        }
     }
 
     @Override
