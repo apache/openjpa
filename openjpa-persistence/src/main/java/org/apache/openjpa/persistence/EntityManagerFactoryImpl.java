@@ -707,7 +707,7 @@ public class EntityManagerFactoryImpl
         initEntityGraphs();
         if (entityGraph instanceof EntityGraphImpl) {
             EntityGraphImpl<T> copy = ((EntityGraphImpl<T>) entityGraph).copyWithName(graphName);
-            _entityGraphs.put(graphName, copy);
+            registerEntityGraph(copy);
         } else {
             throw new IllegalArgumentException("Unknown EntityGraph implementation: "
                 + entityGraph.getClass());
@@ -781,11 +781,21 @@ public class EntityManagerFactoryImpl
             }
 
             for (EntityGraphMetaData egm : metas) {
-                EntityGraphImpl<?> eg = buildEntityGraph(egm, mm);
-                _entityGraphs.put(eg.getName(), eg);
+                registerEntityGraph(buildEntityGraph(egm, mm));
             }
             _entityGraphsInitialized = true;
         }
+    }
+
+    /**
+     * Register the given graph as named entity graph, immutable unless the
+     * ImmutableNamedEntityGraphs compatibility option is off.
+     */
+    private void registerEntityGraph(EntityGraphImpl<?> graph) {
+        if (getConfiguration().getCompatibilityInstance().getImmutableNamedEntityGraphs()) {
+            graph.makeImmutable();
+        }
+        _entityGraphs.put(graph.getName(), graph);
     }
 
     private void scanNamedEntityGraphs(Class<?> cls,
