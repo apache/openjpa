@@ -44,9 +44,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.event.BeanWrapper;
@@ -231,8 +233,9 @@ public class FieldMetaData
     private transient volatile Method _converterFactMethod;
     private transient volatile Class _converterDbType;
     private transient volatile Class _converterAttrType;
-    private transient volatile boolean _converterWrapperDisabled = false;
-    private transient volatile BeanWrapper<?> _converterWrapper;
+    // wrappers of the cacheable converters of this field and of its elements,
+    // keys and values; empty for a converter the bean wrapper factory refused
+    private transient volatile Map<Class<?>, Optional<BeanWrapper<?>>> _converterWrappers;
 
     // intermediate and impl data
     private boolean _intermediate = true;
@@ -1534,18 +1537,19 @@ public class FieldMetaData
     @SuppressWarnings("unchecked")
 	public void setConverter(Class converter) {
         synchronized (this) {
-        	if (_converterWrapper != null) {
-        		getRepository().getConfiguration().getBeanWrapperFactory().dropCachedConverter(_converter);
-        		_converterWrapper = null;
-        	}
+            Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = _converterWrappers;
+            if (_converter != null && wrappers != null) {
+                Optional<BeanWrapper<?>> old = wrappers.remove(_converter);
+                if (old != null && old.isPresent()) {
+                    getRepository().getConfiguration().getBeanWrapperFactory().dropCachedConverter(_converter);
+                }
+            }
             _converter = converter;
             _converterAutoApplied = false;
             _converterExtMethod = null;
             _converterFactMethod = null;
             _converterDbType = null;
             _converterAttrType = null;
-        	_converterWrapper = null;
-        	_converterWrapperDisabled = false;
         }
     }
 
@@ -1675,22 +1679,41 @@ public class FieldMetaData
     /**
      * Pass the given value to the given method of the converter.
      */
-    @SuppressWarnings("unchecked")
-	private Object invokeConverter(Method m, Object val) {
-    	if (_converterWrapperDisabled) {
-    		return val;
-    	}
-    	BeanWrapper<?> wrapper = _converterWrapper;
+    private Object invokeConverter(Method m, Object val) {
+        return invokeConverter(getConverter(), m, val);
+    }
+
+    /**
+     * Pass the given value to the given method of the given converter, which
+     * is the converter of this field or of its elements, keys or values.
+     * Cacheable converter instances are cached per converter class, others
+     * are disposed after use. The value stays unconverted if the bean wrapper
+     * factory refuses the converter.
+     */
+    public Object invokeConverter(Class<?> converter, Method m, Object val) {
+        Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = getConverterWrappers();
+        Optional<BeanWrapper<?>> cached = wrappers.get(converter);
+        if (cached != null && cached.isEmpty()) {
+            return val;
+        }
+        BeanWrapper<?> wrapper = cached == null ? null : cached.get();
+        boolean dispose = false;
         try {
-        	if (wrapper == null) {
-        		wrapper = getConverterWrapper(getConverter());
-        		if (wrapper == null && _converterWrapperDisabled) {
-        			return val;
-        		}
-        		if (wrapper.cacheable()) {
-        			_converterWrapper = wrapper;
-        		}
-        	}
+            if (wrapper == null) {
+                wrapper = getConverterWrapper(converter);
+                if (wrapper == null) {
+                    wrappers.put(converter, Optional.empty());
+                    return val;
+                }
+                if (wrapper.cacheable()) {
+                    Optional<BeanWrapper<?>> prev = wrappers.putIfAbsent(converter, Optional.of(wrapper));
+                    if (prev != null && prev.isPresent()) {
+                        wrapper = prev.get();
+                    }
+                } else {
+                    dispose = true;
+                }
+            }
             return m.invoke(wrapper.instance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
@@ -1713,10 +1736,24 @@ public class FieldMetaData
             throw new MetaDataException(_loc.get("converter-err", this,
                 Exceptions.toString(val), e.toString())).setCause(e);
         } finally {
-        	if (wrapper != null && !wrapper.cacheable()) {
-        		wrapper.dispose();
-        	}
+            if (dispose) {
+                wrapper.dispose();
+            }
         }
+    }
+
+    private Map<Class<?>, Optional<BeanWrapper<?>>> getConverterWrappers() {
+        Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = _converterWrappers;
+        if (wrappers == null) {
+            synchronized (this) {
+                wrappers = _converterWrappers;
+                if (wrappers == null) {
+                    wrappers = new ConcurrentHashMap<>();
+                    _converterWrappers = wrappers;
+                }
+            }
+        }
+        return wrappers;
     }
 
     /**
@@ -1779,7 +1816,6 @@ public class FieldMetaData
     	try {
     		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
     	} catch (UserException ex) {
-    		_converterWrapperDisabled = true;
     		return null;
     	}
     }

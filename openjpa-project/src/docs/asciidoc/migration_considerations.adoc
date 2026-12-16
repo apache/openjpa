@@ -334,6 +334,7 @@ Keys annotated `@MapKeyEnumerated` or `@MapKeyTemporal` are not converted.
 Likewise, a converter named by `@Convert` is now applied to the values of a map element collection and, with the attribute name `key`, to the basic keys of a map.
 Before, such attributes, elements, keys and values were stored unconverted.
 Existing rows hold the unconverted values and must be migrated, or set `openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false` (default ``true``) to apply converters as before.
+Converters of elements, keys and values are now created like the converter of an attribute, with CDI injection if enabled, and an exception they throw is reported as for an attribute, wrapped in a `PersistenceException`.
 
 [[jpa_4.2]]
 == OpenJPA 4.2.0

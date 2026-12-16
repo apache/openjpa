@@ -22,17 +22,14 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-import org.apache.openjpa.cdi.BeanWrapperFactory;
-import org.apache.openjpa.conf.OpenJPAConfiguration;
-import org.apache.openjpa.event.BeanWrapper;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.kernel.JDBCStore;
+import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.ValueMapping;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ColumnIO;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.util.MetaDataException;
-import org.apache.openjpa.util.UserException;
 
 /**
  * ValueHandler for element collections that use a JPA
@@ -94,28 +91,17 @@ public class ConverterElementHandler extends AbstractValueHandler {
     }
 
     /**
-     * Pass the given value to the given method of the converter. The
-     * converter instance comes from the configured
-     * {@link BeanWrapperFactory}, which injects CDI beans into it if CDI
-     * support is enabled for converters. As for a converted field, the value
-     * stays unconverted if the factory refuses the converter.
+     * Pass the given value to the given method of the converter. The field of
+     * the given mapping invokes it, so that elements, keys and values share
+     * the converter instances and CDI support of converted fields.
      */
     private Object convert(ValueMapping vm, Method m, Object val) {
-        BeanWrapperFactory factory = getBeanWrapperFactory(vm);
-        BeanWrapper<?> wrapper = null;
+        FieldMapping field = vm == null ? null : vm.getFieldMapping();
+        if (field != null) {
+            return field.invokeConverter(_converterClass, m, val);
+        }
         try {
-            Object converter;
-            if (factory == null) {
-                converter = getConverterInstance();
-            } else {
-                try {
-                    wrapper = factory.getConverterWrapper(_converterClass);
-                } catch (UserException ue) {
-                    return val;
-                }
-                converter = wrapper.instance();
-            }
-            return m.invoke(converter, val);
+            return m.invoke(getConverterInstance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
             if (cause instanceof RuntimeException re) {
@@ -124,28 +110,12 @@ public class ConverterElementHandler extends AbstractValueHandler {
             throw new MetaDataException(cause.toString()).setCause(cause);
         } catch (Exception e) {
             throw new MetaDataException(e.toString()).setCause(e);
-        } finally {
-            if (wrapper != null && !wrapper.cacheable()) {
-                wrapper.dispose();
-            }
         }
     }
 
     /**
-     * The bean wrapper factory of the configuration of the given mapping,
-     * or null if there is none.
-     */
-    private static BeanWrapperFactory getBeanWrapperFactory(ValueMapping vm) {
-        if (vm == null || vm.getMappingRepository() == null) {
-            return null;
-        }
-        OpenJPAConfiguration conf = vm.getMappingRepository().getConfiguration();
-        return conf == null ? null : conf.getBeanWrapperFactory();
-    }
-
-    /**
-     * Get (or create) the cached converter instance used without a
-     * configuration. A single instance is shared by all brokers and threads
+     * Get (or create) the cached converter instance used without a field
+     * mapping. A single instance is shared by all brokers and threads
      * using this handler, so AttributeConverter implementations must be
      * stateless / thread-safe.
      */
