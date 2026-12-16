@@ -21,6 +21,7 @@ package org.apache.openjpa.persistence.entitygraph;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -30,10 +31,13 @@ import java.util.List;
 import jakarta.persistence.AttributeNode;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Subgraph;
 import jakarta.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.Metamodel;
 
+import org.apache.openjpa.persistence.relations.TargetedIFaceRelationParent;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +51,7 @@ class TestEntityGraph extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         setUp(EGEmployee.class, EGEmployee2.class, EGEmployee3.class,
-              EGDepartment.class, CLEAR_TABLES);
+              EGDepartment.class, EGTeam.class, TargetedIFaceRelationParent.class, CLEAR_TABLES);
     }
 
     /**
@@ -321,6 +325,132 @@ class TestEntityGraph extends SingleEMFTestCase {
             assertEquals(2, names.size());
         } finally {
             em.close();
+        }
+    }
+
+    /**
+     * Subgraphs added by attribute name use the element or key type of a plural attribute.
+     */
+    @Test
+    void addSubgraphByNameUsesElementAndKeyType() {
+        try (EntityManager em = emf.createEntityManager()) {
+            assertEquals(EGEmployee.class,
+                em.createEntityGraph(EGDepartment.class).addSubgraph("employees").getClassType());
+            assertEquals(EGEmployee.class,
+                em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees").getClassType());
+            assertEquals(EGEmployee.class,
+                em.createEntityGraph(EGTeam.class).addElementSubgraph("membersByName").getClassType());
+            assertEquals(EGDepartment.class,
+                em.createEntityGraph(EGTeam.class).addKeySubgraph("leadsByDepartment").getClassType());
+
+            EntityGraph<EGDepartment> eg = em.createEntityGraph(EGDepartment.class);
+            Subgraph<EGEmployee> employees = eg.addSubgraph("employees");
+            employees.addAttributeNodes("firstName");
+            Subgraph<EGDepartment> department = employees.addSubgraph("department");
+            assertEquals(EGDepartment.class, department.getClassType());
+            assertEquals(EGEmployee.class, department.addElementSubgraph("employees").getClassType());
+            assertEquals(EGEmployee.class, department.addSubgraph("employees").getClassType());
+
+            Subgraph<EGEmployee> members = em.createEntityGraph(EGTeam.class).addElementSubgraph("membersByName");
+            assertEquals(EGDepartment.class, members.addSubgraph("department").getClassType());
+        }
+    }
+
+    /**
+     * Subgraphs added by metamodel attribute use the element or key type of a plural attribute.
+     */
+    @Test
+    void addSubgraphByAttributeUsesElementAndKeyType() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityType<EGDepartment> dept = em.getMetamodel().entity(EGDepartment.class);
+            EntityType<EGTeam> team = em.getMetamodel().entity(EGTeam.class);
+            EntityType<EGEmployee> emp = em.getMetamodel().entity(EGEmployee.class);
+
+            EntityGraph<EGDepartment> eg = em.createEntityGraph(EGDepartment.class);
+            assertEquals(EGEmployee.class, eg.addSubgraph(dept.getList("employees")).getClassType());
+            assertEquals(EGEmployee.class,
+                eg.addElementSubgraph(dept.getList("employees", EGEmployee.class)).getClassType());
+            assertEquals(EGDepartment.class,
+                em.createEntityGraph(EGTeam.class)
+                    .addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
+                    .getClassType());
+
+            Subgraph<EGEmployee> employees = em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
+            Subgraph<EGDepartment> department =
+                employees.addSubgraph(emp.getSingularAttribute("department", EGDepartment.class));
+            assertEquals(EGDepartment.class, department.getClassType());
+            assertEquals(EGEmployee.class, department.addSubgraph(dept.getList("employees")).getClassType());
+            assertEquals(EGEmployee.class,
+                department.addElementSubgraph(dept.getList("employees", EGEmployee.class)).getClassType());
+        }
+    }
+
+    /**
+     * Subgraphs of a nested subgraph use the element or key type of a map attribute.
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    void addSubgraphOfNestedSubgraphUsesElementAndKeyType() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityType<EGTeam> team = em.getMetamodel().entity(EGTeam.class);
+            Subgraph<EGTeam> parent = em.createEntityGraph(EGTeam.class).addSubgraph("parent");
+            assertEquals(EGTeam.class, parent.getClassType());
+
+            assertEquals(EGEmployee.class, parent.addSubgraph(team.getMap("membersByName")).getClassType());
+            assertEquals(EGEmployee.class, parent.addElementSubgraph("membersByName").getClassType());
+            assertEquals(EGDepartment.class, parent.addKeySubgraph("leadsByDepartment").getClassType());
+            assertEquals(EGDepartment.class,
+                parent.addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
+                    .getClassType());
+            assertEquals(EGDepartment.class, parent.addKeySubgraph(team.getMap("leadsByDepartment")).getClassType());
+            assertThrows(IllegalArgumentException.class,
+                () -> parent.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
+            assertThrows(IllegalArgumentException.class, () -> parent.addKeySubgraph(team.getMap("membersByName")));
+            assertThrows(IllegalArgumentException.class,
+                () -> parent.addKeySubgraph(team.getSingularAttribute("name")));
+        }
+    }
+
+    /**
+     * Subgraphs of a relation with a target entity on a field of an interface type use the target
+     * entity.
+     */
+    @Test
+    void addSubgraphUsesTargetEntityOfRelation() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityType<TargetedIFaceRelationParent> type =
+                em.getMetamodel().entity(TargetedIFaceRelationParent.class);
+            EntityGraph<TargetedIFaceRelationParent> eg = em.createEntityGraph(TargetedIFaceRelationParent.class);
+            Subgraph<Object> iface = eg.addSubgraph("iface");
+            assertEquals(TargetedIFaceRelationParent.class, iface.getClassType());
+            assertEquals(TargetedIFaceRelationParent.class,
+                eg.addSubgraph(type.getSingularAttribute("iface")).getClassType());
+            iface.addAttributeNodes("name");
+            assertEquals(TargetedIFaceRelationParent.class, iface.addSubgraph("iface").getClassType());
+        }
+    }
+
+    /**
+     * Subgraphs whose target type is not a managed type are rejected.
+     */
+    @Test
+    void addSubgraphRejectsTargetThatIsNotManaged() {
+        try (EntityManager em = emf.createEntityManager()) {
+            EntityGraph<EGTeam> eg = em.createEntityGraph(EGTeam.class);
+            assertThrows(IllegalArgumentException.class, () -> eg.addSubgraph("name"));
+            assertThrows(IllegalArgumentException.class, () -> eg.addElementSubgraph("name"));
+            assertThrows(IllegalArgumentException.class, () -> eg.addKeySubgraph("membersByName"));
+            assertThrows(IllegalArgumentException.class, () -> eg.addKeySubgraph("name"));
+            EntityType<EGTeam> team = em.getMetamodel().entity(EGTeam.class);
+            assertThrows(IllegalArgumentException.class,
+                () -> eg.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
+            assertTrue(eg.getAttributeNodes().isEmpty());
+
+            Subgraph<EGEmployee> employees = em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
+            assertThrows(IllegalArgumentException.class, () -> employees.addSubgraph("firstName"));
+            assertThrows(IllegalArgumentException.class, () -> employees.addElementSubgraph("lastName"));
+            assertThrows(IllegalArgumentException.class, () -> employees.addKeySubgraph("department"));
+            assertTrue(employees.getAttributeNodes().isEmpty());
         }
     }
 }
