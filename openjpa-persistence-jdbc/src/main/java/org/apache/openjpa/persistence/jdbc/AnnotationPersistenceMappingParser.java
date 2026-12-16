@@ -371,6 +371,9 @@ public class AnnotationPersistenceMappingParser
         default:
         	log.warn(_loc.get("unique-many-on-seq-unsupported", el, name));
         }
+        for (jakarta.persistence.Index index : gen.indexes()) {
+            meta.addIndex(createIndex(meta, index));
+        }
     }
 
     @Override
@@ -638,6 +641,7 @@ public class AnnotationPersistenceMappingParser
                 info.setSecondaryTableForeignKey(sName, fk);
             }
             addUniqueConstraints(sName.getName(), cm, info, table.uniqueConstraints());
+            addIndices(sName.getName(), cm, info, table.indexes());
         }
     }
 
@@ -694,7 +698,15 @@ public class AnnotationPersistenceMappingParser
 
 
     org.apache.openjpa.jdbc.schema.Index createIndex(MetaDataContext ctx, jakarta.persistence.Index anno) {
-        String columnNames = anno.columnList();
+        return createIndex(_dict, delimit(), ctx, anno.name(), anno.columnList(), anno.unique());
+    }
+
+    /**
+     * Create an index from the name, column list and uniqueness of a
+     * <code>jakarta.persistence.Index</code> or its mapping file equivalent.
+     */
+    static org.apache.openjpa.jdbc.schema.Index createIndex(DBDictionary dict, boolean delimit,
+        MetaDataContext ctx, String name, String columnNames, boolean unique) {
         if (StringUtil.isEmpty(columnNames)) {
             throw new UserException(_loc.get("index-no-column", ctx));
         }
@@ -713,7 +725,7 @@ public class AnnotationPersistenceMappingParser
             }
             rawCols[i] = col;
         }
-        DBIdentifier[] sColNames = DBIdentifier.toArray(rawCols, DBIdentifierType.COLUMN, delimit());
+        DBIdentifier[] sColNames = DBIdentifier.toArray(rawCols, DBIdentifierType.COLUMN, delimit);
         org.apache.openjpa.jdbc.schema.Index indx = new org.apache.openjpa.jdbc.schema.Index();
         for (int i = 0; i < sColNames.length; i++) {
             if (DBIdentifier.isEmpty(sColNames[i]))
@@ -726,9 +738,9 @@ public class AnnotationPersistenceMappingParser
                 indx.setColumnSortDirection(sColNames[i], true);
             }
         }
-        indx.setUnique(anno.unique());
-        if (!StringUtil.isEmpty(anno.name())) {
-            indx.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit())));
+        indx.setUnique(unique);
+        if (!StringUtil.isEmpty(name)) {
+            indx.setIdentifier(dict.normalize(DBIdentifier.newConstraint(name, delimit)));
         }
         return indx;
     }
@@ -738,10 +750,13 @@ public class AnnotationPersistenceMappingParser
         for (jakarta.persistence.Index anno : indices) {
             org.apache.openjpa.jdbc.schema.Index idx = createIndex(ctx, anno);
             idx.setTableIdentifier(_dict.normalize(DBIdentifier.newTable(table, delimit())));
-            if (info instanceof ClassMappingInfo)
-                ((ClassMappingInfo) info).addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
-            else
+            if (info instanceof ClassMappingInfo classInfo) {
+                classInfo.addIndex(_dict.normalize(DBIdentifier.newTable(table)), idx);
+            } else if (info instanceof FieldMappingInfo fieldInfo) {
+                fieldInfo.addJoinTableIndex(idx);
+            } else {
                 throw new InternalException();
+            }
         }
     }
 
@@ -2290,6 +2305,7 @@ public class AnnotationPersistenceMappingParser
         parseJoinColumns(fm, fm.getMappingInfo(), false, ctbl.joinColumns());
         addUniqueConstraints(info.getTableIdentifier().getName(), fm.getDefiningMetaData(),
             info, ctbl.uniqueConstraints());
+        addIndices(info.getTableIdentifier().getName(), fm, info, ctbl.indexes());
     }
 
     /**

@@ -19,6 +19,7 @@
 package org.apache.openjpa.jdbc.meta;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -37,6 +38,7 @@ import org.apache.openjpa.lib.xml.Commentable;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.MetaDataContext;
 import org.apache.openjpa.util.MetaDataException;
+import org.apache.openjpa.util.UserException;
 
 /**
  * Information about the mapping from a field to the schema, in raw form.
@@ -62,6 +64,7 @@ public class FieldMappingInfo
     private boolean _canOrderCol = true;
     private String[] _comments = null;
     private List<Unique> _joinTableUniques; // Unique constraints on JoinTable
+    private List<Index> _joinTableIndexes; // Indexes on JoinTable
 
     /**
      * The user-supplied name of the table for this field.
@@ -285,6 +288,81 @@ public class FieldMappingInfo
         return result.toArray(new Unique[result.size()]);
     }
 
+    /**
+     * Add an index to the join table.
+     */
+    public void addJoinTableIndex(Index idx) {
+        if (_joinTableIndexes == null) {
+            _joinTableIndexes = new ArrayList<>();
+        }
+        _joinTableIndexes.add(idx);
+    }
+
+    /**
+     * Create the indexes added to the join table on the join table of the
+     * given field. Must be called after the field is mapped, so that the
+     * join table has all its columns.
+     *
+     * @param field the mapped field
+     * @param adapt whether we can modify the existing schema
+     */
+    public Index[] getJoinTableIndexes(FieldMapping field, boolean adapt) {
+        ForeignKey fk = field.getJoinForeignKey();
+        if (_joinTableIndexes == null || _joinTableIndexes.isEmpty() || fk == null) {
+            return new Index[0];
+        }
+        Table table = fk.getTable();
+        MappingRepository repos = field.getMappingRepository();
+        boolean fill = repos.getMappingDefaults().defaultMissingInfo();
+        List<Index> result = new ArrayList<>();
+        for (Index template : _joinTableIndexes) {
+            Column[] templateColumns = template.getColumns();
+            Column[] cols = new Column[templateColumns.length];
+            for (int i = 0; i < cols.length; i++) {
+                DBIdentifier columnName = templateColumns[i].getIdentifier();
+                if (!table.containsColumn(columnName)) {
+                    throw new UserException(_loc.get("index-missing-column",
+                        new Object[]{ field, columnName, table.getIdentifier(),
+                        Arrays.toString(table.getColumnNames()) }));
+                }
+                cols[i] = table.getColumn(columnName);
+            }
+
+            // use an existing index of the same name or on the same columns
+            Index idx = DBIdentifier.isNull(template.getIdentifier()) ? null
+                : table.getIndex(template.getIdentifier());
+            if (idx == null) {
+                for (Index exist : table.getIndexes()) {
+                    if (exist.columnsMatch(cols)) {
+                        idx = exist;
+                        break;
+                    }
+                }
+            }
+            if (idx == null) {
+                if (!adapt && !fill) {
+                    continue;
+                }
+                DBIdentifier name = template.getIdentifier();
+                if (DBIdentifier.isNull(name)) {
+                    name = repos.getDBDictionary().getValidIndexName(getDefaultIndexName(cols), table);
+                }
+                idx = table.addIndex(name);
+                idx.setUnique(template.isUnique());
+                idx.setColumns(cols);
+                for (Column col : cols) {
+                    if (template.isColumnDescending(col)) {
+                        idx.setColumnSortDirection(col.getIdentifier(), true);
+                    }
+                }
+            } else if (template.isUnique() && !idx.isUnique() && adapt) {
+                idx.setUnique(true);
+            }
+            result.add(idx);
+        }
+        return result.toArray(new Index[0]);
+    }
+
    /**
      * Index on the field join.
      */
@@ -450,6 +528,9 @@ public class FieldMappingInfo
             _tableName = finfo.getTableIdentifier();
         if (!_outer)
             _outer = finfo.isJoinOuter();
+        if (_joinTableIndexes == null && finfo._joinTableIndexes != null) {
+            _joinTableIndexes = new ArrayList<>(finfo._joinTableIndexes);
+        }
         if (_canOrderCol && _orderCol == null)
             _canOrderCol = finfo.canOrderColumn();
         if (_canOrderCol && finfo.getOrderColumn() != null) {

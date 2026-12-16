@@ -214,6 +214,13 @@ The entities are then checked for concurrent changes of their version at commit,
 A scalar `@ColumnResult` with a `type`, or a `column-result` with a `class`, now returns the column value as that Java type, for example as `Integer` instead of `Long` for a `BIGINT` column.
 Before, the lock mode and the type were both ignored.
 
+[[jpa_4.3_TableIndexes]]
+==== Indexes of secondary tables, collection tables, join tables and table generators
+Schema generation now creates the indexes declared with the `indexes` member of `@SecondaryTable`, `@CollectionTable`, `@JoinTable` and `@TableGenerator`, and with the `index` element of `table`, `secondary-table`, `join-table`, `collection-table` and `table-generator` in a mapping file (OPENJPA-3148).
+Before, the indexes of `@SecondaryTable`, `@CollectionTable` and `@TableGenerator` were ignored and `@JoinTable` indexes failed the mapping.
+In a mapping file, an `index` element of `table`, `secondary-table` or `table-generator` failed the mapping, and one of `join-table` or `collection-table` was taken as the OpenJPA index of the attribute, without its `column-list`.
+An index on columns that already have an index, such as the index OpenJPA creates on join columns, is merged into the existing one, as for `@Table`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
