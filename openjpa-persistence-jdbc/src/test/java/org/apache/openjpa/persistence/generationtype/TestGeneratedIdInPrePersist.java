@@ -269,14 +269,22 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
 
     @Test
     void identityIdAssignedAtFlush() {
-        PrePersistIdentityIdEntity pc = new PrePersistIdentityIdEntity();
+        PrePersistIdentityIdEntity first = new PrePersistIdentityIdEntity();
+        PrePersistIdentityIdEntity second = new PrePersistIdentityIdEntity();
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.persist(pc);
-            assertTrue(pc.isPrePersistCalled());
-            assertEquals(0L, pc.getIdInPrePersist());
+            em.persist(first);
+            em.persist(second);
+            assertTrue(first.isPrePersistCalled());
+            assertEquals(0L, first.getIdInPrePersist());
+            assertEquals(0L, second.getIdInPrePersist());
             em.getTransaction().commit();
-            assertNotEquals(0L, pc.getId());
+        }
+        // some databases (HSQLDB) start IDENTITY columns at 0
+        assertNotEquals(first.getId(), second.getId());
+        try (EntityManager em = emf.createEntityManager()) {
+            assertNotNull(em.find(PrePersistIdentityIdEntity.class, first.getId()));
+            assertNotNull(em.find(PrePersistIdentityIdEntity.class, second.getId()));
         }
     }
 }

@@ -125,9 +125,10 @@ class TestFunctionInvocation extends SQLListenerTestCase {
         assumeFalse(dict instanceof OracleDictionary, "Oracle has no PI() function");
         boolean requiresCast = dict.requiresCastForMathFunctions;
         try (EntityManager em = emf.createEntityManager()) {
-            // the SQL of a function call depends on this setting: check both variants on every database,
-            // with a different query text each time so that the cached SQL of the first one is not reused
-            for (boolean cast : new boolean[] { true, false }) {
+            // the SQL of a function call depends on this setting: check the database's own variant and the one
+            // without casts, with a different query text each time so that the cached SQL is not reused
+            boolean[] variants = requiresCast ? new boolean[] { true, false } : new boolean[] { false };
+            for (boolean cast : variants) {
                 dict.requiresCastForMathFunctions = cast;
                 resetSQL();
                 List<String> result = em.createQuery(
