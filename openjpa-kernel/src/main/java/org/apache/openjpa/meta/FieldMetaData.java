@@ -50,6 +50,7 @@ import java.util.TimeZone;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.event.BeanWrapper;
+import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
 import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.lib.conf.Configurations;
@@ -207,6 +208,11 @@ public class FieldMetaData
     // whether no auto-apply converter may be applied, as for attributes
     // annotated @Enumerated or @Temporal
     private boolean _autoApplyExcluded = false;
+    // whether no auto-apply converter may be applied to the keys of a map,
+    // as for @MapKeyEnumerated or @MapKeyTemporal
+    private boolean _autoApplyKeyExcluded = false;
+    // converter of the basic keys of a map field
+    private Class<?> _keyConverter;
     // Map of attributeName -> converterClass for embedded converters
     // e.g., from @Convert(converter=X.class, attributeName="foo") on an embedded field;
     // a null converterClass disables the conversion of that attribute
@@ -1581,6 +1587,28 @@ public class FieldMetaData
     }
 
     /**
+     * Set whether no auto-apply converter may be applied to the keys of this
+     * map field, as for <code>@MapKeyEnumerated</code> or
+     * <code>@MapKeyTemporal</code>.
+     *
+     * @since 4.3.0
+     */
+    public void setAutoApplyKeyConverterExcluded(boolean excluded) {
+        _autoApplyKeyExcluded = excluded;
+    }
+
+    /**
+     * Whether no auto-apply converter may be applied to the keys of this map
+     * field.
+     *
+     * @see #setAutoApplyKeyConverterExcluded
+     * @since 4.3.0
+     */
+    public boolean isAutoApplyKeyConverterExcluded() {
+        return _autoApplyKeyExcluded;
+    }
+
+    /**
      * Whether this field's value as a whole is passed through an
      * AttributeConverter. Collection and map fields convert their elements
      * instead (see {@code ConverterElementHandler}), so they are excluded
@@ -2510,6 +2538,10 @@ public class FieldMetaData
         _key.resolve(MODE_META);
         _elem.resolve(MODE_META);
 
+        // the key type of a relationship map is known once resolved
+        _keyConverter = externalizer == null && _manage == MANAGE_PERSISTENT
+            ? resolveKeyConverter() : null;
+
         // Propagate embedded converters to the embedded class fields.
         // This must happen AFTER _val.resolve(MODE_META) because the
         // embedded metadata's resolveMeta() copies fields from the
@@ -2540,13 +2572,92 @@ public class FieldMetaData
      * converter that does not apply to this field is removed.
      */
     private void applyAutoApplyConverter() {
-        Class<?> converterCls = isAutoApplyConverterAllowed()
-            ? getRepository().getAutoApplyConverter(getDeclaredType())
-            : null;
+        Class<?> targetType = getAutoApplyTargetType();
+        Class<?> converterCls = targetType == null ? null
+            : getRepository().getAutoApplyConverter(targetType);
         if (converterCls != _converter) {
             setConverter(converterCls);
         }
         _converterAutoApplied = converterCls != null;
+    }
+
+    /**
+     * The type whose auto-apply converter applies to this field, or null if
+     * none may be applied: the wrapper type of a primitive field, the element
+     * type of an element collection, the value type of a map element
+     * collection, or the declared type of any other field.
+     */
+    private Class<?> getAutoApplyTargetType() {
+        if (!isAutoApplyConverterAllowed()) {
+            return null;
+        }
+        return switch (getDeclaredTypeCode()) {
+            case JavaTypes.COLLECTION -> isElementCollection()
+                ? getAutoApplyValueType(_elem) : null;
+            case JavaTypes.MAP -> isElementCollection()
+                && !hasEmbeddedConverter("value") ? getAutoApplyValueType(_elem) : null;
+            default -> Filters.wrap(getDeclaredType());
+        };
+    }
+
+    /**
+     * The converter of the basic keys of this map field, or null if none
+     * applies: the one a <code>@Convert</code> with the attribute name
+     * <code>key</code> names, or else the auto-apply converter of the key
+     * type unless the keys are enumerated or temporal. It applies to the
+     * keys of an element collection and to the key column of a relationship
+     * map.
+     */
+    private Class<?> resolveKeyConverter() {
+        if (getDeclaredTypeCode() != JavaTypes.MAP || isPrimaryKey()
+            || _key.getValueMappedBy() != null
+            || (!isElementCollection() && !_elem.isDeclaredTypePC())) {
+            return null;
+        }
+        Class<?> keyType = getAutoApplyValueType(_key);
+        if (keyType == null) {
+            return null;
+        }
+        if (hasEmbeddedConverter("key")) {
+            return _embeddedConverters.get("key");
+        }
+        return _autoApplyKeyExcluded ? null : getRepository().getAutoApplyConverter(keyType);
+    }
+
+    /**
+     * The type whose auto-apply converter applies to the given element, key
+     * or value, or null if it is not of a basic type.
+     */
+    private Class<?> getAutoApplyValueType(ValueMetaData vmd) {
+        if (!isAutoApplyToPrimitivesAndCollections()) {
+            return null;
+        }
+        Class<?> type = vmd.getDeclaredType();
+        return switch (vmd.getDeclaredTypeCode()) {
+            case JavaTypes.PC, JavaTypes.PC_UNTYPED, JavaTypes.COLLECTION,
+                JavaTypes.MAP, JavaTypes.ARRAY -> null;
+            default -> type == null ? null : Filters.wrap(type);
+        };
+    }
+
+    /**
+     * Whether a <code>@Convert</code> names the given attribute of this
+     * field, converting it or disabling its conversion.
+     */
+    private boolean hasEmbeddedConverter(String attributeName) {
+        return _embeddedConverters != null
+            && _embeddedConverters.containsKey(attributeName);
+    }
+
+    /**
+     * Whether auto-apply converters apply to primitive attributes and to the
+     * elements, keys and values of collections and maps.
+     *
+     * @see org.apache.openjpa.conf.Compatibility#getAutoApplyToPrimitivesAndCollections
+     */
+    private boolean isAutoApplyToPrimitivesAndCollections() {
+        return getRepository().getConfiguration().getCompatibilityInstance()
+            .getAutoApplyToPrimitivesAndCollections();
     }
 
     /**
@@ -2557,15 +2668,14 @@ public class FieldMetaData
      */
     private boolean isAutoApplyConverterAllowed() {
         Class declType = getDeclaredType();
-        if (declType == null || declType.isPrimitive()) {
+        if (declType == null
+            || declType.isPrimitive() && !isAutoApplyToPrimitivesAndCollections()) {
             return false;
         }
         if (_autoApplyExcluded || isPrimaryKey() || isVersion()) {
             return false;
         }
-        int tc = getDeclaredTypeCode();
-        if (tc == JavaTypes.PC
-            || tc == JavaTypes.COLLECTION || tc == JavaTypes.MAP) {
+        if (getDeclaredTypeCode() == JavaTypes.PC) {
             return false;
         }
         // the attributes of an embedded id, at any nesting depth
@@ -2765,6 +2875,8 @@ public class FieldMetaData
         _converterDisabled = field._converterDisabled;
         _converterAutoApplied = field._converterAutoApplied;
         _autoApplyExcluded = field._autoApplyExcluded;
+        _autoApplyKeyExcluded = field._autoApplyKeyExcluded;
+        _keyConverter = field._keyConverter;
         if (field._embeddedConverters != null) {
             _embeddedConverters = new HashMap<>(field._embeddedConverters);
         }
@@ -3267,6 +3379,29 @@ public class FieldMetaData
 
     public Class getConverter() {
         return _converter;
+    }
+
+    /**
+     * The converter of the basic keys of this map field, or null if none
+     * applies.
+     *
+     * @since 4.3.0
+     */
+    public Class<?> getKeyConverter() {
+        return _keyConverter;
+    }
+
+    /**
+     * The database type of the converter of the keys of this map field, or
+     * null if none applies.
+     *
+     * @see #getKeyConverter
+     * @since 4.3.0
+     */
+    public Class<?> getKeyConverterDatabaseType() {
+        Class<?> converter = _keyConverter;
+        return converter == null ? null
+            : resolveConverterTypeArgument(converter, 1, resolveConverterTypeHierarchy());
     }
 
     /**

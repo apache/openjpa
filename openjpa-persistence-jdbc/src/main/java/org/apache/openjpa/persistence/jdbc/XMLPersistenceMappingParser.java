@@ -709,6 +709,8 @@ public class XMLPersistenceMappingParser
         if (!StringUtil.isEmpty(temp))
             _mapKeyTemporal = Enum.valueOf(TemporalType.class, temp);
         FieldMapping fm = (FieldMapping) currentElement();
+        // an auto-apply converter never applies to temporal map keys
+        fm.setAutoApplyKeyConverterExcluded(true);
         List<Column> cols = fm.getKeyMapping().getValueInfo().getColumns();
         if (cols.isEmpty()) {
             cols = Arrays.asList(new Column[]{ new Column() });
@@ -754,6 +756,8 @@ public class XMLPersistenceMappingParser
      * Parse map-key-enumerated.
      */
     private void endMapKeyEnumerated() {
+        // an auto-apply converter never applies to enumerated map keys
+        ((FieldMapping) currentElement()).setAutoApplyKeyConverterExcluded(true);
         String text = currentText();
         if (StringUtil.isEmpty(text))
             return;

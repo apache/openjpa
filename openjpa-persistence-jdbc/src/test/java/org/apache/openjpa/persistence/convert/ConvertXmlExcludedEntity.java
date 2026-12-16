@@ -19,15 +19,20 @@
 package org.apache.openjpa.persistence.convert;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 
 /**
  * Entity mapped in <code>auto-apply-exclusions-orm.xml</code>, which is
- * metadata complete; <code>@Entity</code> only makes the class enhanced at
- * build time. The attributes declared <code>enumerated</code> or
- * <code>temporal</code> in the mapping file must not get the auto-apply
- * converters, the other attributes get them.
+ * metadata complete; <code>@Entity</code> and <code>@ElementCollection</code>
+ * only make the class enhanced at build time. The attributes declared
+ * <code>enumerated</code> or <code>temporal</code> in the mapping file and
+ * the map keys declared <code>map-key-enumerated</code> or
+ * <code>map-key-temporal</code> must not get the auto-apply converters, the
+ * other attributes get them.
  */
 @Entity
 public class ConvertXmlExcludedEntity {
@@ -43,6 +48,12 @@ public class ConvertXmlExcludedEntity {
     private Date created;
 
     private Date convertedCreated;
+
+    @ElementCollection
+    private Map<ConvertColor, String> enumKeys = new HashMap<>();
+
+    @ElementCollection
+    private Map<Date, String> temporalKeys = new HashMap<>();
 
     public ConvertXmlExcludedEntity() {
     }
@@ -78,5 +89,13 @@ public class ConvertXmlExcludedEntity {
 
     public Date getConvertedCreated() {
         return convertedCreated;
+    }
+
+    public Map<ConvertColor, String> getEnumKeys() {
+        return enumKeys;
+    }
+
+    public Map<Date, String> getTemporalKeys() {
+        return temporalKeys;
     }
 }

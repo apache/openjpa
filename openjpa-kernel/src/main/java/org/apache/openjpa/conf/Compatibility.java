@@ -94,6 +94,7 @@ public class Compatibility {
     private boolean _joinClassAsAttribute = false; // OPENJPA-3112
     private boolean _applyXmlConverters = true; // OPENJPA-3137
     private boolean _decimalLiteralsAsBigDecimal = false; // OPENJPA-3117
+    private boolean _autoApplyToPrimitivesAndCollections = true; // OPENJPA-3153
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1264,5 +1265,30 @@ public class Compatibility {
      */
     public void setDecimalLiteralsAsBigDecimal(boolean b) {
         _decimalLiteralsAsBigDecimal = b;
+    }
+
+    /**
+     * Whether an auto-apply converter is applied to primitive attributes of
+     * its wrapper type and to the elements of element collections and the
+     * keys and values of maps of its type, and whether a converter named by
+     * <code>@Convert</code> is applied to the basic keys and values of maps,
+     * as the specification requires. Defaults to true. Set it to false to
+     * apply converters as before 4.3.0.
+     *
+     * @since 4.3.0
+     */
+    public boolean getAutoApplyToPrimitivesAndCollections() {
+        return _autoApplyToPrimitivesAndCollections;
+    }
+
+    /**
+     * Whether converters are applied to primitive attributes and to the
+     * elements, keys and values of collections and maps.
+     *
+     * @see #getAutoApplyToPrimitivesAndCollections
+     * @since 4.3.0
+     */
+    public void setAutoApplyToPrimitivesAndCollections(boolean b) {
+        _autoApplyToPrimitivesAndCollections = b;
     }
 }
