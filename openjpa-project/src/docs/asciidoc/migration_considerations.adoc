@@ -131,6 +131,15 @@ This also holds for a `@Convert` with `disableConversion=true` and an `attribute
 Before, the annotation was ignored and the auto-apply converter of the attribute type was applied.
 The column of such an attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated, or the annotation removed.
 
+[[jpa_4.3_XmlConverters]]
+==== converter, convert and map-key-convert in orm.xml
+The `converter`, `convert` and `map-key-convert` elements of a mapping file are now applied (OPENJPA-3137).
+Before, they were ignored without a message.
+A `convert` element overrides a `@Convert` annotation of the same attribute, and a `converter` element replaces an annotated auto-apply converter of the same attribute type; `auto-apply="false"` turns off auto-apply of an annotated converter.
+The columns of the affected attributes now hold the converted values; existing rows must be migrated.
+A converter class that cannot be loaded or does not implement `AttributeConverter`, and a `convert` element without `converter` that does not disable the conversion, now fail at startup.
+Set `openjpa.Compatibility=ApplyXmlConverters=false` (default ``true``) to ignore these elements as before.
+
 [[jpa_4.3_AutoApplyExclusions]]
 ==== Auto-apply converters and @Enumerated, @Temporal and embedded id attributes
 As required by the specification, an auto-apply converter is no longer applied to an attribute annotated `@Enumerated` or `@Temporal` (or declared `enumerated` or `temporal` in the XML mapping), nor to the attributes of an `@EmbeddedId` class (OPENJPA-3152).
