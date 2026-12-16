@@ -1554,9 +1554,11 @@ void orderby_clause() #ORDERBY : { }
 }
 
 
+/* a path or variable followed by an operator starts a scalar_expression */
 void orderby_item() #ORDERBYITEM : { }
 {
-	(LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
+	(LOOKAHEAD(orderby_operand() scalar_operator()) scalar_expression()
+	 | LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
 	 | LOOKAHEAD(general_identification_variable()) general_identification_variable()
 	 | LOOKAHEAD(1) orderby_extension()
 	 | LOOKAHEAD(1) identification_variable()
@@ -1564,6 +1566,20 @@ void orderby_item() #ORDERBYITEM : { }
 	 )
 	    [ <ASC> #ASCENDING | <DESC> #DESCENDING ]
 	    [ LOOKAHEAD(<NULLS>) <NULLS> ( <FIRST> #NULLSFIRST | <LAST> #NULLSLAST ) ]
+}
+
+
+void orderby_operand() : { }
+{
+	LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
+	| LOOKAHEAD(general_identification_variable()) general_identification_variable()
+	| identification_variable()
+}
+
+
+void scalar_operator() : { }
+{
+	<PLUS> | <MINUS> | <TIMES> | <DIV> | <CONCAT_PIPE>
 }
 
 
