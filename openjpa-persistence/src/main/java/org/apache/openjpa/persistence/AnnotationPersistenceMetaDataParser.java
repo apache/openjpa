@@ -87,6 +87,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -161,8 +162,10 @@ import org.apache.openjpa.kernel.jpql.JPQLParser;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.meta.SourceTracker;
+import org.apache.openjpa.lib.util.ClassUtil;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
+import org.apache.openjpa.meta.AbstractMetaDataDefaults;
 import org.apache.openjpa.meta.AccessCode;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.DelegatingMetaDataFactory;
@@ -271,6 +274,14 @@ public class AnnotationPersistenceMetaDataParser
 
     // packages and their parse modes
     private final Map<Package, Integer> _pkgs = new HashMap<>();
+
+    // unnamed package-level sequence generators, the recipe for the default
+    // generator of the entities in the package
+    private final Map<Package, SequenceGenerator> _pkgSeqGens = new HashMap<>();
+
+    // names of the generators that declare no name and are named after the
+    // class that declares them
+    private final Set<String> _unnamedGens = new HashSet<>();
 
     // the class we were invoked to parse
     protected Class<?> _cls = null;
@@ -424,6 +435,8 @@ public class AnnotationPersistenceMetaDataParser
         _cls = null;
         _file = null;
         _pkgs.clear();
+        _pkgSeqGens.clear();
+        _unnamedGens.clear();
     }
 
     /**
@@ -774,6 +787,15 @@ public class AnnotationPersistenceMetaDataParser
             for (FieldMetaData fmd : meta.getDeclaredFields())
                 if (fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT)
                     parseMemberMappingAnnotations(fmd);
+            // after the mapping, which declares the table generators
+            for (FieldMetaData fmd : meta.getDeclaredFields()) {
+                if (fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
+                    parseDefaultGenerator(fmd);
+                }
+            }
+            if (entity != null) {
+                parseInheritedDefaultGenerators(meta);
+            }
         }
         return meta;
     }
@@ -1572,6 +1594,163 @@ public class AnnotationPersistenceMetaDataParser
     }
 
     /**
+     * A <code>GeneratedValue</code> of strategy <code>SEQUENCE</code> or
+     * <code>TABLE</code> that names no generator uses the generator named
+     * after the entity, if there is one, or else the default generator of
+     * the package, if the package declares one.
+     */
+    private void parseDefaultGenerator(FieldMetaData fmd) {
+        if (!SequenceMetaData.NAME_SYSTEM.equals(fmd.getValueSequenceName())) {
+            return;
+        }
+        Member member = getRepository().getMetaDataFactory().getDefaults().
+            getBackingMember(fmd);
+        GeneratedValue gen = getDefaultedGeneratedValue(member);
+        if (gen != null) {
+            setDefaultGenerator(fmd, gen.strategy(), false);
+        }
+    }
+
+    /**
+     * An id inherited from a mapped superclass whose
+     * <code>GeneratedValue</code> of strategy <code>SEQUENCE</code> or
+     * <code>TABLE</code> names no generator uses the generator named after
+     * the entity, if the entity declares one. Otherwise it keeps the
+     * generator of the mapped superclass.
+     */
+    private void parseInheritedDefaultGenerators(ClassMetaData meta) {
+        for (Class<?> sup = _cls.getSuperclass(); sup != null
+            && sup != Object.class && !sup.isAnnotationPresent(Entity.class);
+            sup = sup.getSuperclass()) {
+            if (!sup.isAnnotationPresent(MappedSuperclass.class)) {
+                continue;
+            }
+            List<Member> members = new ArrayList<>();
+            members.addAll(Arrays.asList(sup.getDeclaredFields()));
+            members.addAll(Arrays.asList(sup.getDeclaredMethods()));
+            for (Member member : members) {
+                GeneratedValue gen = getDefaultedGeneratedValue(member);
+                if (gen == null) {
+                    continue;
+                }
+                String name = AbstractMetaDataDefaults.getFieldName(member);
+                if (name == null || meta.getDeclaredField(name) != null) {
+                    continue;
+                }
+                FieldMetaData fmd = meta.getDefinedSuperclassField(name);
+                boolean added = fmd == null;
+                if (added) {
+                    fmd = meta.addDefinedSuperclassField(name, Object.class,
+                        Object.class);
+                }
+                if (!setDefaultGenerator(fmd, gen.strategy(), true) && added) {
+                    meta.removeDefinedSuperclassField(fmd);
+                }
+            }
+        }
+    }
+
+    /**
+     * The <code>GeneratedValue</code> of the given member if it has strategy
+     * <code>SEQUENCE</code> or <code>TABLE</code> and names no generator, or
+     * null.
+     */
+    private static GeneratedValue getDefaultedGeneratedValue(Member member) {
+        if (!(member instanceof AnnotatedElement el)) {
+            return null;
+        }
+        GeneratedValue gen = el.getAnnotation(GeneratedValue.class);
+        if (gen == null || !StringUtil.isEmpty(gen.generator())
+            || (gen.strategy() != GenerationType.SEQUENCE
+            && gen.strategy() != GenerationType.TABLE)) {
+            return null;
+        }
+        return gen;
+    }
+
+    /**
+     * Set the generator named after the entity being parsed as the value
+     * sequence of the given field. That is an unnamed generator of the
+     * entity, or else a generator created from the package recipe of the
+     * given strategy. A generator that declares the entity name as its name
+     * is used only if the <code>UseGeneratorNamedAfterEntity</code>
+     * compatibility option is set; it may then also be declared on another
+     * class, in which case the system sequence is used if there is none.
+     *
+     * @param inherited whether the field is inherited from a mapped
+     * superclass, which keeps its sequence unless the entity declares a
+     * generator named after itself
+     * @return whether the value sequence of the field was set
+     */
+    private boolean setDefaultGenerator(FieldMetaData fmd,
+        GenerationType strategy, boolean inherited) {
+        String name = getDefaultGeneratorName();
+        if (_unnamedGens.contains(name)) {
+            fmd.setValueSequenceName(name);
+            return true;
+        }
+        boolean named = getRepository().getConfiguration().
+            getCompatibilityInstance().getUseGeneratorNamedAfterEntity();
+        if (getRepository().getCachedSequenceMetaData(name) != null) {
+            if (named) {
+                fmd.setValueSequenceName(name);
+            }
+            return named;
+        }
+        // the recipe of the package of the GeneratedValue, which is the one
+        // of the mapped superclass for an inherited field
+        if (!inherited && addPackageGenerator(_cls.getPackage(), name, strategy)) {
+            fmd.setValueSequenceName(name);
+            return true;
+        }
+        if (named && !inherited) {
+            // the generator may be declared on a class not parsed yet
+            fmd.setValueSequenceName(name);
+            fmd.setValueSequenceFallbackName(SequenceMetaData.NAME_SYSTEM);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * The name of a generator that declares none, which is the name of the
+     * entity being parsed. Records that this generator was declared without
+     * a name.
+     */
+    protected String nameUnnamedGenerator() {
+        String name = getDefaultGeneratorName();
+        _unnamedGens.add(name);
+        return name;
+    }
+
+    /**
+     * The name of a generator that declares none, and the generator name of
+     * a <code>GeneratedValue</code> that names none: the entity name of the
+     * class being parsed.
+     */
+    protected String getDefaultGeneratorName() {
+        ClassMetaData meta = getRepository().getCachedMetaData(_cls);
+        return (meta == null) ? ClassUtil.getClassName(_cls) : meta.getTypeAlias();
+    }
+
+    /**
+     * Add a generator of the given name from the unnamed generator the given
+     * package declares for the given strategy.
+     *
+     * @return false if the package declares no such generator
+     */
+    protected boolean addPackageGenerator(Package pkg, String name,
+        GenerationType strategy) {
+        SequenceGenerator gen = (pkg == null || strategy != GenerationType.SEQUENCE)
+            ? null : _pkgSeqGens.get(pkg);
+        if (gen == null) {
+            return false;
+        }
+        parseSequenceGenerator(pkg, gen, name);
+        return true;
+    }
+
+    /**
      * Return the value strategy for the given generator, or -1 if the
      * strategy depends on the <code>GenerationType</code> rather than the
      * generator name.
@@ -1996,9 +2175,22 @@ public class AnnotationPersistenceMetaDataParser
     private void parseSequenceGenerator(AnnotatedElement el,
         SequenceGenerator gen) {
         String name = gen.name();
-        if (StringUtil.isEmpty(name))
-            throw new MetaDataException(_loc.get("no-seq-name", el));
+        if (StringUtil.isEmpty(name)) {
+            if (el instanceof Package pkg) {
+                // the recipe for the default generator of the package
+                _pkgSeqGens.put(pkg, gen);
+                return;
+            }
+            name = nameUnnamedGenerator();
+        }
+        parseSequenceGenerator(el, gen, name);
+    }
 
+    /**
+     * Parse @SequenceGenerator under the given generator name.
+     */
+    private void parseSequenceGenerator(AnnotatedElement el,
+        SequenceGenerator gen, String name) {
         if (_log.isTraceEnabled())
             _log.trace(_loc.get("parse-sequence", name));
 

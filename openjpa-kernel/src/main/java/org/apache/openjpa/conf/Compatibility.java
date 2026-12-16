@@ -90,6 +90,7 @@ public class Compatibility {
     private boolean _updatedReservedWords = true; // OPENJPA-3074
     private boolean _compareConvertedValuesByEquals = true; // OPENJPA-3106
     private boolean _applyEntityResultOptimisticLock = false; // OPENJPA-3150
+    private boolean _useGeneratorNamedAfterEntity = false; // OPENJPA-3149
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1169,5 +1170,31 @@ public class Compatibility {
      */
     public void setApplyEntityResultOptimisticLock(boolean b) {
         _applyEntityResultOptimisticLock = b;
+    }
+
+    /**
+     * Whether a <code>GeneratedValue</code> of strategy <code>SEQUENCE</code>
+     * or <code>TABLE</code> that names no generator uses a generator that
+     * declares the entity name as its name, as the specification requires.
+     * Defaults to false: such a field takes its values from the system
+     * sequence, as before 4.3.0, so that an existing generator that was
+     * never referenced does not start to hand out values already in use.
+     * A generator that declares no name, or one created from an unnamed
+     * generator of the package, is used in either case.
+     *
+     * @since 4.3.0
+     */
+    public boolean getUseGeneratorNamedAfterEntity() {
+        return _useGeneratorNamedAfterEntity;
+    }
+
+    /**
+     * Whether a <code>GeneratedValue</code> that names no generator uses a
+     * generator that declares the entity name as its name.
+     *
+     * @since 4.3.0
+     */
+    public void setUseGeneratorNamedAfterEntity(boolean b) {
+        _useGeneratorNamedAfterEntity = b;
     }
 }

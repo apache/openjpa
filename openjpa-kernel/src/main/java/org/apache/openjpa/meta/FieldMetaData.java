@@ -239,6 +239,7 @@ public class FieldMetaData
     private int _upStrategy = -1;
     private String _seqName = ClassMetaData.DEFAULT_STRING;
     private SequenceMetaData _seqMeta = null;
+    private String _seqFallback = null;
 
     // inverses
     private String _mappedBy = null;
@@ -1085,6 +1086,7 @@ public class FieldMetaData
     public void setValueSequenceName(String seqName) {
         _seqName = seqName;
         _seqMeta = null;
+        _seqFallback = null;
         if (seqName != null)
             setValueStrategy(ValueStrategies.SEQUENCE);
     }
@@ -1093,10 +1095,48 @@ public class FieldMetaData
      * Metadata for the value sequence.
      */
     public SequenceMetaData getValueSequenceMetaData() {
-        if (_seqMeta == null && getValueSequenceName() != null)
-            _seqMeta = getRepository().getSequenceMetaData(_owner,
-                getValueSequenceName(), true);
+        if (_seqMeta == null && getValueSequenceName() != null) {
+            MetaDataRepository repos = getRepository();
+            _seqMeta = repos.getSequenceMetaData(_owner,
+                getValueSequenceName(), _seqFallback == null);
+            if (_seqMeta == null) {
+                // the sequence may be declared by a persistent type that is
+                // not loaded yet
+                ClassLoader loader = _owner.getEnvClassLoader();
+                for (Class<?> type : repos.loadPersistentTypes(false, loader)) {
+                    repos.getMetaData(type, loader, false);
+                }
+                _seqMeta = repos.getSequenceMetaData(_owner,
+                    getValueSequenceName(), false);
+            }
+            if (_seqMeta == null) {
+                _seqMeta = repos.getSequenceMetaData(_owner, _seqFallback,
+                    true);
+            }
+        }
         return _seqMeta;
+    }
+
+    /**
+     * The name of the sequence to use if there is no sequence of the value
+     * sequence name, or null if that sequence must exist.
+     *
+     * @since 4.3.0
+     */
+    public String getValueSequenceFallbackName() {
+        return _seqFallback;
+    }
+
+    /**
+     * The name of the sequence to use if there is no sequence of the value
+     * sequence name, or null if that sequence must exist. Set it after the
+     * value sequence name, which resets it.
+     *
+     * @since 4.3.0
+     */
+    public void setValueSequenceFallbackName(String seqName) {
+        _seqFallback = seqName;
+        _seqMeta = null;
     }
 
     /**
@@ -2743,6 +2783,7 @@ public class FieldMetaData
         if (ClassMetaData.DEFAULT_STRING.equals(_seqName)) {
             _seqName = field.getValueSequenceName();
             _seqMeta = null;
+            _seqFallback = field.getValueSequenceFallbackName();
         }
         if (ClassMetaData.DEFAULT_STRING.equals(_inverse))
             _inverse = field.getInverse();
