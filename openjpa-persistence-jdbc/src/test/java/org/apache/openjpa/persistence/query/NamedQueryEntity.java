@@ -21,11 +21,15 @@ package org.apache.openjpa.persistence.query;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.NamedQuery;
 
 @Entity
 @NamedQuery(name="NamedQueryEntity.namedQuery",
     query="select o from NamedQueryEntity o where o.stringField = 'foo'")
+@NamedQuery(name="NamedQueryEntity.lockedQuery",
+    query="select o from NamedQueryEntity o",
+    lockMode=LockModeType.PESSIMISTIC_WRITE)
 public class NamedQueryEntity {
     @Id @GeneratedValue
     private Integer id;

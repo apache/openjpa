@@ -993,7 +993,7 @@ public class InMemoryExpressionFactory
 
     @Override
     public Value newFunction(String functionName, Class<?> resultType, Value... args) {
-        throw new AbstractMethodError();
+        throw new UnsupportedException(_loc.get("in-mem-function", functionName));
     }
 
     @Override

@@ -39,6 +39,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.Stack;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import org.apache.openjpa.conf.Compatibility;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
@@ -92,6 +93,11 @@ public class JPQLExpressionBuilder
 
     private static final int VAR_PATH = 1;
     private static final int VAR_ERROR = 2;
+
+    // name of a database function in FUNCTION(name, args...): an identifier,
+    // optionally qualified by a schema or package name
+    private static final Pattern FUNCTION_NAME =
+        Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*(\\.[A-Za-z_][A-Za-z0-9_$]*)*");
 
     private static final Localizer _loc = Localizer.forPackage
         (JPQLExpressionBuilder.class);
@@ -1751,16 +1757,40 @@ public class JPQLExpressionBuilder
             	return factory.newTypecastAsNumber(getValue(firstChild(node)),
             			resolveNumberTargetType((TypecastAsNumberPart) eval(secondChild(node))));
 
+            case JJTFUNCTIONINVOCATION:
+                return getFunctionInvocation(node);
+
             case JJTIDFUNCTION:
-            	return factory.getNativeObjectId(getValue(firstChild(node)));
+            	return factory.getNativeObjectId(getIdOrVersionArgument(node, "ID"));
 
             case JJTVERSIONFUNCTION:
-            	return factory.version(getValue(firstChild(node)));
+            	return factory.version(getIdOrVersionArgument(node, "VERSION"));
 
             default:
                 throw parseException(EX_FATAL, "bad-tree",
                     new Object[]{ node }, null);
         }
+    }
+
+    /**
+     * Returns the argument of an ID() or VERSION() function. A path argument
+     * must end in a one-to-one or many-to-one relationship field.
+     */
+    private Value getIdOrVersionArgument(JPQLNode node, String function) {
+        JPQLNode arg = firstChild(node);
+        if (arg.id != JJTPATH) {
+            return getValue(arg);
+        }
+
+        Path path = getPath(arg);
+        FieldMetaData last = path.last();
+        if (last == null || last.isEmbedded()
+            || (last.getDeclaredTypeCode() != JavaTypes.PC
+            && last.getDeclaredTypeCode() != JavaTypes.PC_UNTYPED)) {
+            throw parseException(EX_USER, "bad-id-version-path",
+                new Object[]{ function, assemble(arg) }, null);
+        }
+        return path;
     }
 
     private boolean useContains(boolean not, Value val1, Value val2, JPQLNode node) {
@@ -2525,6 +2555,25 @@ public class JPQLExpressionBuilder
             vals[i] = eval(node.children[i]);
 
         return factory.coalesceExpression((Value[]) vals);
+    }
+
+    /**
+     * Translate FUNCTION(name, args...) into a call of the database function
+     * of the given name. The result type is not known, so it is Object
+     * unless the context sets an implicit type.
+     */
+    private Value getFunctionInvocation(JPQLNode node) {
+        String name = trimQuotes(firstChild(node).text);
+        if (!FUNCTION_NAME.matcher(name).matches()) {
+            throw parseException(EX_USER, "bad-function-name",
+                new Object[]{ name }, null);
+        }
+        int nChild = node.getChildCount();
+        Value[] args = new Value[nChild - 1];
+        for (int i = 1; i < nChild; i++) {
+            args[i - 1] = getValue(node.children[i]);
+        }
+        return factory.newFunction(name, Object.class, args);
     }
 
     private Value getNullIfExpression(JPQLNode node) {
