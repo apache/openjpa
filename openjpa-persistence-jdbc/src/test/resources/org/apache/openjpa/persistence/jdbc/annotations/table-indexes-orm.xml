@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd"
+    version="3.2">
+
+    <package>org.apache.openjpa.persistence.jdbc.annotations</package>
+    <entity class="EntityWithTableIndices" metadata-complete="true">
+        <table name="IDX_X_OWNER">
+            <index name="IDX_X_OWNER_LABEL" column-list="X_LABEL"/>
+        </table>
+        <secondary-table name="IDX_X_OWNER_SEC">
+            <index name="IDX_X_SEC_EXTRA" column-list="X_EXTRA"/>
+        </secondary-table>
+        <attributes>
+            <id name="id">
+                <column name="X_ID"/>
+                <generated-value strategy="TABLE" generator="IdxXOwnerGen"/>
+                <table-generator name="IdxXOwnerGen" table="IDX_X_OWNER_GEN"
+                    pk-column-name="X_GEN_NAME" value-column-name="X_GEN_VAL">
+                    <index name="IDX_X_GEN_VAL" column-list="X_GEN_VAL"/>
+                </table-generator>
+            </id>
+            <basic name="label">
+                <column name="X_LABEL"/>
+            </basic>
+            <basic name="extra">
+                <column name="X_EXTRA" table="IDX_X_OWNER_SEC"/>
+            </basic>
+            <many-to-many name="related">
+                <join-table name="IDX_X_OWNER_REL">
+                    <join-column name="X_OWNER_ID"/>
+                    <inverse-join-column name="X_REL_ID"/>
+                    <index name="IDX_X_REL_PAIR" column-list="X_REL_ID, X_OWNER_ID" unique="true"/>
+                </join-table>
+            </many-to-many>
+            <element-collection name="tags">
+                <column name="X_TAG"/>
+                <collection-table name="IDX_X_OWNER_TAGS">
+                    <join-column name="X_OWNER_ID"/>
+                    <index name="IDX_X_TAGS_TAG" column-list="X_TAG"/>
+                </collection-table>
+            </element-collection>
+        </attributes>
+    </entity>
+</entity-mappings>

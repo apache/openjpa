@@ -107,6 +107,13 @@ This also holds for a `@Convert` with `disableConversion=true` and an `attribute
 Before, the annotation was ignored and the auto-apply converter of the attribute type was applied.
 The column of such an attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated, or the annotation removed.
 
+[[jpa_4.3_AutoApplyExclusions]]
+==== Auto-apply converters and @Enumerated, @Temporal and embedded id attributes
+As required by the specification, an auto-apply converter is no longer applied to an attribute annotated `@Enumerated` or `@Temporal` (or declared `enumerated` or `temporal` in the XML mapping), nor to the attributes of an `@EmbeddedId` class (OPENJPA-3152).
+Before, the auto-apply converter of the attribute type was applied; for an `@Enumerated` attribute this failed with a [class]``ClassCastException`` when the entity was stored.
+The column of an `@Temporal` or embedded id attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated.
+A converter set explicitly with `@Convert` on such an attribute is still applied.
+
 [[jpa_4.3_GenerateSchemaDefaultAction]]
 ==== Persistence.generateSchema without a database action
 As required by the specification, `Persistence.generateSchema` and `PersistenceProvider.generateSchema` no longer create the tables when neither `jakarta.persistence.schema-generation.database.action` nor `jakarta.persistence.schema-generation.scripts.action` is given (OPENJPA-3143).
@@ -155,6 +162,13 @@ On databases whose `AVG` returns the type of an integral argument, such as Derby
 On databases whose `POWER` returns the type of its base, such as DB2 and SQL Server, an integral base is cast to `DOUBLE` in the same way.
 The new dictionary properties `RequiresCastForAverage` and `RequiresCastForPower` control these casts.
 
+[[jpa_4.3_EntityGraphSubgraphType]]
+==== Type of an entity graph subgraph
+A subgraph added with `addSubgraph`, `addElementSubgraph(String)` or `addKeySubgraph` without an explicit type now has the element type of a collection or map attribute, or the key type of a map attribute for a key subgraph (OPENJPA-3135).
+Before, it had the type of the attribute, such as `java.util.List`, and adding an attribute node to it failed.
+For a relation with a `targetEntity` on a field of an interface type, the subgraph has the target entity type.
+These methods, `addElementSubgraph(PluralAttribute)` and `addMapKeySubgraph` now throw `IllegalArgumentException` when the subgraph type is not an entity, embeddable or mapped superclass, and `addKeySubgraph` throws it for an attribute that is not a map.
+
 [[jpa_4.3_TransactionTimeout]]
 ==== EntityTransaction timeout
 `EntityTransaction.setTimeout` no longer sets the query timeout of the entity manager (OPENJPA-3125).
@@ -162,6 +176,50 @@ Before, a transaction timeout of 5 seconds became a query timeout of 5 milliseco
 The value is now kept as a hint in seconds and returned by `getTimeout`, and `setTimeout(null)` clears it.
 A resource-local transaction has no timeout that OpenJPA can apply, so the hint does not limit the transaction.
 `getTimeout` no longer returns the query timeout; use `FetchPlan.setQueryTimeout` or the `jakarta.persistence.query.timeout` hint to set a query timeout.
+
+[[jpa_4.3_DatabaseActionValidate]]
+==== Schema generation database action validate
+The value `validate` of `jakarta.persistence.schema-generation.database.action` is now accepted, as required by the specification (OPENJPA-3141).
+Before, it was rejected with a [class]``ParseException`` when the [class]``EntityManagerFactory`` was created.
+The schema is validated against the mappings like `openjpa.jdbc.SynchronizeMappings=validate(ForeignKeys=true)` and `SchemaManager.validate()` do, when the first [class]``EntityManager`` is created, and a mismatch, such as a missing column, is reported with an [class]``ArgumentException``.
+As long as the validation fails, it is run again and the mismatch is reported by every further call to [class]``createEntityManager``.
+The database is not changed: a `buildSchema` or `refresh` action set in `openjpa.jdbc.SynchronizeMappings` is not run when `database.action` is `validate`.
+
+[[jpa_4.3_TreatPath]]
+==== Criteria TREAT of a path
+`CriteriaBuilder.treat(Path, Class)` now narrows a path that is not a `Root` or a `Join`, such as a single-valued association navigated with `get()`, as required by section 6.3.7 of the specification (OPENJPA-3161).
+Attributes of the target type can be navigated from the narrowed path.
+A predicate that uses the narrowed path is false for an instance that is not of the target type or of one of its subtypes, as in JPQL, where `TREAT` applies to the predicate that uses it; used only in the selection, the narrowed path restricts the query to such instances.
+Before, it threw [class]``UnsupportedOperationException``.
+A target type that is not a subtype of the type of the path is rejected with [class]``IllegalArgumentException``.
+`TREAT` of the key of a map join, and of a path reached from a join correlated to an outer query, still throws [class]``UnsupportedOperationException``.
+
+[[jpa_4.3_QueryLockModeOutsideTransaction]]
+==== Lock mode of a query outside a transaction
+`Query.setLockMode` with a lock mode other than `NONE` no longer requires an active transaction (OPENJPA-3129).
+As required by the specification, a `TransactionRequiredException` is thrown when such a query is executed without an active transaction.
+This applies to a lock mode set with `setLockMode`, with the `lockMode` of a named query or with a read lock hint.
+Before, `setLockMode` threw the `TransactionRequiredException` at once, and a named query with a pessimistic lock mode failed on execution with an `InvalidStateException`.
+The read lock level a query takes on from a transaction with `openjpa.Optimistic=false` does not count as a lock mode set for the query, so such a query can still be executed after the transaction has ended.
+`FetchPlan.setReadLockMode` still requires an active transaction.
+
+[[jpa_4.3_ResultSetMappingLockModeAndType]]
+==== Lock mode of @EntityResult and type of @ColumnResult
+A native query executed in a transaction now obtains the `lockMode` of an `@EntityResult`, or the `lock-mode` of an `entity-result` in `orm.xml`, on the entities it returns, if it is `PESSIMISTIC_READ`, `PESSIMISTIC_WRITE`, `PESSIMISTIC_FORCE_INCREMENT`, `OPTIMISTIC_FORCE_INCREMENT` or `WRITE` (OPENJPA-3150).
+With `PESSIMISTIC_READ` or `PESSIMISTIC_WRITE` this means one additional `SELECT ... FOR UPDATE` per returned entity while the result is read.
+`OPTIMISTIC` (the default lock mode) and `READ` are not obtained, so a mapping that does not set a lock mode loads its entities without a lock, as before.
+Set `openjpa.Compatibility=ApplyEntityResultOptimisticLock=true` (default ``false``) to obtain them as well, as the specification requires.
+The entities are then checked for concurrent changes of their version at commit, which for a versioned entity means one additional `SELECT` of the version per returned entity, and with `openjpa.LockManager=pessimistic` their rows are locked.
+`NONE` never obtains a lock, and outside a transaction no lock is obtained.
+A scalar `@ColumnResult` with a `type`, or a `column-result` with a `class`, now returns the column value as that Java type, for example as `Integer` instead of `Long` for a `BIGINT` column.
+Before, the lock mode and the type were both ignored.
+
+[[jpa_4.3_TableIndexes]]
+==== Indexes of secondary tables, collection tables, join tables and table generators
+Schema generation now creates the indexes declared with the `indexes` member of `@SecondaryTable`, `@CollectionTable`, `@JoinTable` and `@TableGenerator`, and with the `index` element of `table`, `secondary-table`, `join-table`, `collection-table` and `table-generator` in a mapping file (OPENJPA-3148).
+Before, the indexes of `@SecondaryTable`, `@CollectionTable` and `@TableGenerator` were ignored and `@JoinTable` indexes failed the mapping.
+In a mapping file, an `index` element of `table`, `secondary-table` or `table-generator` failed the mapping, and one of `join-table` or `collection-table` was taken as the OpenJPA index of the attribute, without its `column-list`.
+An index on columns that already have an index, such as the index OpenJPA creates on join columns, is merged into the existing one, as for `@Table`.
 
 [[jpa_4.3_FunctionInvocation]]
 ==== FUNCTION in JPQL

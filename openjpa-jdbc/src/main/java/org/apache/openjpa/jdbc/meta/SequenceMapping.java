@@ -19,6 +19,8 @@
 package org.apache.openjpa.jdbc.meta;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -29,6 +31,7 @@ import org.apache.openjpa.jdbc.kernel.ClassTableJDBCSeq;
 import org.apache.openjpa.jdbc.kernel.NativeJDBCSeq;
 import org.apache.openjpa.jdbc.kernel.TableJDBCSeq;
 import org.apache.openjpa.jdbc.kernel.ValueTableJDBCSeq;
+import org.apache.openjpa.jdbc.schema.Index;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.kernel.Seq;
 import org.apache.openjpa.lib.conf.PluginValue;
@@ -79,6 +82,7 @@ public class SequenceMapping extends SequenceMetaData {
     private String _primaryKeyValue = null;
     private DBIdentifier[] _uniqueColumns   = null;
     private DBIdentifier _uniqueConstraintName = DBIdentifier.NULL;
+    private List<Index> _indexes = null;
 
     /**
      * @deprecated
@@ -233,6 +237,18 @@ public class SequenceMapping extends SequenceMetaData {
     	return _uniqueColumns;
     }
 
+    /**
+     * Add an index to the sequence table. The index carries the name,
+     * uniqueness and column names; it is created on the table of a
+     * {@link TableJDBCSeq} when the sequence is instantiated.
+     */
+    public void addIndex(Index idx) {
+        if (_indexes == null) {
+            _indexes = new ArrayList<>();
+        }
+        _indexes.add(idx);
+    }
+
 
     @Override
     protected PluginValue newPluginValue(String property) {
@@ -260,7 +276,13 @@ public class SequenceMapping extends SequenceMetaData {
     protected Seq instantiate(ClassLoader envLoader) {
         SequenceMapping fallback = tableSequenceFallback();
         if (fallback == null) {
-            return super.instantiate(envLoader);
+            Seq seq = super.instantiate(envLoader);
+            if (_indexes != null && seq instanceof TableJDBCSeq tableSeq) {
+                for (Index idx : _indexes) {
+                    tableSeq.addIndex(idx);
+                }
+            }
+            return seq;
         }
         JDBCConfiguration conf = (JDBCConfiguration) getRepository().getConfiguration();
         Log log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
