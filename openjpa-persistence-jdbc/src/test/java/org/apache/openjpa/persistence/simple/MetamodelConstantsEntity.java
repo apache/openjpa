@@ -21,6 +21,8 @@ package org.apache.openjpa.persistence.simple;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.NamedAttributeNode;
+import jakarta.persistence.NamedEntityGraph;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
@@ -38,6 +40,7 @@ import jakarta.persistence.SqlResultSetMapping;
 @NamedNativeQuery(name = "MetamodelConstantsEntity.findNative",
     query = "SELECT * FROM MetamodelConstantsEntity",
     resultClass = MetamodelConstantsEntity.class)
+@NamedEntityGraph(name = "MetamodelConstantsEntity.withName", attributeNodes = @NamedAttributeNode("name"))
 public class MetamodelConstantsEntity {
 
     @Id

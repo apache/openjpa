@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.persistence.simple;
 
+import jakarta.persistence.EntityGraph;
+import jakarta.persistence.TypedQueryReference;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
 import jakarta.persistence.metamodel.StaticMetamodel;
@@ -45,4 +47,16 @@ public class MetamodelConstantsEntity_ {
     // JPA 3.2: Result set mapping constants
     public static final String MAPPING_METAMODEL_CONSTANTS_ENTITY_RESULT_MAPPING =
         "MetamodelConstantsEntity.resultMapping";
+
+    // JPA 3.2: Named entity graph constants
+    public static final String GRAPH_METAMODEL_CONSTANTS_ENTITY_WITH_NAME =
+        "MetamodelConstantsEntity.withName";
+
+    // JPA 3.2: Named query references
+    public static volatile TypedQueryReference<Object> _MetamodelConstantsEntity_findAll_;
+    public static volatile TypedQueryReference<Object> _MetamodelConstantsEntity_findByName_;
+    public static volatile TypedQueryReference<MetamodelConstantsEntity> _MetamodelConstantsEntity_findNative_;
+
+    // JPA 3.2: Named entity graphs
+    public static volatile EntityGraph<MetamodelConstantsEntity> _MetamodelConstantsEntity_withName;
 }

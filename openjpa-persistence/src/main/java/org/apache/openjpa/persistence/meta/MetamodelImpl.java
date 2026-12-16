@@ -27,13 +27,18 @@ import java.lang.reflect.Field;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
+import jakarta.persistence.EntityGraph;
+import jakarta.persistence.TypedQueryReference;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.EmbeddableType;
 import jakarta.persistence.metamodel.EntityType;
@@ -73,6 +78,8 @@ public class MetamodelImpl implements Metamodel, Resolver {
     private Map<Class<?>, EmbeddableType<?>> _embeddables = new HashMap<>();
     private Map<Class<?>, MappedSuperclassType<?>> _mappedsupers = new HashMap<>();
     private Map<Class<?>, Types.PseudoEntity<?>> _pseudos = new HashMap<>();
+    // TypedQueryReference and EntityGraph fields of the metamodel classes, with their managed types
+    private final Map<Field, Class<?>> _namedReferenceFields = new LinkedHashMap<>();
 
     private static Localizer _loc = Localizer.forPackage(MetamodelImpl.class);
 
@@ -395,8 +402,13 @@ public class MetamodelImpl implements Metamodel, Resolver {
                 populateManagedTypeField(mf, type);
                 continue;
             }
+            if (TypedQueryReference.class.isAssignableFrom(mf.getType())
+                || EntityGraph.class.isAssignableFrom(mf.getType())) {
+                // set by populateNamedReferences
+                _namedReferenceFields.put(mf, cls);
+                continue;
+            }
             if (!Attribute.class.isAssignableFrom(mf.getType())) {
-                // such as TypedQueryReference or EntityGraph of other generators
                 Log log = repos.getLog();
                 if (log.isTraceEnabled()) {
                     log.trace(_loc.get("meta-field-not-param", mcls, mf.getName(),
@@ -423,6 +435,133 @@ public class MetamodelImpl implements Metamodel, Resolver {
                         .getMessage(), e);
             }
         }
+    }
+
+    /**
+     * Sets the JPA 3.2 TypedQueryReference and EntityGraph fields of the canonical metamodel
+     * classes. A field is matched to the named query or named entity graph whose name gives the
+     * name of the field, as derived by {@link #toQueryReferenceFieldName(String)} and
+     * {@link #toEntityGraphFieldName(String)}. If several names give the same field name, the
+     * one declared by the managed type of the metamodel class is taken; if that does not decide,
+     * the field is left unset. The suppliers are only called if a metamodel class declares a
+     * field of the respective type.
+     *
+     * @param queries the named queries with the classes that declare them
+     * @param graphs the named entity graphs with their entity types
+     */
+    public void populateNamedReferences(Supplier<? extends Collection<NamedReference>> queries,
+            Supplier<? extends Collection<NamedReference>> graphs) {
+        Map<String, List<NamedReference>> queryFields = null;
+        Map<String, List<NamedReference>> graphFields = null;
+        for (Map.Entry<Field, Class<?>> entry : _namedReferenceFields.entrySet()) {
+            Field mf = entry.getKey();
+            List<NamedReference> candidates;
+            if (TypedQueryReference.class.isAssignableFrom(mf.getType())) {
+                if (queryFields == null) {
+                    queryFields = byFieldName(queries.get(), true);
+                }
+                candidates = queryFields.get(mf.getName());
+            } else {
+                if (graphFields == null) {
+                    graphFields = byFieldName(graphs.get(), false);
+                }
+                candidates = graphFields.get(mf.getName());
+            }
+            NamedReference ref = selectNamedReference(mf, entry.getValue(), candidates);
+            if (ref == null || !mf.getType().isInstance(ref.value())) {
+                continue;
+            }
+            try {
+                mf.set(null, ref.value());
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    private static Map<String, List<NamedReference>> byFieldName(Collection<NamedReference> refs,
+            boolean query) {
+        Map<String, List<NamedReference>> result = new HashMap<>();
+        for (NamedReference ref : refs) {
+            String fieldName = query ? toQueryReferenceFieldName(ref.name()) : toEntityGraphFieldName(ref.name());
+            result.computeIfAbsent(fieldName, k -> new ArrayList<>()).add(ref);
+        }
+        return result;
+    }
+
+    /**
+     * Selects the named query or graph for a field of the metamodel class of the given managed
+     * type among those whose names give the name of the field. Returns null and logs a warning
+     * if the choice is ambiguous.
+     */
+    private NamedReference selectNamedReference(Field mf, Class<?> managedType,
+            List<NamedReference> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            return null;
+        }
+        if (candidates.size() == 1) {
+            return candidates.get(0);
+        }
+        NamedReference declared = null;
+        for (NamedReference ref : candidates) {
+            if (ref.declaringType() == managedType) {
+                if (declared != null) {
+                    declared = null;
+                    break;
+                }
+                declared = ref;
+            }
+        }
+        if (declared == null) {
+            List<String> names = new ArrayList<>();
+            for (NamedReference ref : candidates) {
+                names.add(ref.name());
+            }
+            Log log = repos.getLog();
+            if (log.isWarnEnabled()) {
+                log.warn(_loc.get("meta-field-ambiguous-name", mf.getDeclaringClass().getName(), mf.getName(),
+                    names).getMessage());
+            }
+        }
+        return declared;
+    }
+
+    /**
+     * A named query or named entity graph to set in the fields of the canonical metamodel classes.
+     *
+     * @param name the name of the query or graph
+     * @param declaringType the class that declares the query, or the entity type of the graph;
+     * null if not known
+     * @param value the TypedQueryReference or EntityGraph
+     */
+    public record NamedReference(String name, Class<?> declaringType, Object value) {
+    }
+
+    /**
+     * Gets the name of the JPA 3.2 metamodel field that holds the TypedQueryReference of the
+     * named query of the given name: the name with any character that is not allowed in a Java
+     * identifier replaced by an underscore, enclosed in underscores.
+     */
+    public static String toQueryReferenceFieldName(String queryName) {
+        return toEntityGraphFieldName(queryName) + '_';
+    }
+
+    /**
+     * Gets the name of the JPA 3.2 metamodel field that holds the named entity graph of the
+     * given name: the name with any character that is not allowed in a Java identifier replaced
+     * by an underscore, prefixed with an underscore.
+     */
+    public static String toEntityGraphFieldName(String graphName) {
+        StringBuilder sb = new StringBuilder("_");
+        for (int i = 0; i < graphName.length(); i++) {
+            char c = graphName.charAt(i);
+            if (Character.isJavaIdentifierPart(c) && !Character.isIdentifierIgnorable(c)) {
+                sb.append(c);
+            } else {
+                sb.append('_');
+            }
+        }
+        return sb.toString();
     }
 
     /**

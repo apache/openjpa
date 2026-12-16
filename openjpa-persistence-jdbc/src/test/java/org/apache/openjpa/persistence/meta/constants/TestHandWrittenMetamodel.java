@@ -19,9 +19,10 @@
 package org.apache.openjpa.persistence.meta.constants;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import jakarta.persistence.EntityGraph;
 import jakarta.persistence.metamodel.Metamodel;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -34,17 +35,34 @@ import org.junit.jupiter.api.Test;
 class TestHandWrittenMetamodel extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(MetamodelBook.class, MetamodelPart.class);
+        setUp(MetamodelBook.class, MetamodelPart.class, MetamodelClashA.class, MetamodelClashB.class);
     }
 
     @Test
-    void fieldsOtherThanAttributesAreSkipped() {
+    void namedQueryAndEntityGraphFieldsArePopulated() {
         Metamodel mm = emf.getMetamodel();
         assertSame(mm.entity(MetamodelBook.class), MetamodelBook_.class_);
         assertEquals("title", MetamodelBook_.title.getName());
         assertEquals("MetamodelBook.all", MetamodelBook_.QUERY_METAMODEL_BOOK_ALL);
-        assertNull(MetamodelBook_._MetamodelBook_all_);
-        assertNull(MetamodelBook_._MetamodelBook_graph);
+        assertEquals("MetamodelBook.all", MetamodelBook_._MetamodelBook_all_.getName());
+        assertSame(emf.getNamedEntityGraphs(MetamodelBook.class).get("MetamodelBook.graph"),
+            MetamodelBook_._MetamodelBook_graph);
+    }
+
+    @Test
+    void queryFieldOfSameNameIsTheQueryOfItsClass() {
+        emf.getMetamodel();
+        assertEquals("MetamodelClash.find", MetamodelClashA_._MetamodelClash_find_.getName());
+        assertEquals("MetamodelClash_find", MetamodelClashB_._MetamodelClash_find_.getName());
+    }
+
+    @Test
+    void graphWithoutNameIsNamedAfterEntity() {
+        emf.getMetamodel();
+        EntityGraph<MetamodelClashA> graph = MetamodelClashA_._MetamodelClashA;
+        assertNotNull(graph);
+        assertEquals(MetamodelClashA_.GRAPH_METAMODEL_CLASH_A, graph.getName());
+        assertSame(emf.getNamedEntityGraphs(MetamodelClashA.class).get("MetamodelClashA"), graph);
     }
 
     @Test

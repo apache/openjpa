@@ -25,6 +25,8 @@ import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.NamedAttributeNode;
+import jakarta.persistence.NamedEntityGraph;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
@@ -32,12 +34,14 @@ import jakarta.persistence.SqlResultSetMapping;
 
 @Entity
 @NamedQueries({
-    @NamedQuery(name = "MetamodelItem.byName", query = "SELECT i FROM MetamodelItem i WHERE i.name = :name"),
+    @NamedQuery(name = "MetamodelItem.byName", query = "SELECT i FROM MetamodelItem i WHERE i.name = :name",
+        resultClass = MetamodelItem.class),
     @NamedQuery(name = "MetamodelItem.all", query = "SELECT i FROM MetamodelItem i")
 })
 @NamedNativeQuery(name = "MetamodelItem.native", query = "SELECT NAME FROM MetamodelItem",
     resultSetMapping = "MetamodelItem.names")
 @SqlResultSetMapping(name = "MetamodelItem.names", columns = @ColumnResult(name = "NAME"))
+@NamedEntityGraph(name = "MetamodelItem.withTags", attributeNodes = @NamedAttributeNode("tags"))
 public class MetamodelItem extends MetamodelBase {
     private String name;
 

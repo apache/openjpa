@@ -19,12 +19,14 @@
 package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
+import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.metamodel.EntityType;
@@ -69,6 +71,31 @@ class TestMetamodelConstants extends SingleEMFTestCase {
         assertTrue(Modifier.isStatic(mod), "Should be static");
         assertTrue(Modifier.isFinal(mod), "Should be final");
         assertEquals(String.class, f.getType());
+    }
+
+    @Test
+    void graphConstantNamesGraphOfField() {
+        emf.getMetamodel();
+        EntityGraph<?> graph = emf.getNamedEntityGraphs(MetamodelConstantsEntity.class)
+            .get(MetamodelConstantsEntity_.GRAPH_METAMODEL_CONSTANTS_ENTITY_WITH_NAME);
+        assertNotNull(graph);
+        assertSame(graph, MetamodelConstantsEntity_._MetamodelConstantsEntity_withName);
+    }
+
+    @Test
+    void namedReferenceFieldsArePopulated() {
+        emf.getMetamodel();
+        assertEquals("MetamodelConstantsEntity.findAll",
+            MetamodelConstantsEntity_._MetamodelConstantsEntity_findAll_.getName());
+        assertEquals("MetamodelConstantsEntity.findByName",
+            MetamodelConstantsEntity_._MetamodelConstantsEntity_findByName_.getName());
+        assertEquals(MetamodelConstantsEntity.class,
+            MetamodelConstantsEntity_._MetamodelConstantsEntity_findNative_.getResultType());
+        EntityGraph<MetamodelConstantsEntity> graph = MetamodelConstantsEntity_._MetamodelConstantsEntity_withName;
+        assertNotNull(graph);
+        assertEquals("MetamodelConstantsEntity.withName", graph.getName());
+        assertSame(emf.getNamedEntityGraphs(MetamodelConstantsEntity.class)
+            .get("MetamodelConstantsEntity.withName"), graph);
     }
 
     @Test

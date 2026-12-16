@@ -22,21 +22,29 @@
 
 package org.apache.openjpa.persistence.meta.constants;
 
+import jakarta.persistence.EntityGraph;
+import jakarta.persistence.TypedQueryReference;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.ListAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
+import java.lang.Object;
 import java.lang.String;
 
 @jakarta.persistence.metamodel.StaticMetamodel
 (value=org.apache.openjpa.persistence.meta.constants.MetamodelItem.class)
 public class MetamodelItem_ extends MetamodelBase_  {
     public static final String ADDRESS = "address";
+    public static final String GRAPH_METAMODEL_ITEM_WITH_TAGS = "MetamodelItem.withTags";
     public static final String MAPPING_METAMODEL_ITEM_NAMES = "MetamodelItem.names";
     public static final String NAME = "name";
     public static final String QUERY_METAMODEL_ITEM_ALL = "MetamodelItem.all";
     public static final String QUERY_METAMODEL_ITEM_BY_NAME = "MetamodelItem.byName";
     public static final String QUERY_METAMODEL_ITEM_NATIVE = "MetamodelItem.native";
     public static final String TAGS = "tags";
+    public static volatile TypedQueryReference<Object> _MetamodelItem_all_;
+    public static volatile TypedQueryReference<MetamodelItem> _MetamodelItem_byName_;
+    public static volatile TypedQueryReference<Object> _MetamodelItem_native_;
+    public static volatile EntityGraph<MetamodelItem> _MetamodelItem_withTags;
     public static volatile SingularAttribute<MetamodelItem,MetamodelAddress> address;
     public static volatile EntityType<MetamodelItem> class_;
     public static volatile SingularAttribute<MetamodelItem,String> name;
