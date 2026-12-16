@@ -21,6 +21,7 @@ package org.apache.openjpa.jdbc.kernel;
 import static org.apache.openjpa.conf.SchemaGenerationAction.CREATE;
 import static org.apache.openjpa.conf.SchemaGenerationAction.DROP;
 import static org.apache.openjpa.conf.SchemaGenerationAction.DROP_AND_CREATE;
+import static org.apache.openjpa.conf.SchemaGenerationAction.VALIDATE;
 import static org.apache.openjpa.conf.SchemaGenerationSource.METADATA;
 import static org.apache.openjpa.conf.SchemaGenerationSource.METADATA_THEN_SCRIPT;
 import static org.apache.openjpa.conf.SchemaGenerationSource.SCRIPT;
@@ -60,6 +61,12 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
 
     private static final Localizer _loc = Localizer.forPackage
         (JDBCBrokerFactory.class);
+
+    /**
+     * The mapping tool action that validates the schema against the mappings
+     * without changing the database.
+     */
+    private static final String VALIDATE_ACTION = "validate(ForeignKeys=true)";
 
     private boolean _synchronizedMappings = false;
 
@@ -193,7 +200,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     @Override
     public void validatePersistenceStructure() throws Exception {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        synchronizeMappings(schemaManagementClassLoader(), conf, "validate(ForeignKeys=true)");
+        synchronizeMappings(schemaManagementClassLoader(), conf, VALIDATE_ACTION);
     }
 
     @Override
@@ -210,8 +217,20 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
 
     protected boolean synchronizeMappings(ClassLoader loader, JDBCConfiguration conf) {
         mapSchemaGenerationToSynchronizeMappings(conf);
+        boolean validated = false;
+        if (conf.getDatabaseActionConstant() == VALIDATE) {
+            try {
+                validated = synchronizeMappings(loader, conf, VALIDATE_ACTION);
+            } catch (RuntimeException e) {
+                // validate again when the next broker is created, so that a
+                // mismatching schema is reported by every createEntityManager
+                // and not only by the first one
+                _synchronizedMappings = false;
+                throw e;
+            }
+        }
         String action = conf.getSynchronizeMappings();
-        return synchronizeMappings(loader, conf, action);
+        return synchronizeMappings(loader, conf, action) || validated;
     }
 
     /**
@@ -279,13 +298,13 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         // Clear dropped-table tracking when this EMF has active schema gen
         // properties. EMFs without schema gen (plain buildSchema) must
         // preserve tracking from prior generateSchema() calls.
-        if (conf.getDatabaseActionConstant() != 0
+        int databaseAction = conf.getDatabaseActionConstant();
+        if ((databaseAction != 0 && databaseAction != VALIDATE)
                 || conf.getScriptsActionConstant() != 0) {
             SchemaTool.clearDroppedTables(conf);
         }
         String actions = "";
         if (conf.getDatabaseAction() != null) {
-            int databaseAction = conf.getDatabaseActionConstant();
             if (databaseAction == CREATE) {
                 actions = generateSchemaCreation(conf);
             } else if (databaseAction == DROP) {
@@ -318,6 +337,11 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         if (actions.length() > 0) {
             conf.setSynchronizeMappings("buildSchema(ForeignKeys=true,schemaAction='" + actions + "')");
 
+        } else if (databaseAction == VALIDATE) {
+            // database.action=validate must not change the database, so a
+            // configured buildSchema or refresh is not run. The validation
+            // itself is run by synchronizeMappings(ClassLoader, JDBCConfiguration).
+            conf.setSynchronizeMappings(null);
         } else if (conf.isSchemaGenerationExplicit()
                 && conf.isSpecCompliantSchemaGeneration()) {
             // In spec-compliant mode (e.g. TCK), clear SynchronizeMappings

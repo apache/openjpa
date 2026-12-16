@@ -83,6 +83,9 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
     private transient ReentrantLock _lock = null;
 	private HintHandler _hintHandler;
     private DelegatingQuery _query;
+    // true once a lock mode is set on this query with setLockMode or a read lock hint, as opposed to the
+    // read lock level a query takes on from a pessimistic transaction it was created in
+    private boolean _lockModeSpecified;
 	/**
 	 * Constructor; supply factory exception translator and delegate.
 	 *
@@ -298,6 +301,12 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
 	private Object execute() {
         if (!isNative() && _query.getOperation() != QueryOperations.OP_SELECT)
             throw new InvalidStateException(_loc.get("not-select-query", getQueryString()), null, null, false);
+        // JPA 3.11.3: a query with a lock mode other than NONE must be executed in a transaction
+        if (_lockModeSpecified && getFetchPlan().getReadLockMode() != LockModeType.NONE
+            && !_query.getBroker().isActive()) {
+            throw new TransactionRequiredException(_loc.get("lock-query-no-transaction", getQueryString()),
+                null, null, false);
+        }
 		try {
 		    lock();
             Map params = getParameterValues();
@@ -504,6 +513,8 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
     /**
      * Sets lock mode on the given query.
      * If the target query has been prepared and cached, then ignores the cached version.
+     * A lock mode other than NONE can be set outside a transaction; the query then
+     * requires a transaction when it is executed.
      * @see #ignorePreparedQuery()
      */
     @Override
@@ -514,8 +525,11 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         }
         assertJPQLOrCriteriaQuery();
         assertSelectQuery();
-       getFetchPlan().setReadLockMode(lockMode);
-       return this;
+        // set the level on the fetch configuration directly, as the fetch plan requires an active transaction
+        FetchPlanImpl fetch = (FetchPlanImpl) getFetchPlan();
+        fetch.getDelegate().setReadLockLevel(MixedLockLevelsHelper.toLockLevel(lockMode));
+        _lockModeSpecified = true;
+        return this;
     }
 
 	@Override
@@ -554,7 +568,18 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
             _hintHandler = new HintHandler(this);
         }
         _hintHandler.setHint(key, value);
+        if (isReadLockHint(key)) {
+            _lockModeSpecified = true;
+        }
         return this;
+    }
+
+    /**
+     * Affirms if the given hint key sets the read lock mode of this query.
+     */
+    private static boolean isReadLockHint(String key) {
+        return "openjpa.ReadLockMode".equals(key) || "openjpa.FetchPlan.ReadLockMode".equals(key)
+            || "openjpa.ReadLockLevel".equals(key) || "openjpa.FetchPlan.ReadLockLevel".equals(key);
     }
 
     /**

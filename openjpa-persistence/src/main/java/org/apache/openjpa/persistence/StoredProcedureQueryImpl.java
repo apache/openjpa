@@ -20,11 +20,14 @@ package org.apache.openjpa.persistence;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import jakarta.persistence.CacheRetrieveMode;
 import jakarta.persistence.CacheStoreMode;
@@ -73,6 +76,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
     private QueryResultCallback _callback;
     private boolean _declaredParams; // mainly a flag for now (null or not)
     private boolean _updateCountConsumed; // true after executeUpdate() returns
+    private final Map<Object, ParameterMode> _modes = new HashMap<>(); // by parameter name or position
+    private final List<Object> _declarationOrder = new ArrayList<>(); // parameter names or positions
 
     /**
      * Construct a query for executing a Stored Procedure.
@@ -129,11 +134,30 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
                     key = name;
                     param = new ParameterImpl(name, entry.getType());
                 }
-                _delegate.declareParameter(key, param);
+                declare(key, param);
+                if (entry.getMode() != null) {
+                    _modes.put(key, toParameterMode(entry.getMode()));
+                }
                 positionCounter++;
             }
             _declaredParams = true;
         }
+    }
+
+    private void declare(Object key, Parameter<?> param) {
+        _delegate.declareParameter(key, param);
+        if (!_declarationOrder.contains(key)) {
+            _declarationOrder.add(key);
+        }
+    }
+
+    private static ParameterMode toParameterMode(MultiQueryMetaData.Parameter.Mode mode) {
+        return switch (mode) {
+            case OUT -> ParameterMode.OUT;
+            case INOUT -> ParameterMode.INOUT;
+            case CURSOR -> ParameterMode.REF_CURSOR;
+            default -> ParameterMode.IN;
+        };
     }
 
     /**
@@ -155,12 +179,22 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         execute();
         try {
             Object list = _callback.callback();
+            if (list == null) {
+                // the current result is not a result set
+                return null;
+            }
             RuntimeExceptionTranslator trans = PersistenceExceptions
                     .getRollbackTranslator(_delegate.getEntityManager());
             return new DelegatingResultList((ResultList) list, trans);
         } catch (Exception ex) {
             throw new jakarta.persistence.PersistenceException(ex);
         }
+    }
+
+    @Override
+    public Stream getResultStream() {
+        List list = getResultList();
+        return list == null ? Stream.empty() : list.stream();
     }
 
     @Override
@@ -278,7 +312,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
     public StoredProcedureQuery registerStoredProcedureParameter(int position, Class type, ParameterMode mode) {
         buildParametersIfNeeded();
         ParameterImpl param = new ParameterImpl(position, type);
-        _delegate.declareParameter(position, param);
+        declare(position, param);
+        _modes.put(position, mode);
         return this;
     }
 
@@ -286,7 +321,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
     public StoredProcedureQuery registerStoredProcedureParameter(String name, Class type, ParameterMode mode) {
         buildParametersIfNeeded();
         ParameterImpl param = new ParameterImpl(name, type);
-        _delegate.declareParameter(name, param);
+        declare(name, param);
+        _modes.put(name, mode);
         return this;
     }
 
@@ -298,6 +334,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         Set<Parameter<?>> params = _delegate.getParameters();
         boolean found = false;
         Parameter<?> declared = null;
+        Object key = position;
         for (Parameter<?> p : params) {
             if (p.getPosition() != null && p.getPosition().intValue() == position) {
                 found = true;
@@ -310,12 +347,18 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
             // within the valid range (1-based declaration order)
             if (position >= 1 && position <= params.size()) {
                 found = true;
+                if (position <= _declarationOrder.size()) {
+                    key = _declarationOrder.get(position - 1);
+                }
             }
         }
         if (!found) {
             throw new IllegalArgumentException(
                 "Parameter position " + position
                     + " does not correspond to a parameter of the query");
+        }
+        if (_modes.get(key) == ParameterMode.IN) {
+            throw new IllegalArgumentException(_loc.get("sp-param-not-out", position).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(position), declared);
     }
@@ -337,6 +380,9 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
             throw new IllegalArgumentException(
                 "Parameter name '" + parameterName
                     + "' does not correspond to a parameter of the query");
+        }
+        if (_modes.get(parameterName) == ParameterMode.IN) {
+            throw new IllegalArgumentException(_loc.get("sp-param-not-out", parameterName).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(parameterName), declared);
     }
@@ -396,8 +442,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
 
     @Override
     public jakarta.persistence.Query setMaxResults(int maxResult) {
-        // TODO JPA 2.1 Method
-        return _delegate.setMaxResults(maxResult);
+        _delegate.setMaxResults(maxResult);
+        return this;
     }
 
     @Override
@@ -408,8 +454,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
 
     @Override
     public jakarta.persistence.Query setFirstResult(int startPosition) {
-        // TODO JPA 2.1 Method
-        return _delegate.setFirstResult(startPosition);
+        _delegate.setFirstResult(startPosition);
+        return this;
     }
 
     @Override
@@ -536,14 +582,22 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         }
     }
 
+    /**
+     * Checks that the given name is a procedure name, optionally qualified by a schema
+     * or catalog as in {@code SCHEMA.PROC}.
+     */
     boolean isValidProcedureName(String s) {
         if (s == null || s.trim().length() == 0) {
             return false;
         }
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
-            if (ch == '#' || ch == '$' || Character.isJavaIdentifierPart(ch))
+            if (ch == '#' || ch == '$' || Character.isJavaIdentifierPart(ch)) {
                 continue;
+            }
+            if (ch == '.' && i > 0 && i < s.length() - 1 && s.charAt(i - 1) != '.') {
+                continue;
+            }
             return false;
         }
         return true;

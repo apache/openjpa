@@ -74,17 +74,13 @@ class TestNamedQueryLockMode extends SQLListenerTestCase {
         em.getTransaction().rollback();
     }
 
-    @AllowFailure
     @Test
     void namedQueryWithLockModeMustExecuteInTransaction() {
-        EntityManager em = emf.createEntityManager();
-        // execute without a transaction
-         try {
-         em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0).getResultList();
-         fail("Expected " + TransactionRequiredException.class.getName());
-         } catch (TransactionRequiredException e) {
-         // Expected
-         }
+        try (EntityManager em = emf.createEntityManager()) {
+            // execute without a transaction
+            Query q = em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0);
+            assertThrows(TransactionRequiredException.class, q::getResultList);
+        }
     }
 
     @Test

@@ -562,7 +562,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      */
     @Override
     public String getStoredProcedureCallSQL(StoredProcedure procedure) {
-        StringBuilder buf = new StringBuilder("{call ").append(procedure.getName());
+        StringBuilder buf = new StringBuilder("{call ").append(procedure.getQualifiedName());
         int params = procedure.getColumns().length;
         if (params > 0) {
             buf.append('(');
