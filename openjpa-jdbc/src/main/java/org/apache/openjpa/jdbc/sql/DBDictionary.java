@@ -100,6 +100,7 @@ import org.apache.openjpa.jdbc.kernel.exps.Val;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
 import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
+import org.apache.openjpa.jdbc.schema.CheckConstraint;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.DataSourceFactory;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
@@ -234,6 +235,8 @@ public class DBDictionary
     public boolean supportsAlterTableWithAddColumn = true;
     public boolean supportsAlterTableWithDropColumn = true;
     public boolean supportsComments = false;
+    public boolean supportsCommentOn = false;
+    public boolean supportsCheckConstraints = true;
     public Boolean supportsGetGeneratedKeys = null;
     public String reservedWords = null;
     public String systemSchemas = null;
@@ -4766,7 +4769,14 @@ public class DBDictionary
      * with columns. Indexes and constraints will be created separately.
      */
     public String[] getCreateTableSQL(Table table, SchemaGroup group) {
-        return getCreateTableSQL(table);
+        String[] create = getCreateTableSQL(table);
+        String[] comments = getCommentSQL(table);
+        if (comments.length == 0) {
+            return create;
+        }
+        String[] sql = Arrays.copyOf(create, create.length + comments.length);
+        System.arraycopy(comments, 0, sql, create.length, comments.length);
+        return sql;
     }
 
     /**
@@ -4803,6 +4813,13 @@ public class DBDictionary
             }
         }
 
+        for (String check : getCheckConstraintSQL(table)) {
+            if (endBuf.length() > 0) {
+                endBuf.append(", ");
+            }
+            endBuf.append(check);
+        }
+
         Column[] cols = table.getColumns();
         for (int i = 0; i < cols.length; i++) {
             buf.append(getDeclareColumnSQL(cols[i], false));
@@ -4826,7 +4843,96 @@ public class DBDictionary
     }
 
     protected StringBuilder comment(StringBuilder buf, String comment) {
-        return buf.append("-- ").append(comment);
+        // the comment ends at the line end
+        return buf.append("-- ").append(comment.replace('\r', ' ').replace('\n', ' '));
+    }
+
+    /**
+     * Return the SQL for the check constraints of the given table and of its
+     * columns, to be added to the <code>CREATE TABLE</code> statement, as an
+     * unmodifiable list. Returns an empty list if
+     * {@link #supportsCheckConstraints} is false.
+     *
+     * @since 4.3.0
+     */
+    protected List<String> getCheckConstraintSQL(Table table) {
+        if (!supportsCheckConstraints) {
+            return List.of();
+        }
+        // the same check can be declared for several columns, for example
+        // when an embeddable is embedded more than once
+        Set<String> checks = new LinkedHashSet<>();
+        for (CheckConstraint check : table.getCheckConstraints()) {
+            checks.add(getCheckConstraintSQL(check));
+        }
+        for (Column col : table.getColumns()) {
+            for (CheckConstraint check : col.getCheckConstraints()) {
+                checks.add(getCheckConstraintSQL(check));
+            }
+        }
+        return List.copyOf(checks);
+    }
+
+    /**
+     * Return the SQL for the given check constraint. Returns
+     * <code>CONSTRAINT &lt;name&gt; CHECK (&lt;constraint&gt;)</code> by default,
+     * with the name placed according to {@link #constraintNameMode}.
+     *
+     * @since 4.3.0
+     */
+    protected String getCheckConstraintSQL(CheckConstraint check) {
+        StringBuilder buf = new StringBuilder();
+        String name = null;
+        if (!DBIdentifier.isNull(check.getIdentifier())) {
+            name = checkNameLength(toDBName(check.getIdentifier()), maxConstraintNameLength,
+                "long-constraint-name");
+        }
+        if (name != null && !CONS_NAME_AFTER.equals(constraintNameMode)) {
+            buf.append("CONSTRAINT ").append(name).append(" ");
+        }
+        buf.append("CHECK (").append(check.getConstraint()).append(")");
+        if (!StringUtil.isEmpty(check.getOptions())) {
+            buf.append(" ").append(check.getOptions());
+        }
+        if (name != null && CONS_NAME_AFTER.equals(constraintNameMode)) {
+            buf.append(" CONSTRAINT ").append(name);
+        }
+        return buf.toString();
+    }
+
+    /**
+     * Return the statements that set the comments of the given table and of
+     * its columns. Returns <code>COMMENT ON TABLE</code> and
+     * <code>COMMENT ON COLUMN</code> statements if
+     * {@link #supportsCommentOn} is true, and no statements otherwise.
+     *
+     * @since 4.3.0
+     */
+    public String[] getCommentSQL(Table table) {
+        if (!supportsCommentOn) {
+            return new String[0];
+        }
+        List<String> sql = new ArrayList<>();
+        String tableName = getFullName(table, false);
+        if (table.hasComment()) {
+            sql.add("COMMENT ON TABLE " + tableName + " IS " + toCommentLiteral(table.getComment()));
+        }
+        for (Column col : table.getColumns()) {
+            if (col.hasComment()) {
+                sql.add("COMMENT ON COLUMN " + tableName + "." + toDBName(col.getIdentifier())
+                    + " IS " + toCommentLiteral(col.getComment()));
+            }
+        }
+        return sql.toArray(new String[0]);
+    }
+
+    /**
+     * Return the given comment as a SQL string literal.
+     *
+     * @since 4.3.0
+     */
+    protected String toCommentLiteral(String comment) {
+        return "'" + comment.replace("'", "''") + "'";
     }
 
     /**

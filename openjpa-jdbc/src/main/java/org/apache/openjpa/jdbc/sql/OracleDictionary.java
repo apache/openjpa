@@ -193,6 +193,8 @@ public class OracleDictionary
         autoAssignClause = "GENERATED ALWAYS AS IDENTITY";
 
         supportsDeferredConstraints = true;
+        supportsCommentOn = true;
+
         supportsLockingWithDistinctClause = false;
         supportsSelectStartIndex = true;
         supportsSelectEndIndex = true;

@@ -173,6 +173,10 @@ public class SolidDBDictionary
                 buf.append(", ").append(unqStr);
         }
 
+        for (String check : getCheckConstraintSQL(table)) {
+            buf.append(", ").append(check);
+        }
+
         buf.append(") STORE ");
         if (storeIsMemory)
             buf.append("MEMORY");

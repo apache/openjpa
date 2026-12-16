@@ -154,6 +154,7 @@ import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.AssociationOverrides;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstraintMode;
@@ -657,6 +658,12 @@ public class AnnotationPersistenceMappingParser
         }
         if (!StringUtil.isEmpty(table.options()))
             cm.getMappingInfo().setTableOptions(table.options());
+        if (!StringUtil.isEmpty(table.comment())) {
+            cm.getMappingInfo().setTableComment(table.comment());
+        }
+        for (CheckConstraint check : table.check()) {
+            cm.getMappingInfo().addTableCheckConstraint(newCheckConstraint(check));
+        }
         addUniqueConstraints(tName.getName(), cm, cm.getMappingInfo(),
             table.uniqueConstraints());
         addIndices(tName.getName(), cm, cm.getMappingInfo(), table.indexes());
@@ -1961,8 +1968,26 @@ public class AnnotationPersistenceMappingParser
             col.setSecondPrecision(anno.secondPrecision());
         if (!StringUtil.isEmpty(anno.options()))
             col.setOptions(anno.options());
+        if (!StringUtil.isEmpty(anno.comment())) {
+            col.setComment(anno.comment());
+        }
+        for (CheckConstraint check : anno.check()) {
+            col.addCheckConstraint(newCheckConstraint(check));
+        }
         col.setFlag(Column.FLAG_UNINSERTABLE, !anno.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !anno.updatable());
+    }
+
+    /**
+     * Create a schema check constraint from the given annotation.
+     */
+    private org.apache.openjpa.jdbc.schema.CheckConstraint newCheckConstraint(CheckConstraint anno) {
+        DBIdentifier name = DBIdentifier.NULL;
+        if (!StringUtil.isEmpty(anno.name())) {
+            name = _dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit()));
+        }
+        return new org.apache.openjpa.jdbc.schema.CheckConstraint(name, anno.constraint(),
+            StringUtil.isEmpty(anno.options()) ? null : anno.options());
     }
 
     /**
