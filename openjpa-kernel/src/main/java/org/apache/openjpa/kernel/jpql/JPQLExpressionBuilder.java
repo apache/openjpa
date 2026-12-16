@@ -1761,15 +1761,36 @@ public class JPQLExpressionBuilder
                 return getFunctionInvocation(node);
 
             case JJTIDFUNCTION:
-            	return factory.getNativeObjectId(getValue(firstChild(node)));
+            	return factory.getNativeObjectId(getIdOrVersionArgument(node, "ID"));
 
             case JJTVERSIONFUNCTION:
-            	return factory.version(getValue(firstChild(node)));
+            	return factory.version(getIdOrVersionArgument(node, "VERSION"));
 
             default:
                 throw parseException(EX_FATAL, "bad-tree",
                     new Object[]{ node }, null);
         }
+    }
+
+    /**
+     * Returns the argument of an ID() or VERSION() function. A path argument
+     * must end in a one-to-one or many-to-one relationship field.
+     */
+    private Value getIdOrVersionArgument(JPQLNode node, String function) {
+        JPQLNode arg = firstChild(node);
+        if (arg.id != JJTPATH) {
+            return getValue(arg);
+        }
+
+        Path path = getPath(arg);
+        FieldMetaData last = path.last();
+        if (last == null || last.isEmbedded()
+            || (last.getDeclaredTypeCode() != JavaTypes.PC
+            && last.getDeclaredTypeCode() != JavaTypes.PC_UNTYPED)) {
+            throw parseException(EX_USER, "bad-id-version-path",
+                new Object[]{ function, assemble(arg) }, null);
+        }
+        return path;
     }
 
     private boolean useContains(boolean not, Value val1, Value val2, JPQLNode node) {

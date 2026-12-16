@@ -229,6 +229,11 @@ The result of the function is returned as the driver reads it, since its Java ty
 The same applies to `function` of the Criteria API with the result type `Object`, which before failed to read a non-binary result, and a Criteria function without arguments now works on all databases.
 `FUNCTION` is now a reserved identifier. It can no longer be used as an identification variable, a result variable, an entity type literal, or a package or class name segment in a constructor expression (such as `NEW com.acme.function.Dto(...)`); a field named `function` can still be used in a path expression.
 
+[[jpa_4.3_IdVersionPath]]
+==== ID and VERSION of a relationship path
+As required by the specification, the JPQL functions `ID` and `VERSION` now accept a path to a one-to-one or many-to-one relationship field, such as `ID(e.dept)`, in addition to an identification variable (OPENJPA-3119).
+A path that ends in any other field, such as a collection or a basic field, is rejected when the query is parsed.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
