@@ -233,6 +233,10 @@ public class SybaseDictionary
                 buf.append(", ").append(unqStr);
         }
 
+        for (String check : getCheckConstraintSQL(table)) {
+            buf.append(", ").append(check);
+        }
+
         buf.append(")");
         return new String[]{ buf.toString() };
     }

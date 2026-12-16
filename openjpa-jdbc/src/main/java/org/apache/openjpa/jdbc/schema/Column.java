@@ -25,7 +25,9 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
@@ -82,6 +84,7 @@ public class Column extends ReferenceCounter {
     private VersionStrategy _versionStrategy = null;
     private String _comment = null;
     private String _options = null;
+    private final List<CheckConstraint> _checks = new ArrayList<>();
     private boolean _XML = false;
     private boolean _isUni1MFK = false;
     private Set<Constraint> _constraints = new HashSet<>();
@@ -873,6 +876,10 @@ public class Column extends ReferenceCounter {
     public void copy(Column from) {
         if (from == null)
             return;
+        // checks and comments name or describe the original column, so they
+        // do not carry over to a column given under another name
+        boolean sameName = DBIdentifier.isNull(getIdentifier())
+            || getIdentifier().equals(from.getIdentifier());
         if (DBIdentifier.isNull(getIdentifier()))
             setIdentifier(from.getIdentifier());
         if (getType() == Types.OTHER)
@@ -907,6 +914,14 @@ public class Column extends ReferenceCounter {
             setXML(from.isXML());
         if (!isUni1MFK())
             setUni1MFK(from.isUni1MFK());
+        if (sameName) {
+            if (getComment() == null) {
+                setComment(from.getComment());
+            }
+            for (CheckConstraint check : from._checks) {
+                addCheckConstraint(check);
+            }
+        }
         for (Constraint c : _constraints) {
             addConstraint(c);
         }
@@ -952,6 +967,27 @@ public class Column extends ReferenceCounter {
 
     public void setOptions(String options) {
         _options = options;
+    }
+
+    /**
+     * Return the check constraints declared for this column.
+     *
+     * @since 4.3.0
+     */
+    public CheckConstraint[] getCheckConstraints() {
+        return _checks.toArray(new CheckConstraint[0]);
+    }
+
+    /**
+     * Add a check constraint for this column, unless an equal one is
+     * already present.
+     *
+     * @since 4.3.0
+     */
+    public void addCheckConstraint(CheckConstraint check) {
+        if (check != null && !_checks.contains(check)) {
+            _checks.add(check);
+        }
     }
 
     /**

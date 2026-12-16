@@ -1867,6 +1867,10 @@ The configuration can also be set to a different version of the specification.
 For example, `openjpa.Specification="JPA 1.0"` configuration setting will emulate default OpenJPA behavior as it were for JPA specification version 1.0.
 Setting ``openjpa.Specification`` is a shorthand for more fine-grained control available via ``openjpa.Compatibility``.
 
+Some behaviors that the specification requires are not the default because they would change existing applications.
+For example, OpenJPA does not obtain the lock mode `OPTIMISTIC`, which is the default `lockMode` of an `@EntityResult`, on the entities a native query returns, since this adds a version check per returned entity at commit.
+Set `openjpa.Compatibility=ApplyEntityResultOptimisticLock=true` to obtain it as the specification requires.
+
 ifdef::backend-docbook[]
 [index]
 == Index

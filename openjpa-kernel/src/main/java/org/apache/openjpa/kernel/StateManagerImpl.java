@@ -108,6 +108,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     private static final int FLAG_VERSION_UPDATE = 2 << 15;
     private static final int FLAG_DETACHING = 2 << 16;
     private static final int FLAG_EMBED_DEREF = 2 << 17;
+    private static final int FLAG_PK_GENERATED_ON_PERSIST = 2 << 18;
 
     private static final Localizer _loc = Localizer.forPackage
         (StateManagerImpl.class);
@@ -1449,6 +1450,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         setVersion(_version);
         _flags &= ~FLAG_FLUSHED;
         _flags &= ~FLAG_FLUSHED_DIRTY;
+        _flags &= ~FLAG_PK_GENERATED_ON_PERSIST;
 
         Object orig = _id;
         assertObjectIdAssigned(false);
@@ -1472,16 +1474,27 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * @see PCState#rollbackRestore
      */
     void rollback() {
+        // primary key values generated on persist were never written, so
+        // the instance can be persisted again after the rollback
+        boolean clearGeneratedPrimaryKeys = (_flags & FLAG_PK_GENERATED_ON_PERSIST) != 0
+            && (_flags & FLAG_FLUSHED) == 0 && isNew();
+        _flags &= ~FLAG_PK_GENERATED_ON_PERSIST;
+
         // release locks
         releaseLocks();
         _flags &= ~FLAG_FLUSHED;
         _flags &= ~FLAG_FLUSHED_DIRTY;
         afterFlush(BrokerImpl.FLUSH_ROLLBACK);
 
+        PCState next;
         if (_broker.getRestoreState() != RestoreState.RESTORE_NONE)
-            setPCState(_state.rollbackRestore(this));
+            next = _state.rollbackRestore(this);
         else
-            setPCState(_state.rollback(this));
+            next = _state.rollback(this);
+        if (clearGeneratedPrimaryKeys) {
+            clearGeneratedPrimaryKeyFields();
+        }
+        setPCState(next);
         resetWholeConverted();
         clearCheckedFields();
     }
@@ -1505,6 +1518,30 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _loadVersion = savepoint.getLoadVersion();
         resetWholeConverted();
         clearCheckedFields();
+    }
+
+    /**
+     * Record that the generated primary key values of this new instance were
+     * assigned when it was persisted, before its PrePersist callbacks.
+     */
+    void setPrimaryKeyGeneratedOnPersist() {
+        _flags |= FLAG_PK_GENERATED_ON_PERSIST;
+    }
+
+    /**
+     * Reset the generated primary key fields to their default values.
+     */
+    private void clearGeneratedPrimaryKeyFields() {
+        lock();
+        try {
+            for (FieldMetaData pk : _meta.getPrimaryKeyFields()) {
+                if (pk.getValueStrategy() != ValueStrategies.NONE) {
+                    replaceField(_pc, ClearFieldManager.getInstance(), pk.getIndex());
+                }
+            }
+        } finally {
+            unlock();
+        }
     }
 
     /**

@@ -88,6 +88,7 @@ public class HSQLDictionary extends DBDictionary {
         supportsSelectStartIndex = true;
         supportsSelectEndIndex = true;
         supportsDeferredConstraints = false;
+        supportsCommentOn = true;
 
         supportsNullTableForGetPrimaryKeys = false;
         supportsNullTableForGetIndexInfo = false;
@@ -291,6 +292,10 @@ public class HSQLDictionary extends DBDictionary {
             unqStr = getUniqueConstraintSQL(unq);
             if (unqStr != null)
                 buf.append(", ").append(unqStr);
+        }
+
+        for (String check : getCheckConstraintSQL(table)) {
+            buf.append(", ").append(check);
         }
 
         buf.append(")");

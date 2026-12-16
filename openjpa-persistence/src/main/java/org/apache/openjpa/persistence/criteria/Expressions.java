@@ -1340,7 +1340,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new NotEqual(e1, e2).markNegated();
+            return new NotEqual(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1368,7 +1368,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new Equal(e1, e2).markNegated();
+            return new Equal(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1396,7 +1396,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new LessThanEqual(e1, e2).markNegated();
+            return new LessThanEqual(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1424,7 +1424,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new LessThan(e1, e2).markNegated();
+            return new LessThan(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1452,7 +1452,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new GreaterThanEqual(e1, e2).markNegated();
+            return new GreaterThanEqual(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1480,7 +1480,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new GreaterThan(e1, e2).markNegated();
+            return new GreaterThan(e1, e2).markNegated(this);
         }
 
         @Override
@@ -1602,7 +1602,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new IsNotEmpty(collection).markNegated();
+            return new IsNotEmpty(collection).markNegated(this);
         }
 
         @Override
@@ -1637,7 +1637,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new IsEmpty(collection).markNegated();
+            return new IsEmpty(collection).markNegated(this);
         }
 
         @Override
@@ -1869,7 +1869,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new IsNotNull(e).markNegated();
+            return new IsNotNull(e).markNegated(this);
         }
 
         @Override
@@ -1901,7 +1901,7 @@ class Expressions {
 
         @Override
         public PredicateImpl not() {
-            return new IsNull(e).markNegated();
+            return new IsNull(e).markNegated(this);
         }
 
         @Override
@@ -1952,7 +1952,7 @@ class Expressions {
         @Override
         public PredicateImpl not() {
             In<T> notIn = new In<>(e);
-            notIn.markNegated();
+            notIn.markNegated(this);
             for (Predicate e : _exps) {
                 notIn.add(e);
             }
@@ -2378,7 +2378,7 @@ class Expressions {
         @Override
         public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
           ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return factory.not(e.toKernelExpression(factory, q));
+            return factory.not(q.toRestrictedExpression(factory, e));
         }
 
         @Override

@@ -135,6 +135,7 @@ public class PostgresDictionary extends DBDictionary {
         datePrecision = MICRO;
         supportsAlterTableWithDropColumn = false;
         supportsDeferredConstraints = true;
+        supportsCommentOn = true;
         supportsSelectStartIndex = true;
         supportsSelectEndIndex = true;
 

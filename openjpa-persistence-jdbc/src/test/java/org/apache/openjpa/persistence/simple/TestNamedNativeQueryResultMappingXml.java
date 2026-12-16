@@ -19,13 +19,16 @@
 package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,5 +85,109 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
         assertNotNull(results);
         assertEquals(2, results.size());
         em.close();
+    }
+
+    @Test
+    void entityResultLockModeXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            try {
+                resetSQL();
+                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
+                assertInstanceOf(NativeQueryResultEntity.class, result);
+                assertEquals(LockModeType.PESSIMISTIC_WRITE, em.getLockMode(result));
+                DBDictionary dict = getDBDictionary();
+                if (dict.supportsSelectForUpdate && !dict.simulateLocking) {
+                    // the native query itself and the statement that locks the row
+                    assertEquals(2, getSQLCount(), toString(sql));
+                }
+            } finally {
+                em.getTransaction().rollback();
+            }
+        }
+    }
+
+    @Test
+    void entityResultDefaultLockModeXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            try {
+                resetSQL();
+                List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindAll").getResultList();
+                assertEquals(2, results.size());
+                for (Object result : results) {
+                    // the default lock mode OPTIMISTIC is not obtained by default
+                    assertEquals(LockModeType.NONE, em.getLockMode(result));
+                }
+                assertEquals(1, getSQLCount(), toString(sql));
+            } finally {
+                em.getTransaction().rollback();
+            }
+        }
+    }
+
+    @Test
+    void entityResultNoneLockModeXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            try {
+                resetSQL();
+                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindUnlocked").getSingleResult();
+                assertInstanceOf(NativeQueryResultEntity.class, result);
+                assertEquals(LockModeType.NONE, em.getLockMode(result));
+                assertEquals(1, getSQLCount(), toString(sql));
+            } finally {
+                em.getTransaction().rollback();
+            }
+        }
+    }
+
+    @Test
+    void entityResultLockModeOutsideTransactionXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
+            NativeQueryResultEntity entity = assertInstanceOf(NativeQueryResultEntity.class, result);
+            assertEquals("Alice", entity.getName());
+        }
+    }
+
+    @Test
+    void columnResultTypeXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindTypedIds").getResultList();
+            assertEquals(2, results.size());
+            for (Object result : results) {
+                assertInstanceOf(Integer.class, result);
+            }
+        }
+    }
+
+    @Test
+    void columnResultTypesXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            Object[] result = (Object[]) em.createNamedQuery("NativeQueryResultEntity.xmlFindTypedColumns")
+                .getSingleResult();
+            assertEquals(2, result.length);
+            assertEquals(Short.valueOf((short) 1), result[0]);
+            assertEquals("Alice", result[1]);
+        }
+    }
+
+    @Test
+    void sqlResultSetMappingLockModeAndColumnResultTypeXml() {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            try {
+                Object[] result = (Object[]) em.createNativeQuery(
+                    "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
+                    "NativeQueryResultEntity.xmlLockedWithTypedId").getSingleResult();
+                assertEquals(2, result.length);
+                assertInstanceOf(NativeQueryResultEntity.class, result[0]);
+                assertEquals(LockModeType.PESSIMISTIC_WRITE, em.getLockMode(result[0]));
+                assertEquals(Integer.valueOf(1), result[1]);
+            } finally {
+                em.getTransaction().rollback();
+            }
+        }
     }
 }

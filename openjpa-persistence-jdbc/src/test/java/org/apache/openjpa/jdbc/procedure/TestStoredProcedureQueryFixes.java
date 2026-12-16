@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import jakarta.persistence.CacheRetrieveMode;
@@ -331,6 +334,105 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
             spq.setHint("jakarta.persistence.cache.storeMode", "BYPASS");
             assertEquals(CacheRetrieveMode.USE, spq.getCacheRetrieveMode());
             assertEquals(CacheStoreMode.BYPASS, spq.getCacheStoreMode());
+        }
+    }
+
+    /**
+     * A schema qualified procedure name calls the procedure in that schema, also when the name is not
+     * written in the case the database stores it in.
+     */
+    @Test
+    void schemaQualifiedProcedureName() throws Exception {
+        try (EntityManager em = emf.createEntityManager()) {
+            exec(em, "CREATE SCHEMA SPQ_SCHEMA", true);
+            exec(em, "DROP PROCEDURE SPQ_SCHEMA.XSIMPLE", true);
+            exec(em, "CREATE PROCEDURE SPQ_SCHEMA.XSIMPLE() " +
+                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
+                    "'" + Procedures.class.getName() + ".simple'", false);
+
+            Procedures.simpleCalled = false;
+            em.createStoredProcedureQuery("SPQ_SCHEMA.XSIMPLE").execute();
+            assertTrue(Procedures.simpleCalled);
+
+            Procedures.simpleCalled = false;
+            em.createStoredProcedureQuery("spq_schema.xsimple").execute();
+            assertTrue(Procedures.simpleCalled);
+        }
+    }
+
+    /**
+     * getOutputParameterValue() rejects a parameter registered as IN, by position and by name.
+     */
+    @Test
+    void getOutputParameterValueOfInParameter() throws Exception {
+        try (EntityManager em = emf.createEntityManager()) {
+            exec(em, "DROP PROCEDURE XTWO", true);
+            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
+                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
+                    "'" + Procedures.class.getName() + ".x2'", false);
+
+            StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO")
+                    .registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN)
+                    .registerStoredProcedureParameter(2, Integer.class, ParameterMode.OUT)
+                    .setParameter(1, 5);
+            spq.execute();
+            assertEquals(10, spq.getOutputParameterValue(2));
+            assertThrows(IllegalArgumentException.class, () -> spq.getOutputParameterValue(1));
+
+            StoredProcedureQuery named = em.createStoredProcedureQuery("XTWO")
+                    .registerStoredProcedureParameter("SOME_NUMBER", Integer.class, ParameterMode.IN)
+                    .registerStoredProcedureParameter("X2", Integer.class, ParameterMode.OUT)
+                    .setParameter("SOME_NUMBER", 5);
+            named.execute();
+            assertThrows(IllegalArgumentException.class, () -> named.getOutputParameterValue("SOME_NUMBER"));
+            // positional access to parameters registered by name follows the order of registration
+            assertThrows(IllegalArgumentException.class, () -> named.getOutputParameterValue(1));
+            assertEquals(10, named.getOutputParameterValue(2));
+        }
+    }
+
+    /**
+     * getResultList() returns null and getResultStream() an empty stream if the procedure returns no result set.
+     */
+    @Test
+    void getResultListWithoutResultSet() throws Exception {
+        try (EntityManager em = emf.createEntityManager()) {
+            exec(em, "DROP PROCEDURE XTWO", true);
+            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
+                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
+                    "'" + Procedures.class.getName() + ".x2'", false);
+
+            StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO")
+                    .registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN)
+                    .registerStoredProcedureParameter(2, Integer.class, ParameterMode.OUT)
+                    .setParameter(1, 5);
+            assertNull(spq.getResultList());
+            assertEquals(10, spq.getOutputParameterValue(2));
+
+            StoredProcedureQuery stream = em.createStoredProcedureQuery("XTWO")
+                    .registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN)
+                    .registerStoredProcedureParameter(2, Integer.class, ParameterMode.OUT)
+                    .setParameter(1, 5);
+            assertEquals(0, stream.getResultStream().count());
+        }
+    }
+
+    /**
+     * setMaxResults() and setFirstResult() return the stored procedure query itself.
+     */
+    @Test
+    void setMaxResultsAndFirstResultReturnSameQuery() throws Exception {
+        try (EntityManager em = emf.createEntityManager()) {
+            exec(em, "DROP PROCEDURE XTWO", true);
+            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
+                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
+                    "'" + Procedures.class.getName() + ".x2'", false);
+
+            StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO");
+            assertSame(spq, spq.setMaxResults(5));
+            assertSame(spq, spq.setFirstResult(1));
+            assertEquals(5, spq.getMaxResults());
+            assertEquals(1, spq.getFirstResult());
         }
     }
 

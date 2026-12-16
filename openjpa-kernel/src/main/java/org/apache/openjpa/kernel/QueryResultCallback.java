@@ -21,6 +21,7 @@ package org.apache.openjpa.kernel;
 import org.apache.openjpa.kernel.StoreQuery.Executor;
 import org.apache.openjpa.kernel.StoreQuery.Range;
 import org.apache.openjpa.lib.rop.BatchedResultObjectProvider;
+import org.apache.openjpa.lib.rop.ResultObjectProvider;
 
 /**
  * A callabck is used when a query results in multiple non-identical result sets.
@@ -45,8 +46,15 @@ public class QueryResultCallback {
         this.range = range;
     }
 
+    /**
+     * Gets the current result of the query, or null if the current result is not a result set.
+     */
     public Object callback() throws Exception {
-        return kernel.toResult(storeQuery, executor, parent.getResultObject(), range);
+        ResultObjectProvider rop = parent.getResultObject();
+        if (rop == null) {
+            return null;
+        }
+        return kernel.toResult(storeQuery, executor, rop, range);
     }
 
     public boolean hasMoreResults() {
