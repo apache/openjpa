@@ -178,6 +178,15 @@ The schema is validated against the mappings like `openjpa.jdbc.SynchronizeMappi
 As long as the validation fails, it is run again and the mismatch is reported by every further call to [class]``createEntityManager``.
 The database is not changed: a `buildSchema` or `refresh` action set in `openjpa.jdbc.SynchronizeMappings` is not run when `database.action` is `validate`.
 
+[[jpa_4.3_TreatPath]]
+==== Criteria TREAT of a path
+`CriteriaBuilder.treat(Path, Class)` now narrows a path that is not a `Root` or a `Join`, such as a single-valued association navigated with `get()`, as required by section 6.3.7 of the specification (OPENJPA-3161).
+Attributes of the target type can be navigated from the narrowed path.
+A predicate that uses the narrowed path is false for an instance that is not of the target type or of one of its subtypes, as in JPQL, where `TREAT` applies to the predicate that uses it; used only in the selection, the narrowed path restricts the query to such instances.
+Before, it threw [class]``UnsupportedOperationException``.
+A target type that is not a subtype of the type of the path is rejected with [class]``IllegalArgumentException``.
+`TREAT` of the key of a map join, and of a path reached from a join correlated to an outer query, still throws [class]``UnsupportedOperationException``.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
