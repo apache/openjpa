@@ -73,6 +73,7 @@ import org.apache.openjpa.kernel.exps.ExpressionFactory;
 import org.apache.openjpa.kernel.exps.ExpressionParser;
 import org.apache.openjpa.kernel.exps.QueryExpressions;
 import org.apache.openjpa.kernel.exps.Value;
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.persistence.meta.MetamodelImpl;
 import org.apache.openjpa.persistence.meta.Types;
@@ -89,6 +90,8 @@ import org.apache.openjpa.persistence.meta.Types;
  *
  */
 public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionParser {
+    private static final Localizer _loc = Localizer.forPackage(CriteriaBuilderImpl.class);
+
     private static final long serialVersionUID = 1L;
 
     /**
@@ -575,11 +578,19 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         if (path instanceof Join) {
             return (Path<T>) narrow((Join<?, ?>) path, type);
         }
-        // Narrowing an arbitrary path expression is not implemented. Fail loudly rather than
-        // returning the path unnarrowed, which would silently produce unrestricted results.
-        throw new UnsupportedOperationException("TREAT(" + path + " AS " + type.getName()
-            + ") is not supported. Only a Root or a Join can be narrowed by a Criteria query; "
-            + "use TREAT in a JPQL query to narrow other path expressions.");
+        if (!path.getJavaType().isAssignableFrom(type)) {
+            throw new IllegalArgumentException(type.getName() + " is not a subtype of "
+                + path.getJavaType().getName() + " and hence can not be a TREAT target of " + path);
+        }
+        // A path that does not navigate an attribute, such as the key of a map join, and a path
+        // reached from a join correlated to an outer query are not converted through the treated
+        // path, so they could not be restricted to the given type. Fail loudly instead.
+        PathImpl<?, X> impl = (PathImpl<?, X>) path;
+        if (impl.getParentPath() == null || impl.getCorrelatedJoin(impl) != null) {
+            throw new UnsupportedOperationException(
+                _loc.get("treat-path-unsupported", path, type.getName()).getMessage());
+        }
+        return new PathImpl.TreatedPath<>(impl, (Types.Entity<T>) _model.entity(type));
     }
 
     @Override

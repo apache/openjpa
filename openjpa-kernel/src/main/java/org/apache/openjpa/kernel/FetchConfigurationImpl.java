@@ -735,10 +735,10 @@ public class FetchConfigurationImpl
             throw new IllegalArgumentException(_loc.get(
                 "bad-lock-level", level).getMessage());
 
+        // no transaction check here: a query may be given a read lock level
+        // outside a transaction, the check is done when the query is executed
         lock();
         try {
-            if (level != LockLevels.LOCK_NONE)
-                assertActiveTransaction();
             if (level == DEFAULT)
                 _state.readLockLevel = _state.ctx.getConfiguration().
                     getReadLockLevelConstant();
@@ -864,7 +864,7 @@ public class FetchConfigurationImpl
      * So essential difference between setting a value directly by a setter and via a hint is the memory
      * of this original value.
      * <br>
-     * The other important difference is setting lock levels. Setting of lock level via setter method needs
+     * The other important difference is setting the write lock level. Setting it via setter method needs
      * active transaction. But setting via hint does not.
      * @param key a hint key. If it is one of the statically registered hint key then the setter is called.
      * @param value to be set. The given value type must match the argument type of the setter, if one exists.

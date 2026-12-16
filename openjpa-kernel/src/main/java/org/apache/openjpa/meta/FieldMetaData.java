@@ -201,6 +201,11 @@ public class FieldMetaData
     private Class _converter;
     // whether conversion is disabled, so no auto-apply converter is applied
     private boolean _converterDisabled = false;
+    // whether _converter was set by an auto-apply converter
+    private boolean _converterAutoApplied = false;
+    // whether no auto-apply converter may be applied, as for attributes
+    // annotated @Enumerated or @Temporal
+    private boolean _autoApplyExcluded = false;
     // Map of attributeName -> converterClass for embedded converters
     // e.g., from @Convert(converter=X.class, attributeName="foo") on an embedded field;
     // a null converterClass disables the conversion of that attribute
@@ -1485,6 +1490,7 @@ public class FieldMetaData
     public void setConverter(Class converter) {
         synchronized (this) {
             _converter = converter;
+            _converterAutoApplied = false;
             _converterExtMethod = null;
             _converterFactMethod = null;
             _converterInstance = null;
@@ -1510,6 +1516,24 @@ public class FieldMetaData
      */
     public boolean isConversionDisabled() {
         return _converterDisabled;
+    }
+
+    /**
+     * Set whether no auto-apply converter may be applied to this field, as
+     * for attributes annotated <code>@Enumerated</code> or
+     * <code>@Temporal</code>. A converter set explicitly is not affected.
+     */
+    public void setAutoApplyConverterExcluded(boolean excluded) {
+        _autoApplyExcluded = excluded;
+    }
+
+    /**
+     * Whether no auto-apply converter may be applied to this field.
+     *
+     * @see #setAutoApplyConverterExcluded
+     */
+    public boolean isAutoApplyConverterExcluded() {
+        return _autoApplyExcluded;
     }
 
     /**
@@ -2422,8 +2446,11 @@ public class FieldMetaData
             setType(externalizer.getReturnType());
 
         // Apply auto-apply converters if no explicit converter is set,
-        // the conversion is not disabled and no externalizer is configured
-        if (_converter == null && !_converterDisabled && externalizer == null
+        // the conversion is not disabled and no externalizer is configured.
+        // An auto-applied converter copied from the metadata of an
+        // embeddable is checked again, as it may not apply to this embedding
+        if ((_converter == null || _converterAutoApplied)
+                && !_converterDisabled && externalizer == null
                 && _manage == MANAGE_PERSISTENT) {
             applyAutoApplyConverter();
         }
@@ -2460,25 +2487,48 @@ public class FieldMetaData
 
     /**
      * Check if an auto-apply converter is registered for this field's
-     * declared type, and if so, set it as the converter.
+     * declared type, and if so, set it as the converter. An auto-applied
+     * converter that does not apply to this field is removed.
      */
     private void applyAutoApplyConverter() {
-        Class declType = getDeclaredType();
-        if (declType == null || declType.isPrimitive())
-            return;
-        // Don't apply converters to ID fields, version fields, or
-        // relationship fields
-        if (isPrimaryKey() || isVersion())
-            return;
-        int tc = getDeclaredTypeCode();
-        if (tc == JavaTypes.PC
-            || tc == JavaTypes.COLLECTION || tc == JavaTypes.MAP)
-            return;
-        Class<?> converterCls = getRepository()
-            .getAutoApplyConverter(declType);
-        if (converterCls != null) {
+        Class<?> converterCls = isAutoApplyConverterAllowed()
+            ? getRepository().getAutoApplyConverter(getDeclaredType())
+            : null;
+        if (converterCls != _converter) {
             setConverter(converterCls);
         }
+        _converterAutoApplied = converterCls != null;
+    }
+
+    /**
+     * Whether an auto-apply converter may be applied to this field. It is
+     * never applied to id attributes, including the attributes of an
+     * embedded id, version attributes, relationship attributes and
+     * attributes annotated <code>@Enumerated</code> or <code>@Temporal</code>.
+     */
+    private boolean isAutoApplyConverterAllowed() {
+        Class declType = getDeclaredType();
+        if (declType == null || declType.isPrimitive()) {
+            return false;
+        }
+        if (_autoApplyExcluded || isPrimaryKey() || isVersion()) {
+            return false;
+        }
+        int tc = getDeclaredTypeCode();
+        if (tc == JavaTypes.PC
+            || tc == JavaTypes.COLLECTION || tc == JavaTypes.MAP) {
+            return false;
+        }
+        // the attributes of an embedded id, at any nesting depth
+        for (ValueMetaData embed = _owner.getEmbeddingMetaData();
+            embed != null;
+            embed = embed.getFieldMetaData().getDefiningMetaData()
+                .getEmbeddingMetaData()) {
+            if (embed.getFieldMetaData().isPrimaryKey()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -2664,6 +2714,8 @@ public class FieldMetaData
         _useSchemaElement = field._useSchemaElement;
         _converter = field._converter;
         _converterDisabled = field._converterDisabled;
+        _converterAutoApplied = field._converterAutoApplied;
+        _autoApplyExcluded = field._autoApplyExcluded;
         if (field._embeddedConverters != null) {
             _embeddedConverters = new HashMap<>(field._embeddedConverters);
         }

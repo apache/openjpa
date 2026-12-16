@@ -29,4 +29,12 @@ public interface SchemaGenerationAction {
     int DROP_AND_CREATE = 2;
 
     int DROP = 3;
+
+    /**
+     * Validate the database schema against the mapping metadata without changing it.
+     * Only valid for the database action.
+     *
+     * @since 4.3.0
+     */
+    int VALIDATE = 4;
 }

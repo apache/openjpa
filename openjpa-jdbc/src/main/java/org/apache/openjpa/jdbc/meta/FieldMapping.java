@@ -144,8 +144,11 @@ public class FieldMapping
         if (strategy != null) {
             try {
                 strategy.setFieldMapping(this);
-                if (adapt != null)
+                if (adapt != null) {
                     strategy.map(adapt);
+                    // the join table has all its columns now
+                    _info.getJoinTableIndexes(this, adapt);
+                }
             } catch (RuntimeException re) {
                 // reset strategy
                 _strategy = orig;
