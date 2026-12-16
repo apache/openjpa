@@ -196,6 +196,17 @@ Before, `setLockMode` threw the `TransactionRequiredException` at once, and a na
 The read lock level a query takes on from a transaction with `openjpa.Optimistic=false` does not count as a lock mode set for the query, so such a query can still be executed after the transaction has ended.
 `FetchPlan.setReadLockMode` still requires an active transaction.
 
+[[jpa_4.3_ResultSetMappingLockModeAndType]]
+==== Lock mode of @EntityResult and type of @ColumnResult
+A native query executed in a transaction now obtains the `lockMode` of an `@EntityResult`, or the `lock-mode` of an `entity-result` in `orm.xml`, on the entities it returns, if it is `PESSIMISTIC_READ`, `PESSIMISTIC_WRITE`, `PESSIMISTIC_FORCE_INCREMENT`, `OPTIMISTIC_FORCE_INCREMENT` or `WRITE` (OPENJPA-3150).
+With `PESSIMISTIC_READ` or `PESSIMISTIC_WRITE` this means one additional `SELECT ... FOR UPDATE` per returned entity while the result is read.
+`OPTIMISTIC` (the default lock mode) and `READ` are not obtained, so a mapping that does not set a lock mode loads its entities without a lock, as before.
+Set `openjpa.Compatibility=ApplyEntityResultOptimisticLock=true` (default ``false``) to obtain them as well, as the specification requires.
+The entities are then checked for concurrent changes of their version at commit, which for a versioned entity means one additional `SELECT` of the version per returned entity, and with `openjpa.LockManager=pessimistic` their rows are locked.
+`NONE` never obtains a lock, and outside a transaction no lock is obtained.
+A scalar `@ColumnResult` with a `type`, or a `column-result` with a `class`, now returns the column value as that Java type, for example as `Integer` instead of `Long` for a `BIGINT` column.
+Before, the lock mode and the type were both ignored.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
