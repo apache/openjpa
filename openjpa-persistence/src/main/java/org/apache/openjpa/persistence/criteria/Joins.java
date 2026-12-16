@@ -294,7 +294,7 @@ abstract class Joins {
             // join restricts the joined values only
             if (_onPredicate != null) {
                 org.apache.openjpa.kernel.exps.Expression onExpr =
-                    ((PredicateImpl) _onPredicate).toKernelExpression(factory, c);
+                    c.toRestrictedExpression(factory, (PredicateImpl) _onPredicate);
                 if (joinType != JoinType.INNER && bind && c.isRegistered(this)) {
                     onExpr = factory.joinCondition(c.getRegisteredVariable(this), onExpr);
                 }
@@ -562,7 +562,7 @@ abstract class Joins {
             // join restricts the joined values only
             if (_onPredicate != null) {
                 org.apache.openjpa.kernel.exps.Expression onExpr =
-                    ((PredicateImpl) _onPredicate).toKernelExpression(factory, c);
+                    c.toRestrictedExpression(factory, (PredicateImpl) _onPredicate);
                 if (joinType != JoinType.INNER && bind && c.isRegistered(this)) {
                     onExpr = factory.joinCondition(c.getRegisteredVariable(this), onExpr);
                 }

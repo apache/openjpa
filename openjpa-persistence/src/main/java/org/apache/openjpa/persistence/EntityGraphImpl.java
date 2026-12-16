@@ -162,10 +162,11 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(Attribute<? super T, X> attribute) {
+        Class<X> type = (Class<X>) SubgraphImpl.managedTargetType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
-        SubgraphImpl<X> subgraph = new SubgraphImpl<>(attribute.getJavaType(), metamodel);
-        node.addSubgraph(attribute.getJavaType(), subgraph);
+        SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
+        node.addSubgraph(type, subgraph);
         return subgraph;
     }
 
@@ -193,10 +194,10 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) SubgraphImpl.managedTargetType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
         node.addSubgraph(type, subgraph);
         return subgraph;
@@ -215,9 +216,9 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <E> Subgraph<E> addElementSubgraph(PluralAttribute<? super T, ?, E> attribute) {
+        Class<E> elementType = (Class<E>) SubgraphImpl.managedTargetType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
-        Class<E> elementType = attribute.getBindableJavaType();
         SubgraphImpl<E> subgraph = new SubgraphImpl<>(elementType, metamodel);
         node.addSubgraph(elementType, subgraph);
         return subgraph;
@@ -237,10 +238,10 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addElementSubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) SubgraphImpl.managedTargetType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
         node.addSubgraph(type, subgraph);
         return subgraph;
@@ -258,9 +259,9 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <K> Subgraph<K> addMapKeySubgraph(MapAttribute<? super T, K, ?> attribute) {
+        Class<K> keyType = (Class<K>) SubgraphImpl.managedKeyType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
-        Class<K> keyType = attribute.getKeyJavaType();
         SubgraphImpl<K> subgraph = new SubgraphImpl<>(keyType, metamodel);
         node.addKeySubgraph(keyType, subgraph);
         return subgraph;
@@ -278,9 +279,9 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings({"unchecked", "deprecation"})
     public <X> Subgraph<X> addKeySubgraph(Attribute<? super T, X> attribute) {
+        Class<X> type = (Class<X>) SubgraphImpl.managedKeyType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
-        Class<X> type = attribute.getJavaType();
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
         node.addKeySubgraph(type, subgraph);
         return subgraph;
@@ -300,10 +301,10 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addKeySubgraph(String attributeName) {
         validateAttribute(attributeName);
-        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
-        Class<X> type = (Class<X>) attr.getJavaType();
+        Class<X> type = (Class<X>) SubgraphImpl.managedKeyType(attr, metamodel);
+        AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
         node.addKeySubgraph(type, subgraph);
         return subgraph;
