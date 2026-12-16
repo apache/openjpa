@@ -122,6 +122,88 @@ class TestDBDictionary {
         assertEquals(12, closed.get());
     }
 
+    /**
+     * A qualified procedure name is looked up in the schema of the qualifier, then in the catalog
+     * of that name, and the procedure is called with the qualifier.
+     */
+    @Test
+    void qualifiedStoredProcedureName() throws Exception {
+        DBDictionary dict = new DBDictionary();
+        dict.setConfiguration(new JDBCConfigurationImpl());
+        dict.schemaCase = DBDictionary.SCHEMA_CASE_UPPER;
+        List<String> lookups = new ArrayList<>();
+        AtomicInteger closed = new AtomicInteger();
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(getClass().getClassLoader(),
+            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getProcedureColumns":
+                    case "getProcedures":
+                        lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
+                        return args[0] != null && "getProcedures".equals(method.getName())
+                            ? singleRowResultSet(closed) : emptyResultSet(closed);
+                    default:
+                        throw new UnsupportedOperationException(method.getName());
+                }
+            });
+
+        StoredProcedure sp = dict.getStoredProcedure(meta, null, null, "mydb.GETEMP");
+        assertEquals(Arrays.asList("getProcedureColumns:null:MYDB:GETEMP", "getProcedures:null:MYDB:GETEMP",
+            "getProcedureColumns:null:MYDB:getemp", "getProcedures:null:MYDB:getemp",
+            "getProcedureColumns:MYDB:null:GETEMP", "getProcedures:MYDB:null:GETEMP"), lookups);
+        assertEquals("mydb", sp.getQualifier());
+        assertEquals("CALL mydb.GETEMP ()", dict.getStoredProcedureCallSQL(sp));
+        assertEquals(lookups.size(), closed.get());
+    }
+
+    /**
+     * A name with three parts is looked up as CATALOG.SCHEMA.PROC, then as SCHEMA.PACKAGE.PROC,
+     * where the metadata reports the package as the catalog.
+     */
+    @Test
+    void packageQualifiedStoredProcedureName() throws Exception {
+        DBDictionary dict = new DBDictionary();
+        dict.setConfiguration(new JDBCConfigurationImpl());
+        dict.schemaCase = DBDictionary.SCHEMA_CASE_UPPER;
+        List<String> lookups = new ArrayList<>();
+        AtomicInteger closed = new AtomicInteger();
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(getClass().getClassLoader(),
+            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getProcedureColumns":
+                    case "getProcedures":
+                        lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
+                        return "PKG".equals(args[0]) && "getProcedures".equals(method.getName())
+                            ? singleRowResultSet(closed) : emptyResultSet(closed);
+                    default:
+                        throw new UnsupportedOperationException(method.getName());
+                }
+            });
+
+        StoredProcedure sp = dict.getStoredProcedure(meta, null, null, "OWNER.PKG.GETEMP");
+        assertEquals(Arrays.asList("getProcedureColumns:OWNER:PKG:GETEMP", "getProcedures:OWNER:PKG:GETEMP",
+            "getProcedureColumns:OWNER:PKG:getemp", "getProcedures:OWNER:PKG:getemp",
+            "getProcedureColumns:PKG:OWNER:GETEMP", "getProcedures:PKG:OWNER:GETEMP"), lookups);
+        assertEquals("OWNER.PKG", sp.getQualifier());
+        assertEquals("CALL OWNER.PKG.GETEMP ()", dict.getStoredProcedureCallSQL(sp));
+        assertEquals(lookups.size(), closed.get());
+    }
+
+    private ResultSet singleRowResultSet(AtomicInteger closed) {
+        AtomicInteger rows = new AtomicInteger();
+        return (ResultSet) Proxy.newProxyInstance(getClass().getClassLoader(),
+            new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "next":
+                        return rows.incrementAndGet() == 1;
+                    case "close":
+                        closed.incrementAndGet();
+                        return null;
+                    default:
+                        throw new UnsupportedOperationException(method.getName());
+                }
+            });
+    }
+
     private ResultSet emptyResultSet(AtomicInteger closed) {
         return (ResultSet) Proxy.newProxyInstance(getClass().getClassLoader(),
             new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {

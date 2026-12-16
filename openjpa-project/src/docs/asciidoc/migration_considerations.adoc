@@ -244,6 +244,17 @@ A sequence value is now also used for an entity that is removed or rolled back b
 If the transaction rolls back before the entity is flushed, the generated values are cleared from its primary key fields again, so the entity can be persisted again.
 When a new entity is merged, `@PrePersist` callbacks still run on the instance passed to `merge` and do not see a generated primary key.
 
+[[jpa_4.3_StoredProcedureQuery]]
+==== StoredProcedureQuery
+`EntityManager.createStoredProcedureQuery` now accepts a procedure name qualified by a schema, such as `SCHEMA.PROC`, and calls the procedure in that schema (OPENJPA-3131).
+A qualifier that is not a schema is looked up as a catalog, such as a MySQL database or an Oracle package.
+`CATALOG.SCHEMA.PROC` is also accepted, as is `SCHEMA.PACKAGE.PROC` for an Oracle package in another schema.
+Before, a qualified name was rejected with a `RuntimeException`.
+
+As required by the specification, `getOutputParameterValue` now throws an `IllegalArgumentException` for a parameter registered with `ParameterMode.IN`, where it returned the value bound to it or `null` before.
+`getResultList` returns `null` and `getResultStream` an empty stream when the current result of the procedure is not a result set, instead of throwing a `PersistenceException`.
+`setMaxResults` and `setFirstResult` return the `StoredProcedureQuery` itself.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
