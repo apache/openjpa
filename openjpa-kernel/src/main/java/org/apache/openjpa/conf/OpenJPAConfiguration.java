@@ -22,7 +22,7 @@ import java.util.Collection;
 import java.util.Map;
 
 import org.apache.openjpa.audit.Auditor;
-import org.apache.openjpa.cdi.EntityListenerFactory;
+import org.apache.openjpa.cdi.BeanWrapperFactory;
 import org.apache.openjpa.datacache.CacheDistributionPolicy;
 import org.apache.openjpa.datacache.DataCache;
 import org.apache.openjpa.datacache.DataCacheManager;
@@ -2139,21 +2139,41 @@ public interface OpenJPAConfiguration
      * @since 3.1.1
      */
     void setTypesWithoutEnhancement(Collection<Class<?>> typesWithoutEnhancement);
+    
+    /**
+     * The CDI BeanManager passed by the container or application under the key
+     * <code>jakarta.persistence.bean.manager</code>. It is kept as passed and only
+     * used when the CDI entity listener factory creates the first listener.
+     * Defaults to <code>null</code>.
+     *
+     * @since 4.3.0
+     */
+    Object getBeanManagerInstance();
 
-	/**
-	 * Returns the entity listener factory of this configuration
-	 * 
-	 * @return
-	 * @since 4.3.0
-	 */
-	EntityListenerFactory getEntityListenerFactory();
-	
-	/**
-	 * Indicates if the entity listener factory is available
-	 * 
-	 * @return true, if a entity listener factory was initialized
-	 */
-	boolean isEntityListenerFactoryAvailable();
-	
+    /**
+     * Set the container or application provided CDI BeanManager instance.
+     * If not set, defaults to <code>null</code>.
+     *
+     * @since 4.3.0
+     */
+    void setBeanManager(Object beanManager);
+
+    /**
+     * Indicates if a bean wrapper factory was initialized for the BrokerFactory
+     * 
+     * @return true, if a bean wrapper factory was initialized for the BrokerFactory
+     */
+    boolean isBeanWrapperFactoryAvailable();
+    
+    /**
+     * Retrieves a BeanWrapperFactory to allow CDI injection of contextual 
+     * EntityListeners and AttributeConverters.
+     * 
+     * Defaults to a no-op, cache aware, bean factory.
+     * 
+     * @return the BeanWrapperFactory.
+     */
+    BeanWrapperFactory getBeanWrapperFactory();
+
 }
 

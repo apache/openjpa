@@ -21,9 +21,12 @@ package org.apache.openjpa.persistence.callbacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 
+import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
+import org.apache.openjpa.persistence.common.utils.BufferedLogFactory;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,4 +63,21 @@ public class TestNoCDIEntityListeners extends SingleEMFTestCase {
         }
     }
     
+    @Test
+    void testCDIStrictMode() {
+        BufferedLogFactory logs = new BufferedLogFactory();
+    	try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF("openjpa.CDISupport", "cdi(strict=true)",
+    			"openjpa.Log", logs);
+             EntityManager em = statelessEmf.createEntityManager()) {
+    		em.getTransaction().begin();
+            CDIListenedEntity e = new CDIListenedEntity();
+    		em.persist(e);
+            assertEquals(0, CDIBean.getCount());
+    		em.getTransaction().commit();
+        }
+    	assertTrue(logs.getBuffer().stream()
+    			.anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")), 
+    			"No warning for the strict CDI requirement in" + logs.getBuffer());    
+
+    }
 }

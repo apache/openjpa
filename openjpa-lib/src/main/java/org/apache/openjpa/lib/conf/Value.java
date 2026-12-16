@@ -407,7 +407,8 @@ public abstract class Value implements Cloneable {
     }
 
     boolean isDefault(Object val) {
-    	return val != null && val.toString().equals(getDefault());
+    	String def = getDefault();
+    	return val != null && def != null && def.equals(val.toString());
     }
 
     /**

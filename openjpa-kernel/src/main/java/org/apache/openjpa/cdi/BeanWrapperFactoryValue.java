@@ -26,43 +26,51 @@ import org.apache.openjpa.lib.conf.Value;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.Localizer;
 
-public class EntityListenerFactoryValue extends PluginValue implements Configurable {
+public class BeanWrapperFactoryValue extends PluginValue implements Configurable {
 	
-	private static final Localizer _loc = Localizer.forPackage(EntityListenerFactoryValue.class);
+	private static final Localizer _loc = Localizer.forPackage(BeanWrapperFactoryValue.class);
 	
-	private static final String KEY = "EntityListenerFactory";
+	private static final String KEY = "CDISupport";
 	
-	private static final String STATELESS_ALIAS = "stateless";
+	public static final String DISABLED_ALIAS = "none";
 	
-	private static final String CDI_ALIAS = "cdi";
+	public static final String CDI_ALIAS = "cdi";
 	
-	private static final String CDI_FACTORY_CLASSNAME = "org.apache.openjpa.cdi.EntityListenerCDIFactory";
+	public static final String LISTENERS_ONLY = "listeners";
+	
+	public static final String CONVERTERS_ONLY = "converters";
 
-	private Configuration _conf;
+	public static final String BOTH = "both";
 	
-	private Log _log;
-
-	public EntityListenerFactoryValue() {
+	private static final String CDI_FACTORY_CLASSNAME = "org.apache.openjpa.cdi.CDIBeanWrapperFactory";
+	
+	private OpenJPAConfiguration _conf;
+	
+	public BeanWrapperFactoryValue() {
 		super(KEY, true);
 		String[] aliases = new String[] {
-				STATELESS_ALIAS, EntityListenerCachedFactory.class.getName(),
+				DISABLED_ALIAS, NonContextualBeanWrapperFactory.class.getName(),
 				CDI_ALIAS, CDI_FACTORY_CLASSNAME
 		};
 		setAliases(aliases);
-		setDefault(STATELESS_ALIAS);
+		setDefault(DISABLED_ALIAS);
 	}
 	
 	@Override
-	public Object instantiate(Class<?> type, Configuration c, boolean fatal) {
+	public Object instantiate(Class<?> type, Configuration conf) {
 		Object instance = null;
 		try {
-			instance = super.instantiate(type, c, true);
+			instance = super.instantiate(type, conf, true);
 		} catch (Throwable t) {
-			if (_log.isTraceEnabled()) {
-				_log.trace(_loc.get("cdi-not-available"));
+			Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
+			if (log.isTraceEnabled()) {
+				log.trace(_loc.get("bean-wrapper-instantiation-exception", t.getMessage()), t);
 			}
-			setClassName(EntityListenerCachedFactory.class.getName());
-			instance = super.instantiate(type, c, true);
+			if (_conf.getBeanManagerInstance() != null) {
+				log.warn(_loc.get("cdi-passed-bean-manager-not-used", t.getMessage()), t);
+			}
+			setClassName(NonContextualBeanWrapperFactory.class.getName());
+			instance = super.instantiate(type, conf, true);
 		}
 		return instance;
 	}
@@ -71,11 +79,15 @@ public class EntityListenerFactoryValue extends PluginValue implements Configura
 	public void setConfiguration(Configuration conf) {
 		if (conf instanceof OpenJPAConfiguration c) {
 			_conf = c;
-			Value value = _conf.getValue(KEY);
+			if (_conf.getBeanManagerInstance() != null) {
+				Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
+				log.info(_loc.get("cdi-enabled-by-default"));
+				setDefault(CDI_ALIAS);
+			}
+			Value value = c.getValue(KEY);
 			if (value != null) {
 				setString(value.getString());
 			}
-			_log = c.getLog(OpenJPAConfiguration.LOG_RUNTIME);
 		}
 	}
 
@@ -85,6 +97,8 @@ public class EntityListenerFactoryValue extends PluginValue implements Configura
 
 	@Override
 	public void endConfiguration() {
+		
 	}
-	
+
 }
+

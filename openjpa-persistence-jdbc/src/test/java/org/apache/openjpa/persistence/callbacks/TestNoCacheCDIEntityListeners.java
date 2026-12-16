@@ -39,7 +39,8 @@ public class TestNoCacheCDIEntityListeners extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, "openjpa.EntityListenerFactory", "cdi(checkCacheability=false)");
+        setUp(CLEAR_TABLES,
+        		"openjpa.CDISupport", "cdi(mode=listeners,checkCacheability=false)");
         CDIBean.reset();
     }
     

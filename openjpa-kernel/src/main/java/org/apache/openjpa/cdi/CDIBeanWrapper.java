@@ -18,12 +18,24 @@
  */
 package org.apache.openjpa.cdi;
 
-public interface EntityListenerWrapper<T> {
-	
-	T listener();
-	
-	boolean cacheable();
-	
-	default void dispose(){};
+import org.apache.openjpa.event.BeanWrapper;
 
+import jakarta.enterprise.context.spi.CreationalContext;
+import jakarta.enterprise.inject.spi.InjectionTarget;
+
+public record CDIBeanWrapper<T>(T instance, InjectionTarget<T> target, CreationalContext<T> context, boolean cacheable) 
+	implements BeanWrapper<T> {
+	
+	@Override
+	public void dispose() {
+		try {
+			target().preDestroy(instance());
+			target().dispose(instance());
+		} finally {
+			if (context != null) {
+				context.release();
+			}
+		}
+	}
+	
 }
