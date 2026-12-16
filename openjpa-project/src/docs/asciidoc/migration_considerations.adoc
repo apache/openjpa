@@ -255,6 +255,11 @@ As required by the specification, `getOutputParameterValue` now throws an `Illeg
 `getResultList` returns `null` and `getResultStream` an empty stream when the current result of the procedure is not a result set, instead of throwing a `PersistenceException`.
 `setMaxResults` and `setFirstResult` return the `StoredProcedureQuery` itself.
 
+[[jpa_4.3_TruncateLoadScript]]
+==== SchemaManager.truncate and the load script
+As required by the specification, `SchemaManager.truncate()` now runs the script configured with `jakarta.persistence.sql-load-script-source` again after it has deleted the contents of the tables (OPENJPA-3144).
+Before, the tables were left empty.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

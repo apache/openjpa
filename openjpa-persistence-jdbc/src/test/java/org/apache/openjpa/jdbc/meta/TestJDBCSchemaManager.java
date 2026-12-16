@@ -16,6 +16,7 @@
  */
 package org.apache.openjpa.jdbc.meta;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -108,6 +109,33 @@ class TestJDBCSchemaManager extends AbstractPersistenceTestCase {
         em = emf.createEntityManager();
         assertNull(em.find(UUIDEntity.class, ue1.getId()));
         closeEM(em);
+    }
+
+    /**
+     * Truncation re-imports the rows of the configured load script, as the
+     * {@link jakarta.persistence.SchemaManager#truncate()} javadoc requires.
+     */
+    @Test
+    void truncateReloadsLoadScript() {
+        try (EntityManagerFactory emf = createEMF(LoadScriptEntity.class,
+                "jakarta.persistence.schema-generation.database.action", "drop-and-create",
+                "jakarta.persistence.sql-load-script-source", "org/apache/openjpa/jdbc/meta/truncate-load.sql")) {
+            try (EntityManager em = emf.createEntityManager()) {
+                assertNotNull(em.find(LoadScriptEntity.class, 1L));
+                em.getTransaction().begin();
+                em.persist(new LoadScriptEntity(2, "two"));
+                em.getTransaction().commit();
+            }
+
+            emf.getSchemaManager().truncate();
+
+            try (EntityManager em = emf.createEntityManager()) {
+                assertNull(em.find(LoadScriptEntity.class, 2L));
+                LoadScriptEntity loaded = em.find(LoadScriptEntity.class, 1L);
+                assertNotNull(loaded);
+                assertEquals("loaded", loaded.getName());
+            }
+        }
     }
 
     @Test

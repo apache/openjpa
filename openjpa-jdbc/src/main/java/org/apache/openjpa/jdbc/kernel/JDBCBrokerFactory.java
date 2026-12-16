@@ -207,6 +207,10 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     public void truncateData() {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
         String baseAction = "refresh,deleteTableContents";
+        // re-import the initial data of the load script after the tables are emptied
+        if (conf.getLoadScriptSource() != null) {
+            baseAction = appendAction(baseAction, MappingTool.ACTION_SCRIPT_LOAD);
+        }
         synchronizeMappings(schemaManagementClassLoader(), conf,
             String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
     }
