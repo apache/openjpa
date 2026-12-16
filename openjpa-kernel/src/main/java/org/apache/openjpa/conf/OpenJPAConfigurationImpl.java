@@ -443,7 +443,8 @@ public class OpenJPAConfigurationImpl
                 "none", String.valueOf(SchemaGenerationAction.NONE),
                 "create", String.valueOf(SchemaGenerationAction.CREATE),
                 "drop-and-create", String.valueOf(SchemaGenerationAction.DROP_AND_CREATE),
-                "drop", String.valueOf(SchemaGenerationAction.DROP)
+                "drop", String.valueOf(SchemaGenerationAction.DROP),
+                "validate", String.valueOf(SchemaGenerationAction.VALIDATE)
         };
         databaseAction.setAliases(aliases);
         databaseAction.setDefault(aliases[0]);

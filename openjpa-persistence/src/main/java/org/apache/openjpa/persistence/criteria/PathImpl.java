@@ -38,6 +38,7 @@ import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.persistence.meta.Members;
 import org.apache.openjpa.persistence.meta.Members.Member;
+import org.apache.openjpa.persistence.meta.Types;
 
 /**
  * Path is an expression representing a persistent attribute traversed from a parent path.
@@ -392,4 +393,58 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
     	}
 		throw new IllegalArgumentException("Target cast not supported");
 	}
+
+    /**
+     * A path narrowed to a subtype by
+     * {@link jakarta.persistence.criteria.CriteriaBuilder#treat(Path, Class) treat()}.
+     * The attributes of this path are resolved against the narrowed type. As the JPQL parser
+     * does for TREAT of an identification variable, the path converts to the kernel path of the
+     * original path carrying the metadata of the narrowed type, and a predicate that uses this
+     * path is false for an instance that is not of the narrowed type or of one of its subtypes.
+     * Used outside a predicate, this path restricts the query to such instances.
+     *
+     * @param <Z> the type of the parent path
+     * @param <X> the type this path is narrowed to
+     */
+    static class TreatedPath<Z,X> extends PathImpl<Z,X> {
+        private final PathImpl<Z,? super X> _original;
+        private final Types.Entity<X> _treatAs;
+
+        TreatedPath(PathImpl<Z,? super X> original, Types.Entity<X> treatAs) {
+            super(original._parent, original._member, treatAs.getJavaType());
+            _original = original;
+            _treatAs = treatAs;
+        }
+
+        /**
+         * Returns the original (untreated) path.
+         */
+        PathImpl<Z,? super X> getOriginal() {
+            return _original;
+        }
+
+        @Override
+        public Type<?> getType() {
+            return _treatAs;
+        }
+
+        /**
+         * Produces the kernel path of the original path with the metadata of the narrowed type.
+         * Also registers this path on the query so that a type restriction is added to the
+         * predicate that uses this path, or to the query, during query compilation.
+         */
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            q.addTreatedPath(this);
+            Value val = _original.toValue(factory, q);
+            val.setMetaData(_treatAs.meta);
+            return val;
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            return new StringBuilder("TREAT(").append(_original.asValue(q)).append(" AS ")
+                .append(_treatAs.getName()).append(")");
+        }
+    }
 }

@@ -54,6 +54,7 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
     protected final List<Predicate> _exps = Collections.synchronizedList(new ArrayList<>());
     private final BooleanOperator _op;
     private boolean _negated = false;
+    private int _negations = 0;
 
     /**
      * An AND predicate with no arguments.
@@ -128,12 +129,25 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
      */
     @Override
     public PredicateImpl not() {
-        return new Expressions.Not(this).markNegated();
+        return new Expressions.Not(this).markNegated(this);
     }
 
-    protected PredicateImpl markNegated() {
+    /**
+     * Marks this predicate as the negation of the given predicate.
+     */
+    protected PredicateImpl markNegated(PredicateImpl original) {
         _negated = true;
+        _negations = original._negations + 1;
         return this;
+    }
+
+    /**
+     * Affirms if this predicate is the negation of the predicate it was created from, that is,
+     * if not() was applied an odd number of times. A predicate that is negated twice, such as
+     * {@code equal(x, y).not().not()}, is marked as negated but is not a negation.
+     */
+    final boolean isOddNegation() {
+        return _negations % 2 == 1;
     }
 
     public static Predicate TRUE() {
@@ -175,16 +189,18 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
 
         ExpressionImpl<?> e1 = (ExpressionImpl<?>)_exps.get(0);
         ExpressionImpl<?> e2 = (ExpressionImpl<?>)_exps.get(1);
-        org.apache.openjpa.kernel.exps.Expression ke1 = e1.toKernelExpression(factory, q);
-        org.apache.openjpa.kernel.exps.Expression ke2 = e2.toKernelExpression(factory, q);
+        // each operand is a predicate of its own for TREAT: it is false for an instance
+        // that a treated path in it does not narrow to
+        org.apache.openjpa.kernel.exps.Expression ke1 = q.toRestrictedExpression(factory, e1);
+        org.apache.openjpa.kernel.exps.Expression ke2 = q.toRestrictedExpression(factory, e2);
         org.apache.openjpa.kernel.exps.Expression result = _op == BooleanOperator.AND
             ? factory.and(ke1,ke2) : factory.or(ke1, ke2);
 
         for (int i = 2; i < _exps.size(); i++) {
             PredicateImpl p = (PredicateImpl)_exps.get(i);
             result = _op == BooleanOperator.AND
-              ? factory.and(result, p.toKernelExpression(factory, q))
-              : factory.or(result, p.toKernelExpression(factory,q));
+              ? factory.and(result, q.toRestrictedExpression(factory, p))
+              : factory.or(result, q.toRestrictedExpression(factory, p));
         }
         return _negated ? factory.not(result) : result;
     }
