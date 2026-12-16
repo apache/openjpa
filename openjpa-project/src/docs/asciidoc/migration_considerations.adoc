@@ -107,6 +107,13 @@ This also holds for a `@Convert` with `disableConversion=true` and an `attribute
 Before, the annotation was ignored and the auto-apply converter of the attribute type was applied.
 The column of such an attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated, or the annotation removed.
 
+[[jpa_4.3_AutoApplyExclusions]]
+==== Auto-apply converters and @Enumerated, @Temporal and embedded id attributes
+As required by the specification, an auto-apply converter is no longer applied to an attribute annotated `@Enumerated` or `@Temporal` (or declared `enumerated` or `temporal` in the XML mapping), nor to the attributes of an `@EmbeddedId` class (OPENJPA-3152).
+Before, the auto-apply converter of the attribute type was applied; for an `@Enumerated` attribute this failed with a [class]``ClassCastException`` when the entity was stored.
+The column of an `@Temporal` or embedded id attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated.
+A converter set explicitly with `@Convert` on such an attribute is still applied.
+
 [[jpa_4.3_GenerateSchemaDefaultAction]]
 ==== Persistence.generateSchema without a database action
 As required by the specification, `Persistence.generateSchema` and `PersistenceProvider.generateSchema` no longer create the tables when neither `jakarta.persistence.schema-generation.database.action` nor `jakarta.persistence.schema-generation.scripts.action` is given (OPENJPA-3143).

@@ -1765,6 +1765,8 @@ public class AnnotationPersistenceMappingParser
      * precedence over the @Enumerated strategy.
      */
     private void parseEnumerated(FieldMapping fm, Enumerated anno) {
+        // an auto-apply converter never applies to an enumerated attribute
+        fm.setAutoApplyConverterExcluded(true);
         String strat = EnumValueHandler.strategy(enumeratedType(fm),
             anno.value() == EnumType.ORDINAL);
         if (fm.isElementCollection())
@@ -1802,6 +1804,8 @@ public class AnnotationPersistenceMappingParser
      * Parse @Temporal.
      */
     private void parseTemporal(FieldMapping fm, Temporal anno) {
+        // an auto-apply converter never applies to a temporal attribute
+        fm.setAutoApplyConverterExcluded(true);
         List<Column> cols = fm.getValueInfo().getColumns();
         if (!cols.isEmpty() && cols.size() != 1)
             throw new MetaDataException(_loc.get("num-cols-mismatch", fm,
