@@ -67,6 +67,16 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   write such attributes at every flush as before
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3106'>OPENJPA-3106</a>).
   </li>
+  <li>4.3.0: a JPQL floating point literal without a suffix, such as
+  <code>1.5</code>, is now a <code>Double</code> as the specification
+  requires, so <code>e.intField * 1.5</code> returns a <code>Double</code>
+  instead of a <code>BigDecimal</code>. A literal compared or computed with a
+  <code>BigDecimal</code> value keeps its exact value. Use the new suffix <code>BD</code>
+  for a <code>BigDecimal</code> literal, or set
+  <code>openjpa.Compatibility=DecimalLiteralsAsBigDecimal=true</code> to
+  restore the earlier typing
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3117'>OPENJPA-3117</a>).
+  </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that
   extends <code>AttributeConverter</code> now maps its attribute to a column

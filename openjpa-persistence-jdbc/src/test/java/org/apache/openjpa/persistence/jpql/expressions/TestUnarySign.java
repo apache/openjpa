@@ -173,7 +173,7 @@ class TestUnarySign extends SingleEMFTestCase {
         assertValue(Integer.valueOf(6), row[1]);
         assertValue(Integer.valueOf(8), row[2]);
         assertValue(Integer.valueOf(-1), row[3]);
-        assertDecimal(new BigDecimal("5.5"), row[4]);
+        assertValue(Double.valueOf(5.5), row[4]);
     }
 
     @Test

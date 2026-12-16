@@ -314,13 +314,15 @@ TOKEN [ IGNORE_CASE ]: /* type of query */
 /* ### should we limit this to the length that is valid in java? */
 TOKEN : /* literals */
 {
-	< INTEGER_LITERAL: ((["0"-"9"])+) (["l","L"])? >
+	< INTEGER_LITERAL: ((["0"-"9"])+) (["l","L"] | <BIGINTEGER_SUFFIX>)? >
 	| < DECIMAL_LITERAL:
-		(((["0"-"9"])* "." (["0"-"9"])+) (<EXPONENT>)? (["f","F","d","D"])?
-		| ((["0"-"9"])+ ".") (<EXPONENT>)? (["f","F","d","D"])?
-		| ((["0"-"9"])+) (<EXPONENT>) (["f","F","d","D"])?
-		| ((["0"-"9"])+) (<EXPONENT>)? (["f","F","d","D"])?) >
+		(((["0"-"9"])* "." (["0"-"9"])+) (<EXPONENT>)? (<DECIMAL_SUFFIX>)?
+		| ((["0"-"9"])+ ".") (<EXPONENT>)? (<DECIMAL_SUFFIX>)?
+		| ((["0"-"9"])+) (<EXPONENT>) (<DECIMAL_SUFFIX>)?
+		| ((["0"-"9"])+) (<EXPONENT>)? (<DECIMAL_SUFFIX>)?) >
 	| < #EXPONENT: ["e","E"] (["+","-"])? (["0"-"9"])+ >
+	| < #BIGINTEGER_SUFFIX: ["b","B"] ["i","I"] >
+	| < #DECIMAL_SUFFIX: ["f","F","d","D"] | (["b","B"] ["d","D"]) >
 	| < STRING_LITERAL: "'"
 	  (("''" | ~["'"])
 		/*

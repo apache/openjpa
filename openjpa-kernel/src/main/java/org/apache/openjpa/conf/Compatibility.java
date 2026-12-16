@@ -91,6 +91,7 @@ public class Compatibility {
     private boolean _compareConvertedValuesByEquals = true; // OPENJPA-3106
     private boolean _applyEntityResultOptimisticLock = false; // OPENJPA-3150
     private boolean _useGeneratorNamedAfterEntity = false; // OPENJPA-3149
+    private boolean _decimalLiteralsAsBigDecimal = false; // OPENJPA-3117
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1196,5 +1197,28 @@ public class Compatibility {
      */
     public void setUseGeneratorNamedAfterEntity(boolean b) {
         _useGeneratorNamedAfterEntity = b;
+    }
+
+    /**
+     * Whether a JPQL floating point literal without the suffix
+     * <code>BD</code> is a <code>BigDecimal</code>, as before 4.3.0.
+     * Defaults to false: as the specification requires, such a literal is a
+     * <code>Double</code>, or a <code>Float</code> with the suffix
+     * <code>F</code>.
+     *
+     * @since 4.3.0
+     */
+    public boolean getDecimalLiteralsAsBigDecimal() {
+        return _decimalLiteralsAsBigDecimal;
+    }
+
+    /**
+     * Whether a JPQL floating point literal without the suffix
+     * <code>BD</code> is a <code>BigDecimal</code>.
+     *
+     * @since 4.3.0
+     */
+    public void setDecimalLiteralsAsBigDecimal(boolean b) {
+        _decimalLiteralsAsBigDecimal = b;
     }
 }
