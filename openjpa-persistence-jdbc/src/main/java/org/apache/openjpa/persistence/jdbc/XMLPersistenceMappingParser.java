@@ -40,6 +40,7 @@ import static org.apache.openjpa.persistence.jdbc.MappingTag.INDEX;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.INHERITANCE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.JOIN_TABLE;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.LOCK_MODE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_ENUMERATED;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.NAMED_STORED_PROCEDURE_QUERY;
@@ -71,6 +72,7 @@ import java.util.Set;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TemporalType;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -95,6 +97,7 @@ import org.apache.openjpa.jdbc.meta.strats.VerticalClassStrategy;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.Unique;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
+import org.apache.openjpa.kernel.MixedLockLevels;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.meta.SourceTracker;
 import org.apache.openjpa.lib.util.Localizer;
@@ -105,6 +108,7 @@ import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.MetaDataContext;
 import org.apache.openjpa.meta.MultiQueryMetaData;
 import org.apache.openjpa.meta.QueryMetaData;
+import org.apache.openjpa.persistence.MixedLockLevelsHelper;
 import org.apache.openjpa.persistence.PersistenceStrategy;
 import org.apache.openjpa.persistence.XMLPersistenceMetaDataParser;
 import org.apache.openjpa.util.InternalException;
@@ -148,6 +152,7 @@ public class XMLPersistenceMappingParser
         _elems.put("join-column", JOIN_COL);
         _elems.put("inverse-join-column", COL);
         _elems.put("join-table", JOIN_TABLE);
+        _elems.put("lock-mode", LOCK_MODE);
         _elems.put("map-key-enumerated", MAP_KEY_ENUMERATED);
         _elems.put("map-key-column", MAP_KEY_COL);
         _elems.put("map-key-join-column", MAP_KEY_JOIN_COL);
@@ -248,6 +253,9 @@ public class XMLPersistenceMappingParser
             case ENTITY_RESULT:
                 ret = startEntityResult(attrs);
                 break;
+            case LOCK_MODE:
+                ret = currentElement() instanceof PCResult;
+                break;
             case FIELD_RESULT:
                 ret = startFieldResult(attrs);
                 break;
@@ -293,6 +301,9 @@ public class XMLPersistenceMappingParser
                 break;
             case ENTITY_RESULT:
                 endEntityResult();
+                break;
+            case LOCK_MODE:
+                endEntityResultLockMode();
                 break;
             case CONSTRUCTOR_RESULT:
                 endConstructorResult();
@@ -373,6 +384,9 @@ public class XMLPersistenceMappingParser
                 break;
             case ENTITY_RESULT:
                 ret = startEntityResult(attrs);
+                break;
+            case LOCK_MODE:
+                ret = currentElement() instanceof PCResult;
                 break;
             case FIELD_RESULT:
                 ret = startFieldResult(attrs);
@@ -473,6 +487,9 @@ public class XMLPersistenceMappingParser
                 break;
             case ENTITY_RESULT:
                 endEntityResult();
+                break;
+            case LOCK_MODE:
+                endEntityResultLockMode();
                 break;
             case CONSTRUCTOR_RESULT:
                 endConstructorResult();
@@ -716,12 +733,14 @@ public class XMLPersistenceMappingParser
      * Parse enumerated.
      */
     private void endEnumerated() {
+        FieldMapping fm = (FieldMapping) currentElement();
+        // an auto-apply converter never applies to an enumerated attribute
+        fm.setAutoApplyConverterExcluded(true);
         String text = currentText();
         if (StringUtil.isEmpty(text))
             return;
         EnumType type = Enum.valueOf(EnumType.class, text);
 
-        FieldMapping fm = (FieldMapping) currentElement();
         String strat = EnumValueHandler.strategy(
             AnnotationPersistenceMappingParser.enumeratedType(fm),
             type == EnumType.ORDINAL);
@@ -780,6 +799,10 @@ public class XMLPersistenceMappingParser
         throws SAXException {
         // setup columns with cached lob and temporal info
         FieldMapping fm = (FieldMapping) field;
+        // an auto-apply converter never applies to a temporal attribute
+        if (_temporal != null) {
+            fm.setAutoApplyConverterExcluded(true);
+        }
         if (_lob || _temporal != null) {
             int typeCode = fm.isElementCollection() ? fm.getElement().getDeclaredTypeCode() :
                 fm.getDeclaredTypeCode();
@@ -1502,6 +1525,7 @@ public class XMLPersistenceMappingParser
             parent = _nativeQueryResultMapping;
         }
         QueryResultMapping.PCResult result = parent.addPCResult(entityClass);
+        result.setLockLevel(MixedLockLevels.LOCK_OPTIMISTIC);
         if (!StringUtil.isEmpty(discriminator))
             result.addMapping(PCResult.DISCRIMINATOR, discriminator);
         pushElement(result);
@@ -1511,6 +1535,18 @@ public class XMLPersistenceMappingParser
     private void endEntityResult()
         throws SAXException {
         popElement();
+    }
+
+    /**
+     * Process the <code>lock-mode</code> node of an <code>entity-result</code>.
+     */
+    private void endEntityResultLockMode() {
+        String lockMode = currentText();
+        if (!(currentElement() instanceof PCResult result) || StringUtil.isEmpty(lockMode)) {
+            return;
+        }
+        result.setLockLevel(MixedLockLevelsHelper.toLockLevel(
+            LockModeType.valueOf(lockMode.trim())));
     }
 
     /**
@@ -1535,19 +1571,7 @@ public class XMLPersistenceMappingParser
         String colName = attrs.getValue("name");
         // If inside a constructor-result, add as constructor column
         if (_constructorResult != null) {
-            String typeStr = attrs.getValue("class");
-            Class<?> type = null;
-            if (typeStr != null) {
-                try {
-                    type = Class.forName(typeStr, true,
-                        getRepository().getConfiguration()
-                            .getClassResolverInstance().getClassLoader(null, null));
-                } catch (ClassNotFoundException e) {
-                    throw new MetaDataException(
-                        "Could not load column-result class: " + typeStr);
-                }
-            }
-            _constructorResult.addColumn(colName, type);
+            _constructorResult.addColumn(colName, classForName(attrs.getValue("class")));
             return true;
         }
         // JPA 3.2: column-result may appear inside named-native-query
@@ -1557,7 +1581,7 @@ public class XMLPersistenceMappingParser
         } else {
             parent = _nativeQueryResultMapping;
         }
-        parent.addColumnResult(attrs.getValue("name"));
+        parent.addColumnResult(attrs.getValue("name"), classForName(attrs.getValue("class")));
         return true;
     }
 

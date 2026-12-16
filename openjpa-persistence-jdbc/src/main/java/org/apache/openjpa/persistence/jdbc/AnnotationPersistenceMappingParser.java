@@ -144,6 +144,7 @@ import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.MetaDataContext;
 import org.apache.openjpa.persistence.AnnotationPersistenceMetaDataParser;
+import org.apache.openjpa.persistence.MixedLockLevelsHelper;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.MetaDataException;
 import org.apache.openjpa.util.UnsupportedException;
@@ -801,6 +802,7 @@ public class AnnotationPersistenceMappingParser
             for (EntityResult entity : anno.entities()) {
                 QueryResultMapping.PCResult entityResult = result.addPCResult
                     (entity.entityClass());
+                entityResult.setLockLevel(MixedLockLevelsHelper.toLockLevel(entity.lockMode()));
                 if (!StringUtil.isEmpty(entity.discriminatorColumn()))
                     entityResult.addMapping(PCResult.DISCRIMINATOR,
                         entity.discriminatorColumn());
@@ -819,7 +821,7 @@ public class AnnotationPersistenceMappingParser
             }
             for (ColumnResult column : anno.columns()) {
                 DBIdentifier sName = _dict.normalize(DBIdentifier.newColumn(column.name(), delimit()));
-                result.addColumnResult(sName.getName());
+                result.addColumnResult(sName.getName(), toColumnResultType(column));
             }
         }
     }
@@ -858,6 +860,7 @@ public class AnnotationPersistenceMappingParser
             for (EntityResult entity : entities) {
                 QueryResultMapping.PCResult entityResult =
                     result.addPCResult(entity.entityClass());
+                entityResult.setLockLevel(MixedLockLevelsHelper.toLockLevel(entity.lockMode()));
                 if (!StringUtil.isEmpty(entity.discriminatorColumn()))
                     entityResult.addMapping(
                         QueryResultMapping.PCResult.DISCRIMINATOR,
@@ -872,7 +875,7 @@ public class AnnotationPersistenceMappingParser
             for (ColumnResult column : columns) {
                 DBIdentifier sName =
                     _dict.normalize(DBIdentifier.newColumn(column.name(), delimit()));
-                result.addColumnResult(sName.getName());
+                result.addColumnResult(sName.getName(), toColumnResultType(column));
             }
 
             // set the mapping name on the query metadata
@@ -883,6 +886,14 @@ public class AnnotationPersistenceMappingParser
                 meta.setResultSetMappingName(mappingName);
             }
         }
+    }
+
+    /**
+     * Return the Java type of the given scalar column result, or null if the
+     * default JDBC type mapping of the column is used.
+     */
+    private static Class<?> toColumnResultType(ColumnResult column) {
+        return (column.type() == void.class) ? null : column.type();
     }
 
     /**
@@ -1769,6 +1780,8 @@ public class AnnotationPersistenceMappingParser
      * precedence over the @Enumerated strategy.
      */
     private void parseEnumerated(FieldMapping fm, Enumerated anno) {
+        // an auto-apply converter never applies to an enumerated attribute
+        fm.setAutoApplyConverterExcluded(true);
         String strat = EnumValueHandler.strategy(enumeratedType(fm),
             anno.value() == EnumType.ORDINAL);
         if (fm.isElementCollection())
@@ -1806,6 +1819,8 @@ public class AnnotationPersistenceMappingParser
      * Parse @Temporal.
      */
     private void parseTemporal(FieldMapping fm, Temporal anno) {
+        // an auto-apply converter never applies to a temporal attribute
+        fm.setAutoApplyConverterExcluded(true);
         List<Column> cols = fm.getValueInfo().getColumns();
         if (!cols.isEmpty() && cols.size() != 1)
             throw new MetaDataException(_loc.get("num-cols-mismatch", fm,

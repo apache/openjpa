@@ -541,6 +541,7 @@
 	<persistence-unit name="native-query-inline-result">
 		<mapping-file>META-INF/native-query-inline-result-orm.xml</mapping-file>
 		<class>org.apache.openjpa.persistence.simple.NativeQueryResultEntity</class>
+		<class>org.apache.openjpa.persistence.simple.NativeQueryVersionedEntity</class>
 		<properties>
 			<property name="openjpa.jdbc.SynchronizeMappings" value="buildSchema(ForeignKeys=true)" />
 		</properties>

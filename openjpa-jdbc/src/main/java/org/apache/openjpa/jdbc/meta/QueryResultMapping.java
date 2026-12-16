@@ -29,6 +29,7 @@ import java.util.Map;
 
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.sql.Joins;
+import org.apache.openjpa.kernel.LockLevels;
 import org.apache.openjpa.lib.meta.SourceTracker;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
@@ -63,11 +64,13 @@ public class QueryResultMapping
     private int _idx = 0;
     private String[] _comments = null;
     private List<Object> _colList = null;  // list of column ids, typically the column name.
+    private List<Class<?>> _colTypeList = null;  // Java types of the column ids, null entries for none.
     private List<PCResult> _pcList = null;
     private List<ConstructorResultInfo> _constructorResults = null;
 
     private PCResult[] _pcs = null;
     private Object[] _cols = null;
+    private Class<?>[] _colTypes = null;
 
     /**
      * Construct with the given name.
@@ -123,11 +126,43 @@ public class QueryResultMapping
      * @see org.apache.openjpa.jdbc.sql.Result
      */
     public void addColumnResult(Object id) {
+        addColumnResult(id, null);
+    }
+
+    /**
+     * Add the id of a mapped column in the query result together with the
+     * Java type the column value is converted to. This will typically
+     * be a column name.
+     *
+     * @param type the Java type of the column value, or null to use the
+     * default JDBC type mapping of the column
+     * @see org.apache.openjpa.jdbc.sql.Result
+     */
+    public void addColumnResult(Object id, Class<?> type) {
         _cols = null;
+        _colTypes = null;
         if (_colList == null) {
             _colList = new ArrayList<>();
+            _colTypeList = new ArrayList<>();
         }
         _colList.add(id);
+        _colTypeList.add(type);
+    }
+
+    /**
+     * Java types of the mapped scalar columns in the result, in the order
+     * of {@link #getColumnResults}. An element is null if the default JDBC
+     * type mapping of the column is used.
+     */
+    public Class<?>[] getColumnResultTypes() {
+        if (_colTypes == null) {
+            if (_colTypeList == null) {
+                _colTypes = new Class<?>[0];
+            } else {
+                _colTypes = _colTypeList.toArray(new Class<?>[_colTypeList.size()]);
+            }
+        }
+        return _colTypes;
     }
 
     /**
@@ -293,6 +328,7 @@ public class QueryResultMapping
         private Map<List<MetaDataContext>, FetchInfo> _eager = null;
         private FetchInfo _fetchInfo = null; // for top-level
         private Collection<String> _constructorParams = null;
+        private int _lockLevel = LockLevels.LOCK_NONE;
 
         /**
          * Supply candidate type on construction.
@@ -306,6 +342,23 @@ public class QueryResultMapping
          */
         public Class<?> getCandidateType() {
             return _candidate;
+        }
+
+        /**
+         * The lock level obtained on the loaded instances when the query
+         * is executed in a transaction. Defaults to
+         * {@link LockLevels#LOCK_NONE}.
+         */
+        public int getLockLevel() {
+            return _lockLevel;
+        }
+
+        /**
+         * The lock level obtained on the loaded instances when the query
+         * is executed in a transaction.
+         */
+        public void setLockLevel(int level) {
+            _lockLevel = level;
         }
 
         /**
