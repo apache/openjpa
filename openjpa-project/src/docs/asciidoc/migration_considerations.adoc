@@ -234,6 +234,16 @@ The same applies to `function` of the Criteria API with the result type `Object`
 As required by the specification, the JPQL functions `ID` and `VERSION` now accept a path to a one-to-one or many-to-one relationship field, such as `ID(e.dept)`, in addition to an identification variable (OPENJPA-3119).
 A path that ends in any other field, such as a collection or a basic field, is rejected when the query is parsed.
 
+[[jpa_4.3_GeneratedIdInPrePersist]]
+==== Generated primary keys in PrePersist callbacks
+As required by the specification, a primary key generated with the `SEQUENCE`, `TABLE` or `UUID` strategy is now assigned when `persist` is called and is available in `@PrePersist` callbacks and listeners of the entity (OPENJPA-3124).
+Before, it was assigned at flush or on the first access to the primary key field.
+The value is only assigned early when the entity has persist callbacks or listeners, and when its generated primary key fields are not set by the application.
+A primary key generated with the `IDENTITY` strategy is still assigned at flush.
+A sequence value is now also used for an entity that is removed or rolled back before it is flushed.
+If the transaction rolls back before the entity is flushed, the generated values are cleared from its primary key fields again, so the entity can be persisted again.
+When a new entity is merged, `@PrePersist` callbacks still run on the instance passed to `merge` and do not see a generated primary key.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
