@@ -23,6 +23,13 @@
     xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm
         https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd">
 
+    <sql-result-set-mapping name="NativeQueryResultEntity.xmlLockedWithTypedId">
+        <entity-result entity-class="org.apache.openjpa.persistence.simple.NativeQueryResultEntity">
+            <lock-mode>PESSIMISTIC_WRITE</lock-mode>
+        </entity-result>
+        <column-result name="id" class="java.lang.Integer"/>
+    </sql-result-set-mapping>
+
     <entity class="org.apache.openjpa.persistence.simple.NativeQueryResultEntity">
         <named-native-query name="NativeQueryResultEntity.xmlFindAll">
             <query>SELECT id, name FROM NativeQueryResultEntity</query>
@@ -34,6 +41,40 @@
         <named-native-query name="NativeQueryResultEntity.xmlFindNames">
             <query>SELECT name FROM NativeQueryResultEntity</query>
             <column-result name="name"/>
+        </named-native-query>
+        <named-native-query name="NativeQueryResultEntity.xmlFindLocked">
+            <query>SELECT id, name FROM NativeQueryResultEntity WHERE id = 1</query>
+            <entity-result entity-class="org.apache.openjpa.persistence.simple.NativeQueryResultEntity">
+                <lock-mode>PESSIMISTIC_WRITE</lock-mode>
+            </entity-result>
+        </named-native-query>
+        <named-native-query name="NativeQueryResultEntity.xmlFindUnlocked">
+            <query>SELECT id, name FROM NativeQueryResultEntity WHERE id = 1</query>
+            <entity-result entity-class="org.apache.openjpa.persistence.simple.NativeQueryResultEntity">
+                <lock-mode>NONE</lock-mode>
+            </entity-result>
+        </named-native-query>
+        <named-native-query name="NativeQueryResultEntity.xmlFindTypedColumns">
+            <query>SELECT id, name FROM NativeQueryResultEntity WHERE id = 1</query>
+            <column-result name="id" class="short"/>
+            <column-result name="name" class="String"/>
+        </named-native-query>
+        <named-native-query name="NativeQueryResultEntity.xmlFindTypedIds">
+            <query>SELECT id FROM NativeQueryResultEntity</query>
+            <column-result name="id" class="java.lang.Integer"/>
+        </named-native-query>
+    </entity>
+
+    <entity class="org.apache.openjpa.persistence.simple.NativeQueryVersionedEntity">
+        <named-native-query name="NativeQueryVersionedEntity.xmlFindAll">
+            <query>SELECT id, name, revision FROM NativeQueryVersionedEntity</query>
+            <entity-result entity-class="org.apache.openjpa.persistence.simple.NativeQueryVersionedEntity"/>
+        </named-native-query>
+        <named-native-query name="NativeQueryVersionedEntity.xmlFindOptimistic">
+            <query>SELECT id, name, revision FROM NativeQueryVersionedEntity</query>
+            <entity-result entity-class="org.apache.openjpa.persistence.simple.NativeQueryVersionedEntity">
+                <lock-mode>OPTIMISTIC</lock-mode>
+            </entity-result>
         </named-native-query>
     </entity>
 

@@ -810,6 +810,9 @@ public class Table
         Column[] cols = idx.getColumns();
         for (Column col : cols) {
             copy.addColumn(getColumn(col.getIdentifier()));
+            if (idx.isColumnDescending(col)) {
+                copy.setColumnSortDirection(col.getIdentifier(), true);
+            }
         }
         return copy;
     }

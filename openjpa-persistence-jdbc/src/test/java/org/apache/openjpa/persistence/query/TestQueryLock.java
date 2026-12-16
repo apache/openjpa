@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.query;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import jakarta.persistence.EntityManager;
@@ -51,14 +52,10 @@ class TestQueryLock extends BaseQueryTest {
             fail("Do not expected " + e.getClass().getName());
         }
 
-        try {
-            q.setLockMode(LockModeType.PESSIMISTIC_READ);
-            fail("Expecting TransactionRequiredException thrown");
-        } catch (TransactionRequiredException tre) {
-            assertEquals(LockModeType.NONE, q.getLockMode(), "Verify still NONE after set incorrect lock mode");
-        } catch (Exception e) {
-            fail("Expecting TransactionRequiredException thrown");
-        }
+        // a lock mode can be set outside a transaction, the query then fails when it is executed
+        q.setLockMode(LockModeType.PESSIMISTIC_READ);
+        assertEquals(LockModeType.PESSIMISTIC_READ, q.getLockMode(), "Verify PESSIMISTIC_READ after set");
+        assertThrows(TransactionRequiredException.class, q::getResultList);
 
         startTx(em);
         try {
@@ -87,14 +84,10 @@ class TestQueryLock extends BaseQueryTest {
             fail("Do not expected " + e.getClass().getName());
         }
 
-        try {
-            q.setLockMode(LockModeType.PESSIMISTIC_READ);
-            fail("Expecting TransactionRequiredException thrown");
-        } catch (TransactionRequiredException tre) {
-            assertEquals(LockModeType.NONE, q.getLockMode(), "Verify still NONE after set incorrect lock mode");
-        } catch (Exception e) {
-            fail("Expecting TransactionRequiredException thrown");
-        }
+        // a lock mode can be set outside a transaction, the query then fails when it is executed
+        q.setLockMode(LockModeType.PESSIMISTIC_READ);
+        assertEquals(LockModeType.PESSIMISTIC_READ, q.getLockMode(), "Verify PESSIMISTIC_READ after set");
+        assertThrows(TransactionRequiredException.class, q::getResultList);
 
         startTx(em);
         try {
