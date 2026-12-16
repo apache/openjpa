@@ -258,6 +258,16 @@ public class JDBCExpressionFactory
     }
 
     @Override
+    public Expression entityJoin(Value var, boolean outer, Expression cond) {
+        if (!(var instanceof Variable variable) || variable.isBound()) {
+            return ExpressionFactory.super.entityJoin(var, outer, cond);
+        }
+        PCPath path = new PCPath(_type, variable);
+        path.setMetaData(variable.getMetaData());
+        return new JoinOnExpression(variable, path, outer, (Exp) cond);
+    }
+
+    @Override
     public Expression bindVariable(Value var, Value val) {
         // handle the strange case of using a constant path to bind a
         // variable; in these cases the variable acts like an unbound

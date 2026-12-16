@@ -67,6 +67,15 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   write such attributes at every flush as before
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3106'>OPENJPA-3106</a>).
   </li>
+  <li>4.3.0: the Criteria <code>From.join(Class)</code> and
+  <code>From.join(EntityType)</code> now join the given entity, as the
+  specification requires. In 4.2.0 they joined the first attribute of the
+  given type. Add the join condition with <code>Join.on()</code>, join the
+  attribute by name, or set
+  <code>openjpa.Compatibility=JoinClassAsAttribute=true</code> to restore the
+  earlier behaviour
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3112'>OPENJPA-3112</a>).
+  </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that
   extends <code>AttributeConverter</code> now maps its attribute to a column

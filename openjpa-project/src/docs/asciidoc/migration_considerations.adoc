@@ -295,6 +295,13 @@ A generator that declares the entity name as its name, which an entity could dec
 Set `openjpa.Compatibility=UseGeneratorNamedAfterEntity=true` (default ``false``) to use it, as the specification requires; it may then be declared on any class of the persistence unit.
 The next value of such a generator may already be in use in existing tables.
 
+[[jpa_4.3_EntityJoins]]
+==== Entity joins
+JPQL now supports joins to an entity, as in `JOIN Entity e ON ...` and `LEFT JOIN Entity e ON ...` (OPENJPA-3112).
+As required by the specification, the Criteria `From.join(Class)` and `From.join(EntityType)` now join the given entity, with the condition given by `Join.on()`.
+In 4.2.0 they joined the first attribute of the given type, and failed if there was none.
+Set `openjpa.Compatibility=JoinClassAsAttribute=true` (default ``false``) to restore that behaviour.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
