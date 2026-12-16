@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.persistence.meta.MetamodelImpl;
 
 import jakarta.persistence.EntityGraph;
@@ -42,6 +43,8 @@ import jakarta.persistence.metamodel.PluralAttribute;
  * @since 4.2.0
  */
 public class EntityGraphImpl<T> implements EntityGraph<T> {
+
+    private static final Localizer _loc = Localizer.forPackage(EntityGraphImpl.class);
 
     private final String name;
     private final Class<T> entityType;
@@ -331,13 +334,13 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <S extends T> Subgraph<S> addTreatedSubgraph(Class<S> type) {
-        return treatedSubgraph(type);
+        return validatedTreatedSubgraph(type);
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public <X> Subgraph<? extends X> addSubclassSubgraph(Class<? extends X> type) {
-        return treatedSubgraph(type);
+        return validatedTreatedSubgraph(type);
     }
 
     /**
@@ -348,6 +351,24 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     }
 
     // ---- Internal helpers ----
+
+    /**
+     * Return the subgraph for the given subclass of the entity type, which must be an entity.
+     *
+     * @throws IllegalArgumentException if the type is not an entity type that is a subtype of
+     * the entity type of this graph
+     */
+    private <S> SubgraphImpl<S> validatedTreatedSubgraph(Class<S> type) {
+        if (type == null || !entityType.isAssignableFrom(type)) {
+            throw new IllegalArgumentException(_loc.get("graph-treated-not-subtype",
+                type == null ? null : type.getName(), entityType.getName()).getMessage());
+        }
+        if (metamodel != null) {
+            // throws IllegalArgumentException if the type is not an entity type
+            metamodel.entity(type);
+        }
+        return treatedSubgraph(type);
+    }
 
     @SuppressWarnings("unchecked")
     <S> SubgraphImpl<S> treatedSubgraph(Class<S> type) {
