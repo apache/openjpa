@@ -1537,9 +1537,8 @@ public class FieldMetaData
     @SuppressWarnings("unchecked")
 	public void setConverter(Class converter) {
         synchronized (this) {
-            Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = _converterWrappers;
-            if (_converter != null && wrappers != null) {
-                Optional<BeanWrapper<?>> old = wrappers.remove(_converter);
+            if (_converter != null && _converterWrappers != null) {
+                Optional<BeanWrapper<?>> old = _converterWrappers.remove(_converter);
                 if (old != null && old.isPresent()) {
                     getRepository().getConfiguration().getBeanWrapperFactory().dropCachedConverter(_converter);
                 }
@@ -1690,31 +1689,17 @@ public class FieldMetaData
      * are disposed after use. The value stays unconverted if the bean wrapper
      * factory refuses the converter.
      */
-    public Object invokeConverter(Class<?> converter, Method m, Object val) {
-        Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = getConverterWrappers();
-        Optional<BeanWrapper<?>> cached = wrappers.get(converter);
-        if (cached != null && cached.isEmpty()) {
-            return val;
-        }
-        BeanWrapper<?> wrapper = cached == null ? null : cached.get();
+    public Object invokeConverter(Class<?> converterClass, Method m, Object val) {
+        BeanWrapper<?> wrapper = null;
         boolean dispose = false;
         try {
-            if (wrapper == null) {
-                wrapper = getConverterWrapper(converter);
-                if (wrapper == null) {
-                    wrappers.put(converter, Optional.empty());
-                    return val;
-                }
-                if (wrapper.cacheable()) {
-                    Optional<BeanWrapper<?>> prev = wrappers.putIfAbsent(converter, Optional.of(wrapper));
-                    if (prev != null && prev.isPresent()) {
-                        wrapper = prev.get();
-                    }
-                } else {
-                    dispose = true;
-                }
-            }
-            return m.invoke(wrapper.instance(), val);
+        	Optional<BeanWrapper<?>> opt = getOptionalWrapper(converterClass);
+        	if (opt.isEmpty()) {
+        		return val;
+        	}
+        	wrapper = opt.get();
+        	dispose = !wrapper.cacheable();
+        	return m.invoke(wrapper.instance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
             if (cause instanceof RuntimeException) {
@@ -1741,19 +1726,27 @@ public class FieldMetaData
             }
         }
     }
-
-    private Map<Class<?>, Optional<BeanWrapper<?>>> getConverterWrappers() {
-        Map<Class<?>, Optional<BeanWrapper<?>>> wrappers = _converterWrappers;
-        if (wrappers == null) {
+    
+    private Optional<BeanWrapper<?>> getOptionalWrapper(Class<?> cls) throws Exception {
+    	Map<Class<?>,Optional<BeanWrapper<?>>> wrappersCache = getWrappersCache();
+    	Optional<BeanWrapper<?>> cached = wrappersCache.get(cls);
+    	if (cached == null) {
+    		BeanWrapper<?> wrapper = getConverterWrapper(cls);
+    		cached = Optional.ofNullable(wrapper);
+    		if (wrapper == null || wrapper.cacheable()) {
+    			wrappersCache.putIfAbsent(cls, cached);
+    		}
+    	}
+    	return cached;
+    }
+    
+    private Map<Class<?>, Optional<BeanWrapper<?>>> getWrappersCache() {
+        if (_converterWrappers == null) {
             synchronized (this) {
-                wrappers = _converterWrappers;
-                if (wrappers == null) {
-                    wrappers = new ConcurrentHashMap<>();
-                    _converterWrappers = wrappers;
-                }
+            	_converterWrappers = new ConcurrentHashMap<>();
             }
         }
-        return wrappers;
+        return _converterWrappers;
     }
 
     /**
@@ -1812,8 +1805,7 @@ public class FieldMetaData
      * converter, caching it except when possible</li>
      * </ul>
      */
-    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
-    	try {
+    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception { try {
     		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
     	} catch (UserException ex) {
     		return null;
