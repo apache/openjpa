@@ -1805,7 +1805,8 @@ public class FieldMetaData
      * converter, caching it except when possible</li>
      * </ul>
      */
-    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception { try {
+    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception { 
+    	try {
     		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
     	} catch (UserException ex) {
     		return null;
