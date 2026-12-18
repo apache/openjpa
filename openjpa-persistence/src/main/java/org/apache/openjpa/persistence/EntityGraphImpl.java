@@ -19,6 +19,8 @@
 package org.apache.openjpa.persistence;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +46,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     private final String name;
     private final Class<T> entityType;
     private final Map<String, AttributeNodeImpl<?>> nodes = new LinkedHashMap<>();
+    private final Map<Class<?>, SubgraphImpl<?>> treatedSubgraphs = new LinkedHashMap<>();
     private final MetamodelImpl metamodel;
 
     public EntityGraphImpl(Class<T> entityType, MetamodelImpl metamodel) {
@@ -328,16 +331,28 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <S extends T> Subgraph<S> addTreatedSubgraph(Class<S> type) {
-        return new SubgraphImpl<>(type, metamodel);
+        return treatedSubgraph(type);
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "deprecation"})
+    @SuppressWarnings("deprecation")
     public <X> Subgraph<? extends X> addSubclassSubgraph(Class<? extends X> type) {
-        return new SubgraphImpl<>(type, metamodel);
+        return treatedSubgraph(type);
+    }
+
+    /**
+     * Subgraphs adding attributes of subclasses of the root type, keyed by subclass.
+     */
+    public Map<Class<?>, SubgraphImpl<?>> getTreatedSubgraphs() {
+        return Collections.unmodifiableMap(treatedSubgraphs);
     }
 
     // ---- Internal helpers ----
+
+    @SuppressWarnings("unchecked")
+    <S> SubgraphImpl<S> treatedSubgraph(Class<S> type) {
+        return (SubgraphImpl<S>) treatedSubgraphs.computeIfAbsent(type, t -> new SubgraphImpl<>(t, metamodel));
+    }
 
     private void validateAttribute(String attributeName) {
         if (metamodel == null) return;
@@ -386,8 +401,12 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     }
 
     private void copyNodesTo(EntityGraphImpl<T> target) {
+        Map<SubgraphImpl<?>, SubgraphImpl<?>> copies = new IdentityHashMap<>();
         for (Map.Entry<String, AttributeNodeImpl<?>> entry : nodes.entrySet()) {
-            target.nodes.put(entry.getKey(), entry.getValue().copy());
+            target.nodes.put(entry.getKey(), entry.getValue().copy(copies));
+        }
+        for (Map.Entry<Class<?>, SubgraphImpl<?>> entry : treatedSubgraphs.entrySet()) {
+            target.treatedSubgraphs.put(entry.getKey(), entry.getValue().copy(copies));
         }
     }
 }

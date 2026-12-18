@@ -2759,8 +2759,13 @@ public class EntityManagerImpl
 		}
 		Set<String> constrained = fetchGraph ? new HashSet<String>() : null;
 		Set<String> fields = new HashSet<String>();
-		int depth = applyGraphNodes(meta, graph.getAttributeNodes(), repos,
-			Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>()), "", constrained, fields);
+		Set<Object> path = Collections.newSetFromMap(new IdentityHashMap<>());
+		int depth = applyGraphNodes(meta, graph.getAttributeNodes(), repos, path, "", constrained, fields);
+		// subclass subgraphs name attributes of subclasses of the root
+		for (SubgraphImpl<?> sub : graph.getTreatedSubgraphs().values()) {
+			depth = Math.max(depth, applyGraphNodes(toMetaData(repos, sub.getClassType()), sub.getAttributeNodes(),
+				repos, path, "", constrained, fields));
+		}
 		int max = fetch.getMaxFetchDepth();
 		if (max != FetchPlan.DEPTH_INFINITE && max < depth) {
 			fetch.setMaxFetchDepth(depth);

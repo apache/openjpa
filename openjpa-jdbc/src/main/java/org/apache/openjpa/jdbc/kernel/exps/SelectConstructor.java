@@ -494,7 +494,7 @@ public class SelectConstructor
 
         @Override
         public void enter(Expression exp) {
-            if (exp instanceof JoinOnExpression) {
+            if (exp instanceof JoinOnExpression join && join.isOuter()) {
                 _found = true;
             }
         }

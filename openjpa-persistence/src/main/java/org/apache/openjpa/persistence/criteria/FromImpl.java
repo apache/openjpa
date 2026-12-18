@@ -47,8 +47,11 @@ import jakarta.persistence.metamodel.Type;
 import jakarta.persistence.metamodel.Type.PersistenceType;
 
 import org.apache.openjpa.kernel.exps.Value;
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.persistence.meta.AbstractManagedType;
 import org.apache.openjpa.persistence.meta.Members;
+import org.apache.openjpa.persistence.meta.MetamodelImpl;
+import org.apache.openjpa.persistence.meta.Types;
 
 /**
  * Represents a bound type, usually an entity that appears in the from clause,
@@ -61,6 +64,8 @@ import org.apache.openjpa.persistence.meta.Members;
  */
 
 class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
+    private static final Localizer _loc = Localizer.forPackage(FromImpl.class);
+
     private java.util.Set<Join<X, ?>> _joins;
     private java.util.Set<Fetch<X, ?>> _fetches;
     private final Type<X> type;
@@ -382,50 +387,90 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         return (From<Z,X>)getCorrelatedPath();
     }
 
-	@Override
-	public <Y> Join<X, Y> join(Class<Y> entityClass) {
-		return join(entityClass, JoinType.INNER);
-	}
+    /**
+     * Join the given entity using an inner join.
+     */
+    @Override
+    public <Y> Join<X, Y> join(Class<Y> entityClass) {
+        return join(entityClass, JoinType.INNER);
+    }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <Y> Join<X, Y> join(Class<Y> entityClass, JoinType joinType) {
-		jakarta.persistence.metamodel.Attribute<? super X, ?> attr =
-			findAttributeForType(entityClass);
-		if (attr instanceof jakarta.persistence.metamodel.SingularAttribute) {
-			return join(
-				(jakarta.persistence.metamodel.SingularAttribute<? super X, Y>)
-					attr, joinType);
-		}
-		throw new IllegalArgumentException(
-			"No joinable attribute found for entity class: "
-			+ entityClass.getName());
-	}
+    /**
+     * Join the given entity using the given join type.
+     */
+    @Override
+    public <Y> Join<X, Y> join(Class<Y> entityClass, JoinType joinType) {
+        EntityType<Y> entity = getMetamodel().entityImpl(entityClass);
+        if (entity == null) {
+            throw new IllegalArgumentException(_loc.get("join-non-entity",
+                entityClass).getMessage());
+        }
+        return join(entity, joinType);
+    }
 
-	@Override
-	public <Y> Join<X, Y> join(EntityType<Y> entity) {
-		return join(entity.getJavaType(), JoinType.INNER);
-	}
+    /**
+     * Join the given entity using an inner join.
+     */
+    @Override
+    public <Y> Join<X, Y> join(EntityType<Y> entity) {
+        return join(entity, JoinType.INNER);
+    }
 
-	@Override
-	public <Y> Join<X, Y> join(EntityType<Y> entity, JoinType joinType) {
-		return join(entity.getJavaType(), joinType);
-	}
+    /**
+     * Join the given entity using the given join type.
+     */
+    @Override
+    public <Y> Join<X, Y> join(EntityType<Y> entity, JoinType joinType) {
+        if (!(entity instanceof Types.Entity<Y> type)) {
+            return join(entity.getJavaType(), joinType);
+        }
+        if (getMetamodel().getRepository().getConfiguration()
+            .getCompatibilityInstance().getJoinClassAsAttribute()) {
+            return joinAttributeOfType(entity.getJavaType(), joinType);
+        }
+        // the metamodel keeps embeddables as entity types too
+        if (type.meta.isEmbeddedOnly()) {
+            throw new IllegalArgumentException(_loc.get("join-non-entity",
+                entity.getJavaType()).getMessage());
+        }
+        if (joinType == JoinType.RIGHT) {
+            throw new UnsupportedOperationException(_loc.get(
+                "join-right-unsupported", entity.getName()).getMessage());
+        }
+        Join<X, Y> join = new Joins.EntityJoin<>(this, type, joinType);
+        addJoin(join);
+        return join;
+    }
 
-	@SuppressWarnings("unchecked")
-	private <Y> jakarta.persistence.metamodel.Attribute<? super X, ?>
-			findAttributeForType(Class<Y> entityClass) {
-		jakarta.persistence.metamodel.ManagedType<X> type =
-			(jakarta.persistence.metamodel.ManagedType<X>) getModel();
-		for (jakarta.persistence.metamodel.Attribute<? super X, ?> attr
-				: type.getAttributes()) {
-			if (entityClass.isAssignableFrom(attr.getJavaType())) {
-				return attr;
-			}
-		}
-		throw new IllegalArgumentException(
-			"No attribute of type " + entityClass.getName()
-			+ " found on " + type.getJavaType().getName());
-	}
-	
+    /**
+     * Return the metamodel of the type of this receiver.
+     */
+    private MetamodelImpl getMetamodel() {
+        if (getType() instanceof AbstractManagedType<?> type) {
+            return type.model;
+        }
+        throw new IllegalArgumentException(_loc.get("join-from-basic",
+            getJavaType().getName()).getMessage());
+    }
+
+    /**
+     * Join the first single-valued attribute of the given type, as before
+     * 4.3.0.
+     *
+     * @see org.apache.openjpa.conf.Compatibility#getJoinClassAsAttribute()
+     */
+    @SuppressWarnings("unchecked")
+    private <Y> Join<X, Y> joinAttributeOfType(Class<Y> entityClass,
+        JoinType joinType) {
+        ManagedType<X> type = (ManagedType<X>) getType();
+        for (Attribute<? super X, ?> attr : type.getAttributes()) {
+            if (entityClass.isAssignableFrom(attr.getJavaType())
+                && attr instanceof SingularAttribute<? super X, ?> singular) {
+                return join((SingularAttribute<? super X, Y>) singular,
+                    joinType);
+            }
+        }
+        throw new IllegalArgumentException(_loc.get("join-no-attribute",
+            entityClass.getName(), type.getJavaType().getName()).getMessage());
+    }
 }
