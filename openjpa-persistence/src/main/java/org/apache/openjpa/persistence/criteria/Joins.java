@@ -33,6 +33,7 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.SetJoin;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.CollectionAttribute;
+import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.ListAttribute;
 import jakarta.persistence.metamodel.MapAttribute;
 import jakarta.persistence.metamodel.PluralAttribute;
@@ -51,6 +52,7 @@ import org.apache.openjpa.persistence.meta.Members;
 import org.apache.openjpa.persistence.meta.Members.KeyAttributeImpl;
 import org.apache.openjpa.persistence.meta.Members.MapAttributeImpl;
 import org.apache.openjpa.persistence.meta.Members.Member;
+import org.apache.openjpa.persistence.meta.Types;
 
 /**
  * Implements strongly-typed Join expressions via singular and plural attributes.
@@ -351,6 +353,135 @@ abstract class Joins {
         @Override
         public StringBuilder asVariable(AliasContext q) {
             return new StringBuilder(" " + joinType + " JOIN ").append(super.asVariable(q));
+        }
+    }
+
+    /**
+     * Join an entity, as in the JPQL {@code JOIN Entity e ON ...}.
+     *
+     * @param <Z> type from which joining
+     * @param <X> type of the joined entity
+     */
+    static class EntityJoin<Z,X> extends FromImpl<Z,X> implements Join<Z,X> {
+        private final FromImpl<?,Z> _from;
+        private final Types.Entity<X> _entity;
+        private final JoinType _joinType;
+        private Predicate _onPredicate;
+
+        EntityJoin(FromImpl<?,Z> from, Types.Entity<X> entity, JoinType jt) {
+            super(entity);
+            _from = from;
+            _entity = entity;
+            _joinType = jt;
+        }
+
+        @Override
+        public JoinType getJoinType() {
+            return _joinType;
+        }
+
+        @Override
+        public FromImpl<?, Z> getParent() {
+            return _from;
+        }
+
+        /**
+         * Return null, as an entity join has no attribute.
+         */
+        @Override
+        public Attribute<? super Z, ?> getAttribute() {
+            return null;
+        }
+
+        @Override
+        public EntityType<X> getModel() {
+            return _entity;
+        }
+
+        @Override
+        public Join<Z, X> on(Expression<Boolean> restriction) {
+            if (restriction instanceof Predicate predicate) {
+                _onPredicate = predicate;
+            } else {
+                PredicateImpl.And wrapper = new PredicateImpl.And();
+                wrapper.add(restriction);
+                _onPredicate = wrapper;
+            }
+            return this;
+        }
+
+        @Override
+        public Join<Z, X> on(Predicate... restrictions) {
+            if (restrictions == null || restrictions.length == 0) {
+                _onPredicate = null;
+            } else if (restrictions.length == 1) {
+                _onPredicate = restrictions[0];
+            } else {
+                _onPredicate = new PredicateImpl.And(restrictions);
+            }
+            return this;
+        }
+
+        @Override
+        public Predicate getOn() {
+            return _onPredicate;
+        }
+
+        /**
+         * Return the variable of the joined entity, registering it first.
+         */
+        private Value getVariable(ExpressionFactory factory,
+            CriteriaQueryImpl<?> c) {
+            Value var = c.getRegisteredVariable(this);
+            if (var == null) {
+                var = factory.newUnboundVariable(c.getAlias(this),
+                    _entity.getJavaType());
+                var.setMetaData(_entity.meta);
+                c.registerEntityJoin(this, var);
+            }
+            return var;
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> c) {
+            org.apache.openjpa.kernel.exps.Path path =
+                factory.newPath(getVariable(factory, c));
+            path.setMetaData(_entity.meta);
+            return path;
+        }
+
+        @Override
+        public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+            ExpressionFactory factory, CriteriaQueryImpl<?> c) {
+            Value var = getVariable(factory, c);
+            c.addAccessPathMetaData(_entity.meta);
+            org.apache.openjpa.kernel.exps.Expression on = _onPredicate == null
+                ? null
+                : c.toRestrictedExpression(factory, (PredicateImpl) _onPredicate);
+            org.apache.openjpa.kernel.exps.Expression result = factory.entityJoin(
+                var, _joinType != JoinType.INNER, on);
+            for (Join<?, ?> join : getJoins()) {
+                result = Expressions.and(factory, result,
+                    ((FromImpl<?,?>) join).toKernelExpression(factory, c));
+            }
+            return result;
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            Value var = q.getRegisteredVariable(this);
+            return new StringBuilder(var == null ? "?" : var.getName());
+        }
+
+        @Override
+        public StringBuilder asVariable(AliasContext q) {
+            StringBuilder buf = new StringBuilder(" " + _joinType + " JOIN ")
+                .append(_entity.getName()).append(" ").append(asValue(q));
+            if (_onPredicate != null) {
+                buf.append(" ON ")
+                    .append(((CriteriaExpression) _onPredicate).asValue(q));
+            }
+            return buf;
         }
     }
 

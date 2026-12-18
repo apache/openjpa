@@ -135,6 +135,21 @@ public interface ExpressionFactory {
     }
 
     /**
+     * Return the join of the given variable to the entity of its type, as in
+     * the JPQL {@code JOIN Entity e ON ...}. The condition may be null. By
+     * default an inner join returns the condition, and an outer join returns
+     * it as the {@link #joinCondition} of the variable.
+     *
+     * @param var the unbound variable of the joined entity
+     * @param outer whether the join is an outer join
+     * @param cond the ON condition, or null if none
+     * @since 4.3.0
+     */
+    default Expression entityJoin(Value var, boolean outer, Expression cond) {
+        return outer && cond != null ? joinCondition(var, cond) : cond;
+    }
+
+    /**
      * Bind the given variable to the given collection value.
      */
     Expression bindVariable(Value var, Value coll);

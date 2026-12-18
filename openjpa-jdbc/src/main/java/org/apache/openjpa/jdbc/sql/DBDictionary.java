@@ -3244,11 +3244,20 @@ public class DBDictionary
                         fromSQL.append(toSQL92Join(sel, join, forUpdate,
                             first));
                     }
+                    // the outer join to an entity has no foreign key, so its
+                    // conditions start the ON clause
+                    boolean on = join.getForeignKey() == null
+                        && join.getType() == Join.TYPE_OUTER;
                     List<SQLBuffer> conds = onConds.get(join);
                     if (conds != null) {
                         for (SQLBuffer cond : conds) {
-                            fromSQL.append(" AND (").append(cond).append(")");
+                            fromSQL.append(on ? " ON (" : " AND (")
+                                .append(cond).append(")");
+                            on = false;
                         }
+                    }
+                    if (on) {
+                        fromSQL.append(" ON (1 = 1)");
                     }
                 }
                 first = false;
@@ -3421,14 +3430,18 @@ public class DBDictionary
             if (!missing.get(join.getIndex2())) {
                 continue;
             }
+            // a join without a foreign key is moved only if it is the cross
+            // join to an entity
             if (movedTo.containsKey(join) || join.isCorrelated()
-                || join.getForeignKey() == null) {
+                || (join.getForeignKey() == null
+                && join.getType() != Join.TYPE_CROSS)) {
                 return false;
             }
             if (outside.get(join.getIndex1())) {
                 newMoved.add(join);
                 outside.set(join.getIndex2());
-            } else if (group.get(join.getIndex1())) {
+            } else if (group.get(join.getIndex1())
+                && join.getForeignKey() != null) {
                 newNested.add(join);
                 group.set(join.getIndex2());
             } else {
@@ -3465,11 +3478,11 @@ public class DBDictionary
 
     /**
      * Whether the given join is an outer join that can take an ON
-     * condition.
+     * condition. An outer join without a foreign key is the join to an
+     * entity.
      */
     private static boolean isOuterJoin(Join join) {
-        return join.getType() == Join.TYPE_OUTER && !join.isCorrelated()
-            && join.getForeignKey() != null;
+        return join.getType() == Join.TYPE_OUTER && !join.isCorrelated();
     }
 
     /**
@@ -3538,7 +3551,10 @@ public class DBDictionary
             }
             buf.append(" ON ").append(toTraditionalJoin(nest));
         }
-        buf.append(") ON ").append(toTraditionalJoin(join));
+        buf.append(")");
+        if (join.getForeignKey() != null) {
+            buf.append(" ON ").append(toTraditionalJoin(join));
+        }
         return buf;
     }
 

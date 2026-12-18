@@ -587,11 +587,24 @@ public class PCPath extends CandidatePath implements JDBCPath {
                     //System.out.println("Correlated action var="+action.var);
                     isCorrelatedPath = true;
                     pstate.joins = pstate.joins.setCorrelatedVariable(var.getName());
-                } else
+                } else {
+                    if (var.isEntityJoin() && sel.ctx() != null
+                        && sel.ctx().subquery != null) {
+                        // join from the alias of the root of the subquery
+                        pstate.joins = pstate.joins.setSubselect(
+                            sel.ctx().subquery.getCandidateAlias());
+                    }
                     pstate.joins = pstate.joins.setVariable(var.getName());
+                }
 
-                pstate.joins = pstate.joins.crossJoin(_candidate.getTable(),
-                    rel.getTable());
+                if (var.isEntityJoin()) {
+                    pstate.joins = pstate.joins.entityJoin(
+                        _candidate.getTable(), rel.getTable(),
+                        var.isOuterEntityJoin());
+                } else {
+                    pstate.joins = pstate.joins.crossJoin(
+                        _candidate.getTable(), rel.getTable());
+                }
                 if (!itr.hasNext() && isVariable()) {
                     checkObjectPathInheritanceTypeJoined(pstate);
                 }
