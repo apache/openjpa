@@ -48,6 +48,7 @@ import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.SqlResultSetMappings;
 import jakarta.persistence.metamodel.StaticMetamodel;
 
+import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.conf.Configurable;
 import org.apache.openjpa.lib.conf.Configuration;
 import org.apache.openjpa.lib.conf.GenericConfigurable;
@@ -311,10 +312,7 @@ public class PersistenceMetaDataFactory
             if (!AttributeConverter.class.isAssignableFrom(cls))
                 continue;
 
-            // Extract the entity attribute type from the generic interface
-            Class<?> entityType = repos.getConfiguration().getCompatibilityInstance()
-                .getResolveConverterTypeHierarchy()
-                ? getConverterEntityType(cls) : getDeclaredConverterEntityType(cls);
+            Class<?> entityType = getAutoApplyEntityType(repos.getConfiguration(), cls);
             if (entityType != null) {
                 repos.addAutoApplyConverter(entityType, cls);
             }
@@ -322,11 +320,23 @@ public class PersistenceMetaDataFactory
     }
 
     /**
+     * Return the entity attribute type an auto-apply converter of the given
+     * class applies to, or null if it is not resolved.
+     */
+    static Class<?> getAutoApplyEntityType(OpenJPAConfiguration conf,
+        Class<?> converterClass) {
+        return conf.getCompatibilityInstance()
+            .getResolveConverterTypeHierarchy()
+            ? getConverterEntityType(converterClass)
+            : getDeclaredConverterEntityType(converterClass);
+    }
+
+    /**
      * Extract the entity attribute type (first type parameter) from an
      * AttributeConverter implementation, erased to its raw class as for a
      * converter given by {@code @Convert}, or null if it is not resolved.
      */
-    private Class<?> getConverterEntityType(Class<?> converterClass) {
+    private static Class<?> getConverterEntityType(Class<?> converterClass) {
         Class<?> entityType =
             FieldMetaData.resolveConverterTypeArgument(converterClass, 0);
         return entityType == Object.class ? null : entityType;
@@ -341,7 +351,7 @@ public class PersistenceMetaDataFactory
      *
      * @see org.apache.openjpa.conf.Compatibility#getResolveConverterTypeHierarchy
      */
-    private Class<?> getDeclaredConverterEntityType(Class<?> converterClass) {
+    private static Class<?> getDeclaredConverterEntityType(Class<?> converterClass) {
         for (Type iface : converterClass.getGenericInterfaces()) {
             if (iface instanceof ParameterizedType pt
                 && pt.getRawType() == AttributeConverter.class

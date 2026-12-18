@@ -27,6 +27,8 @@ import static org.apache.openjpa.meta.MetaDataModes.MODE_MAPPING;
 import static org.apache.openjpa.meta.MetaDataModes.MODE_META;
 import static org.apache.openjpa.meta.MetaDataModes.MODE_NONE;
 import static org.apache.openjpa.meta.MetaDataModes.MODE_QUERY;
+import static org.apache.openjpa.persistence.MetaDataTag.CONVERT;
+import static org.apache.openjpa.persistence.MetaDataTag.CONVERTER;
 import static org.apache.openjpa.persistence.MetaDataTag.DATASTORE_ID;
 import static org.apache.openjpa.persistence.MetaDataTag.DATA_CACHE;
 import static org.apache.openjpa.persistence.MetaDataTag.EMBEDDED_ID;
@@ -48,6 +50,7 @@ import static org.apache.openjpa.persistence.MetaDataTag.LOB;
 import static org.apache.openjpa.persistence.MetaDataTag.MAPPED_BY_ID;
 import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY;
 import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY_CLASS;
+import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY_CONVERT;
 import static org.apache.openjpa.persistence.MetaDataTag.NATIVE_QUERY;
 import static org.apache.openjpa.persistence.MetaDataTag.OPENJPA_VERSION;
 import static org.apache.openjpa.persistence.MetaDataTag.ORDER_BY;
@@ -96,7 +99,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.Stack;
 
+import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Converter;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.LockModeType;
 
@@ -258,6 +263,9 @@ public class XMLPersistenceMetaDataParser
         _elems.put("persistent-collection", PERS_COLL);
         _elems.put("persistent-map", PERS_MAP);
         _elems.put("map-key-class", MAP_KEY_CLASS);
+        _elems.put("converter", CONVERTER);
+        _elems.put("convert", CONVERT);
+        _elems.put("map-key-convert", MAP_KEY_CONVERT);
 
         _elems.put("read-only", READ_ONLY);
         _elems.put("external-values", EXTERNAL_VALS);
@@ -716,6 +724,9 @@ public class XMLPersistenceMetaDataParser
                 case ENTITY_LISTENERS:
                     ret = startEntityListeners(attrs);
                     break;
+                case CONVERTER:
+                    ret = startConverter(attrs);
+                    break;
                 case PRE_PERSIST:
                 case POST_PERSIST:
                 case PRE_REMOVE:
@@ -850,6 +861,12 @@ public class XMLPersistenceMetaDataParser
                     break;
                 case MAP_KEY_CLASS:
                     ret = startMapKeyClass(attrs);
+                    break;
+                case CONVERT:
+                    ret = startConvert(attrs, false);
+                    break;
+                case MAP_KEY_CONVERT:
+                    ret = startConvert(attrs, true);
                     break;
                 case FLUSH_MODE:
                     ret = startFlushMode(attrs);
@@ -1911,6 +1928,102 @@ public class XMLPersistenceMetaDataParser
             throw new IllegalArgumentException(
             "The value of the MapKeyClass cannot be null");
         return true;
+    }
+
+    /**
+     * Parse converter: register the converter as auto-apply converter if
+     * its auto-apply attribute or else its {@link Converter} annotation says
+     * so. It replaces an annotated auto-apply converter of the same type.
+     */
+    private boolean startConverter(Attributes attrs)
+        throws SAXException {
+        if (!isMetaDataMode() || !applyXmlConverters()) {
+            return false;
+        }
+        Class<?> converter = converterForName(attrs.getValue("class"));
+        String val = attrs.getValue("auto-apply");
+        Converter anno = converter.getAnnotation(Converter.class);
+        boolean autoApply = val != null ? Boolean.parseBoolean(val)
+            : anno != null && anno.autoApply();
+        Class<?> type = PersistenceMetaDataFactory.getAutoApplyEntityType(
+            _repos.getConfiguration(), converter);
+        if (type == null) {
+            return true;
+        }
+        Class<?> current = _repos.getAutoApplyConverter(type);
+        if (autoApply) {
+            if (current != null && current != converter
+                && isAnnotatedAutoApply(current)) {
+                // overrides the annotated converter without a warning
+                _repos.removeAutoApplyConverter(type);
+            }
+            _repos.addAutoApplyConverter(type, converter);
+        } else if (current == converter) {
+            _repos.removeAutoApplyConverter(type);
+        }
+        return true;
+    }
+
+    private boolean applyXmlConverters() {
+        return _repos.getConfiguration().getCompatibilityInstance()
+            .getApplyXmlConverters();
+    }
+
+    private static boolean isAnnotatedAutoApply(Class<?> converter) {
+        Converter anno = converter.getAnnotation(Converter.class);
+        return anno != null && anno.autoApply();
+    }
+
+    /**
+     * Parse convert and map-key-convert. On an entity it applies to the
+     * named attribute, on a field to the field, the named attribute of its
+     * embeddable or, for map-key-convert, to its map key.
+     */
+    private boolean startConvert(Attributes attrs, boolean mapKey)
+        throws SAXException {
+        if (!isMetaDataMode() || !applyXmlConverters()) {
+            return false;
+        }
+        Object cur = currentElement();
+        Class<?> converter = null;
+        if (!Boolean.parseBoolean(attrs.getValue("disable-conversion"))) {
+            String name = attrs.getValue("converter");
+            if (name == null) {
+                throw getException(_loc.get("convert-no-converter", cur));
+            }
+            converter = converterForName(name);
+        }
+        String attrName = attrs.getValue("attribute-name");
+        if (mapKey) {
+            // a basic map key ("key") is not converted yet, see OPENJPA-3154
+            attrName = attrName == null || attrName.isEmpty() ? "key"
+                : "key." + attrName;
+        }
+        if (cur instanceof FieldMetaData fmd) {
+            if (attrName == null || attrName.isEmpty()) {
+                // overrides a class-level Convert annotation of the field
+                fmd.getDeclaringMetaData().removeConverterOverride(
+                    fmd.getName());
+            }
+            AnnotationPersistenceMetaDataParser.applyFieldConvert(fmd,
+                converter, attrName);
+        } else if (cur instanceof ClassMetaData meta) {
+            AnnotationPersistenceMetaDataParser.applyClassLevelConvert(meta,
+                converter, attrName);
+        }
+        return true;
+    }
+
+    /**
+     * Load the given AttributeConverter class.
+     */
+    private Class<?> converterForName(String name)
+        throws SAXException {
+        Class<?> converter = classForName(name);
+        if (!AttributeConverter.class.isAssignableFrom(converter)) {
+            throw getException(_loc.get("bad-converter", name));
+        }
+        return converter;
     }
 
     /**

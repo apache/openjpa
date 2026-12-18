@@ -95,6 +95,8 @@ public enum MetaDataTag {
     STOREDPROCEDURE_QUERY,
     CONVERT,
     CONVERTS,
+    CONVERTER,
+    MAP_KEY_CONVERT,
     // JPA 2.1 entity graphs
     NAMED_ENTITY_GRAPH,
     NAMED_ENTITY_GRAPHS

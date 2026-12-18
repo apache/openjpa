@@ -92,6 +92,7 @@ public class Compatibility {
     private boolean _applyEntityResultOptimisticLock = false; // OPENJPA-3150
     private boolean _useGeneratorNamedAfterEntity = false; // OPENJPA-3149
     private boolean _joinClassAsAttribute = false; // OPENJPA-3112
+    private boolean _applyXmlConverters = true; // OPENJPA-3137
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1219,5 +1220,25 @@ public class Compatibility {
      */
     public void setJoinClassAsAttribute(boolean b) {
         _joinClassAsAttribute = b;
+    }
+
+    /**
+     * Whether the <code>converter</code>, <code>convert</code> and
+     * <code>map-key-convert</code> elements of a mapping file are applied.
+     * Defaults to true. Set to false to ignore them, as before 4.3.0.
+     *
+     * @since 4.3.0
+     */
+    public boolean getApplyXmlConverters() {
+        return _applyXmlConverters;
+    }
+
+    /**
+     * Whether the converter elements of a mapping file are applied.
+     *
+     * @since 4.3.0
+     */
+    public void setApplyXmlConverters(boolean b) {
+        _applyXmlConverters = b;
     }
 }

@@ -2680,6 +2680,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     /**
+     * Remove the auto-apply converter for the given entity attribute type.
+     *
+     * @return the removed converter, or null if none
+     */
+    public Class<?> removeAutoApplyConverter(Class<?> entityAttributeType) {
+        return _autoApplyConverters.remove(entityAttributeType);
+    }
+
+    /**
      * Return the auto-apply converter for the given entity attribute type,
      * or null if none.
      */
