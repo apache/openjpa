@@ -25,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 
-//import kodo.persistence.test.*;
 import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.EmbedOwner;
 import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.EmbedValue;
 import org.apache.openjpa.persistence.test.AllowFailure;
