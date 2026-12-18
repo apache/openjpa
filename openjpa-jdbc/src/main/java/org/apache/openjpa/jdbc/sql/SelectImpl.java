@@ -3244,7 +3244,23 @@ public class SelectImpl
             // cases that require it, and we can't differentiate them from the
             // cases that don't
             _sel._flags |= IMPLICIT_DISTINCT;
+            return crossJoin(localTable, foreignTable, Join.TYPE_CROSS, false);
+        }
 
+        @Override
+        public Joins entityJoin(Table localTable, Table foreignTable,
+            boolean outer) {
+            // the join to an entity keeps duplicate rows
+            return crossJoin(localTable, foreignTable,
+                outer ? Join.TYPE_OUTER : Join.TYPE_CROSS, true);
+        }
+
+        /**
+         * Join the given table without a foreign key, with the given join
+         * type. An entity join adds the table also without SQL-92 joins.
+         */
+        private Joins crossJoin(Table localTable, Table foreignTable,
+            int type, boolean entity) {
             if (_sel.getJoinSyntax() != JoinSyntaxes.SYNTAX_SQL92
                 || _sel._from != null) {
                 // don't make any joins, but update the path if a variable
@@ -3268,6 +3284,11 @@ public class SelectImpl
                 }
                 this.var = null;
                 _outer = false;
+                if (entity) {
+                    // the joined table is in the FROM clause even if none
+                    // of its columns is selected
+                    _sel.getTableIndex(foreignTable, this, true);
+                }
                 return this;
             }
 
@@ -3286,13 +3307,13 @@ public class SelectImpl
             int alias2 = _sel.getTableIndex(foreignTable, this, true);
             Join j = new Join(localTable, alias1, foreignTable, alias2,
                 null, false);
-            j.setType(Join.TYPE_CROSS);
+            j.setType(type);
 
             if (_joins == null)
                 _joins = new JoinSet();
             _joins.add(j);
             setCorrelated(j);
-            _outer = false;
+            _outer = type == Join.TYPE_OUTER;
             lastContext =  context;
             context = null;
             return this;

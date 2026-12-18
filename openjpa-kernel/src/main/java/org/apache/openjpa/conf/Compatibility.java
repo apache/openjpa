@@ -91,6 +91,7 @@ public class Compatibility {
     private boolean _compareConvertedValuesByEquals = true; // OPENJPA-3106
     private boolean _applyEntityResultOptimisticLock = false; // OPENJPA-3150
     private boolean _useGeneratorNamedAfterEntity = false; // OPENJPA-3149
+    private boolean _joinClassAsAttribute = false; // OPENJPA-3112
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1196,5 +1197,27 @@ public class Compatibility {
      */
     public void setUseGeneratorNamedAfterEntity(boolean b) {
         _useGeneratorNamedAfterEntity = b;
+    }
+
+    /**
+     * Whether the Criteria <code>From.join(Class)</code> and
+     * <code>From.join(EntityType)</code> join the first single-valued
+     * attribute of the given type, as before 4.3.0. Defaults to false: they
+     * join the given entity, as the specification requires.
+     *
+     * @since 4.3.0
+     */
+    public boolean getJoinClassAsAttribute() {
+        return _joinClassAsAttribute;
+    }
+
+    /**
+     * Whether the Criteria <code>From.join(Class)</code> joins the first
+     * single-valued attribute of the given type.
+     *
+     * @since 4.3.0
+     */
+    public void setJoinClassAsAttribute(boolean b) {
+        _joinClassAsAttribute = b;
     }
 }

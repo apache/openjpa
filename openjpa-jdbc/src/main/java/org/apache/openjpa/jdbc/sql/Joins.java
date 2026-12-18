@@ -46,6 +46,19 @@ public interface Joins {
     Joins crossJoin(Table localTable, Table foreignTable);
 
     /**
+     * Join the given table of an entity, as in the JPQL
+     * {@code JOIN Entity e ON ...}. The condition of the join is set apart.
+     * Performs a cross join by default.
+     *
+     * @param outer whether to make an outer join
+     * @since 4.3.0
+     */
+    default Joins entityJoin(Table localTable, Table foreignTable,
+        boolean outer) {
+        return crossJoin(localTable, foreignTable);
+    }
+
+    /**
      * Join the columns of the given foreign key.
      */
     Joins join(ForeignKey fk, boolean inverse, boolean toMany);

@@ -833,6 +833,17 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
     }
 
     /**
+     * Registers the unbound variable of the given entity join.
+     */
+    void registerEntityJoin(Join<?,?> join, Value var) {
+        String alias = getAlias(join);
+        var.setAlias(alias);
+        _variables.put(join, var);
+        ctx().addSchema(alias, var.getMetaData());
+        ctx().addVariable(alias, var);
+    }
+
+    /**
      * Registers a variable for the given root expression.
      * A root expression is registered only for cross join.
      * @param root

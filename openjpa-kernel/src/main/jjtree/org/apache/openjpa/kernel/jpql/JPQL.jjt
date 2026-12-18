@@ -508,7 +508,8 @@ void subquery_from_item() : { }
 
 void inner_join() #INNERJOIN : { }
 {
-	[<INNER>] <JOIN> (LOOKAHEAD(treat_join_path()) treat_join_path() | path()) [LOOKAHEAD(1)<AS>] identification_variable()
+	// JPA 3.2: the target is a path or an entity name (range_join)
+	[<INNER>] <JOIN> (LOOKAHEAD(treat_join_path()) treat_join_path() | LOOKAHEAD(path()) path() | abstract_schema_name()) [LOOKAHEAD(1)<AS>] identification_variable()
 	[LOOKAHEAD(<ON>) join_on_clause()]
 }
 
@@ -522,7 +523,7 @@ void collection_member_declaration() #INNERJOIN : { }
 
 void outer_join() #OUTERJOIN : { }
 {
-	<LEFT> [ <OUTER>] <JOIN> (LOOKAHEAD(treat_join_path()) treat_join_path() | path()) [ LOOKAHEAD(1)<AS>] identification_variable()
+	<LEFT> [ <OUTER>] <JOIN> (LOOKAHEAD(treat_join_path()) treat_join_path() | LOOKAHEAD(path()) path() | abstract_schema_name()) [ LOOKAHEAD(1)<AS>] identification_variable()
 	[LOOKAHEAD(<ON>) join_on_clause()]
 }
 
