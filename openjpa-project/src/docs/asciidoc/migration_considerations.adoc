@@ -302,6 +302,13 @@ As required by the specification, the Criteria `From.join(Class)` and `From.join
 In 4.2.0 they joined the first attribute of the given type, and failed if there was none.
 Set `openjpa.Compatibility=JoinClassAsAttribute=true` (default ``false``) to restore that behaviour.
 
+[[jpa_4.3_NamedEntityGraphElements]]
+==== includeAllAttributes, subclassSubgraphs and nested subgraphs of named entity graphs
+As required by sections 10.3.1 and 10.3.2 of the specification, `includeAllAttributes`, `subclassSubgraphs` and the `subgraph` and `keySubgraph` references of attribute nodes inside a `@NamedSubgraph` of a `@NamedEntityGraph` are now applied (OPENJPA-3134).
+Before, they were ignored, so a fetch or load graph using them now loads attributes that stayed unloaded, such as lazy fields.
+A `@NamedSubgraph` without a type now has the target type of its attribute instead of the root entity type.
+Subgraphs added with `EntityGraph.addTreatedSubgraph(Class)` are now part of the graph and applied.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

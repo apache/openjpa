@@ -320,8 +320,32 @@ public class SubgraphImpl<T> implements Subgraph<T> {
         }
     }
 
+    /**
+     * Deep copy of this subgraph, reusing the copies already made in the given map.
+     */
+    @SuppressWarnings("unchecked")
+    SubgraphImpl<T> copy(Map<SubgraphImpl<?>, SubgraphImpl<?>> copies) {
+        SubgraphImpl<?> existing = copies.get(this);
+        if (existing != null) {
+            return (SubgraphImpl<T>) existing;
+        }
+        SubgraphImpl<T> clone = new SubgraphImpl<>(classType, metamodel);
+        copies.put(this, clone);
+        for (Map.Entry<String, AttributeNodeImpl<?>> entry : nodes.entrySet()) {
+            clone.nodes.put(entry.getKey(), entry.getValue().copy(copies));
+        }
+        return clone;
+    }
+
     void addAttributeNodeDirect(String attributeName) {
         nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
+    }
+
+    /**
+     * Get or create an attribute node without validation, for internal wiring.
+     */
+    AttributeNodeImpl<?> getOrCreateNode(String attributeName) {
+        return nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
     }
 
     /**
