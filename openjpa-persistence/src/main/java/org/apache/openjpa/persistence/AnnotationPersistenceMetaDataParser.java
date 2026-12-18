@@ -1409,15 +1409,21 @@ public class AnnotationPersistenceMetaDataParser
     }
 
     /**
-     * Apply a field-level @Convert annotation. If attributeName is specified,
-     * the converter is stored as an embedded converter; otherwise it is the
-     * direct converter for this field. With disableConversion the converter
-     * is recorded as null, which keeps any auto-apply converter off.
+     * Apply a field-level @Convert annotation.
      */
     private void applyFieldConvert(FieldMetaData fmd, Convert convert) {
-        Class converter = convert.disableConversion() ? null
-            : convert.converter();
-        String attrName = convert.attributeName();
+        applyFieldConvert(fmd, convert.disableConversion() ? null
+            : convert.converter(), convert.attributeName());
+    }
+
+    /**
+     * Apply a field-level converter. If attributeName is specified,
+     * the converter is stored as an embedded converter; otherwise it is the
+     * direct converter for this field. A null converter disables the
+     * conversion, which keeps any auto-apply converter off.
+     */
+    static void applyFieldConvert(FieldMetaData fmd, Class<?> converter,
+        String attrName) {
         if (attrName != null && !attrName.isEmpty()) {
             // Embedded converter: the converter applies to an attribute
             // within the embedded object
@@ -1440,7 +1446,7 @@ public class AnnotationPersistenceMetaDataParser
      * Set the given converter on the field, or disable its conversion if
      * the converter is null.
      */
-    private static void setConverter(FieldMetaData fmd, Class converter) {
+    private static void setConverter(FieldMetaData fmd, Class<?> converter) {
         if (converter == null) {
             fmd.disableConversion();
         } else {
@@ -1449,15 +1455,20 @@ public class AnnotationPersistenceMetaDataParser
     }
 
     /**
-     * Handle class-level @Convert. These specify converters for attributes
-     * of embedded fields or inherited fields. The attributeName is required
-     * for class-level @Convert.
+     * Handle class-level @Convert.
      */
     private void parseClassLevelConvert(ClassMetaData meta, Convert convert) {
-        // a null converter disables the conversion of the attribute
-        Class converter = convert.disableConversion() ? null
-            : convert.converter();
-        String attrName = convert.attributeName();
+        applyClassLevelConvert(meta, convert.disableConversion() ? null
+            : convert.converter(), convert.attributeName());
+    }
+
+    /**
+     * Apply a class-level converter. These specify converters for attributes
+     * of embedded fields or inherited fields. The attributeName is required
+     * at class level. A null converter disables the conversion.
+     */
+    static void applyClassLevelConvert(ClassMetaData meta, Class<?> converter,
+        String attrName) {
         if (attrName == null || attrName.isEmpty()) {
             // Class-level @Convert without attributeName - ignore silently
             // (spec says attributeName is required at class level)

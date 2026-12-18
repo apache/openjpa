@@ -18,6 +18,10 @@
  */
 package org.apache.openjpa.persistence.meta;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectInputStream;
+import java.io.ObjectStreamException;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
@@ -46,6 +50,7 @@ import jakarta.persistence.metamodel.PluralAttribute;
 import jakarta.persistence.metamodel.PluralAttribute.CollectionType;
 import jakarta.persistence.metamodel.SetAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
+import jakarta.persistence.metamodel.Type.PersistenceType;
 
 import org.apache.openjpa.conf.Compatibility;
 import org.apache.openjpa.kernel.Filters;
@@ -67,15 +72,16 @@ import org.apache.openjpa.meta.JavaTypes;
 public abstract class AbstractManagedType<X> extends Types.BaseType<X>
     implements ManagedType<X> {
 
+    private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(AbstractManagedType.class);
-    public final MetamodelImpl model;
-    public final ClassMetaData meta;
+    public final transient MetamodelImpl model;
+    public final transient ClassMetaData meta;
 
-    private final java.util.Set<Attribute<? super X, ?>> attrs = new HashSet<>();
+    private final transient java.util.Set<Attribute<? super X, ?>> attrs = new HashSet<>();
 
-    private final DeclaredAttributeFilter<X> declaredAttributeFilter;
-    private final SingularAttributeFilter<X> singularAttributeFilter;
-    private final SingularAttributeFilter<X> pluralAttributeFilter;
+    private final transient DeclaredAttributeFilter<X> declaredAttributeFilter;
+    private final transient SingularAttributeFilter<X> singularAttributeFilter;
+    private final transient SingularAttributeFilter<X> pluralAttributeFilter;
 
     /**
      * A protected constructor for creating psudo-managed types.
@@ -1141,4 +1147,43 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
+    /**
+     * Writes this type as its metamodel and Java class, see {@link SerializedType}.
+     */
+    protected Object writeReplace() {
+        return new SerializedType(model, getJavaType(), this instanceof Types.PseudoEntity<?>,
+            getPersistenceType());
+    }
+
+    private void readObject(ObjectInputStream in) throws InvalidObjectException {
+        throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+    }
+
+    /**
+     * Serialized form of a managed type. It resolves to the type of the same class in the
+     * deserialized metamodel.
+     */
+    private record SerializedType(MetamodelImpl model, Class<?> cls, boolean pseudo, PersistenceType kind)
+        implements Serializable {
+        private Object readResolve() throws ObjectStreamException {
+            Object type = null;
+            try {
+                if (pseudo) {
+                    type = model.getType(cls);
+                } else {
+                    type = switch (kind) {
+                        case ENTITY -> model.entityImpl(cls);
+                        case EMBEDDABLE -> model.embeddable(cls);
+                        default -> model.managedType(cls);
+                    };
+                }
+            } catch (IllegalArgumentException e) {
+                // reported below
+            }
+            if (type == null) {
+                throw new InvalidObjectException(_loc.get("serial-no-type", cls.getName()).getMessage());
+            }
+            return type;
+        }
+    }
 }

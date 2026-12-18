@@ -2951,6 +2951,15 @@ public class ClassMetaData
     }
 
     /**
+     * Remove the pending converter override of the given field, if any.
+     */
+    public void removeConverterOverride(String fieldName) {
+        if (_converterOverrides != null) {
+            _converterOverrides.remove(fieldName);
+        }
+    }
+
+    /**
      * Apply any pending converter overrides to the resolved fields.
      * Called after MappedSuperclass fields have been inherited.
      */

@@ -49,6 +49,8 @@ class Variable
     private PCPath _path = null;
     private Class _cast = null;
     private boolean _joinCondition = false;
+    private boolean _entityJoin = false;
+    private boolean _outerEntityJoin = false;
 
     /**
      * Constructor. Supply variable name and type.
@@ -105,6 +107,30 @@ class Variable
      */
     public void setJoinCondition(boolean joinCondition) {
         _joinCondition = joinCondition;
+    }
+
+    /**
+     * Whether this unbound variable is the target of a join to an entity, as
+     * in the JPQL {@code JOIN Entity e ON ...}.
+     */
+    public boolean isEntityJoin() {
+        return _entityJoin;
+    }
+
+    /**
+     * Whether this unbound variable is the target of an outer join to an
+     * entity.
+     */
+    public boolean isOuterEntityJoin() {
+        return _entityJoin && _outerEntityJoin;
+    }
+
+    /**
+     * Mark this unbound variable as the target of a join to an entity.
+     */
+    public void setEntityJoin(boolean outer) {
+        _entityJoin = true;
+        _outerEntityJoin = outer;
     }
 
     @Override

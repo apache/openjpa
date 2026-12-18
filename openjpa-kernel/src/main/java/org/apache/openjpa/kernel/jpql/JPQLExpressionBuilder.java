@@ -861,6 +861,9 @@ public class JPQLExpressionBuilder
     private Expression addJoin(JPQLNode node, boolean inner, Expression exp) {
         // the type will be the declared type for the field
         JPQLNode firstChild = firstChild(node);
+        if (firstChild.id == JJTABSTRACTSCHEMANAME) {
+            return addEntityJoin(node, inner, exp);
+        }
         Path path = null;
         JPQLNode alias = null;
         JPQLNode onClauseNode = null;
@@ -931,6 +934,40 @@ public class JPQLExpressionBuilder
             joinExp = and(joinExp, onCondition);
         }
         return joinExp;
+    }
+
+    /**
+     * Adds a join to an entity, as in {@code JOIN Entity alias ON ...}.
+     *
+     * @param node the join node
+     * @param inner whether the join is an inner join
+     * @param exp an existing expression to AND, or null if none
+     * @return the Expression with the join added
+     */
+    private Expression addEntityJoin(JPQLNode node, boolean inner,
+        Expression exp) {
+        ClassMetaData cmd = resolveClassMetaData(firstChild(node));
+        JPQLNode aliasNode = null;
+        JPQLNode onClauseNode = null;
+        for (int i = 1; i < node.getChildCount(); i++) {
+            JPQLNode child = node.children[i];
+            if (child.id == JJTIDENTIFIER) {
+                aliasNode = child;
+            } else if (child.id == JJTJOINON) {
+                onClauseNode = child;
+            }
+        }
+
+        String alias = aliasNode.text;
+        addSchemaToContext(alias, cmd);
+        Value var = getVariable(alias, true);
+        var.setMetaData(cmd);
+        bind(var);
+        addAccessPath(cmd);
+
+        Expression cond = onClauseNode == null ? null
+            : getExpression(onClauseNode.children[0]);
+        return and(exp, factory.entityJoin(var, !inner, cond));
     }
 
     private Expression addJoin(Path path, JPQLNode aliasNode,

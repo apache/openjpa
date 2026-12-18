@@ -18,6 +18,7 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Stack;
@@ -45,7 +46,8 @@ import org.apache.openjpa.persistence.meta.MetamodelImpl;
  *
  * @param <T> the entity type that is the target of the delete
  */
-class CriteriaDeleteImpl<T> implements CriteriaDelete<T> {
+class CriteriaDeleteImpl<T> implements CriteriaDelete<T>, Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final MetamodelImpl _model;
     private final Class<T> _targetClass;

@@ -54,6 +54,16 @@ of the <a href="https://openjpa.apache.org/documentation.html">reference
 guide</a>, together with the <code>openjpa.Compatibility</code> options that
 restore the behaviour of OpenJPA 4.1.x where one exists.</p>
 <ul>
+  <li>4.3.0: the <code>converter</code>, <code>convert</code> and
+  <code>map-key-convert</code> elements of <code>orm.xml</code>, which were
+  ignored before, are now applied and override the converter annotations of
+  the same attribute or attribute type. Columns of the affected attributes
+  now hold the converted values, and a converter class that cannot be loaded
+  fails at startup; set
+  <code>openjpa.Compatibility=ApplyXmlConverters=false</code> to ignore these
+  elements as before
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3137'>OPENJPA-3137</a>).
+  </li>
   <li>4.3.0: an attribute converted as a whole (a collection, a map or an
   object) whose <code>AttributeConverter</code> returns a different column
   value for the same attribute on each call, for example when it encrypts
@@ -66,6 +76,15 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   <code>openjpa.Compatibility=CompareConvertedValuesByEquals=false</code> to
   write such attributes at every flush as before
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3106'>OPENJPA-3106</a>).
+  </li>
+  <li>4.3.0: the Criteria <code>From.join(Class)</code> and
+  <code>From.join(EntityType)</code> now join the given entity, as the
+  specification requires. In 4.2.0 they joined the first attribute of the
+  given type. Add the join condition with <code>Join.on()</code>, join the
+  attribute by name, or set
+  <code>openjpa.Compatibility=JoinClassAsAttribute=true</code> to restore the
+  earlier behaviour
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3112'>OPENJPA-3112</a>).
   </li>
   <li>4.3.0: a JPQL floating point literal without a suffix, such as
   <code>1.5</code>, is now a <code>Double</code> as the specification

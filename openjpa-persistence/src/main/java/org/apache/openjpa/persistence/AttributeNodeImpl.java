@@ -63,10 +63,22 @@ public class AttributeNodeImpl<T> implements AttributeNode<T> {
         keySubgraphs.put(type, subgraph);
     }
 
-    AttributeNodeImpl<T> copy() {
+    /**
+     * Deep copy of this node. Subgraphs already copied are taken from the given map, which keeps
+     * shared and self-referencing subgraphs intact.
+     */
+    AttributeNodeImpl<T> copy(Map<SubgraphImpl<?>, SubgraphImpl<?>> copies) {
         AttributeNodeImpl<T> clone = new AttributeNodeImpl<>(attributeName);
-        clone.subgraphs.putAll(subgraphs);
-        clone.keySubgraphs.putAll(keySubgraphs);
+        copySubgraphs(subgraphs, clone.subgraphs, copies);
+        copySubgraphs(keySubgraphs, clone.keySubgraphs, copies);
         return clone;
+    }
+
+    private static void copySubgraphs(Map<Class, Subgraph> source, Map<Class, Subgraph> target,
+        Map<SubgraphImpl<?>, SubgraphImpl<?>> copies) {
+        for (Map.Entry<Class, Subgraph> entry : source.entrySet()) {
+            Subgraph<?> sg = entry.getValue();
+            target.put(entry.getKey(), sg instanceof SubgraphImpl<?> impl ? impl.copy(copies) : sg);
+        }
     }
 }

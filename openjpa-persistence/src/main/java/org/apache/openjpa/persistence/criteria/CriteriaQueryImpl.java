@@ -18,6 +18,9 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -69,7 +72,8 @@ import org.apache.openjpa.persistence.meta.Types;
  *
  * @since 2.0.0
  */
-class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
+class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Serializable {
+    private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(CriteriaQueryImpl.class);
 
     private final MetamodelImpl  _model;
@@ -91,24 +95,20 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
     private Set<RootImpl.TreatedRoot<?>> _treatedRoots;
     private Set<PathImpl.TreatedPath<?,?>> _treatedPaths;
     private Set<PathImpl.TreatedPath<?,?>> _predicateTreatedPaths;
-    private Set<ClassMetaData> _navigatedAccessPath;
+    // state of a translation, recreated when deserialized
+    private transient Set<ClassMetaData> _navigatedAccessPath;
 
     // AliasContext
     private int aliasCount = 0;
     private static final String ALIAS_BASE = "autoAlias";
 
-    private Map<Selection<?>,Value> _variables = new HashMap<>();
-    private Map<Selection<?>,Value> _values    = new HashMap<>();
+    private transient Map<Selection<?>,Value> _variables = new HashMap<>();
+    private transient Map<Selection<?>,Value> _values    = new HashMap<>();
     private Map<Selection<?>,String> _aliases  = null;
-    private Map<Selection<?>,Value> _rootVariables = new HashMap<>();
+    private transient Map<Selection<?>,Value> _rootVariables = new HashMap<>();
 
     // SubqueryContext
-    private ThreadLocal<Stack<Context>> _contexts = new  ThreadLocal<Stack<Context>>(){
-        @Override
-        protected Stack<Context> initialValue() {
-            return new Stack<>();
-        }
-    };
+    private transient ThreadLocal<Stack<Context>> _contexts = ThreadLocal.withInitial(Stack::new);
 
     public CriteriaQueryImpl(MetamodelImpl model, Class<T> resultClass) {
         this(model, resultClass, new TranslationLock());
@@ -179,6 +179,14 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
         _translationLock = translationLock;
         _aliases = getAliases();
         _params = params;
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        _variables = new HashMap<>();
+        _values = new HashMap<>();
+        _rootVariables = new HashMap<>();
+        _contexts = ThreadLocal.withInitial(Stack::new);
     }
 
     /**
@@ -830,6 +838,17 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext {
             return val;
         SubqueryImpl<?> delegator = getDelegator();
         return (delegator == null) ? null : getDelegatorParent().getRegisteredValue(selection);
+    }
+
+    /**
+     * Registers the unbound variable of the given entity join.
+     */
+    void registerEntityJoin(Join<?,?> join, Value var) {
+        String alias = getAlias(join);
+        var.setAlias(alias);
+        _variables.put(join, var);
+        ctx().addSchema(alias, var.getMetaData());
+        ctx().addVariable(alias, var);
     }
 
     /**

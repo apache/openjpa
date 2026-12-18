@@ -18,6 +18,7 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -36,10 +37,19 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * @since 4.2.0
  */
-final class TranslationLock implements Comparable<TranslationLock> {
+final class TranslationLock implements Comparable<TranslationLock>, Serializable {
+    private static final long serialVersionUID = 1L;
+
     private static final AtomicLong COUNTER = new AtomicLong();
 
     private final long _order = COUNTER.incrementAndGet();
+
+    /**
+     * Replaces a deserialized lock by a new one, ordered among the locks of this JVM.
+     */
+    private Object readResolve() {
+        return new TranslationLock();
+    }
 
     @Override
     public int compareTo(TranslationLock other) {

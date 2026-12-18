@@ -18,6 +18,7 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
 import java.util.List;
 
 import jakarta.persistence.criteria.Expression;
@@ -35,7 +36,9 @@ import org.apache.openjpa.persistence.util.ReservedWords;
  *
  * @since 2.0.0
  */
-abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression {
+abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression, Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final Class<X> _cls;
     private String _alias;
     private Boolean _autoAliased;

@@ -19,6 +19,8 @@
 
 package org.apache.openjpa.persistence.meta;
 
+import java.io.Serializable;
+
 import jakarta.persistence.metamodel.EmbeddableType;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.IdentifiableType;
@@ -50,7 +52,9 @@ public class Types {
      *
      * @param <X> Java class
      */
-    static abstract class BaseType<X> implements Type<X> {
+    static abstract class BaseType<X> implements Type<X>, Serializable {
+        private static final long serialVersionUID = 1L;
+
         public final Class<X> cls;
 
         protected BaseType(Class<X> cls) {

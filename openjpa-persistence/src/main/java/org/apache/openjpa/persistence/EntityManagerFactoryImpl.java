@@ -18,15 +18,20 @@
  */
 package org.apache.openjpa.persistence;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -43,6 +48,7 @@ import jakarta.persistence.SchemaManager;
 import jakarta.persistence.SynchronizationType;
 import jakarta.persistence.TypedQueryReference;
 import jakarta.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.spi.LoadState;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
@@ -88,6 +94,9 @@ public class EntityManagerFactoryImpl
 
     private static final Localizer _loc = Localizer.forPackage(EntityManagerFactoryImpl.class);
 
+    // the factories a deserialized metamodel resolves against, in creation order
+    private static final List<WeakReference<EntityManagerFactoryImpl>> _factories = new ArrayList<>();
+
     private DelegatingBrokerFactory _factory = null;
     private transient Constructor<FetchPlan> _plan = null;
     private transient StoreCache _cache = null;
@@ -131,6 +140,66 @@ public class EntityManagerFactoryImpl
     public void setBrokerFactory(BrokerFactory factory) {
         _factory = new DelegatingBrokerFactory(factory,
             PersistenceExceptions.TRANSLATOR);
+        register(this);
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        register(this);
+    }
+
+    private static void register(EntityManagerFactoryImpl emf) {
+        synchronized (_factories) {
+            _factories.removeIf(EntityManagerFactoryImpl::isClosed);
+            _factories.add(new WeakReference<>(emf));
+        }
+    }
+
+    private static boolean isClosed(WeakReference<EntityManagerFactoryImpl> ref) {
+        EntityManagerFactoryImpl emf = ref.get();
+        return emf == null || !emf.isOpen();
+    }
+
+    /**
+     * Gets the metamodel of an open factory of the given persistence unit, which a deserialized
+     * metamodel resolves to. The metamodel of the given id is preferred, then the metamodel that
+     * manages most of the given classes, then the most recently created factory. For internal use.
+     *
+     * @param managedClasses names of the classes the serialized metamodel managed
+     * @return null if no factory of the persistence unit is open
+     * @since 4.3.0
+     */
+    public static MetamodelImpl findMetamodel(String unitName, String metamodelId,
+        Collection<String> managedClasses) {
+        List<EntityManagerFactoryImpl> candidates = new ArrayList<>();
+        synchronized (_factories) {
+            _factories.removeIf(EntityManagerFactoryImpl::isClosed);
+            for (int i = _factories.size() - 1; i >= 0; i--) {
+                EntityManagerFactoryImpl emf = _factories.get(i).get();
+                if (emf != null && emf.isOpen() && Objects.equals(unitName, emf.getConfiguration().getId())) {
+                    candidates.add(emf);
+                }
+            }
+        }
+        for (EntityManagerFactoryImpl emf : candidates) {
+            MetamodelImpl model = emf._metaModel;
+            if (model != null && model.getId().equals(metamodelId)) {
+                return model;
+            }
+        }
+        MetamodelImpl best = null;
+        long bestCount = -1;
+        for (EntityManagerFactoryImpl emf : candidates) {
+            MetamodelImpl model = emf.getMetamodel();
+            long count = model.getManagedTypes().stream()
+                .filter(type -> managedClasses.contains(type.getJavaType().getName()))
+                .count();
+            if (count > bestCount) {
+                best = model;
+                bestCount = count;
+            }
+        }
+        return best;
     }
 
     @Override
@@ -790,58 +859,117 @@ public class EntityManagerFactoryImpl
         mdr.addEntityGraphMetaData(graphName, egm);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private EntityGraphImpl<?> buildEntityGraph(EntityGraphMetaData egm,
-            MetamodelImpl mm) {
-        EntityGraphImpl eg = new EntityGraphImpl(
-            egm.getName(), egm.getEntityClass(), mm);
+    /**
+     * Materialise a named entity graph from its annotation data.
+     */
+    private EntityGraphImpl<?> buildEntityGraph(EntityGraphMetaData egm, MetamodelImpl mm) {
+        return buildEntityGraph(egm, egm.getEntityClass(), mm);
+    }
 
-        // add explicit attribute nodes
-        for (EntityGraphMetaData.AttributeNodeData nodeData
-                : egm.getAttributeNodes()) {
-            eg.addAttributeNodeDirect(nodeData.attributeName());
-        }
-
-        // build subgraphs by name for wiring
-        Map<String, SubgraphImpl<?>> subgraphMap = new HashMap<>();
+    private <T> EntityGraphImpl<T> buildEntityGraph(EntityGraphMetaData egm, Class<T> root, MetamodelImpl mm) {
+        EntityGraphImpl<T> eg = new EntityGraphImpl<>(egm.getName(), root, mm);
+        Map<String, List<EntityGraphMetaData.SubgraphData>> named = new HashMap<>();
         for (EntityGraphMetaData.SubgraphData sgData : egm.getSubgraphs()) {
-            Class<?> sgType = sgData.getType();
-            if (sgType == void.class || sgType == Object.class) {
-                // default type — not specified in annotation
-                sgType = egm.getEntityClass();
-            }
-            SubgraphImpl sg = new SubgraphImpl(sgType, mm);
-            for (EntityGraphMetaData.AttributeNodeData nodeData
-                    : sgData.getAttributeNodes()) {
-                sg.addAttributeNodeDirect(nodeData.attributeName());
-            }
-            subgraphMap.put(sgData.getName(), sg);
+            named.computeIfAbsent(sgData.getName(), n -> new ArrayList<>()).add(sgData);
         }
+        Map<List<Object>, SubgraphImpl<?>> built = new HashMap<>();
 
-        // wire subgraphs into attribute nodes
-        for (EntityGraphMetaData.AttributeNodeData nodeData
-                : egm.getAttributeNodes()) {
-            String sgRef = nodeData.subgraphName();
-            if (sgRef != null && !sgRef.isEmpty()) {
-                SubgraphImpl<?> sg = subgraphMap.get(sgRef);
-                if (sg != null) {
-                    AttributeNodeImpl<?> node =
-                        eg.getOrCreateNode(nodeData.attributeName());
-                    node.addSubgraph(sg.getClassType(), sg);
-                }
-            }
-            String keySgRef = nodeData.keySubgraphName();
-            if (keySgRef != null && !keySgRef.isEmpty()) {
-                SubgraphImpl<?> sg = subgraphMap.get(keySgRef);
-                if (sg != null) {
-                    AttributeNodeImpl<?> node =
-                        eg.getOrCreateNode(nodeData.attributeName());
-                    node.addKeySubgraph(sg.getClassType(), sg);
+        if (egm.isIncludeAllAttributes()) {
+            ManagedType<T> type = managedTypeOrNull(mm, root);
+            if (type != null) {
+                for (Attribute<? super T, ?> attr : type.getAttributes()) {
+                    eg.addAttributeNodeDirect(attr.getName());
                 }
             }
         }
-
+        for (EntityGraphMetaData.AttributeNodeData nodeData : egm.getAttributeNodes()) {
+            eg.addAttributeNodeDirect(nodeData.attributeName());
+            wireSubgraphs(eg.getOrCreateNode(nodeData.attributeName()), root, nodeData, named, built, mm);
+        }
+        for (EntityGraphMetaData.SubgraphData sgData : egm.getSubclassSubgraphs()) {
+            Class<?> type = isDefaultType(sgData.getType()) ? root : sgData.getType();
+            fillSubgraph(eg.treatedSubgraph(type), sgData, named, built, mm);
+        }
         return eg;
+    }
+
+    /**
+     * Attach the subgraph and key subgraph referenced by the given named attribute node to the given node.
+     * A subgraph without a type takes the target type of the attribute, its key type for a key subgraph.
+     */
+    private void wireSubgraphs(AttributeNodeImpl<?> node, Class<?> owner,
+        EntityGraphMetaData.AttributeNodeData nodeData,
+        Map<String, List<EntityGraphMetaData.SubgraphData>> named,
+        Map<List<Object>, SubgraphImpl<?>> built, MetamodelImpl mm) {
+        for (boolean key : new boolean[] { false, true }) {
+            String ref = key ? nodeData.keySubgraphName() : nodeData.subgraphName();
+            if (ref == null || ref.isEmpty() || !named.containsKey(ref)) {
+                continue;
+            }
+            for (EntityGraphMetaData.SubgraphData sgData : named.get(ref)) {
+                Class<?> type = sgData.getType();
+                if (isDefaultType(type)) {
+                    type = targetType(mm, owner, nodeData.attributeName(), key);
+                    if (type == null) {
+                        continue;
+                    }
+                }
+                List<Object> id = List.of(sgData, type);
+                SubgraphImpl<?> sg = built.get(id);
+                if (sg == null) {
+                    sg = new SubgraphImpl<>(type, mm);
+                    // registered before filling, so a subgraph referencing itself terminates
+                    built.put(id, sg);
+                    fillSubgraph(sg, sgData, named, built, mm);
+                }
+                if (key) {
+                    node.addKeySubgraph(type, sg);
+                } else {
+                    node.addSubgraph(type, sg);
+                }
+            }
+        }
+    }
+
+    private void fillSubgraph(SubgraphImpl<?> sg, EntityGraphMetaData.SubgraphData sgData,
+        Map<String, List<EntityGraphMetaData.SubgraphData>> named,
+        Map<List<Object>, SubgraphImpl<?>> built, MetamodelImpl mm) {
+        for (EntityGraphMetaData.AttributeNodeData nodeData : sgData.getAttributeNodes()) {
+            sg.addAttributeNodeDirect(nodeData.attributeName());
+            wireSubgraphs(sg.getOrCreateNode(nodeData.attributeName()), sg.getClassType(), nodeData,
+                named, built, mm);
+        }
+    }
+
+    private static boolean isDefaultType(Class<?> type) {
+        return type == null || type == void.class || type == Object.class;
+    }
+
+    /**
+     * Return the managed target (or key) type of the given attribute, or null if it can not be resolved.
+     */
+    private static Class<?> targetType(MetamodelImpl mm, Class<?> owner, String attribute, boolean key) {
+        ManagedType<?> type = managedTypeOrNull(mm, owner);
+        if (type == null) {
+            return null;
+        }
+        try {
+            Attribute<?, ?> attr = type.getAttribute(attribute);
+            return key ? SubgraphImpl.managedKeyType(attr, mm) : SubgraphImpl.managedTargetType(attr, mm);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static <T> ManagedType<T> managedTypeOrNull(MetamodelImpl mm, Class<T> cls) {
+        if (mm == null || cls == null) {
+            return null;
+        }
+        try {
+            return mm.managedType(cls);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
