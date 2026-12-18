@@ -318,6 +318,15 @@ Before, they were ignored, so a fetch or load graph using them now loads attribu
 A `@NamedSubgraph` without a type now has the target type of its attribute instead of the root entity type.
 Subgraphs added with `EntityGraph.addTreatedSubgraph(Class)` are now part of the graph and applied.
 
+[[jpa_4.3_NumericLiterals]]
+==== Types of JPQL numeric literals
+As required by section 4.7.1 of the specification, JPQL now accepts the suffixes `BI` and `BD` for `BigInteger` and `BigDecimal` literals, such as `10BI` and `1.5BD` (OPENJPA-3117).
+A floating point literal without a suffix, or with the suffix `D`, is now a `Double`, and one with the suffix `F` a `Float`; before, each was a `BigDecimal`.
+So `e.intField * 1.5` and `e.floatField * 1.5` now return a `Double`, where they returned a `BigDecimal` and a `Float` (see <<jpa_4.2_JPQLArithmeticResultType>>).
+Code that casts such a result to `BigDecimal` must use `Double` or `Number` instead, or the literal must have the suffix `BD`.
+A floating point literal used with a `BigDecimal` operand, such as `e.amount = 25.50` or `e.amount * 1.1`, keeps its exact `BigDecimal` value as before; elsewhere it is computed in double precision, so use the suffix `BD` for exact decimal arithmetic.
+Set `openjpa.Compatibility=DecimalLiteralsAsBigDecimal=true` (default ``false``) to type every floating point literal as a `BigDecimal` as before.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

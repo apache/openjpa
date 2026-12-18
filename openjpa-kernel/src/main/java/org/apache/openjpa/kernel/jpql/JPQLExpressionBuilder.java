@@ -23,6 +23,7 @@ import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -32,10 +33,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
 import java.util.TreeSet;
@@ -110,6 +113,8 @@ public class JPQLExpressionBuilder
     // type restrictions of the TREAT paths of the predicate being evaluated
     private List<Expression> treatRestrictions;
     private Context treatRestrictionsContext;
+    // exact values of the Double and Float literals, used against BigDecimal values
+    private final Map<Literal, BigDecimal> decimalLiterals = new IdentityHashMap<>();
 
     /**
      * Constructor.
@@ -767,6 +772,7 @@ public class JPQLExpressionBuilder
             JPQLNode lastChild = lastChild(nodes[i]);
             Value val = (lastChild.children == null)
                       ? null : getValue(onlyChild(lastChild));
+            toExactDecimal(val, path);
             exps.putUpdate(path, val);
         }
     }
@@ -1213,38 +1219,10 @@ public class JPQLExpressionBuilder
                     Literal.TYPE_BOOLEAN);
 
             case JJTINTEGERLITERAL:
-                // use BigDecimal because it can handle parsing exponents
-                boolean hasLongSuffix = node.text.endsWith("l")
-                    || node.text.endsWith("L");
-                BigDecimal intlit = new BigDecimal
-                    (hasLongSuffix
-                        ? node.text.substring(0, node.text.length() - 1)
-                        : node.text).
-                    multiply(new BigDecimal(negative(node)));
-                // Per JPA spec section 4.8.5, use Integer for literals
-                // that fit in int range (unless explicitly suffixed with L).
-                // This ensures Short/Integer arithmetic produces Integer,
-                // not Long.
-                long longVal = intlit.longValue();
-                Object litVal;
-                if (!hasLongSuffix
-                    && longVal >= Integer.MIN_VALUE
-                    && longVal <= Integer.MAX_VALUE) {
-                    litVal = (int) longVal;
-                } else {
-                    litVal = longVal;
-                }
-                return factory.newLiteral(litVal,
-                    Literal.TYPE_NUMBER);
+                return factory.newLiteral(getIntegerLiteral(node), Literal.TYPE_NUMBER);
 
             case JJTDECIMALLITERAL:
-                BigDecimal declit = new BigDecimal
-                    (node.text.endsWith("d") || node.text.endsWith("D") ||
-                        node.text.endsWith("f") || node.text.endsWith("F")
-                        ? node.text.substring(0, node.text.length() - 1)
-                        : node.text).
-                    multiply(new BigDecimal(negative(node)));
-                return factory.newLiteral(declit, Literal.TYPE_NUMBER);
+                return getDecimalLiteralValue(node);
 
             case JJTSTRINGLITERAL:
             case JJTTRIMCHARACTER:
@@ -1857,13 +1835,89 @@ public class JPQLExpressionBuilder
     }
 
     private Value getIntegerValue(JPQLNode node) {
-        BigDecimal bigdec = new BigDecimal
-        (node.text.endsWith("l") || node.text.endsWith("L")
-            ? node.text.substring(0, node.text.length() - 1)
-            : node.text).
-        multiply(new BigDecimal(negative(node)));
-        return factory.newLiteral(bigdec.intValue(),
+        return factory.newLiteral(((Number) getIntegerLiteral(node)).intValue(),
                 Literal.TYPE_NUMBER);
+    }
+
+    /**
+     * Return the value of an integer literal: a BigInteger for suffix BI,
+     * a Long for suffix L or a value out of the int range, else an Integer.
+     */
+    private Object getIntegerLiteral(JPQLNode node) {
+        String text = node.text;
+        boolean bigInteger = hasSuffix(text, "BI");
+        boolean hasLongSuffix = !bigInteger && hasSuffix(text, "L");
+        int suffix = bigInteger ? 2 : hasLongSuffix ? 1 : 0;
+        BigInteger value = new BigInteger(text.substring(0, text.length() - suffix));
+        if (negative(node) < 0) {
+            value = value.negate();
+        }
+        if (bigInteger) {
+            return value;
+        }
+        if (!hasLongSuffix && value.bitLength() < Integer.SIZE) {
+            return value.intValue();
+        }
+        return value.longValue();
+    }
+
+    private Literal getDecimalLiteralValue(JPQLNode node) {
+        Object value = getDecimalLiteral(node);
+        Literal lit = factory.newLiteral(value, Literal.TYPE_NUMBER);
+        if (!(value instanceof BigDecimal)) {
+            String text = node.text;
+            int suffix = hasSuffix(text, "D") || hasSuffix(text, "F") ? 1 : 0;
+            decimalLiterals.put(lit, toBigDecimal(text.substring(0, text.length() - suffix),
+                negative(node) < 0));
+        }
+        return lit;
+    }
+
+    /**
+     * Use the exact BigDecimal value of a Double or Float literal used
+     * with a BigDecimal value, as the numeric promotion rules require.
+     */
+    private void toExactDecimal(Value val, Value other) {
+        if (val instanceof Literal lit && other != null && other.getType() == BigDecimal.class) {
+            BigDecimal exact = decimalLiterals.remove(lit);
+            if (exact != null) {
+                lit.setValue(exact);
+            }
+        }
+    }
+
+    /**
+     * Return the value of a floating point literal: a BigDecimal for suffix
+     * BD, a Float for suffix F, else a Double, or a BigDecimal whatever the
+     * suffix if {@link Compatibility#getDecimalLiteralsAsBigDecimal} is set.
+     */
+    private Object getDecimalLiteral(JPQLNode node) {
+        String text = node.text;
+        boolean negative = negative(node) < 0;
+        if (hasSuffix(text, "BD")) {
+            return toBigDecimal(text.substring(0, text.length() - 2), negative);
+        }
+        boolean typed = hasSuffix(text, "D") || hasSuffix(text, "F");
+        String number = typed ? text.substring(0, text.length() - 1) : text;
+        OpenJPAConfiguration conf = resolver.getConfiguration();
+        if (conf != null && conf.getCompatibilityInstance().getDecimalLiteralsAsBigDecimal()) {
+            return toBigDecimal(number, negative);
+        }
+        if (hasSuffix(text, "F")) {
+            float value = Float.parseFloat(number);
+            return negative ? -value : value;
+        }
+        double value = Double.parseDouble(number);
+        return negative ? -value : value;
+    }
+
+    private static BigDecimal toBigDecimal(String number, boolean negative) {
+        BigDecimal value = new BigDecimal(number);
+        return negative ? value.negate() : value;
+    }
+
+    private static boolean hasSuffix(String text, String suffix) {
+        return text.regionMatches(true, text.length() - suffix.length(), suffix, 0, suffix.length());
     }
 
     /**
@@ -1919,6 +1973,8 @@ public class JPQLExpressionBuilder
     @Override
     public void setImplicitTypes(Value val1, Value val2,
         Class<?> expected) {
+        toExactDecimal(val1, val2);
+        toExactDecimal(val2, val1);
         String currQuery = currentQuery();
         setImplicitTypes(val1, val2, expected, resolver, parameterTypes,
             currQuery);
@@ -2023,25 +2079,32 @@ public class JPQLExpressionBuilder
         boolean isCollectionValued) {
         if (parameterTypes == null)
             parameterTypes = new OrderedMap<>();
-        Object paramKey = positional ? Integer.parseInt(id) : id;
-        if (!parameterTypes.containsKey(paramKey))
+        Object paramKey = id;
+        int position = 0;
+        if (positional) {
+            try {
+                position = Integer.parseInt(id);
+            } catch (NumberFormatException e) {
+                // such as ?1L or ?1BI
+                throw parseException(EX_USER, "bad-positional-parameter",
+                    new Object[]{ id }, e);
+            }
+            paramKey = position;
+        }
+        if (!parameterTypes.containsKey(paramKey)) {
             parameterTypes.put(paramKey, TYPE_OBJECT);
+        }
 
         ClassMetaData meta = null;
         int index;
         if (positional) {
-            try {
-                // indexes in JPQL are 1-based, as opposed to 0-based in
-                // the core ExpressionFactory
-                index = Integer.parseInt(id) - 1;
-            } catch (NumberFormatException e) {
-                throw parseException(EX_USER, "bad-positional-parameter",
-                    new Object[]{ id }, e);
-            }
-
-            if (index < 0)
+            // indexes in JPQL are 1-based, as opposed to 0-based in
+            // the core ExpressionFactory
+            index = position - 1;
+            if (index < 0) {
                 throw parseException(EX_USER, "bad-positional-parameter",
                     new Object[]{ id }, null);
+            }
         } else {
             index = parameterTypes.indexOf(id);
         }

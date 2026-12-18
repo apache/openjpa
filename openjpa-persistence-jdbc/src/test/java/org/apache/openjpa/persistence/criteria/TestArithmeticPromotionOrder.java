@@ -115,19 +115,19 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
     }
 
     /**
-     * A JPQL literal with a decimal point and without a suffix is an exact
-     * numeric literal of type BigDecimal, like a BigDecimal literal of the
-     * Criteria API.
+     * A JPQL literal with the suffix BD is of type BigDecimal, like a
+     * BigDecimal literal of the Criteria API. A decimal literal without a
+     * suffix keeps its exact value with a BigDecimal operand.
      */
     @Test
     void decimalLiteral() {
         assertArithmetic(new BigDecimal("3.0"), "n.decA * 1.5",
             r -> cb.prod(r.<BigDecimal> get("decA"), new BigDecimal("1.5")));
-        assertArithmetic(new BigDecimal("10.5"), "n.intA * 1.5",
+        assertArithmetic(new BigDecimal("10.5"), "n.intA * 1.5BD",
             r -> cb.prod(r.<Integer> get("intA"), new BigDecimal("1.5")));
-        assertArithmetic(Float.valueOf(0.75f), "n.floatA * 1.5",
+        assertArithmetic(Float.valueOf(0.75f), "n.floatA * 1.5BD",
             r -> cb.prod(r.<Float> get("floatA"), new BigDecimal("1.5")));
-        assertArithmetic(Double.valueOf(4.0), "2.5 + n.doubleA",
+        assertArithmetic(Double.valueOf(4.0), "2.5BD + n.doubleA",
             r -> cb.sum(new BigDecimal("2.5"), r.<Double> get("doubleA")));
     }
 

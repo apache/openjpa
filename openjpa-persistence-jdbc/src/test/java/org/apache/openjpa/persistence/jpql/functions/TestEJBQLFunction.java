@@ -20,7 +20,6 @@ package org.apache.openjpa.persistence.jpql.functions;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.math.BigDecimal;
 import java.sql.Time;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -821,7 +820,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(154L, ((BigDecimal) result.get(0)).longValue());
+        assertEquals(154.0, result.get(0));
 
         endEm(em);
     }
@@ -836,7 +835,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(-152L, ((BigDecimal) result.get(0)).longValue());
+        assertEquals(-152.0, result.get(0));
 
         endEm(em);
     }
@@ -866,7 +865,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(152L, ((BigDecimal) result.get(0)).longValue());
+        assertEquals(152.0, result.get(0));
 
         endEm(em);
     }
@@ -881,7 +880,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(-143L, ((BigDecimal) result.get(0)).longValue());
+        assertEquals(-143.0, result.get(0));
 
         endEm(em);
     }

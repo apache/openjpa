@@ -1601,6 +1601,8 @@ Enum literals support the use of Java enum literal syntax.
 The enum class name must be specified.
 
 Appropriate suffixes can be used to indicate the specific type of a numeric literal in accordance with the Java Language Specification.
+The suffixes `BI` and `BD` indicate a [class]``BigInteger`` and a [class]``BigDecimal`` literal, such as `10BI` and `1.5BD`; the value of a [class]``BigInteger`` literal must be an exact integer literal.
+Without a suffix, an integer literal is an [class]``Integer`` and a floating point literal a [class]``Double``.
 The boolean literals are `TRUE` and ``FALSE``.
 Although predefined reserved literals appear in upper case, they are case insensitive.
 
