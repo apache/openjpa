@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
 import java.util.Collections;
@@ -157,10 +159,16 @@ class CompoundSelections {
      * @param <X> type of the constructed instance
      */
     static class NewInstance<X> extends CompoundSelectionImpl<X> {
-        private FillStrategy.NewInstance<X> strategy;
+        private transient FillStrategy.NewInstance<X> strategy;
         public NewInstance(Class<X> cls, Selection<?>... selections) {
             super(cls, selections);
             strategy = new FillStrategy.NewInstance<>(findConstructor(cls, selections));
+        }
+
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+            in.defaultReadObject();
+            strategy = new FillStrategy.NewInstance<>(findConstructor(getJavaType(),
+                getCompoundSelectionItems().toArray(new Selection<?>[0])));
         }
 
         @Override

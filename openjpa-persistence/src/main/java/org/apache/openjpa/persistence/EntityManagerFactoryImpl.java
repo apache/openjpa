@@ -18,15 +18,20 @@
  */
 package org.apache.openjpa.persistence;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -89,6 +94,9 @@ public class EntityManagerFactoryImpl
 
     private static final Localizer _loc = Localizer.forPackage(EntityManagerFactoryImpl.class);
 
+    // the factories a deserialized metamodel resolves against, in creation order
+    private static final List<WeakReference<EntityManagerFactoryImpl>> _factories = new ArrayList<>();
+
     private DelegatingBrokerFactory _factory = null;
     private transient Constructor<FetchPlan> _plan = null;
     private transient StoreCache _cache = null;
@@ -132,6 +140,66 @@ public class EntityManagerFactoryImpl
     public void setBrokerFactory(BrokerFactory factory) {
         _factory = new DelegatingBrokerFactory(factory,
             PersistenceExceptions.TRANSLATOR);
+        register(this);
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        register(this);
+    }
+
+    private static void register(EntityManagerFactoryImpl emf) {
+        synchronized (_factories) {
+            _factories.removeIf(EntityManagerFactoryImpl::isClosed);
+            _factories.add(new WeakReference<>(emf));
+        }
+    }
+
+    private static boolean isClosed(WeakReference<EntityManagerFactoryImpl> ref) {
+        EntityManagerFactoryImpl emf = ref.get();
+        return emf == null || !emf.isOpen();
+    }
+
+    /**
+     * Gets the metamodel of an open factory of the given persistence unit, which a deserialized
+     * metamodel resolves to. The metamodel of the given id is preferred, then the metamodel that
+     * manages most of the given classes, then the most recently created factory. For internal use.
+     *
+     * @param managedClasses names of the classes the serialized metamodel managed
+     * @return null if no factory of the persistence unit is open
+     * @since 4.3.0
+     */
+    public static MetamodelImpl findMetamodel(String unitName, String metamodelId,
+        Collection<String> managedClasses) {
+        List<EntityManagerFactoryImpl> candidates = new ArrayList<>();
+        synchronized (_factories) {
+            _factories.removeIf(EntityManagerFactoryImpl::isClosed);
+            for (int i = _factories.size() - 1; i >= 0; i--) {
+                EntityManagerFactoryImpl emf = _factories.get(i).get();
+                if (emf != null && emf.isOpen() && Objects.equals(unitName, emf.getConfiguration().getId())) {
+                    candidates.add(emf);
+                }
+            }
+        }
+        for (EntityManagerFactoryImpl emf : candidates) {
+            MetamodelImpl model = emf._metaModel;
+            if (model != null && model.getId().equals(metamodelId)) {
+                return model;
+            }
+        }
+        MetamodelImpl best = null;
+        long bestCount = -1;
+        for (EntityManagerFactoryImpl emf : candidates) {
+            MetamodelImpl model = emf.getMetamodel();
+            long count = model.getManagedTypes().stream()
+                .filter(type -> managedClasses.contains(type.getJavaType().getName()))
+                .count();
+            if (count > bestCount) {
+                best = model;
+                bestCount = count;
+            }
+        }
+        return best;
     }
 
     @Override

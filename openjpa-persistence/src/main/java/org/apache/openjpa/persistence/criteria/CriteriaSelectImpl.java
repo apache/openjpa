@@ -18,6 +18,7 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,7 +35,8 @@ import org.apache.openjpa.lib.util.OrderedMap;
  *
  * @since 4.2.0
  */
-public class CriteriaSelectImpl<T> implements CriteriaSelect<T> {
+public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final int setOperationType;
     private final CriteriaSelect<?> left;

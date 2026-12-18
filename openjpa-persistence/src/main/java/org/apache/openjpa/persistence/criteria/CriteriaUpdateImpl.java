@@ -18,6 +18,7 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -49,7 +50,8 @@ import org.apache.openjpa.persistence.meta.MetamodelImpl;
  *
  * @param <T> the entity type that is the target of the update
  */
-class CriteriaUpdateImpl<T> implements CriteriaUpdate<T> {
+class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final MetamodelImpl _model;
     private final Class<T> _targetClass;
@@ -290,6 +292,6 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T> {
     /**
          * Internal record for a SET assignment pair.
          */
-        private record SetItem(ExpressionImpl<?> path, ExpressionImpl<?> value) {
+        private record SetItem(ExpressionImpl<?> path, ExpressionImpl<?> value) implements Serializable {
     }
 }
