@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.persistence.meta.MetamodelImpl;
 
 import jakarta.persistence.EntityGraph;
@@ -43,11 +44,14 @@ import jakarta.persistence.metamodel.PluralAttribute;
  */
 public class EntityGraphImpl<T> implements EntityGraph<T> {
 
+    private static final Localizer _loc = Localizer.forPackage(EntityGraphImpl.class);
+
     private final String name;
     private final Class<T> entityType;
     private final Map<String, AttributeNodeImpl<?>> nodes = new LinkedHashMap<>();
     private final Map<Class<?>, SubgraphImpl<?>> treatedSubgraphs = new LinkedHashMap<>();
     private final MetamodelImpl metamodel;
+    private boolean immutable;
 
     public EntityGraphImpl(Class<T> entityType, MetamodelImpl metamodel) {
         this(null, entityType, metamodel);
@@ -73,6 +77,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <Y> AttributeNode<Y> addAttributeNode(String attributeName) {
+        assertMutable();
         validateAttribute(attributeName);
         return (AttributeNode<Y>) nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
     }
@@ -80,6 +85,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <Y> AttributeNode<Y> addAttributeNode(Attribute<? super T, Y> attribute) {
+        assertMutable();
         String attrName = attribute.getName();
         return (AttributeNode<Y>) nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
     }
@@ -120,16 +126,19 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public void removeAttributeNode(String attributeName) {
+        assertMutable();
         nodes.remove(attributeName);
     }
 
     @Override
     public void removeAttributeNode(Attribute<? super T, ?> attribute) {
+        assertMutable();
         nodes.remove(attribute.getName());
     }
 
     @Override
     public void removeAttributeNodes(Attribute.PersistentAttributeType nodeTypes) {
+        assertMutable();
         if (metamodel == null) return;
         try {
             ManagedType<T> managedType = metamodel.managedType(entityType);
@@ -148,6 +157,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public void addAttributeNodes(String... attributeNames) {
+        assertMutable();
         for (String name : attributeNames) {
             validateAttribute(name);
             nodes.computeIfAbsent(name, AttributeNodeImpl::new);
@@ -157,6 +167,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public void addAttributeNodes(Attribute<? super T, ?>... attributes) {
+        assertMutable();
         for (Attribute<? super T, ?> attr : attributes) {
             nodes.computeIfAbsent(attr.getName(), AttributeNodeImpl::new);
         }
@@ -165,6 +176,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(Attribute<? super T, X> attribute) {
+        assertMutable();
         Class<X> type = (Class<X>) SubgraphImpl.managedTargetType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
@@ -176,6 +188,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <Y> Subgraph<Y> addTreatedSubgraph(Attribute<? super T, ? super Y> attribute, Class<Y> type) {
+        assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
         SubgraphImpl<Y> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -186,6 +199,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings({"unchecked", "deprecation"})
     public <X> Subgraph<? extends X> addSubgraph(Attribute<? super T, X> attribute, Class<? extends X> type) {
+        assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
         SubgraphImpl<? extends X> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -196,6 +210,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(String attributeName) {
+        assertMutable();
         validateAttribute(attributeName);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
@@ -209,6 +224,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addSubgraph(String attributeName, Class<X> type) {
+        assertMutable();
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -219,6 +235,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <E> Subgraph<E> addElementSubgraph(PluralAttribute<? super T, ?, E> attribute) {
+        assertMutable();
         Class<E> elementType = (Class<E>) SubgraphImpl.managedTargetType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
@@ -230,6 +247,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <E> Subgraph<E> addTreatedElementSubgraph(PluralAttribute<? super T, ?, ? super E> attribute, Class<E> type) {
+        assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
         SubgraphImpl<E> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -240,6 +258,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addElementSubgraph(String attributeName) {
+        assertMutable();
         validateAttribute(attributeName);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
@@ -252,6 +271,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <X> Subgraph<X> addElementSubgraph(String attributeName, Class<X> type) {
+        assertMutable();
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -262,6 +282,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <K> Subgraph<K> addMapKeySubgraph(MapAttribute<? super T, K, ?> attribute) {
+        assertMutable();
         Class<K> keyType = (Class<K>) SubgraphImpl.managedKeyType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
@@ -272,6 +293,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <K> Subgraph<K> addTreatedMapKeySubgraph(MapAttribute<? super T, ? super K, ?> attribute, Class<K> type) {
+        assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
         SubgraphImpl<K> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -282,6 +304,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings({"unchecked", "deprecation"})
     public <X> Subgraph<X> addKeySubgraph(Attribute<? super T, X> attribute) {
+        assertMutable();
         Class<X> type = (Class<X>) SubgraphImpl.managedKeyType(attribute, metamodel);
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
@@ -293,6 +316,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings({"unchecked", "deprecation"})
     public <X> Subgraph<? extends X> addKeySubgraph(Attribute<? super T, X> attribute, Class<? extends X> type) {
+        assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
         SubgraphImpl<? extends X> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -303,6 +327,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     @SuppressWarnings("unchecked")
     public <X> Subgraph<X> addKeySubgraph(String attributeName) {
+        assertMutable();
         validateAttribute(attributeName);
         ManagedType<T> managedType = metamodel.managedType(entityType);
         Attribute<? super T, ?> attr = managedType.getAttribute(attributeName);
@@ -315,6 +340,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <X> Subgraph<X> addKeySubgraph(String attributeName, Class<X> type) {
+        assertMutable();
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attributeName, AttributeNodeImpl::new);
         SubgraphImpl<X> subgraph = new SubgraphImpl<>(type, metamodel);
@@ -331,12 +357,14 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     public <S extends T> Subgraph<S> addTreatedSubgraph(Class<S> type) {
+        assertMutable();
         return treatedSubgraph(type);
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public <X> Subgraph<? extends X> addSubclassSubgraph(Class<? extends X> type) {
+        assertMutable();
         return treatedSubgraph(type);
     }
 
@@ -383,16 +411,33 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     }
 
     /**
-     * Create a mutable copy of this graph.
+     * Make this graph and its subgraphs reject modifications, as a named entity graph does.
      */
-    public EntityGraphImpl<T> copy() {
-        EntityGraphImpl<T> clone = new EntityGraphImpl<>(null, entityType, metamodel);
-        copyNodesTo(clone);
-        return clone;
+    void makeImmutable() {
+        immutable = true;
+        for (AttributeNodeImpl<?> node : nodes.values()) {
+            node.makeImmutable();
+        }
+        for (SubgraphImpl<?> treated : treatedSubgraphs.values()) {
+            treated.makeImmutable();
+        }
+    }
+
+    private void assertMutable() {
+        if (immutable) {
+            throw new IllegalStateException(_loc.get("graph-immutable", name).getMessage());
+        }
     }
 
     /**
-     * Create a mutable copy with the given name.
+     * Create a mutable deep copy of this graph.
+     */
+    public EntityGraphImpl<T> copy() {
+        return copyWithName(null);
+    }
+
+    /**
+     * Create a mutable deep copy with the given name.
      */
     public EntityGraphImpl<T> copyWithName(String newName) {
         EntityGraphImpl<T> clone = new EntityGraphImpl<>(newName, entityType, metamodel);

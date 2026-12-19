@@ -95,6 +95,7 @@ public class Compatibility {
     private boolean _applyXmlConverters = true; // OPENJPA-3137
     private boolean _decimalLiteralsAsBigDecimal = false; // OPENJPA-3117
     private boolean _autoApplyToPrimitivesAndCollections = true; // OPENJPA-3153
+    private boolean _immutableNamedEntityGraphs = true; // OPENJPA-3136
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1290,5 +1291,26 @@ public class Compatibility {
      */
     public void setAutoApplyToPrimitivesAndCollections(boolean b) {
         _autoApplyToPrimitivesAndCollections = b;
+    }
+  
+    /**
+     * Whether named entity graphs, as returned by <code>getEntityGraph</code>,
+     * throw <code>IllegalStateException</code> when they are modified, as the
+     * specification requires. Defaults to true. Set to false to allow
+     * modifying them, as before 4.3.0.
+     *
+     * @since 4.3.0
+     */
+    public boolean getImmutableNamedEntityGraphs() {
+        return _immutableNamedEntityGraphs;
+    }
+
+    /**
+     * Whether named entity graphs reject modifications.
+     *
+     * @since 4.3.0
+     */
+    public void setImmutableNamedEntityGraphs(boolean b) {
+        _immutableNamedEntityGraphs = b;
     }
 }

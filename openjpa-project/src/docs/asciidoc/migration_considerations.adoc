@@ -336,6 +336,13 @@ Before, such attributes, elements, keys and values were stored unconverted.
 Existing rows hold the unconverted values and must be migrated, or set `openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false` (default ``true``) to apply converters as before.
 Converters of elements, keys and values are now created like the converter of an attribute, with CDI injection if enabled, and an exception they throw is reported as for an attribute, wrapped in a `PersistenceException`.
 
+[[jpa_4.3_ImmutableNamedEntityGraphs]]
+==== Named entity graphs are immutable
+As required by the specification, a named entity graph, as returned by `EntityManager.getEntityGraph`, `getEntityGraphs` and `EntityManagerFactory.getNamedEntityGraphs`, and its subgraphs now throw an `IllegalStateException` when they are modified (OPENJPA-3136).
+Before, such a change modified the graph for all users of the persistence unit.
+`EntityManager.createEntityGraph(String)` returns a mutable copy, which no longer shares its subgraphs with the named graph.
+Set `openjpa.Compatibility=ImmutableNamedEntityGraphs=false` (default ``true``) to allow modifying named entity graphs.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

@@ -64,6 +64,13 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   elements as before
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3137'>OPENJPA-3137</a>).
   </li>
+  <li>4.3.0: named entity graphs, as returned by
+  <code>EntityManager.getEntityGraph</code>, now throw an
+  <code>IllegalStateException</code> when they are modified. Use
+  <code>EntityManager.createEntityGraph(String)</code> for a mutable copy, or
+  set <code>openjpa.Compatibility=ImmutableNamedEntityGraphs=false</code>
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3136'>OPENJPA-3136</a>).
+  </li>
   <li>4.3.0: an attribute converted as a whole (a collection, a map or an
   object) whose <code>AttributeConverter</code> returns a different column
   value for the same attribute on each call, for example when it encrypts
