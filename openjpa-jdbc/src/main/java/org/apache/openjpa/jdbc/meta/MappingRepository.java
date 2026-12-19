@@ -34,6 +34,7 @@ import org.apache.openjpa.jdbc.meta.strats.CharArrayStreamValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.CharArrayValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.ClassNameDiscriminatorStrategy;
 import org.apache.openjpa.jdbc.meta.strats.ClobValueHandler;
+import org.apache.openjpa.jdbc.meta.strats.ConverterElementHandler;
 import org.apache.openjpa.jdbc.meta.strats.ElementEmbedValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.EmbedFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.EmbeddedClassStrategy;
@@ -1034,15 +1035,10 @@ public class MappingRepository extends MetaDataRepository {
             case JavaTypes.COLLECTION:
                 ValueMapping elem = field.getElementMapping();
                 ValueHandler ehandler = namedHandler(elem);
-                if (ehandler == null && field.getConverter() != null) {
-                    // Element collection with @Convert: use converter handler
-                    Class<?> dbType = field.getConverterDatabaseType();
-                    if (dbType != null && dbType != Object.class) {
-                        ehandler =
-                            new org.apache.openjpa.jdbc.meta.strats
-                                .ConverterElementHandler(
-                                    field.getConverter(), dbType);
-                    }
+                if (ehandler == null) {
+                    // element collection with a converter of its elements
+                    ehandler = converterHandler(field.getConverter(),
+                        field.getConverterDatabaseType());
                 }
                 if (ehandler == null)
                     ehandler = defaultHandler(elem);
@@ -1059,10 +1055,18 @@ public class MappingRepository extends MetaDataRepository {
             case JavaTypes.MAP:
                 ValueMapping key = field.getKeyMapping();
                 ValueHandler khandler = namedHandler(key);
+                if (khandler == null) {
+                    khandler = converterHandler(field.getKeyConverter(),
+                        field.getKeyConverterDatabaseType());
+                }
                 if (khandler == null)
                     khandler = defaultHandler(key);
                 ValueMapping val = field.getElementMapping();
                 ValueHandler vhandler = namedHandler(val);
+                if (vhandler == null && isMapValueConverted(field, val)) {
+                    vhandler = converterHandler(field.getConverter(),
+                        field.getConverterDatabaseType());
+                }
                 if (vhandler == null)
                     vhandler = defaultHandler(val);
                 boolean krel = khandler == null
@@ -1092,6 +1096,30 @@ public class MappingRepository extends MetaDataRepository {
                 return new LobFieldStrategy();
         }
         return null;
+    }
+
+    /**
+     * Whether the converter of the given map field converts its basic
+     * values, as for a map element collection.
+     *
+     * @see org.apache.openjpa.conf.Compatibility#getAutoApplyToPrimitivesAndCollections
+     */
+    private boolean isMapValueConverted(FieldMapping field, ValueMapping val) {
+        return field.isElementCollection() && !field.convertsWholeValue()
+            && val.getTypeCode() != JavaTypes.PC
+            && getConfiguration().getCompatibilityInstance()
+                .getAutoApplyToPrimitivesAndCollections();
+    }
+
+    /**
+     * Return the handler that converts the keys or values of a map through
+     * the given converter, or null if there is no converter.
+     */
+    private static ValueHandler converterHandler(Class<?> converter, Class<?> dbType) {
+        if (converter == null || dbType == null || dbType == Object.class) {
+            return null;
+        }
+        return new ConverterElementHandler(converter, dbType);
     }
 
     /**

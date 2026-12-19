@@ -27,11 +27,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.schema;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.HashMap;
-import java.util.Map;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.lib.jdbc.AbstractJDBCListener;
 import org.apache.openjpa.lib.jdbc.JDBCEvent;
@@ -43,24 +39,21 @@ import org.junit.jupiter.api.Test;
 
 public class TestJDBCListener extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
-    public static boolean commitOccurred;
+    public static int commits;
 
     @Test
     void jdbcListener() {
-        Map props=new HashMap();
-        props.put("openjpa.jdbc.JDBCListeners", Listener.class.getName());
-
         OpenJPAEntityManagerFactory factory =(OpenJPAEntityManagerFactory)
-                getEmf(props);
+                createEMF(CLEAR_TABLES, "openjpa.jdbc.JDBCListeners", Listener.class.getName(), RuntimeTest1.class);
 
-        commitOccurred = false;
         OpenJPAEntityManager pm = factory.createEntityManager();
 
+        commits = 0;
         pm.getTransaction().begin();
-        assertFalse(commitOccurred);
+        assertEquals(0, commits);
         pm.persist(new RuntimeTest1("Listener test", 99));
         pm.getTransaction().commit();
-        assertTrue(commitOccurred,
+        assertEquals(1, commits,
             "Commit event should have occurred, but did not");
         pm.close();
     }
@@ -70,7 +63,7 @@ public class TestJDBCListener extends org.apache.openjpa.persistence.jdbc.kernel
 
         @Override
         public void beforeCommit(JDBCEvent event) {
-            commitOccurred = true;
+            commits++;
         }
     }
 }

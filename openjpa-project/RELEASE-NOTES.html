@@ -103,6 +103,16 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   restore the earlier typing
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3117'>OPENJPA-3117</a>).
   </li>
+  <li>4.3.0: an auto-apply <code>AttributeConverter</code> is now applied to
+  primitive attributes of its wrapper type, to the elements of element
+  collections and to the keys and values of maps, and a
+  <code>@Convert</code> converter to the basic keys and values of maps, which
+  were stored unconverted before. Existing rows of such columns must be
+  migrated, or set
+  <code>openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false</code>
+  to apply converters as before
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3153'>OPENJPA-3153</a>).
+  </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that
   extends <code>AttributeConverter</code> now maps its attribute to a column

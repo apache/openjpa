@@ -22,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.sql.Timestamp;
 import java.util.Date;
+import java.util.Map;
 
 import jakarta.persistence.EntityManager;
 
@@ -54,6 +56,8 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
         assertNull(cm.getFieldMapping("color").getConverter());
         assertNull(cm.getFieldMapping("ordinalColor").getConverter());
         assertNull(cm.getFieldMapping("created").getConverter());
+        assertNull(cm.getFieldMapping("enumKeys").getKeyConverter());
+        assertNull(cm.getFieldMapping("temporalKeys").getKeyConverter());
 
         // attributes without enumerated or temporal still get the converters
         assertEquals(AutoApplyColorConverter.class,
@@ -66,7 +70,10 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
     void excludedAttributesAreStoredWithoutConversion() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.persist(new ConvertXmlExcludedEntity(1, ConvertColor.GREEN, CREATED));
+            ConvertXmlExcludedEntity e = new ConvertXmlExcludedEntity(1, ConvertColor.GREEN, CREATED);
+            e.getEnumKeys().put(ConvertColor.GREEN, "v");
+            e.getTemporalKeys().put(CREATED, "v");
+            em.persist(e);
             em.getTransaction().commit();
         }
         emf.getCache().evictAll();
@@ -81,6 +88,11 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
             assertEquals("C_GREEN", row[2]);
             assertInstanceOf(Number.class, row[3], "converted date column holds " + row[3]);
             assertEquals(CREATED.getTime(), ((Number) row[3]).longValue());
+            assertEquals("GREEN", em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_ENUM_KEYS")
+                .getSingleResult());
+            Object temporalKey = em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_TEMPORAL_KEYS")
+                .getSingleResult();
+            assertInstanceOf(Timestamp.class, temporalKey, "temporal key column holds " + temporalKey);
 
             ConvertXmlExcludedEntity found = em.find(ConvertXmlExcludedEntity.class, 1L);
             assertEquals(ConvertColor.GREEN, found.getColor());
@@ -88,6 +100,9 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
             assertEquals(ConvertColor.GREEN, found.getConvertedColor());
             assertEquals(CREATED.getTime(), found.getCreated().getTime());
             assertEquals(CREATED.getTime(), found.getConvertedCreated().getTime());
+            assertEquals(Map.of(ConvertColor.GREEN, "v"), found.getEnumKeys());
+            assertEquals(CREATED.getTime(),
+                found.getTemporalKeys().keySet().iterator().next().getTime());
         }
     }
 }
