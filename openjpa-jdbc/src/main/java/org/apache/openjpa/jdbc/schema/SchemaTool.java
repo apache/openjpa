@@ -938,12 +938,13 @@ public class SchemaTool {
                     dbTable = db.findTable(value, tab.getQualifiedPath());
                 }
                 for (ForeignKey foreignKey : fks) {
-                    // Include physical FKs, and also named logical FKs
-                    // when writing to a script (e.g. @SecondaryTable FK)
+                    // Include physical FKs, and also named or defined
+                    // logical FKs when writing to a script
+                    // (e.g. @SecondaryTable FK)
                     boolean include = !foreignKey.isLogical()
                         || (_writer != null
-                            && !DBIdentifier.isNull(
-                                foreignKey.getIdentifier()));
+                            && (!DBIdentifier.isNull(foreignKey.getIdentifier())
+                                || foreignKey.getDefinition() != null));
                     if (include && dbTable != null) {
                         fk = findForeignKey(dbTable, foreignKey);
                         if (fk == null) {

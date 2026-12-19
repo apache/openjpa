@@ -694,6 +694,7 @@ public class Table
 
         ForeignKey copy = addForeignKey(fk.getIdentifier());
         copy.setDeleteAction(fk.getDeleteAction());
+        copy.setDefinition(fk.getDefinition());
 
         Schema schema = getSchema();
         if (schema != null && schema.getSchemaGroup() != null) {

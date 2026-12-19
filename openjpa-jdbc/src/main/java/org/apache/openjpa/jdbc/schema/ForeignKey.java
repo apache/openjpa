@@ -97,6 +97,7 @@ public class ForeignKey extends Constraint {
     private Column[] _constColsPK = null;
     private Table _pkTable = null;
     private Boolean _autoAssign = null;
+    private String _definition = null;
 
     /**
      * Return the foreign key action constant for the given action name.
@@ -383,6 +384,28 @@ public class ForeignKey extends Constraint {
             _delAction = ACTION_NONE;
         else if (_delAction == ACTION_NONE)
             _delAction = ACTION_RESTRICT;
+    }
+
+    /**
+     * The SQL definition of the constraint that replaces the generated one,
+     * such as given by the foreignKeyDefinition of the JPA ForeignKey
+     * annotation, or null for a generated definition.
+     *
+     * @since 4.3.0
+     */
+    public String getDefinition() {
+        return _definition;
+    }
+
+    /**
+     * The SQL definition of the constraint that replaces the generated one,
+     * such as given by the foreignKeyDefinition of the JPA ForeignKey
+     * annotation, or null for a generated definition.
+     *
+     * @since 4.3.0
+     */
+    public void setDefinition(String definition) {
+        _definition = definition;
     }
 
     /**
