@@ -97,6 +97,12 @@ public class JPQLExpressionBuilder
     private static final int VAR_PATH = 1;
     private static final int VAR_ERROR = 2;
 
+    /**
+     * The implicit identification variable of a query whose FROM clause
+     * declares a single entity without an alias.
+     */
+    private static final String IMPLICIT_ALIAS = "this";
+
     // name of a database function in FUNCTION(name, args...): an identifier,
     // optionally qualified by a schema or package name
     private static final Pattern FUNCTION_NAME =
@@ -764,7 +770,9 @@ public class JPQLExpressionBuilder
         // handle SET field = value
         JPQLNode[] nodes = root().findChildrenByID(JJTUPDATEITEM);
         for (int i = 0; nodes != null && i < nodes.length; i++) {
-            Path path = getPath(firstChild(nodes[i]));
+            JPQLNode target = firstChild(nodes[i]);
+            Path path = target.id == JJTPATH ? getPath(target)
+                : getImplicitAliasPath(target);
             if (path.last().getValue().getEmbeddedMetaData() != null)
                 throw parseException(EX_USER, "cant-bulk-update-embeddable",
                         new Object[]{assemble(firstChild(nodes[i]))}, null);
@@ -1017,7 +1025,7 @@ public class JPQLExpressionBuilder
                 throw parseException(EX_USER, "alias-required",
                     new Object[]{ cmd }, null);
             // JPA 3.2: implicit identification variable "this"
-            alias = "this";
+            alias = IMPLICIT_ALIAS;
             addSchemaToContext(alias, cmd);
             Value var = getVariable(alias, true);
             var.setMetaData(cmd);
@@ -2172,6 +2180,9 @@ public class JPQLExpressionBuilder
 
     private Value getIdentifier(JPQLNode node) {
         final String name = node.text;
+        if (isImplicitAliasField(name)) {
+            return getImplicitAliasPath(node);
+        }
         final Value val = getVariable(name, false);
 
         ClassMetaData cmd = getMetaDataForAlias(name);
@@ -2518,9 +2529,57 @@ public class JPQLExpressionBuilder
         // resolve the first element against the aliases map ...
         // i.e., the path "SELECT x.id FROM SomeClass x where x.id > 10"
         // will need to have "x" in the alias map in order to resolve
-        Path path = null;
+        String name = firstChild(node).text;
+        int first = 1;
+        if (isImplicitAliasField(name)) {
+            // JPA 3.2: a path that does not start with an identification
+            // variable starts with the implicit identification variable
+            name = IMPLICIT_ALIAS;
+            first = 0;
+        }
+        return traversePathComponents(getPathRoot(node, name), name, node,
+            first, pcOnly, inner);
+    }
 
-        final String name = firstChild(node).text;
+    /**
+     * Returns the path of the implicit identification variable
+     * <code>this</code> to the field named by the given identifier node.
+     */
+    private Path getImplicitAliasPath(JPQLNode node) {
+        if (getMetaDataForAlias(IMPLICIT_ALIAS) == null) {
+            throw parseException(EX_USER, "unknown-identifier",
+                new Object[]{ node.text }, null);
+        }
+        Path path = getPathRoot(node, IMPLICIT_ALIAS);
+        path = (Path) traversePath(path, node.text, false, false);
+        if (ctx().getParent() != null
+            && ctx().getVariable(path.getSchemaAlias()) == null) {
+            path.setSubqueryContext(ctx(), IMPLICIT_ALIAS);
+        }
+        return path;
+    }
+
+    /**
+     * Whether the given name is not an identification variable but a field
+     * of the entity bound to the implicit identification variable
+     * <code>this</code> of the innermost query that declares it.
+     */
+    private boolean isImplicitAliasField(String name) {
+        if (name == null || IMPLICIT_ALIAS.equalsIgnoreCase(name)
+            || getMetaDataForAlias(name) != null
+            || isSeenVariable(name.toLowerCase(Locale.ROOT))) {
+            return false;
+        }
+        ClassMetaData meta = getMetaDataForAlias(IMPLICIT_ALIAS);
+        return meta != null && meta.getField(name) != null;
+    }
+
+    /**
+     * Resolves the first element of a path, the identification variable
+     * with the given name.
+     */
+    private Path getPathRoot(JPQLNode node, String name) {
+        Path path = null;
         final Value val = getVariable(name, false);
 
         // handle the case where the class name is the alias
@@ -2544,10 +2603,20 @@ public class JPQLExpressionBuilder
                 new Object[]{ assemble(node), name }, null);
 
         path.setSchemaAlias(name);
+        return path;
+    }
+
+    /**
+     * Traverses the children of the given path node, starting at the child
+     * with the given index, from the given root path.
+     */
+    private Path traversePathComponents(Path root, String name, JPQLNode node,
+        int first, boolean pcOnly, boolean inner) {
+        Path path = root;
 
         // walk through the children and assemble the path
         boolean allowNull = !inner;
-        for (int i = 1; i < node.children.length; i++) {
+        for (int i = first; i < node.children.length; i++) {
             if (path.isXPath()) {
                 for (int j = i; j <node.children.length; j++)
                     path = (Path) traverseXPath(path, node.children[j].text);
