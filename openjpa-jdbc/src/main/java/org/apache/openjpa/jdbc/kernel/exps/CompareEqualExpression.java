@@ -73,12 +73,14 @@ abstract class CompareEqualExpression
         ExpState s2 = null;
         if (_val1 instanceof Const) {
             s1 = _val1.initialize(sel, ctx, 0);
-            if (direct && ((Const) _val1).getValue(ctx, s1) == null)
+            if (direct && ((Const) _val1).getValue(ctx, s1) == null
+                && !isMapKey(_val2))
                 flags2 = Val.NULL_CMP;
         }
         if (_val2 instanceof Const) {
             s2 = _val2.initialize(sel, ctx, 0);
-            if (direct && ((Const) _val2).getValue(ctx, s2) == null)
+            if (direct && ((Const) _val2).getValue(ctx, s2) == null
+                && !isMapKey(_val1))
                 flags1 = Val.NULL_CMP;
         }
 
@@ -137,6 +139,15 @@ abstract class CompareEqualExpression
      */
     protected boolean isDirectComparison() {
         return true;
+    }
+
+    /**
+     * Whether the given value is the key of a map, as in KEY(m) IS NULL,
+     * which compares the key columns of the joined map entry to null and so
+     * needs the join to the map.
+     */
+    private static boolean isMapKey(Val val) {
+        return val instanceof PCPath path && path.isKey();
     }
 
     @Override
