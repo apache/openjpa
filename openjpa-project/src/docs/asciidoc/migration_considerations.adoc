@@ -327,6 +327,15 @@ Code that casts such a result to `BigDecimal` must use `Double` or `Number` inst
 A floating point literal used with a `BigDecimal` operand, such as `e.amount = 25.50` or `e.amount * 1.1`, keeps its exact `BigDecimal` value as before; elsewhere it is computed in double precision, so use the suffix `BD` for exact decimal arithmetic.
 Set `openjpa.Compatibility=DecimalLiteralsAsBigDecimal=true` (default ``false``) to type every floating point literal as a `BigDecimal` as before.
 
+[[jpa_4.3_AutoApplyPrimitivesAndCollections]]
+==== Auto-apply converters and primitive attributes, element collections and maps
+As required by the specification, an auto-apply converter is now applied to primitive attributes of its wrapper type, to the elements of an element collection, to the keys and values of a map element collection and to the basic keys of a relationship map (OPENJPA-3153).
+Keys annotated `@MapKeyEnumerated` or `@MapKeyTemporal` are not converted.
+Likewise, a converter named by `@Convert` is now applied to the values of a map element collection and, with the attribute name `key`, to the basic keys of a map.
+Before, such attributes, elements, keys and values were stored unconverted.
+Existing rows hold the unconverted values and must be migrated, or set `openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false` (default ``true``) to apply converters as before.
+Converters of elements, keys and values are now created like the converter of an attribute, with CDI injection if enabled, and an exception they throw is reported as for an attribute, wrapped in a `PersistenceException`.
+
 [[jpa_4.3_ImmutableNamedEntityGraphs]]
 ==== Named entity graphs are immutable
 As required by the specification, a named entity graph, as returned by `EntityManager.getEntityGraph`, `getEntityGraphs` and `EntityManagerFactory.getNamedEntityGraphs`, and its subgraphs now throw an `IllegalStateException` when they are modified (OPENJPA-3136).

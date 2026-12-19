@@ -24,6 +24,7 @@ import java.lang.reflect.Method;
 
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.kernel.JDBCStore;
+import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.ValueMapping;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ColumnIO;
@@ -78,18 +79,7 @@ public class ConverterElementHandler extends AbstractValueHandler {
         if (val == null) {
             return null;
         }
-        try {
-            Object converter = getConverterInstance();
-            return getToDbMethod().invoke(converter, val);
-        } catch (InvocationTargetException ite) {
-            Throwable cause = ite.getTargetException();
-            if (cause instanceof RuntimeException) {
-                throw (RuntimeException) cause;
-            }
-            throw new MetaDataException(cause.toString()).setCause(cause);
-        } catch (Exception e) {
-            throw new MetaDataException(e.toString()).setCause(e);
-        }
+        return convert(vm, getToDbMethod(), val);
     }
 
     @Override
@@ -97,13 +87,25 @@ public class ConverterElementHandler extends AbstractValueHandler {
         if (val == null) {
             return null;
         }
+        return convert(vm, getToEntityMethod(), val);
+    }
+
+    /**
+     * Pass the given value to the given method of the converter. The field of
+     * the given mapping invokes it, so that elements, keys and values share
+     * the converter instances and CDI support of converted fields.
+     */
+    private Object convert(ValueMapping vm, Method m, Object val) {
+        FieldMapping field = vm == null ? null : vm.getFieldMapping();
+        if (field != null) {
+            return field.invokeConverter(_converterClass, m, val);
+        }
         try {
-            Object converter = getConverterInstance();
-            return getToEntityMethod().invoke(converter, val);
+            return m.invoke(getConverterInstance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
-            if (cause instanceof RuntimeException) {
-                throw (RuntimeException) cause;
+            if (cause instanceof RuntimeException re) {
+                throw re;
             }
             throw new MetaDataException(cause.toString()).setCause(cause);
         } catch (Exception e) {
@@ -112,9 +114,10 @@ public class ConverterElementHandler extends AbstractValueHandler {
     }
 
     /**
-     * Get (or create) the cached converter instance. A single instance is
-     * shared by all brokers and threads using this handler, so
-     * AttributeConverter implementations must be stateless / thread-safe.
+     * Get (or create) the cached converter instance used without a field
+     * mapping. A single instance is shared by all brokers and threads
+     * using this handler, so AttributeConverter implementations must be
+     * stateless / thread-safe.
      */
     private Object getConverterInstance() throws Exception {
         Object instance = _converterInstance;

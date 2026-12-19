@@ -38,6 +38,18 @@
                 <temporal>TIMESTAMP</temporal>
             </basic>
             <basic name="convertedCreated"/>
+            <element-collection name="enumKeys">
+                <map-key-enumerated>STRING</map-key-enumerated>
+                <map-key-column name="ATTR_KEY"/>
+                <column name="ATTR_VALUE"/>
+                <collection-table name="CONV_XML_ENUM_KEYS"/>
+            </element-collection>
+            <element-collection name="temporalKeys">
+                <map-key-temporal>TIMESTAMP</map-key-temporal>
+                <map-key-column name="ATTR_KEY"/>
+                <column name="ATTR_VALUE"/>
+                <collection-table name="CONV_XML_TEMPORAL_KEYS"/>
+            </element-collection>
         </attributes>
     </entity>
 

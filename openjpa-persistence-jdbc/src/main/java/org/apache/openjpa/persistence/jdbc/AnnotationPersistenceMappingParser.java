@@ -1837,6 +1837,8 @@ public class AnnotationPersistenceMappingParser
      * Parse @MapKeyEnumerated.
      */
     private void parseMapKeyEnumerated(FieldMapping fm, MapKeyEnumerated anno) {
+        // an auto-apply converter never applies to enumerated map keys
+        fm.setAutoApplyKeyConverterExcluded(true);
         String strat = EnumValueHandler.strategy(
             fm.getKeyMapping().getDeclaredType(), anno.value() == EnumType.ORDINAL);
         fm.getKeyMapping().getValueInfo().setStrategy(strat);
@@ -1897,6 +1899,8 @@ public class AnnotationPersistenceMappingParser
      * Parse @Temporal.
      */
     private void parseMapKeyTemporal(FieldMapping fm, MapKeyTemporal anno) {
+        // an auto-apply converter never applies to temporal map keys
+        fm.setAutoApplyKeyConverterExcluded(true);
         List<Column> cols = fm.getKeyMapping().getValueInfo().getColumns();
         if (!cols.isEmpty() && cols.size() != 1)
             throw new MetaDataException(_loc.get("num-cols-mismatch", fm,
