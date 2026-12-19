@@ -85,6 +85,9 @@ public class ClassMappingInfo
 
     // Foreign keys for secondary tables, indexed by secondary table name
     private Map<DBIdentifier, ForeignKey> _secondaryForeignKeys = null;
+
+    // DDL options for secondary tables, indexed by secondary table name
+    private Map<DBIdentifier, String> _secondaryOptions = null;
     /**
      * The described class name.
      */
@@ -379,6 +382,32 @@ public class ClassMappingInfo
     }
 
     /**
+     * The SQL fragment appended to the generated DDL of the given secondary
+     * table, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getSecondaryTableOptions(DBIdentifier tableName) {
+        if (_secondaryOptions == null || DBIdentifier.isNull(tableName)) {
+            return null;
+        }
+        return _secondaryOptions.get(tableName);
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the given secondary
+     * table.
+     *
+     * @since 4.3.0
+     */
+    public void setSecondaryTableOptions(DBIdentifier tableName, String options) {
+        if (_secondaryOptions == null) {
+            _secondaryOptions = new HashMap<>();
+        }
+        _secondaryOptions.put(tableName, options);
+    }
+
+    /**
      * Return the named table for the given class.
      * @deprecated
      */
@@ -411,8 +440,21 @@ public class ClassMappingInfo
         if (_tableComment != null) {
             t.setComment(_tableComment);
         }
-        if (_tableOptions != null)
+        // the options of the primary table do not apply to a secondary table,
+        // unless compatibility asks for the behaviour of 4.2.0
+        if (_seconds != null && !DBIdentifier.isNull(tableName)
+            && _seconds.containsKey(tableName)) {
+            String options = getSecondaryTableOptions(tableName);
+            if (options == null && cls.getMappingRepository().getConfiguration()
+                .getCompatibilityInstance().getSecondaryTablesUseTableOptions()) {
+                options = _tableOptions;
+            }
+            if (options != null) {
+                t.setOptions(options);
+            }
+        } else if (_tableOptions != null) {
             t.setOptions(_tableOptions);
+        }
         if (_tableChecks != null) {
             for (CheckConstraint check : _tableChecks) {
                 t.addCheckConstraint(check);
@@ -536,6 +578,14 @@ public class ClassMappingInfo
                 key = dbIdentifier;
                 if (!_seconds.containsKey(key))
                     _seconds.put(key, cinfo._seconds.get(key));
+            }
+        }
+        if (cinfo._secondaryOptions != null) {
+            if (_secondaryOptions == null) {
+                _secondaryOptions = new HashMap<>();
+            }
+            for (Entry<DBIdentifier, String> entry : cinfo._secondaryOptions.entrySet()) {
+                _secondaryOptions.putIfAbsent(entry.getKey(), entry.getValue());
             }
         }
         if (cinfo._uniques != null) {

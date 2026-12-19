@@ -414,6 +414,15 @@ When the attribute is the id class of the parent, the columns declared in that c
 Existing tables must rename such columns, for example `EMPPK` to `EMP_ID`; `openjpa.jdbc.SynchronizeMappings` adds the new column next to the old one instead.
 Set `openjpa.Compatibility=MapsIdColumnsNamedAfterIdAttribute=true` (default ``false``) to keep the column names of releases before 4.3.0.
 
+[[jpa_4.3_DdlOptions]]
+==== options of the schema generation annotations
+The `options` of `@Index`, `@UniqueConstraint`, `@ForeignKey`, `@SecondaryTable`, `@JoinTable`, `@CollectionTable`, `@JoinColumn`, `@PrimaryKeyJoinColumn`, `@MapKeyJoinColumn`, `@DiscriminatorColumn`, `@OrderColumn`, `@MapKeyColumn`, `@TableGenerator` and `@SequenceGenerator` is now appended to the generated DDL of the object the annotation defines (OPENJPA-3146).
+Before, only the `options` of `@Table` and `@Column` were used.
+As required by the specification, the `options` of `@Table` are no longer appended to the DDL of the secondary tables of the entity; use the `options` of `@SecondaryTable` for a secondary table.
+For example, `@Table(options = "ENGINE=InnoDB")` on MySQL no longer sets the storage engine of the secondary tables.
+Set `openjpa.Compatibility=SecondaryTablesUseTableOptions=true` (default ``false``) to append the `options` of `@Table` to the secondary tables that have no `options` of their own, as in 4.2.0.
+The `options` attributes of the corresponding elements in a mapping file are still ignored, except those of `table` and `column`.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

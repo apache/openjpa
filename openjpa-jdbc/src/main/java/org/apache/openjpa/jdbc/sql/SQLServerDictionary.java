@@ -265,8 +265,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      * given explicitly.
      */
     @Override
-    public String[] getCreateSequenceSQL(Sequence seq) {
-        String[] sql = super.getCreateSequenceSQL(seq);
+    protected String[] buildCreateSequenceSQL(Sequence seq) {
+        String[] sql = super.buildCreateSequenceSQL(seq);
         if (sql != null && seq.getInitialValue() == 0) {
             String name = getFullName(seq);
             for (int i = 0; i < sql.length; i++) {

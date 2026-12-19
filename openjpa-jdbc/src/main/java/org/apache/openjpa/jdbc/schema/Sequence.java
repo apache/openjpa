@@ -40,6 +40,7 @@ public class Sequence
     private int _initial = 1;
     private int _increment = 1;
     private int _cache = 0;
+    private String _options = null;
     private int _lineNum = 0;
     private int _colNum = 0;
     private QualifiedDBIdentifier _fullPath = null;
@@ -207,6 +208,28 @@ public class Sequence
      */
     public void setAllocate(int cache) {
         _cache = cache;
+    }
+
+    /**
+     * A SQL fragment appended to the generated DDL of the sequence, such as
+     * given by the options of the JPA SequenceGenerator annotation, or null
+     * if none.
+     *
+     * @since 4.3.0
+     */
+    public String getOptions() {
+        return _options;
+    }
+
+    /**
+     * A SQL fragment appended to the generated DDL of the sequence, such as
+     * given by the options of the JPA SequenceGenerator annotation, or null
+     * if none.
+     *
+     * @since 4.3.0
+     */
+    public void setOptions(String options) {
+        _options = options;
     }
 
     @Override

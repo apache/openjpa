@@ -404,12 +404,18 @@ public class AnnotationPersistenceMappingParser
         	    DBIdentifierType.COLUMN, delimit()));
         	meta.setUniqueConstraintIdentifier(_dict.normalize(
         	    DBIdentifier.newConstraint(gen.uniqueConstraints()[0].name(), delimit())));
+            if (!StringUtil.isEmpty(gen.uniqueConstraints()[0].options())) {
+                meta.setUniqueConstraintOptions(gen.uniqueConstraints()[0].options());
+            }
         	break;
         default:
         	log.warn(_loc.get("unique-many-on-seq-unsupported", el, name));
         }
         for (jakarta.persistence.Index index : gen.indexes()) {
             meta.addIndex(createIndex(meta, index));
+        }
+        if (!StringUtil.isEmpty(gen.options())) {
+            meta.setOptions(gen.options());
         }
     }
 
@@ -641,6 +647,9 @@ public class AnnotationPersistenceMappingParser
             col.setTypeIdentifier(DBIdentifier.newColumnDefinition(join.columnDefinition()));
         if (!StringUtil.isEmpty(join.referencedColumnName()))
             setTargetIdentifier(col, join.referencedColumnName());
+        if (!StringUtil.isEmpty(join.options())) {
+            col.setOptions(join.options());
+        }
         return col;
     }
 
@@ -673,6 +682,9 @@ public class AnnotationPersistenceMappingParser
             if (jpaFk != null
                 && jpaFk.value() == ConstraintMode.CONSTRAINT) {
                 info.setSecondaryTableForeignKey(sName, newForeignKey(jpaFk));
+            }
+            if (!StringUtil.isEmpty(table.options())) {
+                info.setSecondaryTableOptions(sName, table.options());
             }
             addUniqueConstraints(sName.getName(), cm, info, table.uniqueConstraints());
             addIndices(sName.getName(), cm, info, table.indexes());
@@ -719,6 +731,9 @@ public class AnnotationPersistenceMappingParser
         if (!StringUtil.isEmpty(anno.name())) {
             uniqueConstraint.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit())));
         }
+        if (!StringUtil.isEmpty(anno.options())) {
+            uniqueConstraint.setOptions(anno.options());
+        }
         return uniqueConstraint;
     }
 
@@ -738,7 +753,12 @@ public class AnnotationPersistenceMappingParser
 
 
     org.apache.openjpa.jdbc.schema.Index createIndex(MetaDataContext ctx, jakarta.persistence.Index anno) {
-        return createIndex(_dict, delimit(), ctx, anno.name(), anno.columnList(), anno.unique());
+        org.apache.openjpa.jdbc.schema.Index idx = createIndex(_dict, delimit(), ctx, anno.name(),
+            anno.columnList(), anno.unique());
+        if (!StringUtil.isEmpty(anno.options())) {
+            idx.setOptions(anno.options());
+        }
+        return idx;
     }
 
     /**
@@ -948,6 +968,9 @@ public class AnnotationPersistenceMappingParser
         if (!StringUtil.isEmpty(dcol.columnDefinition())) {
             col.setTypeIdentifier(DBIdentifier.newColumnDefinition(dcol.columnDefinition()));
         }
+        if (!StringUtil.isEmpty(dcol.options())) {
+            col.setOptions(dcol.options());
+        }
         Discriminator discrim = cm.getDiscriminator();
         switch (dcol.discriminatorType()) {
             case CHAR:
@@ -1136,6 +1159,9 @@ public class AnnotationPersistenceMappingParser
         }
         if (!StringUtil.isEmpty(jpaFk.foreignKeyDefinition())) {
             fk.setDefinition(jpaFk.foreignKeyDefinition());
+        }
+        if (!StringUtil.isEmpty(jpaFk.options())) {
+            fk.setOptions(jpaFk.options());
         }
         return fk;
     }
@@ -2120,6 +2146,9 @@ public class AnnotationPersistenceMappingParser
     	FieldMappingInfo info = fm.getMappingInfo();
     	DBIdentifier joinTbl = toTableIdentifier(join.schema(), join.name());
         info.setTableIdentifier(joinTbl);
+        if (!StringUtil.isEmpty(join.options())) {
+            info.setTableOptions(join.options());
+        }
         parseJoinColumns(fm, info, false, join.joinColumns());
         parseJoinColumns(fm, fm.getElementMapping().getValueInfo(), false,
             join.inverseJoinColumns());
@@ -2203,6 +2232,9 @@ public class AnnotationPersistenceMappingParser
         col.setNotNull(!join.nullable());
         col.setFlag(Column.FLAG_UNINSERTABLE, !join.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !join.updatable());
+        if (!StringUtil.isEmpty(join.options())) {
+            col.setOptions(join.options());
+        }
         return col;
     }
 
@@ -2407,6 +2439,9 @@ public class AnnotationPersistenceMappingParser
         FieldMappingInfo info = fm.getMappingInfo();
         DBIdentifier tblName = toTableIdentifier(ctbl.schema(), ctbl.name());
         info.setTableIdentifier(tblName);
+        if (!StringUtil.isEmpty(ctbl.options())) {
+            info.setTableOptions(ctbl.options());
+        }
         //ctbl.catalog()
         parseJoinColumns(fm, fm.getMappingInfo(), false, ctbl.joinColumns());
         parseJpaForeignKey(info, ctbl.foreignKey());
@@ -2449,6 +2484,9 @@ public class AnnotationPersistenceMappingParser
         col.setNotNull(!order.nullable());
         col.setFlag(Column.FLAG_UNINSERTABLE, !order.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !order.updatable());
+        if (!StringUtil.isEmpty(order.options())) {
+            col.setOptions(order.options());
+        }
 
         fm.getMappingInfo().setOrderColumn(col);
     }
@@ -2524,6 +2562,9 @@ public class AnnotationPersistenceMappingParser
         col.setDecimalDigits(anno.scale());
         col.setFlag(Column.FLAG_UNINSERTABLE, !anno.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !anno.updatable());
+        if (!StringUtil.isEmpty(anno.options())) {
+            col.setOptions(anno.options());
+        }
     }
 
     /**
@@ -2574,6 +2615,9 @@ public class AnnotationPersistenceMappingParser
         col.setNotNull(!join.nullable());
         col.setFlag(Column.FLAG_UNINSERTABLE, !join.insertable());
         col.setFlag(Column.FLAG_UNUPDATABLE, !join.updatable ());
+        if (!StringUtil.isEmpty(join.options())) {
+            col.setOptions(join.options());
+        }
         return col;
     }
 

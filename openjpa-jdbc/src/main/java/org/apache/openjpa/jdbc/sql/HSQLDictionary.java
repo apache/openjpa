@@ -299,6 +299,9 @@ public class HSQLDictionary extends DBDictionary {
         }
 
         buf.append(")");
+        if (!StringUtil.isEmpty(table.getOptions())) {
+            buf.append(" ").append(table.getOptions());
+        }
         return new String[]{ buf.toString() };
     }
 

@@ -1066,14 +1066,18 @@ public abstract class MappingInfo implements Serializable {
 
         DBIdentifier name = DBIdentifier.NULL;
         boolean unq;
+        String options;
         if (_idx != null) {
             name = _idx.getIdentifier();
             unq = _idx.isUnique();
+            options = _idx.getOptions();
             // preserve multiple columns if they are specified in the index
             if (_idx.getColumns() != null && _idx.getColumns().length > 1)
                 cols = _idx.getColumns();
-        } else
+        } else {
             unq = tmplate.isUnique();
+            options = tmplate.getOptions();
+        }
 
         // if no name provided by user info, make one
         if (DBIdentifier.isNull(name)) {
@@ -1087,6 +1091,7 @@ public abstract class MappingInfo implements Serializable {
         Index idx = table.addIndex(name);
         idx.setUnique(unq);
         idx.setColumns(cols);
+        idx.setOptions(options);
         // Copy per-column sort direction from template
         if (tmplate != null) {
             for (Column col : cols) {
@@ -1171,12 +1176,15 @@ public abstract class MappingInfo implements Serializable {
 
         DBIdentifier name = DBIdentifier.NULL;
         boolean deferred;
+        String options;
         if (_unq != null) {
             name = _unq.getIdentifier();
             deferred = _unq.isDeferred();
+            options = _unq.getOptions();
         } else {
             name = tmplate.getIdentifier();
             deferred = tmplate.isDeferred();
+            options = tmplate.getOptions();
         }
 
         if (deferred && !dict.supportsDeferredConstraints) {
@@ -1195,6 +1203,7 @@ public abstract class MappingInfo implements Serializable {
         Unique unq = table.addUnique(name);
         unq.setDeferred(deferred);
         unq.setColumns(cols);
+        unq.setOptions(options);
         return unq;
     }
 
@@ -1307,6 +1316,7 @@ public abstract class MappingInfo implements Serializable {
         int upAction = ForeignKey.ACTION_NONE;
         boolean deferred = false;
         String definition = null;
+        String options = null;
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
         ForeignKey tmplate = (def == null) ? null
             : def.get(local, foreign, _join == JOIN_INVERSE);
@@ -1317,6 +1327,7 @@ public abstract class MappingInfo implements Serializable {
             upAction = _fk.getUpdateAction();
             deferred = _fk.isDeferred();
             definition = _fk.getDefinition();
+            options = _fk.getOptions();
         } else if (_canFK && (adapt || fill)) {
             if (_fk == null && tmplate != null) {
                 // no user given info; use template data
@@ -1324,6 +1335,8 @@ public abstract class MappingInfo implements Serializable {
                 delAction = tmplate.getDeleteAction();
                 upAction = tmplate.getUpdateAction();
                 deferred = tmplate.isDeferred();
+                definition = tmplate.getDefinition();
+                options = tmplate.getOptions();
             } else if (_fk != null && tmplate != null) {
                 // merge user and template data, always letting user info win
                 name = _fk.getIdentifier();
@@ -1337,6 +1350,7 @@ public abstract class MappingInfo implements Serializable {
                     upAction = tmplate.getUpdateAction();
                 deferred = _fk.isDeferred();
                 definition = _fk.getDefinition();
+                options = _fk.getOptions();
             }
         }
 
@@ -1362,6 +1376,7 @@ public abstract class MappingInfo implements Serializable {
         fk.setUpdateAction(upAction);
         fk.setDeferred(deferred);
         fk.setDefinition(definition);
+        fk.setOptions(options);
 
         // add joins to key
         Column col;
