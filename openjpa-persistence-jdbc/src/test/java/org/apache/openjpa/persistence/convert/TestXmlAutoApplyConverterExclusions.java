@@ -21,8 +21,9 @@ package org.apache.openjpa.persistence.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.Timestamp;
+import java.time.temporal.Temporal;
 import java.util.Date;
 import java.util.Map;
 
@@ -92,7 +93,9 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
                 .getSingleResult());
             Object temporalKey = em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_TEMPORAL_KEYS")
                 .getSingleResult();
-            assertInstanceOf(Timestamp.class, temporalKey, "temporal key column holds " + temporalKey);
+            // the driver returns a java.sql.Timestamp or, like MySQL Connector/J, a LocalDateTime
+            assertTrue(temporalKey instanceof Date || temporalKey instanceof Temporal,
+                "temporal key column holds " + temporalKey);
 
             ConvertXmlExcludedEntity found = em.find(ConvertXmlExcludedEntity.class, 1L);
             assertEquals(ConvertColor.GREEN, found.getColor());
