@@ -2379,7 +2379,8 @@ public class EntityManagerImpl
             if (getter != null) {
                 String userKey = JPAProperties.getUserName(kernelKey);
                 Object kvalue  = Reflection.get(this, getter);
-                props.put(userKey.equals(kernelKey) ? s : userKey, JPAProperties.convertToUserValue(userKey, kvalue));
+                putIfNotNull(props, userKey.equals(kernelKey) ? s : userKey,
+                    JPAProperties.convertToUserValue(userKey, kvalue));
             }
         }
         FetchPlan fetch = getFetchPlan();
@@ -2391,11 +2392,23 @@ public class EntityManagerImpl
             if (getter != null) {
                 String userKey = JPAProperties.getUserName(kernelKey);
                 Object kvalue  = Reflection.get(fetch, getter);
-                props.put(userKey.equals(kernelKey) ? s : userKey, JPAProperties.convertToUserValue(userKey, kvalue));
+                putIfNotNull(props, userKey.equals(kernelKey) ? s : userKey,
+                    JPAProperties.convertToUserValue(userKey, kvalue));
             }
         }
         properties = props; // no need to synchronize, we don't care of the actual ref, we just want it as value
         return props;
+    }
+
+    /**
+     * Leaves out a property without a value, such as the connection user name
+     * of a container data source: callers of {@link #getProperties()} read the
+     * class of each value.
+     */
+    private static void putIfNotNull(Map<String, Object> props, String key, Object value) {
+        if (value != null) {
+            props.put(key, value);
+        }
     }
 
     @Override
