@@ -333,6 +333,13 @@ Code that casts such a result to `BigDecimal` must use `Double` or `Number` inst
 A floating point literal used with a `BigDecimal` operand, such as `e.amount = 25.50` or `e.amount * 1.1`, keeps its exact `BigDecimal` value as before; elsewhere it is computed in double precision, so use the suffix `BD` for exact decimal arithmetic.
 Set `openjpa.Compatibility=DecimalLiteralsAsBigDecimal=true` (default ``false``) to type every floating point literal as a `BigDecimal` as before.
 
+[[jpa_4.3_ImmutableNamedEntityGraphs]]
+==== Named entity graphs are immutable
+As required by the specification, a named entity graph, as returned by `EntityManager.getEntityGraph`, `getEntityGraphs` and `EntityManagerFactory.getNamedEntityGraphs`, and its subgraphs now throw an `IllegalStateException` when they are modified (OPENJPA-3136).
+Before, such a change modified the graph for all users of the persistence unit.
+`EntityManager.createEntityGraph(String)` returns a mutable copy, which no longer shares its subgraphs with the named graph.
+Set `openjpa.Compatibility=ImmutableNamedEntityGraphs=false` (default ``true``) to allow modifying named entity graphs.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

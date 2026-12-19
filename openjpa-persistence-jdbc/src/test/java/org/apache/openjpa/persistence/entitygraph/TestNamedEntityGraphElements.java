@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -200,6 +201,28 @@ class TestNamedEntityGraphElements extends SingleEMFTestCase {
             @SuppressWarnings("unchecked")
             NgDepartment dept = em.find((EntityGraph<NgDepartment>) copy, 2L);
             assertTrue(emf.getPersistenceUnitUtil().isLoaded(dept, "parent"));
+        }
+    }
+
+    /**
+     * The subclass subgraphs of a named graph reject modifications like its other subgraphs,
+     * and those of a copy created with createEntityGraph can be changed.
+     */
+    @Test
+    void treatedSubgraphOfNamedGraphIsImmutable() {
+        try (EntityManager em = emf.createEntityManager()) {
+            Subgraph<?> named = ((EntityGraphImpl<?>) em.getEntityGraph("NgEmployee.sub"))
+                .getTreatedSubgraphs().get(NgManager.class);
+            assertNotNull(named);
+            assertThrows(IllegalStateException.class, () -> named.addAttributeNode("name"));
+
+            Subgraph<?> copy = ((EntityGraphImpl<?>) em.createEntityGraph("NgEmployee.sub"))
+                .getTreatedSubgraphs().get(NgManager.class);
+            assertNotNull(copy);
+            assertNotSame(named, copy);
+            copy.addAttributeNode("name");
+            assertTrue(copy.hasAttributeNode("name"));
+            assertFalse(named.hasAttributeNode("name"));
         }
     }
 }
