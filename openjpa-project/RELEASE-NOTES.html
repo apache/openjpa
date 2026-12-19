@@ -99,12 +99,20 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   <li>4.3.0: an auto-apply <code>AttributeConverter</code> is now applied to
   primitive attributes of its wrapper type, to the elements of element
   collections and to the keys and values of maps, and a
-  <code>@Convert</code> converter to the basic keys and values of maps, which
-  were stored unconverted before. Existing rows of such columns must be
+  <code>@Convert</code> converter to the values of map element collections,
+  which were stored unconverted before. Existing rows of such columns must be
   migrated, or set
   <code>openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false</code>
   to apply converters as before
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3153'>OPENJPA-3153</a>).
+  <li>4.3.0: <code>@Convert</code> with the attribute name <code>key</code>
+  or <code>value</code> on a map now converts the map key or value of basic
+  type, as the specification requires. Before, the converter was ignored, or
+  converted the attribute of that name of an embeddable map value. Existing
+  rows must be migrated; set
+  <code>openjpa.Compatibility=ConvertBasicMapKeyAndValue=false</code> to keep
+  the old behaviour
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3154'>OPENJPA-3154</a>).
   </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that

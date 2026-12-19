@@ -137,6 +137,8 @@ public class FieldMetaData
     // an embedded converter override
     private static final String KEY_PREFIX = "key.";
     private static final String VALUE_PREFIX = "value.";
+    private static final String KEY_ATTRIBUTE = "key";
+    private static final String VALUE_ATTRIBUTE = "value";
 
     private static final int DFG_FALSE = 1;
     private static final int DFG_TRUE = 2;
@@ -213,12 +215,14 @@ public class FieldMetaData
     // whether no auto-apply converter may be applied to the keys of a map,
     // as for @MapKeyEnumerated or @MapKeyTemporal
     private boolean _autoApplyKeyExcluded = false;
-    // converter of the basic keys of a map field
-    private Class<?> _keyConverter;
     // Map of attributeName -> converterClass for embedded converters
     // e.g., from @Convert(converter=X.class, attributeName="foo") on an embedded field;
     // a null converterClass disables the conversion of that attribute
     private Map<String, Class> _embeddedConverters;
+    // converter of the basic keys of a map field, explicit or auto-applied,
+    // and the converter given for its basic values by attribute name "value"
+    private Class<?> _keyConverter;
+    private Class<?> _valueConverter;
 
     // Members aren't serializable. Use a proxy that can provide a Member
     // to avoid writing the full Externalizable implementation.
@@ -2624,7 +2628,7 @@ public class FieldMetaData
             case JavaTypes.COLLECTION -> isElementCollection()
                 ? getAutoApplyValueType(_elem) : null;
             case JavaTypes.MAP -> isElementCollection()
-                && !hasEmbeddedConverter("value") ? getAutoApplyValueType(_elem) : null;
+                && !hasEmbeddedConverter(VALUE_ATTRIBUTE) ? getAutoApplyValueType(_elem) : null;
             default -> Filters.wrap(getDeclaredType());
         };
     }
@@ -2647,8 +2651,8 @@ public class FieldMetaData
         if (keyType == null) {
             return null;
         }
-        if (hasEmbeddedConverter("key")) {
-            return _embeddedConverters.get("key");
+        if (hasEmbeddedConverter(KEY_ATTRIBUTE) && isConvertBasicMapKeyAndValue()) {
+            return _embeddedConverters.get(KEY_ATTRIBUTE);
         }
         return _autoApplyKeyExcluded ? null : getRepository().getAutoApplyConverter(keyType);
     }
@@ -2734,6 +2738,12 @@ public class FieldMetaData
             String attrName = entry.getKey();
             Class convClass = entry.getValue();
 
+            // a bare "key" or "value" addresses the basic key resp. value of
+            // a map itself
+            if (applyMapConverter(attrName, convClass)) {
+                continue;
+            }
+
             // For collections and maps of embeddables the embedded metadata
             // hangs off the element resp. key value, not off this field's
             // value. A "key." or "value." prefix addresses a map's key resp.
@@ -2761,6 +2771,53 @@ public class FieldMetaData
                 }
             }
         }
+    }
+
+    /**
+     * Apply a converter given for the attribute name {@code key} resp.
+     * {@code value} of a map field to its basic key resp. value. A null
+     * converter disables the conversion.
+     *
+     * @return whether the converter applies to the key or value of the map
+     */
+    private boolean applyMapConverter(String attrName, Class<?> convClass) {
+        if (getDeclaredTypeCode() != JavaTypes.MAP) {
+            return false;
+        }
+        if (!isConvertBasicMapKeyAndValue()) {
+            return false;
+        }
+        // a key given by @MapKey is an attribute of the value entity
+        if (KEY_ATTRIBUTE.equals(attrName) && isBasic(_key)
+            && _key.getValueMappedBy() == null) {
+            _keyConverter = convClass;
+            return true;
+        }
+        if (VALUE_ATTRIBUTE.equals(attrName) && isBasic(_elem)) {
+            _valueConverter = convClass;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a converter given for the attribute name {@code key} or
+     * {@code value} of a map converts its basic key or value.
+     *
+     * @see org.apache.openjpa.conf.Compatibility#getConvertBasicMapKeyAndValue
+     */
+    private boolean isConvertBasicMapKeyAndValue() {
+        MetaDataRepository repos = getRepository();
+        OpenJPAConfiguration conf = repos == null ? null : repos.getConfiguration();
+        return conf == null || conf.getCompatibilityInstance().getConvertBasicMapKeyAndValue();
+    }
+
+    /**
+     * Whether the given key or element is neither embedded nor a relation.
+     */
+    private static boolean isBasic(ValueMetaData vmd) {
+        return vmd.getEmbeddedMetaData() == null
+            && vmd.getDeclaredTypeCode() != JavaTypes.PC;
     }
 
     /**
@@ -2905,10 +2962,11 @@ public class FieldMetaData
         _converterAutoApplied = field._converterAutoApplied;
         _autoApplyExcluded = field._autoApplyExcluded;
         _autoApplyKeyExcluded = field._autoApplyKeyExcluded;
-        _keyConverter = field._keyConverter;
         if (field._embeddedConverters != null) {
             _embeddedConverters = new HashMap<>(field._embeddedConverters);
         }
+        _keyConverter = field._keyConverter;
+        _valueConverter = field._valueConverter;
 
         // embedded fields can't be versions
         if (_owner.getEmbeddingMetaData() == null && _version == null)
@@ -3411,8 +3469,9 @@ public class FieldMetaData
     }
 
     /**
-     * The converter of the basic keys of this map field, or null if none
-     * applies.
+     * The converter of the basic keys of this map field: the one given by
+     * {@code @Convert(attributeName = "key")}, or else the auto-apply
+     * converter of the key type, or null if none applies.
      *
      * @since 4.3.0
      */
@@ -3421,16 +3480,27 @@ public class FieldMetaData
     }
 
     /**
-     * The database type of the converter of the keys of this map field, or
-     * null if none applies.
+     * The AttributeConverter of the basic value of this map field, as given
+     * by {@code @Convert(attributeName = "value")}, or null.
      *
-     * @see #getKeyConverter
      * @since 4.3.0
      */
-    public Class<?> getKeyConverterDatabaseType() {
-        Class<?> converter = _keyConverter;
-        return converter == null ? null
-            : resolveConverterTypeArgument(converter, 1, resolveConverterTypeHierarchy());
+    public Class<?> getValueConverter() {
+        return _valueConverter;
+    }
+
+    /**
+     * Return the database type of the given converter, i.e. the Y type in
+     * AttributeConverter&lt;X,Y&gt;, or null if the converter is null.
+     *
+     * @since 4.3.0
+     */
+    public Class<?> getConverterDatabaseType(Class<?> converter) {
+        if (converter == null) {
+            return null;
+        }
+        return resolveConverterTypeArgument(converter, 1,
+            resolveConverterTypeHierarchy());
     }
 
     /**

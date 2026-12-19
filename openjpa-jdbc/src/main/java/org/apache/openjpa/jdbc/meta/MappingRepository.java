@@ -1004,6 +1004,27 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     /**
+     * Return a handler converting the elements of a collection or the keys
+     * or values of a map through the given AttributeConverter, or null if
+     * there is none.
+     */
+    private ValueHandler converterHandler(FieldMapping field,
+        Class<?> converter) {
+        if (converter == null) {
+            return null;
+        }
+        Class<?> dbType = field.getConverterDatabaseType(converter);
+        if (dbType == null || dbType == Object.class) {
+            if (getLog().isWarnEnabled()) {
+                getLog().warn(_loc.get("map-converter-no-db-type", field,
+                    converter.getName()));
+            }
+            return null;
+        }
+        return new ConverterElementHandler(converter, dbType);
+    }
+
+    /**
      * Return the built-in strategy for the field's type, or null if none.
      */
     protected FieldStrategy defaultTypeStrategy(FieldMapping field,
@@ -1037,8 +1058,7 @@ public class MappingRepository extends MetaDataRepository {
                 ValueHandler ehandler = namedHandler(elem);
                 if (ehandler == null) {
                     // element collection with a converter of its elements
-                    ehandler = converterHandler(field.getConverter(),
-                        field.getConverterDatabaseType());
+                    ehandler = converterHandler(field, field.getConverter());
                 }
                 if (ehandler == null)
                     ehandler = defaultHandler(elem);
@@ -1056,16 +1076,20 @@ public class MappingRepository extends MetaDataRepository {
                 ValueMapping key = field.getKeyMapping();
                 ValueHandler khandler = namedHandler(key);
                 if (khandler == null) {
-                    khandler = converterHandler(field.getKeyConverter(),
-                        field.getKeyConverterDatabaseType());
+                    khandler = converterHandler(field, field.getKeyConverter());
                 }
                 if (khandler == null)
                     khandler = defaultHandler(key);
                 ValueMapping val = field.getElementMapping();
                 ValueHandler vhandler = namedHandler(val);
-                if (vhandler == null && isMapValueConverted(field, val)) {
-                    vhandler = converterHandler(field.getConverter(),
-                        field.getConverterDatabaseType());
+                if (vhandler == null) {
+                    // a @Convert(attributeName = "value") converter, or else
+                    // the converter of the values of a map element collection
+                    Class<?> vconverter = field.getValueConverter();
+                    if (vconverter == null && isMapValueConverted(field, val)) {
+                        vconverter = field.getConverter();
+                    }
+                    vhandler = converterHandler(field, vconverter);
                 }
                 if (vhandler == null)
                     vhandler = defaultHandler(val);
@@ -1109,17 +1133,6 @@ public class MappingRepository extends MetaDataRepository {
             && val.getTypeCode() != JavaTypes.PC
             && getConfiguration().getCompatibilityInstance()
                 .getAutoApplyToPrimitivesAndCollections();
-    }
-
-    /**
-     * Return the handler that converts the keys or values of a map through
-     * the given converter, or null if there is no converter.
-     */
-    private static ValueHandler converterHandler(Class<?> converter, Class<?> dbType) {
-        if (converter == null || dbType == null || dbType == Object.class) {
-            return null;
-        }
-        return new ConverterElementHandler(converter, dbType);
     }
 
     /**

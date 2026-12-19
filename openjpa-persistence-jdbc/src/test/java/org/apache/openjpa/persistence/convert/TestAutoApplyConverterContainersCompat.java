@@ -74,10 +74,11 @@ class TestAutoApplyConverterContainersCompat extends SingleEMFTestCase {
                 .getSingleResult());
             assertEquals(List.of("k", "v"), List.of((Object[]) em.createNativeQuery(
                 "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_ATTRS").getSingleResult()));
-            // explicit converters of map keys and values are not applied either
+            // nor is a @Convert converter of the values of a map element collection
             assertEquals(List.of("k", "v"), List.of((Object[]) em.createNativeQuery(
                 "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_VALUES").getSingleResult()));
-            assertEquals(List.of("k", "v"), List.of((Object[]) em.createNativeQuery(
+            // @Convert(attributeName = "key") depends on ConvertBasicMapKeyAndValue
+            assertEquals(List.of("DB_k", "v"), List.of((Object[]) em.createNativeQuery(
                 "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_KEYS").getSingleResult()));
         }
     }
