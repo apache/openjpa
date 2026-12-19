@@ -356,6 +356,14 @@ Before, such a change modified the graph for all users of the persistence unit.
 `EntityManager.createEntityGraph(String)` returns a mutable copy, which no longer shares its subgraphs with the named graph.
 Set `openjpa.Compatibility=ImmutableNamedEntityGraphs=false` (default ``true``) to allow modifying named entity graphs.
 
+[[jpa_4.3_XmlForeignKeys]]
+==== Standard foreign-key elements in mapping files
+The `foreign-key` element of `join-column`, `many-to-one`, `one-to-one`, `one-to-many`, `association-override`, `join-table` and `secondary-table`, the `inverse-foreign-key` element of `join-table` and the `primary-key-foreign-key` element of `secondary-table` in a mapping file are now applied like the `@ForeignKey` annotation in the same place (OPENJPA-3139).
+Foreign keys in other places, such as those of `collection-table`, `primary-key-join-column` and `map-key-join-column`, are ignored, as for the annotation.
+The `name` and `constraint-mode` attributes are used; `foreign-key-definition` and `options` are ignored, as for the annotation.
+Before, a `foreign-key` element failed the mapping, and `inverse-foreign-key` and `primary-key-foreign-key` were ignored.
+The `foreign-key` element of the OpenJPA extension namespace is handled as before.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
