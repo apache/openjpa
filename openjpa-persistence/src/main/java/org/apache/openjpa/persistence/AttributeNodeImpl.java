@@ -64,6 +64,22 @@ public class AttributeNodeImpl<T> implements AttributeNode<T> {
     }
 
     /**
+     * Make the subgraphs of this node reject modifications.
+     */
+    void makeImmutable() {
+        for (Subgraph<?> sg : subgraphs.values()) {
+            if (sg instanceof SubgraphImpl<?> impl) {
+                impl.makeImmutable();
+            }
+        }
+        for (Subgraph<?> sg : keySubgraphs.values()) {
+            if (sg instanceof SubgraphImpl<?> impl) {
+                impl.makeImmutable();
+            }
+        }
+    }
+
+    /**
      * Deep copy of this node. Subgraphs already copied are taken from the given map, which keeps
      * shared and self-referencing subgraphs intact.
      */
