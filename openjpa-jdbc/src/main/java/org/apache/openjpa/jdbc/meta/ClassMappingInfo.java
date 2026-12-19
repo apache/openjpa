@@ -88,6 +88,12 @@ public class ClassMappingInfo
 
     // DDL options for secondary tables, indexed by secondary table name
     private Map<DBIdentifier, String> _secondaryOptions = null;
+
+    // comments for secondary tables, indexed by secondary table name
+    private Map<DBIdentifier, String> _secondaryComments = null;
+
+    // check constraints for secondary tables, indexed by secondary table name
+    private Map<DBIdentifier, List<CheckConstraint>> _secondaryChecks = null;
     /**
      * The described class name.
      */
@@ -408,6 +414,53 @@ public class ClassMappingInfo
     }
 
     /**
+     * The comment given for the given secondary table, or null.
+     *
+     * @since 4.3.0
+     */
+    public String getSecondaryTableComment(DBIdentifier tableName) {
+        if (_secondaryComments == null || DBIdentifier.isNull(tableName)) {
+            return null;
+        }
+        return _secondaryComments.get(tableName);
+    }
+
+    /**
+     * The comment given for the given secondary table.
+     *
+     * @since 4.3.0
+     */
+    public void setSecondaryTableComment(DBIdentifier tableName, String comment) {
+        if (_secondaryComments == null) {
+            _secondaryComments = new HashMap<>();
+        }
+        _secondaryComments.put(tableName, comment);
+    }
+
+    /**
+     * The check constraints given for the given secondary table.
+     *
+     * @since 4.3.0
+     */
+    public CheckConstraint[] getSecondaryTableCheckConstraints(DBIdentifier tableName) {
+        List<CheckConstraint> checks = (_secondaryChecks == null || DBIdentifier.isNull(tableName))
+            ? null : _secondaryChecks.get(tableName);
+        return (checks == null) ? new CheckConstraint[0] : checks.toArray(new CheckConstraint[0]);
+    }
+
+    /**
+     * Add a check constraint for the given secondary table.
+     *
+     * @since 4.3.0
+     */
+    public void addSecondaryTableCheckConstraint(DBIdentifier tableName, CheckConstraint check) {
+        if (_secondaryChecks == null) {
+            _secondaryChecks = new HashMap<>();
+        }
+        _secondaryChecks.computeIfAbsent(tableName, k -> new ArrayList<>()).add(check);
+    }
+
+    /**
      * Return the named table for the given class.
      * @deprecated
      */
@@ -437,11 +490,9 @@ public class ClassMappingInfo
                     getTableIdentifier(cls, schema);
             }
         }, _schemaName, tableName, adapt);
-        if (_tableComment != null) {
-            t.setComment(_tableComment);
-        }
-        // the options of the primary table do not apply to a secondary table,
-        // unless compatibility asks for the behaviour of 4.2.0
+        // the options, comment and check constraints of the primary table do
+        // not apply to a secondary table; compatibility can ask for the
+        // options of 4.2.0
         if (_seconds != null && !DBIdentifier.isNull(tableName)
             && _seconds.containsKey(tableName)) {
             String options = getSecondaryTableOptions(tableName);
@@ -452,7 +503,19 @@ public class ClassMappingInfo
             if (options != null) {
                 t.setOptions(options);
             }
-        } else if (_tableOptions != null) {
+            String comment = getSecondaryTableComment(tableName);
+            if (comment != null) {
+                t.setComment(comment);
+            }
+            for (CheckConstraint check : getSecondaryTableCheckConstraints(tableName)) {
+                t.addCheckConstraint(check);
+            }
+            return t;
+        }
+        if (_tableComment != null) {
+            t.setComment(_tableComment);
+        }
+        if (_tableOptions != null) {
             t.setOptions(_tableOptions);
         }
         if (_tableChecks != null) {
@@ -586,6 +649,22 @@ public class ClassMappingInfo
             }
             for (Entry<DBIdentifier, String> entry : cinfo._secondaryOptions.entrySet()) {
                 _secondaryOptions.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+        }
+        if (cinfo._secondaryComments != null) {
+            if (_secondaryComments == null) {
+                _secondaryComments = new HashMap<>();
+            }
+            for (Entry<DBIdentifier, String> entry : cinfo._secondaryComments.entrySet()) {
+                _secondaryComments.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+        }
+        if (cinfo._secondaryChecks != null) {
+            if (_secondaryChecks == null) {
+                _secondaryChecks = new HashMap<>();
+            }
+            for (Entry<DBIdentifier, List<CheckConstraint>> entry : cinfo._secondaryChecks.entrySet()) {
+                _secondaryChecks.putIfAbsent(entry.getKey(), new ArrayList<>(entry.getValue()));
             }
         }
         if (cinfo._uniques != null) {

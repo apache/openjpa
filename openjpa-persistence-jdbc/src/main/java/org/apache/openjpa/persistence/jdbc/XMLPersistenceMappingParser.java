@@ -20,11 +20,13 @@ package org.apache.openjpa.persistence.jdbc;
 
 import static org.apache.openjpa.persistence.jdbc.MappingTag.ASSOC_OVERRIDE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.ATTR_OVERRIDE;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.CHECK_CONSTRAINT;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.COLLECTION_TABLE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.COLS;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.COLUMN_NAME;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.COLUMN_RESULT;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.COMMENT;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.CONSTRUCTOR_RESULT;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.DATASTORE_ID_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.DELIMITED_IDS;
@@ -98,6 +100,7 @@ import org.apache.openjpa.jdbc.meta.strats.FlatClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.FullClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.NoneClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.VerticalClassStrategy;
+import org.apache.openjpa.jdbc.schema.CheckConstraint;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.Unique;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
@@ -135,11 +138,13 @@ public class XMLPersistenceMappingParser
     static {
         _elems.put("association-override", ASSOC_OVERRIDE);
         _elems.put("attribute-override", ATTR_OVERRIDE);
+        _elems.put("check-constraint", CHECK_CONSTRAINT);
         _elems.put("collection-table", COLLECTION_TABLE);
         _elems.put("column", COL);
         _elems.put("columns", COLS);
         _elems.put("column-name", COLUMN_NAME);
         _elems.put("column-result", COLUMN_RESULT);
+        _elems.put("comment", COMMENT);
         _elems.put("constructor-result", CONSTRUCTOR_RESULT);
         _elems.put("data-store-id-column", DATASTORE_ID_COL);
         _elems.put("delimited-identifiers", DELIMITED_IDS);
@@ -193,6 +198,13 @@ public class XMLPersistenceMappingParser
     private EnumSet<UniqueFlag> _unique = EnumSet.noneOf(UniqueFlag.class);
     private DiscriminatorType _discType;
     private Column _discCol;
+    // the column of the last column or join column element, which takes the
+    // comment and check constraints nested in that element
+    private Column _lastCol = null;
+    // the tag of the element that encloses the current comment element
+    private Object _commentParent = null;
+    private String _joinTableComment = null;
+    private List<CheckConstraint> _joinTableChecks = null;
     private int _resultIdx = 0;
     private QueryResultMapping _nativeQueryResultMapping = null;
     private QueryResultMapping.ConstructorResultInfo _constructorResult = null;
@@ -418,6 +430,13 @@ public class XMLPersistenceMappingParser
             case COLLECTION_TABLE:
                 ret = startCollectionTable(attrs);
                 break;
+            case CHECK_CONSTRAINT:
+                ret = startCheckConstraint(attrs);
+                break;
+            case COMMENT:
+                _commentParent = currentParent();
+                ret = true;
+                break;
             case MAP_KEY_COL:
                 ret = startMapKeyColumn(attrs);
                 break;
@@ -521,6 +540,9 @@ public class XMLPersistenceMappingParser
                 break;
             case COLUMN_NAME:
                 endColumnName();
+                break;
+            case COMMENT:
+                endComment();
                 break;
             case TABLE_GEN:
             	endTableGenerator();
@@ -946,6 +968,9 @@ public class XMLPersistenceMappingParser
         _fk = null;
         _joinTableFk = null;
         _inverseFk = null;
+        _lastCol = null;
+        _joinTableComment = null;
+        _joinTableChecks = null;
     }
 
     /**
@@ -1094,6 +1119,8 @@ public class XMLPersistenceMappingParser
                     dfm._defCols = _cols;
                     dfm._defElemJoinCols = _joinCols;
                     dfm._attrName = _override;
+                    dfm._defTableComment = _joinTableComment;
+                    dfm._defTableChecks = _joinTableChecks;
                 }
             }
         } else if (elem instanceof ClassMapping){
@@ -1108,6 +1135,7 @@ public class XMLPersistenceMappingParser
                 fm.getElementMapping().getValueInfo().setColumns(_cols);
             setForeignKey(fm.getMappingInfo(), _joinTableFk);
             setForeignKey(fm.getElementMapping().getValueInfo(), _inverseFk);
+            setTableCommentAndChecks(fm, _joinTableComment, _joinTableChecks);
         }
         clearColumnInfo();
     }
@@ -1238,6 +1266,7 @@ public class XMLPersistenceMappingParser
     private Column parseColumn(Attributes attrs)
         throws SAXException {
         Column col = new Column();
+        _lastCol = col;
         String val = attrs.getValue("name");
         if (val != null)
             col.setIdentifier(_dict.normalize(DBIdentifier.newColumn(val, delimit())));
@@ -1320,6 +1349,79 @@ public class XMLPersistenceMappingParser
         String tVal = attrs.getValue("name");
         String sVal = attrs.getValue("schema");
         return toTableIdentifier(sVal, tVal);
+    }
+
+    /**
+     * Parse check-constraint of a table, secondary-table, join-table, column
+     * or join-column.
+     */
+    private boolean startCheckConstraint(Attributes attrs) {
+        CheckConstraint check = AnnotationPersistenceMappingParser.newCheckConstraint(_dict, delimit(),
+            attrs.getValue("name"), attrs.getValue("constraint"), attrs.getValue("options"));
+        Object parent = currentParent();
+        if (parent == TABLE) {
+            ((ClassMapping) currentElement()).getMappingInfo().addTableCheckConstraint(check);
+        } else if (parent == SECONDARY_TABLE) {
+            ((ClassMapping) currentElement()).getMappingInfo()
+                .addSecondaryTableCheckConstraint(getSecondaryTableIdentifier(), check);
+        } else if (parent == JOIN_TABLE) {
+            if (_joinTableChecks == null) {
+                _joinTableChecks = new ArrayList<>();
+            }
+            _joinTableChecks.add(check);
+        } else if ((parent == COL || parent == JOIN_COL) && _lastCol != null) {
+            _lastCol.addCheckConstraint(check);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Set the comment of a table, secondary-table, join-table, column or
+     * join-column.
+     */
+    private void endComment() {
+        Object parent = _commentParent;
+        _commentParent = null;
+        String comment = currentText();
+        if (StringUtil.isEmpty(comment)) {
+            return;
+        }
+        if (parent == TABLE) {
+            ((ClassMapping) currentElement()).getMappingInfo().setTableComment(comment);
+        } else if (parent == SECONDARY_TABLE) {
+            ((ClassMapping) currentElement()).getMappingInfo()
+                .setSecondaryTableComment(getSecondaryTableIdentifier(), comment);
+        } else if (parent == JOIN_TABLE) {
+            _joinTableComment = comment;
+        } else if ((parent == COL || parent == JOIN_COL) && _lastCol != null) {
+            _lastCol.setComment(comment);
+        }
+    }
+
+    /**
+     * Return the identifier of the secondary table being parsed.
+     */
+    private DBIdentifier getSecondaryTableIdentifier() {
+        return _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
+    }
+
+    /**
+     * Set the comment and check constraints of the join table of the given
+     * field.
+     */
+    private static void setTableCommentAndChecks(FieldMapping fm, String comment,
+        List<CheckConstraint> checks) {
+        FieldMappingInfo info = fm.getMappingInfo();
+        if (comment != null) {
+            info.setTableComment(comment);
+        }
+        if (checks != null) {
+            for (CheckConstraint check : checks) {
+                info.addTableCheckConstraint(check);
+            }
+        }
     }
 
     /**
@@ -1824,6 +1926,7 @@ public class XMLPersistenceMappingParser
                     defMap._defElemJoinCols);
             // Apply foreign key override
             setForeignKey(fm.getValueInfo(), defMap._defFk);
+            setTableCommentAndChecks(fm, defMap._defTableComment, defMap._defTableChecks);
         }
         // Clean up after applying mappings
         defMappings.clear();
@@ -1928,6 +2031,8 @@ public class XMLPersistenceMappingParser
         private String _attrName;
         private EnumSet<UniqueFlag> _unique;
         private JpaForeignKey _defFk;
+        private String _defTableComment;
+        private List<CheckConstraint> _defTableChecks;
     }
 
     @Override

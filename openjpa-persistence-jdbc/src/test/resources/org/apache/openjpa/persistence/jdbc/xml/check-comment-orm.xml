@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd"
+    version="3.2">
+
+    <package>org.apache.openjpa.persistence.jdbc.annotations</package>
+    <entity class="CheckCommentJoinOwner" metadata-complete="true">
+        <table name="CCX_OWNER">
+            <comment>CCX owner comment</comment>
+            <check-constraint name="CCX_OWNER_CHK" constraint="CCX_QTY &gt;= 0"/>
+        </table>
+        <secondary-table name="CCX_OWNER_SEC">
+            <comment>CCX secondary comment</comment>
+            <primary-key-join-column name="CCX_SEC_ID"/>
+            <check-constraint name="CCX_SEC_CHK" constraint="CCX_EXTRA &lt;&gt; 'bad'"/>
+        </secondary-table>
+        <attributes>
+            <id name="id">
+                <column name="CCX_ID"/>
+            </id>
+            <basic name="qty">
+                <column name="CCX_QTY">
+                    <comment>CCX column comment</comment>
+                    <check-constraint name="CCX_QTY_CHK" constraint="CCX_QTY &lt; 1000"/>
+                </column>
+            </basic>
+            <basic name="extra">
+                <column name="CCX_EXTRA" table="CCX_OWNER_SEC"/>
+            </basic>
+            <many-to-one name="target">
+                <join-column name="CCX_TARGET_ID">
+                    <comment>CCX join column comment</comment>
+                    <check-constraint name="CCX_TARGET_CHK" constraint="CCX_TARGET_ID &gt; 0"/>
+                </join-column>
+            </many-to-one>
+            <many-to-many name="targets">
+                <join-table name="CCX_JT">
+                    <comment>CCX join table comment</comment>
+                    <join-column name="CCX_JT_OWNER">
+                        <comment>CCX join table column comment</comment>
+                        <check-constraint name="CCX_JT_OWNER_CHK" constraint="CCX_JT_OWNER &gt; 0"/>
+                    </join-column>
+                    <inverse-join-column name="CCX_JT_TARGET">
+                        <comment>CCX inverse column comment</comment>
+                    </inverse-join-column>
+                    <check-constraint name="CCX_JT_CHK" constraint="CCX_JT_OWNER &lt;&gt; CCX_JT_TARGET"/>
+                </join-table>
+            </many-to-many>
+            <element-collection name="tags">
+                <column name="CCX_TAG">
+                    <comment>CCX element column comment</comment>
+                    <check-constraint name="CCX_TAG_CHK" constraint="CCX_TAG &lt;&gt; 'bad'"/>
+                </column>
+                <collection-table name="CCX_TAGS">
+                    <join-column name="CCX_TAGS_OWNER">
+                        <comment>CCX collection table column comment</comment>
+                        <check-constraint name="CCX_TAGS_OWNER_CHK" constraint="CCX_TAGS_OWNER &gt; 0"/>
+                    </join-column>
+                </collection-table>
+            </element-collection>
+        </attributes>
+    </entity>
+    <entity class="CheckCommentJoinTarget" metadata-complete="true">
+        <table name="CCX_TARGET"/>
+        <attributes>
+            <id name="id">
+                <column name="CCX_ID"/>
+            </id>
+        </attributes>
+    </entity>
+</entity-mappings>

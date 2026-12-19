@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
+import org.apache.openjpa.jdbc.schema.CheckConstraint;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ColumnIO;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
@@ -60,6 +61,8 @@ public class FieldMappingInfo
 
     private DBIdentifier _tableName = DBIdentifier.NULL;
     private String _tableOptions = null;
+    private String _tableComment = null;
+    private List<CheckConstraint> _tableChecks = null;
     private boolean _outer = false;
     private Column _orderCol = null;
     private boolean _canOrderCol = true;
@@ -111,6 +114,46 @@ public class FieldMappingInfo
      */
     public void setTableOptions(String options) {
         _tableOptions = options;
+    }
+
+    /**
+     * The comment given for the join table of this field, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getTableComment() {
+        return _tableComment;
+    }
+
+    /**
+     * The comment given for the join table of this field, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setTableComment(String comment) {
+        _tableComment = comment;
+    }
+
+    /**
+     * The check constraints given for the join table of this field.
+     *
+     * @since 4.3.0
+     */
+    public CheckConstraint[] getTableCheckConstraints() {
+        return (_tableChecks == null) ? new CheckConstraint[0]
+            : _tableChecks.toArray(new CheckConstraint[0]);
+    }
+
+    /**
+     * Add a check constraint for the join table of this field.
+     *
+     * @since 4.3.0
+     */
+    public void addTableCheckConstraint(CheckConstraint check) {
+        if (_tableChecks == null) {
+            _tableChecks = new ArrayList<>();
+        }
+        _tableChecks.add(check);
     }
 
     /**
@@ -190,8 +233,18 @@ public class FieldMappingInfo
                     getTableIdentifier(field, schema);
             }
         }, schemaName, tableName, adapt);
-        if (created != null && _tableOptions != null) {
-            created.setOptions(_tableOptions);
+        if (created != null) {
+            if (_tableOptions != null) {
+                created.setOptions(_tableOptions);
+            }
+            if (_tableComment != null) {
+                created.setComment(_tableComment);
+            }
+            if (_tableChecks != null) {
+                for (CheckConstraint check : _tableChecks) {
+                    created.addCheckConstraint(check);
+                }
+            }
         }
         return created;
     }
@@ -573,6 +626,12 @@ public class FieldMappingInfo
             _tableName = finfo.getTableIdentifier();
             if (_tableOptions == null) {
                 _tableOptions = finfo.getTableOptions();
+            }
+            if (_tableComment == null) {
+                _tableComment = finfo.getTableComment();
+            }
+            if (_tableChecks == null && finfo._tableChecks != null) {
+                _tableChecks = new ArrayList<>(finfo._tableChecks);
             }
         }
         if (!_outer)
