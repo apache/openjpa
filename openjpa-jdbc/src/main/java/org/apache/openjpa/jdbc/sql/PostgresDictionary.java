@@ -136,6 +136,7 @@ public class PostgresDictionary extends DBDictionary {
         supportsAlterTableWithDropColumn = false;
         supportsDeferredConstraints = true;
         supportsCommentOn = true;
+        requiresCastForRound = true;
         supportsSelectStartIndex = true;
         supportsSelectEndIndex = true;
 

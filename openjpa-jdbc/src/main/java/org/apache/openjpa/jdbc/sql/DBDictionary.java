@@ -346,6 +346,12 @@ public class DBDictionary
      */
     public boolean requiresCastForPower = false;
     /**
+     * If true, the first argument of ROUND with a scale is cast to NUMERIC
+     * unless it is a BigDecimal value, for databases that have no ROUND for a
+     * floating point value with a scale.
+     */
+    public boolean requiresCastForRound = false;
+    /**
      * If true, a parameter or bound literal operand of EXTRACT is cast to DATE, TIME
      * or TIMESTAMP, for databases whose date and time functions reject an untyped
      * parameter.
@@ -4158,6 +4164,12 @@ public class DBDictionary
             castlhs |= lc != Double.class && lc != Float.class;
             type = Types.DOUBLE;
             rtype = Types.DOUBLE;
+        }
+        if (round && requiresCastForRound && lc != BigDecimal.class) {
+            // e.g. PostgreSQL has ROUND(NUMERIC, INTEGER) but no
+            // ROUND(DOUBLE PRECISION, INTEGER)
+            castlhs = true;
+            type = Types.NUMERIC;
         }
         if (round && castrhs) {
             // the second argument of ROUND is an integer scale; casting it to
