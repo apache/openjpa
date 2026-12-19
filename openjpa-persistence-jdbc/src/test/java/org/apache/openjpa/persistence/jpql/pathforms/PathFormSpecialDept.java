@@ -18,7 +18,11 @@
  */
 package org.apache.openjpa.persistence.jpql.pathforms;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 
 @Entity
@@ -27,6 +31,9 @@ public class PathFormSpecialDept extends PathFormDept {
 
     @ManyToOne
     private PathFormEmployee head;
+
+    @ManyToMany
+    private List<PathFormEmployee> members = new ArrayList<>();
 
     public PathFormSpecialDept() {
     }
@@ -46,5 +53,9 @@ public class PathFormSpecialDept extends PathFormDept {
 
     public void setHead(PathFormEmployee head) {
         this.head = head;
+    }
+
+    public List<PathFormEmployee> getMembers() {
+        return members;
     }
 }

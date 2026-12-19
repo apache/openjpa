@@ -46,15 +46,27 @@ class TestJPQLPathForms extends SingleEMFTestCase {
             PathFormSpecialDept special = new PathFormSpecialDept(2, "special", "x");
             PathFormEmployee abc = new PathFormEmployee(1, "abc", plain);
             abc.getProjects().add(new PathFormLargeProject(1, "big", 100));
+            abc.getProjects().add(new PathFormProject(3, "small"));
             abc.getPhones().put("home", "123");
             PathFormEmployee xyz = new PathFormEmployee(2, "xyz", special);
+            xyz.getProjects().add(new PathFormProject(2, "other"));
             xyz.getPhones().put("work", "456");
+            // no department and no projects, a phone with a null key
+            PathFormEmployee nokey = new PathFormEmployee(3, "nokey", null);
+            nokey.getPhones().put(null, "789");
+            plain.setManager(xyz);
+            special.setManager(abc);
             special.setHead(abc);
+            special.getMembers().add(abc);
             em.persist(plain);
             em.persist(special);
             em.persist(abc);
             em.persist(xyz);
+            em.persist(nokey);
             for (PathFormProject p : abc.getProjects()) {
+                em.persist(p);
+            }
+            for (PathFormProject p : xyz.getProjects()) {
                 em.persist(p);
             }
             em.getTransaction().commit();
@@ -73,12 +85,17 @@ class TestJPQLPathForms extends SingleEMFTestCase {
 
     @Test
     void testMapKeyNullComparison() {
-        assertEquals(List.of(), employeeIds("""
+        // KEY(m) IS NULL tests the key of the joined entry, not whether the
+        // map is empty
+        assertEquals(List.of(3), employeeIds("""
             SELECT e FROM PathFormEmployee e JOIN e.phones m
             WHERE KEY(m) IS NULL ORDER BY e.id"""));
         assertEquals(List.of(1, 2), employeeIds("""
             SELECT e FROM PathFormEmployee e JOIN e.phones m
             WHERE KEY(m) IS NOT NULL ORDER BY e.id"""));
+        assertEquals(List.of(1, 3), employeeIds("""
+            SELECT e FROM PathFormEmployee e JOIN e.phones m
+            WHERE KEY(m) = 'home' OR KEY(m) IS NULL ORDER BY e.id"""));
     }
 
     @Test
@@ -126,6 +143,8 @@ class TestJPQLPathForms extends SingleEMFTestCase {
 
     @Test
     void testFetchJoinTreat() {
+        // the inner fetch join keeps only the employees with a large
+        // project and fetches all of their projects
         try (EntityManager em = emf.createEntityManager()) {
             List<PathFormEmployee> r = em.createQuery("""
                 SELECT e FROM PathFormEmployee e
@@ -134,15 +153,25 @@ class TestJPQLPathForms extends SingleEMFTestCase {
             assertEquals(1, r.size());
             assertEquals(1, r.get(0).getId());
             em.clear();
-            assertEquals(1, r.get(0).getProjects().size());
+            assertEquals(2, r.get(0).getProjects().size());
         }
-        try (EntityManager em = emf.createEntityManager()) {
-            List<PathFormEmployee> r = em.createQuery("""
-                SELECT e FROM PathFormEmployee e
-                LEFT JOIN FETCH TREAT(e.projects AS PathFormLargeProject)
-                ORDER BY e.id""", PathFormEmployee.class).getResultList();
-            assertEquals(2, r.size());
-        }
+        assertEquals(List.of(1), employeeIds("""
+            SELECT e FROM PathFormEmployee e
+            JOIN TREAT(e.projects AS PathFormLargeProject) p"""));
+        assertEquals(List.of(1), employeeIds("""
+            SELECT e FROM PathFormEmployee e
+            JOIN FETCH TREAT(e.projects AS PathFormLargeProject)
+            WHERE e.name = 'abc'"""));
+        assertEquals(List.of(1, 2, 3), employeeIds("""
+            SELECT e FROM PathFormEmployee e
+            LEFT JOIN FETCH TREAT(e.projects AS PathFormLargeProject)"""));
+        // a single-valued relation
+        assertEquals(List.of(2), employeeIds("""
+            SELECT e FROM PathFormEmployee e
+            JOIN FETCH TREAT(e.dept AS PathFormSpecialDept)"""));
+        assertEquals(List.of(1, 2, 3), employeeIds("""
+            SELECT e FROM PathFormEmployee e
+            LEFT JOIN FETCH TREAT(e.dept AS PathFormSpecialDept)"""));
     }
 
     @Test
@@ -154,6 +183,21 @@ class TestJPQLPathForms extends SingleEMFTestCase {
             SELECT e FROM PathFormEmployee e JOIN e.dept d WHERE EXISTS
             (SELECT h FROM TREAT(d AS PathFormSpecialDept).head h
             WHERE h.name = 'abc')"""));
+        // manager is declared on PathFormDept, so only TREAT keeps out the
+        // plain department of employee 1
+        assertEquals(List.of(2), employeeIds("""
+            SELECT e FROM PathFormEmployee e JOIN e.dept d WHERE EXISTS
+            (SELECT m FROM TREAT(d AS PathFormSpecialDept).manager m)"""));
+        // a collection-valued field after the treated path
+        assertEquals(List.of(2), employeeIds("""
+            SELECT e FROM PathFormEmployee e JOIN e.dept d WHERE EXISTS
+            (SELECT m FROM TREAT(d AS PathFormSpecialDept).members m
+            WHERE m.name = 'abc')"""));
+        // a join that follows the treated path
+        assertEquals(List.of(2), employeeIds("""
+            SELECT e FROM PathFormEmployee e JOIN e.dept d WHERE EXISTS
+            (SELECT p FROM TREAT(d AS PathFormSpecialDept).head h
+            JOIN h.projects p WHERE p.name = 'big')"""));
     }
 
     @Test
@@ -165,8 +209,9 @@ class TestJPQLPathForms extends SingleEMFTestCase {
             assertEquals(List.of(1), r);
             r = em.createQuery("""
                 SELECT e.id FROM PathFormEmployee e GROUP BY e.id
-                HAVING MIN(e.name) > 'abc'""", Integer.class).getResultList();
-            assertEquals(List.of(2), r);
+                HAVING MIN(e.name) > 'abc' ORDER BY e.id""", Integer.class)
+                .getResultList();
+            assertEquals(List.of(2, 3), r);
         }
     }
 

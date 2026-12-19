@@ -338,12 +338,12 @@ public class JPQLExpressionBuilder
         filter = and(from, filter);
         filter = and(evalWhereClause(), filter);
         filter = and(evalSelectClause(exps), filter);
+        filter = and(evalFetchJoins(exps), filter);
 
         exps.filter = filter == null ? factory.emptyExpression() : filter;
 
         evalGroupingClause(exps);
         evalHavingClause(exps);
-        evalFetchJoins(exps);
         evalSetClause(exps);
         evalOrderingClauses(exps);
 
@@ -754,6 +754,10 @@ public class JPQLExpressionBuilder
             (innerJoins == null
                     ? innerJoins = new TreeSet<>()
                     : innerJoins).add(path);
+            JPQLNode target = onlyChild(inners[i]);
+            if (target.id == JJTTREATJOIN) {
+                filter = and(filter, getFetchTreatRestriction(target));
+            }
         }
 
         if (joins != null)
@@ -778,6 +782,42 @@ public class JPQLExpressionBuilder
             target = firstChild(target);
         }
         return getPath(target).last().getFullName(false);
+    }
+
+    /**
+     * Returns the restriction of an inner JOIN FETCH TREAT(path AS Type) on
+     * the owner, which must have a value of the given type in the path, as
+     * in EXISTS (SELECT x FROM path x WHERE x is a Type). The fetch join
+     * itself still loads all the values of the path, so that the fetched
+     * field holds the same values as when it is loaded on its own.
+     */
+    private Expression getFetchTreatRestriction(JPQLNode node) {
+        Class<?> type = getTreatType(node).getDescribedType();
+        Context subContext = new Context(null, null, ctx());
+        contexts.push(subContext);
+        try {
+            String alias = nextAlias();
+            Path path = getPath(firstChild(node));
+            Expression filter = getSubquery(alias, path, null);
+            Subquery subquery = subContext.getSubquery();
+            Path value = factory.newPath(subquery);
+            value.setMetaData(subquery.getMetaData());
+            value.setSchemaAlias(alias);
+            filter = and(filter, factory.isInstance(value, type));
+
+            QueryExpressions exps = new QueryExpressions();
+            exps.setContexts(contexts);
+            exps.distinct = QueryExpressions.DISTINCT_FALSE;
+            exps.filter = filter;
+            exps.projections = new Value[]{ value };
+            exps.projectionClauses = new String[]{ alias };
+            exps.projectionAliases = new String[]{ null };
+            exps.accessPath = getAccessPath();
+            subquery.setQueryExpressions(exps);
+            return factory.isNotEmpty(subquery);
+        } finally {
+            contexts.pop();
+        }
     }
 
     protected void evalSetClause(QueryExpressions exps) {
@@ -898,8 +938,11 @@ public class JPQLExpressionBuilder
             path = getPath(pathNode, false, inner);
             treatTargetType = getTreatType(firstChild);
         } else if (firstChild.id == JJTTREATPATH) {
-            // FROM TREAT(x AS Type).field alias in a subquery
+            // FROM TREAT(x AS Type).field alias in a subquery; the join
+            // only holds for an x of the given type
             path = (Path) getTreatPath(firstChild);
+            exp = and(exp, factory.isInstance(getTreatBasePath(firstChild),
+                getTreatType(firstChild).getDescribedType()));
         } else if (firstChild.id == JJTQUALIFIEDPATH) {
             path = getQualifiedPath(firstChild);
         } else {

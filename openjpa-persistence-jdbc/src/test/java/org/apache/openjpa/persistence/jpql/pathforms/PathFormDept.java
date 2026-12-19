@@ -20,6 +20,7 @@ package org.apache.openjpa.persistence.jpql.pathforms;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class PathFormDept {
@@ -27,6 +28,9 @@ public class PathFormDept {
     private int id;
 
     private String name;
+
+    @ManyToOne
+    private PathFormEmployee manager;
 
     public PathFormDept() {
     }
@@ -42,5 +46,13 @@ public class PathFormDept {
 
     public String getName() {
         return name;
+    }
+
+    public PathFormEmployee getManager() {
+        return manager;
+    }
+
+    public void setManager(PathFormEmployee manager) {
+        this.manager = manager;
     }
 }

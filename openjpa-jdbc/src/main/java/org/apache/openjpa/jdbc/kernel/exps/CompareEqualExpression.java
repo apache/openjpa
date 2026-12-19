@@ -147,7 +147,8 @@ abstract class CompareEqualExpression
      * needs the join to the map.
      */
     private static boolean isMapKey(Val val) {
-        return val instanceof PCPath path && path.isKey();
+        return val instanceof MapKey
+            || val instanceof PCPath path && path.isKey();
     }
 
     @Override
