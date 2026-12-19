@@ -24,9 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import java.util.TreeMap;
 
+import javax.sql.DataSource;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
+import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
+import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.simple.AllFieldTypes;
 import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.Test;
@@ -44,17 +48,23 @@ public class TestEntityManagerPropertiesWithoutNullValues extends AbstractPersis
 
     @Test
     public void propertiesHaveNoNullValuesWithoutConnectionUser() {
-        String user = System.clearProperty(USER);
-        String password = System.clearProperty(PASSWORD);
-        try (EntityManagerFactory emf = createEMF(AllFieldTypes.class);
-             EntityManager em = emf.createEntityManager()) {
-            Map<String, Object> props = em.getProperties();
-            assertTrue(props.containsKey("openjpa.Multithreaded"), "properties: " + props.keySet());
-            assertEquals(Map.of(), nullValuedEntries(props));
-            assertEquals(Map.of(), nullValuedEntries(emf.getProperties()));
-        } finally {
-            restore(USER, user);
-            restore(PASSWORD, password);
+        try (OpenJPAEntityManagerFactorySPI configured = createEMF(AllFieldTypes.class)) {
+            // like a container, pass a data source that brings its own credentials
+            DataSource dataSource = (DataSource) ((JDBCConfiguration) configured.getConfiguration())
+                .getConnectionFactory();
+            String user = System.clearProperty(USER);
+            String password = System.clearProperty(PASSWORD);
+            try (EntityManagerFactory emf = createEMF(AllFieldTypes.class,
+                    "openjpa.ConnectionFactory", dataSource);
+                 EntityManager em = emf.createEntityManager()) {
+                Map<String, Object> props = em.getProperties();
+                assertTrue(props.containsKey("openjpa.Multithreaded"), "properties: " + props.keySet());
+                assertEquals(Map.of(), nullValuedEntries(props));
+                assertEquals(Map.of(), nullValuedEntries(emf.getProperties()));
+            } finally {
+                restore(USER, user);
+                restore(PASSWORD, password);
+            }
         }
     }
 
