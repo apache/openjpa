@@ -358,14 +358,14 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     public <S extends T> Subgraph<S> addTreatedSubgraph(Class<S> type) {
         assertMutable();
-        return treatedSubgraph(type);
+        return validatedTreatedSubgraph(type);
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public <X> Subgraph<? extends X> addSubclassSubgraph(Class<? extends X> type) {
         assertMutable();
-        return treatedSubgraph(type);
+        return validatedTreatedSubgraph(type);
     }
 
     /**
@@ -376,6 +376,24 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     }
 
     // ---- Internal helpers ----
+
+    /**
+     * Return the subgraph for the given subclass of the entity type, which must be an entity.
+     *
+     * @throws IllegalArgumentException if the type is not an entity type that is a subtype of
+     * the entity type of this graph
+     */
+    private <S> SubgraphImpl<S> validatedTreatedSubgraph(Class<S> type) {
+        if (type == null || !entityType.isAssignableFrom(type)) {
+            throw new IllegalArgumentException(_loc.get("graph-treated-not-subtype",
+                type == null ? null : type.getName(), entityType.getName()).getMessage());
+        }
+        if (metamodel != null) {
+            // throws IllegalArgumentException if the type is not an entity type
+            metamodel.entity(type);
+        }
+        return treatedSubgraph(type);
+    }
 
     @SuppressWarnings("unchecked")
     <S> SubgraphImpl<S> treatedSubgraph(Class<S> type) {

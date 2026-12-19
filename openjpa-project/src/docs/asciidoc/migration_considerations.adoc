@@ -202,6 +202,12 @@ Before, it had the type of the attribute, such as `java.util.List`, and adding a
 For a relation with a `targetEntity` on a field of an interface type, the subgraph has the target entity type.
 These methods, `addElementSubgraph(PluralAttribute)` and `addMapKeySubgraph` now throw `IllegalArgumentException` when the subgraph type is not an entity, embeddable or mapped superclass, and `addKeySubgraph` throws it for an attribute that is not a map.
 
+[[jpa_4.3_EntityGraphTreatedSubgraph]]
+==== Types accepted for treated subgraphs
+`EntityGraph.addTreatedSubgraph` and `addSubclassSubgraph` now throw `IllegalArgumentException` for a type that is not an entity subtype of the entity type of the graph (OPENJPA-3133).
+Before, they accepted any type.
+That treated subgraphs are part of the graph and applied is described in <<jpa_4.3_NamedEntityGraphElements>>.
+
 [[jpa_4.3_TransactionTimeout]]
 ==== EntityTransaction timeout
 `EntityTransaction.setTimeout` no longer sets the query timeout of the entity manager (OPENJPA-3125).
