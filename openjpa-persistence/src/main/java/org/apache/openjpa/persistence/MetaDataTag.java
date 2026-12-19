@@ -99,5 +99,8 @@ public enum MetaDataTag {
     MAP_KEY_CONVERT,
     // JPA 2.1 entity graphs
     NAMED_ENTITY_GRAPH,
-    NAMED_ENTITY_GRAPHS
+    NAMED_ENTITY_GRAPHS,
+    NAMED_ATTRIBUTE_NODE,
+    SUBGRAPH,
+    SUBCLASS_SUBGRAPH
 }

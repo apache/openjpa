@@ -64,6 +64,7 @@ import org.apache.openjpa.kernel.FetchConfiguration;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.lib.conf.Value;
 import org.apache.openjpa.lib.log.Log;
+import org.apache.openjpa.lib.meta.SourceTracker;
 import org.apache.openjpa.lib.util.Closeable;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
@@ -769,7 +770,7 @@ public class EntityManagerFactoryImpl
             Collection<EntityGraphMetaData> metas =
                 mdr.getEntityGraphMetaDatas();
 
-            if (metas.isEmpty()) {
+            if (metas.stream().noneMatch(egm -> egm.getSourceType() == SourceTracker.SRC_ANNOTATIONS)) {
                 // Annotation parser may not have run in the right mode.
                 // Scan entity classes directly for @NamedEntityGraph.
                 for (org.apache.openjpa.meta.ClassMetaData cmd
@@ -828,11 +829,17 @@ public class EntityManagerFactoryImpl
                 graphName = cls.getSimpleName();
             }
         }
+        // a named-entity-graph of a mapping file overrides the annotation with the same name
+        EntityGraphMetaData existing = mdr.getEntityGraphMetaData(graphName);
+        if (existing != null && existing.getSourceType() == SourceTracker.SRC_XML) {
+            return;
+        }
 
         EntityGraphMetaData egm = new EntityGraphMetaData();
         egm.setName(graphName);
         egm.setEntityClass(cls);
         egm.setIncludeAllAttributes(graph.includeAllAttributes());
+        egm.setSourceType(SourceTracker.SRC_ANNOTATIONS);
 
         for (jakarta.persistence.NamedAttributeNode node
                 : graph.attributeNodes()) {

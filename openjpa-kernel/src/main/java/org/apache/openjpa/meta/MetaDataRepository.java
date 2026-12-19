@@ -2221,7 +2221,8 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     // /////////////////////////
 
     /**
-     * Add entity graph metadata parsed from annotations.
+     * Add entity graph metadata parsed from annotations or mapping files.
+     * Replaces the metadata of a graph with the same name.
      */
     public void addEntityGraphMetaData(String name, EntityGraphMetaData meta) {
         if (_locking) {
@@ -2230,6 +2231,35 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             }
         } else {
             _entityGraphs.put(name, meta);
+        }
+    }
+
+    /**
+     * Return the entity graph metadata with the given name, or null if there is none.
+     */
+    public EntityGraphMetaData getEntityGraphMetaData(String name) {
+        if (_locking) {
+            synchronized (this) {
+                return _entityGraphs.get(name);
+            }
+        } else {
+            return _entityGraphs.get(name);
+        }
+    }
+
+    /**
+     * Remove the entity graph metadata with the given name if in the repository.
+     */
+    public boolean removeEntityGraphMetaData(String name) {
+        if (name == null) {
+            return false;
+        }
+        if (_locking) {
+            synchronized (this) {
+                return _entityGraphs.remove(name) != null;
+            }
+        } else {
+            return _entityGraphs.remove(name) != null;
         }
     }
 
