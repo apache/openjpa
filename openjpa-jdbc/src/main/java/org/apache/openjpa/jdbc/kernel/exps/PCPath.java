@@ -32,6 +32,7 @@ import org.apache.openjpa.jdbc.meta.Discriminator;
 import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.Strategy;
 import org.apache.openjpa.jdbc.meta.ValueMapping;
+import org.apache.openjpa.jdbc.meta.strats.ConverterElementHandler;
 import org.apache.openjpa.jdbc.meta.strats.HandlerCollectionTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.HandlerHandlerMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.LRSMapFieldStrategy;
@@ -997,7 +998,12 @@ public class PCPath extends CandidatePath implements JDBCPath {
         }
 
         Object ret;
-        if (_key) {
+        if (_key && pstate.field.getKeyMapping().getHandler()
+            instanceof ConverterElementHandler) {
+            // the key handler converts the key
+            ret = pstate.field.loadKeyProjection(ctx.store, ctx.fetch, res,
+                pstate.joins);
+        } else if (_key) {
             // Map key is a java primitive type
             // example: Map<Integer, Employee> emps
             ret = res.getObject(pstate.cols[0], null, pstate.joins);

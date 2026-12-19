@@ -96,6 +96,7 @@ public class Compatibility {
     private boolean _decimalLiteralsAsBigDecimal = false; // OPENJPA-3117
     private boolean _autoApplyToPrimitivesAndCollections = true; // OPENJPA-3153
     private boolean _immutableNamedEntityGraphs = true; // OPENJPA-3136
+    private boolean _convertBasicMapKeyAndValue = true; // OPENJPA-3154
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1272,9 +1273,9 @@ public class Compatibility {
      * Whether an auto-apply converter is applied to primitive attributes of
      * its wrapper type and to the elements of element collections and the
      * keys and values of maps of its type, and whether a converter named by
-     * <code>@Convert</code> is applied to the basic keys and values of maps,
-     * as the specification requires. Defaults to true. Set it to false to
-     * apply converters as before 4.3.0.
+     * <code>@Convert</code> is applied to the values of map element
+     * collections, as the specification requires. Defaults to true. Set it
+     * to false to apply converters as before 4.3.0.
      *
      * @since 4.3.0
      */
@@ -1312,5 +1313,28 @@ public class Compatibility {
      */
     public void setImmutableNamedEntityGraphs(boolean b) {
         _immutableNamedEntityGraphs = b;
+    }
+
+    /**
+     * Whether a <code>Convert</code> with the attribute name <code>key</code>
+     * or <code>value</code> on a map converts its basic key or value, as the
+     * specification requires. Defaults to true. Set to false to restore the
+     * behaviour before 4.3.0: such a converter is ignored, or converts the
+     * attribute of that name of an embeddable map value.
+     *
+     * @since 4.3.0
+     */
+    public boolean getConvertBasicMapKeyAndValue() {
+        return _convertBasicMapKeyAndValue;
+    }
+
+    /**
+     * Whether a <code>Convert</code> with the attribute name <code>key</code>
+     * or <code>value</code> on a map converts its basic key or value.
+     *
+     * @since 4.3.0
+     */
+    public void setConvertBasicMapKeyAndValue(boolean b) {
+        _convertBasicMapKeyAndValue = b;
     }
 }

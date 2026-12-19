@@ -147,6 +147,13 @@ Before, the auto-apply converter of the attribute type was applied; for an `@Enu
 The column of an `@Temporal` or embedded id attribute now holds the unconverted value; existing rows that were written through the auto-apply converter must be migrated.
 A converter set explicitly with `@Convert` on such an attribute is still applied.
 
+[[jpa_4.3_ConvertMapKeyAndValue]]
+==== @Convert(attributeName="key"/"value") on a map
+As required by the specification, `@Convert` with the attribute name `key` or `value` on a map now converts the map key or value of basic type (OPENJPA-3154).
+Before, such a converter was ignored, or for a map whose values are embeddables it converted the attribute named `key` or `value` of the embeddable; use `value.key` to address that attribute now.
+The key or value column now holds the converted value; existing rows must be migrated, or the annotation removed.
+Set `openjpa.Compatibility=ConvertBasicMapKeyAndValue=false` (default ``true``) to keep the behaviour before 4.3.0.
+
 [[jpa_4.3_GenerateSchemaDefaultAction]]
 ==== Persistence.generateSchema without a database action
 As required by the specification, `Persistence.generateSchema` and `PersistenceProvider.generateSchema` no longer create the tables when neither `jakarta.persistence.schema-generation.database.action` nor `jakarta.persistence.schema-generation.scripts.action` is given (OPENJPA-3143).
@@ -337,7 +344,7 @@ Set `openjpa.Compatibility=DecimalLiteralsAsBigDecimal=true` (default ``false``)
 ==== Auto-apply converters and primitive attributes, element collections and maps
 As required by the specification, an auto-apply converter is now applied to primitive attributes of its wrapper type, to the elements of an element collection, to the keys and values of a map element collection and to the basic keys of a relationship map (OPENJPA-3153).
 Keys annotated `@MapKeyEnumerated` or `@MapKeyTemporal` are not converted.
-Likewise, a converter named by `@Convert` is now applied to the values of a map element collection and, with the attribute name `key`, to the basic keys of a map.
+Likewise, a converter named by `@Convert` is now applied to the values of a map element collection; for `@Convert` with the attribute name `key` or `value` see <<jpa_4.3_ConvertMapKeyAndValue>>.
 Before, such attributes, elements, keys and values were stored unconverted.
 Existing rows hold the unconverted values and must be migrated, or set `openjpa.Compatibility=AutoApplyToPrimitivesAndCollections=false` (default ``true``) to apply converters as before.
 Converters of elements, keys and values are now created like the converter of an attribute, with CDI injection if enabled, and an exception they throw is reported as for an attribute, wrapped in a `PersistenceException`.
