@@ -356,6 +356,12 @@ Before, such a change modified the graph for all users of the persistence unit.
 `EntityManager.createEntityGraph(String)` returns a mutable copy, which no longer shares its subgraphs with the named graph.
 Set `openjpa.Compatibility=ImmutableNamedEntityGraphs=false` (default ``true``) to allow modifying named entity graphs.
 
+[[jpa_4.3_NamedEntityGraphsInMappingFiles]]
+==== Named entity graphs in mapping files
+As required by the specification, the `named-entity-graph` elements of an `orm.xml` mapping file, with their `named-attribute-node`, `subgraph` and `subclass-subgraph` elements, are now read (OPENJPA-3138).
+Before, they were ignored without a message.
+Such a graph is added to the graphs declared by `@NamedEntityGraph`, and replaces a `@NamedEntityGraph` with the same name, so a fetch or load graph of that name may now load other attributes.
+
 [[jpa_4.3_XmlForeignKeys]]
 ==== Standard foreign-key elements in mapping files
 The `foreign-key` element of `join-column`, `many-to-one`, `one-to-one`, `one-to-many`, `association-override`, `join-table` and `secondary-table`, the `inverse-foreign-key` element of `join-table` and the `primary-key-foreign-key` element of `secondary-table` in a mapping file are now applied like the `@ForeignKey` annotation in the same place (OPENJPA-3139).

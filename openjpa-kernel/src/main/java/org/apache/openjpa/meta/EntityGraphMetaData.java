@@ -21,9 +21,12 @@ package org.apache.openjpa.meta;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.openjpa.lib.meta.SourceTracker;
+
 /**
- * Holds raw annotation data for a {@code @NamedEntityGraph} declaration.
- * Instances are created during annotation parsing (before the Metamodel is
+ * Holds raw data for a {@code @NamedEntityGraph} annotation or a
+ * {@code named-entity-graph} element of a mapping file.
+ * Instances are created during metadata parsing (before the Metamodel is
  * available) and later materialised into EntityGraph objects by the
  * persistence layer.
  *
@@ -34,6 +37,7 @@ public class EntityGraphMetaData {
     private String name;
     private Class<?> entityClass;
     private boolean includeAllAttributes;
+    private int sourceType = SourceTracker.SRC_OTHER;
     private final List<AttributeNodeData> attributeNodes = new ArrayList<>();
     private final List<SubgraphData> subgraphs = new ArrayList<>();
     private final List<SubgraphData> subclassSubgraphs = new ArrayList<>();
@@ -60,6 +64,22 @@ public class EntityGraphMetaData {
 
     public void setIncludeAllAttributes(boolean includeAllAttributes) {
         this.includeAllAttributes = includeAllAttributes;
+    }
+
+    /**
+     * The type of source the graph was declared in, one of the
+     * {@link SourceTracker} {@code SRC_*} constants.
+     */
+    public int getSourceType() {
+        return sourceType;
+    }
+
+    /**
+     * The type of source the graph was declared in, one of the
+     * {@link SourceTracker} {@code SRC_*} constants.
+     */
+    public void setSourceType(int sourceType) {
+        this.sourceType = sourceType;
     }
 
     public List<AttributeNodeData> getAttributeNodes() {

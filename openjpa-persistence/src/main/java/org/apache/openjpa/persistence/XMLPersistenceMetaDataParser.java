@@ -51,6 +51,8 @@ import static org.apache.openjpa.persistence.MetaDataTag.MAPPED_BY_ID;
 import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY;
 import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY_CLASS;
 import static org.apache.openjpa.persistence.MetaDataTag.MAP_KEY_CONVERT;
+import static org.apache.openjpa.persistence.MetaDataTag.NAMED_ATTRIBUTE_NODE;
+import static org.apache.openjpa.persistence.MetaDataTag.NAMED_ENTITY_GRAPH;
 import static org.apache.openjpa.persistence.MetaDataTag.NATIVE_QUERY;
 import static org.apache.openjpa.persistence.MetaDataTag.OPENJPA_VERSION;
 import static org.apache.openjpa.persistence.MetaDataTag.ORDER_BY;
@@ -68,6 +70,8 @@ import static org.apache.openjpa.persistence.MetaDataTag.QUERY_STRING;
 import static org.apache.openjpa.persistence.MetaDataTag.READ_ONLY;
 import static org.apache.openjpa.persistence.MetaDataTag.REFERENCED_FETCH_GROUP;
 import static org.apache.openjpa.persistence.MetaDataTag.SEQ_GENERATOR;
+import static org.apache.openjpa.persistence.MetaDataTag.SUBCLASS_SUBGRAPH;
+import static org.apache.openjpa.persistence.MetaDataTag.SUBGRAPH;
 import static org.apache.openjpa.persistence.MetaDataTag.VERSION;
 import static org.apache.openjpa.persistence.PersistenceStrategy.BASIC;
 import static org.apache.openjpa.persistence.PersistenceStrategy.ELEM_COLL;
@@ -118,11 +122,13 @@ import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.meta.CFMetaDataParser;
 import org.apache.openjpa.lib.meta.SourceTracker;
 import org.apache.openjpa.lib.meta.XMLVersionParser;
+import org.apache.openjpa.lib.util.ClassUtil;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.AccessCode;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.DelegatingMetaDataFactory;
+import org.apache.openjpa.meta.EntityGraphMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.LifecycleMetaData;
@@ -234,6 +240,11 @@ public class XMLPersistenceMetaDataParser
         _elems.put("named-native-query", NATIVE_QUERY);
         _elems.put("hint", QUERY_HINT);
         _elems.put("query", QUERY_STRING);
+
+        _elems.put("named-entity-graph", NAMED_ENTITY_GRAPH);
+        _elems.put("named-attribute-node", NAMED_ATTRIBUTE_NODE);
+        _elems.put("subgraph", SUBGRAPH);
+        _elems.put("subclass-subgraph", SUBCLASS_SUBGRAPH);
 
         _elems.put("flush-mode", FLUSH_MODE);
         _elems.put("sequence-generator", SEQ_GENERATOR);
@@ -850,6 +861,16 @@ public class XMLPersistenceMetaDataParser
                 case QUERY_STRING:
                     ret = startQueryString(attrs);
                     break;
+                case NAMED_ENTITY_GRAPH:
+                    ret = startNamedEntityGraph(attrs);
+                    break;
+                case NAMED_ATTRIBUTE_NODE:
+                    ret = startNamedAttributeNode(attrs);
+                    break;
+                case SUBGRAPH:
+                case SUBCLASS_SUBGRAPH:
+                    ret = startNamedSubgraph((MetaDataTag) tag, attrs);
+                    break;
                 case SEQ_GENERATOR:
                     ret = startSequenceGenerator(attrs);
                     break;
@@ -997,6 +1018,13 @@ public class XMLPersistenceMetaDataParser
                     break;
                 case QUERY_STRING:
                     endQueryString();
+                    break;
+                case NAMED_ENTITY_GRAPH:
+                    endNamedEntityGraph();
+                    break;
+                case SUBGRAPH:
+                case SUBCLASS_SUBGRAPH:
+                    endNamedSubgraph();
                     break;
                 case SEQ_GENERATOR:
                     endSequenceGenerator();
@@ -2131,6 +2159,80 @@ public class XMLPersistenceMetaDataParser
     }
 
     protected void endNamedQuery()
+        throws SAXException {
+        popElement();
+    }
+
+    /**
+     * Parse named-entity-graph. The graph is registered in addition to the
+     * {@code @NamedEntityGraph} annotations of the entity and overrides an
+     * annotation with the same name.
+     */
+    protected boolean startNamedEntityGraph(Attributes attrs)
+        throws SAXException {
+        if (!isMetaDataMode() && !isQueryMode()) {
+            return false;
+        }
+        String name = attrs.getValue("name");
+        if (StringUtil.isEmpty(name)) {
+            // defaults to the entity name
+            ClassMetaData meta = getRepository().getCachedMetaData(_cls);
+            name = (meta != null) ? meta.getTypeAlias() : ClassUtil.getClassName(_cls);
+        }
+        EntityGraphMetaData graph = new EntityGraphMetaData();
+        graph.setName(name);
+        graph.setEntityClass(_cls);
+        graph.setIncludeAllAttributes(Boolean.parseBoolean(attrs.getValue("include-all-attributes")));
+        graph.setSourceType(SourceTracker.SRC_XML);
+        pushElement(graph);
+        return true;
+    }
+
+    protected void endNamedEntityGraph()
+        throws SAXException {
+        EntityGraphMetaData graph = (EntityGraphMetaData) popElement();
+        getRepository().addEntityGraphMetaData(graph.getName(), graph);
+    }
+
+    /**
+     * Parse named-attribute-node of a named-entity-graph or of one of its subgraphs.
+     */
+    protected boolean startNamedAttributeNode(Attributes attrs)
+        throws SAXException {
+        EntityGraphMetaData.AttributeNodeData node = new EntityGraphMetaData.AttributeNodeData(
+            attrs.getValue("name"), attrs.getValue("subgraph"), attrs.getValue("key-subgraph"));
+        Object cur = currentElement();
+        if (cur instanceof EntityGraphMetaData graph) {
+            graph.getAttributeNodes().add(node);
+        } else if (cur instanceof EntityGraphMetaData.SubgraphData subgraph) {
+            subgraph.getAttributeNodes().add(node);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Parse subgraph or subclass-subgraph of a named-entity-graph.
+     */
+    protected boolean startNamedSubgraph(MetaDataTag tag, Attributes attrs)
+        throws SAXException {
+        if (!(currentElement() instanceof EntityGraphMetaData graph)) {
+            return false;
+        }
+        String cls = attrs.getValue("class");
+        Class<?> type = StringUtil.isEmpty(cls) ? void.class : classForName(cls);
+        EntityGraphMetaData.SubgraphData subgraph = new EntityGraphMetaData.SubgraphData(attrs.getValue("name"), type);
+        if (tag == SUBCLASS_SUBGRAPH) {
+            graph.getSubclassSubgraphs().add(subgraph);
+        } else {
+            graph.getSubgraphs().add(subgraph);
+        }
+        pushElement(subgraph);
+        return true;
+    }
+
+    protected void endNamedSubgraph()
         throws SAXException {
         popElement();
     }

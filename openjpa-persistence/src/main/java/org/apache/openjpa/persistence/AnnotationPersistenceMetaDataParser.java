@@ -2331,11 +2331,17 @@ public class AnnotationPersistenceMetaDataParser
                     graphName = cls.getSimpleName();
                 }
             }
+            // a named-entity-graph of a mapping file overrides the annotation with the same name
+            EntityGraphMetaData existing = getRepository().getEntityGraphMetaData(graphName);
+            if (existing != null && existing.getSourceType() == SourceTracker.SRC_XML) {
+                continue;
+            }
 
             EntityGraphMetaData egm = new EntityGraphMetaData();
             egm.setName(graphName);
             egm.setEntityClass(cls);
             egm.setIncludeAllAttributes(graph.includeAllAttributes());
+            egm.setSourceType(SourceTracker.SRC_ANNOTATIONS);
 
             for (NamedAttributeNode node : graph.attributeNodes()) {
                 egm.getAttributeNodes().add(new EntityGraphMetaData.AttributeNodeData(
