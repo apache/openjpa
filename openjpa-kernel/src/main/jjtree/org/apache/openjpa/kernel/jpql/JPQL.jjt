@@ -588,7 +588,9 @@ void set_clause() : { }
 
 void update_item() #UPDATEITEM : { }
 {
-	path() EQ() new_value()
+	// the identification variable may be omitted when the query uses the
+	// implicit identification variable "this"
+	(LOOKAHEAD(path()) path() | identification_variable()) EQ() new_value()
 }
 
 
@@ -872,7 +874,8 @@ void between_expression() #BETWEEN : { }
 
 void in_expression() #IN : { }
 {
-	(path() | scalar_function() | function_invocation() | type_discriminator()) [ LOOKAHEAD(1) <NOT> { jjtThis.not = true; }] <IN>
+	(LOOKAHEAD(path()) path() | scalar_function() | function_invocation() | type_discriminator()
+	| identification_variable()) [ LOOKAHEAD(1) <NOT> { jjtThis.not = true; }] <IN>
 		("(" (literal_or_param()
 			(<COMMA> (literal_or_param()))* | subquery())
 		 ")"
@@ -908,6 +911,7 @@ void null_comparison_expression() #ISNULL : { }
 	(input_parameter()
 	 | LOOKAHEAD(path()) path()
 	 | LOOKAHEAD(qualified_path()) qualified_path()
+	 | LOOKAHEAD(identification_variable()) identification_variable()
 	 | <VALUE> "(" identification_variable() ")"
 	 | LOOKAHEAD(aggregate_select_expression()) aggregate_select_expression()
 	 | function_invocation()
@@ -917,7 +921,8 @@ void null_comparison_expression() #ISNULL : { }
 
 void empty_collection_comparison_expression() #ISEMPTY : { }
 {
-	(LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path())
+	(LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
+	| identification_variable())
 	<IS> [<NOT> { jjtThis.not = true; }] <EMPTY>
 }
 
@@ -926,7 +931,8 @@ void collection_member_expression() #MEMBEROF : { }
 {
 	(LOOKAHEAD(path()) path() | input_parameter() | LOOKAHEAD(literal()) literal() | path_component())
 	[<NOT> { jjtThis.not = true; }] <MEMBER> [<OF>]
-	(LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path())
+	(LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
+	| identification_variable())
 }
 
 
@@ -1508,7 +1514,8 @@ void mod() #MOD : { }
 void size() #SIZE : { }
 {
 	<SIZE> "(" (LOOKAHEAD(path()) path() |
-		LOOKAHEAD(qualified_path()) qualified_path()) ")"
+		LOOKAHEAD(qualified_path()) qualified_path() |
+		identification_variable()) ")"
 }
 
 void index() #INDEX : { }
@@ -1564,7 +1571,7 @@ void orderby_item() #ORDERBYITEM : { }
 	 | LOOKAHEAD(path()) path() | LOOKAHEAD(qualified_path()) qualified_path()
 	 | LOOKAHEAD(general_identification_variable()) general_identification_variable()
 	 | LOOKAHEAD(1) orderby_extension()
-	 | LOOKAHEAD(1) identification_variable()
+	 | LOOKAHEAD(identification_variable()) identification_variable()
 	 | LOOKAHEAD(scalar_expression()) scalar_expression()
 	 )
 	    [ <ASC> #ASCENDING | <DESC> #DESCENDING ]
@@ -1608,7 +1615,14 @@ void tok() #TOK :
 void identification_variable() #IDENTIFIER :
 { Token t; }
 {
-	t = <IDENTIFIER> { jjtThis.setToken (t); }
+	(t = <IDENTIFIER>
+	// a field of the implicit identification variable "this" may be named
+	// "id" or "version" like the ID and VERSION functions, e.g.
+	// "SELECT name FROM Employee WHERE id = 1"
+	| LOOKAHEAD({ (getToken(1).kind == ID || getToken(1).kind == VERSION)
+		&& !"(".equals(getToken(2).image) })
+		(t = <ID> | t = <VERSION>))
+	{ jjtThis.setToken (t); }
 }
 
 
