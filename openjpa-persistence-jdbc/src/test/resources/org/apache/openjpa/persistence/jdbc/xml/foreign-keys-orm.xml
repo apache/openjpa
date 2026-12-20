@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd"
+    version="3.2">
+
+    <package>org.apache.openjpa.persistence.jdbc.xml</package>
+    <entity class="ForeignKeyOwner" metadata-complete="true">
+        <table name="FKX_OWNER">
+            <index name="FKX_CODE_IDX" column-list="FKX_CODE"/>
+        </table>
+        <secondary-table name="FKX_OWNER_SEC">
+            <primary-key-join-column name="FKX_SEC_ID"/>
+            <foreign-key name="FKX_SEC_FK"/>
+        </secondary-table>
+        <attributes>
+            <id name="id">
+                <column name="FKX_ID"/>
+            </id>
+            <basic name="code">
+                <column name="FKX_CODE"/>
+            </basic>
+            <many-to-one name="parent">
+                <join-column name="FKX_PARENT_ID">
+                    <foreign-key name="FKX_PARENT_FK" constraint-mode="CONSTRAINT"/>
+                </join-column>
+            </many-to-one>
+            <many-to-many name="targets">
+                <join-table name="FKX_OWNER_TARGETS">
+                    <join-column name="FKX_OWNER_ID"/>
+                    <foreign-key name="FKX_JT_OWNER_FK"/>
+                    <inverse-join-column name="FKX_TARGET_ID"/>
+                    <inverse-foreign-key name="FKX_JT_TARGET_FK"/>
+                </join-table>
+            </many-to-many>
+        </attributes>
+    </entity>
+    <entity class="ForeignKeyTarget" metadata-complete="true">
+        <table name="FKX_TARGET"/>
+        <attributes>
+            <id name="id">
+                <column name="FKX_ID"/>
+            </id>
+        </attributes>
+    </entity>
+</entity-mappings>

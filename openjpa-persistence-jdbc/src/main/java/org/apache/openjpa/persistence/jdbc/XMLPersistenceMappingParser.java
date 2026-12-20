@@ -38,6 +38,7 @@ import static org.apache.openjpa.persistence.jdbc.MappingTag.FK_COL_NAME;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.FK_COL_NAMES;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.INDEX;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.INHERITANCE;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.INVERSE_FK;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.JOIN_TABLE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.LOCK_MODE;
@@ -48,6 +49,7 @@ import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_TEMPORAL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.NAME;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.ORDER_COLUMN;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.PK_FK;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.PK_JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.SECONDARY_TABLE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.SQL_RESULT_SET_MAPPING;
@@ -69,6 +71,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import jakarta.persistence.ConstraintMode;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.InheritanceType;
@@ -151,6 +154,7 @@ public class XMLPersistenceMappingParser
         _elems.put("index", INDEX);
         _elems.put("join-column", JOIN_COL);
         _elems.put("inverse-join-column", COL);
+        _elems.put("inverse-foreign-key", INVERSE_FK);
         _elems.put("join-table", JOIN_TABLE);
         _elems.put("lock-mode", LOCK_MODE);
         _elems.put("map-key-enumerated", MAP_KEY_ENUMERATED);
@@ -160,6 +164,7 @@ public class XMLPersistenceMappingParser
         _elems.put("name", NAME);
         _elems.put("named-stored-procedure-query", NAMED_STORED_PROCEDURE_QUERY);
         _elems.put("order-column", ORDER_COLUMN);
+        _elems.put("primary-key-foreign-key", PK_FK);
         _elems.put("primary-key-join-column", PK_JOIN_COL);
         _elems.put("secondary-table", SECONDARY_TABLE);
         _elems.put("sql-result-set-mapping", SQL_RESULT_SET_MAPPING);
@@ -193,6 +198,10 @@ public class XMLPersistenceMappingParser
 
     // ForeignKey info
     private Attributes _foreignKeyAttributes = null;
+    private Object _joinColParent = null;
+    private JpaForeignKey _fk = null;
+    private JpaForeignKey _joinTableFk = null;
+    private JpaForeignKey _inverseFk = null;
     private List<String> _columnNamesList = null;
     private String[] _columnNames = {};
 
@@ -416,7 +425,13 @@ public class XMLPersistenceMappingParser
                 ret = startIndex(attrs);
                 break;
             case FK:
-                ret = startForeignKey(attrs);
+                // the foreign key of the OpenJPA extension or a standard one
+                ret = (_openjpaNamespace > 0) ? startForeignKey(attrs)
+                    : startJpaForeignKey(tag, attrs);
+                break;
+            case INVERSE_FK:
+            case PK_FK:
+                ret = startJpaForeignKey(tag, attrs);
                 break;
             case FK_COL_NAMES:
                 ret = startFKColumnNames(attrs);
@@ -507,7 +522,9 @@ public class XMLPersistenceMappingParser
                 endName();
                 break;
             case FK:
-                endForeignKey();
+                if (_openjpaNamespace > 0) {
+                    endForeignKey();
+                }
                 break;
             case FK_COL_NAMES:
                 endFKColumnNames();
@@ -840,42 +857,47 @@ public class XMLPersistenceMappingParser
         }
 
         if (_cols != null) {
-            boolean basic = currentStrategy() == PersistenceStrategy.BASIC;
-            switch (fm.getDeclaredTypeCode()) {
-                case JavaTypes.ARRAY:
-                    Class<?> type = fm.getDeclaredType();
-                    if (type == byte[].class || type == Byte[].class
-                        || type == char[].class || type == Character[].class ) {
-                        fm.getValueInfo().setColumns(_cols);
-                        break;
-                    }
-                    // else no break
-                case JavaTypes.COLLECTION:
-                    // a serialized or <basic> value, such as one converted as
-                    // a whole, is one column of the attribute, not of its
-                    // elements; the converter itself is not known yet when an
-                    // @Convert annotation declares it
-                    if (!fm.getValue().isSerialized() && !basic) {
-                        fm.getElementMapping().getValueInfo().setColumns(_cols);
-                    } else  {
-                        fm.getValueInfo().setColumns(_cols);
-                    }
-                    break;
-                case JavaTypes.MAP:
-                    if (!basic) {
-                        fm.getElementMapping().getValueInfo().setColumns(_cols);
-                    } else {
-                        fm.getValueInfo().setColumns(_cols);
-                    }
-                    break;
-                default:
-                    fm.getValueInfo().setColumns(_cols);
-            }
+            getColumnsInfo(fm).setColumns(_cols);
             if (_colTable != null)
                 fm.getMappingInfo().setTableIdentifier(_dict.normalize(DBIdentifier.newTable(_colTable, delimit())));
             setUnique(fm);
         }
+        if (_fk != null) {
+            setForeignKey(getColumnsInfo(fm), _fk);
+        }
         clearColumnInfo();
+    }
+
+    /**
+     * Return the mapping info that takes the columns of the given field.
+     */
+    private MappingInfo getColumnsInfo(FieldMapping fm) {
+        boolean basic = currentStrategy() == PersistenceStrategy.BASIC;
+        switch (fm.getDeclaredTypeCode()) {
+            case JavaTypes.ARRAY:
+                Class<?> type = fm.getDeclaredType();
+                if (type == byte[].class || type == Byte[].class
+                    || type == char[].class || type == Character[].class ) {
+                    return fm.getValueInfo();
+                }
+                // else no break
+            case JavaTypes.COLLECTION:
+                // a serialized or <basic> value, such as one converted as
+                // a whole, is one column of the attribute, not of its
+                // elements; the converter itself is not known yet when an
+                // @Convert annotation declares it
+                if (!fm.getValue().isSerialized() && !basic) {
+                    return fm.getElementMapping().getValueInfo();
+                }
+                return fm.getValueInfo();
+            case JavaTypes.MAP:
+                if (!basic) {
+                    return fm.getElementMapping().getValueInfo();
+                }
+                return fm.getValueInfo();
+            default:
+                return fm.getValueInfo();
+        }
     }
 
     /**
@@ -902,6 +924,10 @@ public class XMLPersistenceMappingParser
         _lob = false;
         _temporal = null;
         _unique.clear();
+        _joinColParent = null;
+        _fk = null;
+        _joinTableFk = null;
+        _inverseFk = null;
     }
 
     /**
@@ -935,6 +961,9 @@ public class XMLPersistenceMappingParser
                 dfm._defTable = _dict.normalize(DBIdentifier.newTable(_colTable, delimit()));
                 dfm._attrName = _override;
                 dfm._unique = _unique;
+                if (_fk != null) {
+                    dfm._defFk = _fk;
+                }
             }
         }
         if (fm != null && _cols != null) {
@@ -942,6 +971,9 @@ public class XMLPersistenceMappingParser
             if (_colTable != null)
                 fm.getMappingInfo().setTableIdentifier(_dict.normalize(DBIdentifier.newTable(_colTable, delimit())));
             setUnique(fm);
+        }
+        if (fm != null && _fk != null) {
+            setForeignKey(fm.getValueInfo(), _fk);
         }
         clearColumnInfo();
         _override = null;
@@ -1056,6 +1088,8 @@ public class XMLPersistenceMappingParser
                 fm.getMappingInfo().setColumns(_joinCols);
             if (_cols != null)
                 fm.getElementMapping().getValueInfo().setColumns(_cols);
+            setForeignKey(fm.getMappingInfo(), _joinTableFk);
+            setForeignKey(fm.getElementMapping().getValueInfo(), _inverseFk);
         }
         clearColumnInfo();
     }
@@ -1094,6 +1128,7 @@ public class XMLPersistenceMappingParser
         // only join cols in a join table join field table to class table;
         // others act as data fk cols
         Object currentParent = currentParent();
+        _joinColParent = currentParent;
         if (currentParent == COLLECTION_TABLE) {
             FieldMapping fm = (FieldMapping) peekElement();
             Column col = parseColumn(attrs);
@@ -1768,6 +1803,8 @@ public class XMLPersistenceMappingParser
             if (defMap._defElemJoinCols != null)
                 fm.getElementMapping().getValueInfo().setColumns(
                     defMap._defElemJoinCols);
+            // Apply foreign key override
+            setForeignKey(fm.getValueInfo(), defMap._defFk);
         }
         // Clean up after applying mappings
         defMappings.clear();
@@ -1871,6 +1908,7 @@ public class XMLPersistenceMappingParser
         private DBIdentifier _defTable;
         private String _attrName;
         private EnumSet<UniqueFlag> _unique;
+        private JpaForeignKey _defFk;
     }
 
     @Override
@@ -2004,6 +2042,99 @@ public class XMLPersistenceMappingParser
             idx.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(name, delimit())));
         idx.setUnique(unique);
         info.setIndex(idx);
+    }
+
+    /**
+     * Parse a standard foreign-key, inverse-foreign-key or
+     * primary-key-foreign-key element like the ForeignKey annotation in the
+     * same place. The foreign key of a join column, join table or relation is
+     * applied when the enclosing element ends; the first foreign key of the
+     * join columns that is not the provider default is used, and the
+     * foreign-key element of the join table or relation itself overrides it.
+     * Other foreign keys, such as those of a collection table, are ignored.
+     */
+    private boolean startJpaForeignKey(MappingTag tag, Attributes attrs) {
+        String mode = attrs.getValue("constraint-mode");
+        JpaForeignKey fk = new JpaForeignKey(attrs.getValue("name"), (mode == null)
+            ? ConstraintMode.CONSTRAINT : ConstraintMode.valueOf(mode));
+        Object parent = currentParent();
+        if (parent == SECONDARY_TABLE && (tag == FK || tag == PK_FK)) {
+            if (fk.mode() == ConstraintMode.CONSTRAINT) {
+                ClassMappingInfo info = ((ClassMapping) currentElement()).getMappingInfo();
+                info.setSecondaryTableForeignKey(_dict.normalize(DBIdentifier.newTable(_secondaryTable,
+                    delimit())), newForeignKey(fk.name()));
+            }
+            return true;
+        }
+        if (tag == PK_FK) {
+            return false;
+        }
+        if (tag == INVERSE_FK) {
+            _inverseFk = override(_inverseFk, fk);
+            return true;
+        }
+        if (parent == JOIN_TABLE) {
+            _joinTableFk = override(_joinTableFk, fk);
+        } else if (parent == JOIN_COL && _joinColParent == JOIN_TABLE) {
+            _joinTableFk = first(_joinTableFk, fk);
+        } else if (parent == COL) {
+            // the foreign key of an inverse-join-column
+            _inverseFk = first(_inverseFk, fk);
+        } else if (parent == JOIN_COL && _joinColParent != COLLECTION_TABLE) {
+            _fk = first(_fk, fk);
+        } else if (parent instanceof PersistenceStrategy || parent == ASSOC_OVERRIDE) {
+            _fk = override(_fk, fk);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Return the foreign key of a join column, unless an earlier join column
+     * already declared one that is not the provider default.
+     */
+    private static JpaForeignKey first(JpaForeignKey current, JpaForeignKey fk) {
+        return (current == null || current.mode() == ConstraintMode.PROVIDER_DEFAULT) ? fk : current;
+    }
+
+    /**
+     * Return the foreign key of a join table or relation, which overrides
+     * the one of its join columns unless it is the provider default.
+     */
+    private static JpaForeignKey override(JpaForeignKey current, JpaForeignKey fk) {
+        return (current != null && fk.mode() == ConstraintMode.PROVIDER_DEFAULT) ? current : fk;
+    }
+
+    /**
+     * Apply a standard foreign key to the given mapping info.
+     */
+    private void setForeignKey(MappingInfo info, JpaForeignKey fk) {
+        if (fk == null || fk.mode() == ConstraintMode.PROVIDER_DEFAULT) {
+            return;
+        }
+        if (fk.mode() == ConstraintMode.NO_CONSTRAINT) {
+            info.setCanForeignKey(false);
+            return;
+        }
+        info.setForeignKey(newForeignKey(fk.name()));
+    }
+
+    /**
+     * Create a foreign key with the given name, if any.
+     */
+    private org.apache.openjpa.jdbc.schema.ForeignKey newForeignKey(String name) {
+        org.apache.openjpa.jdbc.schema.ForeignKey fk = new org.apache.openjpa.jdbc.schema.ForeignKey();
+        if (!StringUtil.isEmpty(name)) {
+            fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(name, delimit())));
+        }
+        return fk;
+    }
+
+    /**
+     * Name and constraint mode of a standard foreign-key element.
+     */
+    private record JpaForeignKey(String name, ConstraintMode mode) {
     }
 
     private boolean startForeignKey(Attributes attrs)
