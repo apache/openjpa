@@ -1364,8 +1364,10 @@ public class EntityManagerFactoryImpl
                     cfName,
                     cf2Name }), null, null, true);
             }
-            Object syncMap = conf.toProperties(false).get("openjpa.jdbc.SynchronizeMappings");
-            if(syncMap != null) {
+            // check the effective value: the properties map holds the default "false"
+            // once it was filled with the defaults, and "false" synchronizes nothing
+            Value syncMap = conf.getValue("jdbc.SynchronizeMappings");
+            if (syncMap != null && syncMap.get() != null) {
                 throw new ArgumentException(_loc.get("invalid-cfname-prop", new Object[] {
                     "openjpa.jdbc.SynchronizeMappings",
                     cfName,

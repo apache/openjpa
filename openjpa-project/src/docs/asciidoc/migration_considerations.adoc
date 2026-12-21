@@ -370,6 +370,12 @@ The `name` and `constraint-mode` attributes are used; `foreign-key-definition` a
 Before, a `foreign-key` element failed the mapping, and `inverse-foreign-key` and `primary-key-foreign-key` were ignored.
 The `foreign-key` element of the OpenJPA extension namespace is handled as before.
 
+[[jpa_4.3_SynchronizeMappingsProperty]]
+==== openjpa.jdbc.SynchronizeMappings in getProperties
+`EntityManager.getProperties()` and `EntityManagerFactory.getProperties()` now return `openjpa.jdbc.SynchronizeMappings` with its default value `"false"` when the persistence unit does not set it or sets it to `false` (OPENJPA-3173).
+Before, the `EntityManager` map held the key with a `null` value and the `EntityManagerFactory` map left it out.
+Creating an `EntityManager` with its own data source name, such as `jakarta.persistence.jtaDataSource` or `openjpa.ConnectionFactoryName`, is now also accepted when `openjpa.jdbc.SynchronizeMappings` is set to `false`; any other value is still rejected.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
