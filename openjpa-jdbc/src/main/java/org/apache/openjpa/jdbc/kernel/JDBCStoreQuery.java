@@ -228,6 +228,16 @@ public class JDBCStoreQuery
             && start == 0
             && end == Long.MAX_VALUE;
 
+        // OPENJPA-3175: the rows a to-many join of the query itself adds are
+        // results of their own, so only a select without such a join returns
+        // each instance once over the rows of a to-many fetch join
+        BitSet oneRowPerInstance = new BitSet();
+        for (int i = 0; i < sels.size(); i++) {
+            if (!((Select) sels.get(i)).hasJoin(true)) {
+                oneRowPerInstance.set(i);
+            }
+        }
+
         // we might want to use lrs settings if we can't use the range
         if (sels.size() > 1)
             start = 0L;
@@ -242,7 +252,8 @@ public class JDBCStoreQuery
             BitSet[] paged = populateUnion(union, mappings, subclasses, facts,
                 exps, states, ctx, lrs, eager, start, end);
             union.setLRS(lrs);
-            rop = executeUnion(union, mappings, exps, states, ctx, paged);
+            rop = executeUnion(union, mappings, exps, states, ctx, paged,
+                oneRowPerInstance.cardinality() == sels.size());
         } else {
             if (sels.size() > 1)
                 rops = new ResultObjectProvider[sels.size()];
@@ -256,7 +267,8 @@ public class JDBCStoreQuery
                     exps[idx], states[idx], ctx, lrs, eager, start, end);
 
                 rop = executeSelect(sel, (ClassMapping) selMappings.get(i),
-                    exps[idx], states[idx], ctx, paged, start, end);
+                    exps[idx], states[idx], ctx, paged, start, end,
+                    oneRowPerInstance.get(i));
                 if (rops != null)
                     rops[i] = rop;
 
@@ -334,7 +346,8 @@ public class JDBCStoreQuery
      */
     private ResultObjectProvider executeUnion(Union union,
         ClassMapping[] mappings, QueryExpressions[] exps,
-        QueryExpressionsState[] states, ExpContext ctx, BitSet[] paged) {
+        QueryExpressionsState[] states, ExpContext ctx, BitSet[] paged,
+        boolean oneRowPerInstance) {
         if (exps[0].projections.length > 0)
             return new ProjectionResultObjectProvider(union, exps, states, ctx);
 
@@ -345,7 +358,7 @@ public class JDBCStoreQuery
                             _store, ctx.fetch, paged, Long.MAX_VALUE);
 
         return new InstanceResultObjectProvider(union, mappings[0], _store,
-            ctx.fetch);
+            ctx.fetch, oneRowPerInstance);
     }
 
     /**
@@ -353,14 +366,14 @@ public class JDBCStoreQuery
      */
     private ResultObjectProvider executeSelect(Select sel, ClassMapping mapping,
         QueryExpressions exps, QueryExpressionsState state, ExpContext ctx,
-        BitSet paged, long start, long end) {
+        BitSet paged, long start, long end, boolean oneRowPerInstance) {
         if (exps.projections.length > 0)
             return new ProjectionResultObjectProvider(sel, exps, state, ctx);
         if (paged != null)
             return new PagingResultObjectProvider(sel, mapping, _store,
                 ctx.fetch, paged, end - start);
         return new InstanceResultObjectProvider(sel, mapping, _store,
-            ctx.fetch);
+            ctx.fetch, oneRowPerInstance);
     }
 
     /**
@@ -1961,8 +1974,10 @@ public class JDBCStoreQuery
                 mainSel, mainExps, mainState,
                 new ExpContext(_store, params, fetch));
         } else {
+            // the rows of one instance need not be adjacent in the result
+            // of a set operation
             rop = new InstanceResultObjectProvider(
-                mainSel, mapping, _store, fetch);
+                mainSel, mapping, _store, fetch, false);
         }
 
         // OPENJPA-2964: the range cannot be pushed into the SQL of a set
