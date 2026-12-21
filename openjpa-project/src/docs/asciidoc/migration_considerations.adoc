@@ -370,6 +370,16 @@ The `name` and `constraint-mode` attributes are used; `foreign-key-definition` a
 Before, a `foreign-key` element failed the mapping, and `inverse-foreign-key` and `primary-key-foreign-key` were ignored.
 The `foreign-key` element of the OpenJPA extension namespace is handled as before.
 
+[[jpa_4.3_PropertyAccessUnloadedFields]]
+==== Instance variables of unloaded properties with property access
+For an entity with property access, the instance variable of a property that is not loaded yet, such as a lazy collection, now holds the value the constructor assigns (OPENJPA-3176).
+This applies when the entity is loaded from the database and when its fields are cleared again, for example by a refresh or on the transition to hollow.
+Before, the variable was reset to `null` (or zero), so entity code that reads the variable instead of the getter, such as a `toString()` method, failed with a [class]``NullPointerException``.
+The variable holds the persistent state only once the property is loaded through its getter.
+Until then it holds the constructor value, and changes made through it, such as adding to a collection the constructor created, are not tracked and not written to the database: they are replaced when the getter loads the property.
+Use the getter (or load the property first) to read or change the persistent state, as the specification requires for property access.
+Entities with field access and detached instances are unchanged.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
