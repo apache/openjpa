@@ -725,11 +725,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 _log.trace(_loc.get("assigned-sup", meta, meta.getPCSuperclass()));
         }
 
-        // resolve relation primary key fields for mapping dependencies
+        // resolve relation primary key fields for mapping dependencies; a
+        // relationship that maps an id attribute with MapsId is one too,
+        // because the id attribute is mapped by its join columns
         FieldMetaData[] fmds = meta.getDeclaredFields();
-        for (FieldMetaData fmd : fmds)
-            if (fmd.isPrimaryKey())
+        for (FieldMetaData fmd : fmds) {
+            if (fmd.isPrimaryKey() || fmd.isMappedById()) {
                 getMetaData(fmd.getDeclaredType(), meta.getEnvClassLoader(), false);
+            }
+        }
 
         // resolve metadata; if we're not in the process of resolving
         // others, this will return the set of interrelated metas that
