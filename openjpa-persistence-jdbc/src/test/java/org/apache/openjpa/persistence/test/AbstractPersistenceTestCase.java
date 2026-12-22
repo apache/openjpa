@@ -297,16 +297,38 @@ public abstract class AbstractPersistenceTestCase {
 
         for (Broker b : ((AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf)).getOpenBrokers()) {
             if (b != null && !b.isClosed()) {
-                EntityManager em = JPAFacadeHelper.toEntityManager(b);
-                if( em.getTransaction().isActive() ) {
-                    try {
-                        em.getTransaction().rollback();
-                    } catch (Exception e) {
+                try {
+                    EntityManager em = JPAFacadeHelper.toEntityManager(b);
+                    if (em.getTransaction().isActive()) {
+                        try {
+                            em.getTransaction().rollback();
+                        } catch (Exception e) {
+                        }
+                    }
+                    closeEM(em);
+                } catch (RuntimeException e) {
+                    // a thread of the test may be closing its entity manager at the same time
+                    if (!awaitClosed(b)) {
+                        throw e;
                     }
                 }
-                closeEM(em);
             }
         }
+    }
+
+    /**
+     * Waits up to a second for another thread to finish closing the given broker.
+     */
+    private static boolean awaitClosed(Broker broker) {
+        for (int i = 0; i < 100 && !broker.isClosed(); i++) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        return broker.isClosed();
     }
 
     /**
