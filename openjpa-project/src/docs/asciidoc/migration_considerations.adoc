@@ -394,6 +394,16 @@ Section 4.4.5.3 of the Jakarta Persistence 3.2 specification describes the root 
 A query that also joins a collection without `FETCH`, or a query with a set operation such as `UNION`, returns the same results as before.
 Set `openjpa.Compatibility=FetchJoinRootOnce=false` (default ``true``) to keep the behaviour before 4.3.0, which follows the 3.2 text when the entities are managed.
 
+[[jpa_4.3_PropertyAccessUnloadedFields]]
+==== Instance variables of unloaded properties with property access
+For an entity with property access, the instance variable of a property that is not loaded yet, such as a lazy collection, now holds the value the constructor assigns (OPENJPA-3176).
+This applies when the entity is loaded from the database and when its fields are cleared again, for example by a refresh or on the transition to hollow.
+Before, the variable was reset to `null` (or zero), so entity code that reads the variable instead of the getter, such as a `toString()` method, failed with a [class]``NullPointerException``.
+The variable holds the persistent state only once the property is loaded through its getter.
+Until then it holds the constructor value, and changes made through it, such as adding to a collection the constructor created, are not tracked and not written to the database: they are replaced when the getter loads the property.
+Use the getter (or load the property first) to read or change the persistent state, as the specification requires for property access.
+Entities with field access and detached instances are unchanged.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
