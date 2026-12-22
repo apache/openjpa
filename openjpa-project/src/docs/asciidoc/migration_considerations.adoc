@@ -404,6 +404,16 @@ Until then it holds the constructor value, and changes made through it, such as 
 Use the getter (or load the property first) to read or change the persistent state, as the specification requires for property access.
 Entities with field access and detached instances are unchanged.
 
+[[jpa_4.3_MapsIdJoinColumns]]
+==== Columns of an id attribute mapped by @MapsId
+As required by section 2.4.1.3 of the specification, an attribute of an embedded id that a relationship maps with `@MapsId("attribute")` is now mapped by the join columns of that relationship (OPENJPA-2485).
+Without `@JoinColumn`, these columns are named after the relationship and the referenced primary key column, such as `EMP_ID` for `@MapsId("empPK") @ManyToOne Employee emp` when the primary key column of `Employee` is `ID`.
+Before, the columns were named after the id attribute, such as `EMPPK`, and the relationship used them as its foreign key.
+An attribute that is mapped to columns of its own, with `@Column` or `@AttributeOverride`, and a relationship with `@JoinColumn` are mapped as before.
+When the attribute is the id class of the parent, the columns declared in that class are the columns of the parent and not of the attribute: the join columns reference them, such as `EMP_FN` for a column `FN`.
+Existing tables must rename such columns, for example `EMPPK` to `EMP_ID`; `openjpa.jdbc.SynchronizeMappings` adds the new column next to the old one instead.
+Set `openjpa.Compatibility=MapsIdColumnsNamedAfterIdAttribute=true` (default ``false``) to keep the column names of releases before 4.3.0.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 

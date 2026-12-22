@@ -461,9 +461,17 @@ public abstract class EmbedValueHandler
 
     public static void getIdColumns(FieldMapping fmd, List cols) {
         Column[] pkCols =  ((ValueMappingImpl)fmd.getValue()).getColumns();
-        for (Column pkCol : pkCols) {
+        // the join columns of a MapsId relationship name the primary key
+        // columns of the parent they reference; keep them so that the
+        // relationship joins with those columns
+        List<Column> mapsIdCols = fmd.getValueInfo().getMapsIdColumns();
+        boolean targets = mapsIdCols.size() == pkCols.length;
+        for (int i = 0; i < pkCols.length; i++) {
             Column newCol = new Column();
-            newCol.copy(pkCol);
+            newCol.copy(pkCols[i]);
+            if (targets && DBIdentifier.isNull(newCol.getTargetIdentifier())) {
+                newCol.setTargetIdentifier(mapsIdCols.get(i).getTargetIdentifier());
+            }
             cols.add(newCol);
         }
     }

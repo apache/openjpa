@@ -98,6 +98,7 @@ public class Compatibility {
     private boolean _immutableNamedEntityGraphs = true; // OPENJPA-3136
     private boolean _convertBasicMapKeyAndValue = true; // OPENJPA-3154
     private boolean _fetchJoinRootOnce = true; // OPENJPA-3175
+    private boolean _mapsIdColumnsNamedAfterIdAttribute = false; // OPENJPA-2485
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1363,5 +1364,30 @@ public class Compatibility {
      */
     public void setFetchJoinRootOnce(boolean b) {
         _fetchJoinRootOnce = b;
+    }
+
+    /**
+     * Whether the columns of an id attribute that is mapped by a relationship
+     * with <code>MapsId</code> are named after the id attribute, as before
+     * 4.3.0. Defaults to false: as the specification requires, the id
+     * attribute is mapped by the join columns of the relationship, whose
+     * default names are the relationship name, an underscore and the name of
+     * the referenced primary key column.
+     *
+     * @since 4.3.0
+     */
+    public boolean getMapsIdColumnsNamedAfterIdAttribute() {
+        return _mapsIdColumnsNamedAfterIdAttribute;
+    }
+
+    /**
+     * Whether the columns of an id attribute mapped by a relationship with
+     * <code>MapsId</code> are named after the id attribute.
+     *
+     * @see #getMapsIdColumnsNamedAfterIdAttribute
+     * @since 4.3.0
+     */
+    public void setMapsIdColumnsNamedAfterIdAttribute(boolean b) {
+        _mapsIdColumnsNamedAfterIdAttribute = b;
     }
 }
