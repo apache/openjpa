@@ -1111,16 +1111,6 @@ public class FieldMetaData
             _seqMeta = repos.getSequenceMetaData(_owner,
                 getValueSequenceName(), _seqFallback == null);
             if (_seqMeta == null) {
-                // the sequence may be declared by a persistent type that is
-                // not loaded yet
-                ClassLoader loader = _owner.getEnvClassLoader();
-                for (Class<?> type : repos.loadPersistentTypes(false, loader)) {
-                    repos.getMetaData(type, loader, false);
-                }
-                _seqMeta = repos.getSequenceMetaData(_owner,
-                    getValueSequenceName(), false);
-            }
-            if (_seqMeta == null) {
                 _seqMeta = repos.getSequenceMetaData(_owner, _seqFallback,
                     true);
             }
