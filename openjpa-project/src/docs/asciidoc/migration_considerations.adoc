@@ -56,6 +56,8 @@ The constants of named queries and result set mappings keep their names.
 [[jpa_4.3_CheckAndComment]]
 ==== Check constraints and comments in schema generation
 The ``check`` and ``comment`` members of ``@Table`` and ``@Column`` are now used when the schema is generated (OPENJPA-3145).
+The same holds for ``@JoinColumn``, ``@JoinTable`` and ``@SecondaryTable`` and for the ``comment`` and ``check-constraint`` elements of ``table``, ``secondary-table``, ``join-table``, ``column`` and ``join-column`` in a mapping file (OPENJPA-3165).
+A secondary table gets the check constraints and the comment of its ``@SecondaryTable``, not those of the ``@Table`` of the entity.
 The check constraints are added to the ``CREATE TABLE`` statement, unless the dictionary property ``SupportsCheckConstraints`` is set to ``false``.
 A column renamed by an ``@AttributeOverride`` does not get the check constraints and the comment of the overridden column.
 The comments are set with ``COMMENT ON`` statements on DB2, H2, HSQLDB, Oracle and PostgreSQL, and in the ``CREATE TABLE`` statement on MySQL and MariaDB; other databases skip them.

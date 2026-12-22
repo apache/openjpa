@@ -686,6 +686,12 @@ public class AnnotationPersistenceMappingParser
             if (!StringUtil.isEmpty(table.options())) {
                 info.setSecondaryTableOptions(sName, table.options());
             }
+            if (!StringUtil.isEmpty(table.comment())) {
+                info.setSecondaryTableComment(sName, table.comment());
+            }
+            for (CheckConstraint check : table.check()) {
+                info.addSecondaryTableCheckConstraint(sName, newCheckConstraint(check));
+            }
             addUniqueConstraints(sName.getName(), cm, info, table.uniqueConstraints());
             addIndices(sName.getName(), cm, info, table.indexes());
         }
@@ -2095,12 +2101,21 @@ public class AnnotationPersistenceMappingParser
      * Create a schema check constraint from the given annotation.
      */
     private org.apache.openjpa.jdbc.schema.CheckConstraint newCheckConstraint(CheckConstraint anno) {
-        DBIdentifier name = DBIdentifier.NULL;
-        if (!StringUtil.isEmpty(anno.name())) {
-            name = _dict.normalize(DBIdentifier.newConstraint(anno.name(), delimit()));
+        return newCheckConstraint(_dict, delimit(), anno.name(), anno.constraint(), anno.options());
+    }
+
+    /**
+     * Create a schema check constraint with the given name, constraint and
+     * options; an empty name or options are not set.
+     */
+    static org.apache.openjpa.jdbc.schema.CheckConstraint newCheckConstraint(DBDictionary dict,
+        boolean delimit, String name, String constraint, String options) {
+        DBIdentifier id = DBIdentifier.NULL;
+        if (!StringUtil.isEmpty(name)) {
+            id = dict.normalize(DBIdentifier.newConstraint(name, delimit));
         }
-        return new org.apache.openjpa.jdbc.schema.CheckConstraint(name, anno.constraint(),
-            StringUtil.isEmpty(anno.options()) ? null : anno.options());
+        return new org.apache.openjpa.jdbc.schema.CheckConstraint(id, constraint,
+            StringUtil.isEmpty(options) ? null : options);
     }
 
     /**
@@ -2148,6 +2163,12 @@ public class AnnotationPersistenceMappingParser
         info.setTableIdentifier(joinTbl);
         if (!StringUtil.isEmpty(join.options())) {
             info.setTableOptions(join.options());
+        }
+        if (!StringUtil.isEmpty(join.comment())) {
+            info.setTableComment(join.comment());
+        }
+        for (CheckConstraint check : join.check()) {
+            info.addTableCheckConstraint(newCheckConstraint(check));
         }
         parseJoinColumns(fm, info, false, join.joinColumns());
         parseJoinColumns(fm, fm.getElementMapping().getValueInfo(), false,
@@ -2234,6 +2255,12 @@ public class AnnotationPersistenceMappingParser
         col.setFlag(Column.FLAG_UNUPDATABLE, !join.updatable());
         if (!StringUtil.isEmpty(join.options())) {
             col.setOptions(join.options());
+        }
+        if (!StringUtil.isEmpty(join.comment())) {
+            col.setComment(join.comment());
+        }
+        for (CheckConstraint check : join.check()) {
+            col.addCheckConstraint(newCheckConstraint(check));
         }
         return col;
     }
