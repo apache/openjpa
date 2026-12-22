@@ -40,7 +40,8 @@
             </basic>
             <many-to-one name="parent">
                 <join-column name="FKX_PARENT_ID">
-                    <foreign-key name="FKX_PARENT_FK" constraint-mode="CONSTRAINT"/>
+                    <foreign-key name="FKX_PARENT_FK" constraint-mode="CONSTRAINT"
+                        foreign-key-definition="FOREIGN KEY (FKX_PARENT_ID) REFERENCES FKX_TARGET (FKX_ID) ON DELETE CASCADE"/>
                 </join-column>
             </many-to-one>
             <many-to-many name="targets">

@@ -1306,6 +1306,7 @@ public abstract class MappingInfo implements Serializable {
         int delAction = ForeignKey.ACTION_NONE;
         int upAction = ForeignKey.ACTION_NONE;
         boolean deferred = false;
+        String definition = null;
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
         ForeignKey tmplate = (def == null) ? null
             : def.get(local, foreign, _join == JOIN_INVERSE);
@@ -1315,6 +1316,7 @@ public abstract class MappingInfo implements Serializable {
             delAction = _fk.getDeleteAction();
             upAction = _fk.getUpdateAction();
             deferred = _fk.isDeferred();
+            definition = _fk.getDefinition();
         } else if (_canFK && (adapt || fill)) {
             if (_fk == null && tmplate != null) {
                 // no user given info; use template data
@@ -1334,6 +1336,7 @@ public abstract class MappingInfo implements Serializable {
                 if (upAction == ForeignKey.ACTION_NONE)
                     upAction = tmplate.getUpdateAction();
                 deferred = _fk.isDeferred();
+                definition = _fk.getDefinition();
             }
         }
 
@@ -1358,6 +1361,7 @@ public abstract class MappingInfo implements Serializable {
         fk.setDeleteAction(delAction);
         fk.setUpdateAction(upAction);
         fk.setDeferred(deferred);
+        fk.setDefinition(definition);
 
         // add joins to key
         Column col;

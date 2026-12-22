@@ -57,6 +57,11 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
         assertTrue(Pattern.compile("FKX_CODE_IDX ON (\\S+\\.)?FKX_OWNER \\(FKX_CODE\\)").matcher(script).find(),
             "index FKX_CODE_IDX is missing in the create script:\n" + script);
         assertForeignKey(script, "FKX_PARENT_FK", "FKX_PARENT_ID");
+        // the foreign-key-definition is used as the definition of the constraint
+        String definition = "FOREIGN KEY (FKX_PARENT_ID) REFERENCES FKX_TARGET (FKX_ID) ON DELETE CASCADE";
+        String expected = consNameAfter ? definition + " CONSTRAINT FKX_PARENT_FK"
+            : "CONSTRAINT FKX_PARENT_FK " + definition;
+        assertTrue(script.contains(expected), expected + " is missing in the create script:\n" + script);
         assertForeignKey(script, "FKX_JT_OWNER_FK", "FKX_OWNER_ID");
         assertForeignKey(script, "FKX_JT_TARGET_FK", "FKX_TARGET_ID");
         assertForeignKey(script, "FKX_SEC_FK", "FKX_SEC_ID");
@@ -79,6 +84,7 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
     void relationsAndOverrides(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir, "foreign-key-relations-orm.xml",
             ForeignKeyHolder.class, ForeignKeyBase.class, ForeignKeyEmbed.class, ForeignKeyPairTarget.class,
+            ForeignKeyChild.class,
             "openjpa.jdbc.MappingDefaults", "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict");
         assertForeignKey(script, "FKX_BASE_FK", "FKX_BASE_ID");
         assertForeignKey(script, "FKX_SINGLE_FK", "FKX_SINGLE_ID");
@@ -89,9 +95,17 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
         assertForeignKey(script, "FKX_EMB_REF_FK", "FKX_EMB_REF_ID");
         assertFalse(script.contains("FOREIGN KEY (FKX_LOOSE_ID)"),
             "NO_CONSTRAINT foreign key on FKX_LOOSE_ID is in the create script:\n" + script);
-        // the foreign key of a collection table is ignored, as for the annotation
-        assertFalse(script.contains("FKX_TAGS_FK"),
-            "foreign key FKX_TAGS_FK of the collection table is in the create script:\n" + script);
+        // the foreign keys of a collection table, a map key join column and a
+        // primary key join column; the foreign-key element of the collection
+        // table, map-key-foreign-key and primary-key-foreign-key override
+        // the one of their join column
+        assertForeignKey(script, "FKX_TAGS_FK", "FKX_TAGS_HOLDER_ID");
+        assertForeignKey(script, "FKX_RANKS_FK", "FKX_RANKS_HOLDER_ID");
+        assertForeignKey(script, "FKX_RANK_KEY_FK", "FKX_RANK_KEY");
+        assertForeignKey(script, "FKX_CHILD_FK", "FKX_CHILD_ID");
+        for (String name : List.of("FKX_RANKS_INNER_FK", "FKX_RANK_INNER_FK", "FKX_CHILD_INNER_FK")) {
+            assertFalse(script.contains(name), name + " is in the create script:\n" + script);
+        }
     }
 
     @Test
