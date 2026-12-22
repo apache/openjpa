@@ -801,6 +801,12 @@ public class ConfigurationImpl
         }
         Object external = val.isHidden() ? Value.INVISIBLE :
             val instanceof ObjectValue ? val.getString() : val.get();
+        if (external == null) {
+            // an alias can map its string form to a null internal value, such as
+            // "false" for jdbc.SynchronizeMappings: keep the string form so the
+            // map holds no null values
+            external = val.getString();
+        }
         map.put(key, external);
     }
 

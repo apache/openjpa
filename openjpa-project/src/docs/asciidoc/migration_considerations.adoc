@@ -380,6 +380,12 @@ Before, it was ignored and the constraint was generated from the mapping.
 As before for the `@ForeignKey` of `@JoinColumn`, a named or defined foreign key is written to the generation scripts, but is created in the database only if the mapping defaults make the foreign key physical, for example with `openjpa.jdbc.MappingDefaults` set to `ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict`.
 OpenJPA orders its SQL statements only by physical foreign keys, so a constraint in the database for a logical foreign key could make a flush fail.
 
+[[jpa_4.3_SynchronizeMappingsProperty]]
+==== openjpa.jdbc.SynchronizeMappings in getProperties
+`EntityManager.getProperties()` and `EntityManagerFactory.getProperties()` now return `openjpa.jdbc.SynchronizeMappings` with its default value `"false"` when the persistence unit does not set it or sets it to `false` (OPENJPA-3173).
+Before, the `EntityManager` map held the key with a `null` value and the `EntityManagerFactory` map left it out.
+Creating an `EntityManager` with its own data source name, such as `jakarta.persistence.jtaDataSource` or `openjpa.ConnectionFactoryName`, is now also accepted when `openjpa.jdbc.SynchronizeMappings` is set to `false`; any other value is still rejected.
+
 [[jpa_4.2]]
 == OpenJPA 4.2.0
 
