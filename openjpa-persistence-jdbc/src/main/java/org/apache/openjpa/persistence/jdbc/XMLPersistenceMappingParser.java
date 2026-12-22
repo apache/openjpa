@@ -44,6 +44,7 @@ import static org.apache.openjpa.persistence.jdbc.MappingTag.JOIN_TABLE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.LOCK_MODE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_ENUMERATED;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_FK;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.NAMED_STORED_PROCEDURE_QUERY;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_TEMPORAL;
@@ -158,6 +159,7 @@ public class XMLPersistenceMappingParser
         _elems.put("join-table", JOIN_TABLE);
         _elems.put("lock-mode", LOCK_MODE);
         _elems.put("map-key-enumerated", MAP_KEY_ENUMERATED);
+        _elems.put("map-key-foreign-key", MAP_KEY_FK);
         _elems.put("map-key-column", MAP_KEY_COL);
         _elems.put("map-key-join-column", MAP_KEY_JOIN_COL);
         _elems.put("map-key-temporal", MAP_KEY_TEMPORAL);
@@ -202,6 +204,10 @@ public class XMLPersistenceMappingParser
     private JpaForeignKey _fk = null;
     private JpaForeignKey _joinTableFk = null;
     private JpaForeignKey _inverseFk = null;
+    private JpaForeignKey _collTableFk = null;
+    private JpaForeignKey _mapKeyFk = null;
+    private JpaForeignKey _supJoinFk = null;
+    private Object _pkJoinColParent = null;
     private List<String> _columnNamesList = null;
     private String[] _columnNames = {};
 
@@ -431,6 +437,7 @@ public class XMLPersistenceMappingParser
                 break;
             case INVERSE_FK:
             case PK_FK:
+            case MAP_KEY_FK:
                 ret = startJpaForeignKey(tag, attrs);
                 break;
             case FK_COL_NAMES:
@@ -556,6 +563,7 @@ public class XMLPersistenceMappingParser
 
         if (_supJoinCols != null)
             cm.getMappingInfo().setColumns(_supJoinCols);
+        setForeignKey(cm.getMappingInfo(), _supJoinFk);
 
         if (_discCol != null) {
             DiscriminatorMappingInfo dinfo = cm.getDiscriminator()
@@ -584,6 +592,7 @@ public class XMLPersistenceMappingParser
      */
     private void clearClassInfo() {
         _supJoinCols = null;
+        _supJoinFk = null;
         _discCol = null;
         _discType = null;
     }
@@ -865,6 +874,15 @@ public class XMLPersistenceMappingParser
         if (_fk != null) {
             setForeignKey(getColumnsInfo(fm), _fk);
         }
+        // the foreign keys of the collection table and the map key are kept
+        // apart from the column information, which nested overrides and join
+        // tables clear
+        setForeignKey(fm.getMappingInfo(), _collTableFk);
+        if (_mapKeyFk != null) {
+            setForeignKey(fm.getKeyMapping().getValueInfo(), _mapKeyFk);
+        }
+        _collTableFk = null;
+        _mapKeyFk = null;
         clearColumnInfo();
     }
 
@@ -1099,6 +1117,7 @@ public class XMLPersistenceMappingParser
      */
     private boolean startPrimaryKeyJoinColumn(Attributes attrs)
         throws SAXException {
+        _pkJoinColParent = currentParent();
         Column col = parseColumn(attrs);
         col.setFlag(Column.FLAG_PK_JOIN, true);
         // pk join columns on fields act as field cols
@@ -2051,36 +2070,63 @@ public class XMLPersistenceMappingParser
      * applied when the enclosing element ends; the first foreign key of the
      * join columns that is not the provider default is used, and the
      * foreign-key element of the join table or relation itself overrides it.
-     * Other foreign keys, such as those of a collection table, are ignored.
+     * The same holds for the join columns of a collection table, the map key
+     * join columns with the map-key-foreign-key element and the primary key
+     * join columns with the primary-key-foreign-key element.
      */
     private boolean startJpaForeignKey(MappingTag tag, Attributes attrs) {
         String mode = attrs.getValue("constraint-mode");
         JpaForeignKey fk = new JpaForeignKey(attrs.getValue("name"), (mode == null)
-            ? ConstraintMode.CONSTRAINT : ConstraintMode.valueOf(mode));
+            ? ConstraintMode.CONSTRAINT : ConstraintMode.valueOf(mode),
+            attrs.getValue("foreign-key-definition"));
         Object parent = currentParent();
         if (parent == SECONDARY_TABLE && (tag == FK || tag == PK_FK)) {
             if (fk.mode() == ConstraintMode.CONSTRAINT) {
                 ClassMappingInfo info = ((ClassMapping) currentElement()).getMappingInfo();
                 info.setSecondaryTableForeignKey(_dict.normalize(DBIdentifier.newTable(_secondaryTable,
-                    delimit())), newForeignKey(fk.name()));
+                    delimit())), newForeignKey(fk));
             }
             return true;
         }
         if (tag == PK_FK) {
-            return false;
+            // the primary key foreign key of an entity or a one-to-one relation
+            if (parent instanceof PersistenceStrategy) {
+                _fk = override(_fk, fk);
+            } else if (currentElement() instanceof ClassMapping) {
+                _supJoinFk = override(_supJoinFk, fk);
+            } else {
+                return false;
+            }
+            return true;
         }
         if (tag == INVERSE_FK) {
             _inverseFk = override(_inverseFk, fk);
+            return true;
+        }
+        if (tag == MAP_KEY_FK) {
+            _mapKeyFk = override(_mapKeyFk, fk);
             return true;
         }
         if (parent == JOIN_TABLE) {
             _joinTableFk = override(_joinTableFk, fk);
         } else if (parent == JOIN_COL && _joinColParent == JOIN_TABLE) {
             _joinTableFk = first(_joinTableFk, fk);
+        } else if (parent == COLLECTION_TABLE) {
+            _collTableFk = override(_collTableFk, fk);
+        } else if (parent == JOIN_COL && _joinColParent == COLLECTION_TABLE) {
+            _collTableFk = first(_collTableFk, fk);
+        } else if (parent == MAP_KEY_JOIN_COL) {
+            _mapKeyFk = first(_mapKeyFk, fk);
+        } else if (parent == PK_JOIN_COL && _pkJoinColParent != SECONDARY_TABLE) {
+            if (currentElement() instanceof ClassMapping) {
+                _supJoinFk = first(_supJoinFk, fk);
+            } else {
+                _fk = first(_fk, fk);
+            }
         } else if (parent == COL) {
             // the foreign key of an inverse-join-column
             _inverseFk = first(_inverseFk, fk);
-        } else if (parent == JOIN_COL && _joinColParent != COLLECTION_TABLE) {
+        } else if (parent == JOIN_COL) {
             _fk = first(_fk, fk);
         } else if (parent instanceof PersistenceStrategy || parent == ASSOC_OVERRIDE) {
             _fk = override(_fk, fk);
@@ -2114,27 +2160,33 @@ public class XMLPersistenceMappingParser
             return;
         }
         if (fk.mode() == ConstraintMode.NO_CONSTRAINT) {
+            // also drop a foreign key that an annotation declared
+            info.setForeignKey(null);
             info.setCanForeignKey(false);
             return;
         }
-        info.setForeignKey(newForeignKey(fk.name()));
+        info.setForeignKey(newForeignKey(fk));
     }
 
     /**
-     * Create a foreign key with the given name, if any.
+     * Create a foreign key with the name and definition of the given
+     * standard foreign key, if any.
      */
-    private org.apache.openjpa.jdbc.schema.ForeignKey newForeignKey(String name) {
+    private org.apache.openjpa.jdbc.schema.ForeignKey newForeignKey(JpaForeignKey jpaFk) {
         org.apache.openjpa.jdbc.schema.ForeignKey fk = new org.apache.openjpa.jdbc.schema.ForeignKey();
-        if (!StringUtil.isEmpty(name)) {
-            fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(name, delimit())));
+        if (!StringUtil.isEmpty(jpaFk.name())) {
+            fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(jpaFk.name(), delimit())));
+        }
+        if (!StringUtil.isEmpty(jpaFk.definition())) {
+            fk.setDefinition(jpaFk.definition());
         }
         return fk;
     }
 
     /**
-     * Name and constraint mode of a standard foreign-key element.
+     * Name, constraint mode and definition of a standard foreign-key element.
      */
-    private record JpaForeignKey(String name, ConstraintMode mode) {
+    private record JpaForeignKey(String name, ConstraintMode mode, String definition) {
     }
 
     private boolean startForeignKey(Attributes attrs)

@@ -228,6 +228,7 @@ public class ClassMetaData
     private Boolean _hasPKFieldsFromAbstractClass = null;
     private int[] _pkAndNonPersistentManagedFmdIndexes = null;
     private Boolean inverseManagedFields = null;
+    private Boolean _propertyAccessFields = null;
     private List<FieldMetaData> _mappedByIdFields;
     private boolean _mappedByIdFieldsSet = false;
     private boolean _useSchemaElement = true;
@@ -1743,6 +1744,7 @@ public class ClassMetaData
         _allProxyFields = null;
         _allLrsFields = null;
         _allWholeConvertedFields = null;
+        _propertyAccessFields = null;
         _definedFields = null;
         _listingFields = null;
         _allListingFields = null;
@@ -2894,6 +2896,25 @@ public class ClassMetaData
             inverseManagedFields = res;
         }
         return inverseManagedFields;
+    }
+
+    /**
+     * Whether a persistent field of this type, declared or inherited, uses property access.
+     * The enhancer intercepts the accessor methods of such a field, but not reads of its instance
+     * variable by the entity's own code.
+     */
+    public boolean hasPropertyAccessFields() {
+        if (_propertyAccessFields == null) {
+            boolean res = false;
+            for (FieldMetaData fmd : getFields()) {
+                if (fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT && AccessCode.isProperty(fmd)) {
+                    res = true;
+                    break;
+                }
+            }
+            _propertyAccessFields = res;
+        }
+        return _propertyAccessFields;
     }
 
     public List<FieldMetaData> getMappyedByIdFields() {

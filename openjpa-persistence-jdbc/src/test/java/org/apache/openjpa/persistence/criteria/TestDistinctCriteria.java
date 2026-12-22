@@ -111,6 +111,7 @@ class TestDistinctCriteria extends CriteriaTest {
         TypedQuery<Customer> indistinctQuery = em.createQuery(cq);
         indistinctQuery.setMaxResults(20);
         List<Customer> indistinctResult = indistinctQuery.getResultList();
-        assertEquals(3, indistinctResult.size());
+        // a fetch join returns each customer once (OPENJPA-3175)
+        assertEquals(2, indistinctResult.size());
     }
 }

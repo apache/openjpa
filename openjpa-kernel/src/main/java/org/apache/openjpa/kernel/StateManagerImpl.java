@@ -343,7 +343,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             _meta = sub;
         }
 
-        PersistenceCapable inst = PCRegistry.newInstance(cls, this, _oid, true);
+        // with property access, the entity's own code may read the instance variable of a property
+        // that is not loaded yet, since only the accessor methods are intercepted: keep the values the
+        // constructor assigned (such as an empty collection) instead of resetting them to Java defaults
+        boolean clearFields = !_meta.hasPropertyAccessFields();
+        PersistenceCapable inst = PCRegistry.newInstance(cls, this, _oid, clearFields);
         if (inst == null) {
             // the instance was null: check to see if the instance is
             // abstract (as can sometimes be the case when the
@@ -3309,7 +3313,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     /**
      * Executes pre-clear callbacks, clears all managed fields, and calls the
      * {@link #setLoaded} method with a value of false. Primary key fields
-     * are not cleared.
+     * are not cleared. For a type with property access the fields get the
+     * values the constructor assigns instead of Java defaults.
      */
     void clearFields() {
         if (!isIntercepting())
@@ -3322,12 +3327,25 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
         lock();
         try {
-            // clear non-pk fields
+            // clear non-pk fields; with property access, the entity's own code may read the instance
+            // variables of unloaded properties, so reset them to the values the constructor assigns
+            // (as when the instance was created) instead of Java defaults
             FieldMetaData[] fmds = _meta.getFields();
+            boolean constructorValues = _meta.hasPropertyAccessFields();
+            int[] cleared = new int[fmds.length];
+            int count = 0;
             for (int i = 0; i < fmds.length; i++) {
                 if (!fmds[i].isPrimaryKey() && fmds[i].getManagement()
-                    == FieldMetaData.MANAGE_PERSISTENT)
-                    replaceField(_pc, ClearFieldManager.getInstance(), i);
+                    == FieldMetaData.MANAGE_PERSISTENT) {
+                    if (constructorValues) {
+                        cleared[count++] = i;
+                    } else {
+                        replaceField(_pc, ClearFieldManager.getInstance(), i);
+                    }
+                }
+            }
+            if (count > 0) {
+                _pc.pcCopyFields(_pc.pcNewInstance(this, false), Arrays.copyOf(cleared, count));
             }
 
             // forget version info and impl data so we re-read next time

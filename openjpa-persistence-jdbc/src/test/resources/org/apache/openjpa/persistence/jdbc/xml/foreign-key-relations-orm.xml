@@ -69,6 +69,19 @@
                     </join-column>
                 </collection-table>
             </element-collection>
+            <element-collection name="ranks">
+                <map-key-join-column name="FKX_RANK_KEY">
+                    <foreign-key name="FKX_RANK_INNER_FK"/>
+                </map-key-join-column>
+                <map-key-foreign-key name="FKX_RANK_KEY_FK"/>
+                <column name="FKX_RANK"/>
+                <collection-table name="FKX_HOLDER_RANKS">
+                    <join-column name="FKX_RANKS_HOLDER_ID">
+                        <foreign-key name="FKX_RANKS_INNER_FK"/>
+                    </join-column>
+                    <foreign-key name="FKX_RANKS_FK"/>
+                </collection-table>
+            </element-collection>
             <embedded name="emb">
                 <association-override name="ref">
                     <join-column name="FKX_EMB_REF_ID"/>
@@ -91,10 +104,23 @@
     </entity>
     <entity class="ForeignKeyTarget" metadata-complete="true">
         <table name="FKX_TARGET"/>
+        <inheritance strategy="JOINED"/>
         <attributes>
             <id name="id">
                 <column name="FKX_ID"/>
             </id>
+        </attributes>
+    </entity>
+    <entity class="ForeignKeyChild" metadata-complete="true">
+        <table name="FKX_CHILD"/>
+        <primary-key-join-column name="FKX_CHILD_ID">
+            <foreign-key name="FKX_CHILD_INNER_FK"/>
+        </primary-key-join-column>
+        <primary-key-foreign-key name="FKX_CHILD_FK"/>
+        <attributes>
+            <basic name="label">
+                <column name="FKX_LABEL"/>
+            </basic>
         </attributes>
     </entity>
     <embeddable class="ForeignKeyEmbed" metadata-complete="true">

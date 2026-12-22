@@ -167,6 +167,10 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     // A boolean used to decide whether to filter Class<?> objects submitted by the PCRegistry listener system
     private boolean _filterRegisteredClasses = false;
 
+    // whether the metadata of all persistent types of the unit was parsed to
+    // look for a sequence, so that a missing name does not rescan them
+    private boolean _persistentTypesParsed = false;
+
     // we should skip these types for the enhancement
     private Collection<Class<?>> _typesWithoutEnhancement;
 
@@ -1497,6 +1501,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             _queries.clear();
             _entityGraphs.clear();
             _seqs.clear();
+            _persistentTypesParsed = false;
             _registered.clear();
             _factory.clear();
             _aliases.clear();
@@ -2358,7 +2363,32 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             loadRegisteredClassMetaData(envLoader);
             meta = _seqs.get(name);
         }
+        if (meta == null && !_persistentTypesParsed && !SequenceMetaData.NAME_SYSTEM.equals(name)) {
+            // generator names are global to the persistence unit; the
+            // generator may be declared on a type that is not loaded yet or
+            // whose registration was already processed without parsing it
+            loadPersistentTypeMetaData(envLoader);
+            meta = _seqs.get(name);
+        }
         return meta;
+    }
+
+    /**
+     * Parses the metadata for all persistent types of the unit, once until
+     * the repository is cleared. Types registered later are still parsed by
+     * {@link #loadRegisteredClassMetaData}.
+     */
+    private void loadPersistentTypeMetaData(ClassLoader envLoader) {
+        for (Class<?> type : loadPersistentTypes(false, envLoader)) {
+            try {
+                getMetaData(type, envLoader, false);
+            } catch (MetaDataException me) {
+                if (_log.isWarnEnabled()) {
+                    _log.warn(me);
+                }
+            }
+        }
+        _persistentTypesParsed = true;
     }
 
     /**

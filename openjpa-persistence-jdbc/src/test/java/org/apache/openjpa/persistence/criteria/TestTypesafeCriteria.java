@@ -1153,7 +1153,7 @@ class TestTypesafeCriteria extends CriteriaTest {
             + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
             + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
             "((t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
-            + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
+            + "AND t1.photos_KEY IS NOT NULL)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1236,7 +1236,7 @@ class TestTypesafeCriteria extends CriteriaTest {
             + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
             + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
             "(NOT (t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
-            + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
+            + "AND t1.photos_KEY IS NOT NULL)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);

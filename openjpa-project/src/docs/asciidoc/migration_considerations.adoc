@@ -365,10 +365,44 @@ Such a graph is added to the graphs declared by `@NamedEntityGraph`, and replace
 [[jpa_4.3_XmlForeignKeys]]
 ==== Standard foreign-key elements in mapping files
 The `foreign-key` element of `join-column`, `many-to-one`, `one-to-one`, `one-to-many`, `association-override`, `join-table` and `secondary-table`, the `inverse-foreign-key` element of `join-table` and the `primary-key-foreign-key` element of `secondary-table` in a mapping file are now applied like the `@ForeignKey` annotation in the same place (OPENJPA-3139).
-Foreign keys in other places, such as those of `collection-table`, `primary-key-join-column` and `map-key-join-column`, are ignored, as for the annotation.
-The `name` and `constraint-mode` attributes are used; `foreign-key-definition` and `options` are ignored, as for the annotation.
+The `foreign-key` element of `collection-table`, `primary-key-join-column` and `map-key-join-column` and the `map-key-foreign-key` and `primary-key-foreign-key` elements of an entity or a relation are applied as well, see <<jpa_4.3_ForeignKeyAnnotations>>.
+The `name`, `constraint-mode` and `foreign-key-definition` attributes are used; `options` is ignored.
 Before, a `foreign-key` element failed the mapping, and `inverse-foreign-key` and `primary-key-foreign-key` were ignored.
 The `foreign-key` element of the OpenJPA extension namespace is handled as before.
+
+[[jpa_4.3_ForeignKeyAnnotations]]
+==== ForeignKey annotation in all places and foreign key definitions
+The `@ForeignKey` of `@JoinColumns`, `@CollectionTable`, `@PrimaryKeyJoinColumn`, `@PrimaryKeyJoinColumns`, `@MapKeyJoinColumn`, `@MapKeyJoinColumns` and `@AssociationOverride` is now applied (OPENJPA-3147).
+Before, it was ignored and only the `@ForeignKey` of `@JoinColumn`, `@JoinTable` and `@SecondaryTable` was used.
+A named foreign key is now generated in these places, and `ConstraintMode.NO_CONSTRAINT` now suppresses the foreign key that the mapping defaults would generate.
+The `foreignKeyDefinition` of `@ForeignKey`, and the `foreign-key-definition` attribute of the `foreign-key` element in a mapping file, is now used as the definition of the generated constraint, after the constraint name.
+Before, it was ignored and the constraint was generated from the mapping.
+As before for the `@ForeignKey` of `@JoinColumn`, a named or defined foreign key is written to the generation scripts, but is created in the database only if the mapping defaults make the foreign key physical, for example with `openjpa.jdbc.MappingDefaults` set to `ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict`.
+OpenJPA orders its SQL statements only by physical foreign keys, so a constraint in the database for a logical foreign key could make a flush fail.
+
+[[jpa_4.3_SynchronizeMappingsProperty]]
+==== openjpa.jdbc.SynchronizeMappings in getProperties
+`EntityManager.getProperties()` and `EntityManagerFactory.getProperties()` now return `openjpa.jdbc.SynchronizeMappings` with its default value `"false"` when the persistence unit does not set it or sets it to `false` (OPENJPA-3173).
+Before, the `EntityManager` map held the key with a `null` value and the `EntityManagerFactory` map left it out.
+Creating an `EntityManager` with its own data source name, such as `jakarta.persistence.jtaDataSource` or `openjpa.ConnectionFactoryName`, is now also accepted when `openjpa.jdbc.SynchronizeMappings` is set to `false`; any other value is still rejected.
+
+[[jpa_4.3_CollectionFetchJoinManagedEntities]]
+==== Fetch join over a collection of managed entities
+A query with a fetch join over a collection-valued or map-valued association now returns each root entity once also when the root and the joined collection are already loaded in the persistence context, for example after persisting them with the same [class]``EntityManager`` (OPENJPA-3175).
+Before, such a query returned the root once per joined element in that case, and once when the collection was not loaded yet.
+Section 4.4.5.3 of the Jakarta Persistence 3.2 specification describes the root once per joined element; the Jakarta Persistence 4.0 draft drops that statement, and the Jakarta Persistence TCK expects the root once.
+A query that also joins a collection without `FETCH`, or a query with a set operation such as `UNION`, returns the same results as before.
+Set `openjpa.Compatibility=FetchJoinRootOnce=false` (default ``true``) to keep the behaviour before 4.3.0, which follows the 3.2 text when the entities are managed.
+
+[[jpa_4.3_PropertyAccessUnloadedFields]]
+==== Instance variables of unloaded properties with property access
+For an entity with property access, the instance variable of a property that is not loaded yet, such as a lazy collection, now holds the value the constructor assigns (OPENJPA-3176).
+This applies when the entity is loaded from the database and when its fields are cleared again, for example by a refresh or on the transition to hollow.
+Before, the variable was reset to `null` (or zero), so entity code that reads the variable instead of the getter, such as a `toString()` method, failed with a [class]``NullPointerException``.
+The variable holds the persistent state only once the property is loaded through its getter.
+Until then it holds the constructor value, and changes made through it, such as adding to a collection the constructor created, are not tracked and not written to the database: they are replaced when the getter loads the property.
+Use the getter (or load the property first) to read or change the persistent state, as the specification requires for property access.
+Entities with field access and detached instances are unchanged.
 
 [[jpa_4.3_MapsIdJoinColumns]]
 ==== Columns of an id attribute mapped by @MapsId

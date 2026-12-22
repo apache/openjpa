@@ -121,6 +121,17 @@ restore the behaviour of OpenJPA 4.1.x where one exists.</p>
   the old behaviour
   (<a href='https://issues.apache.org/jira/browse/OPENJPA-3154'>OPENJPA-3154</a>).
   </li>
+  <li>4.3.0: a query with a fetch join over a collection or map now returns
+  the root entity once also when the root and the collection are already
+  loaded in the persistence context, as it does when the collection is not
+  loaded yet. Before, it returned the root once per joined element in that
+  case, as section 4.4.5.3 of the Jakarta Persistence 3.2 specification
+  describes; the Jakarta Persistence 4.0 draft drops that statement, and the TCK expects the root
+  once. Queries that also join a collection without FETCH are unchanged.
+  Set <code>openjpa.Compatibility=FetchJoinRootOnce=false</code>
+  to keep the old behaviour
+  (<a href='https://issues.apache.org/jira/browse/OPENJPA-3175'>OPENJPA-3175</a>).
+  </li>
   <li>An <code>AttributeConverter</code> that declares its attribute or
   database type through a generic superclass or through an interface that
   extends <code>AttributeConverter</code> now maps its attribute to a column
