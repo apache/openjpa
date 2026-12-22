@@ -1033,6 +1033,10 @@ public class ClassMapping
                 DBIdentifier fkName = (fkTemplate != null)
                     ? fkTemplate.getIdentifier() : DBIdentifier.NULL;
                 ForeignKey fk = secTable.addForeignKey(fkName);
+                if (fkTemplate != null) {
+                    fk.setDefinition(fkTemplate.getDefinition());
+                    fk.setOptions(fkTemplate.getOptions());
+                }
                 for (int i = 0; i < secCols.length; i++) {
                     if (secCols[i] != null) {
                         int pkIdx = Math.min(i, primaryPkCols.length - 1);

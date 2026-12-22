@@ -74,6 +74,7 @@ public class NativeJDBCSeq
     private int _increment = 1;
     private int _initial = 1;
     private int _allocate = 50;
+    private String _options = null;
     private Sequence _seq = null;
     private String _select = null;
     private long _nextValue = 0;
@@ -143,6 +144,29 @@ public class NativeJDBCSeq
      */
     public void setIncrement(int increment) {
         _increment = increment;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the sequence, or
+     * null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getSequenceOptions() {
+        return _options;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the sequence, or
+     * null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setSequenceOptions(String options) {
+        _options = options;
+        if (_seq != null) {
+            _seq.setOptions(options);
+        }
     }
 
     @Override
@@ -337,6 +361,7 @@ public class NativeJDBCSeq
         _seq.setInitialValue(_initial);
         _seq.setIncrement(_increment);
         _seq.setAllocate(_allocate);
+        _seq.setOptions(_options);
     }
 
     /**

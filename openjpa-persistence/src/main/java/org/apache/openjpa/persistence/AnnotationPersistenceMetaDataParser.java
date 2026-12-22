@@ -2256,6 +2256,9 @@ public class AnnotationPersistenceMetaDataParser
         meta.setAllocate(allocate);
         meta.setSchema(schema);
         meta.setCatalog(catalog);
+        if (!StringUtil.isEmpty(gen.options())) {
+            meta.setOptions(gen.options());
+        }
         meta.setSource(getSourceFile(), (el instanceof Class) ? el : null,
             SourceTracker.SRC_ANNOTATIONS);
     }

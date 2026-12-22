@@ -59,6 +59,7 @@ public class FieldMappingInfo
         (FieldMappingInfo.class);
 
     private DBIdentifier _tableName = DBIdentifier.NULL;
+    private String _tableOptions = null;
     private boolean _outer = false;
     private Column _orderCol = null;
     private boolean _canOrderCol = true;
@@ -90,6 +91,26 @@ public class FieldMappingInfo
 
     public void setTableIdentifier(DBIdentifier tableName) {
         _tableName = tableName;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the join table or
+     * collection table of this field, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getTableOptions() {
+        return _tableOptions;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the join table or
+     * collection table of this field, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setTableOptions(String options) {
+        _tableOptions = options;
     }
 
     /**
@@ -155,7 +176,7 @@ public class FieldMappingInfo
             tableName = field.getDefiningMapping().getMappingInfo().
                 getSecondaryTableIdentifier(tableName);
 
-        return createTable(field, new TableDefaults() {
+        Table created = createTable(field, new TableDefaults() {
             @Override
             public String get(Schema schema) {
                 // delay this so that we don't do schema reflection for unique
@@ -169,6 +190,10 @@ public class FieldMappingInfo
                     getTableIdentifier(field, schema);
             }
         }, schemaName, tableName, adapt);
+        if (created != null && _tableOptions != null) {
+            created.setOptions(_tableOptions);
+        }
+        return created;
     }
 
     public ForeignKey getJoinForeignKey (final FieldMapping field, Table table,
@@ -192,6 +217,8 @@ public class FieldMappingInfo
 
     public ForeignKey getJoin(final FieldMapping field, Table table,
             boolean adapt, List<Column> cols) {
+        // the foreign key given for the secondary table of the field, if any
+        ForeignKey secondaryFk = null;
         if (cols.isEmpty()) {
         	ClassMapping mapping;
         	if (field.isEmbedded() &&
@@ -201,14 +228,31 @@ public class FieldMappingInfo
         	} else {
         		mapping = field.getDefiningMapping();
         	}
-            cols = mapping.getMappingInfo().
-                getSecondaryTableJoinColumns(_tableName);
+            ClassMappingInfo cinfo = mapping.getMappingInfo();
+            cols = cinfo.getSecondaryTableJoinColumns(_tableName);
+            if (!DBIdentifier.isNull(_tableName)) {
+                secondaryFk = cinfo.getSecondaryTableForeignKey(
+                    cinfo.getSecondaryTableIdentifier(_tableName));
+            }
         }
+        final ForeignKey secondaryTemplate = secondaryFk;
         ForeignKeyDefaults def = new ForeignKeyDefaults() {
             @Override
             public ForeignKey get(Table local, Table foreign, boolean inverse) {
-                return field.getMappingRepository().getMappingDefaults().
+                ForeignKey fk = field.getMappingRepository().getMappingDefaults().
                     getJoinForeignKey(field, local, foreign);
+                if (secondaryTemplate == null) {
+                    return fk;
+                }
+                // apply the name, definition and options of the foreign key
+                // of the secondary table
+                if (fk == null) {
+                    fk = new ForeignKey();
+                }
+                fk.setIdentifier(secondaryTemplate.getIdentifier());
+                fk.setDefinition(secondaryTemplate.getDefinition());
+                fk.setOptions(secondaryTemplate.getOptions());
+                return fk;
             }
 
             @Override
@@ -350,6 +394,7 @@ public class FieldMappingInfo
                 idx = table.addIndex(name);
                 idx.setUnique(template.isUnique());
                 idx.setColumns(cols);
+                idx.setOptions(template.getOptions());
                 for (Column col : cols) {
                     if (template.isColumnDescending(col)) {
                         idx.setColumnSortDirection(col.getIdentifier(), true);
@@ -524,8 +569,12 @@ public class FieldMappingInfo
             return;
 
         FieldMappingInfo finfo = (FieldMappingInfo) info;
-        if (DBIdentifier.isNull(_tableName))
+        if (DBIdentifier.isNull(_tableName)) {
             _tableName = finfo.getTableIdentifier();
+            if (_tableOptions == null) {
+                _tableOptions = finfo.getTableOptions();
+            }
+        }
         if (!_outer)
             _outer = finfo.isJoinOuter();
         if (_joinTableIndexes == null && finfo._joinTableIndexes != null) {

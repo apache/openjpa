@@ -236,6 +236,7 @@ public class Schema
         }
 
         copy.importPrimaryKey(table.getPrimaryKey());
+        copy.setOptions(table.getOptions());
         return copy;
     }
 
@@ -329,6 +330,7 @@ public class Schema
         copy.setInitialValue(seq.getInitialValue());
         copy.setIncrement(seq.getIncrement());
         copy.setAllocate(seq.getAllocate());
+        copy.setOptions(seq.getOptions());
         return copy;
     }
 

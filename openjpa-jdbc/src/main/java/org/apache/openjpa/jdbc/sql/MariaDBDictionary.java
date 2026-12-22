@@ -264,8 +264,8 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * statements return 100 and then 107.
      */
     @Override
-    public String[] getCreateSequenceSQL(Sequence seq) {
-        String[] sql = super.getCreateSequenceSQL(seq);
+    protected String[] buildCreateSequenceSQL(Sequence seq) {
+        String[] sql = super.buildCreateSequenceSQL(seq);
         if (sql != null) {
             for (int i = 0; i < sql.length; i++) {
                 sql[i] = sql[i] + " NOCACHE";

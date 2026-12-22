@@ -82,6 +82,7 @@ public class SequenceMapping extends SequenceMetaData {
     private String _primaryKeyValue = null;
     private DBIdentifier[] _uniqueColumns   = null;
     private DBIdentifier _uniqueConstraintName = DBIdentifier.NULL;
+    private String _uniqueConstraintOptions = null;
     private List<Index> _indexes = null;
 
     /**
@@ -282,6 +283,16 @@ public class SequenceMapping extends SequenceMetaData {
                     tableSeq.addIndex(idx);
                 }
             }
+            if (getOptions() != null) {
+                if (seq instanceof TableJDBCSeq tableSeq) {
+                    tableSeq.setTableOptions(getOptions());
+                } else if (seq instanceof NativeJDBCSeq nativeSeq) {
+                    nativeSeq.setSequenceOptions(getOptions());
+                }
+            }
+            if (_uniqueConstraintOptions != null && seq instanceof TableJDBCSeq tableSeq) {
+                tableSeq.setUniqueConstraintOptions(_uniqueConstraintOptions);
+            }
             return seq;
         }
         JDBCConfiguration conf = (JDBCConfiguration) getRepository().getConfiguration();
@@ -374,6 +385,7 @@ public class SequenceMapping extends SequenceMetaData {
         sub.setPrimaryKeyColumnIdentifier(getPrimaryKeyColumnIdentifier());
         sub.setUniqueColumnsIdentifier(getUniqueColumnsIdentifier());
         sub.setUniqueConstraintIdentifier(getUniqueConstraintIdentifier());
+        sub.setUniqueConstraintOptions(getUniqueConstraintOptions());
         sub.setSource(getSourceFile(), getSourceScope(), getSourceType());
         return sub;
     }
@@ -481,5 +493,25 @@ public class SequenceMapping extends SequenceMetaData {
     public DBIdentifier getUniqueConstraintIdentifier() {
         return _uniqueConstraintName == null ? DBIdentifier.NULL : _uniqueConstraintName;
 
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the unique constraint
+     * of the sequence table, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getUniqueConstraintOptions() {
+        return _uniqueConstraintOptions;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the unique constraint
+     * of the sequence table, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setUniqueConstraintOptions(String options) {
+        _uniqueConstraintOptions = options;
     }
 }

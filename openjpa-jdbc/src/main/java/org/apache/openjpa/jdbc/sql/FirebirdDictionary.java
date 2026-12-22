@@ -328,7 +328,7 @@ public class FirebirdDictionary
      * an appropriate <code>ALTER</code> statement.
      */
     @Override
-    public String[] getCreateSequenceSQL(Sequence seq) {
+    protected String[] buildCreateSequenceSQL(Sequence seq) {
         String seqName =
             checkNameLength(getFullName(seq), maxTableNameLength,
                 "long-seq-name");

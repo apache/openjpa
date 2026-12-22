@@ -38,6 +38,7 @@ public abstract class Constraint extends ReferenceCounter {
     private DBIdentifier _schemaName = DBIdentifier.NULL;
     private DBIdentifier _columnName = DBIdentifier.NULL;
     private boolean _deferred = false;
+    private String _options = null;
 
     /**
      * Default constructor.
@@ -168,6 +169,28 @@ public abstract class Constraint extends ReferenceCounter {
         if (getTable() != null)
             throw new IllegalStateException();
         _columnName = name;
+    }
+
+    /**
+     * A SQL fragment appended to the generated DDL of the constraint, such as
+     * given by the options of the JPA Index, UniqueConstraint or ForeignKey
+     * annotation, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getOptions() {
+        return _options;
+    }
+
+    /**
+     * A SQL fragment appended to the generated DDL of the constraint, such as
+     * given by the options of the JPA Index, UniqueConstraint or ForeignKey
+     * annotation, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setOptions(String options) {
+        _options = options;
     }
 
     /**

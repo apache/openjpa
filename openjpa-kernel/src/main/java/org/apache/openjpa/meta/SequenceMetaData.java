@@ -94,6 +94,7 @@ public class SequenceMetaData
     private int _initial = -1;
     private String _schema = null;
     private String _catalog = null;
+    private String _options = null;
 
     // instantiated lazily
     private transient Seq _instance = null;
@@ -378,6 +379,26 @@ public class SequenceMetaData
 
     public String getCatalog() {
         return _catalog;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the database
+     * sequence or table that backs this sequence, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getOptions() {
+        return _options;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the database
+     * sequence or table that backs this sequence, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setOptions(String options) {
+        _options = options;
     }
 
     /**

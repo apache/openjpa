@@ -4976,9 +4976,27 @@ public class DBDictionary
     /**
      * Return a series of SQL statements to create the given sequence. Returns
      * <code>CREATE SEQUENCE &lt;sequence name&gt;[ START WITH &lt;start&gt;]
-     * [ INCREMENT BY &lt;increment&gt;]</code> by default.
+     * [ INCREMENT BY &lt;increment&gt;]</code> by default. The options of the
+     * sequence, if any, are appended to the first statement.
      */
     public String[] getCreateSequenceSQL(Sequence seq) {
+        String[] sql = buildCreateSequenceSQL(seq);
+        if (sql != null && sql.length > 0 && !StringUtil.isEmpty(seq.getOptions())) {
+            sql[0] = sql[0] + " " + seq.getOptions();
+        }
+        return sql;
+    }
+
+    /**
+     * Return a series of SQL statements to create the given sequence, without
+     * the options of the sequence, which {@link #getCreateSequenceSQL} appends
+     * to the first statement. Override this method rather than
+     * {@link #getCreateSequenceSQL} so the options stay at the end of the
+     * <code>CREATE SEQUENCE</code> statement.
+     *
+     * @since 4.3.0
+     */
+    protected String[] buildCreateSequenceSQL(Sequence seq) {
         return commonCreateAlterSequenceSQL(seq, true);
     }
 
@@ -5074,6 +5092,9 @@ public class DBDictionary
                 buf.append(" DESC");
         }
         buf.append(")");
+        if (!StringUtil.isEmpty(index.getOptions())) {
+            buf.append(" ").append(index.getOptions());
+        }
 
         return new String[]{ buf.toString() };
     }
@@ -5254,7 +5275,11 @@ public class DBDictionary
         if (fk.getColumns().length > 0 && !supportsForeignKeysComposite)
             return null;
         if (fk.getDefinition() != null) {
-            return getForeignKeyDefinitionSQL(fk);
+            String sql = getForeignKeyDefinitionSQL(fk);
+            if (!StringUtil.isEmpty(fk.getOptions())) {
+                sql = sql + " " + fk.getOptions();
+            }
+            return sql;
         }
         // Skip logical FKs (ACTION_NONE) unless they have an explicit name
         // from a JPA @ForeignKey annotation, which signals a physical constraint.
@@ -5303,6 +5328,9 @@ public class DBDictionary
         if (!DBIdentifier.isNull(fk.getIdentifier())
             && CONS_NAME_AFTER.equals(constraintNameMode))
             buf.append(" CONSTRAINT ").append(toDBName(fk.getIdentifier()));
+        if (!StringUtil.isEmpty(fk.getOptions())) {
+            buf.append(" ").append(fk.getOptions());
+        }
         return buf.toString();
     }
 
@@ -5424,6 +5452,9 @@ public class DBDictionary
         if (!DBIdentifier.isNull(unq.getIdentifier())
             && CONS_NAME_AFTER.equals(constraintNameMode))
             buf.append(" CONSTRAINT ").append(toDBName(unq.getIdentifier()));
+        if (!StringUtil.isEmpty(unq.getOptions())) {
+            buf.append(" ").append(unq.getOptions());
+        }
         return buf.toString();
     }
 

@@ -695,6 +695,7 @@ public class Table
         ForeignKey copy = addForeignKey(fk.getIdentifier());
         copy.setDeleteAction(fk.getDeleteAction());
         copy.setDefinition(fk.getDefinition());
+        copy.setOptions(fk.getOptions());
 
         Schema schema = getSchema();
         if (schema != null && schema.getSchemaGroup() != null) {
@@ -809,6 +810,7 @@ public class Table
 
         Index copy = addIndex(idx.getIdentifier());
         copy.setUnique(idx.isUnique());
+        copy.setOptions(idx.getOptions());
 
         Column[] cols = idx.getColumns();
         for (Column col : cols) {
@@ -900,6 +902,7 @@ public class Table
 
         Unique copy = addUnique(unq.getIdentifier());
         copy.setDeferred(unq.isDeferred());
+        copy.setOptions(unq.getOptions());
 
         Column[] cols = unq.getColumns();
         for (Column col : cols) {

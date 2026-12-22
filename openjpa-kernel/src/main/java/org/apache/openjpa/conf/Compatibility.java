@@ -99,6 +99,7 @@ public class Compatibility {
     private boolean _convertBasicMapKeyAndValue = true; // OPENJPA-3154
     private boolean _fetchJoinRootOnce = true; // OPENJPA-3175
     private boolean _mapsIdColumnsNamedAfterIdAttribute = false; // OPENJPA-2485
+    private boolean _secondaryTablesUseTableOptions = false; // OPENJPA-3146
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1389,5 +1390,28 @@ public class Compatibility {
      */
     public void setMapsIdColumnsNamedAfterIdAttribute(boolean b) {
         _mapsIdColumnsNamedAfterIdAttribute = b;
+    }
+
+    /**
+     * Whether a secondary table that has no options of its own gets the
+     * options of the primary table of the entity in its generated DDL, as in
+     * 4.2.0. Defaults to false: as the specification requires, a secondary
+     * table only gets the options of its <code>SecondaryTable</code>.
+     *
+     * @since 4.3.0
+     */
+    public boolean getSecondaryTablesUseTableOptions() {
+        return _secondaryTablesUseTableOptions;
+    }
+
+    /**
+     * Whether a secondary table without options of its own gets the options
+     * of the primary table.
+     *
+     * @see #getSecondaryTablesUseTableOptions
+     * @since 4.3.0
+     */
+    public void setSecondaryTablesUseTableOptions(boolean b) {
+        _secondaryTablesUseTableOptions = b;
     }
 }

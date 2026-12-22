@@ -96,6 +96,8 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     private DBIdentifier _pkColumnName = DBIdentifier.newColumn("ID");
     private DBIdentifier[] _uniqueColumnNames;
     private DBIdentifier _uniqueConstraintName = DBIdentifier.NULL;
+    private String _tableOptions = null;
+    private String _uniqueConstraintOptions = null;
 
     private Column _seqColumn = null;
     private Column _pkColumn = null;
@@ -441,6 +443,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         Schema schema = group.addSchema(schemaName);
 
         Table table = schema.addTable(tableName);
+        table.setOptions(_tableOptions);
         _pkColumn = addPrimaryKeyColumn(table);
         PrimaryKey pk = table.addPrimaryKey();
         pk.addColumn(_pkColumn);
@@ -458,6 +461,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                 uniqueName = dict.getValidUniqueName(DBIdentifier.newConstraint("UNQ"), table);
             }
     		Unique u = table.addUnique(uniqueName);
+            u.setOptions(_uniqueConstraintOptions);
     		for (DBIdentifier columnName : _uniqueColumnNames) {
     			if (!table.containsColumn(columnName, _conf.getDBDictionaryInstance()))
                     throw new UserException(_loc.get("unique-missing-column",
@@ -468,6 +472,54 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     		}
         }
 
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the sequence table,
+     * or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getTableOptions() {
+        return _tableOptions;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the sequence table,
+     * or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setTableOptions(String options) {
+        _tableOptions = options;
+        if (_pkColumn != null) {
+            _pkColumn.getTable().setOptions(options);
+        }
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the unique constraint
+     * of the sequence table, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public String getUniqueConstraintOptions() {
+        return _uniqueConstraintOptions;
+    }
+
+    /**
+     * The SQL fragment appended to the generated DDL of the unique constraint
+     * of the sequence table, or null if none.
+     *
+     * @since 4.3.0
+     */
+    public void setUniqueConstraintOptions(String options) {
+        _uniqueConstraintOptions = options;
+        if (_pkColumn != null) {
+            for (Unique unq : _pkColumn.getTable().getUniques()) {
+                unq.setOptions(options);
+            }
+        }
     }
 
     /**
@@ -499,6 +551,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         Index idx = table.addIndex(name);
         idx.setUnique(template.isUnique());
         idx.setColumns(cols);
+        idx.setOptions(template.getOptions());
         for (Column col : cols) {
             if (template.isColumnDescending(col)) {
                 idx.setColumnSortDirection(col.getIdentifier(), true);
