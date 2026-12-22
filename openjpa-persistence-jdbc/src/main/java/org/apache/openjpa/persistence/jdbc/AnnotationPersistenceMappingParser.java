@@ -458,12 +458,11 @@ public class AnnotationPersistenceMappingParser
                     parseInheritance(cm, (Inheritance) anno);
                     break;
                 case PK_JOIN_COL:
-                    parsePrimaryKeyJoinColumns(cm, (PrimaryKeyJoinColumn) anno);
+                    parsePrimaryKeyJoinColumns(cm, null, (PrimaryKeyJoinColumn) anno);
                     break;
                 case PK_JOIN_COLS:
-                    parsePrimaryKeyJoinColumns(cm,
-                        ((PrimaryKeyJoinColumns) anno).
-                            value());
+                    PrimaryKeyJoinColumns pkJoins = (PrimaryKeyJoinColumns) anno;
+                    parsePrimaryKeyJoinColumns(cm, pkJoins.foreignKey(), pkJoins.value());
                     break;
                 case SECONDARY_TABLE:
                     parseSecondaryTables(cm, (SecondaryTable) anno);
@@ -581,6 +580,7 @@ public class AnnotationPersistenceMappingParser
                     jcols.add(newColumn(scol));
                 }
                 setColumns(sup, sup.getValueInfo(), jcols, unique);
+                parseJpaForeignKey(sup.getValueInfo(), assoc.foreignKey(), scols);
             } else if (joinTbl != null) {
                 parseJoinTable(sup, joinTbl);
             }
@@ -617,14 +617,16 @@ public class AnnotationPersistenceMappingParser
     }
 
     /**
-     * Parse inheritance @PrimaryKeyJoinColumn(s).
+     * Parse inheritance @PrimaryKeyJoinColumn(s) and the foreign key of
+     * the enclosing @PrimaryKeyJoinColumns, if any.
      */
     private void parsePrimaryKeyJoinColumns(ClassMapping cm,
-        PrimaryKeyJoinColumn... joins) {
+        jakarta.persistence.ForeignKey fk, PrimaryKeyJoinColumn... joins) {
         List<Column> cols = new ArrayList<>(joins.length);
         for (PrimaryKeyJoinColumn join : joins)
             cols.add(newColumn(join));
         cm.getMappingInfo().setColumns(cols);
+        parseJpaForeignKey(cm.getMappingInfo(), fk, joins);
     }
 
     /**
@@ -670,12 +672,7 @@ public class AnnotationPersistenceMappingParser
             jakarta.persistence.ForeignKey jpaFk = table.foreignKey();
             if (jpaFk != null
                 && jpaFk.value() == ConstraintMode.CONSTRAINT) {
-                org.apache.openjpa.jdbc.schema.ForeignKey fk =
-                    new org.apache.openjpa.jdbc.schema.ForeignKey();
-                if (!StringUtil.isEmpty(jpaFk.name()))
-                    fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(
-                        jpaFk.name(), delimit())));
-                info.setSecondaryTableForeignKey(sName, fk);
+                info.setSecondaryTableForeignKey(sName, newForeignKey(jpaFk));
             }
             addUniqueConstraints(sName.getName(), cm, info, table.uniqueConstraints());
             addIndices(sName.getName(), cm, info, table.indexes());
@@ -1081,18 +1078,66 @@ public class AnnotationPersistenceMappingParser
             return;
         ConstraintMode mode = jpaFk.value();
         if (mode == ConstraintMode.NO_CONSTRAINT) {
+            // also drop the foreign key of a join column it overrides
+            info.setForeignKey(null);
             info.setCanForeignKey(false);
             return;
         }
         if (mode == ConstraintMode.PROVIDER_DEFAULT)
             return;
         // ConstraintMode.CONSTRAINT — create a named physical FK
+        info.setForeignKey(newForeignKey(jpaFk));
+    }
+
+    /**
+     * Apply the given JPA standard foreign key of an annotation that groups
+     * join columns, or if it is absent or the provider default, the first
+     * foreign key of the join columns that is not the provider default.
+     *
+     * @param jpaFk the foreign key of the grouping annotation, or null
+     * @param joins @JoinColumn, @PrimaryKeyJoinColumn or @MapKeyJoinColumn
+     * annotations
+     */
+    private void parseJpaForeignKey(MappingInfo info,
+        jakarta.persistence.ForeignKey jpaFk, Annotation... joins) {
+        if (jpaFk == null || jpaFk.value() == ConstraintMode.PROVIDER_DEFAULT) {
+            jpaFk = null;
+            for (Annotation join : joins) {
+                jakarta.persistence.ForeignKey joinFk;
+                if (join instanceof JoinColumn jc) {
+                    joinFk = jc.foreignKey();
+                } else if (join instanceof PrimaryKeyJoinColumn pkjc) {
+                    joinFk = pkjc.foreignKey();
+                } else if (join instanceof MapKeyJoinColumn mkjc) {
+                    joinFk = mkjc.foreignKey();
+                } else {
+                    throw new InternalException();
+                }
+                if (joinFk.value() != ConstraintMode.PROVIDER_DEFAULT) {
+                    jpaFk = joinFk;
+                    break;
+                }
+            }
+        }
+        parseJpaForeignKey(info, jpaFk);
+    }
+
+    /**
+     * Create a schema foreign key with the name and definition of the given
+     * JPA standard foreign key.
+     */
+    private org.apache.openjpa.jdbc.schema.ForeignKey newForeignKey(
+        jakarta.persistence.ForeignKey jpaFk) {
         org.apache.openjpa.jdbc.schema.ForeignKey fk =
             new org.apache.openjpa.jdbc.schema.ForeignKey();
-        if (!StringUtil.isEmpty(jpaFk.name()))
+        if (!StringUtil.isEmpty(jpaFk.name())) {
             fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(jpaFk.name(),
                 delimit())));
-        info.setForeignKey(fk);
+        }
+        if (!StringUtil.isEmpty(jpaFk.foreignKeyDefinition())) {
+            fk.setDefinition(jpaFk.foreignKeyDefinition());
+        }
+        return fk;
     }
 
     void assertDefault(ForeignKey fk) {
@@ -1431,7 +1476,9 @@ public class AnnotationPersistenceMappingParser
                     parseJoinColumns(fm, fm.getValueInfo(), true, (JoinColumn) anno);
                     break;
                 case JOIN_COLS:
-                    parseJoinColumns(fm, fm.getValueInfo(), true, ((JoinColumns) anno).value());
+                    JoinColumns joins = (JoinColumns) anno;
+                    parseJoinColumns(fm, fm.getValueInfo(), true, joins.value());
+                    parseJpaForeignKey(fm.getValueInfo(), joins.foreignKey());
                     break;
                 case JOIN_TABLE:
                     parseJoinTable(fm, (JoinTable) anno);
@@ -1485,19 +1532,18 @@ public class AnnotationPersistenceMappingParser
                     parseMapKeyEnumerated(fm, (MapKeyEnumerated) anno);
                     break;
                 case MAP_KEY_JOIN_COL:
-                    parseMapKeyJoinColumns(fm, (MapKeyJoinColumn) anno);
+                    parseMapKeyJoinColumns(fm, null, (MapKeyJoinColumn) anno);
                     break;
                 case MAP_KEY_JOIN_COLS:
-                    parseMapKeyJoinColumns(fm,
-                        ((MapKeyJoinColumns) anno).value());
+                    MapKeyJoinColumns keyJoins = (MapKeyJoinColumns) anno;
+                    parseMapKeyJoinColumns(fm, keyJoins.foreignKey(), keyJoins.value());
                     break;
                 case PK_JOIN_COL:
-                    parsePrimaryKeyJoinColumns(fm, (PrimaryKeyJoinColumn) anno);
+                    parsePrimaryKeyJoinColumns(fm, null, (PrimaryKeyJoinColumn) anno);
                     break;
                 case PK_JOIN_COLS:
-                    parsePrimaryKeyJoinColumns(fm,
-                        ((PrimaryKeyJoinColumns) anno).
-                            value());
+                    PrimaryKeyJoinColumns pkJoins = (PrimaryKeyJoinColumns) anno;
+                    parsePrimaryKeyJoinColumns(fm, pkJoins.foreignKey(), pkJoins.value());
                     break;
                 case TABLE_GEN:
                     parseTableGenerator(el, (TableGenerator) anno);
@@ -1671,6 +1717,7 @@ public class AnnotationPersistenceMappingParser
                     jcols.add(newColumn(ecol));
                 }
                 setColumns(efm, efm.getValueInfo(), jcols, unique);
+                parseJpaForeignKey(efm.getValueInfo(), assoc.foreignKey(), ecols);
             } else if (joinTbl != null) {
                 parseJoinTable(efm, joinTbl);
             }
@@ -2115,15 +2162,7 @@ public class AnnotationPersistenceMappingParser
         }
 
         setColumns(fm, info, cols, unique);
-        // Parse @ForeignKey on @JoinColumn(s) — use the first explicit one
-        for (JoinColumn join : joins) {
-            jakarta.persistence.ForeignKey jpaFk = join.foreignKey();
-            if (jpaFk != null
-                && jpaFk.value() != ConstraintMode.PROVIDER_DEFAULT) {
-                parseJpaForeignKey(info, jpaFk);
-                break;
-            }
-        }
+        parseJpaForeignKey(info, null, joins);
         if (!DBIdentifier.isNull(sSecondary))
             fm.getMappingInfo().setTableIdentifier(sSecondary);
         String mappedByIdValue = fm.getMappedByIdValue();
@@ -2221,14 +2260,16 @@ public class AnnotationPersistenceMappingParser
     }
 
     /**
-     * Parse given @PrimaryKeyJoinColumn annotations.
+     * Parse given @PrimaryKeyJoinColumn annotations and the foreign key of
+     * the enclosing @PrimaryKeyJoinColumns, if any.
      */
     private void parsePrimaryKeyJoinColumns(FieldMapping fm,
-        PrimaryKeyJoinColumn... joins) {
+        jakarta.persistence.ForeignKey fk, PrimaryKeyJoinColumn... joins) {
         List<Column> cols = new ArrayList<>(joins.length);
         for (PrimaryKeyJoinColumn join : joins)
             cols.add(newColumn(join));
         setColumns(fm, fm.getValueInfo(), cols, 0);
+        parseJpaForeignKey(fm.getValueInfo(), fk, joins);
     }
 
     /**
@@ -2368,6 +2409,7 @@ public class AnnotationPersistenceMappingParser
         info.setTableIdentifier(tblName);
         //ctbl.catalog()
         parseJoinColumns(fm, fm.getMappingInfo(), false, ctbl.joinColumns());
+        parseJpaForeignKey(info, ctbl.foreignKey());
         addUniqueConstraints(info.getTableIdentifier().getName(), fm.getDefiningMetaData(),
             info, ctbl.uniqueConstraints());
         addIndices(info.getTableIdentifier().getName(), fm, info, ctbl.indexes());
@@ -2500,10 +2542,11 @@ public class AnnotationPersistenceMappingParser
     }
 
     /**
-     * Parse @MapKeyJoinColumn(s).
+     * Parse @MapKeyJoinColumn(s) and the foreign key of the enclosing
+     * @MapKeyJoinColumns, if any.
      */
     private void parseMapKeyJoinColumns(FieldMapping fm,
-            MapKeyJoinColumn... joins) {
+            jakarta.persistence.ForeignKey fk, MapKeyJoinColumn... joins) {
         if (joins.length == 0)
             return;
 
@@ -2514,6 +2557,7 @@ public class AnnotationPersistenceMappingParser
             unique |= (join.unique()) ? TRUE : FALSE;
         }
         setColumns(fm, fm.getKeyMapping().getValueInfo(), cols, unique);
+        parseJpaForeignKey(fm.getKeyMapping().getValueInfo(), fk, joins);
     }
 
     /**

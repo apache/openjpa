@@ -18,7 +18,9 @@
  */
 package org.apache.openjpa.persistence.jdbc.xml;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import jakarta.persistence.ElementCollection;
@@ -56,6 +58,9 @@ public class ForeignKeyHolder extends ForeignKeyBase {
 
     @ElementCollection
     private Set<String> tags = new HashSet<>();
+
+    @ElementCollection
+    private Map<ForeignKeyTarget, String> ranks = new HashMap<>();
 
     public long getId() {
         return id;
@@ -111,5 +116,13 @@ public class ForeignKeyHolder extends ForeignKeyBase {
 
     public void setTags(Set<String> tags) {
         this.tags = tags;
+    }
+
+    public Map<ForeignKeyTarget, String> getRanks() {
+        return ranks;
+    }
+
+    public void setRanks(Map<ForeignKeyTarget, String> ranks) {
+        this.ranks = ranks;
     }
 }
