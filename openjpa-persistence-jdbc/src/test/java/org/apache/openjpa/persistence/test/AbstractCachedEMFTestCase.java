@@ -53,7 +53,7 @@ public abstract class AbstractCachedEMFTestCase extends AbstractPersistenceTestC
         if (_fresh || oemf == null || !oemf.isOpen()) {
             oemf = super.createNamedEMF(pu, props);
             if (!_fresh) {
-                _emfs.put(key, oemf);
+                cache(key, oemf);
             }
         }
         _fresh = false;
@@ -68,11 +68,20 @@ public abstract class AbstractCachedEMFTestCase extends AbstractPersistenceTestC
         if (_fresh || oemf == null || !oemf.isOpen()) {
             oemf = super.createNamedOpenJPAEMF(pu, res, props);
             if (!_fresh) {
-                _emfs.put(key, oemf);
+                cache(key, oemf);
             }
         }
         _fresh = false;
         return oemf;
+    }
+
+    /**
+     * Drops the closed factories before adding the new one. They would count towards the size of the cache, and the
+     * factory that the running test still uses could be closed in their place, without its data being cleared.
+     */
+    private static void cache(EMFKey key, OpenJPAEntityManagerFactorySPI oemf) {
+        _emfs.values().removeIf(cached -> !cached.isOpen());
+        _emfs.put(key, oemf);
     }
 
     private static class FixedMap<K, V> extends LinkedHashMap<K, V> {
