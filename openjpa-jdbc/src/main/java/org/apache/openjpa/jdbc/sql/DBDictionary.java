@@ -5253,6 +5253,9 @@ public class DBDictionary
             return null;
         if (fk.getColumns().length > 0 && !supportsForeignKeysComposite)
             return null;
+        if (fk.getDefinition() != null) {
+            return getForeignKeyDefinitionSQL(fk);
+        }
         // Skip logical FKs (ACTION_NONE) unless they have an explicit name
         // from a JPA @ForeignKey annotation, which signals a physical constraint.
         if (fk.getDeleteAction() == ForeignKey.ACTION_NONE
@@ -5301,6 +5304,27 @@ public class DBDictionary
             && CONS_NAME_AFTER.equals(constraintNameMode))
             buf.append(" CONSTRAINT ").append(toDBName(fk.getIdentifier()));
         return buf.toString();
+    }
+
+    /**
+     * Return the declaration SQL for the given foreign key that has a
+     * user-given definition, such as the foreignKeyDefinition of the JPA
+     * ForeignKey annotation. The definition is used as given and is preceded
+     * or followed by the constraint name according to
+     * {@link #constraintNameMode}.
+     *
+     * @since 4.3.0
+     */
+    protected String getForeignKeyDefinitionSQL(ForeignKey fk) {
+        if (DBIdentifier.isNull(fk.getIdentifier())
+            || CONS_NAME_MID.equals(constraintNameMode)) {
+            return fk.getDefinition();
+        }
+        String name = toDBName(fk.getIdentifier());
+        if (CONS_NAME_AFTER.equals(constraintNameMode)) {
+            return fk.getDefinition() + " CONSTRAINT " + name;
+        }
+        return "CONSTRAINT " + name + " " + fk.getDefinition();
     }
 
     /**

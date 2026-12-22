@@ -505,6 +505,8 @@ void subselect_identification_variable_declaration(): { }
 void subquery_from_item() : { }
 {
     LOOKAHEAD(collection_member_declaration()) collection_member_declaration()
+	| LOOKAHEAD(treated_derived_path_declaration()) treated_derived_path_declaration()
+		(LOOKAHEAD(inner_join()) inner_join() | LOOKAHEAD(outer_join()) outer_join())*
 	| LOOKAHEAD(subselect_identification_variable_declaration()) subselect_identification_variable_declaration()
 }
 
@@ -513,6 +515,14 @@ void inner_join() #INNERJOIN : { }
 	// JPA 3.2: the target is a path or an entity name (range_join)
 	[<INNER>] <JOIN> (LOOKAHEAD(treat_join_path()) treat_join_path() | LOOKAHEAD(path()) path() | abstract_schema_name()) [LOOKAHEAD(1)<AS>] identification_variable()
 	[LOOKAHEAD(<ON>) join_on_clause()]
+}
+
+
+void treated_derived_path_declaration() #INNERJOIN : { }
+{
+	// a treated derived path of a subquery FROM clause, such as
+	// "TREAT(d AS SpecialDept).head h", is synonymous with an inner join
+	treat_path() [LOOKAHEAD(1)<AS>] identification_variable()
 }
 
 
@@ -544,13 +554,13 @@ void fetch_join() : { }
 
 void outer_fetch_join() #OUTERFETCHJOIN : { }
 {
-	<LEFT> [<OUTER>] <JOIN> <FETCH> path()
+	<LEFT> [<OUTER>] <JOIN> <FETCH> (LOOKAHEAD(treat_join_path()) treat_join_path() | path())
 }
 
 
 void inner_fetch_join() #INNERFETCHJOIN : { }
 {
-	[<INNER>] <JOIN> <FETCH> path()
+	[<INNER>] <JOIN> <FETCH> (LOOKAHEAD(treat_join_path()) treat_join_path() | path())
 }
 
 
@@ -569,8 +579,9 @@ void treat_join_path() #TREATJOIN : { }
 
 void treat_path() #TREATPATH : { }
 {
-	// TREAT(identifier AS Type).field... - used in WHERE/SELECT clauses
-	<TREAT> "(" identification_variable() <AS> abstract_schema_name() ")" (LOOKAHEAD(2) <DOT> path_component())+
+	// TREAT(identifier AS Type).field... or TREAT(path AS Type).field...
+	// - used in WHERE/SELECT clauses
+	<TREAT> "(" (LOOKAHEAD(path()) path() | identification_variable()) <AS> abstract_schema_name() ")" (LOOKAHEAD(2) <DOT> path_component())+
 }
 
 
@@ -874,7 +885,10 @@ void between_expression() #BETWEEN : { }
 
 void in_expression() #IN : { }
 {
-	(LOOKAHEAD(path()) path() | scalar_function() | function_invocation() | type_discriminator()
+	(LOOKAHEAD(path()) path() | LOOKAHEAD(treat_path()) treat_path()
+	| LOOKAHEAD(qualified_path()) qualified_path()
+	| LOOKAHEAD(general_identification_variable()) general_identification_variable()
+	| scalar_function() | function_invocation() | type_discriminator()
 	| identification_variable()) [ LOOKAHEAD(1) <NOT> { jjtThis.not = true; }] <IN>
 		("(" (literal_or_param()
 			(<COMMA> (literal_or_param()))* | subquery())
@@ -910,9 +924,11 @@ void null_comparison_expression() #ISNULL : { }
 {
 	(input_parameter()
 	 | LOOKAHEAD(path()) path()
+	 | LOOKAHEAD(treat_path()) treat_path()
 	 | LOOKAHEAD(qualified_path()) qualified_path()
 	 | LOOKAHEAD(identification_variable()) identification_variable()
-	 | <VALUE> "(" identification_variable() ")"
+	 | LOOKAHEAD(<VALUE>) <VALUE> "(" identification_variable() ")"
+	 | LOOKAHEAD(<KEY>) general_identification_variable()
 	 | LOOKAHEAD(aggregate_select_expression()) aggregate_select_expression()
 	 | function_invocation()
 	) <IS> [<NOT> { jjtThis.not = true; }] <NULL>
@@ -1275,6 +1291,7 @@ void string_primary() : { }
 	LOOKAHEAD(general_identification_variable()) general_identification_variable() |
 	LOOKAHEAD(identification_variable()) identification_variable() |
 	LOOKAHEAD("(" string_expression()) "(" string_expression() ")" |
+	LOOKAHEAD(aggregate_select_expression()) aggregate_select_expression() |
 	functions_returning_strings() | 
 	string_cast_function() |
 	function_invocation() |

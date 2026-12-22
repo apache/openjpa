@@ -90,6 +90,20 @@ public class MapKey
     }
 
     @Override
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
+        SQLBuffer sql) {
+        KeyExpState estate = (KeyExpState) state;
+        _key.appendIsNull(sel, ctx, estate.key, sql);
+    }
+
+    @Override
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
+        SQLBuffer sql) {
+        KeyExpState estate = (KeyExpState) state;
+        _key.appendIsNotNull(sel, ctx, estate.key, sql);
+    }
+
+    @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
         ExpState key = _key.initialize(sel, ctx, flags);
         return new KeyExpState(key);

@@ -54,6 +54,7 @@ enum MappingTag {
     JOIN_TABLE,
     LOCK_MODE,
     MAP_KEY_ENUMERATED,
+    MAP_KEY_FK,
     ORDER_COLUMN,
     PK_FK,
     PK_JOIN_COL,
