@@ -294,8 +294,9 @@ public class JPQLExpressionBuilder
                 if (n.id == JJTINNERJOIN) {
                     n = n.getChild(0);
                 }
-                if (n.id == JJTPATH) {
-                    Path path = getPath(n);
+                if (n.id == JJTPATH || n.id == JJTTREATPATH) {
+                    Path path = n.id == JJTPATH ? getPath(n)
+                        : (Path) getTreatPath(n);
                     FieldMetaData fmd = path.last();
                     ClassMetaData cmd = getFieldType(fmd);
                     if (cmd == null && fmd.isElementCollection())
@@ -337,12 +338,12 @@ public class JPQLExpressionBuilder
         filter = and(from, filter);
         filter = and(evalWhereClause(), filter);
         filter = and(evalSelectClause(exps), filter);
+        filter = and(evalFetchJoins(exps), filter);
 
         exps.filter = filter == null ? factory.emptyExpression() : filter;
 
         evalGroupingClause(exps);
         evalHavingClause(exps);
-        evalFetchJoins(exps);
         evalSetClause(exps);
         evalOrderingClauses(exps);
 
@@ -744,16 +745,19 @@ public class JPQLExpressionBuilder
         JPQLNode[] outers = root().findChildrenByID(JJTOUTERFETCHJOIN);
         for (int i = 0; outers != null && i < outers.length; i++)
             (joins == null ? joins = new TreeSet<>() : joins).
-                add(getPath(onlyChild(outers[i])).last().getFullName(false));
+                add(getFetchPath(outers[i]));
 
         JPQLNode[] inners = root().findChildrenByID(JJTINNERFETCHJOIN);
         for (int i = 0; inners != null && i < inners.length; i++) {
-            String path = getPath(onlyChild(inners[i])).last()
-                .getFullName(false);
+            String path = getFetchPath(inners[i]);
             (joins == null ? joins = new TreeSet<>() : joins).add(path);
             (innerJoins == null
                     ? innerJoins = new TreeSet<>()
                     : innerJoins).add(path);
+            JPQLNode target = onlyChild(inners[i]);
+            if (target.id == JJTTREATJOIN) {
+                filter = and(filter, getFetchTreatRestriction(target));
+            }
         }
 
         if (joins != null)
@@ -764,6 +768,56 @@ public class JPQLExpressionBuilder
                 toArray(new String[innerJoins.size()]);
 
         return filter;
+    }
+
+    /**
+     * Returns the name of the field that the given fetch join fetches.
+     * The field of JOIN FETCH TREAT(path AS Type) is the field of the path.
+     */
+    private String getFetchPath(JPQLNode node) {
+        JPQLNode target = onlyChild(node);
+        if (target.id == JJTTREATJOIN) {
+            // validate the target type
+            getTreatType(target);
+            target = firstChild(target);
+        }
+        return getPath(target).last().getFullName(false);
+    }
+
+    /**
+     * Returns the restriction of an inner JOIN FETCH TREAT(path AS Type) on
+     * the owner, which must have a value of the given type in the path, as
+     * in EXISTS (SELECT x FROM path x WHERE x is a Type). The fetch join
+     * itself still loads all the values of the path, so that the fetched
+     * field holds the same values as when it is loaded on its own.
+     */
+    private Expression getFetchTreatRestriction(JPQLNode node) {
+        Class<?> type = getTreatType(node).getDescribedType();
+        Context subContext = new Context(null, null, ctx());
+        contexts.push(subContext);
+        try {
+            String alias = nextAlias();
+            Path path = getPath(firstChild(node));
+            Expression filter = getSubquery(alias, path, null);
+            Subquery subquery = subContext.getSubquery();
+            Path value = factory.newPath(subquery);
+            value.setMetaData(subquery.getMetaData());
+            value.setSchemaAlias(alias);
+            filter = and(filter, factory.isInstance(value, type));
+
+            QueryExpressions exps = new QueryExpressions();
+            exps.setContexts(contexts);
+            exps.distinct = QueryExpressions.DISTINCT_FALSE;
+            exps.filter = filter;
+            exps.projections = new Value[]{ value };
+            exps.projectionClauses = new String[]{ alias };
+            exps.projectionAliases = new String[]{ null };
+            exps.accessPath = getAccessPath();
+            subquery.setQueryExpressions(exps);
+            return factory.isNotEmpty(subquery);
+        } finally {
+            contexts.pop();
+        }
     }
 
     protected void evalSetClause(QueryExpressions exps) {
@@ -882,33 +936,26 @@ public class JPQLExpressionBuilder
             // TREATJOIN has children: PATH, ABSTRACTSCHEMANAME
             JPQLNode pathNode = firstChild(firstChild);
             path = getPath(pathNode, false, inner);
-            // Get the target type from ABSTRACTSCHEMANAME
-            JPQLNode schemaNode = firstChild.children[1];
-            String schemaName = assemble(schemaNode);
-            treatTargetType = getClassMetaData(schemaName, true);
-            // Find alias and ON clause among children of the join node
-            for (int i = 1; i < node.getChildCount(); i++) {
-                JPQLNode child = node.children[i];
-                if (child.id == JJTIDENTIFIER) {
-                    alias = child;
-                } else if (child.id == JJTJOINON) {
-                    onClauseNode = child;
-                }
-            }
+            treatTargetType = getTreatType(firstChild);
+        } else if (firstChild.id == JJTTREATPATH) {
+            // FROM TREAT(x AS Type).field alias in a subquery; the join
+            // only holds for an x of the given type
+            path = (Path) getTreatPath(firstChild);
+            exp = and(exp, factory.isInstance(getTreatBasePath(firstChild),
+                getTreatType(firstChild).getDescribedType()));
+        } else if (firstChild.id == JJTQUALIFIEDPATH) {
+            path = getQualifiedPath(firstChild);
         } else {
-            if (firstChild.id == JJTQUALIFIEDPATH)
-                path = getQualifiedPath(firstChild);
-            else
-                path = getPath(firstChild, false, inner);
+            path = getPath(firstChild, false, inner);
+        }
 
-            // Find alias and ON clause among children
-            for (int i = 1; i < node.getChildCount(); i++) {
-                JPQLNode child = node.children[i];
-                if (child.id == JJTJOINON) {
-                    onClauseNode = child;
-                } else if (child.id == JJTIDENTIFIER) {
-                    alias = child;
-                }
+        // Find alias and ON clause among children of the join node
+        for (int i = 1; i < node.getChildCount(); i++) {
+            JPQLNode child = node.children[i];
+            if (child.id == JJTIDENTIFIER) {
+                alias = child;
+            } else if (child.id == JJTJOINON) {
+                onClauseNode = child;
             }
         }
 
@@ -2461,22 +2508,15 @@ public class JPQLExpressionBuilder
     }
 
     /**
-     * Handle TREAT(identifier AS Type).field... path expression.
-     * TREATPATH node children: IDENTIFIER, ABSTRACTSCHEMANAME, IDENTIFICATIONVARIABLE+
+     * Handle TREAT(identifier AS Type).field... and TREAT(path AS Type).field...
+     * path expressions.
+     * TREATPATH node children: IDENTIFIER or PATH, ABSTRACTSCHEMANAME, IDENTIFICATIONVARIABLE+
      */
     private Value getTreatPath(JPQLNode node) {
-        // child 0: IDENTIFIER (the variable, e.g. "p")
-        JPQLNode identNode = node.children[0];
-        String name = identNode.text;
-
-        // child 1: ABSTRACTSCHEMANAME (the target subclass type)
-        JPQLNode schemaNode = node.children[1];
-        String schemaName = assemble(schemaNode);
-        ClassMetaData treatMeta = getClassMetaData(schemaName, true);
-
-        Path path = getTreatBasePath(node, name);
+        ClassMetaData treatMeta = getTreatType(node);
+        Path path = getTreatBasePath(node);
         if (treatRestrictions != null && treatRestrictionsContext == ctx()) {
-            treatRestrictions.add(factory.isInstance(getTreatBasePath(node, name),
+            treatRestrictions.add(factory.isInstance(getTreatBasePath(node),
                 treatMeta.getDescribedType()));
         }
 
@@ -2489,6 +2529,29 @@ public class JPQLExpressionBuilder
         }
 
         return path;
+    }
+
+    /**
+     * Returns the target type of a TREAT(x AS Type) node, the metadata of its
+     * second child.
+     */
+    private ClassMetaData getTreatType(JPQLNode node) {
+        return getClassMetaData(assemble(node.children[1]), true);
+    }
+
+    /**
+     * Resolves the first argument of a TREAT(x AS Type) path, an
+     * identification variable or a path, to a new path.
+     */
+    private Path getTreatBasePath(JPQLNode node) {
+        JPQLNode base = node.children[0];
+        if (base.id == JJTPATH) {
+            return getPath(base);
+        }
+        if (isImplicitAliasField(base.text)) {
+            return getImplicitAliasPath(base);
+        }
+        return getTreatBasePath(node, base.text);
     }
 
     /**

@@ -149,6 +149,11 @@ class InstanceofExpression
                 sql.append("1 <> 1");
         } else {
             ctx.store.loadSubclasses(istate.discrim.getClassMapping());
+            // resolve the alias of the class indicator in the query that
+            // declares the path, which may enclose this subquery
+            if (_path.getSchemaAlias() != null) {
+                sel.setSchemaAlias(_path.getSchemaAlias());
+            }
             SQLBuffer buf = istate.discrim.getClassConditions(sel,
                 istate.joins, istate.mapping, true);
             sql.append(buf);

@@ -61,10 +61,12 @@ class TestDistinctQueries extends SingleEMTestCase {
     }
 
     @Test
-    void duplicateResultsInNonDistinctJoinFetchQuery() {
+    void noDuplicateResultsInNonDistinctJoinFetchQuery() {
+        // the order and its items are managed; the order is returned once
+        // nonetheless, as with a new persistence context (OPENJPA-3175)
         List l = em.createQuery("select o from LAZ_ProductOrder o " +
             "left join fetch o.items").getResultList();
-        assertEquals(3, l.size());
+        assertEquals(1, l.size());
     }
 
     @Test

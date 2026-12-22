@@ -39,6 +39,7 @@ import org.apache.openjpa.jdbc.meta.strats.LRSMapFieldStrategy;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
 import org.apache.openjpa.jdbc.schema.Schemas;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.Joins;
 import org.apache.openjpa.jdbc.sql.Result;
 import org.apache.openjpa.jdbc.sql.SQLBuffer;
@@ -1173,6 +1174,8 @@ public class PCPath extends CandidatePath implements JDBCPath {
         PathExpState pstate = (PathExpState) state;
         if (pstate.field == null)
             sql.append(FALSE);
+        else if (_key)
+            appendKeyIsNull(sel, state, sql, true);
         else
             pstate.field.appendIsNull(sql, sel, pstate.joins);
     }
@@ -1183,8 +1186,35 @@ public class PCPath extends CandidatePath implements JDBCPath {
         PathExpState pstate = (PathExpState) state;
         if (pstate.field == null)
             sql.append(TRUE);
+        else if (_key)
+            appendKeyIsNull(sel, state, sql, false);
         else
             pstate.field.appendIsNotNull(sql, sel, pstate.joins);
+    }
+
+    /**
+     * Tests the key columns of the map of a KEY(m) path for null, instead
+     * of testing the map field itself, which would test it for emptiness.
+     */
+    private void appendKeyIsNull(Select sel, ExpState state, SQLBuffer sql,
+        boolean isNull) {
+        sel.setSchemaAlias(_schemaAlias);
+        DBDictionary dict = sel.getDictionary();
+        Column[] cols = getColumns(state);
+        if (cols.length > 1) {
+            sql.append("(");
+        }
+        for (int i = 0; i < cols.length; i++) {
+            if (i > 0) {
+                sql.append(isNull ? " AND " : " OR ");
+            }
+            String alias = sel.getColumnAlias(cols[i], state.joins);
+            sql.append(isNull ? dict.getIsNullSQL(alias, cols[i].getType())
+                : dict.getIsNotNullSQL(alias, cols[i].getType()));
+        }
+        if (cols.length > 1) {
+            sql.append(")");
+        }
     }
 
     public boolean isSubqueryPath() {

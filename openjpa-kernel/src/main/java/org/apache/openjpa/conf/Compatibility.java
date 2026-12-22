@@ -97,6 +97,7 @@ public class Compatibility {
     private boolean _autoApplyToPrimitivesAndCollections = true; // OPENJPA-3153
     private boolean _immutableNamedEntityGraphs = true; // OPENJPA-3136
     private boolean _convertBasicMapKeyAndValue = true; // OPENJPA-3154
+    private boolean _fetchJoinRootOnce = true; // OPENJPA-3175
 
     /**
      * Whether to require exact identity value types when creating object
@@ -1336,5 +1337,31 @@ public class Compatibility {
      */
     public void setConvertBasicMapKeyAndValue(boolean b) {
         _convertBasicMapKeyAndValue = b;
+    }
+
+    /**
+     * Whether a query with a fetch join over a collection or map returns the
+     * root instance once when the root and its collection are already loaded
+     * in the persistence context, as when the collection is not loaded yet.
+     * Defaults to true. Set to false to restore the behaviour before 4.3.0,
+     * which returns the root once per joined element in that case, as
+     * section 4.4.5.3 of the Jakarta Persistence 3.2 specification
+     * describes.
+     *
+     * @since 4.3.0
+     */
+    public boolean getFetchJoinRootOnce() {
+        return _fetchJoinRootOnce;
+    }
+
+    /**
+     * Whether a query with a fetch join over a collection or map returns the
+     * root instance once when the root and its collection are already loaded
+     * in the persistence context.
+     *
+     * @since 4.3.0
+     */
+    public void setFetchJoinRootOnce(boolean b) {
+        _fetchJoinRootOnce = b;
     }
 }
