@@ -26,12 +26,15 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.sql.Types;
 
 import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
+import org.apache.openjpa.jdbc.identifier.DBIdentifier;
+import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.junit.jupiter.api.Test;
 
@@ -142,6 +145,57 @@ class TestPostgresDictionary {
     }
 
     /**
+     * The PostgreSQL JDBC driver reports native {@code bool}/{@code boolean}
+     * columns as {@link Types#BIT}. {@link PostgresDictionary#newColumn}
+     * remaps them to {@link Types#BOOLEAN} so the schema diff treats them as
+     * their true native type.
+     */
+    @Test
+    void reflectedBooleanColumnIsRemappedToBooleanType() throws Exception {
+        PostgresDictionary dict = newConfiguredDictionary(null);
+
+        assertEquals(Types.BOOLEAN, newColumn(dict, Types.BIT, "bool").getType());
+        assertEquals(Types.BOOLEAN, newColumn(dict, Types.BIT, "boolean").getType());
+        assertEquals(Types.BOOLEAN, newColumn(dict, Types.BIT, "BOOL").getType());
+        assertEquals(Types.BOOLEAN, newColumn(dict, Types.BIT, "BOOLEAN").getType());
+
+        // A BIT column that is not a native boolean is left unchanged.
+        assertEquals(Types.BIT, newColumn(dict, Types.BIT, "bit").getType());
+        assertEquals(Types.INTEGER, newColumn(dict, Types.INTEGER, "int4").getType());
+    }
+
+    @Test
+    void booleanAndBitTypesAreCompatible() {
+        assertTrue(column(Types.BIT, null, 0).isCompatible(Types.BOOLEAN, null, 0, 0));
+        assertTrue(column(Types.BOOLEAN, null, 0).isCompatible(Types.BIT, null, 0, 0));
+        assertTrue(column(Types.BOOLEAN, null, 0).isCompatible(Types.BOOLEAN, null, 0, 0));
+        assertTrue(column(Types.BIT, null, 0).isCompatible(Types.BIT, null, 0, 0));
+    }
+
+    /**
+     * A reflected {@code bool} column (normalized to BOOLEAN, type name
+     * verbatim lowercase "bool") must be considered compatible with a mapped
+     * Java {@code boolean} column (BIT, type name "BOOL"), even though the
+     * JDBC type codes and the letter case of the type names differ.
+     */
+    @Test
+    void reflectedBoolColumnIsCompatibleWithMappedBitColumn() {
+        PostgresDictionary dict = new PostgresDictionary();
+
+        Column reflected = new Column();
+        reflected.setType(Types.BOOLEAN);
+        reflected.setTypeIdentifier(DBIdentifier.newColumnDefinition("bool"));
+        reflected.setSize(1);
+
+        Column mapped = new Column();
+        mapped.setType(Types.BIT);
+        mapped.setSize(0);
+
+        assertTrue(mapped.equalsColumn(dict, reflected));
+        assertTrue(reflected.equalsColumn(dict, mapped));
+    }
+
+    /**
      * Creates a dictionary configured the same way user supplied
      * <code>openjpa.jdbc.DBDictionary=postgres(...)</code> plugin properties are applied.
      */
@@ -210,6 +264,52 @@ class TestPostgresDictionary {
                     return null;
                 }
             });
+    }
+
+    /**
+     * A {@link ResultSet} whose {@code DATA_TYPE} and {@code TYPE_NAME} columns
+     * report the given values, mimicking one row of {@link
+     * java.sql.DatabaseMetaData#getColumns}.
+     */
+    private static ResultSet columnMetaData(final int dataType, final String typeName) {
+        return (ResultSet) Proxy.newProxyInstance(TestPostgresDictionary.class.getClassLoader(),
+            new Class<?>[] { ResultSet.class }, new DefaultHandler() {
+                @Override
+                protected Object handle(Method method, Object[] args) {
+                    switch (method.getName()) {
+                        case "getString":
+                            String column = (String) args[0];
+                            if ("TABLE_SCHEM".equals(column))
+                                return "public";
+                            if ("TABLE_NAME".equals(column))
+                                return "t";
+                            if ("COLUMN_NAME".equals(column))
+                                return "c";
+                            if ("TYPE_NAME".equals(column))
+                                return typeName;
+                            return "";
+                        case "getInt":
+                            if ("DATA_TYPE".equals(args[0]))
+                                return dataType;
+                            if ("COLUMN_SIZE".equals(args[0]))
+                                return 1;
+                            return 0;
+                        case "next":
+                            return true;
+                        default:
+                            return null;
+                    }
+                }
+            });
+    }
+
+    /**
+     * Runs {@link PostgresDictionary#newColumn(ResultSet)} on a synthetic result
+     * set and returns the resulting column.
+     */
+    private static Column newColumn(PostgresDictionary dict, int dataType, String typeName)
+        throws Exception {
+        return dict.newColumn(columnMetaData(dataType, typeName));
     }
 
     /**
