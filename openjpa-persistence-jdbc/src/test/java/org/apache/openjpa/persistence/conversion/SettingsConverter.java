@@ -36,7 +36,8 @@ public class SettingsConverter implements AttributeConverter<Settings, String> {
             return null;
         }
         StringBuilder buf = new StringBuilder(attribute.getCriteria());
-        for (Map.Entry<String, String> user : ((StaticSettings) attribute).getUsers().entrySet()) {
+        for (Map.Entry<String, String> user :
+                ((StaticSettings) attribute).getUsers().entrySet()) {
             buf.append(';').append(user.getKey()).append('=').append(user.getValue());
         }
         return buf.toString();

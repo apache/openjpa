@@ -22,6 +22,7 @@ package org.apache.openjpa.persistence.jest;
 import java.io.IOException;
 
 import jakarta.persistence.Persistence;
+
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -60,14 +61,14 @@ import org.apache.openjpa.persistence.OpenJPAPersistence;
  * @author Pinaki Poddar
  *
  */
-public class JESTServlet extends HttpServlet  {
+public class JESTServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     /**
      * Servlet initialization parameter monikers
      */
-    public static final String INIT_PARA_UNIT       = "persistence.unit";
-    public static final String INIT_PARA_STANDALONE = "standalone";
+    public static final String INIT_PARA_UNIT = "persistence.unit";
 
+    public static final String INIT_PARA_STANDALONE = "standalone";
 
     private String _unit;
     private boolean _debug;
@@ -124,7 +125,8 @@ public class JESTServlet extends HttpServlet  {
         } catch (Exception e) {
             System.err.println("Can not creating Standalone Persistent Unit  " + _unit);
             e.printStackTrace();
-            throw new ServletException(_loc.get("no-persistence-unit-standalone", _unit).toString(), e);
+            throw new ServletException(
+                    _loc.get("no-persistence-unit-standalone", _unit).toString(), e);
         }
         // STOP - ALLOW PRINT STATEMENTS
     }
@@ -135,7 +137,7 @@ public class JESTServlet extends HttpServlet  {
             System.err.println("Discovering auxiliary Persistent Unit  " + _unit);
             BrokerFactory bf = AbstractBrokerFactory.getPooledFactoryForKey(_unit);
             if (bf != null) {
-                _emf = (OpenJPAEntityManagerFactory)bf.getUserObject(JPAFacadeHelper.EMF_KEY);
+                _emf = (OpenJPAEntityManagerFactory) bf.getUserObject(JPAFacadeHelper.EMF_KEY);
             }
             System.err.println("Discovered auxiliary Persistent Unit  " + _unit + ":" + _emf);
         }
@@ -145,7 +147,7 @@ public class JESTServlet extends HttpServlet  {
 
     protected void handleError(JPAServletContext ctx, Throwable t) throws IOException {
         if (t instanceof ProcessingException) {
-            ((ProcessingException)t).printStackTrace();
+            ((ProcessingException) t).printStackTrace();
         } else {
             new ProcessingException(ctx, t).printStackTrace();
         }
@@ -158,15 +160,17 @@ public class JESTServlet extends HttpServlet  {
     }
 
     private void debug(HttpServletRequest r) {
-        if (!_debug) return;
-//        log("-----------------------------------------------------------");
+        if (!_debug) {
+            return;
+        }
+        //        log("-----------------------------------------------------------");
         log(r.getRemoteUser() + "@" + r.getRemoteHost() + ":" + r.getRemotePort() + "[" + r.getPathInfo() + "]");
-//        log("Request URL    = [" + request.getRequestURL() + "]");
-//        log("Request URI    = [" + request.getRequestURI() + "]");
-//        log("Servlet Path   = [" + request.getServletPath() + "]");
-//        log("Context Path   = [" + request.getContextPath() + "]");
-//        log("Path Info      = [" + request.getPathInfo() + "]");
-//        log("Path Translated = [" + request.getPathTranslated() + "]");
+        //        log("Request URL    = [" + request.getRequestURL() + "]");
+        //        log("Request URI    = [" + request.getRequestURI() + "]");
+        //        log("Servlet Path   = [" + request.getServletPath() + "]");
+        //        log("Context Path   = [" + request.getContextPath() + "]");
+        //        log("Path Info      = [" + request.getPathInfo() + "]");
+        //        log("Path Translated = [" + request.getPathTranslated() + "]");
     }
 
     @Override

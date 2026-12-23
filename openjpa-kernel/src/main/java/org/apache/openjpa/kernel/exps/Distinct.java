@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Marc Prud'hommeaux
  */
-class Distinct
-    extends Val {
+class Distinct extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -49,22 +47,19 @@ class Distinct
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        if (candidate == null)
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        if (candidate == null) {
             candidate = Collections.EMPTY_LIST;
-        Collection arg = candidate instanceof Collection
-            ? (Collection) candidate : Collections.singleton(candidate);
+        }
+        Collection arg = candidate instanceof Collection ? (Collection) candidate : Collections.singleton(candidate);
         return eval(arg, orig, ctx, params).iterator().next();
     }
 
     @Override
-    protected Collection eval(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Collection eval(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         Collection args = _val.eval(candidates, orig, ctx, params);
         return new HashSet(args);
     }
@@ -76,4 +71,3 @@ class Distinct
         visitor.exit(this);
     }
 }
-

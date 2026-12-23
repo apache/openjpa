@@ -74,12 +74,11 @@ public class ExtractDateTimeField extends AbstractVal {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState valueState =  _val.initialize(sel, ctx, 0);
+        ExpState valueState = _val.initialize(sel, ctx, 0);
         return new ExtractDateTimeFieldExpState(valueState.joins, valueState);
     }
 
@@ -96,8 +95,7 @@ public class ExtractDateTimeField extends AbstractVal {
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -113,8 +111,7 @@ public class ExtractDateTimeField extends AbstractVal {
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -126,15 +123,12 @@ public class ExtractDateTimeField extends AbstractVal {
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         ExtractDateTimeFieldExpState edtstate = (ExtractDateTimeFieldExpState) state;
         _val.calculateValue(sel, ctx, edtstate.valueState, null, null);
     }
@@ -145,8 +139,7 @@ public class ExtractDateTimeField extends AbstractVal {
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         DBDictionary dict = ctx.store.getDBDictionary();
         String func = dict.getExtractDateTimeFieldFunction(_field);
 
@@ -172,8 +165,9 @@ public class ExtractDateTimeField extends AbstractVal {
      * database that cannot type such an operand by itself, or null for no cast.
      */
     private String getOperandCastType(ExpContext ctx, ExpState valueState, DBDictionary dict) {
-        if (!dict.requiresCastForExtractOperand || !(_val instanceof Const constVal)
-            || (_val instanceof Lit lit && lit.isRaw())) {
+        if (!dict.requiresCastForExtractOperand
+                || !(_val instanceof Const constVal)
+                || (_val instanceof Lit lit && lit.isRaw())) {
             return null;
         }
         Object value = constVal.getValue(ctx, valueState);
@@ -198,4 +192,3 @@ public class ExtractDateTimeField extends AbstractVal {
         return Val.EXTRACTDTF_VAL;
     }
 }
-

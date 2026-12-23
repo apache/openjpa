@@ -38,6 +38,7 @@ import java.util.jar.JarOutputStream;
 import jakarta.persistence.spi.PersistenceProvider;
 import jakarta.persistence.spi.PersistenceProviderResolver;
 import jakarta.persistence.spi.PersistenceProviderResolverHolder;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,20 +62,18 @@ class TestPersistenceProviderResolver {
 
         currentDir = System.getProperty("user.dir");
 
-        targetJar1 = new File(currentDir + File.separator + "target" +
-            File.separator +
-            "TestPersistenceProviderResolver1.jar");
-        targetJar2 = new File(currentDir + File.separator + "target" +
-            File.separator +
-            "TestPersistenceProviderResolver2.jar");
+        targetJar1 = new File(
+                currentDir + File.separator + "target" + File.separator + "TestPersistenceProviderResolver1.jar");
+        targetJar2 = new File(
+                currentDir + File.separator + "target" + File.separator + "TestPersistenceProviderResolver2.jar");
 
         deleteTargetJars();
 
-        File classesDir = new File(currentDir + File.separator + "target" +
-            File.separator + "test-classes" + File.separator);
+        File classesDir =
+                new File(currentDir + File.separator + "target" + File.separator + "test-classes" + File.separator);
         classesDirUrl = classesDir.toURI().toURL();
 
-        originalLoader = (URLClassLoader)Thread.currentThread().getContextClassLoader();
+        originalLoader = (URLClassLoader) Thread.currentThread().getContextClassLoader();
     }
 
     @AfterEach
@@ -90,13 +89,12 @@ class TestPersistenceProviderResolver {
         checkProviders(providerNames);
     }
 
-
     @Test
     void defaultMultipleJars() throws Exception {
-        String[] contents = new String[]{dummyProvider1};
+        String[] contents = new String[] {dummyProvider1};
         buildFile("testPersistenceProviderResolver1", contents);
         buildTargetJar(targetJar1);
-        tempLoader = new TempUrlLoader(new URL[]{targetJar1.toURI().toURL(), classesDirUrl}, originalLoader);
+        tempLoader = new TempUrlLoader(new URL[] {targetJar1.toURI().toURL(), classesDirUrl}, originalLoader);
         Thread.currentThread().setContextClassLoader(tempLoader);
 
         List<String> providerNames = new LinkedList<>();
@@ -109,10 +107,10 @@ class TestPersistenceProviderResolver {
 
     @Test
     void defaultMultipleProviders() throws Exception {
-        String[] contents = new String[]{dummyProvider1, dummyProvider2};
+        String[] contents = new String[] {dummyProvider1, dummyProvider2};
         buildFile("testPersistenceProviderResolver2", contents);
         buildTargetJar(targetJar2);
-        tempLoader = new TempUrlLoader(new URL[]{targetJar2.toURI().toURL(), classesDirUrl}, originalLoader);
+        tempLoader = new TempUrlLoader(new URL[] {targetJar2.toURI().toURL(), classesDirUrl}, originalLoader);
 
         Thread.currentThread().setContextClassLoader(tempLoader);
 
@@ -122,14 +120,12 @@ class TestPersistenceProviderResolver {
         providerNames.add(dummyProvider2);
         checkProviders(providerNames);
 
-
         Thread.currentThread().setContextClassLoader(originalLoader);
     }
 
     @Test
     void clearCachedProviders() {
-        PersistenceProviderResolver resolver =
-            PersistenceProviderResolverHolder.getPersistenceProviderResolver();
+        PersistenceProviderResolver resolver = PersistenceProviderResolverHolder.getPersistenceProviderResolver();
         List<PersistenceProvider> providers = resolver.getPersistenceProviders();
         assertNotNull(providers);
         resolver.clearCachedProviders();
@@ -142,15 +138,14 @@ class TestPersistenceProviderResolver {
     @Test
     void nonDefaultResolver() {
         PersistenceProviderResolver originalResolver =
-            PersistenceProviderResolverHolder.getPersistenceProviderResolver();
+                PersistenceProviderResolverHolder.getPersistenceProviderResolver();
         PersistenceProviderResolverHolder.setPersistenceProviderResolver(dummyResolver);
         PersistenceProviderResolver retrievedResolver =
-            PersistenceProviderResolverHolder.getPersistenceProviderResolver();
+                PersistenceProviderResolverHolder.getPersistenceProviderResolver();
         assertInstanceOf(DummyPersistenceProviderResolver.class, retrievedResolver);
 
         PersistenceProviderResolverHolder.setPersistenceProviderResolver(originalResolver);
     }
-
 
     private void deleteTargetJars() {
         if (targetJar1.exists()) {
@@ -163,8 +158,8 @@ class TestPersistenceProviderResolver {
 
     private void buildFile(String dir, String[] contents) throws Exception {
         File servicesDir = new File(currentDir + File.separator + "target" + File.separator
-            + "test-classes" + File.separator + dir + File.separator + "META-INF" + File.separator
-            + "services");
+                + "test-classes" + File.separator + dir + File.separator + "META-INF" + File.separator
+                + "services");
         servicesDir.mkdirs();
         assertTrue(servicesDir.exists());
         persistenceProviderFile = new File(servicesDir, "jakarta.persistence.spi.PersistenceProvider");
@@ -188,22 +183,19 @@ class TestPersistenceProviderResolver {
         assertTrue(persistenceProviderFile.exists());
     }
 
-
     private void buildTargetJar(File targetJar) throws Exception {
-        JarOutputStream out = new JarOutputStream(
-            new BufferedOutputStream(new FileOutputStream(targetJar)));
+        JarOutputStream out = new JarOutputStream(new BufferedOutputStream(new FileOutputStream(targetJar)));
 
-        BufferedInputStream in =
-            new BufferedInputStream(new FileInputStream(persistenceProviderFile));
+        BufferedInputStream in = new BufferedInputStream(new FileInputStream(persistenceProviderFile));
 
         out.putNextEntry(new JarEntry("META-INF/"));
         out.putNextEntry(new JarEntry("META-INF/services/"));
         out.putNextEntry(new JarEntry("META-INF/services/jakarta.persistence.spi.PersistenceProvider"));
-        //write the file to the jar
+        // write the file to the jar
         byte[] buf = new byte[1024];
         int i;
         while ((i = in.read(buf)) != -1) {
-          out.write(buf, 0, i);
+            out.write(buf, 0, i);
         }
 
         out.close();
@@ -211,8 +203,7 @@ class TestPersistenceProviderResolver {
     }
 
     private void checkProviders(List<String> providerNames) {
-        PersistenceProviderResolver resolver =
-            PersistenceProviderResolverHolder.getPersistenceProviderResolver();
+        PersistenceProviderResolver resolver = PersistenceProviderResolverHolder.getPersistenceProviderResolver();
         List<PersistenceProvider> providers = resolver.getPersistenceProviders();
         assertNotNull(providers);
         assertFalse(providers.isEmpty());
@@ -227,7 +218,7 @@ class TestPersistenceProviderResolver {
 
     class TempUrlLoader extends URLClassLoader {
         public TempUrlLoader(URL[] urls, ClassLoader parent) {
-            super(urls,parent);
+            super(urls, parent);
         }
     }
 }

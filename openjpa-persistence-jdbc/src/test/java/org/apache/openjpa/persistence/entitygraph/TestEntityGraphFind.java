@@ -57,8 +57,7 @@ class TestEntityGraphFind extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EGEmployee.class, EGEmployee2.class, EGEmployee3.class,
-              EGDepartment.class, CLEAR_TABLES);
+        setUp(EGEmployee.class, EGEmployee2.class, EGEmployee3.class, EGDepartment.class, CLEAR_TABLES);
         createData();
     }
 
@@ -142,10 +141,11 @@ class TestEntityGraphFind extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> graph = em.createEntityGraph(EGDepartment.class);
             graph.addAttributeNodes("employees");
-            List<EGDepartment> depts = em.createQuery("SELECT d FROM EGDepartment d WHERE d.id = :id", EGDepartment.class).
-                    setParameter("id", DEPT_ID).
-                    setHint("jakarta.persistence.fetchgraph", graph).
-                    getResultList();
+            List<EGDepartment> depts = em.createQuery(
+                            "SELECT d FROM EGDepartment d WHERE d.id = :id", EGDepartment.class)
+                    .setParameter("id", DEPT_ID)
+                    .setHint("jakarta.persistence.fetchgraph", graph)
+                    .getResultList();
             assertEquals(1, depts.size(), "List size");
             EGDepartment dept = depts.get(0);
             assertNotNull(dept);
@@ -163,8 +163,8 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     void hintAcceptsNamedGraphName() {
         try (EntityManager em = emf.createEntityManager()) {
             assertNotNull(em.getEntityGraph("deptWithEmployees"), "named graph must be registered");
-            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", "deptWithEmployees"));
+            EGDepartment dept =
+                    em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", "deptWithEmployees"));
             assertNotNull(dept);
             assertTrue(isLoaded(dept, "employees"), "the named graph must load employees");
         }
@@ -180,8 +180,7 @@ class TestEntityGraphFind extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> graph = em.createEntityGraph(EGDepartment.class);
             graph.addAttributeNodes("employees");
-            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", graph));
+            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", graph));
             assertTrue(isLoaded(dept, "employees"), "the graph must be applied");
 
             em.clear();
@@ -217,14 +216,15 @@ class TestEntityGraphFind extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> graph = em.createEntityGraph(EGDepartment.class);
             graph.addAttributeNodes("employees");
-            OpenJPAQuery<?> query = OpenJPAPersistence.cast(
-                    em.createQuery("SELECT d FROM EGDepartment d", EGDepartment.class)
+            OpenJPAQuery<?> query =
+                    OpenJPAPersistence.cast(em.createQuery("SELECT d FROM EGDepartment d", EGDepartment.class)
                             .setHint("jakarta.persistence.fetchgraph", graph));
-            assertTrue(query.getSupportedHints().contains("jakarta.persistence.fetchgraph"),
+            assertTrue(
+                    query.getSupportedHints().contains("jakarta.persistence.fetchgraph"),
                     "the hint must be advertised as supported");
-            assertTrue(query.getHints().containsKey("jakarta.persistence.fetchgraph"),
-                    "the hint must be recorded");
-            assertNull(((FetchPlanImpl)query.getFetchPlan()).getDelegate().getHint("jakarta.persistence.fetchgraph"),
+            assertTrue(query.getHints().containsKey("jakarta.persistence.fetchgraph"), "the hint must be recorded");
+            assertNull(
+                    ((FetchPlanImpl) query.getFetchPlan()).getDelegate().getHint("jakarta.persistence.fetchgraph"),
                     "the graph instance must not reach the kernel fetch configuration");
             assertTrue(isLoaded(query.getSingleResult(), "employees"), "the graph must be applied");
         }
@@ -233,15 +233,18 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     @Test
     void findWithUnknownGraphNameThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class, () -> em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", "doesnotexist")));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.find(
+                            EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", "doesnotexist")));
         }
     }
 
     @Test
     void queryWithUnknownGraphNameThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(
+                    IllegalArgumentException.class,
                     () -> em.createQuery("SELECT d FROM EGDepartment d", EGDepartment.class)
                             .setHint("jakarta.persistence.loadgraph", "doesnotexist"));
         }
@@ -256,10 +259,14 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     void findWithInapplicableGraphHintThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGEmployee> foreignRoot = em.createEntityGraph(EGEmployee.class);
-            assertThrows(IllegalArgumentException.class, () -> em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", foreignRoot)), "graph of an unrelated type");
-            assertThrows(IllegalArgumentException.class, () -> em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", 42)), "value is neither a graph nor a name");
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", foreignRoot)),
+                    "graph of an unrelated type");
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", 42)),
+                    "value is neither a graph nor a name");
         }
     }
 
@@ -268,16 +275,19 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     void findWithForeignGraphHintImplementationThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> foreign = (EntityGraph<EGDepartment>) Proxy.newProxyInstance(
-                getClass().getClassLoader(), new Class<?>[] { EntityGraph.class }, (p, m, a) -> null);
-            assertThrows(IllegalArgumentException.class, () -> em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.loadgraph", foreign)), "foreign EntityGraph implementation");
+                    getClass().getClassLoader(), new Class<?>[] {EntityGraph.class}, (p, m, a) -> null);
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.loadgraph", foreign)),
+                    "foreign EntityGraph implementation");
         }
     }
 
     @Test
     void queryWithNonGraphHintValueThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(
+                    IllegalArgumentException.class,
                     () -> em.createQuery("SELECT d FROM EGDepartment d", EGDepartment.class)
                             .setHint("jakarta.persistence.fetchgraph", 42));
         }
@@ -291,7 +301,9 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     @Test
     void findWithImmutablePropertyMapWithoutGraph() {
         try (EntityManager em = emf.createEntityManager()) {
-            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID,
+            EGDepartment dept = em.find(
+                    EGDepartment.class,
+                    DEPT_ID,
                     Map.of("jakarta.persistence.cache.retrieveMode", CacheRetrieveMode.BYPASS));
             assertNotNull(dept);
             assertFalse(isLoaded(dept, "employees"), "no graph named, so no eager fetch");
@@ -306,8 +318,7 @@ class TestEntityGraphFind extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> graph = em.createEntityGraph(EGDepartment.class);
             graph.addAttributeNodes("employees");
-            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            EGDepartment dept = em.find(EGDepartment.class, DEPT_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertNotNull(dept);
             assertTrue(isLoaded(dept, "employees"), "the fetchgraph key must be honoured");
 
@@ -398,8 +409,7 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     @Test
     void findWithNullGraphThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class,
-                    () -> em.find((EntityGraph<EGDepartment>) null, DEPT_ID));
+            assertThrows(IllegalArgumentException.class, () -> em.find((EntityGraph<EGDepartment>) null, DEPT_ID));
         }
     }
 
@@ -407,8 +417,7 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     void findWithNullPrimaryKeyThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> graph = em.createEntityGraph(EGDepartment.class);
-            assertThrows(IllegalArgumentException.class,
-                    () -> em.find(graph, null));
+            assertThrows(IllegalArgumentException.class, () -> em.find(graph, null));
         }
     }
 
@@ -417,9 +426,9 @@ class TestEntityGraphFind extends SingleEMFTestCase {
     void findWithForeignEntityGraphThrowsIAE() {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<EGDepartment> foreign = (EntityGraph<EGDepartment>) Proxy.newProxyInstance(
-                getClass().getClassLoader(), new Class<?>[] { EntityGraph.class }, (p, m, a) -> null);
-            IllegalArgumentException expected = assertThrows(IllegalArgumentException.class,
-                    () -> em.find(foreign, DEPT_ID));
+                    getClass().getClassLoader(), new Class<?>[] {EntityGraph.class}, (p, m, a) -> null);
+            IllegalArgumentException expected =
+                    assertThrows(IllegalArgumentException.class, () -> em.find(foreign, DEPT_ID));
             assertTrue(String.valueOf(expected.getMessage()).contains("Unknown EntityGraph implementation"));
         }
     }

@@ -26,13 +26,11 @@ import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.LeafC;
 
 @Entity
 @DiscriminatorValue("F")
-public class PIdSTCDMSCLeafC
-extends PIdSTCDMSCMappedSuperclass implements LeafC {
+public class PIdSTCDMSCLeafC extends PIdSTCDMSCMappedSuperclass implements LeafC {
     private String leafCData;
 
     @Override
-    public String getLeafCData()
-    {
+    public String getLeafCData() {
         return leafCData;
     }
 

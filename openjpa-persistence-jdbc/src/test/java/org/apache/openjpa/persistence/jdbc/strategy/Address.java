@@ -27,34 +27,32 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ADDR_STR")
+@Table(name = "ADDR_STR")
 public class Address {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "id_address")
-	private long idAddress;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_address")
+    private long idAddress;
 
-	@Basic
-	@Column(nullable = false, length = 30)
-	private String city;
+    @Basic
+    @Column(nullable = false, length = 30)
+    private String city;
 
+    public Address() {}
 
-	public Address() {}
+    public String getCity() {
+        return city;
+    }
 
-	public String getCity() {
-		return city;
-	}
+    public void setCity(String city) {
+        this.city = city;
+    }
 
-	public void setCity(String city) {
-		this.city = city;
-	}
+    public long getIdAddress() {
+        return idAddress;
+    }
 
-	public long getIdAddress() {
-		return idAddress;
-	}
-
-	public void setIdAddress(long idAddress) {
-		this.idAddress = idAddress;
-	}
+    public void setIdAddress(long idAddress) {
+        this.idAddress = idAddress;
+    }
 }
-

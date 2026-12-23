@@ -26,6 +26,7 @@ public class Embed_Embed_ToMany {
     protected int intVal1;
     protected int intVal2;
     protected int intVal3;
+
     @Embedded
     protected Embed_ToMany embed;
 
@@ -60,5 +61,4 @@ public class Embed_Embed_ToMany {
     public void setEmbed(Embed_ToMany embed) {
         this.embed = embed;
     }
-
 }

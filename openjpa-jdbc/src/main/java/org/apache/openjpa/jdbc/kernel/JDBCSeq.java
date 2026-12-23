@@ -30,8 +30,7 @@ import org.apache.openjpa.kernel.Seq;
  *
  * @author Abe White
  */
-public interface JDBCSeq
-    extends Seq {
+public interface JDBCSeq extends Seq {
 
     /**
      * Add any tables, etc needed by this factory for the given mapping

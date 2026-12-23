@@ -49,20 +49,16 @@ public class TestMappedById extends SingleEMFTestCase {
     public Map<Integer, Employee2> emps2 = new HashMap<>();
     public Map<String, Dependent2> deps2 = new HashMap<>();
     public Map<String, Person1> persons1 = new HashMap<>();
-    public Map<String, MedicalHistory1> medicals1 =
-        new HashMap<>();
+    public Map<String, MedicalHistory1> medicals1 = new HashMap<>();
     public Map<String, Person2> persons2 = new HashMap<>();
-    public Map<String, MedicalHistory2> medicals2 =
-        new HashMap<>();
+    public Map<String, MedicalHistory2> medicals2 = new HashMap<>();
     public Map<String, Person3> persons3 = new HashMap<>();
     public Map<String, MedicalHistory3> medicals3 = new HashMap<>();
     public Map<String, Person4> persons4 = new HashMap<>();
-    public Map<String, MedicalHistory4> medicals4 =
-        new HashMap<>();
+    public Map<String, MedicalHistory4> medicals4 = new HashMap<>();
 
     public Map<Integer, Employee3> emps3 = new HashMap<>();
-    public Map<Object, Dependent3> depMap3 =
-    	new HashMap<>();
+    public Map<Object, Dependent3> depMap3 = new HashMap<>();
     public List dids3 = new ArrayList();
     public List<Dependent3> deps3 = new ArrayList<>();
 
@@ -85,16 +81,39 @@ public class TestMappedById extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(DROP_TABLES, Dependent1.class, Employee.class, Employee1.class,
-            DependentId1.class, Dependent2.class, Employee2.class,
-            DependentId2.class, EmployeeId2.class, MedicalHistory1.class,
-            Person1.class, PersonId1.class, MedicalHistory2.class,
-            Person2.class, Person3.class, MedicalHistory3.class,
-            Person4.class, PersonId4.class, MedicalHistory4.class,
-            Dependent3.class, Employee3.class, DependentId3.class,
-            Parent3.class, Dependent4.class, Employee4.class, PhoneNumber.class,
-            BeneContact.class, BeneContactId.class, Beneficiary.class,
-            Dependent5.class, Employee5.class, EmployeeId5.class);
+        super.setUp(
+                DROP_TABLES,
+                Dependent1.class,
+                Employee.class,
+                Employee1.class,
+                DependentId1.class,
+                Dependent2.class,
+                Employee2.class,
+                DependentId2.class,
+                EmployeeId2.class,
+                MedicalHistory1.class,
+                Person1.class,
+                PersonId1.class,
+                MedicalHistory2.class,
+                Person2.class,
+                Person3.class,
+                MedicalHistory3.class,
+                Person4.class,
+                PersonId4.class,
+                MedicalHistory4.class,
+                Dependent3.class,
+                Employee3.class,
+                DependentId3.class,
+                Parent3.class,
+                Dependent4.class,
+                Employee4.class,
+                PhoneNumber.class,
+                BeneContact.class,
+                BeneContactId.class,
+                Beneficiary.class,
+                Dependent5.class,
+                Employee5.class,
+                EmployeeId5.class);
     }
 
     /**
@@ -133,8 +152,7 @@ public class TestMappedById extends SingleEMFTestCase {
     @Test
     void mapsId4() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         createObj4();
@@ -149,9 +167,8 @@ public class TestMappedById extends SingleEMFTestCase {
     @Test
     void mapsId5() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
         }
         createObj5();
         findObj5();
@@ -265,8 +282,7 @@ public class TestMappedById extends SingleEMFTestCase {
         em.getTransaction().commit();
 
         String[] jpqls = {
-            "SELECT COUNT (DISTINCT d2.emp) FROM Dependent2 d2",
-            "select count (DISTINCT d2) from Dependent2 d2",
+            "SELECT COUNT (DISTINCT d2.emp) FROM Dependent2 d2", "select count (DISTINCT d2) from Dependent2 d2",
         };
 
         for (String jpql : jpqls) {
@@ -281,8 +297,9 @@ public class TestMappedById extends SingleEMFTestCase {
     public void createObj1() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             createEmployee1(em, eId1++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -331,8 +348,7 @@ public class TestMappedById extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
-        String jpql = "select d from Dependent1 d where d.id.name = 'dep_1' "
-            + "AND d.emp.name = 'emp_1'";
+        String jpql = "select d from Dependent1 d where d.id.name = 'dep_1' " + "AND d.emp.name = 'emp_1'";
         Query q = em.createQuery(jpql);
         List<Dependent1> ds = q.getResultList();
         for (Dependent1 d : ds) {
@@ -345,16 +361,18 @@ public class TestMappedById extends SingleEMFTestCase {
     public void assertDependent1(Dependent1 d) {
         DependentId1 id = d.getId();
         Dependent1 d0 = deps1.get(id.getName());
-        if (d0.id.empPK == 0)
+        if (d0.id.empPK == 0) {
             d0.id.empPK = d0.emp.getEmpId();
+        }
         assertEquals(d0, d);
     }
 
     public void createObj2() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             createEmployee2(em, eId2++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -398,19 +416,18 @@ public class TestMappedById extends SingleEMFTestCase {
     public void queryObj2() {
         queryDependent2();
     }
+
     public void queryDependent2() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        String jpql = "select d from Dependent2 d where d.id.name = 'dep_1' "
-            + "AND d.id.empPK.firstName = 'f_1'";
+        String jpql = "select d from Dependent2 d where d.id.name = 'dep_1' " + "AND d.id.empPK.firstName = 'f_1'";
         Query q = em.createQuery(jpql);
         List<Dependent2> ds = q.getResultList();
         for (Dependent2 d : ds) {
             assertDependent2(d);
         }
 
-        jpql = "select d from Dependent2 d where d.id.name = 'dep_1' "
-            + "AND d.emp.empId.firstName = 'f_1'";
+        jpql = "select d from Dependent2 d where d.id.name = 'dep_1' " + "AND d.emp.empId.firstName = 'f_1'";
         q = em.createQuery(jpql);
         ds = q.getResultList();
         for (Dependent2 d : ds) {
@@ -430,8 +447,9 @@ public class TestMappedById extends SingleEMFTestCase {
     public void createObj3() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPerson1(em, pId1++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -480,17 +498,14 @@ public class TestMappedById extends SingleEMFTestCase {
         EntityTransaction tran = em.getTransaction();
         String firstName = "f_1";
         tran.begin();
-        String jpql =
-            "select m from MedicalHistory1 m where m.patient.id.firstName = '"
-            + firstName + "'";
+        String jpql = "select m from MedicalHistory1 m where m.patient.id.firstName = '" + firstName + "'";
         Query q = em.createQuery(jpql);
         List<MedicalHistory1> ms = q.getResultList();
         for (MedicalHistory1 m : ms) {
             assertMedicalHistory1(m, firstName);
         }
 
-        jpql = "select m from MedicalHistory1 m where m.id.firstName = '"
-            + firstName + "'";
+        jpql = "select m from MedicalHistory1 m where m.id.firstName = '" + firstName + "'";
         q = em.createQuery(jpql);
         ms = q.getResultList();
         for (MedicalHistory1 m : ms) {
@@ -509,8 +524,9 @@ public class TestMappedById extends SingleEMFTestCase {
     public void createObj4() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPerson2(em, pId2++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -522,7 +538,7 @@ public class TestMappedById extends SingleEMFTestCase {
         p.setName("p_" + id);
 
         MedicalHistory2 m = createMedicalHistory2(em, mId2++);
-        m.setPatient(p);  // automatically set the id
+        m.setPatient(p); // automatically set the id
         p.setMedical(m);
         em.persist(m);
         medicals2.put(m.getName(), m);
@@ -590,16 +606,16 @@ public class TestMappedById extends SingleEMFTestCase {
     public void createObj5() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             createEmployee3(em, eId3++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
-        for (Dependent3 d: deps3) {
-            ObjectId did = (ObjectId)((StateManagerImpl)((PersistenceCapable)d)
-        	        .pcGetStateManager()).getObjectId();
-        	dids3.add(did.getId());
-        	depMap3.put(did.getId(), d);
+        for (Dependent3 d : deps3) {
+            ObjectId did = (ObjectId) ((StateManagerImpl) ((PersistenceCapable) d).pcGetStateManager()).getObjectId();
+            dids3.add(did.getId());
+            depMap3.put(did.getId(), d);
         }
 
         em.close();
@@ -645,8 +661,7 @@ public class TestMappedById extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
-        String jpql = "select d from Dependent3 d where d.id.name = 'dep_1' "
-            + "AND d.emp.name = 'emp_1'";
+        String jpql = "select d from Dependent3 d where d.id.name = 'dep_1' " + "AND d.emp.name = 'emp_1'";
         Query q = em.createQuery(jpql);
         List<Dependent3> ds = q.getResultList();
         for (Dependent3 d : ds) {
@@ -659,16 +674,18 @@ public class TestMappedById extends SingleEMFTestCase {
     public void assertDependent3(Dependent3 d) {
         DependentId3 id = d.getId();
         Dependent3 d0 = depMap3.get(id);
-        if (d0.id.empPK == 0)
+        if (d0.id.empPK == 0) {
             d0.id.empPK = d0.emp.getEmpId();
+        }
         assertEquals(d0, d);
     }
 
     public void createObj6() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPerson3(em, pId3++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -718,9 +735,7 @@ public class TestMappedById extends SingleEMFTestCase {
         EntityTransaction tran = em.getTransaction();
         tran.begin();
         String firstName = "f_1";
-        String jpql =
-            "select m from MedicalHistory3 m where m.patient.firstName = '"
-            + firstName + "'";
+        String jpql = "select m from MedicalHistory3 m where m.patient.firstName = '" + firstName + "'";
         Query q = em.createQuery(jpql);
         List<MedicalHistory3> ms = q.getResultList();
         for (MedicalHistory3 m : ms) {
@@ -738,8 +753,9 @@ public class TestMappedById extends SingleEMFTestCase {
     public void createObj7() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPerson4(em, pId4++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -784,9 +800,7 @@ public class TestMappedById extends SingleEMFTestCase {
         EntityTransaction tran = em.getTransaction();
         tran.begin();
         String firstName = "f_1";
-        String jpql =
-            "select m from MedicalHistory4 m where m.patient.id.firstName = '"
-            + firstName + "'";
+        String jpql = "select m from MedicalHistory4 m where m.patient.id.firstName = '" + firstName + "'";
         Query q = em.createQuery(jpql);
         List<MedicalHistory4> ms = q.getResultList();
         for (MedicalHistory4 m : ms) {
@@ -808,14 +822,14 @@ public class TestMappedById extends SingleEMFTestCase {
     @Test
     void persistDerivedIdentityUsingIdClassAndGeneratedKey() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
         }
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             persistEmployee4(em, eId4++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -828,14 +842,14 @@ public class TestMappedById extends SingleEMFTestCase {
     @Test
     void mergeDerivedIdentityUsingIdClassAndGeneratedKey() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
         }
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             mergeEmployee4(em, eId4++);
+        }
         tran.begin();
         em.flush();
         tran.commit();

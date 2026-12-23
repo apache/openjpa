@@ -22,5 +22,4 @@ package org.apache.openjpa.persistence.query;
 /**
  * Instances of this interface can be used as orderBy arguments.
  */
-public interface OrderByItem {
-}
+public interface OrderByItem {}

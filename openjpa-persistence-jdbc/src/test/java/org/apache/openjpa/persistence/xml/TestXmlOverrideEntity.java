@@ -43,13 +43,14 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws ClassNotFoundException {
-        setUp(CLEAR_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
+        setUp(
+                CLEAR_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
                 org.apache.openjpa.persistence.embed.attrOverrides.AnnoOverEmbed.class);
 
         // make sure that XmlOverrideEntity is registered for our metadata tests
-        Class.forName(XmlOverrideEntity.class.getName(), true,
-            XmlOverrideEntity.class.getClassLoader());
+        Class.forName(XmlOverrideEntity.class.getName(), true, XmlOverrideEntity.class.getClassLoader());
     }
 
     @Override
@@ -58,27 +59,21 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
     }
 
     @Test
-    void overrideHappenedDuringEnhancement()
-        throws Exception {
+    void overrideHappenedDuringEnhancement() throws Exception {
         // this mostly tests our test harness. Since XmlOverrideEntity
         // has annotation-based metadata, it is important that the first
         // PU in which it gets scanned-and-enhanced knows about overriding.
-        assertTrue(PersistenceCapable.class.isAssignableFrom(
-            XmlOverrideEntity.class));
-        assertEquals("XmlOverride",
-            PCRegistry.getTypeAlias(XmlOverrideEntity.class));
+        assertTrue(PersistenceCapable.class.isAssignableFrom(XmlOverrideEntity.class));
+        assertEquals("XmlOverride", PCRegistry.getTypeAlias(XmlOverrideEntity.class));
     }
 
     @Test
     void overriddenEntityName() {
         emf.createEntityManager().close();
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            XmlOverrideEntity.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, XmlOverrideEntity.class);
         assertEquals("XmlOverride", meta.getTypeAlias());
-        MetaDataRepository repo = emf.getConfiguration()
-            .getMetaDataRepositoryInstance();
-        assertEquals(meta, repo.getMetaData("XmlOverride",
-            XmlOverrideEntity.class.getClassLoader(), true));
+        MetaDataRepository repo = emf.getConfiguration().getMetaDataRepositoryInstance();
+        assertEquals(meta, repo.getMetaData("XmlOverride", XmlOverrideEntity.class.getClassLoader(), true));
     }
 
     /**
@@ -107,8 +102,7 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
             em.getTransaction().begin();
             optional.setDescription(null);
             em.getTransaction().commit();
-            fail("XmlOrverrideEntity.description should not be optional. "
-                    + "Expecting an InvalidStateException.");
+            fail("XmlOrverrideEntity.description should not be optional. " + "Expecting an InvalidStateException.");
         } catch (InvalidStateException e) {
         }
 
@@ -118,7 +112,6 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
 
         em.close();
     }
-
 
     @Test
     void columnOverride() {
@@ -136,4 +129,3 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
         em.close();
     }
 }
-

@@ -61,7 +61,10 @@ class TestNonDeterministicObjectConverterEquals extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             assertEquals("secret", find(em).getSecret().getValue());
-            assertEquals(1, em.createQuery("DELETE FROM SaltedObjectEntity e WHERE e.id = 1").executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("DELETE FROM SaltedObjectEntity e WHERE e.id = 1")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
         assertNotSQL("UPDATE .*");

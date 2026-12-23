@@ -35,8 +35,7 @@ import org.apache.openjpa.util.UserException;
  */
 public class SpecificationPlugin extends ObjectValue implements ValueListener {
     private Configuration _conf;
-    protected static final Localizer _loc = Localizer.forPackage
-        (SpecificationPlugin.class);
+    protected static final Localizer _loc = Localizer.forPackage(SpecificationPlugin.class);
 
     public SpecificationPlugin(Configuration conf, String prop) {
         super(prop);
@@ -73,10 +72,9 @@ public class SpecificationPlugin extends ObjectValue implements ValueListener {
             return;
         }
         if (!(obj instanceof Specification)) {
-            throw new UserException(_loc.get("spec-wrong-obj", obj,
-                obj.getClass())).setFatal(true);
+            throw new UserException(_loc.get("spec-wrong-obj", obj, obj.getClass())).setFatal(true);
         }
-        validateOverwrite((Specification)obj);
+        validateOverwrite((Specification) obj);
         super.set(obj);
     }
 
@@ -93,7 +91,7 @@ public class SpecificationPlugin extends ObjectValue implements ValueListener {
      * @see Specification#equals(Object)
      */
     protected void validateOverwrite(Specification newSpec) {
-        Specification current = (Specification)get();
+        Specification current = (Specification) get();
         if (current != null) {
             Log log = _conf.getConfigurationLog();
             if (!current.isSame(newSpec)) {
@@ -101,8 +99,7 @@ public class SpecificationPlugin extends ObjectValue implements ValueListener {
                 return;
             }
             if (current.compareVersion(newSpec) < 0) {
-                throw new UserException(_loc.get("spec-version-higher",
-                    newSpec, current)).setFatal(true);
+                throw new UserException(_loc.get("spec-version-higher", newSpec, current)).setFatal(true);
             }
             if (current.compareVersion(newSpec) > 0) {
                 log.warn(_loc.get("spec-version-lower", newSpec, current));
@@ -112,7 +109,8 @@ public class SpecificationPlugin extends ObjectValue implements ValueListener {
 
     @Override
     public void valueChanged(Value value) {
-        if (this.getClass().isInstance(value))
+        if (this.getClass().isInstance(value)) {
             ProductDerivations.afterSpecificationSet(_conf);
+        }
     }
 }

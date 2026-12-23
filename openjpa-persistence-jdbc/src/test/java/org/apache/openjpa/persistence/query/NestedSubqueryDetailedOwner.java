@@ -25,8 +25,7 @@ public class NestedSubqueryDetailedOwner extends NestedSubqueryOwner {
 
     private String detail;
 
-    public NestedSubqueryDetailedOwner() {
-    }
+    public NestedSubqueryDetailedOwner() {}
 
     public NestedSubqueryDetailedOwner(long id, String name, String detail, String... tags) {
         super(id, name, tags);

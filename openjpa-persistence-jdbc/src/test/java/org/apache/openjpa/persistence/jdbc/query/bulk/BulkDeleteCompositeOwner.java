@@ -45,10 +45,12 @@ public class BulkDeleteCompositeOwner {
     private String name;
 
     @ElementCollection
-    @CollectionTable(name = "BULK_CID_TAGS",
-        joinColumns = {
-            @JoinColumn(name = "OWNER_TENANT", referencedColumnName = "TENANT"),
-            @JoinColumn(name = "OWNER_NUMBER", referencedColumnName = "NUMBER")})
+    @CollectionTable(
+            name = "BULK_CID_TAGS",
+            joinColumns = {
+                @JoinColumn(name = "OWNER_TENANT", referencedColumnName = "TENANT"),
+                @JoinColumn(name = "OWNER_NUMBER", referencedColumnName = "NUMBER")
+            })
     private Set<String> tags = new HashSet<>();
 
     public long getTenant() {

@@ -48,18 +48,19 @@ public class TypedQueryReferenceImpl<R> implements TypedQueryReference<R> {
      * @param hints the query hints, may be null or empty. A defensive, unmodifiable copy is taken.
      */
     public TypedQueryReferenceImpl(String name, Class<? extends R> resultType, Map<String, Object> hints) {
-        if (name == null)
+        if (name == null) {
             throw new IllegalArgumentException("name is required");
-        if (resultType == null)
+        }
+        if (resultType == null) {
             throw new IllegalArgumentException("resultType is required");
+        }
         _name = name;
         _resultType = resultType;
         // deliberately not Map.copyOf(): its iteration order is randomized per JVM run, while the hints
         // must be replayed in metadata declaration order (see EntityManager#createQuery(TypedQueryReference)),
         // and it would reject null keys or values that this constructor has always tolerated
-        _hints = (hints == null || hints.isEmpty())
-            ? Map.of()
-            : Collections.unmodifiableMap(new LinkedHashMap<>(hints));
+        _hints =
+                (hints == null || hints.isEmpty()) ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(hints));
     }
 
     @Override
@@ -82,10 +83,12 @@ public class TypedQueryReferenceImpl<R> implements TypedQueryReference<R> {
 
     @Override
     public boolean equals(Object other) {
-        if (this == other)
+        if (this == other) {
             return true;
-        if (!(other instanceof TypedQueryReferenceImpl))
+        }
+        if (!(other instanceof TypedQueryReferenceImpl)) {
             return false;
+        }
         TypedQueryReferenceImpl<?> o = (TypedQueryReferenceImpl<?>) other;
         return _name.equals(o._name) && _resultType.equals(o._resultType) && _hints.equals(o._hints);
     }

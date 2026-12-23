@@ -44,16 +44,13 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class FullClassStrategy
-    extends AbstractClassStrategy {
+public class FullClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "full";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FullClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(FullClassStrategy.class);
 
     @Override
     public String getAlias() {
@@ -62,13 +59,15 @@ public class FullClassStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (cls.getEmbeddingMetaData() != null)
+        if (cls.getEmbeddingMetaData() != null) {
             throw new MetaDataException(_loc.get("not-full", cls));
+        }
 
         ClassMapping sup = cls.getMappedPCSuperclassMapping();
         ClassMappingInfo info = cls.getMappingInfo();
-        if (sup != null && info.isJoinedSubclass())
+        if (sup != null && info.isJoinedSubclass()) {
             throw new MetaDataException(_loc.get("not-full", cls));
+        }
 
         info.assertNoJoin(cls, true);
         info.assertNoForeignKey(cls, !adapt);
@@ -87,11 +86,11 @@ public class FullClassStrategy
             id.setIdentifier(idName);
             id.setJavaType(JavaTypes.LONG);
             id.setComment("datastore id");
-            if (cls.getIdentityStrategy() == ValueStrategies.AUTOASSIGN)
+            if (cls.getIdentityStrategy() == ValueStrategies.AUTOASSIGN) {
                 id.setAutoAssigned(true);
+            }
             id.setNotNull(true);
-            pkCols = info.getDataStoreIdColumns(cls, new Column[]{ id },
-                table, adapt);
+            pkCols = info.getDataStoreIdColumns(cls, new Column[] {id}, table, adapt);
             cls.setPrimaryKeyColumns(pkCols);
             cls.setColumnIO(info.getColumnIO());
         }
@@ -101,26 +100,28 @@ public class FullClassStrategy
         PrimaryKey pk = table.getPrimaryKey();
         if (pk == null) {
             DBIdentifier pkname = DBIdentifier.NULL;
-            if (adapt)
-                pkname = cls.getMappingRepository().getMappingDefaults().
-                    getPrimaryKeyIdentifier(cls, table);
+            if (adapt) {
+                pkname = cls.getMappingRepository().getMappingDefaults().getPrimaryKeyIdentifier(cls, table);
+            }
             pk = table.addPrimaryKey(pkname);
             pk.setLogical(!adapt);
-            if (pkCols != null)
+            if (pkCols != null) {
                 pk.setColumns(pkCols);
+            }
         }
 
         // set joinable
-        if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE)
-            cls.setJoinable(cls.getPrimaryKeyColumns()[0],
-                new IdentityJoinable(cls));
+        if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE) {
+            cls.setJoinable(cls.getPrimaryKeyColumns()[0], new IdentityJoinable(cls));
+        }
 
         // create secondary tables declared via @SecondaryTable
         DBIdentifier[] secTableNames = info.getSecondaryTableIdentifiers();
         if (secTableNames != null) {
             for (DBIdentifier secTableName : secTableNames) {
-                if (DBIdentifier.isNull(secTableName))
+                if (DBIdentifier.isNull(secTableName)) {
                     continue;
+                }
                 // getTable creates the table in the schema if it doesn't exist
                 info.getTable(cls, secTableName, adapt);
             }
@@ -128,30 +129,29 @@ public class FullClassStrategy
     }
 
     @Override
-    public boolean supportsEagerSelect(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
+    public boolean supportsEagerSelect(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
         return false;
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_INSERT, sm, true);
-        if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE)
+        if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE) {
             row.setPrimaryKey(cls.getColumnIO(), sm);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_UPDATE, sm, false);
-        if (row != null)
+        if (row != null) {
             row.wherePrimaryKey(sm);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_DELETE, sm, true);
         row.wherePrimaryKey(sm);
     }

@@ -30,8 +30,9 @@ class PCleanState extends PCState {
 
     @Override
     void initialize(StateManagerImpl context, PCState previous) {
-        if (previous == null)
+        if (previous == null) {
             return;
+        }
 
         context.setDirty(false);
     }
@@ -83,8 +84,7 @@ class PCleanState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return PDIRTY;
     }
 
@@ -103,4 +103,3 @@ class PCleanState extends PCState {
         return "Persistent-Clean";
     }
 }
-

@@ -29,8 +29,7 @@ public class UnenhancedTransactionLabel {
 
     private String text;
 
-    public UnenhancedTransactionLabel() {
-    }
+    public UnenhancedTransactionLabel() {}
 
     public UnenhancedTransactionLabel(String text) {
         this.text = text;

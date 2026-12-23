@@ -84,8 +84,7 @@ class TestPersistenceManager extends BaseKernelTest {
      * properly.
      */
     @Test
-    void setup() {
-    }
+    void setup() {}
 
     /**
      * Tests that the PM throws Exceptions on usage attempts after it has been
@@ -96,10 +95,12 @@ class TestPersistenceManager extends BaseKernelTest {
         OpenJPAEntityManager pm = getPM();
         endEm(pm);
 
-        Assertions.assertDoesNotThrow(() -> {
-            // this is the only method that should succeed
-            pm.isOpen();
-        }, "isClosed");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    // this is the only method that should succeed
+                    pm.isOpen();
+                },
+                "isClosed");
         try {
             pm.find(RuntimeTest1.class, _id);
             fail("find");
@@ -126,8 +127,7 @@ class TestPersistenceManager extends BaseKernelTest {
     }
 
     @Test
-    void multipleCloseThreaded()
-        throws Throwable {
+    void multipleCloseThreaded() throws Throwable {
         final OpenJPAEntityManager pm = getPM();
         final List result = new ArrayList();
         startTx(pm);
@@ -140,28 +140,26 @@ class TestPersistenceManager extends BaseKernelTest {
                 try {
                     endEm(pm);
                     result.add(0);
-                }
-                catch (Throwable jdoe) {
+                } catch (Throwable jdoe) {
                     result.add(jdoe);
                 }
             }
         }.start();
 
-        while (result.size() == 0)
-         {
+        while (result.isEmpty()) {
             Thread.currentThread();
             Thread.yield(); // wait for results
         }
         Object ret = result.get(0);
 
-        if (ret instanceof Exception)
+        if (ret instanceof Exception) {
             return; // good
-
-        if (ret instanceof Throwable)
+        }
+        if (ret instanceof Throwable) {
             throw (Throwable) ret;
+        }
 
-        bug(65, null,
-            "multiple close in different threads should not be allowed");
+        bug(65, null, "multiple close in different threads should not be allowed");
     }
 
     /**
@@ -179,30 +177,25 @@ class TestPersistenceManager extends BaseKernelTest {
         try {
             pm.persist(a);
             fail("persist");
-        }
-        catch (Exception ise) {
+        } catch (Exception ise) {
         }
         try {
             pm.isTransactional(a2);
             fail("makeTransactional");
-        }
-        catch (Exception ise) {
+        } catch (Exception ise) {
         }
         try {
             pm.remove(a2);
             fail("deletePersistent");
-        }
-        catch (Exception ise) {
+        } catch (Exception ise) {
         }
 
         endEm(pm);
     }
 
     @Test
-    void openJPAEntityManagerFactorySerializable()
-        throws Exception {
-        OpenJPAEntityManagerFactory pmf =
-            (OpenJPAEntityManagerFactory) getEmf();
+    void openJPAEntityManagerFactorySerializable() throws Exception {
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf();
         assertNotNull(pmf, "OpenJPAEntityManagerFactory is null.");
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -210,25 +203,22 @@ class TestPersistenceManager extends BaseKernelTest {
         oos.writeObject(pmf);
 
         OpenJPAEntityManagerFactory pmf2 = (OpenJPAEntityManagerFactory)
-            new ObjectInputStream(
-                new ByteArrayInputStream(baos.toByteArray())).readObject();
-        assertNotNull(pmf2,
-            "Deserialized OpenJPAEntityManagerFactory is null.");
+                new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray())).readObject();
+        assertNotNull(pmf2, "Deserialized OpenJPAEntityManagerFactory is null.");
 
         OpenJPAEntityManager pm = pmf2.createEntityManager();
         startTx(pm);
         // go through some objects to make sure our PM is OK
-        for (Iterator i = pm.createExtent(RuntimeTest1.class, true).iterator();
-            i.hasNext(); i.next())
-            ;
+        for (Iterator i = pm.createExtent(RuntimeTest1.class, true).iterator(); i.hasNext(); i.next()) {}
         endTx(pm);
         endEm(pm);
     }
 
     private static BrokerFactory toBrokerFactory(EntityManagerFactory emf) {
         BrokerFactory bf = JPAFacadeHelper.toBrokerFactory(emf);
-        if (bf instanceof DelegatingBrokerFactory)
+        if (bf instanceof DelegatingBrokerFactory) {
             bf = ((DelegatingBrokerFactory) bf).getInnermostDelegate();
+        }
         return bf;
     }
 
@@ -254,14 +244,13 @@ class TestPersistenceManager extends BaseKernelTest {
         // hollow
         invalidId = new Id(RuntimeTest4.class, -1L);
         try {
-            RuntimeTest4 a = (RuntimeTest4) pm.getReference(RuntimeTest4.class,
-                invalidId);
-            assertNotNull(a, "invalid without subclasses and without validating "
-                + "should return hollow or throw exception");
+            RuntimeTest4 a = (RuntimeTest4) pm.getReference(RuntimeTest4.class, invalidId);
+            assertNotNull(
+                    a,
+                    "invalid without subclasses and without validating " + "should return hollow or throw exception");
             a.getName();
             fail("Allowed access of invalid hollow instance.");
-        }
-        catch (EntityNotFoundException enfe) {
+        } catch (EntityNotFoundException enfe) {
             // expected
         }
 
@@ -306,20 +295,17 @@ class TestPersistenceManager extends BaseKernelTest {
             pcs = (ArrayList) pm.findAll(RuntimeTest1.class, idlist);
             iter = pcs.iterator();
             assertEquals(2, pcs.size());
-            assertEquals("STRING",
-                ((RuntimeTest1) iter.next()).getStringField());
+            assertEquals("STRING", ((RuntimeTest1) iter.next()).getStringField());
             assertNotNull(iter.next());
             fail("invalid id didnt cause exception");
-        }
-        catch (Exception onfe) {
-            //expected exception. invalid id causes exception
+        } catch (Exception onfe) {
+            // expected exception. invalid id causes exception
         }
 
         try {
             ((RuntimeTest4) iter.next()).getName();
             fail("Accessed invalid object.");
-        }
-        catch (Exception onfe) {
+        } catch (Exception onfe) {
             bug(1138, onfe, "Wrong exception type");
         }
 
@@ -402,8 +388,7 @@ class TestPersistenceManager extends BaseKernelTest {
                 break;
             }
         }
-        assertTrue(foundPNONTRANS, "should have found some RuntimeTest1s that were not "
-            + "evicted");
+        assertTrue(foundPNONTRANS, "should have found some RuntimeTest1s that were not " + "evicted");
     }
 
     @Test

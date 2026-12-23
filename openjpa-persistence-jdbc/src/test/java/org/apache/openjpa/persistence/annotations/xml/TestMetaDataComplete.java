@@ -51,100 +51,98 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestMetaDataComplete extends SingleEMFTestCase {
-	private static OpenJPAEntityManagerFactorySPI oemf;
-	private static ClassMetaData entityA, entityB, derivedA, derivedB;
-	private static int currentTest = 0;
+    private static OpenJPAEntityManagerFactorySPI oemf;
+    private static ClassMetaData entityA, entityB, derivedA, derivedB;
+    private static int currentTest = 0;
 
     @BeforeEach
     public void setUp() throws Exception {
         currentTest++;
-		if (oemf == null) {
-            super.setUp(EntityA.class, EntityB.class, DerivedA.class,
-					DerivedB.class);
-            oemf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence
-					.cast(emf);
-			MetaDataRepository repos = oemf.getConfiguration()
-					.getMetaDataRepositoryInstance();
+        if (oemf == null) {
+            super.setUp(EntityA.class, EntityB.class, DerivedA.class, DerivedB.class);
+            oemf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf);
+            MetaDataRepository repos = oemf.getConfiguration().getMetaDataRepositoryInstance();
 
-			entityA = repos.getMetaData(EntityA.class, null, true);
-			entityB = repos.getMetaData(EntityB.class, null, true);
+            entityA = repos.getMetaData(EntityA.class, null, true);
+            entityB = repos.getMetaData(EntityB.class, null, true);
             derivedA = repos.getMetaData(DerivedA.class, null, true);
             derivedB = repos.getMetaData(DerivedB.class, null, true);
-		}
-	}
+        }
+    }
 
     @AfterEach
     public void tearDown() throws Exception {
-	    // only cleanup after the last test has run
-	    if (currentTest >= 6) {
-	        closeEMF(oemf);
+        // only cleanup after the last test has run
+        if (currentTest >= 6) {
+            closeEMF(oemf);
             oemf = null;
-	        super.tearDown();
+            super.tearDown();
             entityA = null;
             entityB = null;
             derivedA = null;
             derivedB = null;
-	    }
-	}
+        }
+    }
 
-	@Override
+    @Override
     protected String getPersistenceUnitName() {
-		return "test-metadata-complete";
-	}
+        return "test-metadata-complete";
+    }
 
     @Test
     void ignoresClassAnnotationIfMetaDataComplete() {
-		// inheritance strategy of EntityA by annotation is SINGLE_TABLE
+        // inheritance strategy of EntityA by annotation is SINGLE_TABLE
         // inheritance strategy of EntityA in xml descriptor is JOINED
-		assertEquals(FullClassStrategy.class, ((ClassMapping) entityA)
-				.getStrategy().getClass());
-        assertEquals(VerticalClassStrategy.class, ((ClassMapping) derivedA)
-				.getStrategy().getClass());
-	}
+        assertEquals(
+                FullClassStrategy.class, ((ClassMapping) entityA).getStrategy().getClass());
+        assertEquals(
+                VerticalClassStrategy.class,
+                ((ClassMapping) derivedA).getStrategy().getClass());
+    }
 
     @Test
     void processesClassAnnotationIfMetaDataIsNotComplete() {
-		// inheritance strategy of EntityB by annotation is SINGLE_TABLE
+        // inheritance strategy of EntityB by annotation is SINGLE_TABLE
         // inheritance strategy of EntityB in xml descriptor is not specified
-		assertEquals(FullClassStrategy.class, ((ClassMapping) entityB)
-				.getStrategy().getClass());
-		assertEquals(FlatClassStrategy.class, ((ClassMapping) derivedB)
-				.getStrategy().getClass());
-	}
+        assertEquals(
+                FullClassStrategy.class, ((ClassMapping) entityB).getStrategy().getClass());
+        assertEquals(
+                FlatClassStrategy.class, ((ClassMapping) derivedB).getStrategy().getClass());
+    }
 
     @Test
     void ignoresFieldAnnotationIfMetaDataComplete() {
-		// generation strategy of EntityA.id by annotation is IDENTITY
-		// inheritance strategy of EntityA in xml descriptor is SEQUENCE
-		int valueStrategyA = entityA.getField("id").getValueStrategy();
-		assertEquals(ValueStrategies.SEQUENCE, valueStrategyA);
-	}
+        // generation strategy of EntityA.id by annotation is IDENTITY
+        // inheritance strategy of EntityA in xml descriptor is SEQUENCE
+        int valueStrategyA = entityA.getField("id").getValueStrategy();
+        assertEquals(ValueStrategies.SEQUENCE, valueStrategyA);
+    }
 
     @Test
     void processesFieldAnnotationIfMetaDataIsNotComplete() {
-		// generation strategy of EntityB.id by annotation is IDENTITY
+        // generation strategy of EntityB.id by annotation is IDENTITY
         // inheritance strategy of EntityA in xml descriptor is not specified
-		int valueStrategyB = entityB.getField("id").getValueStrategy();
-		assertEquals(ValueStrategies.AUTOASSIGN, valueStrategyB);
-	}
+        int valueStrategyB = entityB.getField("id").getValueStrategy();
+        assertEquals(ValueStrategies.AUTOASSIGN, valueStrategyB);
+    }
 
     @Test
     void ignoresNamedQueryIfMetaDataComplete() {
-		// DerivedA has annotated NamedQuery
-		String namedQuery = "DerivedA.SelectAll";
-		try {
-			oemf.createEntityManager().createNamedQuery(namedQuery);
+        // DerivedA has annotated NamedQuery
+        String namedQuery = "DerivedA.SelectAll";
+        try {
+            oemf.createEntityManager().createNamedQuery(namedQuery);
             fail("Expected not to find NamedQuery [" + namedQuery + "]");
-		} catch (ArgumentException e) {
-			assertTrue(e.getMessage().contains(namedQuery));
-		}
-	}
+        } catch (ArgumentException e) {
+            assertTrue(e.getMessage().contains(namedQuery));
+        }
+    }
 
     @Test
     void processesNamedQueryIfMetaDataIsNotComplete() {
-		// EntityB has annotated NamedQuery
-		// EntityB has a Named Query in xml descriptor
+        // EntityB has annotated NamedQuery
+        // EntityB has a Named Query in xml descriptor
         oemf.createEntityManager().createNamedQuery("EntityB.SelectOne");
         oemf.createEntityManager().createNamedQuery("EntityB.SelectAll");
-	}
+    }
 }

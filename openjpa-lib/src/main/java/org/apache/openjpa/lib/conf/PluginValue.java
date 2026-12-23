@@ -39,8 +39,7 @@ import org.apache.openjpa.lib.util.ParseException;
  */
 public class PluginValue extends ObjectValue {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PluginValue.class);
+    private static final Localizer _loc = Localizer.forPackage(PluginValue.class);
 
     private final boolean _singleton;
     private String _name = null;
@@ -73,8 +72,9 @@ public class PluginValue extends ObjectValue {
         String oldName = _name;
         _name = name;
         if (!Objects.equals(oldName, name)) {
-            if (_singleton)
+            if (_singleton) {
                 set(null, true);
+            }
             valueChanged();
         }
     }
@@ -93,8 +93,9 @@ public class PluginValue extends ObjectValue {
         String oldProps = _props;
         _props = props;
         if (!Objects.equals(oldProps, props)) {
-            if (_singleton)
+            if (_singleton) {
                 set(null, true);
+            }
             valueChanged();
         }
     }
@@ -103,8 +104,7 @@ public class PluginValue extends ObjectValue {
      * Instantiate the plugin as an instance of the given class.
      */
     @Override
-    public Object instantiate(Class<?> type, Configuration conf, boolean fatal)
-    {
+    public Object instantiate(Class<?> type, Configuration conf, boolean fatal) {
         Object obj = newInstance(_name, type, conf, fatal);
 
         // ensure plugin value is compatible with plugin type
@@ -112,47 +112,46 @@ public class PluginValue extends ObjectValue {
             Log log = (conf == null || type.equals(LogFactory.class)) ? null : conf.getConfigurationLog();
             String msg = getIncompatiblePluginMessage(obj, type);
             if (log != null && log.isErrorEnabled()) {
-            	log.error(msg);
+                log.error(msg);
             }
             if (fatal) {
-            	throw new ParseException(msg);
+                throw new ParseException(msg);
             }
             return null;
         }
 
-        Configurations.configureInstance(obj, conf, _props,
-            (fatal) ? getProperty() : null);
-        if (_singleton)
+        Configurations.configureInstance(obj, conf, _props, (fatal) ? getProperty() : null);
+        if (_singleton) {
             set(obj, true);
+        }
         return obj;
     }
 
     private String getIncompatiblePluginMessage(Object obj, Class<?> type) {
-		return _loc.get("incompatible-plugin",
-            new Object[]{ _name,
-                          obj == null ? null : obj.getClass().getName(),
-                          type == null ? null : type.getName()
-                          }).toString();
-	}
+        return _loc.get("incompatible-plugin", new Object[] {
+                    _name, obj == null ? null : obj.getClass().getName(), type == null ? null : type.getName()
+                })
+                .toString();
+    }
 
-	/**
+    /**
      * Configure the given object.
      */
     @Override
     public Object configure(Object obj, Configuration conf, boolean fatal) {
-        Configurations.configureInstance(obj, conf, _props,
-            (fatal) ? getProperty() : null);
-        if (_singleton)
+        Configurations.configureInstance(obj, conf, _props, (fatal) ? getProperty() : null);
+        if (_singleton) {
             set(obj, true);
+        }
         return obj;
     }
 
-
     @Override
     public void set(Object obj, boolean derived) {
-        if (!_singleton)
-            throw new IllegalStateException(_loc.get("not-singleton",
-                getProperty()).getMessage());
+        if (!_singleton) {
+            throw new IllegalStateException(
+                    _loc.get("not-singleton", getProperty()).getMessage());
+        }
         super.set(obj, derived);
     }
 
@@ -167,8 +166,9 @@ public class PluginValue extends ObjectValue {
         _name = Configurations.getClassName(str);
         _name = unalias(_name);
         _props = Configurations.getProperties(str);
-        if (_singleton)
+        if (_singleton) {
             set(null, true);
+        }
         valueChanged();
     }
 

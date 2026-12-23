@@ -36,7 +36,7 @@ public enum LRSSizeAlgorithm implements OpenJPAEnum<Enum<?>> {
     private final int lrsConstant;
     private final String[] _names;
 
-    private LRSSizeAlgorithm(int value, String...aliases) {
+    private LRSSizeAlgorithm(int value, String... aliases) {
         lrsConstant = value;
         _names = aliases;
     }
@@ -70,8 +70,9 @@ public enum LRSSizeAlgorithm implements OpenJPAEnum<Enum<?>> {
     @Override
     public int convertToKernelConstant(int i) {
         try {
-            if (i == FetchConfiguration.DEFAULT)
+            if (i == FetchConfiguration.DEFAULT) {
                 return i;
+            }
             return LRSSizeAlgorithm.values()[i].ordinal();
         } catch (ArrayIndexOutOfBoundsException e) {
             throw new IllegalArgumentException(i + " is invalid value for LRSSize Algorithm");
@@ -81,12 +82,12 @@ public enum LRSSizeAlgorithm implements OpenJPAEnum<Enum<?>> {
     public static int toKernelConstantFromString(String s) {
         for (LRSSizeAlgorithm level : LRSSizeAlgorithm.values()) {
             for (String name : level._names) {
-                if (name.equalsIgnoreCase(s) || String.valueOf(level.toKernelConstant()).equals(s))
+                if (name.equalsIgnoreCase(s)
+                        || String.valueOf(level.toKernelConstant()).equals(s)) {
                     return level.toKernelConstant();
+                }
             }
         }
         throw new IllegalArgumentException(s + " is not a valid name for " + IsolationLevel.class.getName());
     }
-
-
 }

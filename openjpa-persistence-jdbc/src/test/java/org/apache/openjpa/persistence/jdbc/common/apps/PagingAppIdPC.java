@@ -23,11 +23,10 @@ import java.util.List;
 
 import jakarta.persistence.Entity;
 
-
 /**
  * <p>Persistent type used in testing paging + eager fetching.</p>
  *
-
+ *
  */
 @Entity
 public class PagingAppIdPC {
@@ -37,7 +36,7 @@ public class PagingAppIdPC {
     private PagingHelperPC rel;
     private List rels = new ArrayList();
 
-	public PagingAppIdPC() { }
+    public PagingAppIdPC() {}
 
     public int getIntField() {
         return this.intField;

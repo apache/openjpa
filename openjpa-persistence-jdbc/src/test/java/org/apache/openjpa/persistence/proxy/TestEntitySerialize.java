@@ -48,16 +48,26 @@ class TestEntitySerialize extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, Address.class, Annuity.class, AnnuityHolder.class, AnnuityPersistebleObject.class,
-            Contact.class, EquityAnnuity.class, FixedAnnuity.class, Payor.class, Payout.class, Person.class,
-            Rider.class);
+        setUp(
+                DROP_TABLES,
+                Address.class,
+                Annuity.class,
+                AnnuityHolder.class,
+                AnnuityPersistebleObject.class,
+                Contact.class,
+                EquityAnnuity.class,
+                FixedAnnuity.class,
+                Payor.class,
+                Payout.class,
+                Person.class,
+                Rider.class);
     }
 
     @Test
     void serialization() throws Exception {
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory("Annuity1Compat",
-                "org/apache/openjpa/persistence/proxy/persistence1.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Annuity1Compat", "org/apache/openjpa/persistence/proxy/persistence1.xml");
         assertNotNull(emf);
 
         EntityManager em = emf.createEntityManager();

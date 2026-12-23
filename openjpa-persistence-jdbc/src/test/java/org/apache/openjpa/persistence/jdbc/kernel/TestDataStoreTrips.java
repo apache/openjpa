@@ -48,42 +48,35 @@ import org.apache.openjpa.persistence.jdbc.common.apps.DataStoreTripsPC;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+class TestDataStoreTrips extends BaseJDBCTest {
 
-class TestDataStoreTrips extends BaseJDBCTest{
-
-
-//    private boolean  = true;//Boolean.valueOf(bool);
+    //    private boolean  = true;//Boolean.valueOf(bool);
 
     private OpenJPAEntityManagerFactory _factory = null;
     private Object _oid = null;
     private SelectCounter _counter = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
-       deleteAll(DataStoreTripsPC.class);
+    void setUp() throws Exception {
+        deleteAll(DataStoreTripsPC.class);
 
         // figure out what table to look for in SQL statements
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
-        JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem)
-            .getConfiguration();
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
+        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem).getConfiguration();
 
-        ClassMapping mapping = conf.getMappingRepositoryInstance().getMapping
-            (DataStoreTripsPC.class, null, true);
-        String table = conf.getDBDictionaryInstance()
-            .getFullName(mapping.getTable(), false);
+        ClassMapping mapping = conf.getMappingRepositoryInstance().getMapping(DataStoreTripsPC.class, null, true);
+        String table = conf.getDBDictionaryInstance().getFullName(mapping.getTable(), false);
 
         // get factory with counter listener
         _factory = getEmf();
-/*                getPMFactory(new String[]{
-            "openjpa.jdbc.JDBCListeners",
-            SelectCounter.class.getName() + "(Table=" + table + ")",
-            "openjpa.Compatibility",
-            "ValidateTrueChecksStore=true"
-        });
-*/
+        /*                getPMFactory(new String[]{
+                    "openjpa.jdbc.JDBCListeners",
+                    SelectCounter.class.getName() + "(Table=" + table + ")",
+                    "openjpa.Compatibility",
+                    "ValidateTrueChecksStore=true"
+                });
+        */
 
         OpenJPAEntityManager pm = _factory.createEntityManager();
         startTx(pm);
@@ -92,8 +85,9 @@ class TestDataStoreTrips extends BaseJDBCTest{
         pm.persist(pc);
         _oid = pm.getObjectId(pc);
 
-        for (int i = 1; i < 10; i++)
-              pm.persist(new DataStoreTripsPC(i));
+        for (int i = 1; i < 10; i++) {
+            pm.persist(new DataStoreTripsPC(i));
+        }
         endTx(pm);
         em.close();
 
@@ -103,9 +97,8 @@ class TestDataStoreTrips extends BaseJDBCTest{
         pm.getObjectId(_oid);
         pm.close();
 
-        _counter = (SelectCounter) ((JDBCConfiguration)
-            ((OpenJPAEntityManagerFactorySPI) _factory).getConfiguration())
-            .getJDBCListenerInstances()[0];
+        _counter = (SelectCounter) ((JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) _factory).getConfiguration())
+                .getJDBCListenerInstances()[0];
         _counter.selects = 0;
         _counter.counts = 0;
     }
@@ -114,8 +107,9 @@ class TestDataStoreTrips extends BaseJDBCTest{
     void trips() {
         OpenJPAEntityManager pm = _factory.createEntityManager();
         Extent ext = pm.createExtent(DataStoreTripsPC.class, true);
-        for (Iterator itr = ext.iterator(); itr.hasNext();)
+        for (Iterator itr = ext.iterator(); itr.hasNext(); ) {
             itr.next();
+        }
         ext.closeAll();
         pm.close();
 
@@ -123,8 +117,7 @@ class TestDataStoreTrips extends BaseJDBCTest{
         // initialized and so forth, but make sure there isn't more than
         // 1 + # objects trips to the DB
         assertTrue(_counter.selects > 0);
-        assertTrue(_counter.selects < 5, "Should have been 1-3 trips to the data store; got "
-            + _counter.selects);
+        assertTrue(_counter.selects < 5, "Should have been 1-3 trips to the data store; got " + _counter.selects);
     }
 
     @Test
@@ -152,10 +145,9 @@ class TestDataStoreTrips extends BaseJDBCTest{
         assertEquals(3, _counter.selects);
 
         // this will hollow the object
-        //FIXME jthomas ...need to find a substitute
-        //pm.currentTransaction().setOptimistic(false);
+        // FIXME jthomas ...need to find a substitute
+        // pm.currentTransaction().setOptimistic(false);
         startTx(pm);
-
 
         // no count call b/c loading data
         pm.getObjectId(_oid);
@@ -171,8 +163,7 @@ class TestDataStoreTrips extends BaseJDBCTest{
         pm.close();
     }
 
-    public static class SelectCounter
-        extends AbstractJDBCListener {
+    public static class SelectCounter extends AbstractJDBCListener {
 
         public int selects = 0;
         public int counts = 0;
@@ -185,14 +176,14 @@ class TestDataStoreTrips extends BaseJDBCTest{
 
         @Override
         public void beforeExecuteStatement(JDBCEvent event) {
-            if (event.getSQL().indexOf(_table) != -1)
+            if (event.getSQL().indexOf(_table) != -1) {
                 selects++;
+            }
             {
-                if (event.getSQL().indexOf(" COUNT(") != -1)
+                if (event.getSQL().indexOf(" COUNT(") != -1) {
                     counts++;
+                }
             }
         }
     }
-
-
 }

@@ -33,95 +33,137 @@ import java.util.logging.Logger;
  */
 public class StringComparison {
 
-	private static final Logger logger = Logger.getLogger(StringComparison.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(StringComparison.class.getCanonicalName());
 
-	private static List<String> _reserved = Arrays.asList(new String[] {
-			"ALL", "AND", "ANY", "AS", "ASC", "AVG",
-			"BETWEEN", "BIT_LENGTH", "BY",
-            "CASE", "CHAR_LENGTH", "CHARACTER_LENGTH", "CLASS", "COALESCE",
-            "COUNT","CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP",
-			"DELETE", "DESC", "DISTINCT",
-			"EMPTY", "ENTRY", "EXISTS",
-			"FALSE", "FETCH", "FROM",
-			"GROUP",
-			"HAVING",
-			"IN", "INDEX", "INNER", "IS",
-			"JOIN",
-			"KEY",
-			"LEFT", "LIKE", "LOWER",
-			"MAX", "MEMBER", "MIN", "MOD",
-			"NEW", "NOT", "NULL", "NULLIF",
-			"OBJECT", "OF", "OR", "ORDER", "OUTER",
-			"POSITION",
-			"SELECT", "SOME", "SUM",
-			"THEN", "TRIM", "TRUE", "TYPE",
-			"UNKNOWN", "UPDATE", "UPPER",
-			"VALUE",
-			"WHEN", "WHERE",
-	});
+    private static List<String> _reserved = Arrays.asList(new String[] {
+        "ALL",
+        "AND",
+        "ANY",
+        "AS",
+        "ASC",
+        "AVG",
+        "BETWEEN",
+        "BIT_LENGTH",
+        "BY",
+        "CASE",
+        "CHAR_LENGTH",
+        "CHARACTER_LENGTH",
+        "CLASS",
+        "COALESCE",
+        "COUNT",
+        "CURRENT_DATE",
+        "CURRENT_TIME",
+        "CURRENT_TIMESTAMP",
+        "DELETE",
+        "DESC",
+        "DISTINCT",
+        "EMPTY",
+        "ENTRY",
+        "EXISTS",
+        "FALSE",
+        "FETCH",
+        "FROM",
+        "GROUP",
+        "HAVING",
+        "IN",
+        "INDEX",
+        "INNER",
+        "IS",
+        "JOIN",
+        "KEY",
+        "LEFT",
+        "LIKE",
+        "LOWER",
+        "MAX",
+        "MEMBER",
+        "MIN",
+        "MOD",
+        "NEW",
+        "NOT",
+        "NULL",
+        "NULLIF",
+        "OBJECT",
+        "OF",
+        "OR",
+        "ORDER",
+        "OUTER",
+        "POSITION",
+        "SELECT",
+        "SOME",
+        "SUM",
+        "THEN",
+        "TRIM",
+        "TRUE",
+        "TYPE",
+        "UNKNOWN",
+        "UPDATE",
+        "UPPER",
+        "VALUE",
+        "WHEN",
+        "WHERE",
+    });
 
-	private boolean isReservedWord(String s) {
-		return _reserved.contains(s.toUpperCase(Locale.ROOT));
-	}
+    private boolean isReservedWord(String s) {
+        return _reserved.contains(s.toUpperCase(Locale.ROOT));
+    }
 
-	public List<String> tokenize(String s) throws IOException {
-		List<String> list = new ArrayList<>();
-		StreamTokenizer tok = new StreamTokenizer(new StringReader(s));
-		tok.resetSyntax();
-		tok.wordChars('a', 'z');
-		tok.wordChars('0', '9');
-		tok.wordChars('A', 'Z');
-		tok.wordChars('\'', '\'');
-		tok.wordChars('=', '=');
-		tok.wordChars('>', '>');
-		tok.wordChars('<', '<');
-		tok.wordChars('!', '!');
-		tok.wordChars('.', '.');
-        for (int ttype; (ttype = tok.nextToken()) != StreamTokenizer.TT_EOF;) {
-			if (ttype == StreamTokenizer.TT_WORD)
-				list.add(tok.sval);
-		}
-		return list;
-	}
+    public List<String> tokenize(String s) throws IOException {
+        List<String> list = new ArrayList<>();
+        StreamTokenizer tok = new StreamTokenizer(new StringReader(s));
+        tok.resetSyntax();
+        tok.wordChars('a', 'z');
+        tok.wordChars('0', '9');
+        tok.wordChars('A', 'Z');
+        tok.wordChars('\'', '\'');
+        tok.wordChars('=', '=');
+        tok.wordChars('>', '>');
+        tok.wordChars('<', '<');
+        tok.wordChars('!', '!');
+        tok.wordChars('.', '.');
+        for (int ttype; (ttype = tok.nextToken()) != StreamTokenizer.TT_EOF; ) {
+            if (ttype == StreamTokenizer.TT_WORD) {
+                list.add(tok.sval);
+            }
+        }
+        return list;
+    }
 
-	public boolean compare(String s1, String s2) {
-		try {
-			List<String> list1 = tokenize(s1);
-			List<String> list2 = tokenize(s2);
-			if (list1.size() != list2.size()) {
+    public boolean compare(String s1, String s2) {
+        try {
+            List<String> list1 = tokenize(s1);
+            List<String> list2 = tokenize(s2);
+            if (list1.size() != list2.size()) {
                 logger.fine(String.format("Unequal tokens %d != %d", list1.size(), list2.size()));
-				return false;
-			}
-			for (int i = 0; i < list1.size(); i++) {
-				String a = list1.get(i);
-				String b = list2.get(i);
-                boolean match =
-                    isReservedWord(a) ? a.equalsIgnoreCase(b) : a.equals(b);
-				if (!match) {
+                return false;
+            }
+            for (int i = 0; i < list1.size(); i++) {
+                String a = list1.get(i);
+                String b = list2.get(i);
+                boolean match = isReservedWord(a) ? a.equalsIgnoreCase(b) : a.equals(b);
+                if (!match) {
                     logger.fine(String.format("[%s] does not match [%s]", a, b));
-					return false;
-				}
-			}
-			return true;
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		return false;
-	}
+                    return false;
+                }
+            }
+            return true;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 
-	public static void main(String[] args) throws Exception {
-		StringComparison c = new StringComparison();
+    public static void main(String[] args) throws Exception {
+        StringComparison c = new StringComparison();
         String s1 = "SELECT DISTINCT o FROM Order AS o JOIN o.lineItems AS l "
-            + "WHERE l.shipped != FALSE and l.name like 'hello'";
+                + "WHERE l.shipped != FALSE and l.name like 'hello'";
         String s2 = "select DISTINCT o FROM Order AS o  JOIN o.lineItems AS  l "
-            + "WHERE l.shipped !=  FALSE and l.name like 'hello'";
-		boolean match = c.compare(s1, s2);
-		if (!match) {
-			logger.fine(s1);
-			logger.fine(c.tokenize(s1).toString());
-			logger.fine(s2);
-			logger.fine(c.tokenize(s2).toString());
-		}
-	}
-
+                + "WHERE l.shipped !=  FALSE and l.name like 'hello'";
+        boolean match = c.compare(s1, s2);
+        if (!match) {
+            logger.fine(s1);
+            logger.fine(c.tokenize(s1).toString());
+            logger.fine(s2);
+            logger.fine(c.tokenize(s2).toString());
+        }
+    }
 }

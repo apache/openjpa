@@ -67,7 +67,7 @@ public class Item implements Serializable {
     }
 
     public void setTitle(String title) {
-        if (title == null || title.trim().length() == 0) {
+        if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("null or empty title not allowed");
         }
         this.title = title;

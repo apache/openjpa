@@ -26,7 +26,6 @@ package org.apache.openjpa.util;
  */
 public class BooleanId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final boolean key;
 
@@ -71,5 +70,4 @@ public class BooleanId extends OpenJPAId {
     protected int idHash() {
         return Boolean.valueOf(key).hashCode();
     }
-
 }

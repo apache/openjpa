@@ -41,6 +41,7 @@ public class TckMktDept2 implements java.io.Serializable {
 
     private int id;
     private String name;
+
     @SuppressWarnings("rawtypes")
     private Map lastNameEmployees;
 
@@ -53,19 +54,34 @@ public class TckMktDept2 implements java.io.Serializable {
 
     @Id
     @Column(name = "ID")
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     @Column(name = "NAME")
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     @OneToMany(targetEntity = TckMktEmp2.class, mappedBy = "department")
     @MapKeyClass(Date.class)
     @MapKeyColumn(name = "THEDATE")
     @MapKeyTemporal(TemporalType.DATE)
     @SuppressWarnings("rawtypes")
-    public Map getLastNameEmployees() { return lastNameEmployees; }
+    public Map getLastNameEmployees() {
+        return lastNameEmployees;
+    }
+
     @SuppressWarnings("rawtypes")
-    public void setLastNameEmployees(Map m) { this.lastNameEmployees = m; }
+    public void setLastNameEmployees(Map m) {
+        this.lastNameEmployees = m;
+    }
 }

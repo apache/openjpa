@@ -34,8 +34,7 @@ public class StringValue {
 
     private String missing;
 
-    public StringValue() {
-    }
+    public StringValue() {}
 
     public StringValue(int id, String name, Character code) {
         this.id = id;

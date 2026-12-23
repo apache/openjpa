@@ -28,7 +28,6 @@ import jakarta.persistence.OneToMany;
 @Entity
 public class Person implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -40,16 +39,13 @@ public class Person implements Serializable {
     /**
      * default constructor required by enhancement.
      */
-    protected Person() {
-
-    }
+    protected Person() {}
 
     /**
      * The public constructor constructs with a name.
      *
      * @param name the name of the person.
      */
-
     public Person(String name) {
         this.name = name;
     }
@@ -65,9 +61,9 @@ public class Person implements Serializable {
     }
 
     public void setName(String name) {
-        if (name == null || name.trim().length() == 0)
-            throw new IllegalArgumentException(
-                "null or empty name not allowed");
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("null or empty name not allowed");
+        }
         this.name = name;
     }
 

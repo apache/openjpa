@@ -43,10 +43,14 @@ class TestUnenhancedCascadeAndEM2 extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedCascadeAEntity.class, UnenhancedCascadeBAllEntity.class,
-              UnenhancedCascadeBPersistEntity.class, UnenhancedSimpleOrderEntity.class,
-              CLEAR_TABLES,
-              "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                UnenhancedCascadeAEntity.class,
+                UnenhancedCascadeBAllEntity.class,
+                UnenhancedCascadeBPersistEntity.class,
+                UnenhancedSimpleOrderEntity.class,
+                CLEAR_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
     }
 
     /**
@@ -144,9 +148,9 @@ class TestUnenhancedCascadeAndEM2 extends SingleEMFTestCase {
             try {
                 String desc = ref.getDescription();
                 fail("Expected EntityNotFoundException when accessing non-existing entity reference"
-                    + " but got description='" + desc + "'"
-                    + ", ref class=" + ref.getClass().getName()
-                    + ", ref id=" + ref.getId());
+                        + " but got description='" + desc + "'"
+                        + ", ref class=" + ref.getClass().getName()
+                        + ", ref id=" + ref.getId());
             } catch (EntityNotFoundException e) {
                 // expected
             }
@@ -163,8 +167,7 @@ class TestUnenhancedCascadeAndEM2 extends SingleEMFTestCase {
     void runWithConnection() {
         EntityManagerImpl em = (EntityManagerImpl) emf.createEntityManager();
         try {
-            UnenhancedSimpleOrderEntity order =
-                new UnenhancedSimpleOrderEntity(50, 5555, "desc55");
+            UnenhancedSimpleOrderEntity order = new UnenhancedSimpleOrderEntity(50, 5555, "desc55");
 
             em.getTransaction().begin();
 
@@ -180,20 +183,21 @@ class TestUnenhancedCascadeAndEM2 extends SingleEMFTestCase {
 
             em.getTransaction().commit();
 
-            UnenhancedSimpleOrderEntity found =
-                em.find(UnenhancedSimpleOrderEntity.class, order.getId());
-            assertNotNull(found,
-                "Order should be found after runWithConnection insert");
-            assertEquals(found, order, "Found entity should equal original order"
-                + " (found.id=" + found.getId()
-                + ", found.total=" + found.getTotal()
-                + ", found.desc=" + found.getDescription()
-                + ", order.id=" + order.getId()
-                + ", order.total=" + order.getTotal()
-                + ", order.desc=" + order.getDescription()
-                + ", found.class=" + found.getClass().getName()
-                + ", order.class=" + order.getClass().getName()
-                + ")");
+            UnenhancedSimpleOrderEntity found = em.find(UnenhancedSimpleOrderEntity.class, order.getId());
+            assertNotNull(found, "Order should be found after runWithConnection insert");
+            assertEquals(
+                    found,
+                    order,
+                    "Found entity should equal original order"
+                            + " (found.id=" + found.getId()
+                            + ", found.total=" + found.getTotal()
+                            + ", found.desc=" + found.getDescription()
+                            + ", order.id=" + order.getId()
+                            + ", order.total=" + order.getTotal()
+                            + ", order.desc=" + order.getDescription()
+                            + ", found.class=" + found.getClass().getName()
+                            + ", order.class=" + order.getClass().getName()
+                            + ")");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -210,55 +214,51 @@ class TestUnenhancedCascadeAndEM2 extends SingleEMFTestCase {
     void callWithConnection() {
         EntityManagerImpl em = (EntityManagerImpl) emf.createEntityManager();
         try {
-            UnenhancedSimpleOrderEntity order =
-                new UnenhancedSimpleOrderEntity(60, 6666, "desc66");
+            UnenhancedSimpleOrderEntity order = new UnenhancedSimpleOrderEntity(60, 6666, "desc66");
 
             em.getTransaction().begin();
 
             UnenhancedSimpleOrderEntity selectedOrder =
-                em.<Connection, UnenhancedSimpleOrderEntity>callWithConnection(
-                connection -> {
-                    try (PreparedStatement stmt = connection.prepareStatement(
-                            "INSERT INTO UNENH_SIMPLE_ORDER(ID, TOTAL, DESCRIPTION)"
-                            + " VALUES(?, ?, ?)")) {
-                        stmt.setInt(1, order.getId());
-                        stmt.setInt(2, order.getTotal());
-                        stmt.setString(3, order.getDescription());
-                        stmt.executeUpdate();
-                    }
-                    UnenhancedSimpleOrderEntity o =
-                        new UnenhancedSimpleOrderEntity();
-                    try (PreparedStatement stmt = connection.prepareStatement(
-                            "SELECT ID, TOTAL, DESCRIPTION FROM UNENH_SIMPLE_ORDER WHERE ID = ?")) {
-                        stmt.setInt(1, order.getId());
-                        stmt.execute();
-                        ResultSet rSet = stmt.getResultSet();
-                        rSet.next();
-                        o.setId(rSet.getInt(1));
-                        o.setTotal(rSet.getInt(2));
-                        o.setDescription(rSet.getString(3));
-                        rSet.close();
-                    }
-                    return o;
-                }
-            );
+                    em.<Connection, UnenhancedSimpleOrderEntity>callWithConnection(connection -> {
+                        try (PreparedStatement stmt = connection.prepareStatement(
+                                "INSERT INTO UNENH_SIMPLE_ORDER(ID, TOTAL, DESCRIPTION)" + " VALUES(?, ?, ?)")) {
+                            stmt.setInt(1, order.getId());
+                            stmt.setInt(2, order.getTotal());
+                            stmt.setString(3, order.getDescription());
+                            stmt.executeUpdate();
+                        }
+                        UnenhancedSimpleOrderEntity o = new UnenhancedSimpleOrderEntity();
+                        try (PreparedStatement stmt = connection.prepareStatement(
+                                "SELECT ID, TOTAL, DESCRIPTION FROM UNENH_SIMPLE_ORDER WHERE ID = ?")) {
+                            stmt.setInt(1, order.getId());
+                            stmt.execute();
+                            ResultSet rSet = stmt.getResultSet();
+                            rSet.next();
+                            o.setId(rSet.getInt(1));
+                            o.setTotal(rSet.getInt(2));
+                            o.setDescription(rSet.getString(3));
+                            rSet.close();
+                        }
+                        return o;
+                    });
 
             em.getTransaction().commit();
 
-            UnenhancedSimpleOrderEntity found =
-                em.find(UnenhancedSimpleOrderEntity.class, order.getId());
-            assertNotNull(found,
-                "Order should be found after callWithConnection");
-            assertEquals(found, selectedOrder, "Found entity should equal selected order"
-                + " (found.id=" + found.getId()
-                + ", found.total=" + found.getTotal()
-                + ", found.desc=" + found.getDescription()
-                + ", selected.id=" + selectedOrder.getId()
-                + ", selected.total=" + selectedOrder.getTotal()
-                + ", selected.desc=" + selectedOrder.getDescription()
-                + ", found.class=" + found.getClass().getName()
-                + ", selected.class=" + selectedOrder.getClass().getName()
-                + ")");
+            UnenhancedSimpleOrderEntity found = em.find(UnenhancedSimpleOrderEntity.class, order.getId());
+            assertNotNull(found, "Order should be found after callWithConnection");
+            assertEquals(
+                    found,
+                    selectedOrder,
+                    "Found entity should equal selected order"
+                            + " (found.id=" + found.getId()
+                            + ", found.total=" + found.getTotal()
+                            + ", found.desc=" + found.getDescription()
+                            + ", selected.id=" + selectedOrder.getId()
+                            + ", selected.total=" + selectedOrder.getTotal()
+                            + ", selected.desc=" + selectedOrder.getDescription()
+                            + ", found.class=" + found.getClass().getName()
+                            + ", selected.class=" + selectedOrder.getClass().getName()
+                            + ")");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();

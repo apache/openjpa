@@ -31,7 +31,7 @@ public class Embed_ToMany {
     protected String name2;
     protected String name3;
 
-    @OneToMany(fetch=FetchType.EAGER)
+    @OneToMany(fetch = FetchType.EAGER)
     public List<EntityB1> bs = new ArrayList<>();
 
     public String getName1() {

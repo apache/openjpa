@@ -42,8 +42,7 @@ import org.junit.jupiter.api.Test;
  * Also tests that methods on a closed EntityManager throw
  * IllegalStateException per JPA spec section 3.3.2.
  */
-class TestRuntimeExceptionCausesRollback
-    extends SingleEMFTestCase {
+class TestRuntimeExceptionCausesRollback extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -64,8 +63,7 @@ class TestRuntimeExceptionCausesRollback
         try {
             tx.begin();
             CriteriaBuilder cb = em.getCriteriaBuilder();
-            CriteriaDelete<AllFieldTypes> cd =
-                cb.createCriteriaDelete(AllFieldTypes.class);
+            CriteriaDelete<AllFieldTypes> cd = cb.createCriteriaDelete(AllFieldTypes.class);
             cd.from(AllFieldTypes.class);
             Query q = em.createQuery(cd);
             q.executeUpdate();
@@ -95,14 +93,12 @@ class TestRuntimeExceptionCausesRollback
             // Create a CriteriaQuery without a root, matching TCK test
             // pattern. createQuery() or executeUpdate() should throw
             // RuntimeException and mark tx for rollback.
-            CriteriaQuery<AllFieldTypes> cq =
-                cb.createQuery(AllFieldTypes.class);
+            CriteriaQuery<AllFieldTypes> cq = cb.createQuery(AllFieldTypes.class);
             Query q = em.createQuery(cq);
             q.executeUpdate();
             fail("RuntimeException not thrown");
         } catch (RuntimeException e) {
-            assertTrue(tx.getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (tx.isActive()) {
                 tx.rollback();
@@ -124,20 +120,17 @@ class TestRuntimeExceptionCausesRollback
         try {
             tx.begin();
             CriteriaBuilder cb = em.getCriteriaBuilder();
-            CriteriaUpdate<AllFieldTypes> cu =
-                cb.createCriteriaUpdate(AllFieldTypes.class);
+            CriteriaUpdate<AllFieldTypes> cu = cb.createCriteriaUpdate(AllFieldTypes.class);
             try {
                 Query q = em.createQuery(cu);
                 q.executeUpdate();
                 fail("RuntimeException not thrown");
             } catch (RuntimeException e) {
-                assertTrue(tx.getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
             }
         } catch (RuntimeException e) {
             if (tx.isActive()) {
-                assertTrue(tx.getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
             }
         } finally {
             if (tx.isActive()) {
@@ -173,8 +166,7 @@ class TestRuntimeExceptionCausesRollback
             em.getCriteriaBuilder();
             fail("RuntimeException not thrown");
         } catch (RuntimeException e) {
-            assertTrue(tx.getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (tx.isActive()) {
                 tx.rollback();
@@ -198,8 +190,7 @@ class TestRuntimeExceptionCausesRollback
             em.getDelegate();
             fail("RuntimeException not thrown");
         } catch (RuntimeException e) {
-            assertTrue(tx.getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (tx.isActive()) {
                 tx.rollback();
@@ -223,8 +214,7 @@ class TestRuntimeExceptionCausesRollback
             em.getEntityManagerFactory();
             fail("RuntimeException not thrown");
         } catch (RuntimeException e) {
-            assertTrue(tx.getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (tx.isActive()) {
                 tx.rollback();
@@ -248,8 +238,7 @@ class TestRuntimeExceptionCausesRollback
             em.getMetamodel();
             fail("RuntimeException not thrown");
         } catch (RuntimeException e) {
-            assertTrue(tx.getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(tx.getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (tx.isActive()) {
                 tx.rollback();
@@ -290,11 +279,9 @@ class TestRuntimeExceptionCausesRollback
         // Per JPA spec, close() during active tx should not throw;
         // the persistence context remains managed until tx completes
         em.close();
-        assertFalse(em.isOpen(),
-            "EM should report not open after close()");
+        assertFalse(em.isOpen(), "EM should report not open after close()");
         // Transaction should still be active
-        assertTrue(tx.isActive(),
-            "Transaction should still be active");
+        assertTrue(tx.isActive(), "Transaction should still be active");
         // Clean up
         tx.rollback();
     }

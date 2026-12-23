@@ -35,8 +35,7 @@ import org.apache.openjpa.lib.conf.Configuration;
  *
  * @author Marc Prud'hommeaux
  */
-public class InvocationManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime, Configurable {
+public class InvocationManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime, Configurable {
 
     private String _methodName = null;
     private String _clazz = null;
@@ -61,11 +60,9 @@ public class InvocationManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public TransactionManager getTransactionManager()
-        throws Exception {
+    public TransactionManager getTransactionManager() throws Exception {
         if (_method == null) {
-            ClassLoader loader = _conf.getClassResolverInstance().
-                getClassLoader(getClass(), null);
+            ClassLoader loader = _conf.getClassResolverInstance().getClassLoader(getClass(), null);
             _method = Class.forName(_clazz, true, loader).getMethod(_methodName);
         }
         return (TransactionManager) _method.invoke(null);
@@ -77,23 +74,19 @@ public class InvocationManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-	}
+    public void endConfiguration() {}
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // there is no generic support for setting the rollback cause
         getTransactionManager().getTransaction().setRollbackOnly();
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // there is no generic support for setting the rollback cause
         return null;
     }

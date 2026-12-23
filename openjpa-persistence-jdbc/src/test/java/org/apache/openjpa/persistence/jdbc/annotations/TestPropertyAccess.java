@@ -29,8 +29,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestPropertyAccess
-    extends SingleEMFTestCase {
+class TestPropertyAccess extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -86,20 +85,20 @@ class TestPropertyAccess
     @Test
     void jpql() {
         EntityManager em = emf.createEntityManager();
-        em.createQuery("select o from PropertyAccess1 o where " +
-            "o.name = 'foo'").getResultList();
-        em.createQuery("select o from PropertyAccess1 o order by " +
-            "o.name asc").getResultList();
+        em.createQuery("select o from PropertyAccess1 o where " + "o.name = 'foo'")
+                .getResultList();
+        em.createQuery("select o from PropertyAccess1 o order by " + "o.name asc")
+                .getResultList();
         em.close();
     }
 
     @Test
     void jpqlWithFieldNameMismatch() {
         EntityManager em = emf.createEntityManager();
-        em.createQuery("select o from PropertyAccess1 o where " +
-            "o.intValue = 0").getResultList();
-        em.createQuery("select o from PropertyAccess1 o order by " +
-            "o.intValue asc").getResultList();
+        em.createQuery("select o from PropertyAccess1 o where " + "o.intValue = 0")
+                .getResultList();
+        em.createQuery("select o from PropertyAccess1 o order by " + "o.intValue asc")
+                .getResultList();
         em.close();
     }
 }

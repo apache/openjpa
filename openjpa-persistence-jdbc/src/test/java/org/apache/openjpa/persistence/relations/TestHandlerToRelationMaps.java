@@ -34,16 +34,15 @@ class TestHandlerToRelationMaps extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(HandlerToRelationMapInstance.class, AllFieldTypes.class,
-            CLEAR_TABLES);
+        setUp(HandlerToRelationMapInstance.class, AllFieldTypes.class, CLEAR_TABLES);
     }
 
     @Test
     void handlerToRelationMaps() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em,
-            HandlerToRelationMapInstance.class);
-        assertEquals(HandlerRelationMapTableFieldStrategy.class,
-            cm.getFieldMapping("map").getStrategy().getClass());
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em, HandlerToRelationMapInstance.class);
+        assertEquals(
+                HandlerRelationMapTableFieldStrategy.class,
+                cm.getFieldMapping("map").getStrategy().getClass());
 
         HandlerToRelationMapInstance o = new HandlerToRelationMapInstance();
         o.getMap().put("foo", new AllFieldTypes());

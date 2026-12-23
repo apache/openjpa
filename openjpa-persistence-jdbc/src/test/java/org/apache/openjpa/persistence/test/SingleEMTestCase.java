@@ -72,8 +72,9 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      */
     protected boolean begin() {
         EntityTransaction tx = em.getTransaction();
-        if (tx.isActive())
+        if (tx.isActive()) {
             return false;
+        }
 
         tx.begin();
         return true;
@@ -85,8 +86,9 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      */
     protected boolean commit() {
         EntityTransaction tx = em.getTransaction();
-        if (!tx.isActive())
+        if (!tx.isActive()) {
             return false;
+        }
 
         tx.commit();
         return true;
@@ -98,8 +100,9 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      */
     protected boolean rollback() {
         EntityTransaction tx = em.getTransaction();
-        if (!tx.isActive())
+        if (!tx.isActive()) {
             return false;
+        }
 
         tx.rollback();
         return true;
@@ -110,13 +113,15 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      * @return false if the EntityManager was already closed.
      */
     protected boolean close() {
-        if (em == null)
+        if (em == null) {
             return false;
+        }
 
         rollback();
 
-        if (!em.isOpen())
+        if (!em.isOpen()) {
             return false;
+        }
 
         em.close();
         return !em.isOpen();
@@ -130,10 +135,12 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      */
     protected void remove(Object... obs) {
         boolean tx = begin();
-        for (Object ob : obs)
+        for (Object ob : obs) {
             em.remove(ob);
-        if (tx)
+        }
+        if (tx) {
             commit();
+        }
     }
 
     /**
@@ -144,10 +151,12 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      */
     protected void persist(Object... obs) {
         boolean tx = begin();
-        for (Object ob : obs)
+        for (Object ob : obs) {
             em.persist(ob);
-        if (tx)
+        }
+        if (tx) {
             commit();
+        }
     }
 
     /**
@@ -168,11 +177,11 @@ public abstract class SingleEMTestCase extends SingleEMFTestCase {
      * @return the Query object
      */
     protected OpenJPAQuery query(Class c, String str, Object... params) {
-        String query = "select x from " + entityName(emf, c) + " x "
-            + (str == null ? "" : str);
+        String query = "select x from " + entityName(emf, c) + " x " + (str == null ? "" : str);
         OpenJPAQuery q = em.createQuery(query);
-        for (int i = 0; params != null && i < params.length; i++)
+        for (int i = 0; params != null && i < params.length; i++) {
             q.setParameter(i + 1, params[i]);
+        }
         return q;
     }
 

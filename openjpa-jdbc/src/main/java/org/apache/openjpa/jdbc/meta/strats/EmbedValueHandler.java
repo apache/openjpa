@@ -53,21 +53,17 @@ import org.apache.openjpa.util.StoreException;
  * @author Abe White
  * @since 0.4.0
  */
-public abstract class EmbedValueHandler
-    extends AbstractValueHandler {
+public abstract class EmbedValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (EmbedValueHandler.class);
+    private static final Localizer _loc = Localizer.forPackage(EmbedValueHandler.class);
 
     /**
      * Maps embedded value and gathers columns and arguments into given lists.
      * @deprecated
      */
     @Deprecated
-    protected void map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt, List cols, List args) {
+    protected void map(ValueMapping vm, String name, ColumnIO io, boolean adapt, List cols, List args) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         map(vm, colName, io, adapt, cols, args);
@@ -76,8 +72,7 @@ public abstract class EmbedValueHandler
     /**
      * Maps embedded value and gathers columns and arguments into given lists.
      */
-    protected void map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt, List cols, List args) {
+    protected void map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt, List cols, List args) {
         // have to resolve embedded value to collect its columns
         vm.getEmbeddedMapping().resolve(MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
 
@@ -87,8 +82,9 @@ public abstract class EmbedValueHandler
         Object[] curArgs;
         ColumnIO curIO;
         for (FieldMapping fm : fms) {
-            if (fm.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fm.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
             FieldStrategy strat = fm.getStrategy();
 
             if (!(strat instanceof Embeddable)) {
@@ -96,8 +92,7 @@ public abstract class EmbedValueHandler
                 // @EmbeddedId. Include @MapsId FK columns so the identity
                 // covers all PK columns. Columns are read-only (the
                 // @ManyToOne FK relationship handles insert/update).
-                List<Column> mapsIdCols = fm.getValueInfo()
-                    .getMapsIdColumns();
+                List<Column> mapsIdCols = fm.getValueInfo().getMapsIdColumns();
                 if (mapsIdCols != null && mapsIdCols.size() > 0) {
                     // Get target entity PK columns for proper types
                     Column[] tgtCols = findMapsIdTargetCols(vm);
@@ -120,32 +115,32 @@ public abstract class EmbedValueHandler
                     }
                     continue;
                 }
-                throw new MetaDataException(_loc.get("not-embeddable",
-                        vm, fm));
+                throw new MetaDataException(_loc.get("not-embeddable", vm, fm));
             }
 
             ValueMapping val = fm.getValueMapping();
-            if (val.getEmbeddedMapping() != null)
+            if (val.getEmbeddedMapping() != null) {
                 map(val, name, io, adapt, cols, args);
+            }
 
             curCols = ((Embeddable) strat).getColumns();
             curIO = ((Embeddable) strat).getColumnIO();
             for (int j = 0; j < curCols.length; j++) {
                 io.setInsertable(cols.size(), curIO.isInsertable(j, false));
-                io.setNullInsertable(cols.size(),
-                        curIO.isInsertable(j, true));
+                io.setNullInsertable(cols.size(), curIO.isInsertable(j, true));
                 io.setUpdatable(cols.size(), curIO.isUpdatable(j, false));
                 io.setNullUpdatable(cols.size(), curIO.isUpdatable(j, true));
                 cols.add(curCols[j]);
             }
 
             curArgs = ((Embeddable) fm.getStrategy()).getResultArguments();
-            if (curCols.length == 1)
+            if (curCols.length == 1) {
                 args.add(curArgs);
-            else if (curCols.length > 1)
-                for (int j = 0; j < curCols.length; j++)
-                    args.add((curArgs == null) ? null
-                            : ((Object[]) curArgs)[j]);
+            } else if (curCols.length > 1) {
+                for (int j = 0; j < curCols.length; j++) {
+                    args.add((curArgs == null) ? null : ((Object[]) curArgs)[j]);
+                }
+            }
         }
     }
 
@@ -159,8 +154,8 @@ public abstract class EmbedValueHandler
      * @param rval return array if multiple columns
      * @param idx index in columns array to start
      */
-    protected Object toDataStoreValue(OpenJPAStateManager em, ValueMapping vm,
-            JDBCStore store, Column[] cols, Object rval, int idx) {
+    protected Object toDataStoreValue(
+            OpenJPAStateManager em, ValueMapping vm, JDBCStore store, Column[] cols, Object rval, int idx) {
 
         // This is a placeholder to hold the value generated in
         // toDataStoreValue1. When this method is called from
@@ -172,23 +167,25 @@ public abstract class EmbedValueHandler
         // a new value will be added to rvals in toDataStoreValue1
         // and return to the caller.
         List rvals = new ArrayList();
-        if (rval != null)
+        if (rval != null) {
             rvals.add(rval);
+        }
 
         toDataStoreValue1(em, vm, store, cols, rvals, idx);
         return rvals.get(0);
     }
 
-    protected int toDataStoreValue1(OpenJPAStateManager em, ValueMapping vm,
-        JDBCStore store, Column[] cols, List rvals, int idx) {
+    protected int toDataStoreValue1(
+            OpenJPAStateManager em, ValueMapping vm, JDBCStore store, Column[] cols, List rvals, int idx) {
         // set rest of columns from fields
         FieldMapping[] fms = vm.getEmbeddedMapping().getFieldMappings();
         Object cval;
         Column[] ecols;
         Embeddable embed;
         for (int i = 0; i < fms.length; i++) {
-            if (fms[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fms[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
 
             // This recursive code is mainly to deal with situations
             // where an entity contains a collection of embeddableA.
@@ -201,13 +198,10 @@ public abstract class EmbedValueHandler
             if (val.getEmbeddedMapping() != null) {
                 cval = (em == null) ? null : em.fetch(i);
                 if (cval instanceof PersistenceCapable) {
-                    OpenJPAStateManager embedSm = (OpenJPAStateManager)
-                        ((PersistenceCapable)cval).pcGetStateManager();
-                    idx = toDataStoreValue1(embedSm, val, store, cols, rvals,
-                            idx);
+                    OpenJPAStateManager embedSm = (OpenJPAStateManager) ((PersistenceCapable) cval).pcGetStateManager();
+                    idx = toDataStoreValue1(embedSm, val, store, cols, rvals, idx);
                 } else if (cval instanceof ObjectIdStateManager) {
-                    idx = toDataStoreValue1((ObjectIdStateManager)cval, val,
-                            store, cols, rvals, idx);
+                    idx = toDataStoreValue1((ObjectIdStateManager) cval, val, store, cols, rvals, idx);
                 } else if (cval == null) {
                     idx = toDataStoreValue1(null, val, store, cols, rvals, idx);
                 }
@@ -220,8 +214,7 @@ public abstract class EmbedValueHandler
                 if (mic != null && !mic.isEmpty()) {
                     Object idObj = (em == null) ? null : em.fetch(i);
                     if (idObj != null) {
-                        List<Field> df =
-                            getIdClassFields(idObj.getClass(), mic);
+                        List<Field> df = getIdClassFields(idObj.getClass(), mic);
                         for (Field f : df) {
                             Object fv;
                             try {
@@ -229,9 +222,11 @@ public abstract class EmbedValueHandler
                             } catch (Exception ex) {
                                 // never write partial identities silently
                                 throw new StoreException(_loc.get(
-                                    "mapsid-extract-failed", f.getName(),
-                                    idObj.getClass().getName(),
-                                    fms[i].getFullName(false))).setCause(ex);
+                                                "mapsid-extract-failed",
+                                                f.getName(),
+                                                idObj.getClass().getName(),
+                                                fms[i].getFullName(false)))
+                                        .setCause(ex);
                             }
                             if (cols.length == 1) {
                                 rvals.add(fv);
@@ -242,12 +237,14 @@ public abstract class EmbedValueHandler
                     } else {
                         Log log = fms[i].getRepository().getLog();
                         if (log.isWarnEnabled()) {
-                            log.warn(_loc.get("mapsid-null-id",
-                                fms[i].getFullName(false)));
+                            log.warn(_loc.get("mapsid-null-id", fms[i].getFullName(false)));
                         }
                         for (int c = 0; c < mic.size(); c++) {
-                            if (cols.length == 1) rvals.add(null);
-                            else ((Object[]) rvals.get(0))[idx++] = null;
+                            if (cols.length == 1) {
+                                rvals.add(null);
+                            } else {
+                                ((Object[]) rvals.get(0))[idx++] = null;
+                            }
                         }
                     }
                 }
@@ -256,8 +253,9 @@ public abstract class EmbedValueHandler
 
             embed = (Embeddable) fms[i].getStrategy();
             ecols = embed.getColumns();
-            if (ecols.length == 0)
+            if (ecols.length == 0) {
                 continue;
+            }
 
             cval = (em == null) ? null : getValue(embed, em, i);
             cval = embed.toEmbeddedDataStoreValue(cval, store);
@@ -280,15 +278,16 @@ public abstract class EmbedValueHandler
      * Find the target entity's PK columns for @MapsId column types.
      */
     private Column[] findMapsIdTargetCols(ValueMapping vm) {
-        if (!(vm instanceof FieldMapping)) return null;
+        if (!(vm instanceof FieldMapping)) {
+            return null;
+        }
         ClassMapping owner = ((FieldMapping) vm).getDefiningMapping();
         for (FieldMapping f : owner.getFieldMappings()) {
-            if (f.getMappedByIdValue() != null
-                && f.getDeclaredTypeMetaData() != null) {
-                ClassMapping target =
-                    (ClassMapping) f.getDeclaredTypeMetaData();
-                if (target.getTable() != null)
+            if (f.getMappedByIdValue() != null && f.getDeclaredTypeMetaData() != null) {
+                ClassMapping target = (ClassMapping) f.getDeclaredTypeMetaData();
+                if (target.getTable() != null) {
                     return target.getPrimaryKeyColumns();
+                }
             }
         }
         return null;
@@ -296,7 +295,7 @@ public abstract class EmbedValueHandler
 
     private Object getValue(Embeddable embed, OpenJPAStateManager sm, int idx) {
         if (embed instanceof MaxEmbeddedLobFieldStrategy) {
-            return ((MaxEmbeddedLobFieldStrategy)embed).getValue(sm);
+            return ((MaxEmbeddedLobFieldStrategy) embed).getValue(sm);
         }
         return sm.fetch(idx);
     }
@@ -312,24 +311,35 @@ public abstract class EmbedValueHandler
      * @param cols embedded columns
      * @param idx index in columns array to start
      */
-    protected void toObjectValue(OpenJPAStateManager em, ValueMapping vm,
-            Object val, JDBCStore store, JDBCFetchConfiguration fetch,
-            Column[] cols, int idx)
+    protected void toObjectValue(
+            OpenJPAStateManager em,
+            ValueMapping vm,
+            Object val,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Column[] cols,
+            int idx)
             throws SQLException {
         toObjectValue1(em, vm, val, store, fetch, cols, idx);
     }
 
-    protected int toObjectValue1(OpenJPAStateManager em, ValueMapping vm,
-        Object val, JDBCStore store, JDBCFetchConfiguration fetch,
-        Column[] cols, int idx)
-        throws SQLException {
+    protected int toObjectValue1(
+            OpenJPAStateManager em,
+            ValueMapping vm,
+            Object val,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Column[] cols,
+            int idx)
+            throws SQLException {
         FieldMapping[] fms = vm.getEmbeddedMapping().getFieldMappings();
         Embeddable embed;
         Object cval;
         Column[] ecols;
         for (FieldMapping fm : fms) {
-            if (fm.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fm.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
 
             ValueMapping vm1 = fm.getValueMapping();
             OpenJPAStateManager em1 = null;
@@ -341,16 +351,15 @@ public abstract class EmbedValueHandler
                 if (mic != null && !mic.isEmpty()) {
                     Object idObj;
                     try {
-                        idObj = fm.getDeclaredType()
-                            .getDeclaredConstructor().newInstance();
+                        idObj = fm.getDeclaredType().getDeclaredConstructor().newInstance();
                     } catch (Exception ex) {
                         throw new StoreException(_loc.get(
-                            "mapsid-instantiate-failed",
-                            fm.getDeclaredType().getName(),
-                            fm.getFullName(false))).setCause(ex);
+                                        "mapsid-instantiate-failed",
+                                        fm.getDeclaredType().getName(),
+                                        fm.getFullName(false)))
+                                .setCause(ex);
                     }
-                    List<Field> df =
-                        getIdClassFields(fm.getDeclaredType(), mic);
+                    List<Field> df = getIdClassFields(fm.getDeclaredType(), mic);
                     int ci = 0;
                     for (Field f : df) {
                         Object cv;
@@ -364,9 +373,11 @@ public abstract class EmbedValueHandler
                         } catch (Exception ex) {
                             // never load a partial identity silently
                             throw new StoreException(_loc.get(
-                                "mapsid-reconstruct-failed", f.getName(),
-                                fm.getDeclaredType().getName(),
-                                fm.getFullName(false))).setCause(ex);
+                                            "mapsid-reconstruct-failed",
+                                            f.getName(),
+                                            fm.getDeclaredType().getName(),
+                                            fm.getFullName(false)))
+                                    .setCause(ex);
                         }
                         ci++;
                     }
@@ -381,47 +392,46 @@ public abstract class EmbedValueHandler
                 if (em instanceof StateManagerImpl) {
                     em1 = store.getContext().embed(null, null, em, vm1);
                     idx = toObjectValue1(em1, vm1, val, store, fetch, cols, idx);
-                }
-                else if (em instanceof ObjectIdStateManager) {
+                } else if (em instanceof ObjectIdStateManager) {
                     em1 = new ObjectIdStateManager(null, null, vm1);
-                    idx = toObjectValue1(em1, vm1, val, store, null,
-                            getColumns(fm), idx);
+                    idx = toObjectValue1(em1, vm1, val, store, null, getColumns(fm), idx);
                 }
                 if (em1 != null) {
                     cval = em1.getManagedInstance();
-                }
-                else {
+                } else {
                     cval = null;
                 }
-            }
-            else {
+            } else {
                 ecols = embed.getColumns();
-                if (ecols.length == 0)
+                if (ecols.length == 0) {
                     cval = null;
-                else if (idx == 0 && ecols.length == cols.length)
+                } else if (idx == 0 && ecols.length == cols.length) {
                     cval = val;
-                else if (ecols.length == 1)
+                } else if (ecols.length == 1) {
                     cval = ((Object[]) val)[idx++];
-                else {
+                } else {
                     cval = new Object[ecols.length];
                     System.arraycopy(val, idx, cval, 0, ecols.length);
                     idx += ecols.length;
                 }
             }
 
-            if (store != null && em instanceof StateManagerImpl)
+            if (store != null && em instanceof StateManagerImpl) {
                 embed.loadEmbedded(em, store, fetch, cval);
-            else {
-                if (!(em instanceof ObjectIdStateManager))
+            } else {
+                if (!(em instanceof ObjectIdStateManager)) {
                     cval = embed.toEmbeddedObjectValue(cval);
-                if (fm.getHandler() != null)
+                }
+                if (fm.getHandler() != null) {
                     cval = fm.getHandler().toObjectValue(fm, cval);
+                }
 
                 em.store(fm.getIndex(), cval);
             }
         }
         return idx;
     }
+
     private Column[] getColumns(FieldMapping fm) {
         List<Column> colList = new ArrayList<>();
         getEmbeddedIdCols(fm, colList);
@@ -438,8 +448,7 @@ public abstract class EmbedValueHandler
         if (embed == null) {
             // Non-@Embeddable @IdClass field with @MapsId columns
             if (fmd.hasMapsIdCols()) {
-                List<Column> mapsIdCols = fmd.getValueInfo()
-                    .getMapsIdColumns();
+                List<Column> mapsIdCols = fmd.getValueInfo().getMapsIdColumns();
                 for (Object col : mapsIdCols) {
                     Column newCol = new Column();
                     newCol.copy((Column) col);
@@ -452,15 +461,14 @@ public abstract class EmbedValueHandler
         for (FieldMapping fieldMapping : fmds) {
             if (fieldMapping.getValue().getEmbeddedMetaData() == null) {
                 getIdColumns(fieldMapping, cols);
-            }
-            else {
+            } else {
                 getEmbeddedIdCols(fieldMapping, cols);
             }
         }
     }
 
     public static void getIdColumns(FieldMapping fmd, List cols) {
-        Column[] pkCols =  ((ValueMappingImpl)fmd.getValue()).getColumns();
+        Column[] pkCols = ((ValueMappingImpl) fmd.getValue()).getColumns();
         // the join columns of a MapsId relationship name the primary key
         // columns of the parent they reference; keep them so that the
         // relationship joins with those columns
@@ -485,8 +493,7 @@ public abstract class EmbedValueHandler
      * fields are taken in declaration order, which is all the mapping offers even
      * though {@link Class#getDeclaredFields} does not guarantee it.
      */
-    private static List<Field> getIdClassFields(
-            Class<?> cls, List<Column> mic) {
+    private static List<Field> getIdClassFields(Class<?> cls, List<Column> mic) {
         List<Field> declared = new ArrayList<>();
         for (Field f : cls.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) {
@@ -499,8 +506,7 @@ public abstract class EmbedValueHandler
         List<Field> byName = new ArrayList<>(mic.size());
         for (Column col : mic) {
             DBIdentifier target = col.getTargetIdentifier();
-            Field match = DBIdentifier.isEmpty(target)
-                ? null : findField(declared, target.getName());
+            Field match = DBIdentifier.isEmpty(target) ? null : findField(declared, target.getName());
             if (match == null) {
                 byName = null;
                 break;
@@ -521,8 +527,7 @@ public abstract class EmbedValueHandler
         return positional;
     }
 
-    private static Field findField(
-            List<Field> fields, String name) {
+    private static Field findField(List<Field> fields, String name) {
         for (Field f : fields) {
             if (f.getName().equals(name)) {
                 return f;
@@ -535,5 +540,4 @@ public abstract class EmbedValueHandler
         }
         return null;
     }
-
 }

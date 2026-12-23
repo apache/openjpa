@@ -67,12 +67,18 @@ class TestTableIndices extends AbstractPersistenceTestCase {
     @Test
     void sharedGeneratorTableKeepsIndices(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         // the generator that declares no index is mapped first, then last
-        String script = writeScript(new File(tempDir, "first"), EntityWithUnindexedTableGenerator.class,
-            EntityWithTableIndices.class, EntityWithIndices.class);
+        String script = writeScript(
+                new File(tempDir, "first"),
+                EntityWithUnindexedTableGenerator.class,
+                EntityWithTableIndices.class,
+                EntityWithIndices.class);
         assertIndex(script, "IDX_GEN_VAL", "IDX_OWNER_GEN", "GEN_VAL");
         assertIndex(script, null, "IDX_OWNER_GEN", "GEN_VAL DESC, GEN_NAME");
-        script = writeScript(new File(tempDir, "last"), EntityWithTableIndices.class,
-            EntityWithIndices.class, EntityWithUnindexedTableGenerator.class);
+        script = writeScript(
+                new File(tempDir, "last"),
+                EntityWithTableIndices.class,
+                EntityWithIndices.class,
+                EntityWithUnindexedTableGenerator.class);
         assertIndex(script, "IDX_GEN_VAL", "IDX_OWNER_GEN", "GEN_VAL");
         assertIndex(script, null, "IDX_OWNER_GEN", "GEN_VAL DESC, GEN_NAME");
     }
@@ -85,8 +91,10 @@ class TestTableIndices extends AbstractPersistenceTestCase {
 
     @Test
     void indicesFromMappingFile(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
-        String script = createScript(tempDir, "openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/jdbc/annotations/table-indexes-orm.xml");
+        String script = createScript(
+                tempDir,
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/jdbc/annotations/table-indexes-orm.xml");
         assertIndex(script, "IDX_X_OWNER_LABEL", "IDX_X_OWNER", "X_LABEL");
         assertIndex(script, "IDX_X_SEC_EXTRA", "IDX_X_OWNER_SEC", "X_EXTRA");
         assertIndex(script, "IDX_X_TAGS_TAG", "IDX_X_OWNER_TAGS", "X_TAG");
@@ -96,8 +104,8 @@ class TestTableIndices extends AbstractPersistenceTestCase {
 
     @Test
     void indexedTablesAreUsable() {
-        try (OpenJPAEntityManagerFactorySPI emf = createEMF(EntityWithTableIndices.class,
-            EntityWithIndices.class, CLEAR_TABLES)) {
+        try (OpenJPAEntityManagerFactorySPI emf =
+                createEMF(EntityWithTableIndices.class, EntityWithIndices.class, CLEAR_TABLES)) {
             long id;
             try (EntityManager em = emf.createEntityManager()) {
                 em.getTransaction().begin();
@@ -147,11 +155,10 @@ class TestTableIndices extends AbstractPersistenceTestCase {
         all.add("jakarta.persistence.schema-generation.scripts.create-target");
         all.add(target.toURI().toString());
         try (OpenJPAEntityManagerFactorySPI emf = createEMF(all.toArray());
-             EntityManager em = emf.createEntityManager()) {
+                EntityManager em = emf.createEntityManager()) {
             assertTrue(em.isOpen());
         }
-        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8)
-            .toUpperCase(Locale.ROOT);
+        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT);
     }
 
     private void assertMissingColumn(File dir, Class<?> type) {
@@ -169,9 +176,10 @@ class TestTableIndices extends AbstractPersistenceTestCase {
      */
     private static void assertIndex(String script, String index, String table, String columns) {
         String name = (index == null) ? "INDEX \\S+" : Pattern.quote(index);
-        Pattern p = Pattern.compile(name + " ON (\\S+\\.)?" + Pattern.quote(table)
-            + " \\(" + Pattern.quote(columns) + "\\)");
-        assertTrue(p.matcher(script).find(), index + " on " + table + " (" + columns
-            + ") is missing in the create script:\n" + script);
+        Pattern p = Pattern.compile(
+                name + " ON (\\S+\\.)?" + Pattern.quote(table) + " \\(" + Pattern.quote(columns) + "\\)");
+        assertTrue(
+                p.matcher(script).find(),
+                index + " on " + table + " (" + columns + ") is missing in the create script:\n" + script);
     }
 }

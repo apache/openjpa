@@ -35,8 +35,7 @@ public abstract class UnenhancedMappedSuperclass implements Serializable {
 
     private String brandName;
 
-    protected UnenhancedMappedSuperclass() {
-    }
+    protected UnenhancedMappedSuperclass() {}
 
     protected UnenhancedMappedSuperclass(String brandName) {
         this.brandName = brandName;

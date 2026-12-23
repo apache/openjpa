@@ -21,15 +21,21 @@ package org.apache.openjpa.persistence.proxy.entities;
 import java.math.BigDecimal;
 import java.util.Calendar;
 
-public interface IPayout extends IAnnuityObject{
+public interface IPayout extends IAnnuityObject {
 
-	void setTaxableAmount(BigDecimal taxableAmount);
-	BigDecimal getTaxableAmount();
-	void setStartDate(Calendar startDate);
-	Calendar getStartDate();
-	void setEndDate(Calendar payoutEndDate);
-	Calendar getEndDate();
-	IAnnuity getAnnuity();
-	void setAnnuity(IAnnuity annuity);
+    void setTaxableAmount(BigDecimal taxableAmount);
 
+    BigDecimal getTaxableAmount();
+
+    void setStartDate(Calendar startDate);
+
+    Calendar getStartDate();
+
+    void setEndDate(Calendar payoutEndDate);
+
+    Calendar getEndDate();
+
+    IAnnuity getAnnuity();
+
+    void setAnnuity(IAnnuity annuity);
 }

@@ -33,50 +33,43 @@ import org.apache.openjpa.persistence.Extent;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObject;
-import org.apache.openjpa.persistence.kernel.common.apps.
-        FetchGroupTestObjectChild;
+import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObjectChild;
 
 public class TestFetchGroupsExtent extends TestFetchGroups {
 
     @Override
     protected FetchGroupTestObject getO1(OpenJPAEntityManager pm) {
-        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class,
-            true);
+        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class, true);
         List l = e.list();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObject o WHERE o.a = 5");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObject o WHERE o.a = 5");
         q.setCandidateCollection(l);
 
         return (FetchGroupTestObject)
-            ((Collection) q.getResultList()).iterator().next();
+                ((Collection) q.getResultList()).iterator().next();
     }
 
     @Override
     protected FetchGroupTestObject getO2(OpenJPAEntityManager pm) {
-        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class,
-            true);
+        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class, true);
         List l = e.list();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObject o WHERE o.a = 3");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObject o WHERE o.a = 3");
         q.setCandidateCollection(l);
 
         return (FetchGroupTestObject)
-            ((Collection) q.getResultList()).iterator().next();
+                ((Collection) q.getResultList()).iterator().next();
     }
 
     @Override
     protected FetchGroupTestObjectChild getC1(OpenJPAEntityManager pm) {
-        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class,
-            true);
+        Extent e = (Extent) pm.createExtent(FetchGroupTestObject.class, true);
         List l = e.list();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObjectChild o WHERE o.a = 4");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObjectChild o WHERE o.a = 4");
         q.setCandidateCollection(l);
 
         return (FetchGroupTestObjectChild)
-            ((Collection) q.getResultList()).iterator().next();
+                ((Collection) q.getResultList()).iterator().next();
     }
 }

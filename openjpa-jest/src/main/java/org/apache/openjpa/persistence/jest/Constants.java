@@ -19,7 +19,6 @@
 
 package org.apache.openjpa.persistence.jest;
 
-
 /**
  * Static String constants
  *
@@ -30,85 +29,82 @@ public interface Constants {
     /**
      * Common Command Qualifiers
      */
-    String QUALIFIER_FORMAT      = "format";
-    String QUALIFIER_PLAN        = "plan";
+    String QUALIFIER_FORMAT = "format";
+
+    String QUALIFIER_PLAN = "plan";
 
     /**
      * Mime Types
      */
     String MIME_TYPE_PLAIN = "text/plain";
-    String MIME_TYPE_JS    = "text/javascript";
-    String MIME_TYPE_CSS   = "text/css";
-    String MIME_TYPE_XML   = "text/xml";
-    String MIME_TYPE_JSON  = "application/json";
 
+    String MIME_TYPE_JS = "text/javascript";
+    String MIME_TYPE_CSS = "text/css";
+    String MIME_TYPE_XML = "text/xml";
+    String MIME_TYPE_JSON = "application/json";
 
     /**
      * Dojo Toolkit URL and Themes
      */
     String DOJO_BASE_URL = "http://ajax.googleapis.com/ajax/libs/dojo/1.5";
-    String DOJO_THEME    = "claro";
 
-
+    String DOJO_THEME = "claro";
 
     /**
      * Root element of XML instances. Must match the name defined in {@code jest-instance.xsd}.
      */
-    String ROOT_ELEMENT_INSTANCE   = "instances";
-    String ATTR_ID      = "id";
-    String ATTR_REL     = "rel";
-    String ATTR_SRC     = "src";
-    String ATTR_TYPE    = "type";
-    String ATTR_NAME    = "name";
+    String ROOT_ELEMENT_INSTANCE = "instances";
+
+    String ATTR_ID = "id";
+    String ATTR_REL = "rel";
+    String ATTR_SRC = "src";
+    String ATTR_TYPE = "type";
+    String ATTR_NAME = "name";
     String ATTR_VERSION = "version";
-    String ATTR_CLASS   = "class";
-    String ATTR_HREF    = "href";
-    String ATTR_STYLE   = "style";
-    String ATTR_NULL           = "null";
-    String ATTR_MEMBER_TYPE    = "member-type";
-    String ATTR_KEY_TYPE       = "key-type";
-    String ATTR_VALUE_TYPE     = "value-type";
+    String ATTR_CLASS = "class";
+    String ATTR_HREF = "href";
+    String ATTR_STYLE = "style";
+    String ATTR_NULL = "null";
+    String ATTR_MEMBER_TYPE = "member-type";
+    String ATTR_KEY_TYPE = "key-type";
+    String ATTR_VALUE_TYPE = "value-type";
 
     /**
      * Elements and attributes in properties XML.
      */
     String ROOT_ELEMENT_PROPERTIES = "properties";
-    String ELEMENT_PROPERTY     = "property";
-    String ATTR_PROPERTY_KEY     = "name";
-    String ATTR_PROPERTY_VALUE     = "value";
 
+    String ELEMENT_PROPERTY = "property";
+    String ATTR_PROPERTY_KEY = "name";
+    String ATTR_PROPERTY_VALUE = "value";
 
-    String ROOT_ELEMENT_ERROR      = "error";
-    String ELEMENT_ERROR_HEADER    = "error-header";
-    String ELEMENT_ERROR_MESSAGE   = "error-message";
-    String ELEMENT_ERROR_TRACE     = "stacktrace";
+    String ROOT_ELEMENT_ERROR = "error";
+    String ELEMENT_ERROR_HEADER = "error-header";
+    String ELEMENT_ERROR_MESSAGE = "error-message";
+    String ELEMENT_ERROR_TRACE = "stacktrace";
 
     /**
      * Root element of XML meta-model. Must match the name defined in {@code jest-model.xsd}.
      */
-    String ROOT_ELEMENT_MODEL      = "metamodel";
+    String ROOT_ELEMENT_MODEL = "metamodel";
 
-    String ELEMENT_INSTANCE      = "instance";
-    String ELEMENT_URI           = "uri";
-    String ELEMENT_DESCRIPTION   = "description";
-    String ELEMENT_REF           = "ref";
-    String ELEMENT_NULL_REF      = "null";
-    String ELEMENT_MEMBER        = "member";
-    String ELEMENT_ENTRY         = "entry";
-    String ELEMENT_ENTRY_KEY     = "key";
-    String ELEMENT_ENTRY_VALUE   = "value";
-
-
+    String ELEMENT_INSTANCE = "instance";
+    String ELEMENT_URI = "uri";
+    String ELEMENT_DESCRIPTION = "description";
+    String ELEMENT_REF = "ref";
+    String ELEMENT_NULL_REF = "null";
+    String ELEMENT_MEMBER = "member";
+    String ELEMENT_ENTRY = "entry";
+    String ELEMENT_ENTRY_KEY = "key";
+    String ELEMENT_ENTRY_VALUE = "value";
 
     /**
      * JEST resources
      */
-    String JEST_INSTANCE_XSD       = "jest-instance.xsd";
+    String JEST_INSTANCE_XSD = "jest-instance.xsd";
 
-    String JAXP_SCHEMA_SOURCE      = "http://java.sun.com/xml/jaxp/properties/schemaSource";
-    String JAXP_SCHEMA_LANGUAGE    = "http://java.sun.com/xml/jaxp/properties/schemaLanguage";
+    String JAXP_SCHEMA_SOURCE = "http://java.sun.com/xml/jaxp/properties/schemaSource";
+    String JAXP_SCHEMA_LANGUAGE = "http://java.sun.com/xml/jaxp/properties/schemaLanguage";
 
-    String NULL_VALUE          = "null";
-
-
+    String NULL_VALUE = "null";
 }

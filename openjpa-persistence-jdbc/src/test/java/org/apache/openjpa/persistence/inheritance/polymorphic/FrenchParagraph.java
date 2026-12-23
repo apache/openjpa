@@ -33,13 +33,13 @@ import jakarta.persistence.Entity;
  */
 @Entity
 public class FrenchParagraph extends Translatable {
-	private String content;
+    private String content;
 
-	public String getContent() {
-		return content;
-	}
+    public String getContent() {
+        return content;
+    }
 
-	public void setContent(String content) {
-		this.content = content;
-	}
+    public void setContent(String content) {
+        this.content = content;
+    }
 }

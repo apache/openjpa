@@ -23,7 +23,6 @@ import org.apache.xbean.asm9.ClassReader;
 import org.apache.xbean.asm9.Opcodes;
 import org.apache.xbean.asm9.tree.ClassNode;
 
-
 /**
  * Keep track of classes under enhancement.
  *
@@ -33,14 +32,12 @@ public class EnhancementProject {
 
     private HashMap<String, ClassNodeTracker> classNodeTrackers = new HashMap<>();
 
-
     /**
      * Return true if the project already contains the given class.
      */
     public boolean containsClass(String type) {
         return classNodeTrackers.containsKey(type);
     }
-
 
     /**
      * Load a class with the given name.
@@ -90,8 +87,7 @@ public class EnhancementProject {
         ClassNode classNode;
         try {
             classNode = AsmHelper.readClassNode(loader, name);
-        }
-        catch (ClassNotFoundException e) {
+        } catch (ClassNotFoundException e) {
             // otherwise create a new ClassNode
             classNode = new ClassNode(Opcodes.ASM9);
             classNode.version = detectJavaBytecodeVersion();
@@ -134,5 +130,4 @@ public class EnhancementProject {
     void putClass(String name, ClassNodeTracker cnt) {
         classNodeTrackers.put(name, cnt);
     }
-
 }

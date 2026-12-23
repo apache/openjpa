@@ -51,108 +51,114 @@ import org.apache.openjpa.util.CacheMap;
  *
  */
 public class PreparedQueryCacheImpl implements PreparedQueryCache {
-	private static final String PATTERN_SEPARATOR = "\\;";
-	// Key: Query identifier
-	private final Map<String, PreparedQuery> _delegate;
-	// Key: Query identifier Value: Reason why excluded
-	private final Map<String, Exclusion> _uncachables;
-	private final List<Exclusion> _exclusionPatterns;
-	private QueryStatistics<String> _stats;
-	private boolean _statsEnabled;
+    private static final String PATTERN_SEPARATOR = "\\;";
+    // Key: Query identifier
+    private final Map<String, PreparedQuery> _delegate;
+    // Key: Query identifier Value: Reason why excluded
+    private final Map<String, Exclusion> _uncachables;
+    private final List<Exclusion> _exclusionPatterns;
+    private QueryStatistics<String> _stats;
+    private boolean _statsEnabled;
 
-	private Lock _writeLock;
-	private Lock _readLock;
-	private Log _log;
+    private Lock _writeLock;
+    private Lock _readLock;
+    private Log _log;
     private static Localizer _loc = Localizer.forPackage(PreparedQueryCacheImpl.class);
 
-	public PreparedQueryCacheImpl() {
-		_delegate = new CacheMap();
-		_uncachables = new CacheMap();
-		_exclusionPatterns = new ArrayList<>();
+    public PreparedQueryCacheImpl() {
+        _delegate = new CacheMap();
+        _uncachables = new CacheMap();
+        _exclusionPatterns = new ArrayList<>();
 
-		ReentrantReadWriteLock _rwl = new ReentrantReadWriteLock();
+        ReentrantReadWriteLock _rwl = new ReentrantReadWriteLock();
         _writeLock = _rwl.writeLock();
         _readLock = _rwl.readLock();
-	}
+    }
 
     @Override
     public Boolean register(String id, Query query, FetchConfiguration hints) {
         if (id == null
-            || query == null
-            || QueryLanguages.LANG_SQL.equals(query.getLanguage())
-            || QueryLanguages.LANG_METHODQL.equals(query.getLanguage())
-            // a query of a non string-based language is identified by a
-            // rendering of its compiled form, which is not a query string and
-            // must never be parsed back into a query
-            || QueryLanguages.LANG_CRITERIA.equals(query.getLanguage())
-            || isHinted(hints, QueryHints.HINT_IGNORE_PREPARED_QUERY)
-            || isHinted(hints, QueryHints.HINT_INVALIDATE_PREPARED_QUERY))
+                || query == null
+                || QueryLanguages.LANG_SQL.equals(query.getLanguage())
+                || QueryLanguages.LANG_METHODQL.equals(query.getLanguage())
+                // a query of a non string-based language is identified by a
+                // rendering of its compiled form, which is not a query string and
+                // must never be parsed back into a query
+                || QueryLanguages.LANG_CRITERIA.equals(query.getLanguage())
+                || isHinted(hints, QueryHints.HINT_IGNORE_PREPARED_QUERY)
+                || isHinted(hints, QueryHints.HINT_INVALIDATE_PREPARED_QUERY)) {
             return Boolean.FALSE;
-        if (Boolean.FALSE.equals(isCachable(id)))
+        }
+        if (Boolean.FALSE.equals(isCachable(id))) {
             return Boolean.FALSE;
+        }
         PreparedQuery cached = get(id);
-        if (cached != null)
+        if (cached != null) {
             return null; // implies that it is already cached
-
+        }
         PreparedQuery newEntry = new PreparedQueryImpl(id, query);
         return cache(newEntry);
-	}
+    }
 
-	@Override
-    public Map<String,String> getMapView() {
-		lock(false);
-		try {
+    @Override
+    public Map<String, String> getMapView() {
+        lock(false);
+        try {
             Map<String, String> view = new TreeMap<>();
-            for (Map.Entry<String, PreparedQuery> entry : _delegate.entrySet())
+            for (Map.Entry<String, PreparedQuery> entry : _delegate.entrySet()) {
                 view.put(entry.getKey(), entry.getValue().getTargetQuery());
-			return view;
-		} finally {
-			unlock(false);
-		}
-	}
+            }
+            return view;
+        } finally {
+            unlock(false);
+        }
+    }
 
-	/**
-	 * Cache the given query keyed by its identifier. Does not cache if the
-	 * identifier matches any exclusion pattern or has been marked as
-	 * non-cachable. Also register the identifier as not cachable against the
-	 * matched exclusion pattern.
-	 */
-	@Override
+    /**
+     * Cache the given query keyed by its identifier. Does not cache if the
+     * identifier matches any exclusion pattern or has been marked as
+     * non-cachable. Also register the identifier as not cachable against the
+     * matched exclusion pattern.
+     */
+    @Override
     public boolean cache(PreparedQuery q) {
-		lock(false);
-		try {
-			String id = q.getIdentifier();
+        lock(false);
+        try {
+            String id = q.getIdentifier();
 
-			// OPENJPA-2609: Make sure another thread didn't add the 'id'
-			// while holding the 'lock'.
-			if (_delegate.containsKey(id)) {
-				return false;
-			}
+            // OPENJPA-2609: Make sure another thread didn't add the 'id'
+            // while holding the 'lock'.
+            if (_delegate.containsKey(id)) {
+                return false;
+            }
 
-			if (Boolean.FALSE.equals(isCachable(id))) {
-				if (_log != null && _log.isTraceEnabled())
-					_log.trace(_loc.get("prepared-query-not-cachable", id));
-				return false;
-			}
-			Exclusion exclusion = getMatchedExclusionPattern(id);
-			if (exclusion != null) {
-				markUncachable(id, exclusion);
-				return false;
-			}
-			_delegate.put(id, q);
-			if (_log != null && _log.isTraceEnabled())
-				_log.trace(_loc.get("prepared-query-cached", id));
-			return true;
-		} finally {
-			unlock(false);
-		}
-	}
+            if (Boolean.FALSE.equals(isCachable(id))) {
+                if (_log != null && _log.isTraceEnabled()) {
+                    _log.trace(_loc.get("prepared-query-not-cachable", id));
+                }
+                return false;
+            }
+            Exclusion exclusion = getMatchedExclusionPattern(id);
+            if (exclusion != null) {
+                markUncachable(id, exclusion);
+                return false;
+            }
+            _delegate.put(id, q);
+            if (_log != null && _log.isTraceEnabled()) {
+                _log.trace(_loc.get("prepared-query-cached", id));
+            }
+            return true;
+        } finally {
+            unlock(false);
+        }
+    }
 
     @Override
     public PreparedQuery initialize(String key, Object result) {
         PreparedQuery pq = get(key);
-        if (pq == null)
+        if (pq == null) {
             return null;
+        }
 
         Exclusion exclusion = pq.initialize(result);
         if (exclusion != null) {
@@ -162,21 +168,22 @@ public class PreparedQueryCacheImpl implements PreparedQueryCache {
         return pq;
     }
 
-	@Override
+    @Override
     public boolean invalidate(String id) {
-		lock(false);
-		try {
-			if (_log != null && _log.isTraceEnabled())
+        lock(false);
+        try {
+            if (_log != null && _log.isTraceEnabled()) {
                 _log.trace(_loc.get("prepared-query-invalidate", id));
-			boolean rc = _delegate.remove(id) != null;
-			if (_statsEnabled && rc) {
-			    _stats.recordEviction(id);
-			}
-			return rc;
-		} finally {
-			unlock(false);
-		}
-	}
+            }
+            boolean rc = _delegate.remove(id) != null;
+            if (_statsEnabled && rc) {
+                _stats.recordEviction(id);
+            }
+            return rc;
+        } finally {
+            unlock(false);
+        }
+    }
 
     @Override
     public PreparedQuery get(String id) {
@@ -188,148 +195,156 @@ public class PreparedQueryCacheImpl implements PreparedQueryCache {
         }
     }
 
-	@Override
+    @Override
     public Boolean isCachable(String id) {
-		lock(true);
-		try {
-			if (_uncachables.containsKey(id))
-				return Boolean.FALSE;
-			if (_delegate.containsKey(id))
-				return Boolean.TRUE;
-			return null;
-		} finally {
-			unlock(true);
-		}
-	}
+        lock(true);
+        try {
+            if (_uncachables.containsKey(id)) {
+                return Boolean.FALSE;
+            }
+            if (_delegate.containsKey(id)) {
+                return Boolean.TRUE;
+            }
+            return null;
+        } finally {
+            unlock(true);
+        }
+    }
 
-	@Override
+    @Override
     public PreparedQuery markUncachable(String id, Exclusion exclusion) {
-		lock(false);
-		try {
-			if (_uncachables.put(id, exclusion) == null) {
-			    if (_log != null && _log.isTraceEnabled())
-			        _log.trace(_loc.get("prepared-query-uncache", id, exclusion));
-			}
-			PreparedQuery pq = _delegate.remove(id);
+        lock(false);
+        try {
+            if (_uncachables.put(id, exclusion) == null) {
+                if (_log != null && _log.isTraceEnabled()) {
+                    _log.trace(_loc.get("prepared-query-uncache", id, exclusion));
+                }
+            }
+            PreparedQuery pq = _delegate.remove(id);
             if (_statsEnabled && pq != null) {
                 _stats.recordEviction(id);
             }
             return pq;
-		} finally {
-			unlock(false);
-		}
-	}
+        } finally {
+            unlock(false);
+        }
+    }
 
-	@Override
+    @Override
     public Exclusion isExcluded(String id) {
-		return getMatchedExclusionPattern(id);
-	}
+        return getMatchedExclusionPattern(id);
+    }
 
-	@Override
+    @Override
     public void setExcludes(String excludes) {
-		lock(false);
-		try {
-			if (StringUtil.isEmpty(excludes))
-				return;
-			String[] patterns = excludes.split(PATTERN_SEPARATOR);
-			for (String pattern : patterns)
-				addExclusionPattern(pattern);
-		} finally {
-			unlock(false);
-		}
-	}
+        lock(false);
+        try {
+            if (StringUtil.isEmpty(excludes)) {
+                return;
+            }
+            String[] patterns = excludes.split(PATTERN_SEPARATOR);
+            for (String pattern : patterns) {
+                addExclusionPattern(pattern);
+            }
+        } finally {
+            unlock(false);
+        }
+    }
 
-	@Override
+    @Override
     public List<Exclusion> getExcludes() {
-		return Collections.unmodifiableList(_exclusionPatterns);
-	}
+        return Collections.unmodifiableList(_exclusionPatterns);
+    }
 
-	/**
+    /**
      * Adds a pattern for exclusion. Any query cached currently whose identifier
      * matches the given pattern will be marked invalidated as a side-effect.
-	 */
-	@Override
+     */
+    @Override
     public void addExclusionPattern(String pattern) {
-		lock(false);
-		try {
-		    String reason = _loc.get("prepared-query-excluded-by-user", pattern).getMessage();
-			Exclusion exclusion = new WeakExclusion(pattern, reason);
-			_exclusionPatterns.add(exclusion);
+        lock(false);
+        try {
+            String reason = _loc.get("prepared-query-excluded-by-user", pattern).getMessage();
+            Exclusion exclusion = new WeakExclusion(pattern, reason);
+            _exclusionPatterns.add(exclusion);
             Collection<String> invalidKeys = getMatchedKeys(pattern, _delegate.keySet());
-			for (String invalidKey : invalidKeys) {
-			    Exclusion invalid = new WeakExclusion(invalidKey, reason);
-				markUncachable(invalidKey, invalid);
-			}
-		} finally {
-			unlock(false);
-		}
-	}
+            for (String invalidKey : invalidKeys) {
+                Exclusion invalid = new WeakExclusion(invalidKey, reason);
+                markUncachable(invalidKey, invalid);
+            }
+        } finally {
+            unlock(false);
+        }
+    }
 
-	/**
-	 * Removes a pattern for exclusion. Any query identifier marked as not
+    /**
+     * Removes a pattern for exclusion. Any query identifier marked as not
      * cachable due to the given pattern will now be removed from the list of
-	 * uncachables as a side-effect.
-	 */
-	@Override
+     * uncachables as a side-effect.
+     */
+    @Override
     public void removeExclusionPattern(String pattern) {
-		lock(false);
-		try {
+        lock(false);
+        try {
             Exclusion exclusion = new WeakExclusion(pattern, null);
-			_exclusionPatterns.remove(exclusion);
+            _exclusionPatterns.remove(exclusion);
             Collection<String> reborns = getMatchedKeys(pattern, _uncachables);
-			for (String rebornKey : reborns) {
+            for (String rebornKey : reborns) {
                 _uncachables.remove(rebornKey);
-	            if (_log != null && _log.isTraceEnabled())
-	                _log.trace(_loc.get("prepared-query-remove-pattern", pattern, rebornKey));
-			}
-		} finally {
-			unlock(false);
-		}
-	}
+                if (_log != null && _log.isTraceEnabled()) {
+                    _log.trace(_loc.get("prepared-query-remove-pattern", pattern, rebornKey));
+                }
+            }
+        } finally {
+            unlock(false);
+        }
+    }
 
-	@Override
+    @Override
     public QueryStatistics<String> getStatistics() {
-		return _stats;
-	}
+        return _stats;
+    }
 
-	/**
-	 * Gets the pattern that matches the given identifier.
-	 */
-	private Exclusion getMatchedExclusionPattern(String id) {
-		for (Exclusion pattern : _exclusionPatterns)
-			if (pattern.matches(id))
-				return pattern;
-		return null;
-	}
+    /**
+     * Gets the pattern that matches the given identifier.
+     */
+    private Exclusion getMatchedExclusionPattern(String id) {
+        for (Exclusion pattern : _exclusionPatterns) {
+            if (pattern.matches(id)) {
+                return pattern;
+            }
+        }
+        return null;
+    }
 
-	/**
-	 * Gets the keys of the given map whose values match the given pattern.
-	 */
-	private Collection<String> getMatchedKeys(String pattern, Map<String,Exclusion> map) {
+    /**
+     * Gets the keys of the given map whose values match the given pattern.
+     */
+    private Collection<String> getMatchedKeys(String pattern, Map<String, Exclusion> map) {
         List<String> result = new ArrayList<>();
-		for (Map.Entry<String, Exclusion> entry : map.entrySet()) {
-		    Exclusion exclusion = entry.getValue();
-			if (!exclusion.isStrong() && exclusion.matches(pattern)) {
-				result.add(entry.getKey());
-			}
-		}
-		return result;
-	}
+        for (Map.Entry<String, Exclusion> entry : map.entrySet()) {
+            Exclusion exclusion = entry.getValue();
+            if (!exclusion.isStrong() && exclusion.matches(pattern)) {
+                result.add(entry.getKey());
+            }
+        }
+        return result;
+    }
 
-	/**
-	 * Gets the elements of the given list which match the given pattern.
-	 */
-	private Collection<String> getMatchedKeys(String pattern, Collection<String> coll) {
-		List<String> result = new ArrayList<>();
-		for (String key : coll) {
-			if (matches(pattern, key)) {
-				result.add(key);
-			}
-		}
-		return result;
-	}
+    /**
+     * Gets the elements of the given list which match the given pattern.
+     */
+    private Collection<String> getMatchedKeys(String pattern, Collection<String> coll) {
+        List<String> result = new ArrayList<>();
+        for (String key : coll) {
+            if (matches(pattern, key)) {
+                result.add(key);
+            }
+        }
+        return result;
+    }
 
-	/**
+    /**
      * Note: Care needs to be taken so that a read lock is <b>never</b> held while requesting a write lock. This will
      * result in a deadlock.
      *
@@ -357,13 +372,13 @@ public class PreparedQueryCacheImpl implements PreparedQueryCache {
     }
 
     boolean matches(String pattern, String target) {
-    	return target != null && (target.equals(pattern)
-    	  || target.matches(pattern));
+        return target != null && (target.equals(pattern) || target.matches(pattern));
     }
 
     boolean isHinted(FetchConfiguration fetch, String hint) {
-        if (fetch == null)
+        if (fetch == null) {
             return false;
+        }
         Object result = fetch.getHint(hint);
         return result != null && "true".equalsIgnoreCase(result.toString());
     }
@@ -375,53 +390,51 @@ public class PreparedQueryCacheImpl implements PreparedQueryCache {
     }
 
     @Override
-    public void setEnableStatistics(boolean enable){
+    public void setEnableStatistics(boolean enable) {
         _statsEnabled = enable;
     }
 
     @Override
-    public boolean getEnableStatistics(){
+    public boolean getEnableStatistics() {
         return _statsEnabled;
     }
 
     public void setMaxCacheSize(int size) {
-        ((CacheMap)_delegate).setCacheSize(size);
+        ((CacheMap) _delegate).setCacheSize(size);
     }
 
     public int getCacheSize() {
         return _delegate.size();
     }
 
-	//-------------------------------------------------------
-	// Configurable contract
-	//-------------------------------------------------------
+    // -------------------------------------------------------
+    // Configurable contract
+    // -------------------------------------------------------
     @Override
     public void setConfiguration(Configuration conf) {
-    	_log = conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
+        _log = conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
-        _stats = _statsEnabled ? new QueryStatistics.Default<>() :
-                                 new QueryStatistics.None<>();
+        _stats = _statsEnabled ? new QueryStatistics.Default<>() : new QueryStatistics.None<>();
     }
 
     /**
      * An immutable abstract pattern for exclusion.
      *
      */
-    private static abstract class ExclusionPattern implements PreparedQueryCache.Exclusion {
+    private abstract static class ExclusionPattern implements PreparedQueryCache.Exclusion {
         private final boolean _strong;
-        private final String  _pattern;
-        private final String  _reason;
+        private final String _pattern;
+        private final String _reason;
 
         private static Localizer _loc = Localizer.forPackage(PreparedQueryCacheImpl.class);
         private static String STRONG = _loc.get("strong-exclusion").getMessage();
-        private static String WEAK   = _loc.get("weak-exclusion").getMessage();
+        private static String WEAK = _loc.get("weak-exclusion").getMessage();
 
         public ExclusionPattern(boolean strong, String pattern, String reason) {
             super();
@@ -455,27 +468,28 @@ public class PreparedQueryCacheImpl implements PreparedQueryCache {
          */
         @Override
         public final boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
-            if (!(other instanceof Exclusion))
+            }
+            if (!(other instanceof Exclusion)) {
                 return false;
-            Exclusion that = (Exclusion)other;
-            return this._strong == that.isStrong()
-                && Objects.equals(this._pattern, that.getPattern());
+            }
+            Exclusion that = (Exclusion) other;
+            return this._strong == that.isStrong() && Objects.equals(this._pattern, that.getPattern());
         }
 
         @Override
         public int hashCode() {
-            return (_strong ? 1 : 0)
-                 + (_pattern == null ? 0 : _pattern.hashCode());
+            return (_strong ? 1 : 0) + (_pattern == null ? 0 : _pattern.hashCode());
         }
 
         @Override
         public String toString() {
             StringBuilder buf = new StringBuilder();
             buf.append(" ").append(_strong ? STRONG : WEAK).append(". ");
-            if (_reason != null)
+            if (_reason != null) {
                 buf.append(_reason);
+            }
             return buf.toString();
         }
     }

@@ -69,7 +69,7 @@ public class PartitionedDataCache extends ConcurrentDataCache {
     @Override
     public void initialize(DataCacheManager mgr) {
         super.initialize(mgr);
-        for(DataCache part : _partitions.values()){
+        for (DataCache part : _partitions.values()) {
             part.initialize(mgr);
         }
     }
@@ -99,18 +99,21 @@ public class PartitionedDataCache extends ConcurrentDataCache {
         _partProperties.clear();
         parsePartitionProperties(parts);
         PluginListValue partitions = new PluginListValue("partitions");
-        String[] types = (String[])Array.newInstance(String.class, _partProperties.size());
+        String[] types = (String[]) Array.newInstance(String.class, _partProperties.size());
         Arrays.fill(types, _type.getName());
         partitions.setClassNames(types);
         partitions.setProperties(_partProperties.toArray(new String[_partProperties.size()]));
-        DataCache[] array = (DataCache[])partitions.instantiate(_type, conf);
+        DataCache[] array = (DataCache[]) partitions.instantiate(_type, conf);
         for (DataCache part : array) {
-            if (part.getName() == null)
+            if (part.getName() == null) {
                 throw new UserException(_loc.get("partition-cache-null-partition", parts));
-            if (_partitions.containsKey(part.getName()))
+            }
+            if (_partitions.containsKey(part.getName())) {
                 throw new UserException(_loc.get("partition-cache-duplicate-partition", part.getName(), parts));
-            if (part.getName().equals(DataCache.NAME_DEFAULT))
+            }
+            if (part.getName().equals(DataCache.NAME_DEFAULT)) {
                 throw new UserException(_loc.get("partition-cache-default-partition", part.getName(), parts));
+            }
             _partitions.put(part.getName(), part);
         }
     }
@@ -145,8 +148,9 @@ public class PartitionedDataCache extends ConcurrentDataCache {
 
     @Override
     public void endConfiguration() {
-        if (!isPartitioned())
+        if (!isPartitioned()) {
             conf.getConfigurationLog().warn(_loc.get("partition-cache-no-config"));
+        }
     }
 
     /**
@@ -160,25 +164,27 @@ public class PartitionedDataCache extends ConcurrentDataCache {
     private void parsePartitionProperties(String full) {
         String properties = new String(full);
         while (true) {
-            if (properties == null)
+            if (properties == null) {
                 break;
+            }
             properties = properties.trim();
-            if (properties.length() == 0)
+            if (properties.isEmpty()) {
                 break;
+            }
             if (properties.startsWith(",")) {
                 properties = properties.substring(1);
             } else if (!_partProperties.isEmpty()) {
                 throw new UserException(_loc.get("partition-cache-parse-error-comma", full, properties));
             }
             if (properties.startsWith("(") && properties.endsWith(")")) {
-                int i = properties.indexOf(")");
-                String p = properties.substring(1,i); // exclude the end parentheses
+                int i = properties.indexOf(')');
+                String p = properties.substring(1, i); // exclude the end parentheses
                 _partProperties.add(p);
-                 if (i < properties.length()-1) {
-                    properties = properties.substring(i+1);
-                 } else {
-                     break;
-                 }
+                if (i < properties.length() - 1) {
+                    properties = properties.substring(i + 1);
+                } else {
+                    break;
+                }
             } else {
                 throw new UserException(_loc.get("partition-cache-parse-error-paren", full, properties));
             }

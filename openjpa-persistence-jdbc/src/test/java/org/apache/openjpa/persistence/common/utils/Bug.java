@@ -30,10 +30,8 @@ import org.opentest4j.AssertionFailedError;
  *
  * @author Marc Prud'hommeaux
  */
-public class Bug
-    extends AssertionFailedError {
+public class Bug extends AssertionFailedError {
 
-    
     private static final long serialVersionUID = 1L;
     public static final String BUG_TOKEN = "SOLARBUG";
     public static final String BUG_DELIMITER = "|";
@@ -43,8 +41,7 @@ public class Bug
 
     // the the static factory method, please
     private Bug(int trackingId, Throwable t, String message) {
-        super(BUG_DELIMITER + BUG_TOKEN + BUG_DELIMITER
-            + trackingId + BUG_DELIMITER + message);
+        super(BUG_DELIMITER + BUG_TOKEN + BUG_DELIMITER + trackingId + BUG_DELIMITER + message);
         this.trackingId = trackingId;
         error = t;
 
@@ -82,5 +79,3 @@ public class Bug
         return trackingId;
     }
 }
-
-

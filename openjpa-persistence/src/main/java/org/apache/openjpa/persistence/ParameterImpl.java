@@ -76,7 +76,7 @@ public class ParameterImpl<T> implements Parameter<T> {
 
     @Override
     public Class<T> getParameterType() {
-      return _expectedValueType;
+        return _expectedValueType;
     }
 
     /**
@@ -84,22 +84,27 @@ public class ParameterImpl<T> implements Parameter<T> {
      */
     @Override
     public boolean equals(Object other) {
-        if (this == other)
+        if (this == other) {
             return true;
-        if (!(other instanceof Parameter))
+        }
+        if (!(other instanceof Parameter)) {
             return false;
-        Parameter<?> that = (Parameter<?>)other;
-        if (_name != null)
+        }
+        Parameter<?> that = (Parameter<?>) other;
+        if (_name != null) {
             return _name.equals(that.getName());
-        if (_position != null)
+        }
+        if (_position != null) {
             return _position.equals(that.getPosition());
+        }
         return false;
     }
 
     @Override
     public int hashCode() {
-        return _expectedValueType.hashCode() ^ ((_name != null) ? _name.hashCode() : 0)
-            ^ ((_position != null) ? _position.hashCode() : 0);
+        return _expectedValueType.hashCode()
+                ^ ((_name != null) ? _name.hashCode() : 0)
+                ^ ((_position != null) ? _position.hashCode() : 0);
     }
 
     @Override
@@ -116,5 +121,4 @@ public class ParameterImpl<T> implements Parameter<T> {
 
         return buf.toString();
     }
-
 }

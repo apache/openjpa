@@ -34,8 +34,7 @@ public class PrimaryKey extends LocalConstraint {
     /**
      * Default constructor.
      */
-    public PrimaryKey() {
-    }
+    public PrimaryKey() {}
 
     /**
      * Constructor.
@@ -67,10 +66,8 @@ public class PrimaryKey extends LocalConstraint {
         // check all foreign keys in the schema group, removing ones that
         // reference this primary key
         Table table = getTable();
-        if (table != null && table.getSchema() != null
-            && table.getSchema().getSchemaGroup() != null) {
-            ForeignKey[] fks = table.getSchema().getSchemaGroup().
-                findExportedForeignKeys(this);
+        if (table != null && table.getSchema() != null && table.getSchema().getSchemaGroup() != null) {
+            ForeignKey[] fks = table.getSchema().getSchemaGroup().findExportedForeignKeys(this);
             for (ForeignKey fk : fks) {
                 fk.getTable().removeForeignKey(fk);
             }
@@ -82,8 +79,9 @@ public class PrimaryKey extends LocalConstraint {
     public void addColumn(Column col) {
         super.addColumn(col);
         col.setPrimaryKey(true);
-        if (!_logical)
+        if (!_logical) {
             col.setNotNull(true);
+        }
     }
 
     /**

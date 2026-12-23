@@ -25,12 +25,15 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "INDICES1"
-    , indexes = {@Index(name = "idx_index1", columnList = "INDEX1")
-        , @Index(name = "idx_long", columnList = "LONG_NAME", unique = true)
-        , @Index(name = "idx_wo_spaces", columnList = "INDEX1,COL2,COL3")
-        , @Index(name = "idx_with_spaces", columnList = " LONG_NAME , COL2, COL3 ")
-        , @Index(columnList = "LONG_NAME, COL2")})
+@Table(
+        name = "INDICES1",
+        indexes = {
+            @Index(name = "idx_index1", columnList = "INDEX1"),
+            @Index(name = "idx_long", columnList = "LONG_NAME", unique = true),
+            @Index(name = "idx_wo_spaces", columnList = "INDEX1,COL2,COL3"),
+            @Index(name = "idx_with_spaces", columnList = " LONG_NAME , COL2, COL3 "),
+            @Index(columnList = "LONG_NAME, COL2")
+        })
 public class EntityWithIndices {
     @Id
     @Column(name = "PK")
@@ -44,11 +47,11 @@ public class EntityWithIndices {
 
     @Column(name = "NAME")
     private String name;
-    
-    @Column(name = "COL2") 
+
+    @Column(name = "COL2")
     private String col2;
-    
-    @Column(name = "COL3") 
+
+    @Column(name = "COL3")
     private String col3;
 
     public Long getPk() {

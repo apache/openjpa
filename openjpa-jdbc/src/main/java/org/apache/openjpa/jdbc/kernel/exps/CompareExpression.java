@@ -33,18 +33,15 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-class CompareExpression
-    implements Exp {
+class CompareExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     public static final String LESS = "<";
     public static final String GREATER = ">";
     public static final String LESS_EQUAL = "<=";
     public static final String GREATER_EQUAL = ">=";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (CompareExpression.class);
+    private static final Localizer _loc = Localizer.forPackage(CompareExpression.class);
 
     private final Val _val1;
     private final Val _val2;
@@ -67,8 +64,7 @@ class CompareExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, _val2, bstate.state2);
         _val2.calculateValue(sel, ctx, bstate.state2, _val1, bstate.state1);
@@ -76,26 +72,30 @@ class CompareExpression
         Class val2Type = _val2.getType();
         // For purposes of the 'canConvert', when dealing with a Lit with Raw
         // use a String type since Raw contains a String.
-        if (_val1 instanceof Lit && val1Type.isAssignableFrom(Raw.class)){
+        if (_val1 instanceof Lit && val1Type.isAssignableFrom(Raw.class)) {
             val1Type = String.class;
         }
-        if (_val2 instanceof Lit && val2Type.isAssignableFrom(Raw.class)){
+        if (_val2 instanceof Lit && val2Type.isAssignableFrom(Raw.class)) {
             val2Type = String.class;
         }
-        if (!Filters.canConvert(val1Type, val2Type, false)
-            && !Filters.canConvert(val2Type, val1Type, false))
+        if (!Filters.canConvert(val1Type, val2Type, false) && !Filters.canConvert(val2Type, val1Type, false)) {
             throw new UserException(_loc.get("cant-convert", val1Type, val2Type));
+        }
 
-        ctx.store.getDBDictionary().comparison(buf, _op,
-            new FilterValueImpl(sel, ctx, bstate.state1, _val1),
-            new FilterValueImpl(sel, ctx, bstate.state2, _val2));
-        if (sel != null)
+        ctx.store
+                .getDBDictionary()
+                .comparison(
+                        buf,
+                        _op,
+                        new FilterValueImpl(sel, ctx, bstate.state1, _val1),
+                        new FilterValueImpl(sel, ctx, bstate.state2, _val2));
+        if (sel != null) {
             sel.append(buf, state.joins);
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);

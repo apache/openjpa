@@ -24,15 +24,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="DEP1_MBI")
+@Table(name = "DEP1_MBI")
 public class Dependent1 {
     @EmbeddedId
     DependentId1 id;
 
     @MapsId("empPK")
-    @ManyToOne Employee1 emp;
+    @ManyToOne
+    Employee1 emp;
 
     public Employee1 getEmp() {
         return emp;
@@ -52,14 +52,24 @@ public class Dependent1 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Dependent1)) return false;
-        Dependent1 d0 = (Dependent1)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Dependent1)) {
+            return false;
+        }
+        Dependent1 d0 = (Dependent1) o;
         DependentId1 id0 = d0.getId();
-        if (!id.equals(id0)) return false;
+        if (!id.equals(id0)) {
+            return false;
+        }
         Employee1 e0 = d0.getEmp();
-        if (emp != null && !emp.equals(e0)) return false;
-        if (emp == null && e0 != null) return false;
+        if (emp != null && !emp.equals(e0)) {
+            return false;
+        }
+        if (emp == null && e0 != null) {
+            return false;
+        }
         return true;
     }
 
@@ -70,5 +80,4 @@ public class Dependent1 {
         ret = ret * 31 + emp.hashCode();
         return ret;
     }
-
 }

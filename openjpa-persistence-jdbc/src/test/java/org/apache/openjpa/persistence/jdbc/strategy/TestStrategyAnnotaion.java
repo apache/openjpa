@@ -30,7 +30,6 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestStrategyAnnotaion extends SingleEMFTestCase {
 
     @BeforeEach
@@ -40,8 +39,7 @@ class TestStrategyAnnotaion extends SingleEMFTestCase {
 
     @Test
     void strategy() {
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory(
-            "testStrategy", System.getProperties());
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("testStrategy", System.getProperties());
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         Person person = new Person();
@@ -58,4 +56,3 @@ class TestStrategyAnnotaion extends SingleEMFTestCase {
         assertTrue(pers.isEmpty());
     }
 }
-

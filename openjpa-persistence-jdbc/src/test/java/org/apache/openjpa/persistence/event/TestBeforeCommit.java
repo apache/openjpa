@@ -86,12 +86,10 @@ public class TestBeforeCommit extends AbstractPersistenceTestCase implements Tra
         ae = doQuery(em);
         if (dict instanceof OracleDictionary) {
             assertNull(ae.getName());
-        }
-        else if (dict instanceof SybaseDictionary) {
+        } else if (dict instanceof SybaseDictionary) {
             // Sybase converts empty strings to " "
             assertEquals(" ", ae.getName());
-        }
-        else {
+        } else {
             assertEquals("", ae.getName());
         }
         assertEquals(1, ae.getVersion());
@@ -152,10 +150,9 @@ public class TestBeforeCommit extends AbstractPersistenceTestCase implements Tra
 
     @Override
     public void beforeCommit(TransactionEvent event) {
-        if(StringUtil.isBlank(ae.getName())) {
+        if (StringUtil.isBlank(ae.getName())) {
             ae.setName("Ava");
-        }
-        else {
+        } else {
             ae.setName(ae.getName() + "Ava");
         }
     }
@@ -167,34 +164,26 @@ public class TestBeforeCommit extends AbstractPersistenceTestCase implements Tra
 
     // Unused Interface methods
     @Override
-    public void afterBegin(TransactionEvent event) {
-    }
+    public void afterBegin(TransactionEvent event) {}
 
     @Override
-    public void afterFlush(TransactionEvent event) {
-    }
+    public void afterFlush(TransactionEvent event) {}
 
     @Override
-    public void beforeFlush(TransactionEvent event) {
-    }
+    public void beforeFlush(TransactionEvent event) {}
 
     @Override
-    public void afterCommit(TransactionEvent event) {
-    }
+    public void afterCommit(TransactionEvent event) {}
 
     @Override
-    public void afterCommitComplete(TransactionEvent event) {
-    }
+    public void afterCommitComplete(TransactionEvent event) {}
 
     @Override
-    public void afterRollback(TransactionEvent event) {
-    }
+    public void afterRollback(TransactionEvent event) {}
 
     @Override
-    public void afterRollbackComplete(TransactionEvent event) {
-    }
+    public void afterRollbackComplete(TransactionEvent event) {}
 
     @Override
-    public void afterStateTransitions(TransactionEvent event) {
-    }
+    public void afterStateTransitions(TransactionEvent event) {}
 }

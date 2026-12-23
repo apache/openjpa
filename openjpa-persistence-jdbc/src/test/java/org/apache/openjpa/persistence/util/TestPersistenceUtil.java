@@ -33,16 +33,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* These variations indirectly test OpenJPA's ProviderUtil through the
-* spec API implementation of PersistenceUtil.
-*/
-class TestPersistenceUtil extends SingleEMFTestCase{
+ * These variations indirectly test OpenJPA's ProviderUtil through the
+ * spec API implementation of PersistenceUtil.
+ */
+class TestPersistenceUtil extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, EagerEntity.class, LazyEmbed.class,
-            LazyEntity.class, EagerEmbed.class, EagerEmbedRel.class,
-            RelEntity.class);
+        setUp(
+                CLEAR_TABLES,
+                EagerEntity.class,
+                LazyEmbed.class,
+                LazyEntity.class,
+                EagerEmbed.class,
+                EagerEmbedRel.class,
+                RelEntity.class);
     }
 
     /*
@@ -141,18 +146,18 @@ class TestPersistenceUtil extends SingleEMFTestCase{
         // Vfy state is true for the unmanaged entity via
         // PeristenceUtil
         assertTrue(putil.isLoaded(ee));
-        assertTrue(putil.isLoaded(ee,
-            "id"));
+        assertTrue(putil.isLoaded(ee, "id"));
 
         em.getTransaction().begin();
         em.persist(ee);
         em.getTransaction().commit();
         em.clear();
 
-        if (loaded)
+        if (loaded) {
             ee = em.find(EagerEntity.class, ee.getId());
-        else
+        } else {
             ee = em.getReference(EagerEntity.class, ee.getId());
+        }
 
         assertEquals(loaded, putil.isLoaded(ee));
         assertEquals(loaded, putil.isLoaded(ee, "id"));
@@ -179,10 +184,11 @@ class TestPersistenceUtil extends SingleEMFTestCase{
         em.clear();
 
         // Use find or getReference based upon expected state
-        if (loaded)
+        if (loaded) {
             le = em.find(LazyEntity.class, le.getId());
-        else
+        } else {
             le = em.getReference(LazyEntity.class, le.getId());
+        }
 
         assertEquals(loaded, putil.isLoaded(le));
         assertEquals(loaded, putil.isLoaded(le, "id"));
@@ -227,8 +233,7 @@ class TestPersistenceUtil extends SingleEMFTestCase{
         return le;
     }
 
-    private void assertEagerLoadState(PersistenceUtil putil, Object ent,
-        boolean state) {
+    private void assertEagerLoadState(PersistenceUtil putil, Object ent, boolean state) {
         assertEquals(state, putil.isLoaded(ent));
         assertEquals(state, putil.isLoaded(ent, "id"));
         assertEquals(state, putil.isLoaded(ent, "name"));

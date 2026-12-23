@@ -22,6 +22,7 @@ import java.util.List;
 
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.EntityType;
+
 import javax.swing.table.AbstractTableModel;
 
 public class InstanceDataModel<T> extends AbstractTableModel {
@@ -58,7 +59,7 @@ public class InstanceDataModel<T> extends AbstractTableModel {
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         Attribute<? super T, ?> attr = attributes.get(rowIndex);
-        return columnIndex == 0 ?  attr.getName() : MetamodelHelper.getValue(attr, _instance);
+        return columnIndex == 0 ? attr.getName() : MetamodelHelper.getValue(attr, _instance);
     }
 
     @Override
@@ -67,7 +68,5 @@ public class InstanceDataModel<T> extends AbstractTableModel {
     }
 
     @Override
-    public void setValueAt(Object value, int rowIndex, int columnIndex) {
-    }
-
+    public void setValueAt(Object value, int rowIndex, int columnIndex) {}
 }

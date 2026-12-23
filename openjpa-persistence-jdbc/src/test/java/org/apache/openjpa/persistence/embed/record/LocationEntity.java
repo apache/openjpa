@@ -41,8 +41,7 @@ public class LocationEntity {
     @Embedded
     private CoordinateRecord coordinate;
 
-    public LocationEntity() {
-    }
+    public LocationEntity() {}
 
     public LocationEntity(String name, CoordinateRecord coordinate) {
         this.name = name;

@@ -45,10 +45,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Test that we marshall and unmarshall result types appropriately.
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestResultShapes extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestResultShapes.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestResultShapes.class.getCanonicalName());
 
     public TestResultShapes() {
         super("datacachecactusapp");
@@ -86,31 +86,31 @@ public class TestResultShapes extends AbstractTestCase {
     // FIXME Seetha Nov 3,2006
     // need to know about the 'this' parameter
 
-//	@Test void collectionOfCandidateClass()
-//	{
-//		Collection<String> ac = new ArrayList<String>();
-//		ac.add("this");
-//
-//		Collection<Class> bd = new ArrayList<Class>();
-//		bd.add(CacheObjectAChild1.class);
-//
-//		arrayHelper(false, bd, null, true);
-//		mapHelper(false, bd, ac, true);
-//		rawHelper(false, CacheObjectAChild1.class, null, true);
-//	}
-//
-//	@Test void uniqueCandidateClass()
-//	{
-//		Collection<String> ac = new ArrayList<String>();
-//		ac.add("this");
-//
-//		Collection<Class> bd = new ArrayList<Class>();
-//		bd.add(CacheObjectAChild1.class);
-//
-//		arrayHelper(true, bd, null, true);
-//		mapHelper(true, bd, ac, true);
-//		rawHelper(true, CacheObjectAChild1.class, null, true);
-//	}
+    //	@Test void collectionOfCandidateClass()
+    //	{
+    //		Collection<String> ac = new ArrayList<String>();
+    //		ac.add("this");
+    //
+    //		Collection<Class> bd = new ArrayList<Class>();
+    //		bd.add(CacheObjectAChild1.class);
+    //
+    //		arrayHelper(false, bd, null, true);
+    //		mapHelper(false, bd, ac, true);
+    //		rawHelper(false, CacheObjectAChild1.class, null, true);
+    //	}
+    //
+    //	@Test void uniqueCandidateClass()
+    //	{
+    //		Collection<String> ac = new ArrayList<String>();
+    //		ac.add("this");
+    //
+    //		Collection<Class> bd = new ArrayList<Class>();
+    //		bd.add(CacheObjectAChild1.class);
+    //
+    //		arrayHelper(true, bd, null, true);
+    //		mapHelper(true, bd, ac, true);
+    //		rawHelper(true, CacheObjectAChild1.class, null, true);
+    //	}
 
     @Test
     void collectionOfSingleValuedProjection() {
@@ -199,14 +199,15 @@ public class TestResultShapes extends AbstractTestCase {
         rawHelper(false, Object[].class, "age, a.name", false);
     }
 
-    private void arrayHelper(boolean unique, Collection recordClasses,
-        Collection results, boolean inCache) {
+    private void arrayHelper(boolean unique, Collection recordClasses, Collection results, boolean inCache) {
         Query q = setUpQuery(unique, results);
         q.setResultType(Object[].class);
         if (unique) {
             arrayResultHelper(q.execute(), recordClasses, inCache);
         } else {
-            for (Object o : (List) q.execute()) arrayResultHelper(o, recordClasses, inCache);
+            for (Object o : (List) q.execute()) {
+                arrayResultHelper(o, recordClasses, inCache);
+            }
         }
 
         CacheTestHelper.assertInCache(this, q, inCache);
@@ -214,21 +215,22 @@ public class TestResultShapes extends AbstractTestCase {
         if (unique) {
             arrayResultHelper(q.execute(), recordClasses, inCache);
         } else {
-            for (Object o : (List) q.execute()) arrayResultHelper(o, recordClasses, inCache);
+            for (Object o : (List) q.execute()) {
+                arrayResultHelper(o, recordClasses, inCache);
+            }
         }
     }
 
-    private void arrayResultHelper(Object result, Collection recordClasses,
-        boolean inCache) {
+    private void arrayResultHelper(Object result, Collection recordClasses, boolean inCache) {
         assertEquals(Object[].class, result.getClass());
         Object[] os = (Object[]) result;
         assertEquals(recordClasses.size(), os.length);
-        for (int i = 0; i < recordClasses.size(); i++)
+        for (int i = 0; i < recordClasses.size(); i++) {
             assertEquals(((ArrayList) recordClasses).get(i), os[i].getClass());
+        }
     }
 
-    private void mapHelper(boolean unique, Collection recordClasses,
-        Collection results, boolean inCache) {
+    private void mapHelper(boolean unique, Collection recordClasses, Collection results, boolean inCache) {
         Query q = setUpQuery(unique, results);
         logger.fine("Query String " + q.getQueryString());
         Collection coll = null;
@@ -238,15 +240,18 @@ public class TestResultShapes extends AbstractTestCase {
         logger.fine("Type of q.execute is : " + q.execute().getClass());
 
         Iterator it = coll.iterator();
-        while (it.hasNext())
-        	logger.fine("Query result is " + it.next().getClass());
+        while (it.hasNext()) {
+            logger.fine("Query result is " + it.next().getClass());
+        }
 
         q.setResultType(HashMap.class);
 
         if (unique) {
             mapResultHelper(q.execute(), recordClasses, results, inCache);
         } else {
-            for (Object o : (Collection) q.execute()) mapResultHelper(o, recordClasses, results, inCache);
+            for (Object o : (Collection) q.execute()) {
+                mapResultHelper(o, recordClasses, results, inCache);
+            }
         }
 
         CacheTestHelper.assertInCache(this, q, inCache);
@@ -254,35 +259,39 @@ public class TestResultShapes extends AbstractTestCase {
         if (unique) {
             mapResultHelper(q.execute(), recordClasses, results, inCache);
         } else {
-            for (Object o : (List) q.execute()) mapResultHelper(o, recordClasses, results, inCache);
+            for (Object o : (List) q.execute()) {
+                mapResultHelper(o, recordClasses, results, inCache);
+            }
         }
     }
 
-    private void mapResultHelper(Object result, Collection recordClasses,
-        Collection results, boolean inCache) {
+    private void mapResultHelper(Object result, Collection recordClasses, Collection results, boolean inCache) {
         assertEquals(HashMap.class, result.getClass());
         HashMap m = (HashMap) result;
         assertEquals(recordClasses.size(), m.size());
-        for (int i = 0; i < recordClasses.size(); i++)
-            assertEquals(((ArrayList) recordClasses).get(i),
-                m.get("jpqlalias" + (i + 1)).getClass(),
-                "Map Contents " + m.toString() + " result: " + result
-                + " loop size: " + recordClasses.size()
-                + "Value of m.get(results[i]) "
-                + m.get(((ArrayList) results).get(i).getClass()));
+        for (int i = 0; i < recordClasses.size(); i++) {
+            assertEquals(
+                    ((ArrayList) recordClasses).get(i),
+                    m.get("jpqlalias" + (i + 1)).getClass(),
+                    "Map Contents " + m.toString() + " result: " + result
+                            + " loop size: " + recordClasses.size()
+                            + "Value of m.get(results[i]) "
+                            + m.get(((ArrayList) results).get(i).getClass()));
+        }
     }
 
-    private void rawHelper(boolean unique, Class recordClass, String result,
-        boolean inCache) {
+    private void rawHelper(boolean unique, Class recordClass, String result, boolean inCache) {
         ArrayList<String> l = new ArrayList<>();
         l.add(result);
         Collection res = (result == null) ? null : l;
         Query q = setUpQuery(unique, res);
-        if (unique)
+        if (unique) {
             assertEquals(recordClass, q.execute().getClass());
-        else {
+        } else {
             q.setUnique(unique);
-            for (Object o : (List) q.execute()) assertEquals(recordClass, o.getClass());
+            for (Object o : (List) q.execute()) {
+                assertEquals(recordClass, o.getClass());
+            }
         }
 
         CacheTestHelper.assertInCache(this, q, inCache);
@@ -290,7 +299,9 @@ public class TestResultShapes extends AbstractTestCase {
         if (unique) {
             assertEquals(recordClass, q.execute().getClass());
         } else {
-            for (Object o : (List) q.execute()) assertEquals(recordClass, o.getClass());
+            for (Object o : (List) q.execute()) {
+                assertEquals(recordClass, o.getClass());
+            }
         }
     }
 
@@ -301,21 +312,19 @@ public class TestResultShapes extends AbstractTestCase {
             String resultString = "";
             for (int i = 0; i < resultsl.size(); i++) {
                 resultString += "a." + resultsl.get(i);
-                if (i < results.size() - 1)
+                if (i < results.size() - 1) {
                     resultString += ", ";
+                }
             }
             filter += " " + resultString;
-            filter += " " + "from "
-                + CacheObjectAChild1.class.getSuperclass().getSimpleName()
-                + " a";
+            filter += " " + "from " + CacheObjectAChild1.class.getSuperclass().getSimpleName() + " a";
         } else {
-            filter += " " + "a from "
-                + CacheObjectAChild1.class.getSuperclass().getSimpleName()
-                + " a";
+            filter += " " + "a from " + CacheObjectAChild1.class.getSuperclass().getSimpleName() + " a";
         }
 
-        if (unique)
+        if (unique) {
             filter += " where a.age = 0";
+        }
         logger.fine("****Query: " + filter);
         Query q = _broker.newQuery(JPQLParser.LANG_JPQL, filter);
         q.setUnique(unique);

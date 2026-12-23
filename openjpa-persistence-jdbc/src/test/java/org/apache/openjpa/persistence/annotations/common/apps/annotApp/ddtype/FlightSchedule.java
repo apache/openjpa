@@ -29,33 +29,31 @@ import jakarta.persistence.GenerationType;
 
 @Entity
 @DiscriminatorValue("fsched")
-//@Table(name="Flight_Sched",
+// @Table(name="Flight_Sched",
 //		uniqueConstraints=@UniqueConstraint(columnNames={"planeName"}))
-public class FlightSchedule extends Schedule
-{
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int FlightNum;
+public class FlightSchedule extends Schedule {
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int FlightNum;
 
-	@Column(name="flight_name")
-	private String planeName;
+    @Column(name = "flight_name")
+    private String planeName;
 
-	public FlightSchedule(){}
+    public FlightSchedule() {}
 
-    public FlightSchedule(String name, Calendar cad, Date start, Date end,
-            String pname) {
-		super(name, cad, start, end);
-		this.planeName = pname;
-	}
+    public FlightSchedule(String name, Calendar cad, Date start, Date end, String pname) {
+        super(name, cad, start, end);
+        this.planeName = pname;
+    }
 
-	public String getFlightName() {
-		return planeName;
-	}
+    public String getFlightName() {
+        return planeName;
+    }
 
-	public void setFlightName(String flightName) {
-		planeName = flightName;
-	}
+    public void setFlightName(String flightName) {
+        planeName = flightName;
+    }
 
-	public int getFlightNum() {
-		return FlightNum;
-	}
+    public int getFlightNum() {
+        return FlightNum;
+    }
 }

@@ -37,8 +37,7 @@ public class Dual {
 
     private String returning;
 
-    public Dual() {
-    }
+    public Dual() {}
 
     public Dual(int id, String range, String returning) {
         this.id = id;

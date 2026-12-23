@@ -295,8 +295,10 @@ class TestProxies2 extends BaseKernelTest {
         ProxiesPC pc = pm.find(ProxiesPC.class, _oid);
         assertNotNull(pc, "pc is null");
         assertInstanceOf(Proxy.class, pc.getComp(), "pc.getComp() is not instanceof Proxy");
-        assertInstanceOf(ComparableComparator.class, ((TreeSet) pc.getComp())
-            .comparator(), "(TreeSet) is not pc.getComp()).comparator() instanceof ComparableComparator");
+        assertInstanceOf(
+                ComparableComparator.class,
+                ((TreeSet) pc.getComp()).comparator(),
+                "(TreeSet) is not pc.getComp()).comparator() instanceof ComparableComparator");
         pm.evict(pc);
         endTx(pm);
 
@@ -305,127 +307,129 @@ class TestProxies2 extends BaseKernelTest {
         assertInstanceOf(Proxy.class, pc.getComp(), "pc.getComp() is not instanceof ProxyTreeSet");
         Comparator compart = ((TreeSet) pc.getComp()).comparator();
         assertNotNull(compart, "compart is null");
-        assertInstanceOf(ComparableComparator.class, ((TreeSet) pc.getComp())
-            .comparator(), "((TreeSet) is not pc.getComp()).comparator()instanceof ComparableComparator");
+        assertInstanceOf(
+                ComparableComparator.class,
+                ((TreeSet) pc.getComp()).comparator(),
+                "((TreeSet) is not pc.getComp()).comparator()instanceof ComparableComparator");
 
         endEm(pm);
     }
 
     //    FIX ME: Moving fix to essex
     /*@Test void list() {
-        OpenJPAEntityManager pm = getPM(false, false);
-        startTx(pm);
-        ProxiesPC pc = pm.find(ProxiesPC.class, _oid);
+            OpenJPAEntityManager pm = getPM(false, false);
+            startTx(pm);
+            ProxiesPC pc = pm.find(ProxiesPC.class, _oid);
 
-        // check that orig values are correct
-        List list = pc.getList();
-        assertEquals(5, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val2", list.get(2));
-        assertEquals("val3", list.get(3));
-        assertEquals("val3", list.get(4));
+            // check that orig values are correct
+            List list = pc.getList();
+            assertEquals(5, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val2", list.get(2));
+            assertEquals("val3", list.get(3));
+            assertEquals("val3", list.get(4));
 
-        // do some mods to try to confuse the proxy
-        list.remove("val2");
-        list.add("val4");
-        list.remove("val4");
-        list.add("val5");
-        list.add("val6");
-        list.add("val6");
-        endTx(pm);
-        endEm(pm);
+            // do some mods to try to confuse the proxy
+            list.remove("val2");
+            list.add("val4");
+            list.remove("val4");
+            list.add("val5");
+            list.add("val6");
+            list.add("val6");
+            endTx(pm);
+            endEm(pm);
 
-        // re-retrieve and modify again to check holes in ordering
-        pm = getPM(false, false);
-        startTx(pm);
-        pc = (ProxiesPC) pm.find(ProxiesPC.class, _oid);
+            // re-retrieve and modify again to check holes in ordering
+            pm = getPM(false, false);
+            startTx(pm);
+            pc = (ProxiesPC) pm.find(ProxiesPC.class, _oid);
 
-        list = pc.getList();
-        assertEquals(7, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val3", list.get(2));
-        assertEquals("val3", list.get(3));
-        assertEquals("val5", list.get(4));
-        assertEquals("val6", list.get(5));
-        assertEquals("val6", list.get(6));
+            list = pc.getList();
+            assertEquals(7, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val3", list.get(2));
+            assertEquals("val3", list.get(3));
+            assertEquals("val5", list.get(4));
+            assertEquals("val6", list.get(5));
+            assertEquals("val6", list.get(6));
 
-        list.remove("val5");
-        list.add("val7");
-        endTx(pm);
-        endEm(pm);
+            list.remove("val5");
+            list.add("val7");
+            endTx(pm);
+            endEm(pm);
 
-        // re-retrieve and check final contents
-        pm = getPM(false, false);
-        pc = pm.find(ProxiesPC.class, _oid);
+            // re-retrieve and check final contents
+            pm = getPM(false, false);
+            pc = pm.find(ProxiesPC.class, _oid);
 
-        list = pc.getList();
-        assertEquals(7, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val3", list.get(2));
-        assertEquals("val3", list.get(3));
-        assertEquals("val6", list.get(4));
-        assertEquals("val6", list.get(5));
-        assertEquals("val7", list.get(6));
-        endEm(pm);
-    }
+            list = pc.getList();
+            assertEquals(7, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val3", list.get(2));
+            assertEquals("val3", list.get(3));
+            assertEquals("val6", list.get(4));
+            assertEquals("val6", list.get(5));
+            assertEquals("val7", list.get(6));
+            endEm(pm);
+        }
 
-    @Test void listDisablesChangeTracking() {
-        OpenJPAEntityManager pm = getPM(false, false);
-        startTx(pm);
-        ProxiesPC pc = pm.find(ProxiesPC.class, _oid);
+        @Test void listDisablesChangeTracking() {
+            OpenJPAEntityManager pm = getPM(false, false);
+            startTx(pm);
+            ProxiesPC pc = pm.find(ProxiesPC.class, _oid);
 
-        // check that orig values are correct
-        List list = pc.getList();
-        assertEquals(5, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val2", list.get(2));
-        assertEquals("val3", list.get(3));
-        assertEquals("val3", list.get(4));
+            // check that orig values are correct
+            List list = pc.getList();
+            assertEquals(5, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val2", list.get(2));
+            assertEquals("val3", list.get(3));
+            assertEquals("val3", list.get(4));
 
-        // removing a copy of val3 should disable tracking
-        list.remove("val2");
-        list.remove("val3");
-        list.add("val5");
-        list.add("val5");
-        endTx(pm);
-        endEm(pm);
+            // removing a copy of val3 should disable tracking
+            list.remove("val2");
+            list.remove("val3");
+            list.add("val5");
+            list.add("val5");
+            endTx(pm);
+            endEm(pm);
 
-        // re-retrieve and change again to check ordering
-        pm = getPM(false, false);
-        startTx(pm);
-        pc = pm.find(ProxiesPC.class, _oid);
+            // re-retrieve and change again to check ordering
+            pm = getPM(false, false);
+            startTx(pm);
+            pc = pm.find(ProxiesPC.class, _oid);
 
-        list = pc.getList();
-        assertEquals(5, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val3", list.get(2));
-        assertEquals("val5", list.get(3));
-        assertEquals("val5", list.get(4));
+            list = pc.getList();
+            assertEquals(5, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val3", list.get(2));
+            assertEquals("val5", list.get(3));
+            assertEquals("val5", list.get(4));
 
-        list.remove("val3");
-        list.add("val6");
-        endTx(pm);
-        endEm(pm);
+            list.remove("val3");
+            list.add("val6");
+            endTx(pm);
+            endEm(pm);
 
-        // check final contents
-        pm = getPM(false, false);
-        pc = pm.find(ProxiesPC.class, _oid);
+            // check final contents
+            pm = getPM(false, false);
+            pc = pm.find(ProxiesPC.class, _oid);
 
-        list = pc.getList();
-        assertEquals(5, list.size());
-        assertEquals("val1", list.get(0));
-        assertEquals("val1", list.get(1));
-        assertEquals("val6", list.get(2));
-        assertEquals("val5", list.get(3));
-        assertEquals("val5", list.get(4));
-        endEm(pm);
-    }
-*/
+            list = pc.getList();
+            assertEquals(5, list.size());
+            assertEquals("val1", list.get(0));
+            assertEquals("val1", list.get(1));
+            assertEquals("val6", list.get(2));
+            assertEquals("val5", list.get(3));
+            assertEquals("val5", list.get(4));
+            endEm(pm);
+        }
+    */
     @Test
     void changeListOrder() {
         OpenJPAEntityManager pm = getPM(false, false);

@@ -33,8 +33,6 @@ import java.util.Set;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.log.Log;
-import org.apache.openjpa.util.asm.AsmHelper;
-import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.Localizer.Message;
 import org.apache.openjpa.meta.AccessCode;
@@ -46,6 +44,8 @@ import org.apache.openjpa.util.GeneratedClasses;
 import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.UserException;
+import org.apache.openjpa.util.asm.AsmHelper;
+import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.util.asm.ClassNodeTracker;
 
 /**
@@ -55,8 +55,7 @@ import org.apache.openjpa.util.asm.ClassNodeTracker;
  * @since 1.0.0
  */
 public class ManagedClassSubclasser {
-    private static final Localizer _loc = Localizer.forPackage(
-        ManagedClassSubclasser.class);
+    private static final Localizer _loc = Localizer.forPackage(ManagedClassSubclasser.class);
 
     /**
      * For each element in <code>classes</code>, creates and registers a
@@ -79,23 +78,26 @@ public class ManagedClassSubclasser {
      * @since 1.0.0
      */
     public static List<Class<?>> prepareUnenhancedClasses(
-        final OpenJPAConfiguration conf,
-        final Collection<? extends Class<?>> classes,
-        final ClassLoader envLoader) {
-        if (classes == null)
+            final OpenJPAConfiguration conf,
+            final Collection<? extends Class<?>> classes,
+            final ClassLoader envLoader) {
+        if (classes == null) {
             return null;
-        if (classes.size() == 0)
+        }
+        if (classes.isEmpty()) {
             return Collections.emptyList();
+        }
 
         Log log = conf.getLog(OpenJPAConfiguration.LOG_ENHANCE);
         if (conf.getRuntimeUnenhancedClassesConstant() != RuntimeUnenhancedClassesModes.SUPPORTED) {
             Collection<Class<?>> unenhanced = new ArrayList<>();
-            for (Class<?> cls : classes)
+            for (Class<?> cls : classes) {
                 // JPA 3.2: records cannot be enhanced; they are handled
                 // via RecordPersistenceCapable at runtime
-                if (!PersistenceCapable.class.isAssignableFrom(cls)
-                        && !cls.isRecord())
+                if (!PersistenceCapable.class.isAssignableFrom(cls) && !cls.isRecord()) {
                     unenhanced.add(cls);
+                }
+            }
             if (unenhanced.size() > 0) {
                 if (PCEnhancerAgent.getLoadSuccessful()) {
                     // This means that the enhancer has been ran but we
@@ -107,9 +109,9 @@ public class ManagedClassSubclasser {
                     }
                     if (log.isTraceEnabled()) {
                         log.trace(ManagedClassSubclasser.class.getName()
-                            + ".prepareUnenhancedClasses()"
-                            + " - The following classes are unenhanced "
-                            + unenhanced.toString());
+                                + ".prepareUnenhancedClasses()"
+                                + " - The following classes are unenhanced "
+                                + unenhanced.toString());
                     }
                 }
                 Message msg = _loc.get("runtime-optimization-disabled", Exceptions.toClassNames(unenhanced));
@@ -126,7 +128,7 @@ public class ManagedClassSubclasser {
         if (redefine) {
             log.info(_loc.get("enhance-and-subclass-and-redef-start", classes));
         } else {
-            log.warn(_loc.get("enhance-and-subclass-no-redef-start",  classes));
+            log.warn(_loc.get("enhance-and-subclass-no-redef-start", classes));
         }
         final Map<Class<?>, byte[]> map = new HashMap<>();
         final List<Class<?>> subs = new ArrayList<>(classes.size());
@@ -146,7 +148,8 @@ public class ManagedClassSubclasser {
                 enhancer.setRedefine(true);
             }
 
-            // we need to create subclasses because class retransform doesn't allow to change the interfaces of a previously loaded class
+            // we need to create subclasses because class retransform doesn't allow to change the interfaces of a
+            // previously loaded class
             enhancer.setCreateSubclass(true);
             enhancer.setAddDefaultConstructor(true);
 
@@ -180,7 +183,8 @@ public class ManagedClassSubclasser {
         }
 
         if (unspecified != null && !unspecified.isEmpty()) {
-            throw new UserException(_loc.get("unspecified-unenhanced-types", Exceptions.toClassNames(classes), unspecified));
+            throw new UserException(
+                    _loc.get("unspecified-unenhanced-types", Exceptions.toClassNames(classes), unspecified));
         }
 
         ClassRedefiner.redefineClasses(conf, map);
@@ -188,71 +192,72 @@ public class ManagedClassSubclasser {
             setIntercepting(conf, envLoader, cls);
             configureMetaData(conf, envLoader, cls, redefine);
         }
-        for (Class<?> cls : subs)
+        for (Class<?> cls : subs) {
             configureMetaData(conf, envLoader, cls, redefine);
-        for (Class<?> cls : ints)
+        }
+        for (Class<?> cls : ints) {
             setIntercepting(conf, envLoader, cls);
+        }
 
         return subs;
     }
 
-    private static Set<Class<?>> collectRelatedUnspecifiedTypes(ClassMetaData meta,
-        Collection<? extends Class<?>> classes, Set<Class<?>> unspecified) {
-        unspecified = collectUnspecifiedType(meta.getPCSuperclass(), classes,
-            unspecified);
+    private static Set<Class<?>> collectRelatedUnspecifiedTypes(
+            ClassMetaData meta, Collection<? extends Class<?>> classes, Set<Class<?>> unspecified) {
+        unspecified = collectUnspecifiedType(meta.getPCSuperclass(), classes, unspecified);
 
         for (FieldMetaData fmd : meta.getFields()) {
-            if (fmd.isTransient())
+            if (fmd.isTransient()) {
                 continue;
-            if (fmd.isTypePC())
-                unspecified = collectUnspecifiedType(fmd.getType(), classes,
-                    unspecified);
-            if (fmd.getElement() != null && fmd.getElement().isTypePC())
-                unspecified = collectUnspecifiedType(fmd.getElement().getType(),
-                    classes, unspecified);
-            if (fmd.getKey() != null && fmd.getKey().isTypePC())
-                unspecified = collectUnspecifiedType(fmd.getKey().getType(),
-                    classes, unspecified);
-            if (fmd.getValue() != null && fmd.getValue().isTypePC())
-                unspecified = collectUnspecifiedType(fmd.getValue().getType(),
-                    classes, unspecified);
+            }
+            if (fmd.isTypePC()) {
+                unspecified = collectUnspecifiedType(fmd.getType(), classes, unspecified);
+            }
+            if (fmd.getElement() != null && fmd.getElement().isTypePC()) {
+                unspecified = collectUnspecifiedType(fmd.getElement().getType(), classes, unspecified);
+            }
+            if (fmd.getKey() != null && fmd.getKey().isTypePC()) {
+                unspecified = collectUnspecifiedType(fmd.getKey().getType(), classes, unspecified);
+            }
+            if (fmd.getValue() != null && fmd.getValue().isTypePC()) {
+                unspecified = collectUnspecifiedType(fmd.getValue().getType(), classes, unspecified);
+            }
         }
         return unspecified;
     }
 
-    private static Set<Class<?>> collectUnspecifiedType(Class<?> cls,
-        Collection<? extends Class<?>> classes, Set<Class<?>> unspecified) {
-        if (cls != null && !classes.contains(cls)
-            && !ImplHelper.isManagedType(null, cls)
-            && !cls.isInterface()) {
-            if (unspecified == null)
+    private static Set<Class<?>> collectUnspecifiedType(
+            Class<?> cls, Collection<? extends Class<?>> classes, Set<Class<?>> unspecified) {
+        if (cls != null && !classes.contains(cls) && !ImplHelper.isManagedType(null, cls) && !cls.isInterface()) {
+            if (unspecified == null) {
                 unspecified = new HashSet<>();
+            }
             unspecified.add(cls);
         }
         return unspecified;
     }
 
-    private static void configureMetaData(OpenJPAConfiguration conf,
-        ClassLoader envLoader, Class<?> cls, boolean redefineAvailable) {
-        ClassMetaData meta = conf.getMetaDataRepositoryInstance()
-            .getMetaData(cls, envLoader, true);
+    private static void configureMetaData(
+            OpenJPAConfiguration conf, ClassLoader envLoader, Class<?> cls, boolean redefineAvailable) {
+        ClassMetaData meta = conf.getMetaDataRepositoryInstance().getMetaData(cls, envLoader, true);
         configureMetaData(meta, conf, redefineAvailable, true);
     }
 
-    private static void configureMetaData(ClassMetaData meta,
-        OpenJPAConfiguration conf, boolean redefineAvailable, boolean warn) {
+    private static void configureMetaData(
+            ClassMetaData meta, OpenJPAConfiguration conf, boolean redefineAvailable, boolean warn) {
 
         setDetachedState(meta);
 
         // If warn & (implicit field access | mixed access) & noredef
-        if (warn && ((AccessCode.isField(meta.getAccessType())
-            && !meta.isMixedAccess()) ||  meta.isMixedAccess())
-            && !redefineAvailable) {
+        if (warn
+                && ((AccessCode.isField(meta.getAccessType()) && !meta.isMixedAccess()) || meta.isMixedAccess())
+                && !redefineAvailable) {
             // only warn about declared fields; superclass fields will be
             // warned about when the superclass is handled
             for (FieldMetaData fmd : meta.getDeclaredFields()) {
-                if (AccessCode.isProperty(fmd.getAccessType()))
+                if (AccessCode.isProperty(fmd.getAccessType())) {
                     continue;
+                }
                 switch (fmd.getTypeCode()) {
                     case JavaTypes.COLLECTION:
                     case JavaTypes.MAP:
@@ -260,13 +265,12 @@ public class ManagedClassSubclasser {
                         // relationship container
                         break;
                     default:
-                        if (!fmd.isInDefaultFetchGroup()
-                            && !(fmd.isVersion() || fmd.isPrimaryKey())) {
-                            Log log = conf.getLog(
-                                OpenJPAConfiguration.LOG_ENHANCE);
-                            log.warn(_loc.get("subclasser-fetch-group-override",
-                                meta.getDescribedType().getName(),
-                                fmd.getName()));
+                        if (!fmd.isInDefaultFetchGroup() && !(fmd.isVersion() || fmd.isPrimaryKey())) {
+                            Log log = conf.getLog(OpenJPAConfiguration.LOG_ENHANCE);
+                            log.warn(_loc.get(
+                                    "subclasser-fetch-group-override",
+                                    meta.getDescribedType().getName(),
+                                    fmd.getName()));
                             fmd.setInDefaultFetchGroup(true);
                         }
                 }
@@ -274,16 +278,21 @@ public class ManagedClassSubclasser {
         }
     }
 
-    private static void write(ClassNodeTracker cnt, PCEnhancer enhancer, Map<Class<?>, byte[]> map,
-                              Class<?> cls, List<Class<?>> subs, List<Class<?>> ints)
-        throws IOException {
+    private static void write(
+            ClassNodeTracker cnt,
+            PCEnhancer enhancer,
+            Map<Class<?>, byte[]> map,
+            Class<?> cls,
+            List<Class<?>> subs,
+            List<Class<?>> ints)
+            throws IOException {
 
         if (cnt == enhancer.getManagedTypeBytecode()) {
             // if it was already defined, don't put it in the map,
             // but do set the metadata accordingly.
-            if (enhancer.isAlreadyRedefined())
+            if (enhancer.isAlreadyRedefined()) {
                 ints.add(cls);
-            else {
+            } else {
                 final byte[] byteArray = AsmHelper.toByteArray(cnt);
                 map.put(cls, byteArray);
                 debugBytecodes(cnt, byteArray);
@@ -303,8 +312,7 @@ public class ManagedClassSubclasser {
 
     public static void debugBytecodes(ClassNodeTracker cnt, byte[] classBytes) throws IOException {
         // Write the bytecodes to disk for debugging purposes.
-        if ("true".equals(System.getProperty(ManagedClassSubclasser.class.getName() + ".dumpBytecodes")))
-        {
+        if ("true".equals(System.getProperty(ManagedClassSubclasser.class.getName() + ".dumpBytecodes"))) {
             File tmp = new File(System.getProperty("java.io.tmpdir"));
             File dir = new File(tmp, "openjpa");
             dir = new File(dir, "pcsubclasses");
@@ -330,8 +338,9 @@ public class ManagedClassSubclasser {
      * state field, since we can't add fields when redefining.
      */
     private static void setDetachedState(ClassMetaData meta) {
-        if (ClassMetaData.SYNTHETIC.equals(meta.getDetachedState()))
+        if (ClassMetaData.SYNTHETIC.equals(meta.getDetachedState())) {
             meta.setDetachedState(null);
+        }
     }
 
     /**
@@ -341,20 +350,19 @@ public class ManagedClassSubclasser {
      * The actual column mapping is provided by the @MapsId FK relationship
      * on the owning entity.
      */
-    private static void excludeUnmappableEmbeddableFields(
-            ClassMetaData meta, OpenJPAConfiguration conf) {
+    private static void excludeUnmappableEmbeddableFields(ClassMetaData meta, OpenJPAConfiguration conf) {
         Log log = conf.getLog(OpenJPAConfiguration.LOG_ENHANCE);
         if (!meta.isEmbeddable()) {
             if (log.isTraceEnabled()) {
                 log.trace("excludeUnmappableEmbeddableFields: skipping non-embeddable "
-                    + meta.getDescribedType().getName());
+                        + meta.getDescribedType().getName());
             }
             return;
         }
 
         if (log.isTraceEnabled()) {
             log.trace("excludeUnmappableEmbeddableFields: checking embeddable "
-                + meta.getDescribedType().getName());
+                    + meta.getDescribedType().getName());
         }
 
         FieldMetaData[] fmds = meta.getDeclaredFields();
@@ -362,16 +370,16 @@ public class ManagedClassSubclasser {
         for (FieldMetaData fmd : fmds) {
             if (log.isTraceEnabled()) {
                 log.trace("  field: " + fmd.getName()
-                    + " typeCode=" + fmd.getDeclaredTypeCode()
-                    + " type=" + fmd.getDeclaredType().getName());
+                        + " typeCode=" + fmd.getDeclaredTypeCode()
+                        + " type=" + fmd.getDeclaredType().getName());
             }
             if (fmd.getDeclaredTypeCode() != JavaTypes.OBJECT) {
                 continue;
             }
             // Check if the type has PC metadata (entity or embeddable)
             Class<?> type = fmd.getDeclaredType();
-            ClassMetaData typeMeta = conf.getMetaDataRepositoryInstance()
-                .getMetaData(type, meta.getEnvClassLoader(), false);
+            ClassMetaData typeMeta =
+                    conf.getMetaDataRepositoryInstance().getMetaData(type, meta.getEnvClassLoader(), false);
             if (typeMeta != null) {
                 if (log.isTraceEnabled()) {
                     log.trace("  -> has metadata, keeping");
@@ -388,8 +396,7 @@ public class ManagedClassSubclasser {
         }
         if (changed) {
             // Force rebuild of the cached field arrays.
-            FieldMetaData dummy = meta.addDeclaredField(
-                "__pcEnhancerDummy__", Object.class);
+            FieldMetaData dummy = meta.addDeclaredField("__pcEnhancerDummy__", Object.class);
             meta.removeDeclaredField(dummy);
         }
     }

@@ -36,11 +36,10 @@ public class SequenceAssigned {
     @Id
     private long pk;
 
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private SequenceAssigned other;
 
-    public SequenceAssigned() {
-    }
+    public SequenceAssigned() {}
 
     public SequenceAssigned(long pk) {
         this.pk = pk;
@@ -66,8 +65,7 @@ public class SequenceAssigned {
         private static final long serialVersionUID = 1L;
         public long pk;
 
-        public SeqId() {
-        }
+        public SeqId() {}
 
         public SeqId(String str) {
             pk = Long.parseLong(str);
@@ -85,8 +83,9 @@ public class SequenceAssigned {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof SeqId))
+            if (o == null || !(o instanceof SeqId)) {
                 return false;
+            }
             return pk == ((SeqId) o).pk;
         }
     }

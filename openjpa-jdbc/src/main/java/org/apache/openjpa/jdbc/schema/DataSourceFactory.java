@@ -60,18 +60,14 @@ public class DataSourceFactory {
     /**
      * Create a datasource using the given configuration.
      */
-    public static DataSource newDataSource(JDBCConfiguration conf,
-        boolean factory2) {
-        String driver = (factory2) ? conf.getConnection2DriverName()
-            : conf.getConnectionDriverName();
-        if (StringUtil.isEmpty(driver))
-            throw new UserException(_loc.get("no-driver", conf)).
-                setFatal(true);
+    public static DataSource newDataSource(JDBCConfiguration conf, boolean factory2) {
+        String driver = (factory2) ? conf.getConnection2DriverName() : conf.getConnectionDriverName();
+        if (StringUtil.isEmpty(driver)) {
+            throw new UserException(_loc.get("no-driver", conf)).setFatal(true);
+        }
 
-        ClassLoader loader = conf.getClassResolverInstance().
-            getClassLoader(DataSourceFactory.class, null);
-        String props = (factory2) ? conf.getConnection2Properties()
-            : conf.getConnectionProperties();
+        ClassLoader loader = conf.getClassResolverInstance().getClassLoader(DataSourceFactory.class, null);
+        String props = (factory2) ? conf.getConnection2Properties() : conf.getConnectionProperties();
         try {
             Class<?> driverClass;
             try {
@@ -85,19 +81,17 @@ public class DataSourceFactory {
                 DriverDataSource ds = conf.newDriverDataSourceInstance();
                 ds.setClassLoader(loader);
                 ds.setConnectionDriverName(driver);
-                ds.setConnectionProperties(Configurations.
-                    parseProperties(props));
+                ds.setConnectionProperties(Configurations.parseProperties(props));
 
                 if (!factory2) {
-                    ds.setConnectionFactoryProperties(Configurations.
-                        parseProperties(conf.getConnectionFactoryProperties()));
+                    ds.setConnectionFactoryProperties(
+                            Configurations.parseProperties(conf.getConnectionFactoryProperties()));
                     ds.setConnectionURL(conf.getConnectionURL());
                     ds.setConnectionUserName(conf.getConnectionUserName());
                     ds.setConnectionPassword(conf.getConnectionPassword());
                 } else {
-                    ds.setConnectionFactoryProperties
-                        (Configurations.parseProperties(conf.
-                        getConnectionFactory2Properties()));
+                    ds.setConnectionFactoryProperties(
+                            Configurations.parseProperties(conf.getConnectionFactory2Properties()));
                     ds.setConnectionURL(conf.getConnection2URL());
                     ds.setConnectionUserName(conf.getConnection2UserName());
                     ds.setConnectionPassword(conf.getConnection2Password());
@@ -107,11 +101,9 @@ public class DataSourceFactory {
 
             // see if their driver name is actually a data source
             if (DataSource.class.isAssignableFrom(driverClass)) {
-                return (DataSource) Configurations.newInstance(driver,
-                    conf, props, DataSource.class.getClassLoader());
+                return (DataSource) Configurations.newInstance(driver, conf, props, DataSource.class.getClassLoader());
             }
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
             throw newConnectException(conf, factory2, e);
@@ -124,23 +116,20 @@ public class DataSourceFactory {
     /**
      * Install listeners and base decorators.
      */
-    public static DecoratingDataSource decorateDataSource(DataSource ds,
-        JDBCConfiguration conf, boolean factory2) {
-        Options opts = Configurations.parseProperties((factory2)
-            ? conf.getConnectionFactory2Properties()
-            : conf.getConnectionFactoryProperties());
+    public static DecoratingDataSource decorateDataSource(DataSource ds, JDBCConfiguration conf, boolean factory2) {
+        Options opts = Configurations.parseProperties(
+                (factory2) ? conf.getConnectionFactory2Properties() : conf.getConnectionFactoryProperties());
         Log jdbcLog = conf.getLog(JDBCConfiguration.LOG_JDBC);
         Log sqlLog = conf.getLog(JDBCConfiguration.LOG_SQL);
 
         DecoratingDataSource dds = new DecoratingDataSource(ds);
         try {
             // add user-defined decorators
-            List<ConnectionDecorator> decorators = new ArrayList<>(Arrays.asList(conf.
-                    getConnectionDecoratorInstances()));
+            List<ConnectionDecorator> decorators =
+                    new ArrayList<>(Arrays.asList(conf.getConnectionDecoratorInstances()));
 
             // add jdbc events decorator
-            JDBCEventConnectionDecorator ecd =
-                new JDBCEventConnectionDecorator();
+            JDBCEventConnectionDecorator ecd = new JDBCEventConnectionDecorator();
             Configurations.configureInstance(ecd, conf, opts);
             JDBCListener[] listeners = conf.getJDBCListenerInstances();
             for (JDBCListener listener : listeners) {
@@ -150,15 +139,14 @@ public class DataSourceFactory {
 
             // ask the DriverDataSource to provide any additional decorators
             if (ds instanceof DriverDataSource) {
-                List<ConnectionDecorator> decs = ((DriverDataSource) ds).
-                    createConnectionDecorators();
-                if (decs != null)
+                List<ConnectionDecorator> decs = ((DriverDataSource) ds).createConnectionDecorators();
+                if (decs != null) {
                     decorators.addAll(decs);
+                }
             }
 
             // logging decorator
-            LoggingConnectionDecorator lcd =
-                new LoggingConnectionDecorator();
+            LoggingConnectionDecorator lcd = new LoggingConnectionDecorator();
             Configurations.configureInstance(lcd, conf, opts);
             lcd.getLogs().setJDBCLog(jdbcLog);
             lcd.getLogs().setSQLLog(sqlLog);
@@ -177,12 +165,12 @@ public class DataSourceFactory {
      * Install things deferred until the DBDictionary instance is available.
      *
      */
-    public static DecoratingDataSource installDBDictionary(DBDictionary dict,
-        DecoratingDataSource ds, final JDBCConfiguration conf,
-        boolean factory2) {
+    public static DecoratingDataSource installDBDictionary(
+            DBDictionary dict, DecoratingDataSource ds, final JDBCConfiguration conf, boolean factory2) {
         DataSource inner = ds.getInnermostDelegate();
-        if (inner instanceof DriverDataSource)
+        if (inner instanceof DriverDataSource) {
             ((DriverDataSource) inner).initDBDictionary(dict);
+        }
         Connection conn = null;
 
         try {
@@ -190,30 +178,29 @@ public class DataSourceFactory {
             ConnectionDecorator cd;
             for (ConnectionDecorator connectionDecorator : ds.getDecorators()) {
                 cd = connectionDecorator;
-                if (cd instanceof LoggingConnectionDecorator)
+                if (cd instanceof LoggingConnectionDecorator) {
                     ((LoggingConnectionDecorator) cd).setWarningHandler(dict);
+                }
             }
 
             // misc configuration connection decorator (statement timeouts,
             // transaction isolation, etc)
-            ConfiguringConnectionDecorator ccd =
-                new ConfiguringConnectionDecorator();
+            ConfiguringConnectionDecorator ccd = new ConfiguringConnectionDecorator();
             ccd.setTransactionIsolation(conf.getTransactionIsolationConstant());
 
-            //OPENJPA-2517: Allow a jakarta.persistence.query.timeout to apply to all
-            //EM operations (not just Query operations).  Convert from milliseconds
-            //to seconds.  See DBDictionary.setQueryTimeout for similar conversions.
-            //DBDictionary.setQueryTimeout will log warnings for invalid values,
-            //therefore there is no need to do so again here.  Furthermore, there is no
-            //need to check for -1 here, ConfigurationConnectionDecorator checks for it.
+            // OPENJPA-2517: Allow a jakarta.persistence.query.timeout to apply to all
+            // EM operations (not just Query operations).  Convert from milliseconds
+            // to seconds.  See DBDictionary.setQueryTimeout for similar conversions.
+            // DBDictionary.setQueryTimeout will log warnings for invalid values,
+            // therefore there is no need to do so again here.  Furthermore, there is no
+            // need to check for -1 here, ConfigurationConnectionDecorator checks for it.
             int timeout = conf.getQueryTimeout();
-            if (dict.allowQueryTimeoutOnFindUpdate){
+            if (dict.allowQueryTimeoutOnFindUpdate) {
                 if (timeout > 0 && timeout < 1000) {
                     // round up to 1 sec
                     timeout = 1;
-                }
-                else if (timeout >= 1000){
-                    timeout = timeout/1000;
+                } else if (timeout >= 1000) {
+                    timeout /= 1000;
                 }
             }
 
@@ -221,18 +208,19 @@ public class DataSourceFactory {
 
             Log log = conf.getLog(JDBCConfiguration.LOG_JDBC);
             if (factory2 || !conf.isConnectionFactoryModeManaged()) {
-                if (!dict.supportsMultipleNontransactionalResultSets)
+                if (!dict.supportsMultipleNontransactionalResultSets) {
                     ccd.setAutoCommit(Boolean.FALSE);
-                else
+                } else {
                     ccd.setAutoCommit(Boolean.TRUE);
+                }
                 // add trace info for autoCommit setting
-                if (log.isTraceEnabled())
-                    log.trace(_loc.get("set-auto-commit", new Object[] {
-                    dict.supportsMultipleNontransactionalResultSets}));
+                if (log.isTraceEnabled()) {
+                    log.trace(_loc.get(
+                            "set-auto-commit", new Object[] {dict.supportsMultipleNontransactionalResultSets}));
+                }
             }
-            Options opts = Configurations.parseProperties((factory2)
-                ? conf.getConnectionFactory2Properties()
-                : conf.getConnectionFactoryProperties());
+            Options opts = Configurations.parseProperties(
+                    (factory2) ? conf.getConnectionFactory2Properties() : conf.getConnectionFactoryProperties());
             Configurations.configureInstance(ccd, conf, opts);
             ds.addDecorator(ccd);
 
@@ -240,35 +228,36 @@ public class DataSourceFactory {
             ds.addDecorator(dict);
 
             // ensure dbdictionary to process connectedConfiguration()
-            if (!factory2)
-                conn = ds.getConnection(conf.getConnectionUserName(), conf
-                        .getConnectionPassword());
-            else
-                conn = ds.getConnection(conf.getConnection2UserName(), conf
-                        .getConnection2Password());
+            if (!factory2) {
+                conn = ds.getConnection(conf.getConnectionUserName(), conf.getConnectionPassword());
+            } else {
+                conn = ds.getConnection(conf.getConnection2UserName(), conf.getConnection2Password());
+            }
 
             return ds;
         } catch (Exception e) {
             throw newConnectException(conf, factory2, e);
         } finally {
-            if (conn != null)
+            if (conn != null) {
                 try {
                     conn.close();
                 } catch (SQLException se) {
                     // ignore any exception since the connection is not going
                     // to be used anyway
                 }
+            }
         }
     }
 
-    static OpenJPAException newConnectException(JDBCConfiguration conf,
-                                                boolean factory2, Exception cause) {
-        return new UserException(_eloc.get("poolds-null", factory2
-                ? new Object[]{conf.getConnection2DriverName(),
-                conf.getConnection2URL()}
-                : new Object[]{conf.getConnectionDriverName(),
-                conf.getConnectionURL()}),
-                cause).setFatal(true);
+    static OpenJPAException newConnectException(JDBCConfiguration conf, boolean factory2, Exception cause) {
+        return new UserException(
+                        _eloc.get(
+                                "poolds-null",
+                                factory2
+                                        ? new Object[] {conf.getConnection2DriverName(), conf.getConnection2URL()}
+                                        : new Object[] {conf.getConnectionDriverName(), conf.getConnectionURL()}),
+                        cause)
+                .setFatal(true);
     }
 
     /**
@@ -276,13 +265,14 @@ public class DataSourceFactory {
      * pre-configured as the defaults when {@link DataSource#getConnection}
      * is called.
      */
-    public static DataSource defaultsDataSource(DataSource ds,
-        String user, String pass) {
-        if (user == null && pass == null)
+    public static DataSource defaultsDataSource(DataSource ds, String user, String pass) {
+        if (user == null && pass == null) {
             return ds;
+        }
         // also check if they are both blank strings
-        if ("".equals(user) && "".equals(pass))
+        if ("".equals(user) && "".equals(pass)) {
             return ds;
+        }
         return new DefaultsDataSource(ds, user, pass);
     }
 
@@ -290,16 +280,16 @@ public class DataSourceFactory {
      * Close the given data source.
      */
     public static void closeDataSource(DataSource ds) {
-        if (ds instanceof DelegatingDataSource)
+        if (ds instanceof DelegatingDataSource) {
             ds = ((DelegatingDataSource) ds).getInnermostDelegate();
+        }
         ImplHelper.close(ds);
     }
 
     /**
      * A data source with pre-configured default user name and password.
      */
-    private static class DefaultsDataSource
-        extends DelegatingDataSource {
+    private static class DefaultsDataSource extends DelegatingDataSource {
 
         private final String _user;
         private final String _pass;
@@ -311,14 +301,12 @@ public class DataSourceFactory {
         }
 
         @Override
-        public Connection getConnection()
-            throws SQLException {
+        public Connection getConnection() throws SQLException {
             return super.getConnection(_user, _pass);
         }
 
         @Override
-        public Connection getConnection(String user, String pass)
-            throws SQLException {
+        public Connection getConnection(String user, String pass) throws SQLException {
             return super.getConnection(user, pass);
         }
     }

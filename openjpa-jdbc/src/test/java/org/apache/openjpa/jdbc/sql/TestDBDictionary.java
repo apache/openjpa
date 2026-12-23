@@ -18,6 +18,9 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import java.lang.reflect.Proxy;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
@@ -29,9 +32,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class TestDBDictionary {
     @Test
@@ -97,23 +97,29 @@ class TestDBDictionary {
         List<String> lookups = new ArrayList<>();
         AtomicInteger opened = new AtomicInteger();
         AtomicInteger closed = new AtomicInteger();
-        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getProcedureColumns":
-                    case "getProcedures":
-                        lookups.add(method.getName() + ":" + args[2]);
-                        opened.incrementAndGet();
-                        return emptyResultSet(closed);
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getProcedureColumns":
+                        case "getProcedures":
+                            lookups.add(method.getName() + ":" + args[2]);
+                            opened.incrementAndGet();
+                            return emptyResultSet(closed);
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
 
         assertNull(dict.getStoredProcedure(meta, null, null, "GetEmp"));
-        assertEquals(Arrays.asList("getProcedureColumns:GetEmp", "getProcedures:GetEmp",
-            "getProcedureColumns:GETEMP", "getProcedures:GETEMP",
-            "getProcedureColumns:getemp", "getProcedures:getemp"), lookups);
+        assertEquals(
+                Arrays.asList(
+                        "getProcedureColumns:GetEmp",
+                        "getProcedures:GetEmp",
+                        "getProcedureColumns:GETEMP",
+                        "getProcedures:GETEMP",
+                        "getProcedureColumns:getemp",
+                        "getProcedures:getemp"),
+                lookups);
         assertEquals(6, opened.get());
         assertEquals(6, closed.get());
 
@@ -133,23 +139,30 @@ class TestDBDictionary {
         dict.schemaCase = DBDictionary.SCHEMA_CASE_UPPER;
         List<String> lookups = new ArrayList<>();
         AtomicInteger closed = new AtomicInteger();
-        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getProcedureColumns":
-                    case "getProcedures":
-                        lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
-                        return args[0] != null && "getProcedures".equals(method.getName())
-                            ? singleRowResultSet(closed) : emptyResultSet(closed);
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getProcedureColumns":
+                        case "getProcedures":
+                            lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
+                            return args[0] != null && "getProcedures".equals(method.getName())
+                                    ? singleRowResultSet(closed)
+                                    : emptyResultSet(closed);
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
 
         StoredProcedure sp = dict.getStoredProcedure(meta, null, null, "mydb.GETEMP");
-        assertEquals(Arrays.asList("getProcedureColumns:null:MYDB:GETEMP", "getProcedures:null:MYDB:GETEMP",
-            "getProcedureColumns:null:MYDB:getemp", "getProcedures:null:MYDB:getemp",
-            "getProcedureColumns:MYDB:null:GETEMP", "getProcedures:MYDB:null:GETEMP"), lookups);
+        assertEquals(
+                Arrays.asList(
+                        "getProcedureColumns:null:MYDB:GETEMP",
+                        "getProcedures:null:MYDB:GETEMP",
+                        "getProcedureColumns:null:MYDB:getemp",
+                        "getProcedures:null:MYDB:getemp",
+                        "getProcedureColumns:MYDB:null:GETEMP",
+                        "getProcedures:MYDB:null:GETEMP"),
+                lookups);
         assertEquals("mydb", sp.getQualifier());
         assertEquals("CALL mydb.GETEMP ()", dict.getStoredProcedureCallSQL(sp));
         assertEquals(lookups.size(), closed.get());
@@ -166,23 +179,30 @@ class TestDBDictionary {
         dict.schemaCase = DBDictionary.SCHEMA_CASE_UPPER;
         List<String> lookups = new ArrayList<>();
         AtomicInteger closed = new AtomicInteger();
-        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getProcedureColumns":
-                    case "getProcedures":
-                        lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
-                        return "PKG".equals(args[0]) && "getProcedures".equals(method.getName())
-                            ? singleRowResultSet(closed) : emptyResultSet(closed);
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getProcedureColumns":
+                        case "getProcedures":
+                            lookups.add(method.getName() + ":" + args[0] + ":" + args[1] + ":" + args[2]);
+                            return "PKG".equals(args[0]) && "getProcedures".equals(method.getName())
+                                    ? singleRowResultSet(closed)
+                                    : emptyResultSet(closed);
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
 
         StoredProcedure sp = dict.getStoredProcedure(meta, null, null, "OWNER.PKG.GETEMP");
-        assertEquals(Arrays.asList("getProcedureColumns:OWNER:PKG:GETEMP", "getProcedures:OWNER:PKG:GETEMP",
-            "getProcedureColumns:OWNER:PKG:getemp", "getProcedures:OWNER:PKG:getemp",
-            "getProcedureColumns:PKG:OWNER:GETEMP", "getProcedures:PKG:OWNER:GETEMP"), lookups);
+        assertEquals(
+                Arrays.asList(
+                        "getProcedureColumns:OWNER:PKG:GETEMP",
+                        "getProcedures:OWNER:PKG:GETEMP",
+                        "getProcedureColumns:OWNER:PKG:getemp",
+                        "getProcedures:OWNER:PKG:getemp",
+                        "getProcedureColumns:PKG:OWNER:GETEMP",
+                        "getProcedures:PKG:OWNER:GETEMP"),
+                lookups);
         assertEquals("OWNER.PKG", sp.getQualifier());
         assertEquals("CALL OWNER.PKG.GETEMP ()", dict.getStoredProcedureCallSQL(sp));
         assertEquals(lookups.size(), closed.get());
@@ -190,32 +210,32 @@ class TestDBDictionary {
 
     private ResultSet singleRowResultSet(AtomicInteger closed) {
         AtomicInteger rows = new AtomicInteger();
-        return (ResultSet) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "next":
-                        return rows.incrementAndGet() == 1;
-                    case "close":
-                        closed.incrementAndGet();
-                        return null;
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        return (ResultSet) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "next":
+                            return rows.incrementAndGet() == 1;
+                        case "close":
+                            closed.incrementAndGet();
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
     }
 
     private ResultSet emptyResultSet(AtomicInteger closed) {
-        return (ResultSet) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "next":
-                        return false;
-                    case "close":
-                        closed.incrementAndGet();
-                        return null;
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        return (ResultSet) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {ResultSet.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "next":
+                            return false;
+                        case "close":
+                            closed.incrementAndGet();
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
     }
 }

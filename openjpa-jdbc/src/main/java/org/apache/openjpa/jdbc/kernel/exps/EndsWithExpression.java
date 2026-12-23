@@ -35,10 +35,8 @@ import org.apache.openjpa.meta.XMLMetaData;
  *
  * @author Abe White
  */
-class EndsWithExpression
-    implements Exp {
+class EndsWithExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -59,8 +57,7 @@ class EndsWithExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, _val2, bstate.state2);
         _val2.calculateValue(sel, ctx, bstate.state2, _val1, bstate.state1);
@@ -75,19 +72,19 @@ class EndsWithExpression
             post = func.substring(idx + 3);
         }
 
-        if (_val1 instanceof Const && ((Const) _val1).getValue(ctx,
-            bstate.state1) == null)
+        if (_val1 instanceof Const && ((Const) _val1).getValue(ctx, bstate.state1) == null) {
             buf.append("1 <> 1");
-        else if (_val2 instanceof Const) {
+        } else if (_val2 instanceof Const) {
             Object o = ((Const) _val2).getValue(ctx, bstate.state2);
-            if (o == null)
+            if (o == null) {
                 buf.append("1 <> 1");
-            else {
+            } else {
                 Column col = null;
                 if (_val1 instanceof PCPath) {
                     Column[] cols = ((PCPath) _val1).getColumns(bstate.state1);
-                    if (cols.length == 1)
+                    if (cols.length == 1) {
                         col = cols[0];
+                    }
                 }
 
                 _val1.appendTo(sel, ctx, bstate.state1, buf, 0);
@@ -98,10 +95,11 @@ class EndsWithExpression
             // if we can't use LIKE, we have to take the substring of the
             // first value and compare it to the second
             dict.assertSupport(pre != null, "StringLengthFunction");
-            dict.substring(buf,
-                new FilterValueImpl(sel, ctx, bstate.state1, _val1),
-                new StringLengthDifferenceFilterValue(sel, ctx, bstate, pre,
-                    post), null);
+            dict.substring(
+                    buf,
+                    new FilterValueImpl(sel, ctx, bstate.state1, _val1),
+                    new StringLengthDifferenceFilterValue(sel, ctx, bstate, pre, post),
+                    null);
             buf.append(" = ");
             _val2.appendTo(sel, ctx, bstate.state2, buf, 0);
         }
@@ -110,8 +108,7 @@ class EndsWithExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);
@@ -128,8 +125,7 @@ class EndsWithExpression
     /**
      * Evaluates to the length of a given value.
      */
-    private class StringLengthDifferenceFilterValue
-        implements FilterValue {
+    private class StringLengthDifferenceFilterValue implements FilterValue {
 
         private final Select _sel;
         private final ExpContext _ctx;
@@ -137,8 +133,8 @@ class EndsWithExpression
         private final String _pre;
         private final String _post;
 
-        public StringLengthDifferenceFilterValue(Select sel, ExpContext ctx,
-            BinaryOpExpState state, String pre, String post) {
+        public StringLengthDifferenceFilterValue(
+                Select sel, ExpContext ctx, BinaryOpExpState state, String pre, String post) {
             _sel = sel;
             _ctx = ctx;
             _state = state;

@@ -20,7 +20,8 @@ package org.apache.openjpa.persistence.proxy.entities;
 
 import java.io.Serializable;
 
-public interface Identifiable extends Configrable<String, String>, Serializable{
-	String getId();
-	void setId(String id);
+public interface Identifiable extends Configrable<String, String>, Serializable {
+    String getId();
+
+    void setId(String id);
 }

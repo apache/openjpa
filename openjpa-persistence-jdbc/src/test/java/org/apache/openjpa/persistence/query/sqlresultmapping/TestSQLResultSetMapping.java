@@ -31,14 +31,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* Test for OPENJPA-2651.
-*/
+ * Test for OPENJPA-2651.
+ */
 class TestSQLResultSetMapping extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, CrtOperacaoEntity.class,
-            CrtRequisicaoEntity.class, CrtRequisicaoChequePersEntity.class);
+        super.setUp(
+                DROP_TABLES, CrtOperacaoEntity.class, CrtRequisicaoEntity.class, CrtRequisicaoChequePersEntity.class);
 
         // Set up necessary test data:
         EntityManager em = emf.createEntityManager();
@@ -54,8 +54,7 @@ class TestSQLResultSetMapping extends SingleEMFTestCase {
         op2.setDataHora(Timestamp.valueOf("2014-10-27 16:12:53.0"));
         em.persist(op2);
 
-        CrtRequisicaoChequePersEntity reqCheq =
-            new CrtRequisicaoChequePersEntity();
+        CrtRequisicaoChequePersEntity reqCheq = new CrtRequisicaoChequePersEntity();
         reqCheq.setId(500006164);
         reqCheq.setCrtOperacaoByOperacaoRecepcaoServCent(op);
         reqCheq.setCrtOperacaoByOperacaoRequisicao(op2);
@@ -88,9 +87,11 @@ class TestSQLResultSetMapping extends SingleEMFTestCase {
 
         assertEquals(1, res.size());
         assertEquals(500006164, res.get(0).getId());
-        assertEquals(25384, res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getId());
-        assertEquals(Timestamp.valueOf("2014-12-16 15:24:54.0"),
-            res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getDataHora());
+        assertEquals(
+                25384, res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getId());
+        assertEquals(
+                Timestamp.valueOf("2014-12-16 15:24:54.0"),
+                res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getDataHora());
 
         em.close();
     }
@@ -103,8 +104,7 @@ class TestSQLResultSetMapping extends SingleEMFTestCase {
     @Test
     void mappingCorrectID() {
 
-        String sql =
-            "SELECT t0.ID, t1.ID as opRecepcaoServCentraisId, t1.DATA_HORA as opRecepcaoServCentraisDataHora, "
+        String sql = "SELECT t0.ID, t1.ID as opRecepcaoServCentraisId, t1.DATA_HORA as opRecepcaoServCentraisDataHora, "
                 + "t2.ID, t2.DATA_HORA, t3.ID, t4.ID, t4.OPERACAO_RECEPCAO_SERV_CENT, "
                 + "t4.OPERACAO_REQUISICAO FROM CRT_REQUISICAO_CHEQUE_PERS t0 LEFT OUTER JOIN "
                 + "CRT_OPERACAO t1 ON t0.OPERACAO_RECEPCAO_SERV_CENT = t1.ID LEFT OUTER JOIN "
@@ -122,9 +122,11 @@ class TestSQLResultSetMapping extends SingleEMFTestCase {
 
         assertEquals(1, res.size());
         assertEquals(500006164, res.get(0).getId());
-        assertEquals(25384, res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getId());
-        assertEquals(Timestamp.valueOf("2014-12-16 15:24:54.0"),
-            res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getDataHora());
+        assertEquals(
+                25384, res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getId());
+        assertEquals(
+                Timestamp.valueOf("2014-12-16 15:24:54.0"),
+                res.get(0).getCrtOperacaoByOperacaoRecepcaoServCent().getDataHora());
 
         em.close();
     }

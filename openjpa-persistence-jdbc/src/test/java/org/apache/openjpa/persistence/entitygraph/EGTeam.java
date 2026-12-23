@@ -56,12 +56,35 @@ public class EGTeam {
     @MapKeyJoinColumn(name = "DEPT_ID")
     private Map<EGDepartment, EGEmployee> leadsByDepartment = new HashMap<>();
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public EGTeam getParent() { return parent; }
-    public void setParent(EGTeam parent) { this.parent = parent; }
-    public Map<String, EGEmployee> getMembersByName() { return membersByName; }
-    public Map<EGDepartment, EGEmployee> getLeadsByDepartment() { return leadsByDepartment; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public EGTeam getParent() {
+        return parent;
+    }
+
+    public void setParent(EGTeam parent) {
+        this.parent = parent;
+    }
+
+    public Map<String, EGEmployee> getMembersByName() {
+        return membersByName;
+    }
+
+    public Map<EGDepartment, EGEmployee> getLeadsByDepartment() {
+        return leadsByDepartment;
+    }
 }

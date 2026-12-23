@@ -30,8 +30,7 @@ public class UnenhancedPackaging {
 
     private Weight boxWeight;
 
-    public UnenhancedPackaging() {
-    }
+    public UnenhancedPackaging() {}
 
     public UnenhancedPackaging(Sku boxSku, Weight boxWeight) {
         this.boxSku = boxSku;

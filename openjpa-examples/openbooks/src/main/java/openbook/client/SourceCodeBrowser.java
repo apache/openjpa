@@ -112,8 +112,8 @@ public class SourceCodeBrowser {
         }
         File srcDir = new File(new File("."), srcPath);
         if (!srcDir.exists()) {
-            throw new RuntimeException(srcDir.getAbsolutePath() + " does not exist." +
-                    "The source root must be relative to current dir");
+            throw new RuntimeException(
+                    srcDir.getAbsolutePath() + " does not exist." + "The source root must be relative to current dir");
         }
         if (!srcDir.isDirectory()) {
             throw new RuntimeException(srcDir.getAbsolutePath() + " is not a directory");

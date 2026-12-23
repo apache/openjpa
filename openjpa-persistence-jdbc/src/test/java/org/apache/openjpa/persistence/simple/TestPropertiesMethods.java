@@ -53,7 +53,7 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 public class TestPropertiesMethods extends AbstractPersistenceTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestPropertiesMethods.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestPropertiesMethods.class.getCanonicalName());
     private static final String UNIT_NAME = "test";
     private OpenJPAEntityManagerFactory emf;
     private OpenJPAEntityManager em;
@@ -63,15 +63,17 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
     void setUp() throws Exception {
         Map config = new HashMap(System.getProperties());
 
-/* numeric   */ config.put("openjpa.DataCacheTimeout", 300);
-/* num enum  */ config.put("openjpa.AutoClear", 0);
-/* hidden    */ config.put("openjpa.Connection2Password", "xyz");
-/* plug-in   */ config.put("openjpa.ProxyManager", "default(TrackChanges=false)");
-/* no funky  */ config.put("openjpa.DynamicEnhancementAgent", "false");
+        /* numeric   */ config.put("openjpa.DataCacheTimeout", 300);
+        /* num enum  */ config.put("openjpa.AutoClear", 0);
+        /* hidden    */ config.put("openjpa.Connection2Password", "xyz");
+        /* plug-in   */ config.put("openjpa.ProxyManager", "default(TrackChanges=false)");
+        /* no funky  */ config.put("openjpa.DynamicEnhancementAgent", "false");
 
-// following properties are not used becuase that makes the test dependent on database specifics
-/* equiv key */ //config.put("jakarta.persistence.jdbc.url", "jdbc:derby:target/database/test;create=true");
-/* prime use */ //config.put("openjpa.ConnectionUserName", "root");
+        // following properties are not used becuase that makes the test dependent on database specifics
+        /* equiv key */
+        // config.put("jakarta.persistence.jdbc.url", "jdbc:derby:target/database/test;create=true");
+        /* prime use */
+        // config.put("openjpa.ConnectionUserName", "root");
 
         emf = OpenJPAPersistence.cast(Persistence.createEntityManagerFactory(UNIT_NAME, config));
         assertNotNull(emf);
@@ -103,11 +105,11 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
 
     @Test
     void eMPluginPropertyParameterIsPreserved() {
-        Map<String,Object> props = emf.getProperties();
+        Map<String, Object> props = emf.getProperties();
         Object val = props.get("openjpa.ProxyManager");
         assertNotNull(val);
         assertInstanceOf(String.class, val);
-        String proxyManager = (String)val;
+        String proxyManager = (String) val;
         assertEquals("default(TrackChanges=false)", proxyManager);
     }
 
@@ -185,18 +187,19 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
     void factoryPropertiesExcludeEntityManagerValues() {
         Map<String, Object> props = emf.getProperties();
 
-        assertFalse(props.containsKey("FetchBatchSize"),
-            "EntityManager fetch settings must not be reported as factory properties");
+        assertFalse(
+                props.containsKey("FetchBatchSize"),
+                "EntityManager fetch settings must not be reported as factory properties");
         Object autoClear = props.get("openjpa.AutoClear");
         assertNotNull(autoClear);
-        assertFalse(autoClear instanceof AutoClearType,
-            "Factory configuration should not contain an EntityManager enum value");
+        assertFalse(
+                autoClear instanceof AutoClearType,
+                "Factory configuration should not contain an EntityManager enum value");
     }
 
     @Test
     void factoryPropertiesCanBeReusedToCreateFactory() {
-        try (EntityManagerFactory recreated =
-            Persistence.createEntityManagerFactory(UNIT_NAME, emf.getProperties())) {
+        try (EntityManagerFactory recreated = Persistence.createEntityManagerFactory(UNIT_NAME, emf.getProperties())) {
             assertNotNull(recreated);
             assertEquals(300, recreated.getProperties().get("openjpa.DataCacheTimeout"));
         }
@@ -204,11 +207,11 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
 
     @Test
     void emfPluginPropertyParameterIsPreserved() {
-        Map<String,Object> props = emf.getProperties();
+        Map<String, Object> props = emf.getProperties();
         Object val = props.get("openjpa.ProxyManager");
         assertNotNull(val);
         assertInstanceOf(String.class, val);
-        String proxyManager = (String)val;
+        String proxyManager = (String) val;
         assertEquals("default(TrackChanges=false)", proxyManager);
     }
 
@@ -252,7 +255,7 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
 
     @Test
     void pluginPropertyParameterIsPreserved() {
-        Map<String,Object> props = emf.getProperties();
+        Map<String, Object> props = emf.getProperties();
         assertProperty("openjpa.ProxyManager", props, "default(TrackChanges=false)");
     }
 
@@ -262,7 +265,7 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
     @Test
     void changePropertyValue() {
         Map<String, Object> props = em.getProperties();
-        Boolean original = (Boolean)props.get("openjpa.IgnoreChanges");
+        Boolean original = (Boolean) props.get("openjpa.IgnoreChanges");
         assertNotNull(original);
 
         Boolean invert = !original;
@@ -277,17 +280,16 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
     @Test
     void configuredPropertyValue() {
         Map<String, Object> props = em.getProperties();
-        Boolean original = (Boolean)props.get("openjpa.IgnoreChanges");
+        Boolean original = (Boolean) props.get("openjpa.IgnoreChanges");
         assertNotNull(original);
 
-        Map<String,Boolean> config = new HashMap<>();
+        Map<String, Boolean> config = new HashMap<>();
         Boolean invert = !original;
         config.put("openjpa.IgnoreChanges", invert);
 
         EntityManager em2 = emf.createEntityManager(config);
         assertProperty("openjpa.IgnoreChanges", em2.getProperties(), invert);
     }
-
 
     @Test
     void equivalentKeysArePresentInSupportedProperties() {
@@ -310,8 +312,9 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
         assertTrue(props.containsKey(prop), prop + " not present");
         Object actual = props.get(prop);
         if (expected != null) {
-            assertTrue(expected.getClass().isAssignableFrom(actual.getClass()),
-                prop + ": Actual " + actual.getClass() + " does not match expected " + expected.getClass());
+            assertTrue(
+                    expected.getClass().isAssignableFrom(actual.getClass()),
+                    prop + ": Actual " + actual.getClass() + " does not match expected " + expected.getClass());
             assertEquals(expected, actual, prop + " value does not match");
         }
     }
@@ -319,16 +322,15 @@ public class TestPropertiesMethods extends AbstractPersistenceTestCase {
     void print(String message, Map<String, Object> props) {
         logger.fine(message);
         for (Map.Entry<String, Object> e : props.entrySet()) {
-        	logger.fine(e.getKey() + ":" + e.getValue() + " [" + (e.getValue() == null ?
-                    "" : e.getValue().getClass().getSimpleName()) + "]");
+            logger.fine(e.getKey() + ":" + e.getValue() + " ["
+                    + (e.getValue() == null ? "" : e.getValue().getClass().getSimpleName()) + "]");
         }
     }
+
     void print(String message, Set<String> props) {
-    	logger.fine(message);
+        logger.fine(message);
         for (String p : props) {
-        	logger.fine(p);
+            logger.fine(p);
         }
     }
-
-
 }

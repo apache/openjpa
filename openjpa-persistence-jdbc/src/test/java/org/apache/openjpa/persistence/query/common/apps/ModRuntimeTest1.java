@@ -60,15 +60,15 @@ public class ModRuntimeTest1 implements Serializable {
     @Column(length = 35)
     public String transString;
 
-    @OneToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ModRuntimeTest1 selfOneOne;
 
     @Transient
     private Set selfOneMany = new HashSet();
 
-    public ModRuntimeTest1() {
-    }
+    public ModRuntimeTest1() {}
 
     public ModRuntimeTest1(int key) {
         this.intField = key;

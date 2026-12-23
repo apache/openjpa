@@ -34,15 +34,14 @@ public class Publisher implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="id")
+    @Column(name = "id")
     private int id;
 
-    @Column(name="name")
+    @Column(name = "name")
     private String name;
 
-    @OneToMany(mappedBy="idPublisher",  fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "idPublisher", fetch = FetchType.EAGER)
     private Set<Magazine> magazineCollection;
-
 
     private static final long serialVersionUID = 1L;
 

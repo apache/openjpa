@@ -33,7 +33,7 @@ import jakarta.persistence.PrimaryKeyJoinColumn;
  * @since 0.4.0
  * @published
  */
-@Target({ TYPE })
+@Target({TYPE})
 @Retention(RUNTIME)
 public @interface XSecondaryTable {
 

@@ -33,8 +33,7 @@ public abstract class ConvertInheritedBase {
 
     protected String street;
 
-    protected ConvertInheritedBase() {
-    }
+    protected ConvertInheritedBase() {}
 
     protected ConvertInheritedBase(String id, String street) {
         this.id = id;

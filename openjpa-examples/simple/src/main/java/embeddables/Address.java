@@ -27,10 +27,13 @@ import jakarta.persistence.ManyToOne;
 public class Address {
     @Basic
     private String street;
+
     @Basic
     private String city;
+
     @Basic
     private String state;
+
     @Basic
     private Integer zip;
 
@@ -38,9 +41,7 @@ public class Address {
     @ManyToOne(cascade = CascadeType.ALL)
     Coordinates coordinates;
 
-    public Address() {
-
-    }
+    public Address() {}
 
     public Address(String street, String city, String state, Integer zip, Coordinates c) {
         this.street = street;

@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.lockmgr;
 
 import jakarta.persistence.LockModeType;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,105 +29,93 @@ import org.junit.jupiter.api.Test;
 class TestMixedLockManagerRefreshBasic extends SequencedActionsTest {
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
     }
 
     @Test
     void refreshRead() {
-        common("testRefreshRead",
-            LockModeType.READ, 0, 1);
+        common("testRefreshRead", LockModeType.READ, 0, 1);
     }
 
     @Test
     void refreshWrite() {
-        common("testRefreshWrite",
-            LockModeType.WRITE, 1, 1);
+        common("testRefreshWrite", LockModeType.WRITE, 1, 1);
     }
 
     @Test
     void refreshOptimistic() {
-        common("testRefreshOptimistic",
-            LockModeType.OPTIMISTIC, 0, 1);
+        common("testRefreshOptimistic", LockModeType.OPTIMISTIC, 0, 1);
     }
 
     @Test
     void refreshOptimisticForceInc() {
-        common("testRefreshOptimisticForceInc",
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT, 1, 1);
+        common("testRefreshOptimisticForceInc", LockModeType.OPTIMISTIC_FORCE_INCREMENT, 1, 1);
     }
 
     @Test
     void refreshPessimisticRead() {
-        common("testRefreshPessimisticRead",
-            LockModeType.PESSIMISTIC_READ, 0, 1);
+        common("testRefreshPessimisticRead", LockModeType.PESSIMISTIC_READ, 0, 1);
     }
 
     @Test
     void refreshPessimisticWrite() {
-        common("testRefreshPessimisticWrite",
-            LockModeType.PESSIMISTIC_WRITE, 0, 1);
+        common("testRefreshPessimisticWrite", LockModeType.PESSIMISTIC_WRITE, 0, 1);
     }
 
     @Test
     void refreshPessimisticForceInc() {
-        common("testRefreshPessimisticForceInc",
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT, 1, 1);
+        common("testRefreshPessimisticForceInc", LockModeType.PESSIMISTIC_FORCE_INCREMENT, 1, 1);
     }
 
-    void common(String testName, LockModeType lockMode,
-        int commitVersionIncrement, int updateCommitVersionIncrement) {
+    void common(String testName, LockModeType lockMode, int commitVersionIncrement, int updateCommitVersionIncrement) {
         Object[][] threadMain = {
             // Find entity, refresh with Lock, no update and commit.
-            { Act.CreateEm },
-            { Act.StartTx },
-            { Act.Clear },
-            { Act.Find, 1 },
-            { Act.TestEmployee, 1, Default_FirstName},
-            { Act.SaveVersion },
-            { Act.RefreshWithLock, 1, lockMode },
-            { Act.TestEmployee, 1, Default_FirstName},
-            { Act.CommitTx },
-            { Act.Clear },
-            { Act.Find, 1 },
-            { Act.TestEmployee, 1, Default_FirstName,
-                commitVersionIncrement },
+            {Act.CreateEm},
+            {Act.StartTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, Default_FirstName},
+            {Act.SaveVersion},
+            {Act.RefreshWithLock, 1, lockMode},
+            {Act.TestEmployee, 1, Default_FirstName},
+            {Act.CommitTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, Default_FirstName, commitVersionIncrement},
 
             // Find entity, refresh with Lock, update and commit.
-            { Act.StartTx },
-            { Act.Clear },
-            { Act.Find, 1 },
-            { Act.TestEmployee, 1, Default_FirstName},
-            { Act.SaveVersion },
-            { Act.UpdateEmployee, 1, "New Name 2"},
-            { Act.TestEmployee, 1, "New Name 2"},
-            { Act.RefreshWithLock, 1, lockMode },
-            { Act.TestEmployee, 1, Default_FirstName, 0},
-            { Act.UpdateEmployee, 1, lockMode.toString()},
-            { Act.CommitTx },
-            { Act.Clear },
-            { Act.Find, 1 },
-            { Act.TestEmployee, 1, lockMode.toString(),
-                updateCommitVersionIncrement },
+            {Act.StartTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, Default_FirstName},
+            {Act.SaveVersion},
+            {Act.UpdateEmployee, 1, "New Name 2"},
+            {Act.TestEmployee, 1, "New Name 2"},
+            {Act.RefreshWithLock, 1, lockMode},
+            {Act.TestEmployee, 1, Default_FirstName, 0},
+            {Act.UpdateEmployee, 1, lockMode.toString()},
+            {Act.CommitTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, lockMode.toString(), updateCommitVersionIncrement},
 
             // Find entity, refresh with Lock, update and rollback.
-            { Act.StartTx },
-            { Act.Clear },
-            { Act.Find, 1},
-            { Act.TestEmployee, 1, lockMode.toString()},
-            { Act.SaveVersion },
-            { Act.UpdateEmployee, 1, "New Name 3"},
-            { Act.TestEmployee, 1, "New Name 3", 0},
-            { Act.RefreshWithLock, 1, lockMode },
-            { Act.TestEmployee, 1, lockMode.toString(), 0},
-            { Act.UpdateEmployee, 1, lockMode.toString() + " Again" },
-            { Act.RollbackTx },
-            { Act.Clear },
-            { Act.Find, 1 },
-            { Act.TestEmployee, 1, lockMode.toString(), 0 },
-            { Act.CloseEm }
+            {Act.StartTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, lockMode.toString()},
+            {Act.SaveVersion},
+            {Act.UpdateEmployee, 1, "New Name 3"},
+            {Act.TestEmployee, 1, "New Name 3", 0},
+            {Act.RefreshWithLock, 1, lockMode},
+            {Act.TestEmployee, 1, lockMode.toString(), 0},
+            {Act.UpdateEmployee, 1, lockMode.toString() + " Again"},
+            {Act.RollbackTx},
+            {Act.Clear},
+            {Act.Find, 1},
+            {Act.TestEmployee, 1, lockMode.toString(), 0},
+            {Act.CloseEm}
         };
         launchActionSequence(testName, "LockMode=" + lockMode, threadMain);
     }

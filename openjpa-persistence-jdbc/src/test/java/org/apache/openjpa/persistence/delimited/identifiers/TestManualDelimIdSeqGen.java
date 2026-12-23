@@ -49,7 +49,7 @@ public class TestManualDelimIdSeqGen extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(EntityE.class,DROP_TABLES);
+        super.setUp(EntityE.class, DROP_TABLES);
         assertNotNull(emf);
 
         conf = (JDBCConfiguration) emf.getConfiguration();

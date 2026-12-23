@@ -29,8 +29,7 @@ public class ModRuntimeTest2 extends ModRuntimeTest1 {
 
     private int intField2;
 
-    public ModRuntimeTest2() {
-    }
+    public ModRuntimeTest2() {}
 
     public ModRuntimeTest2(String str, int i) {
         super(str, i);
@@ -46,7 +45,6 @@ public class ModRuntimeTest2 extends ModRuntimeTest1 {
 
     @Override
     public String toString() {
-        return "IntField: " + intField2 + ", StringField: "
-            + super.getStringField() + " .";
+        return "IntField: " + intField2 + ", StringField: " + super.getStringField() + " .";
     }
 }

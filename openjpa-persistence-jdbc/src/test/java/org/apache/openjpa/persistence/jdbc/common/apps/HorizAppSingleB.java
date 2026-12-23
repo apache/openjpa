@@ -21,9 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class HorizAppSingleB
-    extends HorizAppSingleA
-    implements HorizAppB {
+public class HorizAppSingleB extends HorizAppSingleA implements HorizAppB {
 
     private String stringB;
     private int intB;

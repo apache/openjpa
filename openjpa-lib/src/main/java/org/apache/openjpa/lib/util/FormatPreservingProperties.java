@@ -78,11 +78,9 @@ import java.util.Set;
  */
 public class FormatPreservingProperties extends Properties {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static Localizer _loc = Localizer.forPackage
-        (FormatPreservingProperties.class);
+    private static Localizer _loc = Localizer.forPackage(FormatPreservingProperties.class);
 
     private char defaultEntryDelimiter = ':';
     private boolean addWhitespaceAfterDelimiter = true;
@@ -230,8 +228,9 @@ public class FormatPreservingProperties extends Properties {
     public synchronized void clear() {
         super.clear();
 
-        if (source != null)
+        if (source != null) {
             source.clear();
+        }
 
         newKeys.clear();
         modifiedKeys.clear();
@@ -239,14 +238,15 @@ public class FormatPreservingProperties extends Properties {
 
     @Override
     public synchronized Object clone() {
-        FormatPreservingProperties c = (FormatPreservingProperties)
-            super.clone();
+        FormatPreservingProperties c = (FormatPreservingProperties) super.clone();
 
-        if (source != null)
+        if (source != null) {
             c.source = (PropertySource) source.clone();
+        }
 
-        if (modifiedKeys != null)
+        if (modifiedKeys != null) {
             c.modifiedKeys = (HashSet) modifiedKeys.clone();
+        }
 
         if (newKeys != null) {
             c.newKeys = new LinkedHashSet();
@@ -260,8 +260,7 @@ public class FormatPreservingProperties extends Properties {
         out.defaultWriteObject();
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
 
         isNotDeserializing = true;
@@ -275,10 +274,11 @@ public class FormatPreservingProperties extends Properties {
         // represents an actual change in value, mark the modification
         // or addition in the bookkeeping collections.
         if (!isLoading && isNotDeserializing && !val.equals(o)) {
-            if (o != null)
+            if (o != null) {
                 modifiedKeys.add(key);
-            else if (!newKeys.contains(key))
+            } else if (!newKeys.contains(key)) {
                 newKeys.add(key);
+            }
         }
         return o;
     }
@@ -309,30 +309,29 @@ public class FormatPreservingProperties extends Properties {
 
         Set loadedKeys = new HashSet();
 
-        for (PropertyLine l;
-            (l = reader.readPropertyLine()) != null && source.add(l);) {
+        for (PropertyLine l; (l = reader.readPropertyLine()) != null && source.add(l); ) {
             String line = l.line.toString();
 
             char c = 0;
             int pos = 0;
 
-            while (pos < line.length() && isSpace(c = line.charAt(pos)))
+            while (pos < line.length() && isSpace(c = line.charAt(pos))) {
                 pos++;
+            }
 
-            if ((line.length() - pos) == 0
-                || line.charAt(pos) == '#' || line.charAt(pos) == '!')
+            if ((line.length() - pos) == 0 || line.charAt(pos) == '#' || line.charAt(pos) == '!') {
                 continue;
+            }
 
             StringBuilder key = new StringBuilder();
-            while (pos < line.length() && !isSpace(c = line.charAt(pos++))
-                && c != '=' && c != ':') {
+            while (pos < line.length() && !isSpace(c = line.charAt(pos++)) && c != '=' && c != ':') {
                 if (c == '\\') {
                     if (pos == line.length()) {
                         l.append(line = reader.readLine());
                         pos = 0;
-                        while (pos < line.length()
-                            && isSpace(c = line.charAt(pos)))
+                        while (pos < line.length() && isSpace(c = line.charAt(pos))) {
                             pos++;
+                        }
                     } else {
                         pos = readEscape(line, pos, key);
                     }
@@ -343,14 +342,13 @@ public class FormatPreservingProperties extends Properties {
 
             boolean isDelim = (c == ':' || c == '=');
 
-            for (; pos < line.length()
-                && isSpace(c = line.charAt(pos)); pos++)
-                ;
+            for (; pos < line.length() && isSpace(c = line.charAt(pos)); pos++) {}
 
             if (!isDelim && (c == ':' || c == '=')) {
                 pos++;
-                while (pos < line.length() && isSpace(c = line.charAt(pos)))
+                while (pos < line.length() && isSpace(c = line.charAt(pos))) {
                     pos++;
+                }
             }
 
             StringBuilder element = new StringBuilder(line.length() - pos);
@@ -361,25 +359,26 @@ public class FormatPreservingProperties extends Properties {
                     if (pos == line.length()) {
                         l.append(line = reader.readLine());
 
-                        if (line == null)
+                        if (line == null) {
                             break;
+                        }
 
                         pos = 0;
-                        while (pos < line.length()
-                            && isSpace(c = line.charAt(pos)))
+                        while (pos < line.length() && isSpace(c = line.charAt(pos))) {
                             pos++;
-                        element.ensureCapacity(line.length() - pos +
-                            element.length());
+                        }
+                        element.ensureCapacity(line.length() - pos + element.length());
                     } else {
                         pos = readEscape(line, pos, element);
                     }
-                } else
+                } else {
                     element.append(c);
+                }
             }
 
-            if (!loadedKeys.add(key.toString()) && !allowDuplicates)
-                throw new DuplicateKeyException(key.toString(),
-                    getProperty(key.toString()), element.toString());
+            if (!loadedKeys.add(key.toString()) && !allowDuplicates) {
+                throw new DuplicateKeyException(key.toString(), getProperty(key.toString()), element.toString());
+            }
 
             l.setPropertyKey(key.toString());
             l.setPropertyValue(element.toString());
@@ -414,8 +413,7 @@ public class FormatPreservingProperties extends Properties {
                 break;
             case 'u':
                 if (pos + 4 <= source.length()) {
-                    char uni = (char) Integer.parseInt
-                        (source.substring(pos, pos + 4), 16);
+                    char uni = (char) Integer.parseInt(source.substring(pos, pos + 4), 16);
                     value.append(uni);
                     pos += 4;
                 }
@@ -445,19 +443,21 @@ public class FormatPreservingProperties extends Properties {
         boolean endWithNewline = source != null && source.endsInNewline;
 
         // Must be ISO-8859-1 ecoding according to Properties.load javadoc
-        PrintWriter writer = new PrintWriter
-            (new OutputStreamWriter(out, "ISO-8859-1"), false);
+        PrintWriter writer = new PrintWriter(new OutputStreamWriter(out, "ISO-8859-1"), false);
 
-        if (header != null)
+        if (header != null) {
             writer.println("#" + header);
+        }
 
-        if (insertTimestamp)
+        if (insertTimestamp) {
             writer.println("#" + Calendar.getInstance().getTime());
+        }
 
         List lines = new LinkedList();
         // first write all the existing props as they were initially read
-        if (source != null)
+        if (source != null) {
             lines.addAll(source);
+        }
 
         // next write out new keys, then the rest of the keys
         LinkedHashSet keys = new LinkedHashSet();
@@ -470,12 +470,13 @@ public class FormatPreservingProperties extends Properties {
 
         boolean needsNewline = false;
 
-        for (Iterator i = lines.iterator(); i.hasNext();) {
+        for (Iterator i = lines.iterator(); i.hasNext(); ) {
             Object next = i.next();
 
             if (next instanceof PropertyLine) {
-                if (((PropertyLine) next).write(writer, keys, needsNewline))
+                if (((PropertyLine) next).write(writer, keys, needsNewline)) {
                     needsNewline = i.hasNext();
+                }
             } else if (next instanceof String) {
                 String key = (String) next;
                 if (keys.remove(key)) {
@@ -491,31 +492,35 @@ public class FormatPreservingProperties extends Properties {
         }
 
         // make sure we end in a newline if the source ended in it
-        if (endWithNewline)
+        if (endWithNewline) {
             writer.println();
+        }
 
         writer.flush();
     }
 
-    private boolean writeProperty(String key, PrintWriter writer,
-        boolean needsNewline) {
+    private boolean writeProperty(String key, PrintWriter writer, boolean needsNewline) {
         StringBuilder s = new StringBuilder();
 
-        if (key == null)
+        if (key == null) {
             return false;
+        }
 
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             return false;
+        }
 
         formatValue(key, s, true);
         s.append(defaultEntryDelimiter);
-        if (addWhitespaceAfterDelimiter)
+        if (addWhitespaceAfterDelimiter) {
             s.append(' ');
+        }
         formatValue(val, s, false);
 
-        if (needsNewline)
+        if (needsNewline) {
             writer.println();
+        }
 
         writer.print(s);
 
@@ -531,8 +536,7 @@ public class FormatPreservingProperties extends Properties {
      * @param isKey if true, then the string is a Property key, otherwise
      * it is a value
      */
-    private static void formatValue(String str, StringBuilder buf,
-        boolean isKey) {
+    private static void formatValue(String str, StringBuilder buf, boolean isKey) {
         if (isKey) {
             buf.setLength(0);
             buf.ensureCapacity(str.length());
@@ -546,36 +550,36 @@ public class FormatPreservingProperties extends Properties {
         for (int i = 0; i < size; i++) {
             char c = str.charAt(i);
 
-            if (c == '\n')
+            if (c == '\n') {
                 buf.append("\\n");
-            else if (c == '\r')
+            } else if (c == '\r') {
                 buf.append("\\r");
-            else if (c == '\t')
+            } else if (c == '\t') {
                 buf.append("\\t");
-            else if (c == '\f')
+            } else if (c == '\f') {
                 buf.append("\\f");
-            else if (c == ' ')
+            } else if (c == ' ') {
                 buf.append(escapeSpace ? "\\ " : " ");
-            else if (c == '\\' || c == '!' || c == '#' || c == '=' || c == ':')
+            } else if (c == '\\' || c == '!' || c == '#' || c == '=' || c == ':') {
                 buf.append('\\').append(c);
-            else if (c < ' ' || c > '~')
-                buf.append("\\u0000".substring(0, 6 - Integer.toHexString(c).
-                    length())).append(Integer.toHexString(c));
-            else
+            } else if (c < ' ' || c > '~') {
+                buf.append("\\u0000".substring(0, 6 - Integer.toHexString(c).length()))
+                        .append(Integer.toHexString(c));
+            } else {
                 buf.append(c);
+            }
 
-            if (c != ' ')
+            if (c != ' ') {
                 escapeSpace = isKey;
+            }
         }
     }
 
     public static class DuplicateKeyException extends RuntimeException {
 
-        
         private static final long serialVersionUID = 1L;
 
-        public DuplicateKeyException(String key, Object firstVal,
-            String secondVal) {
+        public DuplicateKeyException(String key, Object firstVal, String secondVal) {
             super(_loc.get("dup-key", key, firstVal, secondVal).getMessage());
         }
     }
@@ -586,7 +590,6 @@ public class FormatPreservingProperties extends Properties {
      */
     private class PropertyLine implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         private final StringBuilder line = new StringBuilder();
         private String propertyKey;
@@ -625,24 +628,25 @@ public class FormatPreservingProperties extends Properties {
          * @param pw the PrintWriter to which the write
          * @return whether or not this was a known key
          */
-        public boolean write(PrintWriter pw, Collection keys,
-            boolean needsNewline) {
+        public boolean write(PrintWriter pw, Collection keys, boolean needsNewline) {
             // no property? It may be a comment or just whitespace
             if (propertyKey == null) {
-                if (needsNewline)
+                if (needsNewline) {
                     pw.println();
+                }
                 pw.print(line.toString());
                 return true;
             }
 
             // check to see if we are the same value we initially read:
             // if so, then just write it back exactly as it was read
-            if (propertyValue != null && containsKey(propertyKey) &&
-                (propertyValue.equals(getProperty(propertyKey)) ||
-                    (!newKeys.contains(propertyKey) &&
-                        !modifiedKeys.contains(propertyKey)))) {
-                if (needsNewline)
+            if (propertyValue != null
+                    && containsKey(propertyKey)
+                    && (propertyValue.equals(getProperty(propertyKey))
+                            || (!newKeys.contains(propertyKey) && !modifiedKeys.contains(propertyKey)))) {
+                if (needsNewline) {
                     pw.println();
+                }
                 pw.print(line.toString());
 
                 keys.remove(propertyKey);
@@ -654,10 +658,8 @@ public class FormatPreservingProperties extends Properties {
             // it back to the same location in the file from which it
             // was originally read, so that it will be in the proximity
             // to the comment
-            if (containsKey(propertyKey) &&
-                (modifiedKeys.contains(propertyKey) ||
-                    newKeys.contains(propertyKey))) {
-                while (keys.remove(propertyKey)) ;
+            if (containsKey(propertyKey) && (modifiedKeys.contains(propertyKey) || newKeys.contains(propertyKey))) {
+                while (keys.remove(propertyKey)) {}
                 return writeProperty(propertyKey, pw, needsNewline);
             }
 
@@ -668,17 +670,16 @@ public class FormatPreservingProperties extends Properties {
 
     private class PropertyLineReader extends BufferedReader {
 
-        public PropertyLineReader(InputStream in, PropertySource source)
-            throws IOException {
+        public PropertyLineReader(InputStream in, PropertySource source) throws IOException {
             // Must be ISO-8859-1 ecoding according to Properties.load javadoc
-            super(new InputStreamReader(new LineEndingStream(in, source),
-                "ISO-8859-1"));
+            super(new InputStreamReader(new LineEndingStream(in, source), "ISO-8859-1"));
         }
 
         public PropertyLine readPropertyLine() throws IOException {
             String l = readLine();
-            if (l == null)
+            if (l == null) {
                 return null;
+            }
 
             PropertyLine pl = new PropertyLine(l);
             return pl;
@@ -709,17 +710,15 @@ public class FormatPreservingProperties extends Properties {
         @Override
         public int read(byte[] b, int off, int len) throws IOException {
             int n = super.read(b, off, len);
-            if (n > 0)
-                source.endsInNewline =
-                    (b[n + off - 1] == '\n' || b[n + off - 1] == '\r');
+            if (n > 0) {
+                source.endsInNewline = (b[n + off - 1] == '\n' || b[n + off - 1] == '\r');
+            }
             return n;
         }
     }
 
-    static class PropertySource extends LinkedList
-        implements Cloneable, Serializable {
+    static class PropertySource extends LinkedList implements Cloneable, Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         private boolean endsInNewline = false;
     }

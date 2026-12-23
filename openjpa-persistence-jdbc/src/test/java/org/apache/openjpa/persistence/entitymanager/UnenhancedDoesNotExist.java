@@ -35,8 +35,7 @@ public class UnenhancedDoesNotExist implements java.io.Serializable {
     private int id;
     private String firstName;
 
-    public UnenhancedDoesNotExist() {
-    }
+    public UnenhancedDoesNotExist() {}
 
     public UnenhancedDoesNotExist(int id) {
         this.id = id;

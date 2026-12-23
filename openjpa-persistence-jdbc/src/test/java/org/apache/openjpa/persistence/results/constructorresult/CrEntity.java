@@ -29,21 +29,19 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "CR_ENTITY")
 @SqlResultSetMapping(
-    name = "CrDtoMapping",
-    classes = @ConstructorResult(
-        targetClass = CrDto.class,
-        columns = {
-            @ColumnResult(name = "ID", type = Long.class),
-            @ColumnResult(name = "NAME", type = String.class),
-            @ColumnResult(name = "PRICE", type = Double.class)
-        }
-    )
-)
+        name = "CrDtoMapping",
+        classes =
+                @ConstructorResult(
+                        targetClass = CrDto.class,
+                        columns = {
+                            @ColumnResult(name = "ID", type = Long.class),
+                            @ColumnResult(name = "NAME", type = String.class),
+                            @ColumnResult(name = "PRICE", type = Double.class)
+                        }))
 @NamedNativeQuery(
-    name = "CrEntity.findAllDto",
-    query = "SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e",
-    resultSetMapping = "CrDtoMapping"
-)
+        name = "CrEntity.findAllDto",
+        query = "SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e",
+        resultSetMapping = "CrDtoMapping")
 public class CrEntity {
 
     @Id
@@ -53,8 +51,7 @@ public class CrEntity {
 
     private double price;
 
-    public CrEntity() {
-    }
+    public CrEntity() {}
 
     public CrEntity(long id, String name, double price) {
         this.id = id;

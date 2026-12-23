@@ -44,12 +44,10 @@ class ToUpperCase extends Val {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val.eval(candidate, orig, ctx, params).toString().toUpperCase(Locale.ROOT);
     }
 

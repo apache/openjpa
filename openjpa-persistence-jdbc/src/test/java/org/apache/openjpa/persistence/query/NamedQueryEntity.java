@@ -25,13 +25,16 @@ import jakarta.persistence.LockModeType;
 import jakarta.persistence.NamedQuery;
 
 @Entity
-@NamedQuery(name="NamedQueryEntity.namedQuery",
-    query="select o from NamedQueryEntity o where o.stringField = 'foo'")
-@NamedQuery(name="NamedQueryEntity.lockedQuery",
-    query="select o from NamedQueryEntity o",
-    lockMode=LockModeType.PESSIMISTIC_WRITE)
+@NamedQuery(
+        name = "NamedQueryEntity.namedQuery",
+        query = "select o from NamedQueryEntity o where o.stringField = 'foo'")
+@NamedQuery(
+        name = "NamedQueryEntity.lockedQuery",
+        query = "select o from NamedQueryEntity o",
+        lockMode = LockModeType.PESSIMISTIC_WRITE)
 public class NamedQueryEntity {
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private Integer id;
 
     private String stringField;

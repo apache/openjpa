@@ -24,7 +24,6 @@ import jakarta.persistence.Basic;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-
 /**
  * A very simple persistent entity that holds a "message", has a
  * "created" field that is initialized to the time at which the
@@ -42,8 +41,7 @@ public class Message {
     @Basic
     private Date created = new Date();
 
-    public Message() {
-    }
+    public Message() {}
 
     public Message(String msg) {
         message = msg;

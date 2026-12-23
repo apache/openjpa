@@ -84,14 +84,15 @@ import openbook.util.PropertyHelper;
  */
 public class Demo extends JFrame {
     private static final long serialVersionUID = 1L;
-    private static Dimension TAB_VIEW = new Dimension(800,600);
-    private static Dimension OUT_VIEW = new Dimension(800,200);
-    private static Dimension NAV_VIEW = new Dimension(400,800);
+    private static Dimension TAB_VIEW = new Dimension(800, 600);
+    private static Dimension OUT_VIEW = new Dimension(800, 200);
+    private static Dimension NAV_VIEW = new Dimension(400, 800);
 
     /**
      * The actions invoked by this sample demonstration.
-    */
+     */
     private Action _root;
+
     private Action _about;
     private Action _buyBook;
     private Action _deliver;
@@ -104,12 +105,13 @@ public class Demo extends JFrame {
     /**
      * The primary graphic widgets used to invoke and display the results of the actions.
      */
-    private JToolBar    _toolBar;
-    private JTree       _navigator;
+    private JToolBar _toolBar;
+
+    private JTree _navigator;
     private JTabbedPane _tabbedPane;
     private JTabbedPane _outputPane;
-    private StatusBar   _statusBar;
-    private ScrollingTextPane   _sqlLog;
+    private StatusBar _statusBar;
+    private ScrollingTextPane _sqlLog;
     private SQLLogger _sqlListener;
     private SourceCodeBrowser _sourceBrowser;
     private static Demo _instance;
@@ -118,8 +120,9 @@ public class Demo extends JFrame {
     /**
      * The handle to the service.
      */
-    private OpenBookService     _service;
-    private Customer            _customer;
+    private OpenBookService _service;
+
+    private Customer _customer;
     private Map<String, Object> _config;
 
     /**
@@ -141,7 +144,7 @@ public class Demo extends JFrame {
         });
     }
 
-    public synchronized static Demo getInstance() {
+    public static synchronized Demo getInstance() {
         if (_instance == null) {
             _instance = new Demo();
         }
@@ -150,41 +153,40 @@ public class Demo extends JFrame {
 
     static void adjustWidgetSize() {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        int sw = (int)(95*screen.getWidth()/100);
-        int sh = (int)(80*screen.getHeight()/100);
-        NAV_VIEW = new Dimension(25*sw/100, sh);
-        TAB_VIEW = new Dimension(75*sw/100, 65*sh/100);
-        OUT_VIEW = new Dimension(75*sw/100, 35*sh/100);
+        int sw = (int) (95 * screen.getWidth() / 100);
+        int sh = (int) (80 * screen.getHeight() / 100);
+        NAV_VIEW = new Dimension(25 * sw / 100, sh);
+        TAB_VIEW = new Dimension(75 * sw / 100, 65 * sh / 100);
+        OUT_VIEW = new Dimension(75 * sw / 100, 35 * sh / 100);
     }
-
 
     private Demo() {
         Thread.currentThread().setUncaughtExceptionHandler(new ErrorHandler());
         _config = PropertyHelper.load(System.getProperty("openbook.client.config", "demo.properties"));
-        setIconImage(((ImageIcon)Images.LOGO_OPENBOOKS).getImage());
+        setIconImage(((ImageIcon) Images.LOGO_OPENBOOKS).getImage());
         setTitle("OpenBooks: A Sample JPA 2.0 Application");
 
-        _root         = new WelcomeAction("OpenBooks", Images.LOGO_OPENBOOKS, "OpenBooks");
-        _about        = new AboutAction("About OpenBooks", Images.LOGO_OPENBOOKS, "About OpenBooks");
-        _buyBook      = new BuyBookAction("Buy", Images.BUY, "Browse and Buy Books");
-        _deliver      = new DeliveryAction("Deliver", Images.DELIVERY, "Deliver Pending Orders");
-        _supply       = new SupplyAction("Supply", Images.SUPPLY, "Supply Books");
-        _viewConfig   = new ViewConfigAction("Unit", Images.VIEW_UNIT, "View Configuration");
-        _viewDomain   = new ViewDomainAction("Domain", Images.VIEW_DOMAIN, "View Domain Model");
-        _viewSource   = new ViewSourceAction("Source", Images.VIEW_CODE, "View Source Code");
-        _viewQuery    = new ViewQueryCacheAction("Query", Images.VIEW_QUERY, "View Queries");
+        _root = new WelcomeAction("OpenBooks", Images.LOGO_OPENBOOKS, "OpenBooks");
+        _about = new AboutAction("About OpenBooks", Images.LOGO_OPENBOOKS, "About OpenBooks");
+        _buyBook = new BuyBookAction("Buy", Images.BUY, "Browse and Buy Books");
+        _deliver = new DeliveryAction("Deliver", Images.DELIVERY, "Deliver Pending Orders");
+        _supply = new SupplyAction("Supply", Images.SUPPLY, "Supply Books");
+        _viewConfig = new ViewConfigAction("Unit", Images.VIEW_UNIT, "View Configuration");
+        _viewDomain = new ViewDomainAction("Domain", Images.VIEW_DOMAIN, "View Domain Model");
+        _viewSource = new ViewSourceAction("Source", Images.VIEW_CODE, "View Source Code");
+        _viewQuery = new ViewQueryCacheAction("Query", Images.VIEW_QUERY, "View Queries");
 
-        _toolBar    = createToolBar();
-        _navigator  = createNavigator();
+        _toolBar = createToolBar();
+        _navigator = createNavigator();
         _tabbedPane = createTabbedView();
         _outputPane = createOutputView();
-        _statusBar  = createStatusBar();
+        _statusBar = createStatusBar();
 
         JSplitPane horizontalSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         horizontalSplitPane.setContinuousLayout(true);
         horizontalSplitPane.setDividerSize(5);
         JScrollPane scrollPane = new JScrollPane(_navigator);
-        scrollPane.setMinimumSize(new Dimension(NAV_VIEW.width/4, NAV_VIEW.height));
+        scrollPane.setMinimumSize(new Dimension(NAV_VIEW.width / 4, NAV_VIEW.height));
         scrollPane.setPreferredSize(NAV_VIEW);
         horizontalSplitPane.add(scrollPane);
 
@@ -210,16 +212,15 @@ public class Demo extends JFrame {
         if (_service == null) {
             final String unitName = getConfiguration("openbook.unit", OpenBookService.DEFAULT_UNIT_NAME);
 
-            SwingWorker<OpenBookService, Void> getService = new SwingWorker<OpenBookService, Void> () {
+            SwingWorker<OpenBookService, Void> getService = new SwingWorker<OpenBookService, Void>() {
                 @Override
                 protected OpenBookService doInBackground() throws Exception {
                     Map<String, Object> runtimeConfig = new HashMap<>();
-                    runtimeConfig.put("openjpa.jdbc.JDBCListeners", new JDBCListener[]{_sqlListener});
+                    runtimeConfig.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] {_sqlListener});
                     OpenBookService service = ServiceFactory.getService(unitName, runtimeConfig);
                     service.initialize(null);
                     return service;
                 }
-
             };
             getService.execute();
             try {
@@ -236,12 +237,11 @@ public class Demo extends JFrame {
 
     public Customer getCustomer() {
         if (_customer == null) {
-            SwingWorker<Customer, Void> task = new SwingWorker<Customer, Void> () {
+            SwingWorker<Customer, Void> task = new SwingWorker<Customer, Void>() {
                 @Override
                 protected Customer doInBackground() throws Exception {
                     return getService().login("guest");
                 }
-
             };
             task.execute();
             try {
@@ -253,7 +253,7 @@ public class Demo extends JFrame {
         return _customer;
     }
 
-    private JToolBar  createToolBar() {
+    private JToolBar createToolBar() {
         JToolBar toolBar = new JToolBar();
         toolBar.add(_buyBook);
         toolBar.add(_deliver);
@@ -284,13 +284,12 @@ public class Demo extends JFrame {
 
     private SourceCodeBrowser getSourceCodeBrowser() {
         if (_sourceBrowser == null) {
-            String root = getConfiguration("openbook.source.root",  SRC_ROOT);
-            boolean external = "true".equalsIgnoreCase(
-                    getConfiguration("openbook.source.browser.external", "false"))
+            String root = getConfiguration("openbook.source.root", SRC_ROOT);
+            boolean external = "true".equalsIgnoreCase(getConfiguration("openbook.source.browser.external", "false"))
                     && Desktop.isDesktopSupported();
             _sourceBrowser = new SourceCodeBrowser(root, false);
             if (!external) {
-                Map<String,String> initialPages = PropertyHelper.getMap(_config, "openbook.source.list");
+                Map<String, String> initialPages = PropertyHelper.getMap(_config, "openbook.source.list");
                 for (Map.Entry<String, String> entry : initialPages.entrySet()) {
                     _sourceBrowser.addPage(entry.getKey(), entry.getValue());
                 }
@@ -308,7 +307,7 @@ public class Demo extends JFrame {
      *
      */
     public abstract class OpenBookAction extends AbstractAction {
-        
+
         private static final long serialVersionUID = 1L;
 
         public OpenBookAction(String name, Icon icon, String tooltip) {
@@ -319,9 +318,10 @@ public class Demo extends JFrame {
     }
 
     public class BuyBookAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
-        BuyBookPage         _buyBookPage;
+        BuyBookPage _buyBookPage;
+
         public BuyBookAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
@@ -334,15 +334,17 @@ public class Demo extends JFrame {
             showTab(_tabbedPane, "Buy Books", _buyBookPage);
             switchTab(_outputPane, _sqlLog);
         }
-
     }
+
     public class DeliveryAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
-        DeliveryPage        _deliveryPage;
+        DeliveryPage _deliveryPage;
+
         public DeliveryAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             if (_deliveryPage == null) {
@@ -351,16 +353,17 @@ public class Demo extends JFrame {
             showTab(_tabbedPane, "Deliver Books", _deliveryPage);
             switchTab(_outputPane, _sqlLog);
         }
-
     }
 
     public class SupplyAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
-        SupplyPage          _supplyPage;
+        SupplyPage _supplyPage;
+
         public SupplyAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             if (_supplyPage == null) {
@@ -369,36 +372,39 @@ public class Demo extends JFrame {
             showTab(_tabbedPane, "Supply Books", _supplyPage);
             switchTab(_outputPane, _sqlLog);
         }
-
     }
 
     public class ViewConfigAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
         ConfigurationViewer _configView;
+
         public ViewConfigAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             if (_configView == null) {
-                _configView = new ConfigurationViewer("Unit Configuration", getService().getUnit().getProperties());
+                _configView = new ConfigurationViewer(
+                        "Unit Configuration", getService().getUnit().getProperties());
                 showTab(_tabbedPane, "Configuration", new JScrollPane(_configView));
             } else {
                 showTab(_tabbedPane, "Configuration", _configView);
             }
         }
-
     }
 
     public class ViewDomainAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
-        MetamodelView       _domainView;
+        MetamodelView _domainView;
         AttributeLegendView _legends;
+
         public ViewDomainAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             if (_domainView == null) {
@@ -408,42 +414,44 @@ public class Demo extends JFrame {
             }
             showTab(_tabbedPane, "Domain Model", _domainView);
         }
-
     }
 
     public class ViewDataAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
+
         public ViewDataAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             showTab(_tabbedPane, "Buy Books", null);
         }
-
     }
 
     public class ViewQueryCacheAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
         PreparedQueryViewer _queryView;
+
         public ViewQueryCacheAction(String name, Icon icon, String tooltip) {
             super(name, icon, tooltip);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             if (_queryView == null) {
-                _queryView = new PreparedQueryViewer(OpenJPAPersistence.cast(getService().getUnit()));
+                _queryView = new PreparedQueryViewer(
+                        OpenJPAPersistence.cast(getService().getUnit()));
                 showTab(_tabbedPane, "JPQL Query", new JScrollPane(_queryView));
             }
             showTab(_tabbedPane, "JPQL Queries", _queryView);
         }
-
     }
 
     public class ViewSourceAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
 
         public ViewSourceAction(String name, Icon icon, String tooltip) {
@@ -461,7 +469,7 @@ public class Demo extends JFrame {
      *
      */
     public class ShowCodeAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
         private String _key;
         private String _page;
@@ -471,13 +479,13 @@ public class Demo extends JFrame {
         }
 
         public void setPage(String key, String page) {
-            _key  = key;
+            _key = key;
             _page = page;
         }
 
         @Override
         public void actionPerformed(ActionEvent e) {
-           getSourceCodeBrowser().showPage(_key, _page);
+            getSourceCodeBrowser().showPage(_key, _page);
         }
     }
 
@@ -488,10 +496,10 @@ public class Demo extends JFrame {
      *
      */
     public class WelcomeAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
-        PowerPointViewer    _powerpoint;
-        JLabel              _logoLabel = new JLabel(Images.LOGO_OPENBOOKS);
+        PowerPointViewer _powerpoint;
+        JLabel _logoLabel = new JLabel(Images.LOGO_OPENBOOKS);
         boolean _showPresentation = true;
 
         public WelcomeAction(String name, Icon icon, String tooltip) {
@@ -503,37 +511,37 @@ public class Demo extends JFrame {
             if (_powerpoint == null && _showPresentation) {
                 String dir = getConfiguration("openbook.slides.dir", "slides/");
                 String[] defaultSlides = {
-                                    "Slide1.JPG",
-                                    "Slide2.JPG",
-                                    "Slide3.JPG",
-                                    "Slide4.JPG",
-                                    "Slide5.JPG",
-                                    "Slide6.JPG",
-                                    "Slide7.JPG",
-                                    "Slide8.JPG",
-                                    "Slide9.JPG",
-                                    "Slide10.JPG",
-                                    "Slide11.JPG",
-                                    "Slide12.JPG",
-                                    "Slide13.JPG",
-                                    "Slide14.JPG",
-                                    "Slide15.JPG"};
-                List<String> slides = PropertyHelper.getStringList(_config, "openbook.slides.list",
-                        Arrays.asList(defaultSlides));
+                    "Slide1.JPG",
+                    "Slide2.JPG",
+                    "Slide3.JPG",
+                    "Slide4.JPG",
+                    "Slide5.JPG",
+                    "Slide6.JPG",
+                    "Slide7.JPG",
+                    "Slide8.JPG",
+                    "Slide9.JPG",
+                    "Slide10.JPG",
+                    "Slide11.JPG",
+                    "Slide12.JPG",
+                    "Slide13.JPG",
+                    "Slide14.JPG",
+                    "Slide15.JPG"
+                };
+                List<String> slides =
+                        PropertyHelper.getStringList(_config, "openbook.slides.list", Arrays.asList(defaultSlides));
                 try {
                     _powerpoint = new PowerPointViewer(dir, slides);
                 } catch (Exception e1) {
                     _showPresentation = false;
-                    System.err.println("Error while opening slide deck at " + dir + ". \r\n"+ e1);
+                    System.err.println("Error while opening slide deck at " + dir + ". \r\n" + e1);
                 }
             }
             showTab(_tabbedPane, "Home", _powerpoint != null ? _powerpoint : _logoLabel);
         }
-
     }
 
     public class AboutAction extends OpenBookAction {
-        
+
         private static final long serialVersionUID = 1L;
         AboutDialog _dialog;
 
@@ -558,8 +566,9 @@ public class Demo extends JFrame {
      * @param tab the component to show
      */
     void showTab(JTabbedPane pane, String title, Component tab) {
-        if (tab == null)
+        if (tab == null) {
             return;
+        }
         Component c = locateTab(pane, tab);
         if (c == null) {
             pane.addTab(title, tab);
@@ -570,8 +579,9 @@ public class Demo extends JFrame {
     }
 
     void switchTab(JTabbedPane pane, Component tab) {
-        if (tab == null)
+        if (tab == null) {
             return;
+        }
         Component c = locateTab(pane, tab);
         if (c == null) {
             pane.setSelectedComponent(c);
@@ -584,7 +594,7 @@ public class Demo extends JFrame {
             Component[] components = pane.getComponents();
             for (int i = 0; i < components.length; i++) {
                 if (components[i] instanceof JScrollPane
-                && (((JScrollPane)components[i]).getViewport().getView() == tab)) {
+                        && (((JScrollPane) components[i]).getViewport().getView() == tab)) {
                     return components[i];
                 }
             }
@@ -593,7 +603,6 @@ public class Demo extends JFrame {
         }
         return null;
     }
-
 
     private JTabbedPane createTabbedView() {
         JTabbedPane pane = new JTabbedPane();
@@ -628,11 +637,10 @@ public class Demo extends JFrame {
      */
     private JTree createNavigator() {
         ActionTreeNode root = new ActionTreeNode(_root);
-        DefaultMutableTreeNode app   = new DefaultMutableTreeNode("WorkFlows");
+        DefaultMutableTreeNode app = new DefaultMutableTreeNode("WorkFlows");
         DefaultMutableTreeNode views = new DefaultMutableTreeNode("Views");
         root.add(app);
         root.add(views);
-
 
         app.add(new ActionTreeNode(_buyBook));
         app.add(new ActionTreeNode(_deliver));
@@ -643,7 +651,6 @@ public class Demo extends JFrame {
         views.add(new ActionTreeNode(_viewQuery));
         views.add(new ActionTreeNode(_viewSource));
 
-
         JTree tree = new JTree(root);
         tree.setShowsRootHandles(true);
 
@@ -652,7 +659,7 @@ public class Demo extends JFrame {
             public void valueChanged(TreeSelectionEvent e) {
                 Object treeNode = _navigator.getLastSelectedPathComponent();
                 if (treeNode instanceof ActionTreeNode) {
-                    ((ActionTreeNode)treeNode)._action.actionPerformed(null);
+                    ((ActionTreeNode) treeNode)._action.actionPerformed(null);
                 }
             }
         });
@@ -672,9 +679,10 @@ public class Demo extends JFrame {
      *
      */
     public static class ActionTreeNode extends DefaultMutableTreeNode {
-        
+
         private static final long serialVersionUID = 1L;
         private final Action _action;
+
         public ActionTreeNode(Action action) {
             _action = action;
         }
@@ -683,22 +691,21 @@ public class Demo extends JFrame {
         public String toString() {
             return _action.getValue(Action.SHORT_DESCRIPTION).toString();
         }
-
     }
 
     public class TypedTreeCellRenderer extends DefaultTreeCellRenderer {
-        
+
         private static final long serialVersionUID = 1L;
 
         @Override
-        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean sel, boolean expanded,
-                boolean leaf, int row, boolean hasFocus) {
+        public Component getTreeCellRendererComponent(
+                JTree tree, Object value, boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
             return super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
         }
     }
 
     public static class AboutDialog extends JDialog {
-        
+
         private static final long serialVersionUID = 1L;
 
         public AboutDialog(Icon logo) {
@@ -730,5 +737,4 @@ public class Demo extends JFrame {
             pack();
         }
     }
-
 }

@@ -28,8 +28,7 @@ public class BulkDeleteAddress {
 
     private String city;
 
-    public BulkDeleteAddress() {
-    }
+    public BulkDeleteAddress() {}
 
     public BulkDeleteAddress(String city) {
         this.city = city;

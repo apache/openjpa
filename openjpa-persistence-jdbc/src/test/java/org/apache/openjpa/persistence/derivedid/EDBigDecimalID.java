@@ -34,7 +34,7 @@ public class EDBigDecimalID {
 
     public EDBigDecimalID(EBigDecimalID rid) {
         this.rid = rid;
-        this.name = "Rel BigDecimalID "+rid.getId();
+        this.name = "Rel BigDecimalID " + rid.getId();
     }
 
     public EBigDecimalID getRid() {

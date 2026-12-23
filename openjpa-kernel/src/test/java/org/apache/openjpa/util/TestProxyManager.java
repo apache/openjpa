@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.util;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
@@ -99,8 +100,9 @@ public class TestProxyManager {
     private static void assertListsEqual(List l1, List l2) {
         assertSame(l1.getClass(), l2.getClass());
         assertEquals(l1.size(), l2.size());
-        for (int i = 0; i < l1.size(); i++)
+        for (int i = 0; i < l1.size(); i++) {
             assertSame(l1.get(i), l2.get(i), l1.get(i) + " != " + l2.get(i));
+        }
     }
 
     @Test
@@ -169,8 +171,9 @@ public class TestProxyManager {
         assertEquals(s1.size(), s2.size());
         Iterator itr1 = s1.iterator();
         Iterator itr2 = s2.iterator();
-        while (itr1.hasNext())
+        while (itr1.hasNext()) {
             assertSame(itr1.next(), itr2.next());
+        }
         assertEquals(s1, s2);
     }
 
@@ -214,18 +217,18 @@ public class TestProxyManager {
      * Assert that the methods we need to override to dirty the collection are proxied appropriately.
      */
     private void assertCollectionMethodsProxied(Class cls) throws Exception {
-        assertNotNull(cls.getDeclaredMethod("add", new Class[] { Object.class }));
-        assertNotNull(cls.getDeclaredMethod("addAll", new Class[] { Collection.class }));
+        assertNotNull(cls.getDeclaredMethod("add", new Class[] {Object.class}));
+        assertNotNull(cls.getDeclaredMethod("addAll", new Class[] {Collection.class}));
         assertNotNull(cls.getDeclaredMethod("clear", (Class[]) null));
         assertNotNull(cls.getDeclaredMethod("iterator", (Class[]) null));
-        assertNotNull(cls.getDeclaredMethod("remove", new Class[] { Object.class }));
-        assertNotNull(cls.getDeclaredMethod("removeAll", new Class[] { Collection.class }));
-        assertNotNull(cls.getDeclaredMethod("retainAll", new Class[] { Collection.class }));
+        assertNotNull(cls.getDeclaredMethod("remove", new Class[] {Object.class}));
+        assertNotNull(cls.getDeclaredMethod("removeAll", new Class[] {Collection.class}));
+        assertNotNull(cls.getDeclaredMethod("retainAll", new Class[] {Collection.class}));
 
         // check a non-mutating method to make sure we're not just proxying
         // everything
         try {
-            cls.getDeclaredMethod("contains", new Class[] { Object.class });
+            cls.getDeclaredMethod("contains", new Class[] {Object.class});
             fail("Proxied non-mutating method.");
         } catch (NoSuchMethodException nsme) {
             // expected
@@ -237,12 +240,12 @@ public class TestProxyManager {
      */
     private void assertListMethodsProxied(Class cls) throws Exception {
         assertCollectionMethodsProxied(cls);
-        assertNotNull(cls.getDeclaredMethod("add", new Class[] { int.class, Object.class }));
-        assertNotNull(cls.getDeclaredMethod("addAll", new Class[] { int.class, Collection.class }));
+        assertNotNull(cls.getDeclaredMethod("add", new Class[] {int.class, Object.class}));
+        assertNotNull(cls.getDeclaredMethod("addAll", new Class[] {int.class, Collection.class}));
         assertNotNull(cls.getDeclaredMethod("listIterator", (Class[]) null));
-        assertNotNull(cls.getDeclaredMethod("listIterator", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("remove", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("set", new Class[] { int.class, Object.class }));
+        assertNotNull(cls.getDeclaredMethod("listIterator", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("remove", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("set", new Class[] {int.class, Object.class}));
     }
 
     @Test
@@ -256,20 +259,23 @@ public class TestProxyManager {
         proxy = _mgr.newCollectionProxy(CustomSortedSet.class, null, null, true).getClass();
         assertCollectionMethodsProxied(proxy);
 
-        proxy = _mgr.newCollectionProxy(CustomComparatorSortedSet.class, null, new CustomComparator(), true).getClass();
+        proxy = _mgr.newCollectionProxy(CustomComparatorSortedSet.class, null, new CustomComparator(), true)
+                .getClass();
         assertCollectionMethodsProxied(proxy);
     }
 
     @Test
     void queueMethodsProxied() throws Exception {
         Class queue = getQueueClass();
-        if (queue == null)
+        if (queue == null) {
             return;
+        }
 
-        Class proxy = _mgr.newCollectionProxy(LinkedList.class, null, null, true).getClass();
+        Class proxy =
+                _mgr.newCollectionProxy(LinkedList.class, null, null, true).getClass();
         assertTrue(queue.isAssignableFrom(proxy));
         assertCollectionMethodsProxied(proxy);
-        assertNotNull(proxy.getDeclaredMethod("offer", new Class[] { Object.class }));
+        assertNotNull(proxy.getDeclaredMethod("offer", new Class[] {Object.class}));
         assertNotNull(proxy.getDeclaredMethod("poll", (Class[]) null));
         assertNotNull(proxy.getDeclaredMethod("remove", (Class[]) null));
         try {
@@ -282,10 +288,11 @@ public class TestProxyManager {
 
     @Test
     void linkedListMethodsProxied() throws Exception {
-        Class proxy = _mgr.newCollectionProxy(LinkedList.class, null, null, true).getClass();
+        Class proxy =
+                _mgr.newCollectionProxy(LinkedList.class, null, null, true).getClass();
         assertListMethodsProxied(proxy);
-        assertNotNull(proxy.getDeclaredMethod("addFirst", new Class[] { Object.class }));
-        assertNotNull(proxy.getDeclaredMethod("addLast", new Class[] { Object.class }));
+        assertNotNull(proxy.getDeclaredMethod("addFirst", new Class[] {Object.class}));
+        assertNotNull(proxy.getDeclaredMethod("addLast", new Class[] {Object.class}));
         assertNotNull(proxy.getDeclaredMethod("removeFirst", (Class[]) null));
         assertNotNull(proxy.getDeclaredMethod("removeLast", (Class[]) null));
     }
@@ -294,12 +301,12 @@ public class TestProxyManager {
     void vectorMethodsProxied() throws Exception {
         Class proxy = _mgr.newCollectionProxy(Vector.class, null, null, true).getClass();
         assertListMethodsProxied(proxy);
-        assertNotNull(proxy.getDeclaredMethod("addElement", new Class[] { Object.class }));
-        assertNotNull(proxy.getDeclaredMethod("insertElementAt", new Class[] { Object.class, int.class }));
+        assertNotNull(proxy.getDeclaredMethod("addElement", new Class[] {Object.class}));
+        assertNotNull(proxy.getDeclaredMethod("insertElementAt", new Class[] {Object.class, int.class}));
         assertNotNull(proxy.getDeclaredMethod("removeAllElements", (Class[]) null));
-        assertNotNull(proxy.getDeclaredMethod("removeElement", new Class[] { Object.class }));
-        assertNotNull(proxy.getDeclaredMethod("removeElementAt", new Class[] { int.class }));
-        assertNotNull(proxy.getDeclaredMethod("setElementAt", new Class[] { Object.class, int.class }));
+        assertNotNull(proxy.getDeclaredMethod("removeElement", new Class[] {Object.class}));
+        assertNotNull(proxy.getDeclaredMethod("removeElementAt", new Class[] {int.class}));
+        assertNotNull(proxy.getDeclaredMethod("setElementAt", new Class[] {Object.class, int.class}));
     }
 
     @Test
@@ -355,8 +362,9 @@ public class TestProxyManager {
     @Test
     void queueInterfaceProxy() {
         Class queue = getQueueClass();
-        if (queue == null)
+        if (queue == null) {
             return;
+        }
 
         Proxy coll = _mgr.newCollectionProxy(queue, null, null, true);
         assertNotNull(coll);
@@ -519,7 +527,8 @@ public class TestProxyManager {
         proxy = _mgr.newMapProxy(TreeMap.class, null, null, null, true).getClass();
         assertMapMethodsProxied(proxy);
 
-        proxy = _mgr.newMapProxy(TreeMap.class, null, null, new CustomComparator(), true).getClass();
+        proxy = _mgr.newMapProxy(TreeMap.class, null, null, new CustomComparator(), true)
+                .getClass();
         assertMapMethodsProxied(proxy);
 
         proxy = _mgr.newMapProxy(CustomMap.class, null, null, null, true).getClass();
@@ -528,7 +537,8 @@ public class TestProxyManager {
         proxy = _mgr.newMapProxy(CustomSortedMap.class, null, null, null, true).getClass();
         assertMapMethodsProxied(proxy);
 
-        proxy = _mgr.newMapProxy(CustomComparatorSortedMap.class, null, null, new CustomComparator(), true).getClass();
+        proxy = _mgr.newMapProxy(CustomComparatorSortedMap.class, null, null, new CustomComparator(), true)
+                .getClass();
         assertMapMethodsProxied(proxy);
     }
 
@@ -536,10 +546,10 @@ public class TestProxyManager {
      * Assert that the methods we need to override to dirty the collection are proxied appropriately.
      */
     private void assertMapMethodsProxied(Class cls) throws Exception {
-        assertNotNull(cls.getDeclaredMethod("put", new Class[] { Object.class, Object.class }));
-        assertNotNull(cls.getDeclaredMethod("putAll", new Class[] { Map.class }));
+        assertNotNull(cls.getDeclaredMethod("put", new Class[] {Object.class, Object.class}));
+        assertNotNull(cls.getDeclaredMethod("putAll", new Class[] {Map.class}));
         assertNotNull(cls.getDeclaredMethod("clear", (Class[]) null));
-        assertNotNull(cls.getDeclaredMethod("remove", new Class[] { Object.class }));
+        assertNotNull(cls.getDeclaredMethod("remove", new Class[] {Object.class}));
         assertNotNull(cls.getDeclaredMethod("keySet", (Class[]) null));
         assertNotNull(cls.getDeclaredMethod("values", (Class[]) null));
         assertNotNull(cls.getDeclaredMethod("entrySet", (Class[]) null));
@@ -547,7 +557,7 @@ public class TestProxyManager {
         // check a non-mutating method to make sure we're not just proxying
         // everything
         try {
-            cls.getDeclaredMethod("containsKey", new Class[] { Object.class });
+            cls.getDeclaredMethod("containsKey", new Class[] {Object.class});
             fail("Proxied non-mutating method.");
         } catch (NoSuchMethodException nsme) {
             // expected
@@ -558,9 +568,9 @@ public class TestProxyManager {
     void propertiesMethodsProxied() throws Exception {
         Class proxy = _mgr.newMapProxy(Properties.class, null, null, null, true).getClass();
         assertMapMethodsProxied(proxy);
-        assertNotNull(proxy.getDeclaredMethod("setProperty", new Class[] { String.class, String.class }));
-        assertNotNull(proxy.getDeclaredMethod("load", new Class[] { InputStream.class }));
-        assertNotNull(proxy.getDeclaredMethod("loadFromXML", new Class[] { InputStream.class }));
+        assertNotNull(proxy.getDeclaredMethod("setProperty", new Class[] {String.class, String.class}));
+        assertNotNull(proxy.getDeclaredMethod("load", new Class[] {InputStream.class}));
+        assertNotNull(proxy.getDeclaredMethod("loadFromXML", new Class[] {InputStream.class}));
     }
 
     @Test
@@ -639,13 +649,13 @@ public class TestProxyManager {
      * Assert that the methods we need to override to dirty the date are proxied appropriately.
      */
     private void assertDateMethodsProxied(Class cls) throws Exception {
-        assertNotNull(cls.getDeclaredMethod("setDate", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("setHours", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("setMinutes", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("setMonth", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("setSeconds", new Class[] { int.class }));
-        assertNotNull(cls.getDeclaredMethod("setTime", new Class[] { long.class }));
-        assertNotNull(cls.getDeclaredMethod("setYear", new Class[] { int.class }));
+        assertNotNull(cls.getDeclaredMethod("setDate", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("setHours", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("setMinutes", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("setMonth", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("setSeconds", new Class[] {int.class}));
+        assertNotNull(cls.getDeclaredMethod("setTime", new Class[] {long.class}));
+        assertNotNull(cls.getDeclaredMethod("setYear", new Class[] {int.class}));
 
         // check a non-mutating method to make sure we're not just proxying
         // everything
@@ -662,7 +672,7 @@ public class TestProxyManager {
      */
     private void assertTimestampMethodsProxied(Class cls) throws Exception {
         assertDateMethodsProxied(cls);
-        assertNotNull(cls.getDeclaredMethod("setNanos", new Class[] { int.class }));
+        assertNotNull(cls.getDeclaredMethod("setNanos", new Class[] {int.class}));
     }
 
     @Test
@@ -730,10 +740,12 @@ public class TestProxyManager {
 
     @Test
     void calendarMethodsProxied() throws Exception {
-        Class proxy = _mgr.newCalendarProxy(GregorianCalendar.class, TimeZone.getDefault()).getClass();
+        Class proxy = _mgr.newCalendarProxy(GregorianCalendar.class, TimeZone.getDefault())
+                .getClass();
         assertCalendarMethodsProxied(proxy);
 
-        proxy = _mgr.newCalendarProxy(CustomCalendar.class, TimeZone.getDefault()).getClass();
+        proxy = _mgr.newCalendarProxy(CustomCalendar.class, TimeZone.getDefault())
+                .getClass();
         assertCalendarMethodsProxied(proxy);
 
         proxy = _mgr.newCalendarProxy(Calendar.class, TimeZone.getDefault()).getClass();
@@ -744,10 +756,10 @@ public class TestProxyManager {
      * Assert that the methods we need to override to dirty the calendar are proxied appropriately.
      */
     private void assertCalendarMethodsProxied(Class cls) throws Exception {
-        assertNotNull(cls.getDeclaredMethod("set", new Class[] { int.class, int.class }));
-        assertNotNull(cls.getDeclaredMethod("roll", new Class[] { int.class, int.class }));
-        assertNotNull(cls.getDeclaredMethod("setTimeInMillis", new Class[] { long.class }));
-        assertNotNull(cls.getDeclaredMethod("setTimeZone", new Class[] { TimeZone.class }));
+        assertNotNull(cls.getDeclaredMethod("set", new Class[] {int.class, int.class}));
+        assertNotNull(cls.getDeclaredMethod("roll", new Class[] {int.class, int.class}));
+        assertNotNull(cls.getDeclaredMethod("setTimeInMillis", new Class[] {long.class}));
+        assertNotNull(cls.getDeclaredMethod("setTimeZone", new Class[] {TimeZone.class}));
         assertNotNull(cls.getDeclaredMethod("computeFields", (Class[]) null));
 
         // check a non-mutating method to make sure we're not just proxying
@@ -770,8 +782,7 @@ public class TestProxyManager {
         assertBeansEqual(orig, (CustomBean) _mgr.copyCustom(orig));
     }
 
-
-    //X @Test
+    // X @Test
     void beanClassProxy() throws Exception {
         Class cls = CustomBean.class;
         final String proxyClassName = ProxyManagerImpl.getProxyClassName(cls, false);
@@ -856,7 +867,8 @@ public class TestProxyManager {
         Class proxy = _mgr.newCustomProxy(new CustomBean(), true).getClass();
         assertBeanMethodsProxied(proxy);
 
-        proxy = _mgr.newCustomProxy(new CustomCopyConstructorBean(new CustomBean()), true).getClass();
+        proxy = _mgr.newCustomProxy(new CustomCopyConstructorBean(new CustomBean()), true)
+                .getClass();
         assertBeanMethodsProxied(proxy);
     }
 
@@ -864,8 +876,8 @@ public class TestProxyManager {
      * Assert that the methods we need to override to dirty the bean are proxied appropriately.
      */
     private void assertBeanMethodsProxied(Class cls) throws Exception {
-        assertNotNull(cls.getDeclaredMethod("setString", new Class[] { String.class }));
-        assertNotNull(cls.getDeclaredMethod("setNumber", new Class[] { int.class }));
+        assertNotNull(cls.getDeclaredMethod("setString", new Class[] {String.class}));
+        assertNotNull(cls.getDeclaredMethod("setNumber", new Class[] {int.class}));
 
         // check a non-mutating method to make sure we're not just proxying
         // everything
@@ -923,7 +935,6 @@ public class TestProxyManager {
      */
     public static class CustomSortedSet extends TreeSet {
 
-
         private static final long serialVersionUID = 1L;
     }
 
@@ -932,11 +943,9 @@ public class TestProxyManager {
      */
     public static class CustomComparatorSortedSet extends TreeSet {
 
-
         private static final long serialVersionUID = 1L;
 
-        public CustomComparatorSortedSet() {
-        }
+        public CustomComparatorSortedSet() {}
 
         public CustomComparatorSortedSet(Comparator comp) {
             super(comp);
@@ -966,7 +975,6 @@ public class TestProxyManager {
      */
     public static class CustomSortedMap extends TreeMap {
 
-
         private static final long serialVersionUID = 1L;
     }
 
@@ -975,11 +983,9 @@ public class TestProxyManager {
      */
     public static class CustomComparatorSortedMap extends TreeMap {
 
-
         private static final long serialVersionUID = 1L;
 
-        public CustomComparatorSortedMap() {
-        }
+        public CustomComparatorSortedMap() {}
 
         public CustomComparatorSortedMap(Comparator comp) {
             super(comp);
@@ -1001,7 +1007,6 @@ public class TestProxyManager {
      * Used to test custom date handling.
      */
     public static class CustomDate extends Timestamp {
-
 
         private static final long serialVersionUID = 1L;
 
@@ -1047,7 +1052,6 @@ public class TestProxyManager {
         public double getD2() {
             return d2;
         }
-
     }
 
     /**
@@ -1082,7 +1086,6 @@ public class TestProxyManager {
      * Used to test custom calendar handling.
      */
     public static class CustomCalendar extends GregorianCalendar {
-
 
         private static final long serialVersionUID = 1L;
     }

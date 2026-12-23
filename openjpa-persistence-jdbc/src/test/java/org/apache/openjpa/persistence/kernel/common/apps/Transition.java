@@ -47,11 +47,11 @@ public class Transition implements Serializable {
     @Column(length = 64)
     private String name;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH })
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     @JoinColumn(name = "FROM_STATE_ID", referencedColumnName = "ID")
     private State fromState;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH })
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     @JoinColumn(name = "TO_STATE_ID", referencedColumnName = "ID")
     private State toState;
 

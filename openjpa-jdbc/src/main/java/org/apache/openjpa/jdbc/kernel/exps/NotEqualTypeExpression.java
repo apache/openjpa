@@ -32,10 +32,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Catalina Wei
  */
-class NotEqualTypeExpression
-    extends CompareEqualExpression {
+class NotEqualTypeExpression extends CompareEqualExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -48,23 +46,24 @@ class NotEqualTypeExpression
     private ClassMapping getSubClassMapping(Val val1, Val val2, ExpContext ctx) {
         ClassMapping sub = null;
         Val val = val1 instanceof Type ? val2 : val1;
-        if (val instanceof TypeLit)
+        if (val instanceof TypeLit) {
             sub = (ClassMapping) val.getMetaData();
-        else if (val instanceof Param)
+        } else if (val instanceof Param) {
             sub = ((Param) val).getValueMetaData(ctx);
-        if (sub != null)
+        }
+        if (sub != null) {
             ctx.isVerticalStrat = sub.isVerticalStrategy();
+        }
         return sub;
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-            SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         Val val1 = getValue1();
         Val val2 = getValue2();
         ClassMapping sub = getSubClassMapping(val1, val2, ctx);
         if (ctx.isVerticalStrat) {
-            appendTo(sel, ctx, (BinaryOpExpState)state, buf, false, false);
+            appendTo(sel, ctx, (BinaryOpExpState) state, buf, false, false);
             return;
         }
 
@@ -72,28 +71,29 @@ class NotEqualTypeExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, BinaryOpExpState bstate,
-        SQLBuffer buf, boolean val1Null, boolean val2Null) {
-        if (val1Null && val2Null)
+    public void appendTo(
+            Select sel, ExpContext ctx, BinaryOpExpState bstate, SQLBuffer buf, boolean val1Null, boolean val2Null) {
+        if (val1Null && val2Null) {
             buf.append("1 <> 1");
-        else if (val1Null || val2Null) {
+        } else if (val1Null || val2Null) {
             Val val = (val1Null) ? getValue2() : getValue1();
             ExpState state = (val1Null) ? bstate.state2 : bstate.state1;
             if (!isDirectComparison()) {
                 int len = val.length(sel, ctx, state);
                 for (int i = 0; i < len; i++) {
-                    if (i > 0)
+                    if (i > 0) {
                         buf.append(" AND ");
+                    }
                     val.appendTo(sel, ctx, state, buf, i);
                     buf.append(" IS NOT ").appendValue(null);
                 }
-            } else
+            } else {
                 val.appendIsNotNull(sel, ctx, state, buf);
+            }
         } else {
             Val val1 = getValue1();
             Val val2 = getValue2();
-            if (val1.length(sel, ctx, bstate.state1) == 1
-                && val2.length(sel, ctx, bstate.state2) == 1) {
+            if (val1.length(sel, ctx, bstate.state1) == 1 && val2.length(sel, ctx, bstate.state2) == 1) {
                 ClassMapping sub = getSubClassMapping(val1, val2, ctx);
                 if (ctx.isVerticalStrat) {
                     processVerticalTypeAppend(sel, val1, val2, ctx, buf);
@@ -105,16 +105,21 @@ class NotEqualTypeExpression
                     op = "=";
                 }
 
-               ctx.store.getDBDictionary().comparison(buf, op,
-                    new FilterValueImpl(sel, ctx, bstate.state1, val1),
-                    new FilterValueImpl(sel, ctx, bstate.state2, val2));
+                ctx.store
+                        .getDBDictionary()
+                        .comparison(
+                                buf,
+                                op,
+                                new FilterValueImpl(sel, ctx, bstate.state1, val1),
+                                new FilterValueImpl(sel, ctx, bstate.state2, val2));
             } else {
-                int len = java.lang.Math.max(val1.length(sel, ctx,
-                    bstate.state1), val2.length(sel, ctx, bstate.state2));
+                int len =
+                        java.lang.Math.max(val1.length(sel, ctx, bstate.state1), val2.length(sel, ctx, bstate.state2));
                 buf.append("(");
                 for (int i = 0; i < len; i++) {
-                    if (i > 0)
+                    if (i > 0) {
                         buf.append(" OR ");
+                    }
                     val1.appendTo(sel, ctx, bstate.state1, buf, i);
                     buf.append(" <> ");
                     val2.appendTo(sel, ctx, bstate.state2, buf, i);
@@ -124,11 +129,9 @@ class NotEqualTypeExpression
         }
     }
 
-    void processVerticalTypeAppend(Select sel, Val val1, Val val2, ExpContext ctx,
-            SQLBuffer buf) {
+    void processVerticalTypeAppend(Select sel, Val val1, Val val2, ExpContext ctx, SQLBuffer buf) {
         ClassMapping sub = getSubClassMapping(val1, val2, ctx);
-        ClassMapping cm1 = (ClassMapping)((val1 instanceof Type) ? val1.getMetaData() :
-            val1.getMetaData());
+        ClassMapping cm1 = (ClassMapping) ((val1 instanceof Type) ? val1.getMetaData() : val1.getMetaData());
         if (sub != null && sub.isVerticalStrategy()) {
             ClassMetaData[] subs = cm1.getPCSubclassMetaDatas();
             List exSelectFrom = sel.getExcludedJoinedTableClassMeta();
@@ -144,9 +147,10 @@ class NotEqualTypeExpression
             }
 
             for (ClassMetaData classMetaData : subs) {
-                if (!Modifier.isAbstract(classMetaData.getDescribedType().getModifiers()) &&
-                        !selectFrom.contains(classMetaData))
+                if (!Modifier.isAbstract(classMetaData.getDescribedType().getModifiers())
+                        && !selectFrom.contains(classMetaData)) {
                     selectFrom.add(classMetaData);
+                }
             }
             buf.append("1=1");
             return;

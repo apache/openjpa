@@ -33,7 +33,5 @@ interface ResourceBundleProvider {
      * Find a ResourceBundle with the given name, locale, and class loader
      * (which may be null).
      */
-    ResourceBundle findResource(String name, Locale locale,
-        ClassLoader loader);
+    ResourceBundle findResource(String name, Locale locale, ClassLoader loader);
 }
-

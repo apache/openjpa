@@ -62,18 +62,15 @@ class TestValidationMode extends SingleEMFTestCase {
     void validationMode1() {
         getLog().trace("testValidationMode1() - Default mode is AUTO");
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple",
-                "org/apache/openjpa/persistence/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple", "org/apache/openjpa/persistence/validation/persistence.xml");
         assertNotNull(emf);
         try {
             // verify default validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.AUTO),
-                conf.getValidationMode(),
-                "Default validation mode");
+            assertEquals(String.valueOf(ValidationMode.AUTO), conf.getValidationMode(), "Default validation mode");
         } finally {
             cleanup(emf);
         }
@@ -87,18 +84,15 @@ class TestValidationMode extends SingleEMFTestCase {
     void validationMode2() {
         getLog().trace("testValidationMode1() - AUTO in persistence.xml");
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-auto-mode",
-                "org/apache/openjpa/persistence/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-auto-mode", "org/apache/openjpa/persistence/validation/persistence.xml");
         assertNotNull(emf);
         try {
             // verify expected validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.AUTO),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.AUTO), conf.getValidationMode(), "Validation mode");
         } finally {
             cleanup(emf);
         }
@@ -110,21 +104,17 @@ class TestValidationMode extends SingleEMFTestCase {
      */
     @Test
     void validationMode3() {
-        getLog().trace("testValidationMode3() - persistence.xml overrides " +
-            "Default");
+        getLog().trace("testValidationMode3() - persistence.xml overrides " + "Default");
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-none-mode",
-                "org/apache/openjpa/persistence/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-none-mode", "org/apache/openjpa/persistence/validation/persistence.xml");
         assertNotNull(emf);
         try {
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.NONE),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.NONE), conf.getValidationMode(), "Validation mode");
         } finally {
             cleanup(emf);
         }
@@ -138,26 +128,20 @@ class TestValidationMode extends SingleEMFTestCase {
      */
     @Test
     void validationMode4() {
-        getLog().trace("testValidationMode4() - persistence.xml overrides " +
-            "Default");
+        getLog().trace("testValidationMode4() - persistence.xml overrides " + "Default");
         OpenJPAEntityManagerFactorySPI emf = null;
         try {
             // create our EMF
-            emf = (OpenJPAEntityManagerFactorySPI)
-                OpenJPAPersistence.createEntityManagerFactory(
-                    "simple-callback-mode",
-                    "org/apache/openjpa/persistence/validation/persistence.xml");
+            emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "simple-callback-mode", "org/apache/openjpa/persistence/validation/persistence.xml");
             assertNotNull(emf);
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.CALLBACK),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.CALLBACK), conf.getValidationMode(), "Validation mode");
         } catch (PersistenceException e) {
             // expected when no Validation APIs or provider are available
-            getLog().trace("testValidationMode4() - caught expected " +
-                "exception", e);
+            getLog().trace("testValidationMode4() - caught expected " + "exception", e);
         } finally {
             cleanup(emf);
         }
@@ -172,24 +156,19 @@ class TestValidationMode extends SingleEMFTestCase {
         getLog().trace("testValidationMode5() - Map(NONE) overrides default");
 
         // create the Map to test overrides
-        Map<String,String> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.mode",
-            String.valueOf(ValidationMode.NONE));
+        Map<String, String> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.mode", String.valueOf(ValidationMode.NONE));
 
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple",
-                "org/apache/openjpa/persistence/validation/persistence.xml",
-            props);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple", "org/apache/openjpa/persistence/validation/persistence.xml", props);
         assertNotNull(emf);
         try {
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.NONE),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.NONE), conf.getValidationMode(), "Validation mode");
         } finally {
             cleanup(emf);
         }
@@ -201,28 +180,22 @@ class TestValidationMode extends SingleEMFTestCase {
      */
     @Test
     void validationMode6() {
-        getLog().trace("testValidationMode6() - Map(NONE) overrides PU " +
-            "provided mode=callback");
+        getLog().trace("testValidationMode6() - Map(NONE) overrides PU " + "provided mode=callback");
 
         // create the Map to test overrides
-        Map<String,String> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.mode",
-            String.valueOf(ValidationMode.NONE));
+        Map<String, String> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.mode", String.valueOf(ValidationMode.NONE));
 
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-callback-mode",
-                "org/apache/openjpa/persistence/validation/persistence.xml",
-            props);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-callback-mode", "org/apache/openjpa/persistence/validation/persistence.xml", props);
         assertNotNull(emf);
         try {
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.NONE),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.NONE), conf.getValidationMode(), "Validation mode");
         } finally {
             cleanup(emf);
         }
@@ -234,28 +207,22 @@ class TestValidationMode extends SingleEMFTestCase {
      */
     @Test
     void validationMode7() {
-        getLog().trace("testValidationMode7() - Map(ValidationMode.NONE) " +
-            "overrides PU provided mode=callback");
+        getLog().trace("testValidationMode7() - Map(ValidationMode.NONE) " + "overrides PU provided mode=callback");
 
         // create the Map to test overrides
-        Map<String,Object> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.mode",
-            ValidationMode.NONE);
+        Map<String, Object> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.mode", ValidationMode.NONE);
 
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-callback-mode",
-                "org/apache/openjpa/persistence/validation/persistence.xml",
-            props);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-callback-mode", "org/apache/openjpa/persistence/validation/persistence.xml", props);
         assertNotNull(emf);
         try {
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.NONE),
-                conf.getValidationMode(),
-                "Validation mode");
+            assertEquals(String.valueOf(ValidationMode.NONE), conf.getValidationMode(), "Validation mode");
         } finally {
             cleanup(emf);
         }
@@ -269,23 +236,21 @@ class TestValidationMode extends SingleEMFTestCase {
     void uniqueLifecycleManager() {
         getLog().trace("testUniqueLifecycleManager() - Life cycle event tests");
         // create our EMF
-        Map<String,String> prop = new HashMap<>();
+        Map<String, String> prop = new HashMap<>();
         prop.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true)");
-//        prop.put("openjpa.Compatibility", "SingletonLifecycleEventManager=true");
+        //        prop.put("openjpa.Compatibility", "SingletonLifecycleEventManager=true");
 
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple",
-                "org/apache/openjpa/persistence/validation/persistence.xml",
-                prop);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple", "org/apache/openjpa/persistence/validation/persistence.xml", prop);
         assertNotNull(emf);
         try {
             final OpenJPAEntityManagerSPI em = emf.createEntityManager();
             final OpenJPAEntityManagerSPI em2 = emf.createEntityManager();
             UniqueLifecycleListener l1 = new UniqueLifecycleListener();
             UniqueLifecycleListener l2 = new UniqueLifecycleListener();
-            em.addLifecycleListener(l1, (Class<?>[])null);
-            em2.addLifecycleListener(l2, (Class<?>[])null);
+            em.addLifecycleListener(l1, (Class<?>[]) null);
+            em2.addLifecycleListener(l2, (Class<?>[]) null);
 
             l1.assertCounts(0, 0, 0, 0);
             l2.assertCounts(0, 0, 0, 0);
@@ -357,5 +322,4 @@ class TestValidationMode extends SingleEMFTestCase {
         clear(emf);
         closeEMF(emf);
     }
-
 }

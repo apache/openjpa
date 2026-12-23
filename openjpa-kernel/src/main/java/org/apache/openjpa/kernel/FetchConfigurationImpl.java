@@ -58,8 +58,7 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public class FetchConfigurationImpl
-    implements FetchConfiguration, Cloneable {
+public class FetchConfigurationImpl implements FetchConfiguration, Cloneable {
 
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(FetchConfigurationImpl.class);
@@ -71,21 +70,21 @@ public class FetchConfigurationImpl
      * Also some keys are registered in <code>jakarta.persistence</code> namespace.
      */
     static {
-            String[] prefixes = {"openjpa.FetchPlan", "openjpa"};
-            Class<?> target = FetchConfiguration.class;
-            populateHintSetter(target, "ExtendedPathLookup", boolean.class, prefixes);
-            populateHintSetter(target, "FetchBatchSize", int.class, prefixes);
-            populateHintSetter(target, "FlushBeforeQueries", int.class, prefixes);
-            populateHintSetter(target, "LockScope", int.class, prefixes);
-            populateHintSetter(target, "LockTimeout", int.class, prefixes);
-            populateHintSetter(target, "setLockTimeout", "timeout", int.class, "jakarta.persistence.lock");
-            populateHintSetter(target, "MaxFetchDepth", int.class, prefixes);
-            populateHintSetter(target, "QueryTimeout", int.class, prefixes);
-            populateHintSetter(target, "setQueryTimeout", "timeout", int.class, "jakarta.persistence.query");
-            populateHintSetter(target, "ReadLockLevel", int.class, prefixes);
-            populateHintSetter(target, "setReadLockLevel", "ReadLockMode", int.class, prefixes);
-            populateHintSetter(target, "WriteLockLevel", int.class, prefixes);
-            populateHintSetter(target, "setWriteLockLevel", "WriteLockMode", int.class, prefixes);
+        String[] prefixes = {"openjpa.FetchPlan", "openjpa"};
+        Class<?> target = FetchConfiguration.class;
+        populateHintSetter(target, "ExtendedPathLookup", boolean.class, prefixes);
+        populateHintSetter(target, "FetchBatchSize", int.class, prefixes);
+        populateHintSetter(target, "FlushBeforeQueries", int.class, prefixes);
+        populateHintSetter(target, "LockScope", int.class, prefixes);
+        populateHintSetter(target, "LockTimeout", int.class, prefixes);
+        populateHintSetter(target, "setLockTimeout", "timeout", int.class, "jakarta.persistence.lock");
+        populateHintSetter(target, "MaxFetchDepth", int.class, prefixes);
+        populateHintSetter(target, "QueryTimeout", int.class, prefixes);
+        populateHintSetter(target, "setQueryTimeout", "timeout", int.class, "jakarta.persistence.query");
+        populateHintSetter(target, "ReadLockLevel", int.class, prefixes);
+        populateHintSetter(target, "setReadLockLevel", "ReadLockMode", int.class, prefixes);
+        populateHintSetter(target, "WriteLockLevel", int.class, prefixes);
+        populateHintSetter(target, "setWriteLockLevel", "WriteLockMode", int.class, prefixes);
     }
 
     /**
@@ -96,7 +95,7 @@ public class FetchConfigurationImpl
      * @param type the value argument type of the target setter method.
      * @param prefixes the prefixes will be added to the simple hint name.
      */
-    protected static void populateHintSetter(Class<?> target, String hint, Class<?> type, String...prefixes) {
+    protected static void populateHintSetter(Class<?> target, String hint, Class<?> type, String... prefixes) {
         populateHintSetter(target, "set" + hint, hint, type, prefixes);
     }
 
@@ -109,8 +108,8 @@ public class FetchConfigurationImpl
      * @param type the value argument type of the target setter method.
      * @param prefixes the prefixes will be added to the simple hint name.
      */
-    protected static void populateHintSetter(Class<?> target, String method, String hint, Class<?> type,
-            String...prefixes) {
+    protected static void populateHintSetter(
+            Class<?> target, String method, String hint, Class<?> type, String... prefixes) {
         try {
             Method setter = target.getMethod(method, type);
             for (String prefix : prefixes) {
@@ -125,9 +124,7 @@ public class FetchConfigurationImpl
     /**
      * Configurable state shared throughout a traversal chain.
      */
-    protected static class ConfigurationState
-        implements Serializable
-    {
+    protected static class ConfigurationState implements Serializable {
 
         private static final long serialVersionUID = 1L;
         public transient StoreContext ctx = null;
@@ -156,9 +153,10 @@ public class FetchConfigurationImpl
          * The attributes the current graph contributed to {@link #fields}, so a later graph can withdraw them.
          */
         public Set<String> graphFields = null;
+
         public Set<Class<?>> rootClasses;
         public Set<Object> rootInstances;
-        public Map<String,Object> hints = null;
+        public Map<String, Object> hints = null;
         public boolean fetchGroupContainsDefault = false;
         public boolean fetchGroupContainsAll = false;
         public boolean fetchGroupIsPUDefault = false;
@@ -177,6 +175,7 @@ public class FetchConfigurationImpl
      * {@link #_fromField}, cached because it is consulted for every field of every select.
      */
     private String _path;
+
     private String _directRelationOwner;
     private boolean _load = true;
     private int _availableRecursion;
@@ -199,11 +198,13 @@ public class FetchConfigurationImpl
     @Override
     public void setContext(StoreContext ctx) {
         // can't reset non-null context to another context
-        if (ctx != null && _state.ctx != null && ctx != _state.ctx)
+        if (ctx != null && _state.ctx != null && ctx != _state.ctx) {
             throw new InternalException();
+        }
         _state.ctx = ctx;
-        if (ctx == null)
+        if (ctx == null) {
             return;
+        }
 
         // initialize to conf info
         OpenJPAConfiguration conf = ctx.getConfiguration();
@@ -275,17 +276,20 @@ public class FetchConfigurationImpl
         _state.writeLockLevel = fetch.getWriteLockLevel();
     }
 
-
     void copyHints(FetchConfiguration fetch) {
-        if (!(fetch instanceof FetchConfigurationImpl))
+        if (!(fetch instanceof FetchConfigurationImpl)) {
             return;
-        FetchConfigurationImpl from = (FetchConfigurationImpl)fetch;
-        if (from._state == null || from._state.hints == null)
+        }
+        FetchConfigurationImpl from = (FetchConfigurationImpl) fetch;
+        if (from._state == null || from._state.hints == null) {
             return;
-        if (this._state == null)
+        }
+        if (this._state == null) {
             return;
-        if (this._state.hints == null)
+        }
+        if (this._state.hints == null) {
             this._state.hints = new HashMap<>();
+        }
         this._state.hints.putAll(from._state.hints);
     }
 
@@ -296,10 +300,12 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setFetchBatchSize(int fetchBatchSize) {
-        if (fetchBatchSize == DEFAULT && _state.ctx != null)
+        if (fetchBatchSize == DEFAULT && _state.ctx != null) {
             fetchBatchSize = _state.ctx.getConfiguration().getFetchBatchSize();
-        if (fetchBatchSize != DEFAULT)
+        }
+        if (fetchBatchSize != DEFAULT) {
             _state.fetchBatchSize = fetchBatchSize;
+        }
         return this;
     }
 
@@ -310,13 +316,14 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setMaxFetchDepth(int depth) {
-        if (depth == DEFAULT && _state.ctx != null)
+        if (depth == DEFAULT && _state.ctx != null) {
             depth = _state.ctx.getConfiguration().getMaxFetchDepth();
-        if (depth != DEFAULT)
-        {
+        }
+        if (depth != DEFAULT) {
             _state.maxFetchDepth = depth;
-            if (_parent == null)
+            if (_parent == null) {
                 _availableDepth = depth;
+            }
         }
         return this;
     }
@@ -351,42 +358,43 @@ public class FetchConfigurationImpl
     @Override
     public FetchConfiguration setFlushBeforeQueries(int flush) {
         if (flush != DEFAULT
-            && flush != QueryFlushModes.FLUSH_TRUE
-            && flush != QueryFlushModes.FLUSH_FALSE
-            && flush != QueryFlushModes.FLUSH_WITH_CONNECTION)
-            throw new IllegalArgumentException(_loc.get(
-                "bad-flush-before-queries", flush).getMessage());
+                && flush != QueryFlushModes.FLUSH_TRUE
+                && flush != QueryFlushModes.FLUSH_FALSE
+                && flush != QueryFlushModes.FLUSH_WITH_CONNECTION) {
+            throw new IllegalArgumentException(
+                    _loc.get("bad-flush-before-queries", flush).getMessage());
+        }
 
-        if (flush == DEFAULT && _state.ctx != null)
-            _state.flushQuery = _state.ctx.getConfiguration().
-                getFlushBeforeQueriesConstant();
-        else if (flush != DEFAULT)
+        if (flush == DEFAULT && _state.ctx != null) {
+            _state.flushQuery = _state.ctx.getConfiguration().getFlushBeforeQueriesConstant();
+        } else if (flush != DEFAULT) {
             _state.flushQuery = flush;
+        }
         return this;
     }
 
     @Override
     public Set<String> getFetchGroups() {
-        if (_state.fetchGroups == null) return Collections.emptySet();
+        if (_state.fetchGroups == null) {
+            return Collections.emptySet();
+        }
         return _state.fetchGroups;
     }
 
     @Override
     public boolean hasFetchGroup(String group) {
         return _state.fetchGroups != null
-            && (_state.fetchGroups.contains(group)
-            || _state.fetchGroups.contains(FetchGroup.NAME_ALL));
+                && (_state.fetchGroups.contains(group) || _state.fetchGroups.contains(FetchGroup.NAME_ALL));
     }
 
-     public boolean hasFetchGroupDefault() {
-         // Fetch group All includes fetch group Default by definition
-         return _state.fetchGroupContainsDefault ||
-             _state.fetchGroupContainsAll;
-     }
+    public boolean hasFetchGroupDefault() {
+        // Fetch group All includes fetch group Default by definition
+        return _state.fetchGroupContainsDefault || _state.fetchGroupContainsAll;
+    }
 
-     public boolean hasFetchGroupAll() {
-         return _state.fetchGroupContainsAll;
-     }
+    public boolean hasFetchGroupAll() {
+        return _state.fetchGroupContainsAll;
+    }
 
     @Override
     public FetchConfiguration addFetchGroup(String name) {
@@ -394,19 +402,22 @@ public class FetchConfigurationImpl
     }
 
     private FetchConfiguration addFetchGroup(String name, boolean recomputeIsDefault) {
-        if (StringUtil.isEmpty(name))
+        if (StringUtil.isEmpty(name)) {
             throw new UserException(_loc.get("null-fg"));
+        }
 
         lock();
         try {
-            if (_state.fetchGroups == null)
+            if (_state.fetchGroups == null) {
                 _state.fetchGroups = new HashSet<>();
+            }
             _state.fetchGroups.add(name);
 
-            if (FetchGroup.NAME_ALL.equals(name))
+            if (FetchGroup.NAME_ALL.equals(name)) {
                 _state.fetchGroupContainsAll = true;
-            else if (FetchGroup.NAME_DEFAULT.equals(name))
+            } else if (FetchGroup.NAME_DEFAULT.equals(name)) {
                 _state.fetchGroupContainsDefault = true;
+            }
         } finally {
             if (recomputeIsDefault) {
                 verifyDefaultPUFetchGroups();
@@ -418,10 +429,12 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration addFetchGroups(Collection<String> groups) {
-        if (groups == null || groups.isEmpty())
+        if (groups == null || groups.isEmpty()) {
             return this;
-        for (String group : groups)
+        }
+        for (String group : groups) {
             addFetchGroup(group, false);
+        }
 
         verifyDefaultPUFetchGroups();
         return this;
@@ -437,10 +450,11 @@ public class FetchConfigurationImpl
         try {
             if (_state.fetchGroups != null) {
                 _state.fetchGroups.remove(group);
-                if (FetchGroup.NAME_ALL.equals(group))
+                if (FetchGroup.NAME_ALL.equals(group)) {
                     _state.fetchGroupContainsAll = false;
-                else if (FetchGroup.NAME_DEFAULT.equals(group))
+                } else if (FetchGroup.NAME_DEFAULT.equals(group)) {
                     _state.fetchGroupContainsDefault = false;
+                }
             }
         } finally {
             if (recomputeIsDefault) {
@@ -455,9 +469,11 @@ public class FetchConfigurationImpl
     public FetchConfiguration removeFetchGroups(Collection<String> groups) {
         lock();
         try {
-            if (_state.fetchGroups != null && groups != null)
-                for (String group : groups)
+            if (_state.fetchGroups != null && groups != null) {
+                for (String group : groups) {
                     removeFetchGroup(group, false);
+                }
+            }
         } finally {
             verifyDefaultPUFetchGroups();
             unlock();
@@ -497,8 +513,9 @@ public class FetchConfigurationImpl
         String[] fetchGroupList = _state.ctx.getConfiguration().getFetchGroupsList();
         clearFetchGroups((fetchGroupList == null || fetchGroupList.length == 0));
 
-        if (_state.ctx != null)
+        if (_state.ctx != null) {
             addFetchGroups(Arrays.asList(fetchGroupList));
+        }
 
         verifyDefaultPUFetchGroups();
 
@@ -516,7 +533,8 @@ public class FetchConfigurationImpl
         }
 
         if (_state.fetchGroups != null && _state.ctx != null) {
-            List<String> defaultPUFetchGroups = Arrays.asList(_state.ctx.getConfiguration().getFetchGroupsList());
+            List<String> defaultPUFetchGroups =
+                    Arrays.asList(_state.ctx.getConfiguration().getFetchGroupsList());
             if (_state.fetchGroups.size() != defaultPUFetchGroups.size()) {
                 return;
             }
@@ -548,7 +566,9 @@ public class FetchConfigurationImpl
 
     @Override
     public Set<String> getFields() {
-        if (_state.fields == null) return Collections.emptySet();
+        if (_state.fields == null) {
+            return Collections.emptySet();
+        }
         return _state.fields;
     }
 
@@ -559,13 +579,15 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration addField(String field) {
-        if (StringUtil.isEmpty(field))
+        if (StringUtil.isEmpty(field)) {
             throw new UserException(_loc.get("null-field"));
+        }
 
         lock();
         try {
-            if (_state.fields == null)
+            if (_state.fields == null) {
                 _state.fields = new HashSet<>();
+            }
             _state.fields.add(field);
             _state.fetchGroupIsPUDefault = false;
         } finally {
@@ -576,13 +598,15 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration addFields(Collection<String> fields) {
-        if (fields == null || fields.isEmpty())
+        if (fields == null || fields.isEmpty()) {
             return this;
+        }
 
         lock();
         try {
-            if (_state.fields == null)
+            if (_state.fields == null) {
                 _state.fields = new HashSet<>();
+            }
             _state.fields.addAll(fields);
         } finally {
             verifyDefaultPUFetchGroups();
@@ -598,7 +622,7 @@ public class FetchConfigurationImpl
             if (_state.fields != null) {
                 _state.fields.remove(field);
 
-                if (_state.fields.size() == 0) {
+                if (_state.fields.isEmpty()) {
                     verifyDefaultPUFetchGroups();
                 }
             }
@@ -612,8 +636,9 @@ public class FetchConfigurationImpl
     public FetchConfiguration removeFields(Collection<String> fields) {
         lock();
         try {
-            if (_state.fields != null)
+            if (_state.fields != null) {
                 _state.fields.removeAll(fields);
+            }
         } finally {
             unlock();
         }
@@ -624,8 +649,9 @@ public class FetchConfigurationImpl
     public FetchConfiguration clearFields() {
         lock();
         try {
-            if (_state.fields != null)
+            if (_state.fields != null) {
                 _state.fields.clear();
+            }
         } finally {
             verifyDefaultPUFetchGroups();
             unlock();
@@ -660,12 +686,12 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setLockTimeout(int timeout) {
-        if (timeout == DEFAULT && _state.ctx != null)
+        if (timeout == DEFAULT && _state.ctx != null) {
             _state.lockTimeout = _state.ctx.getConfiguration().getLockTimeout();
-        else if (timeout != DEFAULT) {
+        } else if (timeout != DEFAULT) {
             if (timeout < -1) {
-                throw new IllegalArgumentException(_loc.get("invalid-timeout",
-                    timeout).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get("invalid-timeout", timeout).getMessage());
             } else {
                 _state.lockTimeout = timeout;
             }
@@ -680,13 +706,12 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setQueryTimeout(int timeout) {
-        if (timeout == DEFAULT && _state.ctx != null)
-            _state.queryTimeout = _state.ctx.getConfiguration().
-                getQueryTimeout();
-        else if (timeout != DEFAULT) {
+        if (timeout == DEFAULT && _state.ctx != null) {
+            _state.queryTimeout = _state.ctx.getConfiguration().getQueryTimeout();
+        } else if (timeout != DEFAULT) {
             if (timeout < -1) {
-                throw new IllegalArgumentException(_loc.get("invalid-timeout",
-                    timeout).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get("invalid-timeout", timeout).getMessage());
             } else {
                 _state.queryTimeout = timeout;
             }
@@ -701,15 +726,14 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setLockScope(int scope) {
-        if (scope != DEFAULT
-                && scope != LockScopes.LOCKSCOPE_NORMAL
-                && scope != LockScopes.LOCKSCOPE_EXTENDED)
-                throw new IllegalArgumentException(_loc.get(
-                    "bad-lock-scope", scope).getMessage());
-        if (scope == DEFAULT )
+        if (scope != DEFAULT && scope != LockScopes.LOCKSCOPE_NORMAL && scope != LockScopes.LOCKSCOPE_EXTENDED) {
+            throw new IllegalArgumentException(_loc.get("bad-lock-scope", scope).getMessage());
+        }
+        if (scope == DEFAULT) {
             _state.lockScope = LOCKSCOPE_NORMAL;
-        else
+        } else {
             _state.lockScope = scope;
+        }
         return this;
     }
 
@@ -720,30 +744,31 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setReadLockLevel(int level) {
-        if (_state.ctx == null)
+        if (_state.ctx == null) {
             return this;
+        }
 
         if (level != DEFAULT
-            && level != LockLevels.LOCK_NONE
-            && level != LockLevels.LOCK_READ
-            && level != MixedLockLevels.LOCK_OPTIMISTIC
-            && level != LockLevels.LOCK_WRITE
-            && level != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_READ
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT)
-            throw new IllegalArgumentException(_loc.get(
-                "bad-lock-level", level).getMessage());
+                && level != LockLevels.LOCK_NONE
+                && level != LockLevels.LOCK_READ
+                && level != MixedLockLevels.LOCK_OPTIMISTIC
+                && level != LockLevels.LOCK_WRITE
+                && level != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_READ
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT) {
+            throw new IllegalArgumentException(_loc.get("bad-lock-level", level).getMessage());
+        }
 
         // no transaction check here: a query may be given a read lock level
         // outside a transaction, the check is done when the query is executed
         lock();
         try {
-            if (level == DEFAULT)
-                _state.readLockLevel = _state.ctx.getConfiguration().
-                    getReadLockLevelConstant();
-            else
+            if (level == DEFAULT) {
+                _state.readLockLevel = _state.ctx.getConfiguration().getReadLockLevelConstant();
+            } else {
                 _state.readLockLevel = level;
+            }
         } finally {
             unlock();
         }
@@ -757,29 +782,30 @@ public class FetchConfigurationImpl
 
     @Override
     public FetchConfiguration setWriteLockLevel(int level) {
-        if (_state.ctx == null)
+        if (_state.ctx == null) {
             return this;
+        }
 
         if (level != DEFAULT
-            && level != LockLevels.LOCK_NONE
-            && level != LockLevels.LOCK_READ
-            && level != MixedLockLevels.LOCK_OPTIMISTIC
-            && level != LockLevels.LOCK_WRITE
-            && level != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_READ
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
-            && level != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT)
-            throw new IllegalArgumentException(_loc.get(
-                "bad-lock-level", level).getMessage());
+                && level != LockLevels.LOCK_NONE
+                && level != LockLevels.LOCK_READ
+                && level != MixedLockLevels.LOCK_OPTIMISTIC
+                && level != LockLevels.LOCK_WRITE
+                && level != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_READ
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
+                && level != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT) {
+            throw new IllegalArgumentException(_loc.get("bad-lock-level", level).getMessage());
+        }
 
         lock();
         try {
             assertActiveTransaction();
-            if (level == DEFAULT)
-                _state.writeLockLevel = _state.ctx.getConfiguration().
-                    getWriteLockLevelConstant();
-            else
+            if (level == DEFAULT) {
+                _state.writeLockLevel = _state.ctx.getConfiguration().getWriteLockLevelConstant();
+            } else {
                 _state.writeLockLevel = level;
+            }
         } finally {
             unlock();
         }
@@ -788,12 +814,15 @@ public class FetchConfigurationImpl
 
     @Override
     public ResultList<?> newResultList(ResultObjectProvider rop) {
-        if (rop instanceof ListResultObjectProvider)
+        if (rop instanceof ListResultObjectProvider) {
             return new SimpleResultList(rop);
-        if (_state.fetchBatchSize < 0)
+        }
+        if (_state.fetchBatchSize < 0) {
             return new EagerResultList(rop);
-        if (rop.supportsRandomAccess())
+        }
+        if (rop.supportsRandomAccess()) {
             return new SimpleResultList(rop);
+        }
         return new WindowResultList(rop);
     }
 
@@ -801,8 +830,9 @@ public class FetchConfigurationImpl
      * Throw an exception if no transaction is active.
      */
     private void assertActiveTransaction() {
-        if (!isActiveTransaction())
+        if (!isActiveTransaction()) {
             throw new NoTransactionException(_loc.get("not-active"));
+        }
     }
 
     private boolean isActiveTransaction() {
@@ -816,9 +846,10 @@ public class FetchConfigurationImpl
      *
      */
     @Override
-    public Map<String,Object> getHints() {
-        if (_state.hints == null)
+    public Map<String, Object> getHints() {
+        if (_state.hints == null) {
             return Collections.emptyMap();
+        }
         return Collections.unmodifiableMap(_state.hints);
     }
 
@@ -833,9 +864,10 @@ public class FetchConfigurationImpl
     /**
      * Removes the given keys and their hint value.
      */
-    public void removeHint(String...keys) {
-        if (keys == null || _state.hints == null )
+    public void removeHint(String... keys) {
+        if (keys == null || _state.hints == null) {
             return;
+        }
         for (String key : keys) {
             _state.hints.remove(key);
         }
@@ -875,21 +907,23 @@ public class FetchConfigurationImpl
      */
     @Override
     public void setHint(String key, Object value, Object original) {
-        if (key == null)
+        if (key == null) {
             return;
+        }
         if (_hintSetters.containsKey(key)) {
             Method setter = _hintSetters.get(key);
             String methodName = setter.getName();
             try {
                 if ("setReadLockLevel".equals(methodName) && !isActiveTransaction()) {
-                    _state.readLockLevel = (Integer)value;
+                    _state.readLockLevel = (Integer) value;
                 } else if ("setWriteLockLevel".equals(methodName) && !isActiveTransaction()) {
-                    _state.writeLockLevel = (Integer)value;
+                    _state.writeLockLevel = (Integer) value;
                 } else {
                     setter.invoke(this, Filters.convertToMatchMethodArgument(value, setter));
                 }
             } catch (Exception e) {
-                String message = _loc.get("bad-hint-value", key, toString(value), toString(original)).getMessage();
+                String message = _loc.get("bad-hint-value", key, toString(value), toString(original))
+                        .getMessage();
                 if (e instanceof IllegalArgumentException) {
                     throw new IllegalArgumentException(message);
                 }
@@ -902,8 +936,9 @@ public class FetchConfigurationImpl
     private void addHint(String name, Object value) {
         lock();
         try {
-            if (_state.hints == null)
+            if (_state.hints == null) {
                 _state.hints = new HashMap<>();
+            }
             _state.hints.put(name, value);
         } finally {
             unlock();
@@ -921,7 +956,9 @@ public class FetchConfigurationImpl
 
     @Override
     public Set<Class<?>> getRootClasses() {
-        if (_state.rootClasses == null) return Collections.emptySet();
+        if (_state.rootClasses == null) {
+            return Collections.emptySet();
+        }
         return _state.rootClasses;
     }
 
@@ -929,13 +966,15 @@ public class FetchConfigurationImpl
     public FetchConfiguration setRootClasses(Collection<Class<?>> classes) {
         lock();
         try {
-            if (_state.rootClasses != null)
+            if (_state.rootClasses != null) {
                 _state.rootClasses.clear();
+            }
             if (classes != null && !classes.isEmpty()) {
-                if (_state.rootClasses == null)
+                if (_state.rootClasses == null) {
                     _state.rootClasses = new HashSet<>(classes);
-                else
+                } else {
                     _state.rootClasses.addAll(classes);
+                }
             }
         } finally {
             unlock();
@@ -945,7 +984,9 @@ public class FetchConfigurationImpl
 
     @Override
     public Set<Object> getRootInstances() {
-        if (_state.rootInstances == null) return Collections.emptySet();
+        if (_state.rootInstances == null) {
+            return Collections.emptySet();
+        }
         return _state.rootInstances;
     }
 
@@ -953,8 +994,9 @@ public class FetchConfigurationImpl
     public FetchConfiguration setRootInstances(Collection<?> instances) {
         lock();
         try {
-            if (_state.rootInstances != null)
+            if (_state.rootInstances != null) {
                 _state.rootInstances.clear();
+            }
             if (instances != null && !instances.isEmpty()) {
                 if (_state.rootInstances == null) {
                     _state.rootInstances = new HashSet<>(instances);
@@ -970,14 +1012,16 @@ public class FetchConfigurationImpl
 
     @Override
     public void lock() {
-        if (_state.ctx != null)
+        if (_state.ctx != null) {
             _state.ctx.lock();
+        }
     }
 
     @Override
     public void unlock() {
-        if (_state.ctx != null)
+        if (_state.ctx != null) {
             _state.ctx.unlock();
+        }
     }
 
     /////////////
@@ -986,27 +1030,33 @@ public class FetchConfigurationImpl
 
     @Override
     public int requiresFetch(FieldMetaData fm) {
-        if (!includes(fm))
+        if (!includes(fm)) {
             return FETCH_NONE;
+        }
 
         Class<?> type = fm.getRelationType();
-        if (type == null)
+        if (type == null) {
             return FETCH_LOAD;
-        if (_availableDepth == 0)
+        }
+        if (_availableDepth == 0) {
             return FETCH_NONE;
+        }
 
         // we can skip calculating recursion depth if this is a top-level conf:
         // the field is in our fetch groups, so can't possibly not select
-        if (_parent == null)
+        if (_parent == null) {
             return FETCH_LOAD;
+        }
 
         String fieldName = fm.getFullName(false);
         int rdepth = getAvailableRecursionDepth(fm, type, fieldName, false);
-        if (rdepth != FetchGroup.DEPTH_INFINITE && rdepth <= 0)
+        if (rdepth != FetchGroup.DEPTH_INFINITE && rdepth <= 0) {
             return FETCH_NONE;
+        }
 
-        if (Objects.equals(_directRelationOwner, fieldName))
+        if (Objects.equals(_directRelationOwner, fieldName)) {
             return FETCH_REF;
+        }
         return FETCH_LOAD;
     }
 
@@ -1018,8 +1068,9 @@ public class FetchConfigurationImpl
     @Override
     public FetchConfiguration traverse(FieldMetaData fm) {
         Class<?> type = fm.getRelationType();
-        if (type == null)
+        if (type == null) {
             return this;
+        }
 
         FetchConfigurationImpl clone = newInstance(_state);
         clone._parent = this;
@@ -1027,14 +1078,16 @@ public class FetchConfigurationImpl
         clone._fromField = fm.getFullName(false);
         clone._fromType = type;
         clone._availableRecursion = getAvailableRecursionDepth(fm, type, fm.getFullName(false), true);
-        if (Objects.equals(_directRelationOwner, fm.getFullName(false)))
+        if (Objects.equals(_directRelationOwner, fm.getFullName(false))) {
             clone._load = false;
-        else
+        } else {
             clone._load = _load;
+        }
 
         FieldMetaData owner = fm.getMappedByMetaData();
-        if (owner != null && owner.getTypeCode() == JavaTypes.PC)
+        if (owner != null && owner.getTypeCode() == JavaTypes.PC) {
             clone._directRelationOwner = owner.getFullName(false);
+        }
 
         return clone;
     }
@@ -1044,14 +1097,17 @@ public class FetchConfigurationImpl
      */
     private boolean includes(FieldMetaData fmd) {
         if ((hasFetchGroupDefault() && isInDefaultFetchGroup(fmd))
-        || hasFetchGroupAll()
-        || hasField(fmd.getFullName(false))
-        || hasExtendedLookupPath(fmd))
+                || hasFetchGroupAll()
+                || hasField(fmd.getFullName(false))
+                || hasExtendedLookupPath(fmd)) {
             return true;
+        }
         String[] fgs = fmd.getCustomFetchGroups();
-        for (String fg : fgs)
-            if (hasFetchGroup(fg))
+        for (String fg : fgs) {
+            if (hasFetchGroup(fg)) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -1131,9 +1187,7 @@ public class FetchConfigurationImpl
 
     private boolean hasExtendedLookupPath(FieldMetaData fmd) {
         return getExtendedPathLookup()
-            && (hasField(fmd.getRealName())
-                || (_fromField != null
-                && hasField(_fromField + "." + fmd.getName())));
+                && (hasField(fmd.getRealName()) || (_fromField != null && hasField(_fromField + "." + fmd.getName())));
     }
 
     /**
@@ -1142,21 +1196,21 @@ public class FetchConfigurationImpl
      *
      * @param traverse whether we're traversing the field
      */
-    private int getAvailableRecursionDepth(FieldMetaData fm, Class<?> type, String fromField,
-        boolean traverse) {
+    private int getAvailableRecursionDepth(FieldMetaData fm, Class<?> type, String fromField, boolean traverse) {
         // see if there's a previous limit
         int avail = Integer.MIN_VALUE;
         for (FetchConfigurationImpl f = this; f != null; f = f._parent) {
-            if (Objects.equals(f._fromField, fromField)
-                && ImplHelper.isAssignable(f._fromType, type)) {
+            if (Objects.equals(f._fromField, fromField) && ImplHelper.isAssignable(f._fromType, type)) {
                 avail = f._availableRecursion;
-                if (traverse)
+                if (traverse) {
                     avail = reduce(avail);
+                }
                 break;
             }
         }
-        if (avail == 0)
+        if (avail == 0) {
             return 0;
+        }
 
         // calculate fetch groups max
         ClassMetaData meta = fm.getDefiningMetaData();
@@ -1166,41 +1220,45 @@ public class FetchConfigurationImpl
         }
         String[] groups = fm.getCustomFetchGroups();
         int cur;
-        for (int i = 0; max != FetchGroup.DEPTH_INFINITE
-            && i < groups.length; i++) {
+        for (int i = 0; max != FetchGroup.DEPTH_INFINITE && i < groups.length; i++) {
             // ignore custom groups that are inactive in this configuration
-            if (!this.hasFetchGroup(groups[i])) continue;
+            if (!this.hasFetchGroup(groups[i])) {
+                continue;
+            }
             cur = meta.getFetchGroup(groups[i]).getRecursionDepth(fm);
-            if (cur == FetchGroup.DEPTH_INFINITE || cur > max)
+            if (cur == FetchGroup.DEPTH_INFINITE || cur > max) {
                 max = cur;
+            }
         }
         // reduce max if we're traversing a self-type relation
-        if (traverse && max != Integer.MIN_VALUE
-            && ImplHelper.isAssignable(meta.getDescribedType(), type))
+        if (traverse && max != Integer.MIN_VALUE && ImplHelper.isAssignable(meta.getDescribedType(), type)) {
             max = reduce(max);
+        }
 
         // take min/defined of previous avail and fetch group max
         if (avail == Integer.MIN_VALUE && max == Integer.MIN_VALUE) {
             int def = FetchGroup.RECURSION_DEPTH_DEFAULT;
-            return (traverse && ImplHelper.isAssignable(
-                    meta.getDescribedType(), type)) ? def - 1 : def;
+            return (traverse && ImplHelper.isAssignable(meta.getDescribedType(), type)) ? def - 1 : def;
         }
-        if (avail == Integer.MIN_VALUE || avail == FetchGroup.DEPTH_INFINITE)
+        if (avail == Integer.MIN_VALUE || avail == FetchGroup.DEPTH_INFINITE) {
             return max;
-        if (max == Integer.MIN_VALUE || max == FetchGroup.DEPTH_INFINITE)
+        }
+        if (max == Integer.MIN_VALUE || max == FetchGroup.DEPTH_INFINITE) {
             return avail;
+        }
         return Math.min(max, avail);
     }
-
 
     /**
      * Reduce the given logical depth by 1.
      */
     private static int reduce(int d) {
-        if (d == 0)
+        if (d == 0) {
             return 0;
-        if (d != FetchGroup.DEPTH_INFINITE)
+        }
+        if (d != FetchGroup.DEPTH_INFINITE) {
             d--;
+        }
         return d;
     }
 
@@ -1237,33 +1295,36 @@ public class FetchConfigurationImpl
     }
 
     List<FetchConfigurationImpl> getPath() {
-        if (isRoot())
+        if (isRoot()) {
             return Collections.emptyList();
+        }
         return trackPath(new ArrayList<>());
     }
 
     List<FetchConfigurationImpl> trackPath(List<FetchConfigurationImpl> path) {
-        if (_parent != null)
+        if (_parent != null) {
             _parent.trackPath(path);
+        }
         path.add(this);
         return path;
     }
 
     @Override
     public String toString() {
-        return "FetchConfiguration@" + System.identityHashCode(this)
-            + " (" + _availableDepth + ")" + getPathString();
+        return "FetchConfiguration@" + System.identityHashCode(this) + " (" + _availableDepth + ")" + getPathString();
     }
 
     private String getPathString() {
         List<FetchConfigurationImpl> path = getPath();
-        if (path.isEmpty())
+        if (path.isEmpty()) {
             return "";
-        StringBuilder buf = new StringBuilder().append (": ");
-        for (Iterator<FetchConfigurationImpl> itr = path.iterator(); itr.hasNext();) {
+        }
+        StringBuilder buf = new StringBuilder().append(": ");
+        for (Iterator<FetchConfigurationImpl> itr = path.iterator(); itr.hasNext(); ) {
             buf.append(itr.next().getTraversedFromField());
-            if (itr.hasNext())
+            if (itr.hasNext()) {
                 buf.append("->");
+            }
         }
         return buf.toString();
     }

@@ -33,284 +33,311 @@ import java.util.List;
  * @author Pinaki Poddar
  *
  */
-public class DistributedTemplate<T extends Statement>
-	implements Statement, Iterable<T> {
-
+public class DistributedTemplate<T extends Statement> implements Statement, Iterable<T> {
 
     protected List<T> stmts = new ArrayList<>();
-	protected final DistributedConnection con;
-	protected T master;
+    protected final DistributedConnection con;
+    protected T master;
 
-	public DistributedTemplate(DistributedConnection c) {
-		con = c;
-	}
+    public DistributedTemplate(DistributedConnection c) {
+        con = c;
+    }
 
-	@Override
+    @Override
     public Iterator<T> iterator() {
-		return stmts.iterator();
-	}
+        return stmts.iterator();
+    }
 
-	public void add(T s) {
-		if (stmts.isEmpty())
-			master = s;
-		try {
-			if (!con.contains(s.getConnection()))
-                throw new IllegalArgumentException(s +
-                        " has different connection");
-			stmts.add(s);
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-	}
+    public void add(T s) {
+        if (stmts.isEmpty()) {
+            master = s;
+        }
+        try {
+            if (!con.contains(s.getConnection())) {
+                throw new IllegalArgumentException(s + " has different connection");
+            }
+            stmts.add(s);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 
-	@Override
+    @Override
     public void addBatch(String sql) throws SQLException {
-		for (T s:this)
-			s.addBatch(sql);
-	}
+        for (T s : this) {
+            s.addBatch(sql);
+        }
+    }
 
-	@Override
+    @Override
     public void cancel() throws SQLException {
-		for (T s:this)
-			s.cancel();
-	}
+        for (T s : this) {
+            s.cancel();
+        }
+    }
 
-	@Override
+    @Override
     public void clearBatch() throws SQLException {
-		for (T s:this)
-			s.clearBatch();
-	}
+        for (T s : this) {
+            s.clearBatch();
+        }
+    }
 
-	@Override
+    @Override
     public void clearWarnings() throws SQLException {
-		for (T s:this)
-			s.clearWarnings();
-	}
+        for (T s : this) {
+            s.clearWarnings();
+        }
+    }
 
-	@Override
+    @Override
     public void close() throws SQLException {
-		for (T s:this)
-			s.close();
-	}
+        for (T s : this) {
+            s.close();
+        }
+    }
 
-	@Override
+    @Override
     public boolean execute(String arg0) throws SQLException {
-		boolean ret = true;
-		for (T s:this)
-			ret = s.execute(arg0) & ret;
-		return ret;
-	}
+        boolean ret = true;
+        for (T s : this) {
+            ret = s.execute(arg0) & ret;
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public boolean execute(String arg0, int arg1) throws SQLException {
-		boolean ret = true;
-		for (T s:this)
-			ret = s.execute(arg0, arg1) & ret;
-		return ret;
-	}
+        boolean ret = true;
+        for (T s : this) {
+            ret = s.execute(arg0, arg1) & ret;
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public boolean execute(String arg0, int[] arg1) throws SQLException {
-		boolean ret = true;
-		for (T s:this)
-			ret = s.execute(arg0, arg1) & ret;
-		return ret;
-	}
+        boolean ret = true;
+        for (T s : this) {
+            ret = s.execute(arg0, arg1) & ret;
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public boolean execute(String arg0, String[] arg1) throws SQLException {
-		boolean ret = true;
-		for (T s:this)
-			ret = s.execute(arg0, arg1) & ret;
-		return ret;
-	}
+        boolean ret = true;
+        for (T s : this) {
+            ret = s.execute(arg0, arg1) & ret;
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public int[] executeBatch() throws SQLException {
-		int[] ret = new int[0];
-		for (Statement s:this) {
-			int[] tmp = s.executeBatch();
-			ret = new int[ret.length + tmp.length];
-            System.arraycopy(tmp, 0, ret, ret.length-tmp.length, tmp.length);
-		}
-		return ret;
-	}
+        int[] ret = new int[0];
+        for (Statement s : this) {
+            int[] tmp = s.executeBatch();
+            ret = new int[ret.length + tmp.length];
+            System.arraycopy(tmp, 0, ret, ret.length - tmp.length, tmp.length);
+        }
+        return ret;
+    }
 
-	public ResultSet executeQuery() throws SQLException {
-		DistributedResultSet rs = new DistributedResultSet();
-		for (T s:this)
-			rs.add(s.executeQuery(null));
-		return rs;
-	}
+    public ResultSet executeQuery() throws SQLException {
+        DistributedResultSet rs = new DistributedResultSet();
+        for (T s : this) {
+            rs.add(s.executeQuery(null));
+        }
+        return rs;
+    }
 
-	@Override
+    @Override
     public ResultSet executeQuery(String arg0) throws SQLException {
-		DistributedResultSet rs = new DistributedResultSet();
-		for (T s:this)
-			rs.add(s.executeQuery(arg0));
-		return rs;
-	}
+        DistributedResultSet rs = new DistributedResultSet();
+        for (T s : this) {
+            rs.add(s.executeQuery(arg0));
+        }
+        return rs;
+    }
 
-	@Override
+    @Override
     public int executeUpdate(String arg0) throws SQLException {
-		int ret = 0;
-		for (T s:this)
-			ret += s.executeUpdate(arg0);
-		return ret;
-	}
+        int ret = 0;
+        for (T s : this) {
+            ret += s.executeUpdate(arg0);
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public int executeUpdate(String arg0, int arg1) throws SQLException {
-		int ret = 0;
-		for (T s:this)
-			ret += s.executeUpdate(arg0, arg1);
-		return ret;
-	}
+        int ret = 0;
+        for (T s : this) {
+            ret += s.executeUpdate(arg0, arg1);
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public int executeUpdate(String arg0, int[] arg1) throws SQLException {
-		int ret = 0;
-		for (T s:this)
-			ret += s.executeUpdate(arg0, arg1);
-		return ret;
-	}
+        int ret = 0;
+        for (T s : this) {
+            ret += s.executeUpdate(arg0, arg1);
+        }
+        return ret;
+    }
 
     @Override
     public int executeUpdate(String arg0, String[] arg1) throws SQLException {
-		int ret = 0;
-		for (T s:this)
-			ret += s.executeUpdate(arg0, arg1);
-		return ret;
-	}
+        int ret = 0;
+        for (T s : this) {
+            ret += s.executeUpdate(arg0, arg1);
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public Connection getConnection() throws SQLException {
-		return con;
-	}
+        return con;
+    }
 
-	@Override
+    @Override
     public int getFetchDirection() throws SQLException {
-		return master.getFetchDirection();
-	}
+        return master.getFetchDirection();
+    }
 
-	@Override
+    @Override
     public int getFetchSize() throws SQLException {
-		return master.getFetchSize();
-	}
+        return master.getFetchSize();
+    }
 
-	@Override
+    @Override
     public ResultSet getGeneratedKeys() throws SQLException {
-		DistributedResultSet mrs = new DistributedResultSet();
-		for (T s:this)
-			mrs.add(s.getGeneratedKeys());
-		return mrs;
-	}
+        DistributedResultSet mrs = new DistributedResultSet();
+        for (T s : this) {
+            mrs.add(s.getGeneratedKeys());
+        }
+        return mrs;
+    }
 
-	@Override
+    @Override
     public int getMaxFieldSize() throws SQLException {
-		return master.getMaxFieldSize();
-	}
+        return master.getMaxFieldSize();
+    }
 
-	@Override
+    @Override
     public int getMaxRows() throws SQLException {
-		return master.getMaxRows();
-	}
+        return master.getMaxRows();
+    }
 
-	@Override
+    @Override
     public boolean getMoreResults() throws SQLException {
-		for (T s:this)
-			if (s.getMoreResults())
-				return true;
-		return false;
-	}
+        for (T s : this) {
+            if (s.getMoreResults()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-	@Override
+    @Override
     public boolean getMoreResults(int arg0) throws SQLException {
-		for (T s:this)
-			if (s.getMoreResults(arg0))
-				return true;
-		return false;
-	}
+        for (T s : this) {
+            if (s.getMoreResults(arg0)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-	@Override
+    @Override
     public int getQueryTimeout() throws SQLException {
-		return master.getQueryTimeout();
-	}
+        return master.getQueryTimeout();
+    }
 
-	@Override
+    @Override
     public ResultSet getResultSet() throws SQLException {
-		DistributedResultSet rs = new DistributedResultSet();
-		for (T s:this)
-			rs.add(s.getResultSet());
-		return rs;
-	}
+        DistributedResultSet rs = new DistributedResultSet();
+        for (T s : this) {
+            rs.add(s.getResultSet());
+        }
+        return rs;
+    }
 
-	@Override
+    @Override
     public int getResultSetConcurrency() throws SQLException {
-		return master.getResultSetConcurrency();
-	}
+        return master.getResultSetConcurrency();
+    }
 
-	@Override
+    @Override
     public int getResultSetHoldability() throws SQLException {
-		return master.getResultSetHoldability();
-	}
+        return master.getResultSetHoldability();
+    }
 
-	@Override
+    @Override
     public int getResultSetType() throws SQLException {
-		return master.getResultSetType();
-	}
+        return master.getResultSetType();
+    }
 
-	@Override
+    @Override
     public int getUpdateCount() throws SQLException {
-		return master.getUpdateCount();
-	}
+        return master.getUpdateCount();
+    }
 
-	@Override
+    @Override
     public SQLWarning getWarnings() throws SQLException {
-		return master.getWarnings();
-	}
+        return master.getWarnings();
+    }
 
-	@Override
+    @Override
     public void setCursorName(String name) throws SQLException {
-		for (T s:this)
-			s.setCursorName(name);
-	}
+        for (T s : this) {
+            s.setCursorName(name);
+        }
+    }
 
-	@Override
+    @Override
     public void setEscapeProcessing(boolean flag) throws SQLException {
-		for (T s:this)
-			s.setEscapeProcessing(flag);
-	}
+        for (T s : this) {
+            s.setEscapeProcessing(flag);
+        }
+    }
 
-	@Override
+    @Override
     public void setFetchDirection(int dir) throws SQLException {
-		for (T s:this)
-			s.setFetchDirection(dir);
-	}
+        for (T s : this) {
+            s.setFetchDirection(dir);
+        }
+    }
 
-	@Override
+    @Override
     public void setFetchSize(int size) throws SQLException {
-		for (T s:this)
-			s.setFetchSize(size);
-	}
+        for (T s : this) {
+            s.setFetchSize(size);
+        }
+    }
 
-	@Override
+    @Override
     public void setMaxFieldSize(int size) throws SQLException {
-		for (T s:this)
-			s.setMaxFieldSize(size);
-	}
+        for (T s : this) {
+            s.setMaxFieldSize(size);
+        }
+    }
 
-	@Override
+    @Override
     public void setMaxRows(int n) throws SQLException {
-		for (T s:this)
-			s.setMaxRows(n);
-	}
+        for (T s : this) {
+            s.setMaxRows(n);
+        }
+    }
 
-	@Override
+    @Override
     public void setQueryTimeout(int n) throws SQLException {
-		for (T s:this)
-			s.setQueryTimeout(n);
-	}
+        for (T s : this) {
+            s.setQueryTimeout(n);
+        }
+    }
 
     @Override
     public boolean isWrapperFor(Class<?> arg0) throws SQLException {
@@ -340,12 +367,12 @@ public class DistributedTemplate<T extends Statement>
     // Java 7 methods follow
 
     @Override
-    public boolean isCloseOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public boolean isCloseOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void closeOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public void closeOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }

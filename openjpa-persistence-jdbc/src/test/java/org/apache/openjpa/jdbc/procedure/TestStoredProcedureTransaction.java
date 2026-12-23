@@ -73,28 +73,28 @@ class TestStoredProcedureTransaction extends SingleEMFTestCase {
         String delete = "DELETE FROM SPQ_TX_ROW WHERE MARKED = 1";
         if (dict instanceof DerbyDictionary) {
             return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) "
-                + "PARAMETER STYLE JAVA LANGUAGE JAVA MODIFIES SQL DATA EXTERNAL NAME "
-                + "'" + Procedures.class.getName() + ".deleteMarked'";
+                    + "PARAMETER STYLE JAVA LANGUAGE JAVA MODIFIES SQL DATA EXTERNAL NAME "
+                    + "'" + Procedures.class.getName() + ".deleteMarked'";
         }
         if (dict instanceof PostgresDictionary) {
-            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) LANGUAGE plpgsql AS $$ BEGIN "
-                + delete + "; GET DIAGNOSTICS DELETED = ROW_COUNT; END $$";
+            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) LANGUAGE plpgsql AS $$ BEGIN " + delete
+                    + "; GET DIAGNOSTICS DELETED = ROW_COUNT; END $$";
         }
         if (dict instanceof AbstractMySQLDictionary) {
-            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) BEGIN "
-                + delete + "; SET DELETED = ROW_COUNT(); END";
+            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) BEGIN " + delete
+                    + "; SET DELETED = ROW_COUNT(); END";
         }
         if (dict instanceof AbstractSQLServerDictionary) {
-            return "CREATE PROCEDURE " + PROCEDURE + " @DELETED BIGINT OUTPUT AS BEGIN SET NOCOUNT ON; "
-                + delete + "; SET @DELETED = @@ROWCOUNT; END";
+            return "CREATE PROCEDURE " + PROCEDURE + " @DELETED BIGINT OUTPUT AS BEGIN SET NOCOUNT ON; " + delete
+                    + "; SET @DELETED = @@ROWCOUNT; END";
         }
         if (dict instanceof OracleDictionary) {
-            return "CREATE OR REPLACE PROCEDURE " + PROCEDURE + "(DELETED OUT NUMBER) AS BEGIN "
-                + delete + "; DELETED := SQL%ROWCOUNT; END;";
+            return "CREATE OR REPLACE PROCEDURE " + PROCEDURE + "(DELETED OUT NUMBER) AS BEGIN " + delete
+                    + "; DELETED := SQL%ROWCOUNT; END;";
         }
         if (dict instanceof HSQLDictionary) {
-            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) MODIFIES SQL DATA BEGIN ATOMIC "
-                + delete + "; GET DIAGNOSTICS DELETED = ROW_COUNT; END";
+            return "CREATE PROCEDURE " + PROCEDURE + "(OUT DELETED BIGINT) MODIFIES SQL DATA BEGIN ATOMIC " + delete
+                    + "; GET DIAGNOSTICS DELETED = ROW_COUNT; END";
         }
         return null;
     }
@@ -130,7 +130,9 @@ class TestStoredProcedureTransaction extends SingleEMFTestCase {
 
     private int countRows() {
         try (EntityManager em = emf.createEntityManager()) {
-            return ((Number) em.createNativeQuery("SELECT COUNT(*) FROM SPQ_TX_ROW").getSingleResult()).intValue();
+            return ((Number) em.createNativeQuery("SELECT COUNT(*) FROM SPQ_TX_ROW")
+                            .getSingleResult())
+                    .intValue();
         }
     }
 

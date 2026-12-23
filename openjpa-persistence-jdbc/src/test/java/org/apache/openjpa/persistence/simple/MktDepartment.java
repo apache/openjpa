@@ -42,8 +42,7 @@ public class MktDepartment implements java.io.Serializable {
     private String name;
     private Map<Date, MktEmployee> lastNameEmployees;
 
-    public MktDepartment() {
-    }
+    public MktDepartment() {}
 
     public MktDepartment(int id, String name) {
         this.id = id;

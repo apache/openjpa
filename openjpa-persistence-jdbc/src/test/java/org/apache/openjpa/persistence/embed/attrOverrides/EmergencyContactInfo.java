@@ -26,20 +26,20 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 
-
 @Embeddable
 public class EmergencyContactInfo {
-	String fName;
-	String lName;
-	@OneToOne
-	Address address;
+    String fName;
+    String lName;
 
-	@OneToOne
+    @OneToOne
+    Address address;
+
+    @OneToOne
     PhoneNumber phoneNumber;
 
-	@ElementCollection
-	@OrderBy
-	Collection<String> nickNames = new ArrayList<>();
+    @ElementCollection
+    @OrderBy
+    Collection<String> nickNames = new ArrayList<>();
 
     public PhoneNumber getPhoneNumber() {
         return phoneNumber;
@@ -50,27 +50,27 @@ public class EmergencyContactInfo {
     }
 
     public Address getAddress() {
-    	return address;
+        return address;
     }
 
     public void setAddress(Address address) {
-    	this.address = address;
+        this.address = address;
     }
 
     public String getFName() {
-    	return fName;
+        return fName;
     }
 
     public void setFName(String fName) {
-    	this.fName = fName;
+        this.fName = fName;
     }
 
     public String getLName() {
-    	return lName;
+        return lName;
     }
 
     public void setLName(String lName) {
-    	this.lName = lName;
+        this.lName = lName;
     }
 
     public Collection<String> getNickNames() {

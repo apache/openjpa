@@ -34,9 +34,12 @@ class TestMixedMappingLocation extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
-                MixedMappingLocationEmbeddedId.class, MixedMappingLocation.class);
+        setUp(
+                DROP_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
+                MixedMappingLocationEmbeddedId.class,
+                MixedMappingLocation.class);
     }
 
     /**
@@ -50,7 +53,7 @@ class TestMixedMappingLocation extends SingleEMFTestCase {
      */
     @Test
     void mixedOrmAnno() throws Exception {
-        OpenJPAEntityManagerSPI  em = emf.createEntityManager();
+        OpenJPAEntityManagerSPI em = emf.createEntityManager();
         em.close();
     }
 }

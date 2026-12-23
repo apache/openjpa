@@ -36,8 +36,10 @@ public class Cat {
 
     @OneToMany(mappedBy = "parent", fetch = FetchType.EAGER)
     private List<Cat> children = new ArrayList<>();
+
     @ManyToOne
     private Cat parent;
+
     @ManyToOne
     private Human human;
 

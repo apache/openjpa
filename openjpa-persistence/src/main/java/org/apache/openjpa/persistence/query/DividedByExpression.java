@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class DividedByExpression extends BinaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public DividedByExpression(Expression op1, Expression op2) {
-		super(op1, BinaryFunctionalOperator.DIVIDE, op2);
-	}
+        super(op1, BinaryFunctionalOperator.DIVIDE, op2);
+    }
 }

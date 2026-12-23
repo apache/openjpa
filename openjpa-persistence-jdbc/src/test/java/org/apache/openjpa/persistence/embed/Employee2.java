@@ -47,7 +47,7 @@ public class Employee2 {
     }
 
     @ManyToOne
-    @JoinColumn(name="dept_id")
+    @JoinColumn(name = "dept_id")
     public Department2 getDepartment() {
         return department;
     }

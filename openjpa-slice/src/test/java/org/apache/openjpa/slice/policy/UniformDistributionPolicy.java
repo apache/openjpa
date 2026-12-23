@@ -23,7 +23,6 @@ import java.util.List;
 import org.apache.openjpa.slice.DistributionPolicy;
 import org.apache.openjpa.slice.PObject;
 
-
 /**
  * Distributes the instances uniformly among the available slices
  * based on the integral value of the persistence identifier.
@@ -40,14 +39,15 @@ import org.apache.openjpa.slice.PObject;
  */
 public class UniformDistributionPolicy implements DistributionPolicy {
 
-	@Override
-	public String distribute(Object pc, List<String> slices, Object context) {
-		int N = slices.size();
-		for (int i = N; i > 0; i--) {
-			PObject p = (PObject)pc;
-			if (p.getId()%i == 0) return slices.get(i-1);
-		}
-		return slices.get(0);
-	}
-
+    @Override
+    public String distribute(Object pc, List<String> slices, Object context) {
+        int N = slices.size();
+        for (int i = N; i > 0; i--) {
+            PObject p = (PObject) pc;
+            if (p.getId() % i == 0) {
+                return slices.get(i - 1);
+            }
+        }
+        return slices.get(0);
+    }
 }

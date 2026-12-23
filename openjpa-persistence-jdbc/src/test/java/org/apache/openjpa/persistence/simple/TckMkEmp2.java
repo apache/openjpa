@@ -54,27 +54,57 @@ public class TckMkEmp2 implements java.io.Serializable {
 
     @Id
     @Column(name = "ID")
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     @Column(name = "FIRSTNAME", insertable = false, updatable = false)
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
 
     @Column(name = "LASTNAME")
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
     @Column(name = "HIREDATE")
-    public Date getHireDate() { return hireDate; }
-    public void setHireDate(Date hireDate) { this.hireDate = hireDate; }
+    public Date getHireDate() {
+        return hireDate;
+    }
+
+    public void setHireDate(Date hireDate) {
+        this.hireDate = hireDate;
+    }
 
     @Column(name = "SALARY")
-    public float getSalary() { return salary; }
-    public void setSalary(float salary) { this.salary = salary; }
+    public float getSalary() {
+        return salary;
+    }
+
+    public void setSalary(float salary) {
+        this.salary = salary;
+    }
 
     @ManyToOne
     @JoinColumn(name = "FK_DEPT", insertable = false, updatable = false)
-    public TckMkDept getDepartment() { return department; }
-    public void setDepartment(TckMkDept department) { this.department = department; }
+    public TckMkDept getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(TckMkDept department) {
+        this.department = department;
+    }
 }

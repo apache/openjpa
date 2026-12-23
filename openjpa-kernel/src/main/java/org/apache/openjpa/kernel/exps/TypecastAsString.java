@@ -51,16 +51,14 @@ class TypecastAsString extends Val {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
 
         Object r = _val.eval(candidate, orig, ctx, params);
         if (r == null) {
-        	return null;
+            return null;
         }
         Class<?> clazz = r.getClass();
         if (r instanceof Time t) {
@@ -74,9 +72,10 @@ class TypecastAsString extends Val {
         } else if (r instanceof Instant i) {
             return LocalDateTime.ofInstant(i, ZoneId.systemDefault()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         } else if (r instanceof Date d) {
-        	return d.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE);
+            return d.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE);
         } else if (r instanceof java.util.Date d) {
-            return LocalDateTime.ofInstant(d.toInstant(), ZoneId.systemDefault()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            return LocalDateTime.ofInstant(d.toInstant(), ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         } else if (r instanceof LocalDate d) {
             return d.format(DateTimeFormatter.ISO_LOCAL_DATE);
         } else if (r instanceof Number n) {

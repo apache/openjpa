@@ -59,8 +59,7 @@ public class EnumValueHandler extends AbstractValueHandler {
      */
     private static Class<? extends Annotation> loadEnumeratedValueClass() {
         try {
-            return Class.forName("jakarta.persistence.EnumeratedValue")
-                .asSubclass(Annotation.class);
+            return Class.forName("jakarta.persistence.EnumeratedValue").asSubclass(Annotation.class);
         } catch (ClassNotFoundException e) {
             return null;
         }
@@ -99,15 +98,13 @@ public class EnumValueHandler extends AbstractValueHandler {
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         // all enum classes have a static method called 'values()'
         // that returns an array of all the enum values
         try {
@@ -115,8 +112,11 @@ public class EnumValueHandler extends AbstractValueHandler {
             _vals = (Enum[]) m.invoke(null, (Object[]) null);
         } catch (Exception e) {
 
-            throw new MetaDataException(_loc.get("not-enum-field",
-                    vm.getFieldMapping().getFullName(true), Exceptions.toClassName(vm.getType()))).setCause(e);
+            throw new MetaDataException(_loc.get(
+                            "not-enum-field",
+                            vm.getFieldMapping().getFullName(true),
+                            Exceptions.toClassName(vm.getType())))
+                    .setCause(e);
         }
 
         Column col = new Column();
@@ -145,7 +145,7 @@ public class EnumValueHandler extends AbstractValueHandler {
             col.setJavaType(JavaTypes.STRING);
             col.setSize(len);
         }
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     /**
@@ -161,8 +161,7 @@ public class EnumValueHandler extends AbstractValueHandler {
             return;
         }
         if (ENUMERATED_VALUE_CLASS == null) {
-            throw new MetaDataException(_loc.get("enumerated-value-unsupported",
-                enumType.getName()));
+            throw new MetaDataException(_loc.get("enumerated-value-unsupported", enumType.getName()));
         }
         Field enumeratedValueField = null;
         for (Field f : enumType.getDeclaredFields()) {
@@ -173,8 +172,7 @@ public class EnumValueHandler extends AbstractValueHandler {
             }
         }
         if (enumeratedValueField == null) {
-            throw new MetaDataException(_loc.get("no-enumerated-value-field",
-                enumType.getName()));
+            throw new MetaDataException(_loc.get("no-enumerated-value-field", enumType.getName()));
         }
         _enumeratedValueField = enumeratedValueField;
         // the column domain is decided once from the declared field type; per
@@ -184,19 +182,23 @@ public class EnumValueHandler extends AbstractValueHandler {
         // other type is a mapping error and is rejected here, i.e. while the
         // mapping is resolved, rather than when a row is read.
         Class<?> fieldType = enumeratedValueField.getType();
-        if (fieldType == int.class || fieldType == Integer.class
-            || fieldType == short.class || fieldType == Short.class
-            || fieldType == byte.class || fieldType == Byte.class) {
+        if (fieldType == int.class
+                || fieldType == Integer.class
+                || fieldType == short.class
+                || fieldType == Short.class
+                || fieldType == byte.class
+                || fieldType == Byte.class) {
             _enumeratedValueColumnType = JavaTypes.INT;
         } else if (fieldType == long.class || fieldType == Long.class) {
             _enumeratedValueColumnType = JavaTypes.LONG;
-        } else if (fieldType == String.class || fieldType == char.class
-            || fieldType == Character.class) {
+        } else if (fieldType == String.class || fieldType == char.class || fieldType == Character.class) {
             _enumeratedValueColumnType = JavaTypes.STRING;
         } else {
-            throw new MetaDataException(_loc.get("enumerated-value-bad-type",
-                enumType.getName(), enumeratedValueField.getName(),
-                Exceptions.toClassName(fieldType)));
+            throw new MetaDataException(_loc.get(
+                    "enumerated-value-bad-type",
+                    enumType.getName(),
+                    enumeratedValueField.getName(),
+                    Exceptions.toClassName(fieldType)));
         }
 
         // build reverse lookup map, keyed by the canonical column value
@@ -204,15 +206,15 @@ public class EnumValueHandler extends AbstractValueHandler {
         for (Enum<?> val : _vals) {
             Object dbVal = getEnumeratedFieldValue(val);
             if (dbVal == null) {
-                throw new MetaDataException(_loc.get("null-enumerated-value",
-                    enumType.getName(), val.name(), enumeratedValueField.getName()));
+                throw new MetaDataException(_loc.get(
+                        "null-enumerated-value", enumType.getName(), val.name(), enumeratedValueField.getName()));
             }
             Object key = normalizeEnumeratedValue(dbVal);
             Enum<?> prev = dbToEnum.put(key, val);
             if (prev != null) {
-                throw new MetaDataException(_loc.get("dup-enumerated-value",
-                    new Object[]{ enumType.getName(), String.valueOf(key), prev.name(),
-                        val.name() }));
+                throw new MetaDataException(_loc.get(
+                        "dup-enumerated-value",
+                        new Object[] {enumType.getName(), String.valueOf(key), prev.name(), val.name()}));
             }
         }
         _dbToEnum = dbToEnum;
@@ -291,9 +293,9 @@ public class EnumValueHandler extends AbstractValueHandler {
         try {
             return _enumeratedValueField.get(val);
         } catch (IllegalAccessException e) {
-            throw new MetaDataException(_loc.get("enum-value-access-error",
-                val.getClass().getName(), _enumeratedValueField.getName()))
-                .setCause(e);
+            throw new MetaDataException(_loc.get(
+                            "enum-value-access-error", val.getClass().getName(), _enumeratedValueField.getName()))
+                    .setCause(e);
         }
     }
 
@@ -304,21 +306,24 @@ public class EnumValueHandler extends AbstractValueHandler {
 
     @Override
     public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
         if (_useEnumeratedValue) {
             initEnumeratedValueField(vm.getType());
             return normalizeEnumeratedValue(getEnumeratedFieldValue((Enum<?>) val));
         }
-        if (_ordinal)
+        if (_ordinal) {
             return ((Enum) val).ordinal();
+        }
         return ((Enum) val).name();
     }
 
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
         if (_useEnumeratedValue) {
             initEnumeratedValueField(vm.getType());
             Enum<?> result = null;
@@ -330,9 +335,12 @@ public class EnumValueHandler extends AbstractValueHandler {
             if (result == null) {
                 // a column value that maps to no constant is bad data, not a
                 // bad mapping, so it has to surface as a store exception
-                throw new StoreException(_loc.get("unknown-enumerated-value",
-                    new Object[]{ String.valueOf(val), Exceptions.toClassName(vm.getType()),
-                        String.valueOf(_dbToEnum.keySet()) })).setFailedObject(val);
+                throw new StoreException(_loc.get("unknown-enumerated-value", new Object[] {
+                            String.valueOf(val),
+                            Exceptions.toClassName(vm.getType()),
+                            String.valueOf(_dbToEnum.keySet())
+                        }))
+                        .setFailedObject(val);
             }
             return result;
         }

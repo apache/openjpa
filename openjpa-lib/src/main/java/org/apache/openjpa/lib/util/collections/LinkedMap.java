@@ -108,7 +108,7 @@ public class LinkedMap<K, V> extends AbstractLinkedMap<K, V> implements Serializ
         super(map);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Clones the map without cloning the keys or values.
      *
@@ -142,7 +142,7 @@ public class LinkedMap<K, V> extends AbstractLinkedMap<K, V> implements Serializ
         doReadObject(in);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the key at the specified index.
      *
@@ -317,5 +317,4 @@ public class LinkedMap<K, V> extends AbstractLinkedMap<K, V> implements Serializ
             return UnmodifiableList.unmodifiableList(super.subList(fromIndexInclusive, toIndexExclusive));
         }
     }
-
 }

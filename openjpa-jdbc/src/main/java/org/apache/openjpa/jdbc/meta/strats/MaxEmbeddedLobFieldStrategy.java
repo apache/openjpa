@@ -46,10 +46,8 @@ import org.apache.openjpa.meta.JavaTypes;
  * @author Abe White
  * @since 0.4.0
  */
-abstract class MaxEmbeddedLobFieldStrategy
-    extends HandlerFieldStrategy {
+abstract class MaxEmbeddedLobFieldStrategy extends HandlerFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -61,21 +59,17 @@ abstract class MaxEmbeddedLobFieldStrategy
     /**
      * Set the value of the owning field into the given row.
      */
-    protected abstract void update(OpenJPAStateManager sm, Row row)
-        throws SQLException;
+    protected abstract void update(OpenJPAStateManager sm, Row row) throws SQLException;
 
     /**
      * Return whether this is a custom insert/update.
      */
-    protected abstract Boolean isCustom(OpenJPAStateManager sm,
-        JDBCStore store);
+    protected abstract Boolean isCustom(OpenJPAStateManager sm, JDBCStore store);
 
     /**
      * Set the data from the given state manager into the result set.
      */
-    protected abstract void putData(OpenJPAStateManager sm, ResultSet rs,
-        DBDictionary dict)
-        throws SQLException;
+    protected abstract void putData(OpenJPAStateManager sm, ResultSet rs, DBDictionary dict) throws SQLException;
 
     @Override
     public void map(boolean adapt) {
@@ -83,10 +77,8 @@ abstract class MaxEmbeddedLobFieldStrategy
 
         // map join key, if any
         field.mapJoin(adapt, false);
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
-        field.getElementMapping().getValueInfo().assertNoSchemaComponents
-            (field.getElement(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
+        field.getElementMapping().getValueInfo().assertNoSchemaComponents(field.getElement(), !adapt);
 
         ValueMappingInfo vinfo = field.getValueInfo();
         vinfo.assertNoJoin(field, true);
@@ -100,11 +92,11 @@ abstract class MaxEmbeddedLobFieldStrategy
         tmpCol.setIdentifier(fieldName);
         tmpCol.setJavaType(getExpectedJavaType());
         tmpCol.setSize(-1);
-        _cols = vinfo.getColumns(field, fieldName,
-            new Column[]{ tmpCol }, field.getTable(), adapt);
+        _cols = vinfo.getColumns(field, fieldName, new Column[] {tmpCol}, field.getTable(), adapt);
         _io = vinfo.getColumnIO();
-        if (_io == null)
+        if (_io == null) {
             _io = field.getColumnIO();
+        }
         field.setColumns(_cols);
         field.setColumnIO(_io);
         field.mapConstraints(fieldName, adapt);
@@ -113,53 +105,54 @@ abstract class MaxEmbeddedLobFieldStrategy
 
     @Override
     public Boolean isCustomInsert(OpenJPAStateManager sm, JDBCStore store) {
-        if (!field.getColumnIO().isInsertable(0, false))
+        if (!field.getColumnIO().isInsertable(0, false)) {
             return Boolean.FALSE;
+        }
         return isCustom(sm, store);
     }
 
     @Override
     public Boolean isCustomUpdate(OpenJPAStateManager sm, JDBCStore store) {
-        if (!field.getColumnIO().isUpdatable(0, false))
+        if (!field.getColumnIO().isUpdatable(0, false)) {
             return Boolean.FALSE;
+        }
         return isCustom(sm, store);
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (!field.getColumnIO().isInsertable(0, false))
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.getColumnIO().isInsertable(0, false)) {
             return;
+        }
         Row row = field.getRow(sm, store, rm, Row.ACTION_INSERT);
-        if (row != null)
+        if (row != null) {
             update(sm, row);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (!field.getColumnIO().isUpdatable(0, false))
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.getColumnIO().isUpdatable(0, false)) {
             return;
+        }
         Row row = field.getRow(sm, store, rm, Row.ACTION_UPDATE);
-        if (row != null)
+        if (row != null) {
             update(sm, row);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         field.deleteRow(sm, store, rm);
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         customUpdate(sm, store);
     }
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         JDBCFetchConfiguration fetch = store.getFetchConfiguration();
         // select existing value for update
         Column col = field.getColumns()[0];
@@ -173,25 +166,25 @@ abstract class MaxEmbeddedLobFieldStrategy
         PreparedStatement stmnt = null;
         ResultSet rs = null;
         try {
-            stmnt = sql.prepareStatement(conn,
-                ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_UPDATABLE);
+            stmnt = sql.prepareStatement(conn, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);
             dict.setTimeouts(stmnt, fetch, true);
             rs = stmnt.executeQuery();
             rs.next();
 
             putData(sm, rs, store.getDBDictionary());
         } finally {
-            if (rs != null)
+            if (rs != null) {
                 try {
                     rs.close();
                 } catch (SQLException se) {
                 }
-            if (stmnt != null)
+            }
+            if (stmnt != null) {
                 try {
                     stmnt.close();
                 } catch (SQLException se) {
                 }
+            }
             try {
                 conn.close();
             } catch (SQLException se) {
@@ -200,36 +193,35 @@ abstract class MaxEmbeddedLobFieldStrategy
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
-        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable()))
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
+        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable())) {
             return 1;
+        }
         return 0;
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
-        if (sel.isDistinct() ||
-            eagerMode == EagerFetchModes.EAGER_NONE)
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
+        if (sel.isDistinct() || eagerMode == EagerFetchModes.EAGER_NONE) {
             return -1;
+        }
         sel.select(field.getColumns()[0], field.join(sel));
         return 1;
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         Column col = field.getColumns()[0];
-        if (res.contains(col))
+        if (res.contains(col)) {
             sm.store(field.getIndex(), load(col, res, null));
+        }
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
         Column col = field.getColumns()[0];
         Select sel = store.getSQLFactory().newSelect();
         sel.select(col);
@@ -238,8 +230,9 @@ abstract class MaxEmbeddedLobFieldStrategy
         Result res = sel.execute(store, fetch);
         Object val = null;
         try {
-            if (res.next())
+            if (res.next()) {
                 val = load(col, res, null);
+            }
         } finally {
             res.close();
         }
@@ -249,8 +242,7 @@ abstract class MaxEmbeddedLobFieldStrategy
     /**
      * Load this value from the given result.
      */
-    protected Object load(Column col, Result res, Joins joins)
-        throws SQLException {
+    protected Object load(Column col, Result res, Joins joins) throws SQLException {
         return res.getObject(col, null, joins);
     }
 
@@ -260,9 +252,8 @@ abstract class MaxEmbeddedLobFieldStrategy
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return load(field.getColumns()[0], res, joins);
     }
 
@@ -272,10 +263,7 @@ abstract class MaxEmbeddedLobFieldStrategy
     }
 
     @Override
-    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException {
-    }
+    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException {}
 
     protected abstract Object getValue(OpenJPAStateManager sm);
 }

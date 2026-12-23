@@ -28,19 +28,22 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 
-@SqlResultSetMapping(name="AnnoCarResultSet",
-    entities={@EntityResult(entityClass=Car2.class,
-        fields={
-        @FieldResult(name="model", column="car model"),
-        @FieldResult(name="color", column="car color")
-    },
-    discriminatorColumn="discr col")},
-    columns={@ColumnResult(name="model year")})
-
+@SqlResultSetMapping(
+        name = "AnnoCarResultSet",
+        entities = {
+            @EntityResult(
+                    entityClass = Car2.class,
+                    fields = {
+                        @FieldResult(name = "model", column = "car model"),
+                        @FieldResult(name = "color", column = "car color")
+                    },
+                    discriminatorColumn = "discr col")
+        },
+        columns = {@ColumnResult(name = "model year")})
 @Entity
 @Inheritance
-@DiscriminatorColumn(name="discr col", columnDefinition="VARCHAR(10)")
-@Table(name="Car2")
+@DiscriminatorColumn(name = "discr col", columnDefinition = "VARCHAR(10)")
+@Table(name = "Car2")
 public class Car2 {
     @Id
     private int id;
@@ -95,5 +98,4 @@ public class Car2 {
     public void setName(String color) {
         this.color = color;
     }
-
 }

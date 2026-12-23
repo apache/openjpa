@@ -38,7 +38,9 @@ public class IOR {
      * @param sm a managed instance.
      */
     public static String toString(OpenJPAStateManager sm) {
-        if (sm == null) return NULL_VALUE;
+        if (sm == null) {
+            return NULL_VALUE;
+        }
         return sm.getMetaData().getDescribedType().getSimpleName() + DASH + sm.getObjectId();
     }
 }

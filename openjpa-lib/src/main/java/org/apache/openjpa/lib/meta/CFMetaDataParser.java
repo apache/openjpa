@@ -32,10 +32,8 @@ import org.xml.sax.SAXException;
  */
 public class CFMetaDataParser extends XMLMetaDataParser {
 
-    static final String[] PACKAGES = new String[]{
-        "java.lang.", "java.util.", "java.math." };
-    private static final Localizer _loc = Localizer.forPackage
-        (CFMetaDataParser.class);
+    static final String[] PACKAGES = new String[] {"java.lang.", "java.util.", "java.math."};
+    private static final Localizer _loc = Localizer.forPackage(CFMetaDataParser.class);
 
     // the current package and class being parsed
     private String _package = null;
@@ -90,12 +88,12 @@ public class CFMetaDataParser extends XMLMetaDataParser {
     }
 
     @Override
-    protected boolean startElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startElement(String name, Attributes attrs) throws SAXException {
         // skip root element
         int depth = currentDepth();
-        if (depth == 0)
+        if (depth == 0) {
             return true;
+        }
 
         if (StringUtil.contains(name, ':')) {
             int index = name.indexOf(':');
@@ -104,25 +102,26 @@ public class CFMetaDataParser extends XMLMetaDataParser {
 
         try {
             if (_openjpaNamespace > 0) {
-                if (name.equals("entity"))
-                    return startExtendedClass(name,attrs);
+                if (name.equals("entity")) {
+                    return startExtendedClass(name, attrs);
+                }
                 if (name.equals("attributes")) {
                     return true;
                 }
                 return startClassElement(name, attrs);
-
             }
-            if (depth == getPackageElementDepth()
-                && isPackageElementName(name))
+            if (depth == getPackageElementDepth() && isPackageElementName(name)) {
                 return startPackage(name, attrs);
-            if (depth == getClassElementDepth() && isClassElementName(name))
+            }
+            if (depth == getClassElementDepth() && isClassElementName(name)) {
                 return startClass(name, attrs);
-            if (depth > getClassElementDepth() && _class != null
-                && getClassAttributeName() != null)
+            }
+            if (depth > getClassElementDepth() && _class != null && getClassAttributeName() != null) {
                 return startClassElement(name, attrs);
-            if (depth > getPackageElementDepth() && _package != null
-                && getPackageAttributeName() != null)
+            }
+            if (depth > getPackageElementDepth() && _package != null && getPackageAttributeName() != null) {
                 return startPackageElement(name, attrs);
+            }
             return startSystemElement(name, attrs);
         } catch (SAXException se) {
             throw se;
@@ -135,8 +134,9 @@ public class CFMetaDataParser extends XMLMetaDataParser {
     protected void endElement(String name) throws SAXException {
         // skip root element
         int depth = currentDepth();
-        if (depth == 0)
+        if (depth == 0) {
             return;
+        }
 
         if (StringUtil.contains(name, ':')) {
             int index = name.indexOf(':');
@@ -145,29 +145,24 @@ public class CFMetaDataParser extends XMLMetaDataParser {
 
         try {
             if (_openjpaNamespace > 0) {
-                if (name.equals("entity"))
+                if (name.equals("entity")) {
                     endExtendedClass(name);
-                else if (name.equals("attributes")) {
+                } else if (name.equals("attributes")) {
                     // do nothing
-                }
-                else {
+                } else {
                     endClassElement(name);
                 }
-            }
-            else if (depth == getPackageElementDepth()
-                && isPackageElementName(name))
+            } else if (depth == getPackageElementDepth() && isPackageElementName(name)) {
                 endPackage(name);
-            else if (depth == getClassElementDepth()
-                && isClassElementName(name))
+            } else if (depth == getClassElementDepth() && isClassElementName(name)) {
                 endClass(name);
-            else if (depth > getClassElementDepth() && _class != null
-                && getClassAttributeName() != null)
+            } else if (depth > getClassElementDepth() && _class != null && getClassAttributeName() != null) {
                 endClassElement(name);
-            else if (depth > getPackageElementDepth() && _package != null
-                && getPackageAttributeName() != null)
+            } else if (depth > getPackageElementDepth() && _package != null && getPackageAttributeName() != null) {
                 endPackageElement(name);
-            else
+            } else {
                 endSystemElement(name);
+            }
         } catch (SAXException se) {
             throw se;
         } catch (NullPointerException npe) {
@@ -179,12 +174,12 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * Start a package. Parses out package attribute by default.
      * Return false to skip package element and its contents.
      */
-    protected boolean startPackage(String elem, Attributes attrs)
-        throws SAXException {
+    protected boolean startPackage(String elem, Attributes attrs) throws SAXException {
         if (getPackageAttributeName() != null) {
             _package = attrs.getValue(getPackageAttributeName());
-            if (_package == null)
+            if (_package == null) {
                 _package = "";
+            }
         }
         return true;
     }
@@ -193,22 +188,23 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * End a package. Parses contained text by default.
      */
     protected void endPackage(String elem) {
-        if (getPackageAttributeName() != null)
+        if (getPackageAttributeName() != null) {
             _package = null;
-        else
+        } else {
             _package = currentText();
+        }
     }
 
     /**
      * Start a class. Parses out class name by default. Return
      * false to skip class element and its contents.
      */
-    protected boolean startClass(String elem, Attributes attrs)
-        throws SAXException {
+    protected boolean startClass(String elem, Attributes attrs) throws SAXException {
         if (getClassAttributeName() != null) {
             _class = attrs.getValue(getClassAttributeName());
-            if (!StringUtil.isEmpty(_package) && _class.indexOf('.') == -1)
+            if (!StringUtil.isEmpty(_package) && _class.indexOf('.') == -1) {
                 _class = _package + "." + _class;
+            }
         }
         return true;
     }
@@ -217,29 +213,27 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * End a class. Parses contained text by default.
      */
     protected void endClass(String elem) throws SAXException {
-        if (getClassAttributeName() != null)
+        if (getClassAttributeName() != null) {
             _class = null;
-        else {
+        } else {
             _class = currentText();
-            if (!StringUtil.isEmpty(_package) && _class.indexOf('.') == -1)
+            if (!StringUtil.isEmpty(_package) && _class.indexOf('.') == -1) {
                 _class = _package + "." + _class;
+            }
         }
     }
 
-    protected boolean startExtendedClass(String elem, Attributes attrs)
-        throws SAXException {
+    protected boolean startExtendedClass(String elem, Attributes attrs) throws SAXException {
         return false;
     }
 
-    protected void endExtendedClass(String elem) throws SAXException {
-    }
+    protected void endExtendedClass(String elem) throws SAXException {}
 
     /**
      * Override this method marking the start of an element outside of any
      * package or class.
      */
-    protected boolean startSystemElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startSystemElement(String name, Attributes attrs) throws SAXException {
         return false;
     }
 
@@ -247,15 +241,13 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * Override this method marking the end of an element outside of any
      * package or class.
      */
-    protected void endSystemElement(String name) throws SAXException {
-    }
+    protected void endSystemElement(String name) throws SAXException {}
 
     /**
      * Override this method marking the start of an element within a declared
      * package.
      */
-    protected boolean startPackageElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startPackageElement(String name, Attributes attrs) throws SAXException {
         return false;
     }
 
@@ -263,15 +255,13 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * Override this method marking the end of an element within a declared
      * package.
      */
-    protected void endPackageElement(String name) throws SAXException {
-    }
+    protected void endPackageElement(String name) throws SAXException {}
 
     /**
      * Override this method marking the start of an element within a declared
      * class.
      */
-    protected boolean startClassElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startClassElement(String name, Attributes attrs) throws SAXException {
         return false;
     }
 
@@ -279,8 +269,7 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * Override this method marking the end of an element within a declared
      * class.
      */
-    protected void endClassElement(String name) throws SAXException {
-    }
+    protected void endClassElement(String name) throws SAXException {}
 
     /**
      * Override this method to clear any state and ready the parser for
@@ -314,14 +303,14 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * taking into account the package currently being parsed for relative
      * class names.
      */
-    protected Class<?> classForName(String name, boolean resolve)
-        throws SAXException {
-        if (name == null)
+    protected Class<?> classForName(String name, boolean resolve) throws SAXException {
+        if (name == null) {
             return null;
-        Class<?> cls =
-            classForName(name, _package, resolve, currentClassLoader());
-        if (cls == null)
+        }
+        Class<?> cls = classForName(name, _package, resolve, currentClassLoader());
+        if (cls == null) {
             throw getException(_loc.get("invalid-class", name).getMessage());
+        }
         return cls;
     }
 
@@ -329,18 +318,20 @@ public class CFMetaDataParser extends XMLMetaDataParser {
      * Load the given class name against the given package and the set
      * of accepted standard packages. Return null if the class cannot be loaded.
      */
-    public static Class<?> classForName(String name, String pkg,
-        boolean resolve, ClassLoader loader) {
-        if (StringUtil.isEmpty(name))
+    public static Class<?> classForName(String name, String pkg, boolean resolve, ClassLoader loader) {
+        if (StringUtil.isEmpty(name)) {
             return null;
+        }
 
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         boolean fullName = name.indexOf('.') != -1;
         boolean noPackage = StringUtil.isEmpty(pkg);
         try {
-            if (fullName || noPackage)
+            if (fullName || noPackage) {
                 return ClassUtil.toClass(name, resolve, loader);
+            }
             return ClassUtil.toClass(pkg + "." + name, resolve, loader);
         } catch (RuntimeException re) {
         }
@@ -358,8 +349,7 @@ public class CFMetaDataParser extends XMLMetaDataParser {
             for (String aPackage : PACKAGES) {
                 try {
                     return ClassUtil.toClass(aPackage + name, resolve, loader);
-                }
-                catch (RuntimeException re) {
+                } catch (RuntimeException re) {
                 }
             }
         }

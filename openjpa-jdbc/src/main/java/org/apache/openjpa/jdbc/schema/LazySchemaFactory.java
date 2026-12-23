@@ -37,9 +37,7 @@ import org.apache.openjpa.lib.conf.Configuration;
  *
  * @author Abe White
  */
-public class LazySchemaFactory
-    extends SchemaGroup
-    implements SchemaFactory, Configurable {
+public class LazySchemaFactory extends SchemaGroup implements SchemaFactory, Configurable {
 
     private static final long serialVersionUID = 1L;
     private transient JDBCConfiguration _conf = null;
@@ -91,25 +89,29 @@ public class LazySchemaFactory
     @Deprecated
     @Override
     public Table findTable(String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findTable(DBIdentifier.newTable(name));
     }
 
     public Table findTable(DBIdentifier name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findTable(QualifiedDBIdentifier.getPath(name));
     }
 
     @Override
     public Table findTable(QualifiedDBIdentifier path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
 
         Table table = super.findTable(path);
-        if (table != null)
+        if (table != null) {
             return table;
+        }
 
         generateSchemaObject(path, true);
         return super.findTable(path);
@@ -121,26 +123,30 @@ public class LazySchemaFactory
     @Deprecated
     @Override
     public Sequence findSequence(String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findSequence(DBIdentifier.newSequence(name));
     }
 
     @Override
     public Sequence findSequence(DBIdentifier name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findSequence(QualifiedDBIdentifier.getPath(name));
     }
 
     @Override
     public Sequence findSequence(QualifiedDBIdentifier name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         Sequence seq = super.findSequence(name);
-        if (seq != null)
+        if (seq != null) {
             return seq;
+        }
 
         generateSchemaObject(name, false);
         return super.findSequence(name);
@@ -176,26 +182,25 @@ public class LazySchemaFactory
                     Table table = super.findTable(name);
 
                     if (table != null) {
-                        if (_pks)
-                            _gen.generatePrimaryKeys(table.getSchemaIdentifier(),
-                                table.getIdentifier(), _conn, _meta);
-                        if (_indexes)
-                            _gen.generateIndexes(table.getSchemaIdentifier(),
-                                table.getIdentifier(), _conn, _meta);
+                        if (_pks) {
+                            _gen.generatePrimaryKeys(table.getSchemaIdentifier(), table.getIdentifier(), _conn, _meta);
+                        }
+                        if (_indexes) {
+                            _gen.generateIndexes(table.getSchemaIdentifier(), table.getIdentifier(), _conn, _meta);
+                        }
 
                         // generate foreign keys from the table; this might
                         // end up re-calling this getTable method if the foreign
                         // key links to a table that hasn't been loaded yet
-                        if (_fks)
-                            _gen.generateForeignKeys(table.getSchemaIdentifier(),
-                                table.getIdentifier(), _conn, _meta);
+                        if (_fks) {
+                            _gen.generateForeignKeys(table.getSchemaIdentifier(), table.getIdentifier(), _conn, _meta);
+                        }
                     }
-                } else
-                    _gen.generateSequences(schemaName, objectName, _conn,
-                        _meta);
+                } else {
+                    _gen.generateSequences(schemaName, objectName, _conn, _meta);
+                }
             } catch (SQLException se) {
-                throw SQLExceptions.getStore(se,
-                    _conf.getDBDictionaryInstance());
+                throw SQLExceptions.getStore(se, _conf.getDBDictionaryInstance());
             } finally {
                 if (close) {
                     try {
@@ -216,10 +221,8 @@ public class LazySchemaFactory
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 }

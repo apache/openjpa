@@ -37,8 +37,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestJDBCStoreOptSelect extends SQLListenerTestCase {
-    Object[] props = new Object[] { CLEAR_TABLES, OptSelectEntity.class
-        };
+    Object[] props = new Object[] {CLEAR_TABLES, OptSelectEntity.class};
     OptSelectEntity e1, e2;
 
     @BeforeEach
@@ -50,7 +49,8 @@ class TestJDBCStoreOptSelect extends SQLListenerTestCase {
     @Test
     void test() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
-        StoreManager store = ((EntityManagerImpl) em).getBroker().getStoreManager().getDelegate();
+        StoreManager store =
+                ((EntityManagerImpl) em).getBroker().getStoreManager().getDelegate();
 
         FetchPlan fp = getFetchPlan(em);
         try {
@@ -62,7 +62,7 @@ class TestJDBCStoreOptSelect extends SQLListenerTestCase {
             // Set this JDBCFetchPlan property so that we will select FKs for fields that are in the DFG, but not
             // included in the current load. If this property isn't set, the FK for eagerOneToOneOwner will not be
             // selected.
-             ((JDBCFetchPlan)fp).setIgnoreDfgForFkSelect(true);
+            ((JDBCFetchPlan) fp).setIgnoreDfgForFkSelect(true);
 
             // Remove all relationships
             fp.removeField(OptSelectEntity.class, "eagerOneToOne");
@@ -79,8 +79,9 @@ class TestJDBCStoreOptSelect extends SQLListenerTestCase {
 
             // Check to see how many fks(intermediate fields) we selected.
             StateManagerImpl smi = ((StateManagerImpl) ((PersistenceCapable) ee1).pcGetStateManager());
-            ClassMetaData cmd =
-                em.getConfiguration().getMetaDataRepositoryInstance().getMetaData(OptSelectEntity.class, null, true);
+            ClassMetaData cmd = em.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(OptSelectEntity.class, null, true);
             int fks = 0;
             for (FieldMetaData fmd : cmd.getFields()) {
                 if (smi.getIntermediate(fmd.getIndex()) != null) {
@@ -103,7 +104,7 @@ class TestJDBCStoreOptSelect extends SQLListenerTestCase {
         MetaDataRepository mdr = em.getConfiguration().getMetaDataRepositoryInstance();
         FetchPlan fp = em.pushFetchPlan();
         fp.removeFetchGroups(fp.getFetchGroups());
-        for (Class<?> cls : new Class<?>[] { OptSelectEntity.class }) {
+        for (Class<?> cls : new Class<?>[] {OptSelectEntity.class}) {
             ClassMetaData cmd = mdr.getMetaData(cls, null, true);
             for (FieldMetaData fmd : cmd.getFields()) {
                 fp.addField(cls, fmd.getName());
@@ -129,10 +130,12 @@ class TestJDBCStoreOptSelect extends SQLListenerTestCase {
 
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em.isOpen())
+            }
+            if (em.isOpen()) {
                 em.close();
+            }
         }
     }
 }

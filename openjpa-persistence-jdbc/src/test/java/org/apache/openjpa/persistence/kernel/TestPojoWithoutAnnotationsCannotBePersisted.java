@@ -48,8 +48,8 @@ public class TestPojoWithoutAnnotationsCannotBePersisted extends AbstractTestCas
     }
 
     /*
-      * Try to persist pojo with no metadata
-      */
+     * Try to persist pojo with no metadata
+     */
     @Test
     void persistingUnAnnotatedObject() {
         EntityManager em = currentEntityManager();
@@ -58,9 +58,8 @@ public class TestPojoWithoutAnnotationsCannotBePersisted extends AbstractTestCas
         try {
             em.persist(pojo);
             fail("...Should not persist object without proper metadata...");
-        }
-        catch (Exception e) {
-            //expected
+        } catch (Exception e) {
+            // expected
         }
 
         endTx(em);

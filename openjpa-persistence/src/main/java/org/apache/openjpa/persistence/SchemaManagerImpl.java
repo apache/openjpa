@@ -18,10 +18,10 @@
  */
 package org.apache.openjpa.persistence;
 
-import org.apache.openjpa.kernel.BrokerFactory;
-
 import jakarta.persistence.SchemaManager;
 import jakarta.persistence.SchemaValidationException;
+
+import org.apache.openjpa.kernel.BrokerFactory;
 
 /**
  * Implements a no-op SchemaManager object that will throw
@@ -57,8 +57,7 @@ public class SchemaManagerImpl implements SchemaManager {
             // not a validation failure, so report it the same way create(), drop() and truncate() do.
             throw uoe;
         } catch (Exception ex) {
-            throw new SchemaValidationException(
-                    String.format("Schema could not be validated: %s", describe(ex)), ex);
+            throw new SchemaValidationException(String.format("Schema could not be validated: %s", describe(ex)), ex);
         }
     }
 

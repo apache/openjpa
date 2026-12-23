@@ -31,6 +31,11 @@ public class EGCar extends EGVehicle {
     @Basic(fetch = FetchType.LAZY)
     private String engine;
 
-    public String getEngine() { return engine; }
-    public void setEngine(String engine) { this.engine = engine; }
+    public String getEngine() {
+        return engine;
+    }
+
+    public void setEngine(String engine) {
+        this.engine = engine;
+    }
 }

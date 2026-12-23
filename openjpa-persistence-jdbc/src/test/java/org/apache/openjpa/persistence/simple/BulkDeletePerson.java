@@ -37,8 +37,7 @@ public class BulkDeletePerson {
 
     private int age;
 
-    public BulkDeletePerson() {
-    }
+    public BulkDeletePerson() {}
 
     public BulkDeletePerson(String name, int age) {
         this.name = name;

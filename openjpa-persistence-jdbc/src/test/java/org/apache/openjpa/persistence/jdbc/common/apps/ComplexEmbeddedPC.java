@@ -29,9 +29,7 @@ import jakarta.persistence.Entity;
  * @author Abe White
  */
 @Entity
-public class ComplexEmbeddedPC
-    extends RecursivelyEmbeddedPC {
-
+public class ComplexEmbeddedPC extends RecursivelyEmbeddedPC {
 
     private String stringField;
     private EmbeddedOwnerPC ownerField;

@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestOrphanedKeyAction extends AbstractTestCase {
 
     private Object _oid = null;
@@ -61,8 +61,7 @@ public class TestOrphanedKeyAction extends AbstractTestCase {
         pc2.setIntField(2);
         pc.setSelfOneOne(pc2);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -82,7 +81,7 @@ public class TestOrphanedKeyAction extends AbstractTestCase {
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         BufferedLogFactory logFactory = (BufferedLogFactory)
-            ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
+                ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
         logFactory.clear();
 
         RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class, _oid);
@@ -101,7 +100,7 @@ public class TestOrphanedKeyAction extends AbstractTestCase {
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         BufferedLogFactory logFactory = (BufferedLogFactory)
-            ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
+                ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
         logFactory.clear();
 
         RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class, _oid);
@@ -124,7 +123,7 @@ public class TestOrphanedKeyAction extends AbstractTestCase {
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         BufferedLogFactory logFactory = (BufferedLogFactory)
-            ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
+                ((OpenJPAEntityManagerSPI) pm).getConfiguration().getLogFactory();
         logFactory.clear();
 
         RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class, _oid);
@@ -137,8 +136,9 @@ public class TestOrphanedKeyAction extends AbstractTestCase {
     Map getOrphanedKeyConfiguration(String orphanKeyAction) {
         Map map = new HashMap();
         map.put("openjpa.Log", BufferedLogFactory.class.getName());
-        if (orphanKeyAction != null)
+        if (orphanKeyAction != null) {
             map.put("openjpa.OrphanedKeyAction", orphanKeyAction);
+        }
         return map;
     }
 }

@@ -23,8 +23,7 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-public interface Literal
-    extends Value, Constant {
+public interface Literal extends Value, Constant {
 
     int TYPE_UNKNOWN = 0;
     int TYPE_NUMBER = 1;
@@ -53,4 +52,3 @@ public interface Literal
      */
     int getParseType();
 }
-

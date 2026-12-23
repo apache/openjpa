@@ -34,8 +34,7 @@ class PDirtyState extends PCState {
     }
 
     @Override
-    void beforeFlush(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
+    void beforeFlush(StateManagerImpl context, boolean logical, OpCallbacks call) {
         context.preFlush(logical, call);
     }
 
@@ -111,4 +110,3 @@ class PDirtyState extends PCState {
         return "Persistent-Dirty";
     }
 }
-

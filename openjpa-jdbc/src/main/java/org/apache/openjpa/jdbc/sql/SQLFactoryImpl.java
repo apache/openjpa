@@ -27,8 +27,7 @@ import org.apache.openjpa.lib.conf.Configuration;
  *
  * @author Abe White
  */
-public class SQLFactoryImpl
-    implements SQLFactory, Configurable {
+public class SQLFactoryImpl implements SQLFactory, Configurable {
 
     private JDBCConfiguration _conf = null;
 
@@ -60,10 +59,8 @@ public class SQLFactoryImpl
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 }

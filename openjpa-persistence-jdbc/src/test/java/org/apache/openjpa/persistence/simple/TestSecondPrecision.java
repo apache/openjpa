@@ -70,25 +70,22 @@ class TestSecondPrecision extends SingleEMFTestCase {
         // Verify that secondPrecision is correctly parsed from the annotation
         // by checking the column metadata through the mapping info
         org.apache.openjpa.jdbc.meta.ClassMapping mapping =
-            (org.apache.openjpa.jdbc.meta.ClassMapping)
-            emf.getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData(SecondPrecisionEntity.class, null, true);
+                (org.apache.openjpa.jdbc.meta.ClassMapping) emf.getConfiguration()
+                        .getMetaDataRepositoryInstance()
+                        .getMetaData(SecondPrecisionEntity.class, null, true);
         assertNotNull(mapping);
 
-        org.apache.openjpa.jdbc.meta.FieldMapping createdAtMapping =
-            mapping.getFieldMapping("createdAt");
+        org.apache.openjpa.jdbc.meta.FieldMapping createdAtMapping = mapping.getFieldMapping("createdAt");
         org.apache.openjpa.jdbc.schema.Column[] cols = createdAtMapping.getColumns();
         assertEquals(1, cols.length);
         assertEquals(3, cols[0].getSecondPrecision());
 
-        org.apache.openjpa.jdbc.meta.FieldMapping updatedAtMapping =
-            mapping.getFieldMapping("updatedAt");
+        org.apache.openjpa.jdbc.meta.FieldMapping updatedAtMapping = mapping.getFieldMapping("updatedAt");
         cols = updatedAtMapping.getColumns();
         assertEquals(1, cols.length);
         assertEquals(6, cols[0].getSecondPrecision());
 
-        org.apache.openjpa.jdbc.meta.FieldMapping dayOnlyMapping =
-            mapping.getFieldMapping("dayOnly");
+        org.apache.openjpa.jdbc.meta.FieldMapping dayOnlyMapping = mapping.getFieldMapping("dayOnly");
         cols = dayOnlyMapping.getColumns();
         assertEquals(1, cols.length);
         assertEquals(0, cols[0].getSecondPrecision());

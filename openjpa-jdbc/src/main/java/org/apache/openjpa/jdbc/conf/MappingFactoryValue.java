@@ -34,11 +34,9 @@ import org.apache.openjpa.meta.MetaDataFactory;
  *
  * @author Abe White
  */
-public class MappingFactoryValue
-    extends PluginValue {
+public class MappingFactoryValue extends PluginValue {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MappingFactoryValue.class);
+    private static final Localizer _loc = Localizer.forPackage(MappingFactoryValue.class);
 
     private String[] _metaFactoryDefaults = null;
     private String[] _mappedMetaFactoryDefaults = null;
@@ -54,28 +52,23 @@ public class MappingFactoryValue
      * <code>MetaDataFactory</code> does not have a default, we assume it
      * handles both metadata and mapping factory.
      */
-    public void setMetaDataFactoryDefault(String metaAlias,
-        String mappingAlias) {
-        _metaFactoryDefaults = setAlias(metaAlias, mappingAlias,
-            _metaFactoryDefaults);
+    public void setMetaDataFactoryDefault(String metaAlias, String mappingAlias) {
+        _metaFactoryDefaults = setAlias(metaAlias, mappingAlias, _metaFactoryDefaults);
     }
 
     /**
      * If the <code>Mapping</code> property is set, we check these defaults
      * before checking metadata factory defaults.
      */
-    public void setMappedMetaDataFactoryDefault(String metaAlias,
-        String mappingAlias) {
-        _mappedMetaFactoryDefaults = setAlias(metaAlias, mappingAlias,
-            _mappedMetaFactoryDefaults);
+    public void setMappedMetaDataFactoryDefault(String metaAlias, String mappingAlias) {
+        _mappedMetaFactoryDefaults = setAlias(metaAlias, mappingAlias, _mappedMetaFactoryDefaults);
     }
 
     /**
      * Intantiate a {@link MetaDataFactory} responsible for both metadata and
      * mapping.
      */
-    public MetaDataFactory instantiateMetaDataFactory(Configuration conf,
-        PluginValue metaPlugin, String mapping) {
+    public MetaDataFactory instantiateMetaDataFactory(Configuration conf, PluginValue metaPlugin, String mapping) {
         return instantiateMetaDataFactory(conf, metaPlugin, mapping, true);
     }
 
@@ -83,8 +76,8 @@ public class MappingFactoryValue
      * Intantiate a {@link MetaDataFactory} responsible for both metadata and
      * mapping.
      */
-    public MetaDataFactory instantiateMetaDataFactory(Configuration conf,
-        PluginValue metaPlugin, String mapping, boolean fatal) {
+    public MetaDataFactory instantiateMetaDataFactory(
+            Configuration conf, PluginValue metaPlugin, String mapping, boolean fatal) {
         String clsName = getClassName();
         String props = getProperties();
         String metaClsName = metaPlugin.getClassName();
@@ -94,81 +87,76 @@ public class MappingFactoryValue
         if (StringUtil.isEmpty(clsName)) {
             String def;
             if (!StringUtil.isEmpty(mapping)) {
-                def = unalias(metaPlugin.alias(metaClsName),
-                    _mappedMetaFactoryDefaults, true);
-                if (def != null)
+                def = unalias(metaPlugin.alias(metaClsName), _mappedMetaFactoryDefaults, true);
+                if (def != null) {
                     clsName = unalias(def);
+                }
             }
             if (StringUtil.isEmpty(clsName)) {
-                def = unalias(metaPlugin.alias(metaClsName),
-                    _metaFactoryDefaults, true);
-                if (def != null)
+                def = unalias(metaPlugin.alias(metaClsName), _metaFactoryDefaults, true);
+                if (def != null) {
                     clsName = unalias(def);
+                }
             }
         }
 
         // if mapping factory and metadata factory the same, combine
         // into metadata factory
         if (clsName != null && clsName.equals(metaClsName)) {
-            if (props != null && metaProps == null)
+            if (props != null && metaProps == null) {
                 metaProps = props;
-            else if (props != null)
+            } else if (props != null) {
                 metaProps += "," + props;
+            }
             clsName = null;
             props = null;
         }
 
         // instantiate factories
-        MetaDataFactory map = (MetaDataFactory) newInstance(clsName,
-            MetaDataFactory.class, conf, fatal);
+        MetaDataFactory map = (MetaDataFactory) newInstance(clsName, MetaDataFactory.class, conf, fatal);
         MetaDataFactory meta;
-        if (map != null
-            && map.getClass().getName().indexOf("Deprecated") != -1) {
+        if (map != null && map.getClass().getName().indexOf("Deprecated") != -1) {
             // deprecated mapping factories take over metadata too, so we have
             // to special-case them to treat them like metadata factory only
             meta = map;
             map = null;
         } else {
-            meta = (MetaDataFactory) metaPlugin.newInstance
-                (metaClsName, MetaDataFactory.class, conf, fatal);
+            meta = (MetaDataFactory) metaPlugin.newInstance(metaClsName, MetaDataFactory.class, conf, fatal);
         }
 
         // configure factories.  if only meta factory, allow user to specify
         // its mapping properties in the mapping factory setting
         if (map == null && props != null) {
-            if (metaProps == null)
+            if (metaProps == null) {
                 metaProps = props;
-            else
+            } else {
                 metaProps += ", " + props;
+            }
         }
-        Configurations.configureInstance(map, conf, props,
-            (fatal) ? getProperty() : null);
-        Configurations.configureInstance(meta, conf, metaProps,
-            (fatal) ? metaPlugin.getProperty() : null);
+        Configurations.configureInstance(map, conf, props, (fatal) ? getProperty() : null);
+        Configurations.configureInstance(meta, conf, metaProps, (fatal) ? metaPlugin.getProperty() : null);
 
         Log log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
         if (log.isTraceEnabled()) {
             log.trace(_loc.get("meta-factory", meta));
-            if (map != null)
+            if (map != null) {
                 log.trace(_loc.get("map-factory", map));
+            }
         }
 
         // if no mapping setting, return meta factory alone, assuming it handles
         // both metadata and mapping
         MetaDataFactory ret = null;
-        if(map == null ) {
+        if (map == null) {
             ret = meta;
-        }
-        else {
-            if( conf instanceof OpenJPAConfiguration) {
+        } else {
+            if (conf instanceof OpenJPAConfiguration) {
                 ret = new MetaDataPlusMappingFactory(meta, map, (OpenJPAConfiguration) conf);
-            }
-            else {
+            } else {
                 ret = new MetaDataPlusMappingFactory(meta, map);
             }
         }
 
         return ret;
-
     }
 }

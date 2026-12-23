@@ -48,8 +48,7 @@ public class CachedEntityStatistics {
 
     String firstName, lastName;
 
-    public CachedEntityStatistics() {
-    }
+    public CachedEntityStatistics() {}
 
     public int getId() {
         return id;
@@ -111,12 +110,10 @@ public class CachedEntityStatistics {
         }
 
         return res;
-
     }
 
     @Override
     public String toString() {
         return id + "->" + getEagerList();
     }
-
 }

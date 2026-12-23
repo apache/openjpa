@@ -24,17 +24,15 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class InExpression extends BinaryExpressionPredicate  {
-	
+public class InExpression extends BinaryExpressionPredicate {
+
     private static final long serialVersionUID = 1L;
 
     public InExpression(Expression op, ArrayExpression op2) {
-		super(op, BinaryConditionalOperator.IN,
-			BinaryConditionalOperator.IN_NOT, op2);
-	}
+        super(op, BinaryConditionalOperator.IN, BinaryConditionalOperator.IN_NOT, op2);
+    }
 
-	public InExpression(Expression op, Expression subquery) {
-		super(op, BinaryConditionalOperator.IN,
-			BinaryConditionalOperator.IN_NOT, subquery);
-	}
+    public InExpression(Expression op, Expression subquery) {
+        super(op, BinaryConditionalOperator.IN, BinaryConditionalOperator.IN_NOT, subquery);
+    }
 }

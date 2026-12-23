@@ -25,8 +25,7 @@ public class CompanyXml {
 
     int id;
 
-    Map<DivisionXml, VicePresidentXml> organization =
-        new HashMap<>();
+    Map<DivisionXml, VicePresidentXml> organization = new HashMap<>();
 
     public int getId() {
         return id;

@@ -33,48 +33,43 @@ import org.apache.openjpa.lib.conf.Configuration;
  */
 public class InplaceAuditor implements Auditor {
 
-	@Override
-	public void audit(Broker broker, Collection<Audited> newObjects, Collection<Audited> updates,
-			Collection<Audited> deletes) {
-		recordAudits(broker, newObjects);
-		recordAudits(broker, updates);
-		recordAudits(broker, deletes);
-	}
+    @Override
+    public void audit(
+            Broker broker, Collection<Audited> newObjects, Collection<Audited> updates, Collection<Audited> deletes) {
+        recordAudits(broker, newObjects);
+        recordAudits(broker, updates);
+        recordAudits(broker, deletes);
+    }
 
-	@Override
-	public boolean isRollbackOnError() {
-		return false;
-	}
+    @Override
+    public boolean isRollbackOnError() {
+        return false;
+    }
 
-	/**
-	 * Recording an audit is simply persisting an {@link AuditedEntry} with
-	 * the available {@link Broker persistence context}.
-	 * @param broker
-	 * @param audits
-	 */
-	private void recordAudits(Broker broker, Collection<Audited> audits) {
-		for (Audited a : audits) {
-			broker.persist(new AuditedEntry(a), null);
-		}
-	}
+    /**
+     * Recording an audit is simply persisting an {@link AuditedEntry} with
+     * the available {@link Broker persistence context}.
+     * @param broker
+     * @param audits
+     */
+    private void recordAudits(Broker broker, Collection<Audited> audits) {
+        for (Audited a : audits) {
+            broker.persist(new AuditedEntry(a), null);
+        }
+    }
 
-	// -------------------------------------------------------------
-	// Configurable implementation that does nothing.
-	// -------------------------------------------------------------
-	@Override
-	public void setConfiguration(Configuration conf) {
-	}
+    // -------------------------------------------------------------
+    // Configurable implementation that does nothing.
+    // -------------------------------------------------------------
+    @Override
+    public void setConfiguration(Configuration conf) {}
 
-	@Override
-	public void startConfiguration() {
-	}
+    @Override
+    public void startConfiguration() {}
 
-	@Override
-	public void endConfiguration() {
-	}
+    @Override
+    public void endConfiguration() {}
 
-	@Override
-	public void close() throws Exception {
-	}
-
+    @Override
+    public void close() throws Exception {}
 }

@@ -32,8 +32,7 @@ public class UnenhancedMKEmbedEmp implements Serializable {
     public String employeeName;
     public int employeeId;
 
-    public UnenhancedMKEmbedEmp() {
-    }
+    public UnenhancedMKEmbedEmp() {}
 
     public UnenhancedMKEmbedEmp(int id, String name) {
         this.employeeId = id;

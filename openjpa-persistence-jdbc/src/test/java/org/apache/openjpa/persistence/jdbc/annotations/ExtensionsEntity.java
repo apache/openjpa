@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.util.Collection;
 
 import jakarta.persistence.Basic;
@@ -51,14 +50,12 @@ import org.apache.openjpa.persistence.jdbc.ElementClassCriteria;
 import org.apache.openjpa.persistence.jdbc.FetchMode;
 import org.apache.openjpa.persistence.jdbc.VersionStrategy;
 
-
 @Entity
 @DataStoreId(strategy = GenerationType.SEQUENCE, generator = "system")
 @DataCache(enabled = false)
-@FetchGroup(name = "detail", attributes = {
-    @FetchAttribute(name = "rel", recursionDepth = -1),
-    @FetchAttribute(name = "seq")
-})
+@FetchGroup(
+        name = "detail",
+        attributes = {@FetchAttribute(name = "rel", recursionDepth = -1), @FetchAttribute(name = "seq")})
 @VersionStrategy(StateComparisonVersionStrategy.ALIAS)
 public class ExtensionsEntity {
 
@@ -103,7 +100,7 @@ public class ExtensionsEntity {
     @ElementDependent
     private Collection<ExtensionsEntity> eager;
 
-    @ExternalValues({ "M=1", "F=2" })
+    @ExternalValues({"M=1", "F=2"})
     @Type(int.class)
     private char externalValues;
 

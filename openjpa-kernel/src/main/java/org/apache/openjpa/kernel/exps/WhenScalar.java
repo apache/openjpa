@@ -18,10 +18,8 @@
  */
 package org.apache.openjpa.kernel.exps;
 
-public class WhenScalar
-    extends Exp {
+public class WhenScalar extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;

@@ -58,6 +58,7 @@ public class TradeBuildDB {
         createQuotes(quotes);
         createAccounts(users);
     }
+
     private void createQuotes(int quotes) {
         int errorCount = 0;
         String symbol, companyName;
@@ -66,8 +67,8 @@ public class TradeBuildDB {
             symbol = "s:" + i;
             companyName = "S" + i + " Incorporated";
             try {
-                QuoteDataBean quoteData = trade.createQuote(symbol, companyName,
-                    new java.math.BigDecimal(TradeConfig.rndPrice()));
+                QuoteDataBean quoteData =
+                        trade.createQuote(symbol, companyName, new java.math.BigDecimal(TradeConfig.rndPrice()));
             } catch (Exception e) {
                 if (errorCount++ >= 10) {
                     TradeConfig.log.error("createQuotes - aborting after 10 create quote errors", e);
@@ -75,7 +76,6 @@ public class TradeBuildDB {
                 }
             }
         }
-
     }
 
     private void createAccounts(int users) {
@@ -91,8 +91,8 @@ public class TradeBuildDB {
                 initialBalance = 1000000; // uid:0 starts with a cool million.
             }
 
-            AccountDataBean accountData = trade.register(userID, "xxx", fullname, address,
-                email, creditcard, new BigDecimal(initialBalance));
+            AccountDataBean accountData =
+                    trade.register(userID, "xxx", fullname, address, email, creditcard, new BigDecimal(initialBalance));
 
             String symbol;
             if (accountData != null) {
@@ -107,7 +107,8 @@ public class TradeBuildDB {
                     orderData = trade.buy(userID, symbol, quantity, TradeConfig.orderProcessingMode);
                 }
                 if (TradeConfig.log.isTraceEnabled()) {
-                    TradeConfig.log.trace("createAccounts - created " + holdings + " for userID=" + userID + " order=" + orderData);
+                    TradeConfig.log.trace(
+                            "createAccounts - created " + holdings + " for userID=" + userID + " order=" + orderData);
                 }
             } else {
                 TradeConfig.log.error("createAccounts - userID=" + userID + " already registered.");
@@ -115,5 +116,4 @@ public class TradeBuildDB {
             }
         }
     }
-
 }

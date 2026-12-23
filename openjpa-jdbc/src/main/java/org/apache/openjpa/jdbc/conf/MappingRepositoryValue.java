@@ -24,7 +24,6 @@ import org.apache.openjpa.jdbc.meta.MappingRepository;
 import org.apache.openjpa.lib.conf.Configuration;
 import org.apache.openjpa.lib.conf.PluginValue;
 import org.apache.openjpa.lib.util.ClassUtil;
-import org.apache.openjpa.lib.util.J2DoPrivHelper;
 
 /**
  * Handles the complex logic of creating a {@link MappingRepository} for
@@ -32,27 +31,25 @@ import org.apache.openjpa.lib.util.J2DoPrivHelper;
  *
  * @author Marc Prud'hommeaux
  */
-public class MappingRepositoryValue
-    extends PluginValue {
+public class MappingRepositoryValue extends PluginValue {
 
     public MappingRepositoryValue(String prop) {
         super(prop, true);
     }
 
     @Override
-    public Object newInstance(String clsName, Class type,
-        Configuration conf, boolean fatal) {
+    public Object newInstance(String clsName, Class type, Configuration conf, boolean fatal) {
         // since the MappingRepository takes a JDBConfiguration constructor,
         // we need to manually perform the instantiation
         try {
             Class cls = ClassUtil.toClass(clsName, type.getClassLoader());
-            return cls.getConstructor(new Class[]{ JDBCConfiguration.class }).
-                newInstance(new Object[]{ conf });
+            return cls.getConstructor(new Class[] {JDBCConfiguration.class}).newInstance(new Object[] {conf});
         } catch (RuntimeException e) {
             throw e;
         } catch (InvocationTargetException e) {
-            if (e.getTargetException() instanceof RuntimeException)
-                throw(RuntimeException) e.getTargetException();
+            if (e.getTargetException() instanceof RuntimeException) {
+                throw (RuntimeException) e.getTargetException();
+            }
 
             // fall back to default behavior for better error reporting
             return super.newInstance(clsName, type, conf, fatal);

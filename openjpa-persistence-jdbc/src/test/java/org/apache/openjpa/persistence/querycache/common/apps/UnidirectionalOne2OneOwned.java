@@ -24,6 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 
 import org.apache.openjpa.persistence.datacache.TestDataCacheBehavesIdentical;
+
 /**
  * A persistent entity that is owned by unidirectional single-valued
  * relationship.
@@ -44,39 +45,38 @@ import org.apache.openjpa.persistence.datacache.TestDataCacheBehavesIdentical;
  * @author Pinaki Poddar
  *
  */
-
 @Entity
 public class UnidirectionalOne2OneOwned {
-	@Id
-	private long id;
+    @Id
+    private long id;
 
-	private String name;
+    private String name;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return this.getClass().getSimpleName() + ":" + id + ":" + name;
-	}
+        return this.getClass().getSimpleName() + ":" + id + ":" + name;
+    }
 }

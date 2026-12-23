@@ -25,5 +25,4 @@ package org.apache.openjpa.lib.util;
 public interface Clearable {
 
     void clear();
-
 }

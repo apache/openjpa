@@ -81,8 +81,7 @@ public class MapConvertedEntity {
     @Convert(converter = PrefixConverter.class, attributeName = "key")
     private Map<String, MapConvertedChild> byName = new HashMap<>();
 
-    public MapConvertedEntity() {
-    }
+    public MapConvertedEntity() {}
 
     public MapConvertedEntity(long id) {
         this.id = id;

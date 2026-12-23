@@ -30,27 +30,26 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="OCGame")
+@Table(name = "OCGame")
 public class Game {
 
     @Id
-    @GeneratedValue(generator="uuid-type4-hex")
+    @GeneratedValue(generator = "uuid-type4-hex")
     private String id;
 
     @ManyToMany
-    @OrderColumn(name="playerOrder")
+    @OrderColumn(name = "playerOrder")
     private List<Player> playedIn;
 
     @ElementCollection
-    @OrderColumn(name="dateOrder")
+    @OrderColumn(name = "dateOrder")
     private List<java.sql.Date> rainDates;
 
     @ElementCollection
-    @OrderColumn(name="inningOrder")
+    @OrderColumn(name = "inningOrder")
     private Collection<Inning> innings;
 
-    public Game() {
-    }
+    public Game() {}
 
     public void setId(String id) {
         this.id = id;
@@ -71,7 +70,7 @@ public class Game {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Game) {
-            Game game = (Game)obj;
+            Game game = (Game) obj;
             return getId().equals(game.getId());
         }
         return false;

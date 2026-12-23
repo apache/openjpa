@@ -34,8 +34,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @since 0.4.0
  * @author Marc Prud'hommeaux
  */
-public class DelegatingResultList<T>
-    implements ResultList<T> {
+public class DelegatingResultList<T> implements ResultList<T> {
 
     private final ResultList<T> _del;
     private final RuntimeExceptionTranslator _trans;
@@ -66,15 +65,13 @@ public class DelegatingResultList<T>
      * Return the native delegate.
      */
     public ResultList<T> getInnermostDelegate() {
-        return _del instanceof DelegatingResultList
-            ? ((DelegatingResultList<T>) _del).getInnermostDelegate() : _del;
+        return _del instanceof DelegatingResultList ? ((DelegatingResultList<T>) _del).getInnermostDelegate() : _del;
     }
 
     /**
      * Writes delegate, which may in turn write a normal list.
      */
-    public Object writeReplace()
-        throws ObjectStreamException {
+    public Object writeReplace() throws ObjectStreamException {
         return _del;
     }
 
@@ -89,10 +86,12 @@ public class DelegatingResultList<T>
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingResultList)
+        }
+        if (other instanceof DelegatingResultList) {
             other = ((DelegatingResultList) other).getInnermostDelegate();
+        }
         try {
             return getInnermostDelegate().equals(other);
         } catch (RuntimeException re) {
@@ -367,8 +366,7 @@ public class DelegatingResultList<T>
     /**
      * Delegating iterator that also performs exception translation.
      */
-    public class DelegatingListIterator<T>
-        implements ListIterator<T> {
+    public class DelegatingListIterator<T> implements ListIterator<T> {
 
         private final ListIterator<T> _del;
 
@@ -391,7 +389,8 @@ public class DelegatingResultList<T>
          */
         public ListIterator<T> getInnermostDelegate() {
             return _del instanceof DelegatingListIterator
-                ? ((DelegatingListIterator<T>) _del).getInnermostDelegate() : _del;
+                    ? ((DelegatingListIterator<T>) _del).getInnermostDelegate()
+                    : _del;
         }
 
         @Override
@@ -405,10 +404,12 @@ public class DelegatingResultList<T>
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
-            if (other instanceof DelegatingListIterator)
+            }
+            if (other instanceof DelegatingListIterator) {
                 other = ((DelegatingListIterator) other).getInnermostDelegate();
+            }
             try {
                 return getInnermostDelegate().equals(other);
             } catch (RuntimeException re) {
@@ -493,9 +494,8 @@ public class DelegatingResultList<T>
             try {
                 _del.add(o);
             } catch (RuntimeException re) {
-                throw translate (re);
-			}
-		}
-	}
+                throw translate(re);
+            }
+        }
+    }
 }
-

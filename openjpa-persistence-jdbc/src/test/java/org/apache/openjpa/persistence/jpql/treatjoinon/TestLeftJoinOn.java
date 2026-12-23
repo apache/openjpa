@@ -51,9 +51,8 @@ class TestLeftJoinOn extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        List<Object> props = new ArrayList<>(List.of(TProduct.class,
-            TSoftwareProduct.class, TLineItem.class, TOrder.class,
-            DROP_TABLES));
+        List<Object> props = new ArrayList<>(
+                List.of(TProduct.class, TSoftwareProduct.class, TLineItem.class, TOrder.class, DROP_TABLES));
         props.addAll(List.of(getProperties()));
         setUp(props.toArray());
 
@@ -114,8 +113,7 @@ class TestLeftJoinOn extends SingleEMFTestCase {
         return new Object[0];
     }
 
-    private static TLineItem newLineItem(EntityManager em, TOrder order,
-        int quantity, TProduct product) {
+    private static TLineItem newLineItem(EntityManager em, TOrder order, int quantity, TProduct product) {
         TLineItem li = new TLineItem();
         li.setOrder(order);
         li.setQuantity(quantity);
@@ -126,95 +124,97 @@ class TestLeftJoinOn extends SingleEMFTestCase {
 
     @Test
     void leftJoinOnMappedByCollection() {
-        assertEquals(List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
-            rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.quantity > 5"));
+        assertEquals(
+                List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
+                rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l" + " ON l.quantity > 5"));
     }
 
     @Test
     void leftJoinOnJoinTableCollection() {
-        assertEquals(List.of("o1 sw2", "o2 null", "o3 sw1", "o4 null"),
-            rows("SELECT o.id, p.id FROM TOrder o LEFT JOIN o.products p"
-                + " ON p.name LIKE 'Software%'"));
+        assertEquals(
+                List.of("o1 sw2", "o2 null", "o3 sw1", "o4 null"),
+                rows("SELECT o.id, p.id FROM TOrder o LEFT JOIN o.products p" + " ON p.name LIKE 'Software%'"));
     }
 
     @Test
     void leftJoinOnSingleValuedAssociation() {
-        assertEquals(List.of("li1 null", "li2 hw", "li3 hw", "li4 null"),
-            rows("SELECT l.id, p.id FROM TLineItem l LEFT JOIN l.product p"
-                + " ON p.name = 'Hardware X'"));
+        assertEquals(
+                List.of("li1 null", "li2 hw", "li3 hw", "li4 null"),
+                rows("SELECT l.id, p.id FROM TLineItem l LEFT JOIN l.product p" + " ON p.name = 'Hardware X'"));
     }
 
     @Test
     void leftJoinTreatOn() {
-        assertEquals(List.of("o1 sw2", "o2 null", "o3 null", "o4 null"),
-            rows("SELECT o.id, s.id FROM TOrder o"
-                + " LEFT JOIN TREAT(o.products AS TSoftwareProduct) s"
-                + " ON s.revisionNumber > 1"));
-        assertEquals(List.of("li1 sw2", "li2 null", "li3 null", "li4 null"),
-            rows("SELECT l.id, s.id FROM TLineItem l"
-                + " LEFT JOIN TREAT(l.product AS TSoftwareProduct) s"
-                + " ON s.revisionNumber > 1"));
+        assertEquals(
+                List.of("o1 sw2", "o2 null", "o3 null", "o4 null"),
+                rows("SELECT o.id, s.id FROM TOrder o"
+                        + " LEFT JOIN TREAT(o.products AS TSoftwareProduct) s"
+                        + " ON s.revisionNumber > 1"));
+        assertEquals(
+                List.of("li1 sw2", "li2 null", "li3 null", "li4 null"),
+                rows("SELECT l.id, s.id FROM TLineItem l"
+                        + " LEFT JOIN TREAT(l.product AS TSoftwareProduct) s"
+                        + " ON s.revisionNumber > 1"));
     }
 
     @Test
     void leftJoinOnEarlierVariable() {
-        assertEquals(List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null",
-            "o3 li4 sw1", "o4 null null"),
-            rows("SELECT o.id, l.id, p.id FROM TOrder o"
-                + " LEFT JOIN o.lineItems l"
-                + " LEFT JOIN o.products p ON p = l.product AND l.quantity > 5"));
-        assertEquals(List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null",
-            "o3 li4 sw1", "o4 null null"),
-            rows("SELECT o.id, l.id, p.id FROM TOrder o"
-                + " LEFT JOIN o.lineItems l"
-                + " LEFT JOIN l.product p ON p.name LIKE 'Software%'"));
+        assertEquals(
+                List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null", "o3 li4 sw1", "o4 null null"),
+                rows("SELECT o.id, l.id, p.id FROM TOrder o"
+                        + " LEFT JOIN o.lineItems l"
+                        + " LEFT JOIN o.products p ON p = l.product AND l.quantity > 5"));
+        assertEquals(
+                List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null", "o3 li4 sw1", "o4 null null"),
+                rows("SELECT o.id, l.id, p.id FROM TOrder o"
+                        + " LEFT JOIN o.lineItems l"
+                        + " LEFT JOIN l.product p ON p.name LIKE 'Software%'"));
     }
 
     @Test
     void leftJoinOnPathFromVariable() {
         // the join to the product of the line item is nested in the outer
         // join to the line item
-        assertEquals(List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
-            rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.product.name LIKE 'Software%'"));
+        assertEquals(
+                List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
+                rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
+                        + " ON l.product.name LIKE 'Software%'"));
     }
 
     @Test
     void leftJoinOnPathFromOuterSide() {
         // the inner join to the product of the line item comes before the
         // outer join to the order
-        assertEquals(List.of("li1 o1", "li2 null", "li3 null", "li4 o3"),
-            rows("SELECT l.id, o.id FROM TLineItem l LEFT JOIN l.order o"
-                + " ON l.product.name LIKE 'Software%'"));
+        assertEquals(
+                List.of("li1 o1", "li2 null", "li3 null", "li4 o3"),
+                rows("SELECT l.id, o.id FROM TLineItem l LEFT JOIN l.order o" + " ON l.product.name LIKE 'Software%'"));
     }
 
     @Test
     void leftJoinOnOrCondition() {
-        assertEquals(List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
-            rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.quantity > 5 OR l.quantity < 0"));
+        assertEquals(
+                List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
+                rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
+                        + " ON l.quantity > 5 OR l.quantity < 0"));
     }
 
     @Test
     void leftJoinOnWithParameters() {
         try (EntityManager em = emf.createEntityManager()) {
             Query q = em.createQuery("SELECT o.id, l.id FROM TOrder o"
-                + " LEFT JOIN o.lineItems l ON l.quantity > :quantity"
-                + " WHERE o.id <> :id");
+                    + " LEFT JOIN o.lineItems l ON l.quantity > :quantity"
+                    + " WHERE o.id <> :id");
             q.setParameter("quantity", 5);
             q.setParameter("id", idOf("o2"));
-            assertEquals(List.of("o1 li1", "o3 li4", "o4 null"),
-                toRows(q.getResultList()));
+            assertEquals(List.of("o1 li1", "o3 li4", "o4 null"), toRows(q.getResultList()));
 
             // again with other values, which may reuse the cached SQL
             q = em.createQuery("SELECT o.id, l.id FROM TOrder o"
-                + " LEFT JOIN o.lineItems l ON l.quantity > :quantity"
-                + " WHERE o.id <> :id");
+                    + " LEFT JOIN o.lineItems l ON l.quantity > :quantity"
+                    + " WHERE o.id <> :id");
             q.setParameter("quantity", 0);
             q.setParameter("id", idOf("o3"));
-            assertEquals(List.of("o1 li1", "o1 li2", "o2 li3", "o4 null"),
-                toRows(q.getResultList()));
+            assertEquals(List.of("o1 li1", "o1 li2", "o2 li3", "o4 null"), toRows(q.getResultList()));
         }
     }
 
@@ -222,36 +222,38 @@ class TestLeftJoinOn extends SingleEMFTestCase {
     void leftJoinOnSelectingEntitiesWithEagerFetch() {
         try (EntityManager em = emf.createEntityManager()) {
             OpenJPAQuery<TOrder> q = OpenJPAPersistence.cast(em.createQuery(
-                "SELECT o FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.quantity > 5", TOrder.class));
+                    "SELECT o FROM TOrder o LEFT JOIN o.lineItems l" + " ON l.quantity > 5", TOrder.class));
             q.getFetchPlan().addField(TOrder.class, "products");
             q.getFetchPlan().addField(TOrder.class, "lineItems");
             List<String> rows = new ArrayList<>();
             for (TOrder o : q.getResultList()) {
-                rows.add(name(o.getId()) + " " + o.getProducts().size()
-                    + " " + o.getLineItems().size());
+                rows.add(name(o.getId()) + " " + o.getProducts().size() + " "
+                        + o.getLineItems().size());
             }
             rows.sort(null);
-            assertEquals(List.of("o1 2 2", "o2 1 1", "o3 1 1", "o4 0 0"),
-                rows);
+            assertEquals(List.of("o1 2 2", "o2 1 1", "o3 1 1", "o4 0 0"), rows);
         }
     }
 
     @Test
     void leftJoinOnInSubquery() {
-        assertEquals(List.of("o2", "o4"),
-            rows("SELECT o.id FROM TOrder o WHERE o.id IN"
-                + " (SELECT o2.id FROM TOrder o2 LEFT JOIN o2.lineItems l"
-                + " ON l.quantity > 5 WHERE l.id IS NULL)"));
+        assertEquals(
+                List.of("o2", "o4"),
+                rows("SELECT o.id FROM TOrder o WHERE o.id IN"
+                        + " (SELECT o2.id FROM TOrder o2 LEFT JOIN o2.lineItems l"
+                        + " ON l.quantity > 5 WHERE l.id IS NULL)"));
     }
 
     @Test
     void leftJoinOnCount() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> rows = new ArrayList<>();
-            for (Object[] row : em.createQuery("SELECT o.id, COUNT(l)"
-                + " FROM TOrder o LEFT JOIN o.lineItems l ON l.quantity > 5"
-                + " GROUP BY o.id", Object[].class).getResultList()) {
+            for (Object[] row : em.createQuery(
+                            "SELECT o.id, COUNT(l)"
+                                    + " FROM TOrder o LEFT JOIN o.lineItems l ON l.quantity > 5"
+                                    + " GROUP BY o.id",
+                            Object[].class)
+                    .getResultList()) {
                 rows.add(name(row[0]) + " " + row[1]);
             }
             rows.sort(null);
@@ -261,17 +263,18 @@ class TestLeftJoinOn extends SingleEMFTestCase {
 
     @Test
     void leftJoinOnThenInnerJoinOnSameCollection() {
-        assertEquals(List.of("o1", "o2"),
-            rows("SELECT DISTINCT o.id FROM TOrder o"
-                + " LEFT JOIN o.lineItems l ON l.quantity > 5"
-                + " JOIN o.lineItems l2 ON l2.quantity = 1"));
+        assertEquals(
+                List.of("o1", "o2"),
+                rows("SELECT DISTINCT o.id FROM TOrder o"
+                        + " LEFT JOIN o.lineItems l ON l.quantity > 5"
+                        + " JOIN o.lineItems l2 ON l2.quantity = 1"));
     }
 
     @Test
     void innerJoinOn() {
-        assertEquals(List.of("o1 li1", "o3 li4"),
-            rows("SELECT o.id, l.id FROM TOrder o JOIN o.lineItems l"
-                + " ON l.quantity > 5"));
+        assertEquals(
+                List.of("o1 li1", "o3 li4"),
+                rows("SELECT o.id, l.id FROM TOrder o JOIN o.lineItems l" + " ON l.quantity > 5"));
     }
 
     @Test
@@ -283,8 +286,9 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             Join<TOrder, TLineItem> l = o.join("lineItems", JoinType.LEFT);
             l.on(cb.gt(l.get("quantity"), 5));
             cq.multiselect(o.get("id"), l.get("id"));
-            assertEquals(List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
-                toRows(em.createQuery(cq).getResultList()));
+            assertEquals(
+                    List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
+                    toRows(em.createQuery(cq).getResultList()));
         }
     }
 
@@ -297,8 +301,9 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             Join<TOrder, TProduct> p = o.join("products", JoinType.LEFT);
             p.on(cb.like(p.get("name"), "Software%"));
             cq.multiselect(o.get("id"), p.get("id"));
-            assertEquals(List.of("o1 sw2", "o2 null", "o3 sw1", "o4 null"),
-                toRows(em.createQuery(cq).getResultList()));
+            assertEquals(
+                    List.of("o1 sw2", "o2 null", "o3 sw1", "o4 null"),
+                    toRows(em.createQuery(cq).getResultList()));
         }
     }
 
@@ -311,8 +316,9 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             Join<TLineItem, TProduct> p = l.join("product", JoinType.LEFT);
             p.on(cb.equal(p.get("name"), "Hardware X"));
             cq.multiselect(l.get("id"), p.get("id"));
-            assertEquals(List.of("li1 null", "li2 hw", "li3 hw", "li4 null"),
-                toRows(em.createQuery(cq).getResultList()));
+            assertEquals(
+                    List.of("li1 null", "li2 hw", "li3 hw", "li4 null"),
+                    toRows(em.createQuery(cq).getResultList()));
         }
     }
 
@@ -322,13 +328,13 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Object[]> cq = cb.createQuery(Object[].class);
             Root<TOrder> o = cq.from(TOrder.class);
-            Join<TOrder, TSoftwareProduct> s = cb.treat(
-                o.<TOrder, TProduct> join("products", JoinType.LEFT),
-                TSoftwareProduct.class);
+            Join<TOrder, TSoftwareProduct> s =
+                    cb.treat(o.<TOrder, TProduct>join("products", JoinType.LEFT), TSoftwareProduct.class);
             s.on(cb.gt(s.get("revisionNumber"), 1.0));
             cq.multiselect(o.get("id"), s.get("id"));
-            assertEquals(List.of("o1 sw2", "o2 null", "o3 null", "o4 null"),
-                toRows(em.createQuery(cq).getResultList()));
+            assertEquals(
+                    List.of("o1 sw2", "o2 null", "o3 null", "o4 null"),
+                    toRows(em.createQuery(cq).getResultList()));
         }
     }
 
@@ -340,12 +346,11 @@ class TestLeftJoinOn extends SingleEMFTestCase {
             Root<TOrder> o = cq.from(TOrder.class);
             Join<TOrder, TLineItem> l = o.join("lineItems", JoinType.LEFT);
             Join<TOrder, TProduct> p = o.join("products", JoinType.LEFT);
-            p.on(cb.and(cb.equal(p, l.get("product")),
-                cb.gt(l.get("quantity"), 5)));
+            p.on(cb.and(cb.equal(p, l.get("product")), cb.gt(l.get("quantity"), 5)));
             cq.multiselect(o.get("id"), l.get("id"), p.get("id"));
-            assertEquals(List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null",
-                "o3 li4 sw1", "o4 null null"),
-                toRows(em.createQuery(cq).getResultList()));
+            assertEquals(
+                    List.of("o1 li1 sw2", "o1 li2 null", "o2 li3 null", "o3 li4 sw1", "o4 null null"),
+                    toRows(em.createQuery(cq).getResultList()));
         }
     }
 
@@ -370,8 +375,7 @@ class TestLeftJoinOn extends SingleEMFTestCase {
     protected List<String> toRows(List<?> results) {
         List<String> rows = new ArrayList<>();
         for (Object result : results) {
-            Object[] row = result instanceof Object[] ? (Object[]) result
-                : new Object[] { result };
+            Object[] row = result instanceof Object[] ? (Object[]) result : new Object[] {result};
             StringBuilder buf = new StringBuilder();
             for (int i = 0; i < row.length; i++) {
                 if (i > 0) {

@@ -26,39 +26,39 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreRemove;
 
 public class NameValidator {
-	
-	private static final Logger logger = Logger.getLogger(NameValidator.class.getCanonicalName());
-	
-	@PrePersist
-	public void validateName(NamedEntity obj) {
-		logger.finest(String.format("NameValidator is running on %s", obj));
-		if(obj.getName().equals("") || obj.getName() == null)
-			throw new NullPointerException();
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("namevalidator");
-	}
+    private static final Logger logger = Logger.getLogger(NameValidator.class.getCanonicalName());
 
-	@PostUpdate
-	public void testpost(NamedEntity obj) {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("namevalidatorpou");
-	}
+    @PrePersist
+    public void validateName(NamedEntity obj) {
+        logger.finest(String.format("NameValidator is running on %s", obj));
+        if (obj.getName().equals("") || obj.getName() == null) {
+            throw new NullPointerException();
+        }
 
-	@PostRemove
-	public void validateNothing(NamedEntity obj) {
-		logger.finest(String.format("NameValidator is running on %s", obj));
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("namevalidator");
+    }
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("namevalidatorpor");
-	}
+    @PostUpdate
+    public void testpost(NamedEntity obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("namevalidatorpou");
+    }
 
-	@PreRemove
-	public void validateNothing1(NamedEntity obj) {
-		logger.finest(String.format("NameValidator is running on %s", obj));
+    @PostRemove
+    public void validateNothing(NamedEntity obj) {
+        logger.finest(String.format("NameValidator is running on %s", obj));
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("namevalidatorprr");
-	}
-	
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("namevalidatorpor");
+    }
+
+    @PreRemove
+    public void validateNothing1(NamedEntity obj) {
+        logger.finest(String.format("NameValidator is running on %s", obj));
+
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("namevalidatorprr");
+    }
 }

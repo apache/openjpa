@@ -25,7 +25,6 @@
 // Generated on: 2006.10.04 at 03:08:16 PM PDT
 //
 
-
 package org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -33,7 +32,6 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
-
 
 /**
  * <p>Java class for GBR_Address complex type.
@@ -60,16 +58,14 @@ import jakarta.xml.bind.annotation.XmlType;
  */
 @XmlRootElement(name = "GBR_Address")
 @XmlAccessorType(XmlAccessType.FIELD)
-@XmlType(name = "GBR_Address", propOrder = {
-    "county",
-    "postcode"
-})
-public class GBRAddress
-    extends Address
-{
+@XmlType(
+        name = "GBR_Address",
+        propOrder = {"county", "postcode"})
+public class GBRAddress extends Address {
 
     @XmlElement(name = "County")
     protected String county;
+
     @XmlElement(name = "Postcode")
     protected String postcode;
 
@@ -123,10 +119,10 @@ public class GBRAddress
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append(super.toString())
-            .append("\n         ")
-            .append(this.county)
-            .append(" ")
-            .append(this.postcode);
+                .append("\n         ")
+                .append(this.county)
+                .append(" ")
+                .append(this.postcode);
         return sb.toString();
     }
 }

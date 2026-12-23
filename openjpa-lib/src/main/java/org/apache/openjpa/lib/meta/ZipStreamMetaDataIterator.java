@@ -32,8 +32,7 @@ import java.util.zip.ZipInputStream;
  *
  * @author Abe White
  */
-public class ZipStreamMetaDataIterator
-    implements MetaDataIterator, MetaDataFilter.Resource {
+public class ZipStreamMetaDataIterator implements MetaDataIterator, MetaDataFilter.Resource {
 
     private final ZipInputStream _stream;
     private final MetaDataFilter _filter;
@@ -44,22 +43,24 @@ public class ZipStreamMetaDataIterator
     /**
      * Constructor; supply zip stream and optional metadata filter.
      */
-    public ZipStreamMetaDataIterator(ZipInputStream stream,
-        MetaDataFilter filter) {
+    public ZipStreamMetaDataIterator(ZipInputStream stream, MetaDataFilter filter) {
         _stream = stream;
         _filter = filter;
     }
 
     @Override
     public boolean hasNext() throws IOException {
-        if (_stream == null)
+        if (_stream == null) {
             return false;
-        if (_entry != null)
+        }
+        if (_entry != null) {
             return true;
+        }
 
         // close last rsrc
-        if (_buf == null && _last != null)
+        if (_buf == null && _last != null) {
             _stream.closeEntry();
+        }
         _last = null;
         _buf = null;
 
@@ -77,8 +78,9 @@ public class ZipStreamMetaDataIterator
 
     @Override
     public String next() throws IOException {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         String ret = _entry.getName();
         _last = _entry;
         _entry = null;
@@ -87,11 +89,13 @@ public class ZipStreamMetaDataIterator
 
     @Override
     public InputStream getInputStream() {
-        if (_last == null)
+        if (_last == null) {
             throw new IllegalStateException();
+        }
 
-        if (_buf != null)
+        if (_buf != null) {
             return new ByteArrayInputStream(_buf);
+        }
         return new NoCloseInputStream();
     }
 
@@ -123,7 +127,7 @@ public class ZipStreamMetaDataIterator
         // the same data
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         byte[] buf = new byte[1024];
-        for (int r; (r = _stream.read(buf)) != -1; bout.write(buf, 0, r)) ;
+        for (int r; (r = _stream.read(buf)) != -1; bout.write(buf, 0, r)) {}
         _buf = bout.toByteArray();
         _stream.closeEntry();
         return _buf;
@@ -151,8 +155,6 @@ public class ZipStreamMetaDataIterator
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 }
-

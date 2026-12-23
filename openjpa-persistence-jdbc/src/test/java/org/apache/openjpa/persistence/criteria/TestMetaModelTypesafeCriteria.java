@@ -147,15 +147,12 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
     @Test
     void stringEqualExpression() {
-        String jpql = "select c from Customer c "
-                    + "where c.name='Autowest Toyota'";
+        String jpql = "select c from Customer c " + "where c.name='Autowest Toyota'";
 
         CriteriaQuery q = cb.createQuery();
         Root<Customer> customer = q.from(Customer.class);
         q.select(customer)
-         .where(cb.equal(
-                customer.get(customer_.getSingularAttribute("name", String.class)),
-                "Autowest Toyota"));
+                .where(cb.equal(customer.get(customer_.getSingularAttribute("name", String.class)), "Autowest Toyota"));
 
         assertEquivalence(q, jpql);
     }
@@ -163,50 +160,42 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void setAndListJoins() {
         String jpql = "SELECT c.name FROM Customer c "
-                    + "JOIN c.orders o JOIN o.lineItems i "
-                    + "WHERE i.product.productType = 'printer'";
+                + "JOIN c.orders o JOIN o.lineItems i "
+                + "WHERE i.product.productType = 'printer'";
 
         CriteriaQuery q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders",
-                Order.class));
-        ListJoin<Order, LineItem> i = o.join(order_.getList("lineItems",
-                LineItem.class));
-        q.select(c.get(Customer_.name)).where(
-                cb.equal(i.get(lineItem_.getSingularAttribute("product", Product.class))
-                    .get(product_.getSingularAttribute("productType", String.class)),
-                    "printer"));
+        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
+        ListJoin<Order, LineItem> i = o.join(order_.getList("lineItems", LineItem.class));
+        q.select(c.get(Customer_.name))
+                .where(cb.equal(
+                        i.get(lineItem_.getSingularAttribute("product", Product.class))
+                                .get(product_.getSingularAttribute("productType", String.class)),
+                        "printer"));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void leftSetJoin() {
-        String jpql = "SELECT c FROM Customer c "
-                    + "LEFT JOIN c.orders o "
-                    + "WHERE c.status = 1";
+        String jpql = "SELECT c FROM Customer c " + "LEFT JOIN c.orders o " + "WHERE c.status = 1";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders",
-                Order.class), JoinType.LEFT);
-        q.where(cb.equal(
-                c.get(customer_.getSingularAttribute("status", Integer.class)),
-                1));
+        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders", Order.class), JoinType.LEFT);
+        q.where(cb.equal(c.get(customer_.getSingularAttribute("status", Integer.class)), 1));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void fetchJoins() {
-        String jpql = "SELECT d FROM Department d LEFT JOIN FETCH d.employees "
-                + "WHERE d.deptNo = 1";
+        String jpql = "SELECT d FROM Department d LEFT JOIN FETCH d.employees " + "WHERE d.deptNo = 1";
         CriteriaQuery q = cb.createQuery();
         Root<Department> d = q.from(Department.class);
         d.fetch(department_.getSet("employees", Employee.class), JoinType.LEFT);
-        q.where(
-                cb.equal(d.get(department_
-                        .getSingularAttribute("deptNo", Integer.class)), 1)).select(d);
+        q.where(cb.equal(d.get(department_.getSingularAttribute("deptNo", Integer.class)), 1))
+                .select(d);
 
         assertEquivalence(q, jpql);
     }
@@ -215,18 +204,18 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void pathNavigation() {
         String jpql = "SELECT p.vendor FROM Employee e "
-                    + "JOIN e.contactInfo.phones p  "
-                    + "WHERE e.contactInfo.address.zipCode = '95054'";
-
+                + "JOIN e.contactInfo.phones p  "
+                + "WHERE e.contactInfo.address.zipCode = '95054'";
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Employee> e = q.from(Employee.class);
         Join<Contact, Phone> p = e.join(employee_.getSingularAttribute("contactInfo", Contact.class))
-                                  .join(contact_.getList("phones", Phone.class));
-        q.where(cb.equal(e.get(employee_.getSingularAttribute("contactInfo", Contact.class))
-                          .get(contact_.getSingularAttribute("address", Address.class))
-                          .get(address_.getSingularAttribute("zipCode", String.class)),
-                         "95054"));
+                .join(contact_.getList("phones", Phone.class));
+        q.where(cb.equal(
+                e.get(employee_.getSingularAttribute("contactInfo", Contact.class))
+                        .get(contact_.getSingularAttribute("address", Address.class))
+                        .get(address_.getSingularAttribute("zipCode", String.class)),
+                "95054"));
         q.select(p.get(phone_.getSingularAttribute("vendor", String.class)));
 
         assertEquivalence(q, jpql);
@@ -253,13 +242,14 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<TransactionHistory> cq = cb.createQuery(TransactionHistory.class);
         Root<CreditCard> c = cq.from(CreditCard.class);
-        ListJoin<CreditCard, TransactionHistory> t = c.join(creditCard_.getList("transactionHistory",
-                TransactionHistory.class));
+        ListJoin<CreditCard, TransactionHistory> t =
+                c.join(creditCard_.getList("transactionHistory", TransactionHistory.class));
         Predicate p1 = cb.equal(
                 c.get(creditCard_.getSingularAttribute("customer", Customer.class))
-                 .get(customer_.getSingularAttribute("accountNum", long.class)), 321987);
+                        .get(customer_.getSingularAttribute("accountNum", long.class)),
+                321987);
         Predicate p2 = cb.between(t.index(), 0, 9);
-        cq.select(t).where(p1,p2);
+        cq.select(t).where(p1, p2);
 
         assertEquivalence(cq, jpql);
     }
@@ -285,11 +275,14 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = q.from(Customer.class);
         Join<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
         Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address", Address.class));
-        Expression<Double> taxedCost = (Expression<Double>)cb.prod(o.get(order_.getSingularAttribute("totalCost",
-                Double.class)), 1.08).alias("taxedCost");
-        q.where(cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"),
+        Expression<Double> taxedCost =
+                (Expression<Double>) cb.prod(o.get(order_.getSingularAttribute("totalCost", Double.class)), 1.08)
+                        .alias("taxedCost");
+        q.where(
+                cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"),
                 cb.equal(a.get(address_.getSingularAttribute("county", String.class)), "Santa Clara"));
-        q.multiselect(o.get(order_.getSingularAttribute("quantity", Integer.class)),
+        q.multiselect(
+                o.get(order_.getSingularAttribute("quantity", Integer.class)),
                 taxedCost,
                 a.get(address_.getSingularAttribute("zipCode", String.class)));
 
@@ -308,15 +301,16 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
     @Test
     void joinAndIndexExpression() {
-       String jpql = "SELECT w.name FROM Course c JOIN c.studentWaitList w "
-                + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
+        String jpql =
+                "SELECT w.name FROM Course c JOIN c.studentWaitList w " + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
 
-       CriteriaQuery<String> q = cb.createQuery(String.class);
+        CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Course> course = q.from(Course.class);
         ListJoin<Course, Student> w = course.join(course_.getList("studentWaitList", Student.class));
-        q.where(cb.equal(course.get(course_.getSingularAttribute("name", String.class)), "Calculus"),
-                cb.equal(w.index(), 0))
-          .select(w.get(student_.getSingularAttribute("name", String.class)));
+        q.where(
+                        cb.equal(course.get(course_.getSingularAttribute("name", String.class)), "Calculus"),
+                        cb.equal(w.index(), 0))
+                .select(w.get(student_.getSingularAttribute("name", String.class)));
 
         assertEquivalence(q, jpql);
     }
@@ -324,15 +318,14 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void aggregateExpressionInProjection() {
         String jpql = "SELECT SUM(i.price) "
-             + "FROM Order o JOIN o.lineItems i JOIN o.customer c "
-             + "WHERE c.lastName = 'Smith' AND c.firstName = 'John'";
+                + "FROM Order o JOIN o.lineItems i JOIN o.customer c "
+                + "WHERE c.lastName = 'Smith' AND c.firstName = 'John'";
         CriteriaQuery q = cb.createQuery();
         Root<Order> o = q.from(Order.class);
-        Join<Order, LineItem> i = o.join(order_.getList("lineItems",
-                LineItem.class));
-        Join<Order, Customer> c = o.join(order_.getSingularAttribute("customer",
-                Customer.class));
-        q.where(cb.equal(c.get(customer_.getSingularAttribute("lastName", String.class)), "Smith"),
+        Join<Order, LineItem> i = o.join(order_.getList("lineItems", LineItem.class));
+        Join<Order, Customer> c = o.join(order_.getSingularAttribute("customer", Customer.class));
+        q.where(
+                cb.equal(c.get(customer_.getSingularAttribute("lastName", String.class)), "Smith"),
                 cb.equal(c.get(customer_.getSingularAttribute("firstName", String.class)), "John"));
         q.select(cb.sum(i.get(lineItem_.getSingularAttribute("price", Double.class))));
 
@@ -341,57 +334,55 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
     @Test
     void sizeExpressionInProjection() {
-        String jpql = "SELECT SIZE(d.employees) FROM Department d "
-         + "WHERE d.name = 'Sales'";
+        String jpql = "SELECT SIZE(d.employees) FROM Department d " + "WHERE d.name = 'Sales'";
 
         CriteriaQuery q = cb.createQuery();
         Root<Department> d = q.from(Department.class);
-        q.where(cb.equal(
-                d.get(department_.getSingularAttribute("name", String.class)),
-                "Sales"));
-        SetAttribute<Department, Employee> employees =
-            department_.getDeclaredSet("employees", Employee.class);
+        q.where(cb.equal(d.get(department_.getSingularAttribute("name", String.class)), "Sales"));
+        SetAttribute<Department, Employee> employees = department_.getDeclaredSet("employees", Employee.class);
         q.select(cb.size(d.get(employees)));
 
         assertEquivalence(q, jpql);
-
     }
 
     @Test
     void caseExpression() {
         String jpql = "SELECT e.name, "
-             + "CASE WHEN e.rating = 1 THEN e.salary * 1.1 "
-             + "WHEN e.rating = 2 THEN e.salary * 1.2 ELSE e.salary * 1.01 END "
-             + "FROM Employee e WHERE e.department.name = 'Engineering'";
+                + "CASE WHEN e.rating = 1 THEN e.salary * 1.1 "
+                + "WHEN e.rating = 2 THEN e.salary * 1.2 ELSE e.salary * 1.01 END "
+                + "FROM Employee e WHERE e.department.name = 'Engineering'";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<Employee> e = q.from(Employee.class);
-        q.where(cb.equal(e.get(
-                        employee_.getSingularAttribute("department", Department.class))
+        q.where(cb.equal(
+                e.get(employee_.getSingularAttribute("department", Department.class))
                         .get(department_.getSingularAttribute("name", String.class)),
-                        "Engineering"));
-        q.multiselect(e.get(employee_.getSingularAttribute("name", String.class)),
-                cb.selectCase().when(
-                        cb.equal(e.get(employee_.getSingularAttribute("rating", Integer.class)), 1),
-                        cb.prod(e.get(employee_.getSingularAttribute("salary",  Long.class)), 1.1)).when(
-                        cb.equal(e.get(employee_.getSingularAttribute("rating", Integer.class)), 2),
-                        cb.prod(e.get(employee_.getSingularAttribute("salary",  Long.class)), 1.2)).otherwise(
-                        cb.prod(e.get(employee_.getSingularAttribute("salary",  Long.class)), 1.01)));
+                "Engineering"));
+        q.multiselect(
+                e.get(employee_.getSingularAttribute("name", String.class)),
+                cb.selectCase()
+                        .when(
+                                cb.equal(e.get(employee_.getSingularAttribute("rating", Integer.class)), 1),
+                                cb.prod(e.get(employee_.getSingularAttribute("salary", Long.class)), 1.1))
+                        .when(
+                                cb.equal(e.get(employee_.getSingularAttribute("rating", Integer.class)), 2),
+                                cb.prod(e.get(employee_.getSingularAttribute("salary", Long.class)), 1.2))
+                        .otherwise(cb.prod(e.get(employee_.getSingularAttribute("salary", Long.class)), 1.01)));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void memberOfExpression() {
-      String jpql = "SELECT p FROM Person p where 'Joe' MEMBER OF p.nickNames";
+        String jpql = "SELECT p FROM Person p where 'Joe' MEMBER OF p.nickNames";
 
-      CriteriaQuery<?> q = cb.createQuery();
-      Root<Person> p = q.from(Person.class);
-      q.multiselect(p).where(cb.isMember(cb.literal("Joe"),
-             p.get(person_.getDeclaredSet("nickNames", String.class))));
+        CriteriaQuery<?> q = cb.createQuery();
+        Root<Person> p = q.from(Person.class);
+        q.multiselect(p)
+                .where(cb.isMember(cb.literal("Joe"), p.get(person_.getDeclaredSet("nickNames", String.class))));
 
-       assertEquivalence(q, jpql);
-     }
+        assertEquivalence(q, jpql);
+    }
 
     @Test
     void parameters() {
@@ -399,15 +390,17 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         CriteriaQuery<?> q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
         Parameter<Integer> param = cb.parameter(Integer.class, "stat");
-        q.multiselect(c).where(cb.equal(
-            c.get(customer_.getSingularAttribute("status", Integer.class)), param));
+        q.multiselect(c).where(cb.equal(c.get(customer_.getSingularAttribute("status", Integer.class)), param));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -418,12 +411,17 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<VideoStore> v = q.from(VideoStore.class);
-        MapJoin<VideoStore, Movie, Integer> i = v.join(videoStore_.getMap("videoInventory", Movie.class,Integer.class));
-        q.where(cb.equal(v.get(videoStore_.getSingularAttribute("location", Address.class))
-                          .get(address_.getSingularAttribute("zipCode", String.class)), "94301"),
-                          cb.gt(i.value(), 0));
-        q.multiselect(v.get(videoStore_.getSingularAttribute("location", Address.class))
-                .get(address_.getSingularAttribute("street", String.class)),
+        MapJoin<VideoStore, Movie, Integer> i =
+                v.join(videoStore_.getMap("videoInventory", Movie.class, Integer.class));
+        q.where(
+                cb.equal(
+                        v.get(videoStore_.getSingularAttribute("location", Address.class))
+                                .get(address_.getSingularAttribute("zipCode", String.class)),
+                        "94301"),
+                cb.gt(i.value(), 0));
+        q.multiselect(
+                v.get(videoStore_.getSingularAttribute("location", Address.class))
+                        .get(address_.getSingularAttribute("street", String.class)),
                 i.key().get(movie_.getSingularAttribute("title", String.class)),
                 i.value());
 
@@ -433,18 +431,17 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void constructorInSelectList() {
         String jpql = "SELECT NEW CustomerDetails(c.id, c.status, o.quantity) "
-                    + "FROM Customer c JOIN c.orders o WHERE o.quantity > 100";
+                + "FROM Customer c JOIN c.orders o WHERE o.quantity > 100";
 
         CriteriaQuery<CustomerDetails> q = cb.createQuery(CustomerDetails.class);
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer, Order> o = c.join(
-                customer_.getSet("orders", Order.class));
-        q.where(cb.gt(o.get(order_.getSingularAttribute("quantity", Integer.class)),
-                100));
-        q.select(cb.construct(CustomerDetails.class,
+        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
+        q.where(cb.gt(o.get(order_.getSingularAttribute("quantity", Integer.class)), 100));
+        q.select(cb.construct(
+                CustomerDetails.class,
                 c.get(customer_.getSingularAttribute("id", Long.class)),
                 c.get(customer_.getSingularAttribute("status", Integer.class)),
-                o.get(order_.getSingularAttribute("quantity",  Integer.class))));
+                o.get(order_.getSingularAttribute("quantity", Integer.class))));
 
         assertEquivalence(q, jpql);
     }
@@ -458,9 +455,9 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         Root<Customer> goodCustomer = q.from(Customer.class);
         Subquery<Double> sq = q.subquery(Double.class);
         Root<Customer> c = sq.from(Customer.class);
-        q.where(cb.lt(goodCustomer.get(customer_.getSingularAttribute("balanceOwed",
-                Integer.class)), sq.select(cb.avg(c.get(customer_.getSingularAttribute(
-                "balanceOwed", Integer.class))))));
+        q.where(cb.lt(
+                goodCustomer.get(customer_.getSingularAttribute("balanceOwed", Integer.class)),
+                sq.select(cb.avg(c.get(customer_.getSingularAttribute("balanceOwed", Integer.class))))));
         q.multiselect(goodCustomer);
 
         assertEquivalence(q, jpql);
@@ -495,25 +492,22 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         Subquery<BigDecimal> sq = q.subquery(BigDecimal.class);
         Root<Manager> m = sq.from(Manager.class);
         sq.select(m.get(manager_.getSingularAttribute("salary", BigDecimal.class)));
-        sq.where(cb.equal(m.get(manager_.getSingularAttribute("department",
-                Department.class)), emp.get(employee_.getSingularAttribute(
-                "department", Department.class))));
-        q.where(cb.gt(emp.get(employee_.getSingularAttribute("salary", Long.class)), cb
-                .all(sq)));
+        sq.where(cb.equal(
+                m.get(manager_.getSingularAttribute("department", Department.class)),
+                emp.get(employee_.getSingularAttribute("department", Department.class))));
+        q.where(cb.gt(emp.get(employee_.getSingularAttribute("salary", Long.class)), cb.all(sq)));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void correlatedSubqueryWithCount() {
-        String jpql = "SELECT c FROM Customer c WHERE "
-                + "(SELECT COUNT(o) FROM c.orders o) > 10";
+        String jpql = "SELECT c FROM Customer c WHERE " + "(SELECT COUNT(o) FROM c.orders o) > 10";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c1 = q.from(Customer.class);
         Subquery<Long> sq3 = q.subquery(Long.class);
         Root<Customer> c2 = sq3.correlate(c1);
-        Join<Customer, Order> o = c2.join(customer_.getSet("orders",
-                Order.class));
+        Join<Customer, Order> o = c2.join(customer_.getSet("orders", Order.class));
         q.where(cb.gt(sq3.select(cb.count(o)), 10));
 
         assertEquivalence(q, jpql);
@@ -521,18 +515,16 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
     @Test
     void correlatedSubqueryWithJoin() {
-        String jpql = "SELECT o FROM Order o WHERE 10000 < ALL ("
-                + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o WHERE 10000 < ALL (" + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o2 = sq.correlate(o);
-        Join<Order, Customer> c = o2.join(order_.getSingularAttribute("customer",
-                Customer.class));
-        Join<Customer, Account> a = c.join(customer_.getList("accounts",
-                Account.class));
+        Join<Order, Customer> c = o2.join(order_.getSingularAttribute("customer", Customer.class));
+        Join<Customer, Account> a = c.join(customer_.getList("accounts", Account.class));
         sq.select(a.get(account_.getSingularAttribute("balance", Integer.class)));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
 
@@ -541,8 +533,8 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
     @Test
     void correlatedSubqueryWithAllClause() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c "
-                    + "WHERE 10000 < ALL (SELECT a.balance FROM c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c " + "WHERE 10000 < ALL (SELECT a.balance FROM c.accounts a)";
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
@@ -550,8 +542,7 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         Join<Order, Customer> c = o.join(Order_.customer);
         Subquery<Integer> sq = q.subquery(Integer.class);
         Join<Order, Customer> csq = sq.correlate(c);
-        Join<Customer, Account> a = csq.join(customer_.getList("accounts",
-                Account.class));
+        Join<Customer, Account> a = csq.join(customer_.getList("accounts", Account.class));
         sq.select(a.get(account_.getSingularAttribute("balance", Integer.class)));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
 
@@ -567,10 +558,12 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = q.from(Customer.class);
         q.groupBy(c.get(customer_.getSingularAttribute("status", Integer.class)));
         q.having(cb.in(c.get(customer_.getSingularAttribute("status", Integer.class)))
-                .value(1).value(2));
-        q.multiselect(c.get(customer_.getSingularAttribute("status", Integer.class)), cb
-                .avg(c.get(customer_.getSingularAttribute("filledOrderCount",
-                        Integer.class))), cb.count(c));
+                .value(1)
+                .value(2));
+        q.multiselect(
+                c.get(customer_.getSingularAttribute("status", Integer.class)),
+                cb.avg(c.get(customer_.getSingularAttribute("filledOrderCount", Integer.class))),
+                cb.count(c));
 
         assertEquivalence(q, jpql);
     }
@@ -578,22 +571,18 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void orderingByExpressionNotIncludedInSelection() {
         String jpql = "SELECT o FROM Customer c "
-                    + "JOIN c.orders o JOIN c.address a "
-                    + "WHERE a.state = 'CA' "
-                    + "ORDER BY o.quantity DESC, o.totalCost";
+                + "JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = 'CA' "
+                + "ORDER BY o.quantity DESC, o.totalCost";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders",
-                Order.class));
-        Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address",
-                Address.class));
-        q.where(cb.equal(
-                a.get(address_.getSingularAttribute("state", String.class)),
-                "CA"));
+        SetJoin<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
+        Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address", Address.class));
+        q.where(cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"));
         q.orderBy(
-          cb.desc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
-          cb.asc(o.get(order_.getSingularAttribute("totalCost", Double.class))));
+                cb.desc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
+                cb.asc(o.get(order_.getSingularAttribute("totalCost", Double.class))));
         q.multiselect(o);
 
         assertEquivalence(q, jpql);
@@ -602,23 +591,20 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
     @Test
     void orderingByExpressionIncludedInSelection() {
         String jpql = "SELECT o.quantity, a.zipCode FROM Customer c "
-                    + "JOIN c.orders o JOIN c.address a "
-                    + "WHERE a.state = 'CA' "
-                    + "ORDER BY o.quantity, a.zipCode";
+                + "JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = 'CA' "
+                + "ORDER BY o.quantity, a.zipCode";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
-        Join<Customer, Order> o = c.join(customer_.getSet("orders",
-                Order.class));
-        Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address",
-                Address.class));
-        q.where(cb.equal(
-                a.get(address_.getSingularAttribute("state", String.class)),
-                "CA"));
-        q.orderBy(cb
-                .asc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
+        Join<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
+        Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address", Address.class));
+        q.where(cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"));
+        q.orderBy(
+                cb.asc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
                 cb.asc(a.get(address_.getSingularAttribute("zipCode", String.class))));
-        q.multiselect(o.get(order_.getSingularAttribute("quantity", Integer.class)),
+        q.multiselect(
+                o.get(order_.getSingularAttribute("quantity", Integer.class)),
                 a.get(address_.getSingularAttribute("zipCode", String.class)));
 
         assertEquivalence(q, jpql);
@@ -633,18 +619,22 @@ class TestMetaModelTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
-        Join<Customer, Order> o = c.join(customer_.getSet("orders",  Order.class));
+        Join<Customer, Order> o = c.join(customer_.getSet("orders", Order.class));
         Join<Customer, Address> a = c.join(customer_.getSingularAttribute("address", Address.class));
-        Expression<Double> taxedCost = (Expression<Double>)cb.prod(o.get(order_.getSingularAttribute("totalCost",
-                Double.class)), 1.08).alias("taxedCost");
-        q.where(cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"),
+        Expression<Double> taxedCost =
+                (Expression<Double>) cb.prod(o.get(order_.getSingularAttribute("totalCost", Double.class)), 1.08)
+                        .alias("taxedCost");
+        q.where(
+                cb.equal(a.get(address_.getSingularAttribute("state", String.class)), "CA"),
                 cb.equal(a.get(address_.getSingularAttribute("county", String.class)), "Santa Clara"));
-        q.orderBy(cb.asc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
-                  cb.asc(taxedCost),
-                  cb.asc(a.get(address_.getSingularAttribute("zipCode", String.class))));
-        q.multiselect(o.get(order_.getSingularAttribute("quantity", Integer.class)),
-                      taxedCost,
-                      a.get(address_.getSingularAttribute("zipCode", String.class)));
+        q.orderBy(
+                cb.asc(o.get(order_.getSingularAttribute("quantity", Integer.class))),
+                cb.asc(taxedCost),
+                cb.asc(a.get(address_.getSingularAttribute("zipCode", String.class))));
+        q.multiselect(
+                o.get(order_.getSingularAttribute("quantity", Integer.class)),
+                taxedCost,
+                a.get(address_.getSingularAttribute("zipCode", String.class)));
         assertEquivalence(q, jpql);
     }
 }

@@ -45,11 +45,9 @@ import org.apache.openjpa.lib.util.collections.IteratorChain;
  *
  * @author Abe White
  */
-public abstract class AbstractLRSProxyCollection
-    implements Set, LRSProxy, Predicate, CollectionChangeTracker {
+public abstract class AbstractLRSProxyCollection implements Set, LRSProxy, Predicate, CollectionChangeTracker {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractLRSProxyCollection.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractLRSProxyCollection.class);
 
     private Class _elementType = null;
     private CollectionChangeTrackerImpl _ct = null;
@@ -69,17 +67,16 @@ public abstract class AbstractLRSProxyCollection
      */
     public AbstractLRSProxyCollection(Class elementType, boolean ordered) {
         _elementType = elementType;
-        _ct = new CollectionChangeTrackerImpl(this, false, ordered,false);
+        _ct = new CollectionChangeTrackerImpl(this, false, ordered, false);
         _ct.setAutoOff(false);
     }
 
     @Override
     public void setOwner(OpenJPAStateManager sm, int field) {
         // can't transfer ownership of an lrs proxy
-        if (sm != null && _origOwner != null
-            && (_origOwner != sm || _origField != field)) {
-            throw new InvalidStateException(_loc.get("transfer-lrs",
-                _origOwner.getMetaData().getField(_origField)));
+        if (sm != null && _origOwner != null && (_origOwner != sm || _origField != field)) {
+            throw new InvalidStateException(
+                    _loc.get("transfer-lrs", _origOwner.getMetaData().getField(_origField)));
         }
 
         _sm = sm;
@@ -137,8 +134,9 @@ public abstract class AbstractLRSProxyCollection
 
     @Override
     public boolean remove(Object o) {
-        if (!contains(o))
+        if (!contains(o)) {
             return false;
+        }
         Proxies.dirty(this, false);
         Proxies.removed(this, o, false);
         _ct.removed(o);
@@ -198,30 +196,35 @@ public abstract class AbstractLRSProxyCollection
                 Proxies.removed(this, rem, false);
                 _ct.removed(rem);
             }
-        }
-        finally {
+        } finally {
             itr.close();
         }
     }
 
     @Override
     public boolean contains(Object o) {
-        if (_elementType != null && !_elementType.isInstance(o))
+        if (_elementType != null && !_elementType.isInstance(o)) {
             return false;
-        if (_ct.getAdded().contains(o))
+        }
+        if (_ct.getAdded().contains(o)) {
             return true;
-        if (_ct.getRemoved().contains(o))
+        }
+        if (_ct.getRemoved().contains(o)) {
             return false;
-        if (!has(o))
+        }
+        if (!has(o)) {
             return false;
+        }
         return true;
     }
 
     @Override
     public boolean containsAll(Collection all) {
-        for (Object o : all)
-            if (!contains(o))
+        for (Object o : all) {
+            if (!contains(o)) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -239,8 +242,9 @@ public abstract class AbstractLRSProxyCollection
         Itr itr = (Itr) iterator();
         try {
             List list = new ArrayList();
-            while (itr.hasNext())
+            while (itr.hasNext()) {
                 list.add(itr.next());
+            }
             return list;
         } finally {
             itr.close();
@@ -249,10 +253,12 @@ public abstract class AbstractLRSProxyCollection
 
     @Override
     public int size() {
-        if (_count == -1)
+        if (_count == -1) {
             _count = count();
-        if (_count == Integer.MAX_VALUE)
+        }
+        if (_count == Integer.MAX_VALUE) {
             return _count;
+        }
         return _count + _ct.getAdded().size() - _ct.getRemoved().size();
     }
 
@@ -289,8 +295,7 @@ public abstract class AbstractLRSProxyCollection
         _iterated = it;
     }
 
-    protected Object writeReplace()
-        throws ObjectStreamException {
+    protected Object writeReplace() throws ObjectStreamException {
         return asList();
     }
 
@@ -344,8 +349,9 @@ public abstract class AbstractLRSProxyCollection
     }
 
     private void reset() {
-        if (_count != Integer.MAX_VALUE)
+        if (_count != Integer.MAX_VALUE) {
             _count = -1;
+        }
     }
 
     @Override
@@ -386,8 +392,7 @@ public abstract class AbstractLRSProxyCollection
     /**
      * Wrapper around our filtering iterator chain.
      */
-    private class Itr
-        implements Iterator, Closeable {
+    private class Itr implements Iterator, Closeable {
 
         private static final int OPEN = 0;
         private static final int LAST_ELEM = 1;
@@ -403,8 +408,9 @@ public abstract class AbstractLRSProxyCollection
 
         @Override
         public boolean hasNext() {
-            if (_state == CLOSED)
+            if (_state == CLOSED) {
                 return false;
+            }
 
             // close automatically if no more elements
             if (!_itr.hasNext()) {
@@ -417,16 +423,18 @@ public abstract class AbstractLRSProxyCollection
 
         @Override
         public Object next() {
-            if (_state != OPEN)
+            if (_state != OPEN) {
                 throw new NoSuchElementException();
+            }
             _last = _itr.next();
             return _last;
         }
 
         @Override
         public void remove() {
-            if (_state == CLOSED || _last == null)
+            if (_state == CLOSED || _last == null) {
                 throw new NoSuchElementException();
+            }
             Proxies.dirty(AbstractLRSProxyCollection.this, false);
             _ct.removed(_last);
             Proxies.removed(AbstractLRSProxyCollection.this, _last, false);
@@ -440,13 +448,15 @@ public abstract class AbstractLRSProxyCollection
         }
 
         private void free() {
-            if (_state != OPEN)
+            if (_state != OPEN) {
                 return;
+            }
 
-            for (Iterator itr = _itr; itr.hasNext();) {
+            for (Iterator itr = _itr; itr.hasNext(); ) {
                 itr.next();
-                if (itr instanceof FilterIterator)
+                if (itr instanceof FilterIterator) {
                     itr = ((FilterIterator) itr).getIterator();
+                }
                 ImplHelper.close(itr);
             }
         }
@@ -454,6 +464,6 @@ public abstract class AbstractLRSProxyCollection
         @Override
         protected void finalize() {
             close();
-		}
-	}
+        }
+    }
 }

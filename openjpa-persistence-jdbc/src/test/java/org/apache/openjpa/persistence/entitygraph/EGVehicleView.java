@@ -21,5 +21,4 @@ package org.apache.openjpa.persistence.entitygraph;
 /**
  * Subclass of an entity that is not an entity itself.
  */
-public class EGVehicleView extends EGVehicle {
-}
+public class EGVehicleView extends EGVehicle {}

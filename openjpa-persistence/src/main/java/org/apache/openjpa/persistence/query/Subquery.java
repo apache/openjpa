@@ -22,5 +22,4 @@ package org.apache.openjpa.persistence.query;
 /**
  * Instances of this interface can be used as subqueries.
  */
-public interface Subquery extends PredicateOperand {
-}
+public interface Subquery extends PredicateOperand {}

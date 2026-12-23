@@ -27,12 +27,13 @@ import jakarta.persistence.OneToOne;
 public class Entity4 {
     @Id
     private long id;
+
     private String name;
-    @OneToOne(cascade=(CascadeType.DETACH))
+
+    @OneToOne(cascade = (CascadeType.DETACH))
     private Entity5 e5;
 
-    public Entity4() {
-    }
+    public Entity4() {}
 
     public Entity4(long id, String name) {
         this.id = id;
@@ -62,5 +63,4 @@ public class Entity4 {
     public void setE5(Entity5 e5) {
         this.e5 = e5;
     }
-
 }

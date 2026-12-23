@@ -34,8 +34,15 @@ public class PrimativeLongVersionEntity implements Serializable {
     @Version
     protected long version;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public long getVersion() { return version; }
-}
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+}

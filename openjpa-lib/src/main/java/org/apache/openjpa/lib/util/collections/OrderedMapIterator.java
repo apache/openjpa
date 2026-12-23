@@ -44,5 +44,4 @@ public interface OrderedMapIterator<K, V> extends MapIterator<K, V>, OrderedIter
      */
     @Override
     K previous();
-
 }

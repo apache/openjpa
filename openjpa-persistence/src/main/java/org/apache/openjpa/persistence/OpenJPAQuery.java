@@ -81,7 +81,7 @@ public interface OpenJPAQuery<X> extends TypedQuery<X> {
     /**
      * Whether to ignore changes in the current transaction.
      */
-    OpenJPAQuery<X>setIgnoreChanges(boolean ignore);
+    OpenJPAQuery<X> setIgnoreChanges(boolean ignore);
 
     /**
      * Return the candidate collection, or <code>null</code> if an
@@ -117,13 +117,15 @@ public interface OpenJPAQuery<X> extends TypedQuery<X> {
     /**
      * Return the 0-based start index for the returned results.
      */
-    @Override int getFirstResult();
+    @Override
+    int getFirstResult();
 
     /**
      * Return the maximum number of results to retrieve.
      * or {@link Integer#MAX_VALUE} for no limit.
      */
-    @Override int getMaxResults();
+    @Override
+    int getMaxResults();
 
     /**
      * Compile the query.
@@ -160,7 +162,7 @@ public interface OpenJPAQuery<X> extends TypedQuery<X> {
     /**
      * Close all open query results.
      */
-    OpenJPAQuery<X>closeAll();
+    OpenJPAQuery<X> closeAll();
 
     /**
      * Returns a description of the commands that will be sent to
@@ -171,23 +173,32 @@ public interface OpenJPAQuery<X> extends TypedQuery<X> {
      */
     String[] getDataStoreActions(Map params);
 
-    @Override OpenJPAQuery<X> setMaxResults(int maxResult);
+    @Override
+    OpenJPAQuery<X> setMaxResults(int maxResult);
 
-    @Override OpenJPAQuery<X> setFirstResult(int startPosition);
+    @Override
+    OpenJPAQuery<X> setFirstResult(int startPosition);
 
-    @Override OpenJPAQuery<X> setHint(String hintName, Object value);
+    @Override
+    OpenJPAQuery<X> setHint(String hintName, Object value);
 
-    @Override OpenJPAQuery<X> setParameter(String name, Object value);
+    @Override
+    OpenJPAQuery<X> setParameter(String name, Object value);
 
-    @Override OpenJPAQuery<X> setParameter(String name, Date value, TemporalType temporalType);
+    @Override
+    OpenJPAQuery<X> setParameter(String name, Date value, TemporalType temporalType);
 
-    @Override OpenJPAQuery<X> setParameter(String name, Calendar value, TemporalType temporalType);
+    @Override
+    OpenJPAQuery<X> setParameter(String name, Calendar value, TemporalType temporalType);
 
-    @Override OpenJPAQuery<X> setParameter(int position, Object value);
+    @Override
+    OpenJPAQuery<X> setParameter(int position, Object value);
 
-    @Override OpenJPAQuery<X> setParameter(int position, Date value, TemporalType temporalType);
+    @Override
+    OpenJPAQuery<X> setParameter(int position, Date value, TemporalType temporalType);
 
-    @Override OpenJPAQuery<X> setParameter(int position, Calendar value, TemporalType temporalType);
+    @Override
+    OpenJPAQuery<X> setParameter(int position, Calendar value, TemporalType temporalType);
 
     /**
      * Sets whether the type of user-supplied bind parameter value and the type of target persistent
@@ -212,68 +223,78 @@ public interface OpenJPAQuery<X> extends TypedQuery<X> {
      */
     boolean getRelaxBindParameterTypeChecking();
 
-
-    @Override OpenJPAQuery<X> setFlushMode(FlushModeType flushMode);
+    @Override
+    OpenJPAQuery<X> setFlushMode(FlushModeType flushMode);
 
     /**
      * Return the current flush mode.
-	 */
-	@Override FlushModeType getFlushMode ();
+     */
+    @Override
+    FlushModeType getFlushMode();
 
     /**
      * @deprecated use the {@link QueryOperationType} instead.
      */
-    @Deprecated int OP_SELECT = QueryOperations.OP_SELECT;
+    @Deprecated
+    int OP_SELECT = QueryOperations.OP_SELECT;
 
     /**
      * @deprecated use the {@link QueryOperationType} instead.
      */
-    @Deprecated int OP_DELETE = QueryOperations.OP_DELETE;
+    @Deprecated
+    int OP_DELETE = QueryOperations.OP_DELETE;
 
     /**
      * @deprecated use the {@link QueryOperationType} instead.
      */
-    @Deprecated int OP_UPDATE = QueryOperations.OP_DELETE;
+    @Deprecated
+    int OP_UPDATE = QueryOperations.OP_DELETE;
 
     /**
      * @deprecated use the {@link FlushModeType} enum instead.
      */
-    @Deprecated int FLUSH_TRUE = QueryFlushModes.FLUSH_TRUE;
+    @Deprecated
+    int FLUSH_TRUE = QueryFlushModes.FLUSH_TRUE;
 
     /**
      * @deprecated use the {@link FlushModeType} enum instead.
      */
-    @Deprecated int FLUSH_FALSE = QueryFlushModes.FLUSH_FALSE;
+    @Deprecated
+    int FLUSH_FALSE = QueryFlushModes.FLUSH_FALSE;
 
     /**
      * @deprecated use the {@link FlushModeType} enum instead.
      */
-    @Deprecated int FLUSH_WITH_CONNECTION =
-        QueryFlushModes.FLUSH_WITH_CONNECTION;
+    @Deprecated
+    int FLUSH_WITH_CONNECTION = QueryFlushModes.FLUSH_WITH_CONNECTION;
 
     /**
      * @deprecated cast to {@link QueryImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated OpenJPAQuery<X> addFilterListener(org.apache.openjpa.kernel.exps.FilterListener listener);
+    @Deprecated
+    OpenJPAQuery<X> addFilterListener(org.apache.openjpa.kernel.exps.FilterListener listener);
 
     /**
      * @deprecated cast to {@link QueryImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated OpenJPAQuery<X> removeFilterListener(org.apache.openjpa.kernel.exps.FilterListener listener);
+    @Deprecated
+    OpenJPAQuery<X> removeFilterListener(org.apache.openjpa.kernel.exps.FilterListener listener);
 
     /**
      * @deprecated cast to {@link QueryImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated OpenJPAQuery<X> addAggregateListener(org.apache.openjpa.kernel.exps.AggregateListener listener);
+    @Deprecated
+    OpenJPAQuery<X> addAggregateListener(org.apache.openjpa.kernel.exps.AggregateListener listener);
 
     /**
      * @deprecated cast to {@link QueryImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated OpenJPAQuery<X> removeAggregateListener(org.apache.openjpa.kernel.exps.AggregateListener listener);
+    @Deprecated
+    OpenJPAQuery<X> removeAggregateListener(org.apache.openjpa.kernel.exps.AggregateListener listener);
 
     /**
      * Gets hints supported by this query.

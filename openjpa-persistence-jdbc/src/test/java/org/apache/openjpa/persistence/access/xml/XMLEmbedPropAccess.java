@@ -23,8 +23,7 @@ public class XMLEmbedPropAccess {
     String fName;
     String lName;
 
-    public XMLEmbedPropAccess() {
-    }
+    public XMLEmbedPropAccess() {}
 
     public XMLEmbedPropAccess(String fn, String ln) {
         setFirstName(fn);
@@ -50,9 +49,8 @@ public class XMLEmbedPropAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLEmbedPropAccess) {
-            XMLEmbedPropAccess ps = (XMLEmbedPropAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName());
+            XMLEmbedPropAccess ps = (XMLEmbedPropAccess) obj;
+            return getFirstName().equals(ps.getFirstName()) && getLastName().equals(ps.getLastName());
         }
         return false;
     }

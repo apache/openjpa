@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="Compact_C")
+@Table(name = "Compact_C")
 public class EntityC {
 
     @Id
@@ -47,16 +47,21 @@ public class EntityC {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EntityC)) return false;
-        EntityC c = (EntityC)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
+        if (!(o instanceof EntityC)) {
+            return false;
+        }
+        EntityC c = (EntityC) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
         return true;
     }
-
 }

@@ -58,7 +58,7 @@ public class TestCacheModeEmpty extends AbstractCacheModeTestCase {
     @Override
     public JDBCListener getListener() {
         if (listener == null) {
-            listener =  new FilteringJDBCListener(getSql());
+            listener = new FilteringJDBCListener(getSql());
         }
         return listener;
     }

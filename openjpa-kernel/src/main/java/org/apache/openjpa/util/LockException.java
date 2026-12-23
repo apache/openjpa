@@ -35,7 +35,7 @@ public class LockException extends StoreException {
 
     private static final transient Localizer _loc = Localizer.forPackage(LockException.class);
 
-    private int timeout   = -1;
+    private int timeout = -1;
     private int lockLevel = -1;
 
     public LockException(Object failed) {
@@ -85,20 +85,19 @@ public class LockException extends StoreException {
     @Override
     public String toString() {
         String str = super.toString();
-        if (timeout < 0)
+        if (timeout < 0) {
             return str;
+        }
         return str + Exceptions.SEP + "Timeout: " + timeout + ", LockLevel" + lockLevel;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeInt(timeout);
         out.writeInt(lockLevel);
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         timeout = in.readInt();
         lockLevel = in.readInt();
-	}
+    }
 }

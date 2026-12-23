@@ -52,10 +52,10 @@ public class XMLEmbedMixedAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLEmbedMixedAccess) {
-            XMLEmbedMixedAccess ps = (XMLEmbedMixedAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName()) &&
-                getMiddleName().equals(ps.getMiddleName());
+            XMLEmbedMixedAccess ps = (XMLEmbedMixedAccess) obj;
+            return getFirstName().equals(ps.getFirstName())
+                    && getLastName().equals(ps.getLastName())
+                    && getMiddleName().equals(ps.getMiddleName());
         }
         return false;
     }

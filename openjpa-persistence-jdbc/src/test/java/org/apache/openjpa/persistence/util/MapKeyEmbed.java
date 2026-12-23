@@ -42,5 +42,4 @@ public class MapKeyEmbed {
     public String getLastName() {
         return lastName;
     }
-
 }

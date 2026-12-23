@@ -31,9 +31,7 @@ import org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier;
  *
  * @author Abe White
  */
-public class SchemaGroup
-    extends NameSet
-    implements Cloneable {
+public class SchemaGroup extends NameSet implements Cloneable {
 
     private static final long serialVersionUID = 1L;
 
@@ -46,9 +44,11 @@ public class SchemaGroup
      * Return all schemas.
      */
     public Schema[] getSchemas() {
-        if (_schemas == null)
-            _schemas = (_schemaMap == null) ? new Schema[0] : (Schema[])
-                _schemaMap.values().toArray(new Schema[_schemaMap.size()]);
+        if (_schemas == null) {
+            _schemas = (_schemaMap == null)
+                    ? new Schema[0]
+                    : (Schema[]) _schemaMap.values().toArray(new Schema[_schemaMap.size()]);
+        }
         return _schemas;
     }
 
@@ -58,14 +58,16 @@ public class SchemaGroup
      */
     @Deprecated
     public Schema getSchema(String name) {
-        if (_schemaMap == null)
+        if (_schemaMap == null) {
             return null;
+        }
         return getSchema(DBIdentifier.toUpper(DBIdentifier.newSchema(name)));
     }
 
     public Schema getSchema(DBIdentifier name) {
-        if (_schemaMap == null)
+        if (_schemaMap == null) {
             return null;
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         Schema schema = _schemaMap.get(sName);
         return schema;
@@ -85,8 +87,9 @@ public class SchemaGroup
         addName(name, false);
         Schema schema = newSchema(name);
         DBIdentifier sName = DBIdentifier.toUpper(name);
-        if (_schemaMap == null)
+        if (_schemaMap == null) {
             _schemaMap = new HashMap<>();
+        }
         _schemaMap.put(sName, schema);
         _schemas = null;
         return schema;
@@ -107,8 +110,9 @@ public class SchemaGroup
      * @return true if the schema was removed, false if not in the group
      */
     public boolean removeSchema(Schema schema) {
-        if (schema == null)
+        if (schema == null) {
             return false;
+        }
 
         DBIdentifier name = DBIdentifier.toUpper(schema.getIdentifier());
         Schema rem = _schemaMap.get(name);
@@ -126,8 +130,9 @@ public class SchemaGroup
      * Import a schema from another group. Foreign keys are not imported.
      */
     public Schema importSchema(Schema schema) {
-        if (schema == null)
+        if (schema == null) {
             return null;
+        }
 
         Schema copy = addSchema(schema.getIdentifier());
         Sequence[] seqs = schema.getSequences();
@@ -175,9 +180,9 @@ public class SchemaGroup
         return findTable(name) != null;
     }
 
-      public boolean isKnownTable(QualifiedDBIdentifier path) {
-          return findTable(path) != null;
-      }
+    public boolean isKnownTable(QualifiedDBIdentifier path) {
+        return findTable(path) != null;
+    }
 
     /**
      * Find the equivalent of the given table in this schema group. The
@@ -194,8 +199,9 @@ public class SchemaGroup
      */
     @Deprecated
     public Table findTable(String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         return findTable(QualifiedDBIdentifier.getPath(DBIdentifier.newTable(name)));
     }
@@ -206,16 +212,18 @@ public class SchemaGroup
         }
         if (!DBIdentifier.isNull(path.getSchemaName())) {
             Schema schema = getSchema(path.getSchemaName());
-            if (schema != null)
+            if (schema != null) {
                 return schema.getTable(path.getUnqualifiedName());
+            }
 
         } else {
             Schema[] schemas = getSchemas();
             Table tab;
             for (Schema schema : schemas) {
                 tab = schema.getTable(path.getIdentifier());
-                if (tab != null)
+                if (tab != null) {
                     return tab;
+                }
             }
         }
         return null;
@@ -228,31 +236,36 @@ public class SchemaGroup
      */
     @Deprecated
     public Table findTable(Schema inSchema, String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findTable(inSchema, DBIdentifier.newTable(name), DBIdentifier.NULL);
     }
 
     public Table findTable(Schema inSchema, DBIdentifier name) {
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return null;
+        }
         return findTable(inSchema, QualifiedDBIdentifier.getPath(name), DBIdentifier.NULL);
     }
 
     public Table findTable(Schema inSchema, DBIdentifier name, DBIdentifier defaultSchemaName) {
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return null;
+        }
         return findTable(inSchema, QualifiedDBIdentifier.getPath(name), defaultSchemaName);
     }
 
     public Table findTable(Schema inSchema, QualifiedDBIdentifier path, DBIdentifier defaultSchemaName) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
 
         if (!DBIdentifier.isNull(path.getSchemaName())) {
             Schema schema = getSchema(path.getSchemaName());
-            if (schema != null)
+            if (schema != null) {
                 return schema.getTable(path.getIdentifier());
+            }
         } else {
             Schema[] schemas = getSchemas();
             for (Schema schema : schemas) {
@@ -265,16 +278,15 @@ public class SchemaGroup
                 // We can't handle the case that one entity has schema name
                 // and other entity does not have schema name but both entities
                 // map to the same table.
-                boolean isDefaultSchema = DBIdentifier.isNull(inSchema.getIdentifier()) &&
-                        !DBIdentifier.isNull(defaultSchemaName) &&
-                        DBIdentifier.equalsIgnoreCase(defaultSchemaName, schema.getIdentifier());
-                boolean hasNoDefaultSchema = DBIdentifier.isNull(inSchema.getIdentifier()) &&
-                        DBIdentifier.isNull(defaultSchemaName);
+                boolean isDefaultSchema = DBIdentifier.isNull(inSchema.getIdentifier())
+                        && !DBIdentifier.isNull(defaultSchemaName)
+                        && DBIdentifier.equalsIgnoreCase(defaultSchemaName, schema.getIdentifier());
+                boolean hasNoDefaultSchema =
+                        DBIdentifier.isNull(inSchema.getIdentifier()) && DBIdentifier.isNull(defaultSchemaName);
 
-                if (tab != null &&
-                        (schema == inSchema || isDefaultSchema || hasNoDefaultSchema))
+                if (tab != null && (schema == inSchema || isDefaultSchema || hasNoDefaultSchema)) {
                     return tab;
-
+                }
             }
         }
         return null;
@@ -325,32 +337,37 @@ public class SchemaGroup
      */
     @Deprecated
     public Sequence findSequence(String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findSequence(DBIdentifier.newSequence(name));
     }
 
     public Sequence findSequence(DBIdentifier name) {
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return null;
+        }
         return findSequence(QualifiedDBIdentifier.getPath(name));
     }
 
     public Sequence findSequence(QualifiedDBIdentifier path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
 
         if (!DBIdentifier.isNull(path.getSchemaName())) {
             Schema schema = getSchema(path.getSchemaName());
-            if (schema != null)
+            if (schema != null) {
                 return schema.getSequence(path.getIdentifier());
+            }
         } else {
             Schema[] schemas = getSchemas();
             Sequence seq;
             for (Schema schema : schemas) {
                 seq = schema.getSequence(path.getIdentifier());
-                if (seq != null)
+                if (seq != null) {
                     return seq;
+                }
             }
         }
         return null;
@@ -363,28 +380,30 @@ public class SchemaGroup
      */
     @Deprecated
     public Sequence findSequence(Schema inSchema, String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         return findSequence(inSchema, QualifiedDBIdentifier.getPath(DBIdentifier.newSequence(name)));
     }
 
-
     public Sequence findSequence(Schema inSchema, QualifiedDBIdentifier path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
 
         if (!DBIdentifier.isNull(path.getSchemaName())) {
             Schema schema = getSchema(path.getSchemaName());
-            if (schema != null)
+            if (schema != null) {
                 return schema.getSequence(path.getIdentifier());
+            }
         } else {
             Schema[] schemas = getSchemas();
             Sequence seq;
             for (Schema schema : schemas) {
                 seq = schema.getSequence(path.getIdentifier());
-                if ((seq != null) &&
-                        (schema == inSchema || DBIdentifier.isNull(inSchema.getIdentifier())))
+                if ((seq != null) && (schema == inSchema || DBIdentifier.isNull(inSchema.getIdentifier()))) {
                     return seq;
+                }
             }
         }
         return null;
@@ -395,8 +414,9 @@ public class SchemaGroup
      * that link to the primary key).
      */
     public ForeignKey[] findExportedForeignKeys(PrimaryKey pk) {
-        if (pk == null)
+        if (pk == null) {
             return new ForeignKey[0];
+        }
 
         Schema[] schemas = getSchemas();
         Table[] tabs;
@@ -408,9 +428,9 @@ public class SchemaGroup
                 fks = tab.getForeignKeys();
                 for (ForeignKey fk : fks) {
                     if (fk.getPrimaryKeyTable() != null
-                            && pk.equals(fk.getPrimaryKeyTable().
-                            getPrimaryKey()))
+                            && pk.equals(fk.getPrimaryKeyTable().getPrimaryKey())) {
                         exports.add(fk);
+                    }
                 }
             }
         }
@@ -429,9 +449,11 @@ public class SchemaGroup
         ForeignKey[] fks;
         for (Schema schema : schemas) {
             seqs = schema.getSequences();
-            for (Sequence seq : seqs)
-                if (seq.getRefCount() == 0)
+            for (Sequence seq : seqs) {
+                if (seq.getRefCount() == 0) {
                     schema.removeSequence(seq);
+                }
+            }
 
             tabs = schema.getTables();
             for (Table tab : tabs) {
@@ -439,23 +461,30 @@ public class SchemaGroup
                 fks = tab.getForeignKeys();
                 cols = tab.getColumns();
 
-                if (pk != null && pk.getRefCount() == 0)
+                if (pk != null && pk.getRefCount() == 0) {
                     tab.removePrimaryKey();
+                }
 
-                for (ForeignKey fk : fks)
-                    if (fk.getRefCount() == 0)
+                for (ForeignKey fk : fks) {
+                    if (fk.getRefCount() == 0) {
                         tab.removeForeignKey(fk);
+                    }
+                }
 
-                for (Column col : cols)
-                    if (col.getRefCount() == 0)
+                for (Column col : cols) {
+                    if (col.getRefCount() == 0) {
                         tab.removeColumn(col);
+                    }
+                }
 
-                if (tab.getColumns().length == 0)
+                if (tab.getColumns().length == 0) {
                     schema.removeTable(tab);
+                }
             }
 
-            if (schema.getTables().length == 0)
+            if (schema.getTables().length == 0) {
                 removeSchema(schema);
+            }
         }
     }
 
@@ -489,9 +518,11 @@ public class SchemaGroup
             tabs = schema.getTables();
             for (Table tab : tabs) {
                 fks = tab.getForeignKeys();
-                for (ForeignKey fk : fks)
-                    getSchema(schema.getIdentifier()).getTable
-                            (tab.getIdentifier()).importForeignKey(fk);
+                for (ForeignKey fk : fks) {
+                    getSchema(schema.getIdentifier())
+                            .getTable(tab.getIdentifier())
+                            .importForeignKey(fk);
+                }
             }
         }
     }
@@ -599,5 +630,4 @@ public class SchemaGroup
     protected ForeignKey newForeignKey(DBIdentifier name, Table table) {
         return new ForeignKey(name, table);
     }
-
 }

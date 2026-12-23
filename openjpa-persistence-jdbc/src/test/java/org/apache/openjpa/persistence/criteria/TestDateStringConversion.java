@@ -40,13 +40,13 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestDateStringConversion extends CriteriaTest {
-    private static final String OPEN_BRACKET  = "{";
+    private static final String OPEN_BRACKET = "{";
     private static final String CLOSE_BRACKET = "}";
-    private static final String SINGLE_QUOTE  = "'";
+    private static final String SINGLE_QUOTE = "'";
 
     void createData(String name) {
         long now = System.currentTimeMillis();
-        long tomorrow = now + 24*60*60*1000+1;
+        long tomorrow = now + 24 * 60 * 60 * 1000 + 1;
 
         Date date = new Date(tomorrow);
         DependentId id = new DependentId();
@@ -83,11 +83,11 @@ class TestDateStringConversion extends CriteriaTest {
         // add Timestamp string because Dependent.endDate is mapped to TemporalType.TimeStamp
         String jpql = "select d from Dependent d where d.endDate >= " + tsString + " ORDER BY d.endDate";
 
-
         CriteriaQuery<Dependent> c = cb.createQuery(Dependent.class);
         Root<Dependent> d = c.from(Dependent.class);
         // the literal is cast to Date.class because Dependent.endDate is declared as Date
-        c.where(cb.greaterThanOrEqualTo(d.get(Dependent_.endDate), cb.literal(dateString).as(Date.class)));
+        c.where(cb.greaterThanOrEqualTo(
+                d.get(Dependent_.endDate), cb.literal(dateString).as(Date.class)));
         c.orderBy(cb.asc(d.get(Dependent_.endDate)));
 
         // can not compare SQL because JPQL and Criteria handles JDBC escape syntax in
@@ -114,28 +114,31 @@ class TestDateStringConversion extends CriteriaTest {
         CriteriaQuery<Dependent> c = cb.createQuery(Dependent.class);
         Root<Dependent> d = c.from(Dependent.class);
 
-        c.where(cb.greaterThanOrEqualTo(d.get(Dependent_.endDate), cb.parameter(String.class, "dateString")
-                .as(Date.class)));
+        c.where(cb.greaterThanOrEqualTo(
+                d.get(Dependent_.endDate),
+                cb.parameter(String.class, "dateString").as(Date.class)));
         c.orderBy(cb.asc(d.get(Dependent_.endDate)));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("dateString", dateString);
-            }
-        }, c, jpql);
-
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("dateString", dateString);
+                    }
+                },
+                c,
+                jpql);
     }
 
     String createJDBCEscapeString(Object time) {
         String key = "";
-        if (time instanceof Date)
+        if (time instanceof Date) {
             key = "d ";
-        else if (time instanceof Time)
+        } else if (time instanceof Time) {
             key = "t ";
-        else if (time instanceof Timestamp)
+        } else if (time instanceof Timestamp) {
             key = "ts ";
-        else {
+        } else {
             fail("Wrong object " + time + " of " + time.getClass() + " for JDBC conversion");
         }
         return OPEN_BRACKET + key + SINGLE_QUOTE + time.toString() + SINGLE_QUOTE + CLOSE_BRACKET;

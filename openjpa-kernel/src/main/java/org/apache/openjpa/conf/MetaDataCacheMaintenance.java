@@ -51,26 +51,25 @@ public class MetaDataCacheMaintenance {
     public static void main(String[] args) {
         Options opts = new Options();
         args = opts.setFromCmdLine(args);
-        boolean devpath = opts.getBooleanProperty("scanDevPath", "ScanDevPath",
-            true);
+        boolean devpath = opts.getBooleanProperty("scanDevPath", "ScanDevPath", true);
 
         ConfigurationProvider cp = new MapConfigurationProvider(opts);
         BrokerFactory factory = Bootstrap.newBrokerFactory(cp, null);
         try {
-            MetaDataCacheMaintenance maint = new MetaDataCacheMaintenance(
-                factory, devpath);
+            MetaDataCacheMaintenance maint = new MetaDataCacheMaintenance(factory, devpath);
 
             if (args.length != 1) {
                 usage();
                 return;
             }
 
-            if ("store".equals(args[0]))
+            if ("store".equals(args[0])) {
                 maint.store();
-            else if ("dump".equals(args[0]))
+            } else if ("dump".equals(args[0])) {
                 maint.dump();
-            else
+            } else {
                 usage();
+            }
         } finally {
             factory.close();
         }
@@ -80,8 +79,7 @@ public class MetaDataCacheMaintenance {
      * @deprecated logging is routed to the logging system now.
      */
     @Deprecated
-    public MetaDataCacheMaintenance(BrokerFactory factory, boolean devpath,
-        boolean verbose) {
+    public MetaDataCacheMaintenance(BrokerFactory factory, boolean devpath, boolean verbose) {
         this(factory, devpath);
     }
 
@@ -104,8 +102,8 @@ public class MetaDataCacheMaintenance {
 
     private static int usage() {
         // START - ALLOW PRINT STATEMENTS
-        System.err.println("Usage: java MetaDataCacheMaintenance " +
-            "[-scanDevPath t|f] [-<openjpa.PropertyName> value] store | dump");
+        System.err.println("Usage: java MetaDataCacheMaintenance "
+                + "[-scanDevPath t|f] [-<openjpa.PropertyName> value] store | dump");
         // STOP - ALLOW PRINT STATEMENTS
         return -1;
     }
@@ -129,16 +127,13 @@ public class MetaDataCacheMaintenance {
         log(repos, conf.getQueryCompilationCacheInstance());
 
         CacheMarshallersValue.getMarshallerById(conf, getClass().getName())
-            .store(new Object[] {
-                repos, conf.getQueryCompilationCacheInstance()
-            });
+                .store(new Object[] {repos, conf.getQueryCompilationCacheInstance()});
     }
 
     private void loadQueries() {
         Broker broker = factory.newBroker();
         try {
-            QueryMetaData[] qmds =
-                conf.getMetaDataRepositoryInstance().getQueryMetaDatas();
+            QueryMetaData[] qmds = conf.getMetaDataRepositoryInstance().getQueryMetaDatas();
             for (QueryMetaData qmd : qmds) {
                 loadQuery(broker, qmd);
             }
@@ -154,19 +149,17 @@ public class MetaDataCacheMaintenance {
             q.compile();
         } catch (Exception e) {
             if (log.isTraceEnabled()) {
-                log.warn("Skipping named query " + qmd.getName() + ": "
-                    + e.getMessage(), e);
+                log.warn("Skipping named query " + qmd.getName() + ": " + e.getMessage(), e);
             } else {
-                log.warn("Skipping named query " + qmd.getName() + ": "
-                    + e.getMessage());
+                log.warn("Skipping named query " + qmd.getName() + ": " + e.getMessage());
             }
         }
     }
 
     public void dump() {
         Object[] os = (Object[])
-            CacheMarshallersValue.getMarshallerById(conf, getClass().getName())
-            .load();
+                CacheMarshallersValue.getMarshallerById(conf, getClass().getName())
+                        .load();
         if (os == null) {
             log.info("No cached data was found");
             return;
@@ -181,30 +174,33 @@ public class MetaDataCacheMaintenance {
     private void log(MetaDataRepository repos, Map qcc) {
         ClassMetaData[] metas = repos.getMetaDatas();
         log.info("  Types: " + metas.length);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             for (ClassMetaData meta : metas) {
                 log.trace("    " + meta.getDescribedType().getName());
             }
+        }
 
         QueryMetaData[] qmds = repos.getQueryMetaDatas();
         log.info("  Queries: " + qmds.length);
-        if (log.isTraceEnabled())
-            for (QueryMetaData qmd : qmds)
-                log.trace("    " + qmd.getName() + ": "
-                        + qmd.getQueryString());
+        if (log.isTraceEnabled()) {
+            for (QueryMetaData qmd : qmds) {
+                log.trace("    " + qmd.getName() + ": " + qmd.getQueryString());
+            }
+        }
 
         SequenceMetaData[] smds = repos.getSequenceMetaDatas();
         log.info("  Sequences: " + smds.length);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             for (SequenceMetaData smd : smds) {
                 log.trace("    " + smd.getName());
             }
+        }
 
-        log.info("  Compiled queries: "
-            + (qcc == null ? "0" : "" + qcc.size()));
-        if (log.isTraceEnabled() && qcc != null)
+        log.info("  Compiled queries: " + (qcc == null ? "0" : "" + qcc.size()));
+        if (log.isTraceEnabled() && qcc != null) {
             for (Object o : qcc.keySet()) {
                 log.trace("    " + o);
             }
+        }
     }
 }

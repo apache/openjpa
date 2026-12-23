@@ -34,8 +34,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestSimpleManagedInterface
-    extends SingleEMFTestCase {
+class TestSimpleManagedInterface extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -44,13 +43,10 @@ class TestSimpleManagedInterface
 
     @Test
     void metaDataRepository() {
-        AbstractBrokerFactory bf =
-            (AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf);
+        AbstractBrokerFactory bf = (AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf);
         bf.makeReadOnly();
-        MetaDataRepository repos = bf.getConfiguration()
-            .getMetaDataRepositoryInstance();
-        ClassMetaData meta = repos.getMetaData(SimpleManagedInterface.class,
-            null, false);
+        MetaDataRepository repos = bf.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(SimpleManagedInterface.class, null, false);
         assertNotNull(meta);
         assertTrue(meta.isManagedInterface());
         assertEquals(SimpleManagedInterface.class, meta.getDescribedType());
@@ -58,19 +54,16 @@ class TestSimpleManagedInterface
 
     @Test
     void interfaceImplGeneration() {
-        ((AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf))
-            .makeReadOnly();
+        ((AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf)).makeReadOnly();
         // load metadata to trigger instance creation
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            SimpleManagedInterface.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, SimpleManagedInterface.class);
         assertEquals(SimpleManagedInterface.class, meta.getDescribedType());
     }
 
     @Test
     void basicOperations() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        SimpleManagedInterface pc =
-            em.createInstance(SimpleManagedInterface.class);
+        SimpleManagedInterface pc = em.createInstance(SimpleManagedInterface.class);
         pc.setId(17);
         pc.setString("hello!");
         em.getTransaction().begin();
@@ -96,8 +89,11 @@ class TestSimpleManagedInterface
     @Test
     void jpql() {
         EntityManager em = emf.createEntityManager();
-        assertEquals(0, em.createQuery("select o from SimpleManagedInterface o")
-            .getResultList().size());
+        assertEquals(
+                0,
+                em.createQuery("select o from SimpleManagedInterface o")
+                        .getResultList()
+                        .size());
         em.close();
     }
 }

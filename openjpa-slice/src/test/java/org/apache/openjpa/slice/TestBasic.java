@@ -31,12 +31,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 
 /**
  * Tests basic create, read, update and delete operations.
@@ -51,14 +51,12 @@ class TestBasic extends SliceTestCase {
      */
     @Override
     protected String getPersistenceUnitName() {
-        return System.getProperty("unit","slice");
+        return System.getProperty("unit", "slice");
     }
-
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, Person.class, Address.class, Country.class,
-        	CLEAR_TABLES);
+        super.setUp(PObject.class, Person.class, Address.class, Country.class, CLEAR_TABLES);
     }
 
     /**
@@ -72,7 +70,7 @@ class TestBasic extends SliceTestCase {
             PObject pc = new PObject();
             pcs.add(pc);
             em.persist(pc);
-            pc.setValue(10+i);
+            pc.setValue(10 + i);
         }
         em.getTransaction().commit();
         em.clear();
@@ -118,7 +116,6 @@ class TestBasic extends SliceTestCase {
         em.getTransaction().commit();
         c = count(PObject.class);
         assertEquals(0, c);
-
     }
 
     /**
@@ -152,18 +149,16 @@ class TestBasic extends SliceTestCase {
         assertNotNull(ref);
         assertNotEquals(pc, ref);
         assertEquals(ref.getId(), pc.getId());
-        pc.setValue(value+1);
+        pc.setValue(value + 1);
         em.merge(pc);
         em.getTransaction().commit();
         em.clear();
 
         em.getTransaction().begin();
         PObject pc3 = em.find(PObject.class, pc.getId());
-        assertEquals(value+1, pc3.getValue());
+        assertEquals(value + 1, pc3.getValue());
         em.getTransaction().commit();
-
     }
-
 
     @Test
     void persistIndependentObjects() {
@@ -171,8 +166,9 @@ class TestBasic extends SliceTestCase {
         EntityManager em = emf.createEntityManager();
         int N = 2;
         em.getTransaction().begin();
-        for (int i = 0; i < N; i++)
+        for (int i = 0; i < N; i++) {
             em.persist(new PObject());
+        }
         em.getTransaction().commit();
         em.clear();
         int after = count(PObject.class);
@@ -191,11 +187,11 @@ class TestBasic extends SliceTestCase {
         Address a3 = new Address("New York", 34567);
         Country c1 = em.find(Country.class, "Italy");
         if (c1 == null) {
-        	c1 = new Country();
-        	c1.setName("Italy");
-        	em.persist(c1);
+            c1 = new Country();
+            c1.setName("Italy");
+            em.persist(c1);
         }
-    	a1.setCountry(c1);
+        a1.setCountry(c1);
         p1.setAddress(a1);
         p2.setAddress(a2);
         p3.setAddress(a3);
@@ -209,11 +205,10 @@ class TestBasic extends SliceTestCase {
 
         em = emf.createEntityManager();
         em.getTransaction().begin();
-        List<Person> persons =
-                em.createQuery("SELECT p FROM Person p WHERE p.name=?1")
-                        .setParameter(1, "A").getResultList();
-        List<Address> addresses =
-                em.createQuery("SELECT a FROM Address a").getResultList();
+        List<Person> persons = em.createQuery("SELECT p FROM Person p WHERE p.name=?1")
+                .setParameter(1, "A")
+                .getResultList();
+        List<Address> addresses = em.createQuery("SELECT a FROM Address a").getResultList();
         for (Address pc : addresses) {
             assertNotNull(pc.getCity());
             assertNotNull(pc.getOwner().getName());
@@ -253,9 +248,9 @@ class TestBasic extends SliceTestCase {
         em.getTransaction().begin();
         String[] names = {"USA", "India", "China"};
         for (String name : names) {
-        	Country country = new Country();
-        	country.setName(name);
-        	em.persist(country);
+            Country country = new Country();
+            country.setName(name);
+            em.persist(country);
         }
         em.getTransaction().commit();
         assertEquals(names.length, count(Country.class));
@@ -278,12 +273,12 @@ class TestBasic extends SliceTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         String[] names = {"USA", "India", "China"};
-        long[] population = {300,1200,1400};
+        long[] population = {300, 1200, 1400};
         for (int i = 0; i < names.length; i++) {
-        	Country country = new Country();
-        	country.setName(names[i]);
-        	country.setPopulation(population[i]);
-        	em.persist(country);
+            Country country = new Country();
+            country.setName(names[i]);
+            country.setPopulation(population[i]);
+            em.persist(country);
         }
         em.getTransaction().commit();
         em.clear();
@@ -305,7 +300,7 @@ class TestBasic extends SliceTestCase {
             em.clear();
             Query query = em.createQuery(jpql).setParameter("name", "India");
             query.setHint(SlicePersistence.HINT_TARGET, hint);
-            india = (Country)query.getSingleResult();
+            india = (Country) query.getSingleResult();
             assertEquals(1201, india.getPopulation());
             assertTrue(SlicePersistence.isReplicated(india));
             assertTrue(SlicePersistence.getSlice(india).indexOf("One") != -1);
@@ -316,15 +311,14 @@ class TestBasic extends SliceTestCase {
 
     @Test
     void querySingleObject() {
-    	PObject pc = createIndependentObject();
-    	long pid = pc.getId();
+        PObject pc = createIndependentObject();
+        long pid = pc.getId();
         int value = pc.getValue();
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         String jpql = "select p from PObject p where p.id=:id";
-        PObject pc2 = (PObject)em.createQuery(jpql).setParameter("id", pid)
-        			.getSingleResult();
+        PObject pc2 = (PObject) em.createQuery(jpql).setParameter("id", pid).getSingleResult();
         assertNotNull(pc2);
         assertNotEquals(pc, pc2);
         assertEquals(pc.getId(), pc2.getId());
@@ -340,36 +334,36 @@ class TestBasic extends SliceTestCase {
 
     @Test
     void dynamicSlice() {
-        DistributedConfiguration conf = (DistributedConfiguration)emf.getConfiguration();
+        DistributedConfiguration conf = (DistributedConfiguration) emf.getConfiguration();
         conf.setDistributionPolicyInstance(new DistributionPolicy() {
             @Override
-            public String distribute(Object pc, List<String> slices,
-                    Object context) {
+            public String distribute(Object pc, List<String> slices, Object context) {
                 if (PObject.class.isInstance(pc)) {
-                    PObject o = (PObject)pc;
+                    PObject o = (PObject) pc;
                     if (o.getValue() > 50) {
-                        DistributedBrokerFactory bf = (DistributedBrokerFactory)
-                            ((DistributedBroker)context).getBrokerFactory();
+                        DistributedBrokerFactory bf =
+                                (DistributedBrokerFactory) ((DistributedBroker) context).getBrokerFactory();
                         Map newProps = new HashMap();
-                        newProps.put("openjpa.slice.newslice.ConnectionURL",
-                            "jdbc:derby:target/database/newslice;create=true");
                         newProps.put(
-                            "openjpa.slice.newslice.ConnectionDriverName",
-                            "org.apache.derby.jdbc.EmbeddedDriver");
+                                "openjpa.slice.newslice.ConnectionURL",
+                                "jdbc:derby:target/database/newslice;create=true");
+                        newProps.put(
+                                "openjpa.slice.newslice.ConnectionDriverName", "org.apache.derby.jdbc.EmbeddedDriver");
                         bf.addSlice("newslice", newProps);
                         return "newslice";
                     } else {
-                        return slices.get(o.getValue()%slices.size());
+                        return slices.get(o.getValue() % slices.size());
                     }
                 }
                 return null;
             }
-
         });
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        PObject pc1 = new PObject(); pc1.setValue(25);
-        PObject pc2 = new PObject(); pc2.setValue(55);
+        PObject pc1 = new PObject();
+        pc1.setValue(25);
+        PObject pc2 = new PObject();
+        pc2.setValue(55);
         em.persist(pc1);
         em.persist(pc2);
         em.getTransaction().commit();
@@ -380,5 +374,4 @@ class TestBasic extends SliceTestCase {
         assertNotNull(newP);
         assertEquals("newslice", SlicePersistence.getSlice(newP));
     }
-
 }

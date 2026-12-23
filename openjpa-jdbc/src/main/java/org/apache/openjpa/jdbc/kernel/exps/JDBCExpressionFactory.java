@@ -49,9 +49,7 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class JDBCExpressionFactory
-    implements ExpressionFactory, Serializable {
-
+public class JDBCExpressionFactory implements ExpressionFactory, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -98,10 +96,12 @@ public class JDBCExpressionFactory
         // if we're comparing an unaccessed bound variable, like in:
         // coll.contains (var) && var == x, then translate into:
         // coll.contains (x)
-        if (v1 instanceof PCPath && ((PCPath) v1).isUnaccessedVariable())
+        if (v1 instanceof PCPath && ((PCPath) v1).isUnaccessedVariable()) {
             return contains(v1, v2);
-        if (v2 instanceof PCPath && ((PCPath) v2).isUnaccessedVariable())
+        }
+        if (v2 instanceof PCPath && ((PCPath) v2).isUnaccessedVariable()) {
             return contains(v2, v1);
+        }
         if (v1 instanceof Type || v2 instanceof Type) {
             Value val = v1 instanceof Type ? v1 : v2;
             verifyTypeOperation(val, null, false);
@@ -111,33 +111,36 @@ public class JDBCExpressionFactory
     }
 
     private void verifyTypeOperation(Value val, Value param, boolean isNotEqual) {
-        if (val.getPath() == null)
+        if (val.getPath() == null) {
             return;
+        }
         PCPath path = (PCPath) val.getPath();
         Discriminator disc = ((Type) val).getDiscriminator();
-        if (disc == null || !(val.getMetaData().getPCSuperclass() != null ||
-            val.getMetaData().getPCSubclasses().length > 0))
-            throw new UserException(_loc.
-                get("invalid-type-argument", path.last() != null ? path.getPCPathString() : path.getSchemaAlias()));
+        if (disc == null
+                || !(val.getMetaData().getPCSuperclass() != null
+                        || val.getMetaData().getPCSubclasses().length > 0)) {
+            throw new UserException(_loc.get(
+                    "invalid-type-argument", path.last() != null ? path.getPCPathString() : path.getSchemaAlias()));
+        }
 
         if (disc.getColumns().length == 0) {
             if (disc.getStrategy() instanceof NoneDiscriminatorStrategy) {
                 // limited support for table per class inheritance hierarchy
-                if (path.last() != null)
-                    throw new UserException(_loc.
-                        get("type-argument-unsupported", path.last().getName()));
+                if (path.last() != null) {
+                    throw new UserException(
+                            _loc.get("type-argument-unsupported", path.last().getName()));
+                }
                 if (isNotEqual) {
-                    if (param != null && param instanceof Null)
-                        throw new UserException(_loc.
-                            get("type-in-expression-unsupported", path.getSchemaAlias()));
-                    else
-                        throw new UserException(_loc.
-                            get("type-not-equal-unsupported", path.getSchemaAlias()));
+                    if (param != null && param instanceof Null) {
+                        throw new UserException(_loc.get("type-in-expression-unsupported", path.getSchemaAlias()));
+                    } else {
+                        throw new UserException(_loc.get("type-not-equal-unsupported", path.getSchemaAlias()));
+                    }
                 }
             }
-            if (param != null && param instanceof CollectionParam)
-                throw new UserException(_loc.
-                    get("collection-param-unsupported"));
+            if (param != null && param instanceof CollectionParam) {
+                throw new UserException(_loc.get("collection-param-unsupported"));
+            }
         }
     }
 
@@ -154,26 +157,22 @@ public class JDBCExpressionFactory
 
     @Override
     public Expression lessThan(Value v1, Value v2) {
-        return new CompareExpression((Val) v1, (Val) v2,
-            CompareExpression.LESS);
+        return new CompareExpression((Val) v1, (Val) v2, CompareExpression.LESS);
     }
 
     @Override
     public Expression greaterThan(Value v1, Value v2) {
-        return new CompareExpression((Val) v1, (Val) v2,
-            CompareExpression.GREATER);
+        return new CompareExpression((Val) v1, (Val) v2, CompareExpression.GREATER);
     }
 
     @Override
     public Expression lessThanEqual(Value v1, Value v2) {
-        return new CompareExpression((Val) v1, (Val) v2,
-            CompareExpression.LESS_EQUAL);
+        return new CompareExpression((Val) v1, (Val) v2, CompareExpression.LESS_EQUAL);
     }
 
     @Override
     public Expression greaterThanEqual(Value v1, Value v2) {
-        return new CompareExpression((Val) v1, (Val) v2,
-            CompareExpression.GREATER_EQUAL);
+        return new CompareExpression((Val) v1, (Val) v2, CompareExpression.GREATER_EQUAL);
     }
 
     @Override
@@ -192,46 +191,51 @@ public class JDBCExpressionFactory
             if (arg instanceof Type) {
                 // limited support for table per class inheritance
                 verifyTypeOperation(arg, map, false);
-                if (((ClassMapping) arg.getMetaData()).getDiscriminator().getColumns().length == 0)
+                if (((ClassMapping) arg.getMetaData()).getDiscriminator().getColumns().length == 0) {
                     return new EqualTypeExpression((Val) arg, (Val) map);
+                }
             }
 
             return new InExpression((Val) arg, (Const) map);
         }
-        if (map instanceof SubQ)
+        if (map instanceof SubQ) {
             return new InSubQExpression((Val) arg, (SubQ) map);
+        }
         return new ContainsExpression((Val) map, (Val) arg);
     }
 
     @Override
     public Expression containsKey(Value map, Value arg) {
-        if (map instanceof Const)
+        if (map instanceof Const) {
             return new InKeyExpression((Val) arg, (Const) map);
+        }
         return new ContainsKeyExpression((Val) map, (Val) arg);
     }
 
     @Override
     public Expression containsValue(Value map, Value arg) {
-        if (map instanceof Const)
+        if (map instanceof Const) {
             return new InValueExpression((Val) arg, (Const) map);
+        }
         return new ContainsExpression((Val) map, (Val) arg);
     }
 
     @Override
     public Expression isInstance(Value val, Class c) {
-        if (val instanceof Const)
+        if (val instanceof Const) {
             return new ConstInstanceofExpression((Const) val, c);
+        }
         return new InstanceofExpression((PCPath) val, c);
     }
 
     @Override
     public Expression and(Expression exp1, Expression exp2) {
-        if (exp1 instanceof BindVariableExpression)
-            return new BindVariableAndExpression((BindVariableExpression) exp1,
-                (Exp) exp2);
-        if (exp2 instanceof BindVariableExpression)
-            return new BindVariableAndExpression((BindVariableExpression) exp2,
-                (Exp) exp1);
+        if (exp1 instanceof BindVariableExpression) {
+            return new BindVariableAndExpression((BindVariableExpression) exp1, (Exp) exp2);
+        }
+        if (exp2 instanceof BindVariableExpression) {
+            return new BindVariableAndExpression((BindVariableExpression) exp2, (Exp) exp1);
+        }
         return new AndExpression((Exp) exp1, (Exp) exp2);
     }
 
@@ -242,10 +246,11 @@ public class JDBCExpressionFactory
 
     @Override
     public Expression not(Expression exp) {
-        if (!(exp instanceof IsNotEmptyExpression) &&
-            !(exp instanceof InSubQExpression) &&
-            HasContainsExpressionVisitor.hasContains(exp))
+        if (!(exp instanceof IsNotEmptyExpression)
+                && !(exp instanceof InSubQExpression)
+                && HasContainsExpressionVisitor.hasContains(exp)) {
             return new NotContainsExpression((Exp) exp);
+        }
         return new NotExpression((Exp) exp);
     }
 
@@ -311,28 +316,25 @@ public class JDBCExpressionFactory
     }
 
     @Override
-    public Expression notMatches(Value v1, Value v2,
-        String single, String multi, String esc) {
+    public Expression notMatches(Value v1, Value v2, String single, String multi, String esc) {
         return not(matches(v1, v2, single, multi, esc));
     }
 
     @Override
-    public Expression matches(Value v1, Value v2,
-        String single, String multi, String esc) {
-        if (!(v2 instanceof Const))
+    public Expression matches(Value v1, Value v2, String single, String multi, String esc) {
+        if (!(v2 instanceof Const)) {
             throw new UserException(_loc.get("const-only", "matches"));
+        }
         return new MatchesExpression((Val) v1, (Const) v2, single, multi, esc);
     }
 
     @Override
-    public Expression notMatches(Value v1, Value v2,
-        String single, String multi, Value esc) {
+    public Expression notMatches(Value v1, Value v2, String single, String multi, Value esc) {
         return not(matches(v1, v2, single, multi, esc));
     }
 
     @Override
-    public Expression matches(Value v1, Value v2,
-        String single, String multi, Value esc) {
+    public Expression matches(Value v1, Value v2, String single, String multi, Value esc) {
         if (!(v2 instanceof Const cV2) || !(esc instanceof Const cEsc)) {
             throw new UserException(_loc.get("const-only", "matches"));
         }
@@ -340,8 +342,7 @@ public class JDBCExpressionFactory
     }
 
     @Override
-    public Subquery newSubquery(ClassMetaData candidate, boolean subs,
-        String alias) {
+    public Subquery newSubquery(ClassMetaData candidate, boolean subs, String alias) {
         DBDictionary dict = _type.getMappingRepository().getDBDictionary();
         dict.assertSupport(dict.supportsSubselect, "SupportsSubselect");
         return new SubQ((ClassMapping) candidate, subs, alias);
@@ -354,10 +355,12 @@ public class JDBCExpressionFactory
 
     @Override
     public Path newPath(Value val) {
-        if (val instanceof Const)
+        if (val instanceof Const) {
             return new ConstPath((Const) val);
-        if (val instanceof SubQ)
+        }
+        if (val instanceof SubQ) {
             return new PCPath((SubQ) val);
+        }
         return new PCPath(_type, (Variable) val);
     }
 
@@ -413,19 +416,19 @@ public class JDBCExpressionFactory
 
     @Override
     public Value newTypecastAsString(Value value) {
-    	return new TypecastAsString((Val) value);
+        return new TypecastAsString((Val) value);
     }
 
     @Override
     public Value newTypecastAsNumber(Value value, Class<? extends Number> numberType) {
-    	if (numberType == null ||
-    			(numberType != Integer.class &&
-    			numberType != Long.class &&
-    			numberType != Float.class &&
-    			numberType != Double.class)) {
-    		throw new IllegalArgumentException("Unexpected target type class: " + numberType);
-		}
-    	return new TypecastAsNumber((Val) value, numberType);
+        if (numberType == null
+                || (numberType != Integer.class
+                        && numberType != Long.class
+                        && numberType != Float.class
+                        && numberType != Double.class)) {
+            throw new IllegalArgumentException("Unexpected target type class: " + numberType);
+        }
+        return new TypecastAsNumber((Val) value, numberType);
     }
 
     @Override
@@ -439,16 +442,13 @@ public class JDBCExpressionFactory
     }
 
     @Override
-    public Value newExtension(FilterListener listener, Value target,
-        Value arg) {
-        return new Extension((JDBCFilterListener) listener,
-            (Val) target, (Val) arg, _type);
+    public Value newExtension(FilterListener listener, Value target, Value arg) {
+        return new Extension((JDBCFilterListener) listener, (Val) target, (Val) arg, _type);
     }
 
     @Override
     public Value newAggregate(AggregateListener listener, Value arg) {
-        return new Aggregate((JDBCAggregateListener) listener,
-            (Val) arg, _type);
+        return new Aggregate((JDBCAggregateListener) listener, (Val) arg, _type);
     }
 
     @Override
@@ -458,12 +458,13 @@ public class JDBCExpressionFactory
 
     @Override
     public Arguments newArgumentList(Value... vs) {
-        if (vs == null)
-           return new Args();
+        if (vs == null) {
+            return new Args();
+        }
         Val[] vals = new Val[vs.length];
         int i = 0;
         for (Value v : vs) {
-            vals[i++] = (Val)v;
+            vals[i++] = (Val) v;
         }
         return new Args(vals);
     }
@@ -516,7 +517,7 @@ public class JDBCExpressionFactory
 
     @Override
     public Value ceiling(Value val) {
-    	return new Ceiling((Val) val);
+        return new Ceiling((Val) val);
     }
 
     @Override
@@ -581,17 +582,17 @@ public class JDBCExpressionFactory
 
     @Override
     public Value replace(Value orig, Value pattern, Value replacement) {
-    	return new Replace((Val) orig, (Val) pattern, (Val) replacement);
+        return new Replace((Val) orig, (Val) pattern, (Val) replacement);
     }
 
     @Override
     public Value left(Value str, Value length) {
-    	return new Left((Val) str, (Val) length);
+        return new Left((Val) str, (Val) length);
     }
 
     @Override
     public Value right(Value str, Value length) {
-    	return new Right((Val) str, (Val) length);
+        return new Right((Val) str, (Val) length);
     }
 
     @Override
@@ -678,28 +679,28 @@ public class JDBCExpressionFactory
 
     @Override
     public Value getObjectId(Value val) {
-        if (val instanceof Const)
+        if (val instanceof Const) {
             return new ConstGetObjectId((Const) val);
+        }
         return new GetObjectId((PCPath) val);
     }
 
     @Override
     public Value getNativeObjectId(Value val) {
-    	if (val instanceof Const) {
-    		return new ConstGetObjectId((Const) val);
-    	}
-    	return new GetNativeObjectId((PCPath) val);
+        if (val instanceof Const) {
+            return new ConstGetObjectId((Const) val);
+        }
+        return new GetNativeObjectId((PCPath) val);
     }
 
     @Override
     public Value version(Value val) {
-    	return new VersionVal((PCPath) val);
+        return new VersionVal((PCPath) val);
     }
 
     @Override
     public Value getMapValue(Value map, Value arg) {
-        return new GetMapValue((Val) map, (Val) arg,
-            "gmv" + _getMapValueAlias++);
+        return new GetMapValue((Val) map, (Val) arg, "gmv" + _getMapValueAlias++);
     }
 
     private Value getLiteralRawString(Value val) {
@@ -711,22 +712,21 @@ public class JDBCExpressionFactory
     }
 
     @Override
-    public Value simpleCaseExpression(Value caseOperand, Expression[] exp,
-            Value val1) {
+    public Value simpleCaseExpression(Value caseOperand, Expression[] exp, Value val1) {
         Exp[] exps = new Exp[exp.length];
-        for (int i = 0; i < exp.length; i++)
+        for (int i = 0; i < exp.length; i++) {
             exps[i] = (Exp) exp[i];
+        }
         val1 = getLiteralRawString(val1);
-        return new SimpleCaseExpression((Val) caseOperand, exps,
-            (Val) val1);
+        return new SimpleCaseExpression((Val) caseOperand, exps, (Val) val1);
     }
 
     @Override
-    public Value generalCaseExpression(Expression[] exp,
-            Value val) {
+    public Value generalCaseExpression(Expression[] exp, Value val) {
         Exp[] exps = new Exp[exp.length];
-        for (int i = 0; i < exp.length; i++)
+        for (int i = 0; i < exp.length; i++) {
             exps[i] = (Exp) exp[i];
+        }
         val = getLiteralRawString(val);
         return new GeneralCaseExpression(exps, (Val) val);
     }
@@ -767,12 +767,14 @@ public class JDBCExpressionFactory
 
     @Override
     public boolean isVerticalType(Value val) {
-        if (!(val instanceof Type))
+        if (!(val instanceof Type)) {
             return false;
-        ClassMapping cm = (ClassMapping)((Type)val).getMetaData();
+        }
+        ClassMapping cm = (ClassMapping) ((Type) val).getMetaData();
         String strat = cm.getMappingInfo().getHierarchyStrategy();
-        if (strat != null && strat.equals(VerticalClassStrategy.ALIAS))
+        if (strat != null && strat.equals(VerticalClassStrategy.ALIAS)) {
             return true;
+        }
         return false;
     }
 }

@@ -32,7 +32,7 @@ import jakarta.persistence.Table;
  * @author Abe White
  */
 @Entity
-@Table(name="EAGEROUTERJOINPC")
+@Table(name = "EAGEROUTERJOINPC")
 public class EagerOuterJoinPC {
 
     private String name = null;

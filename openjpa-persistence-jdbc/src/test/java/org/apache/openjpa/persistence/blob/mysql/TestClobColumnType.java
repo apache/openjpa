@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestClobColumnType extends SingleEMFTestCase {
 
-    private static boolean _firstRun=true;
+    private static boolean _firstRun = true;
     private boolean _runTest = false; // only test with MySQL
 
     @BeforeEach
@@ -59,7 +59,7 @@ class TestClobColumnType extends SingleEMFTestCase {
         _runTest = true;
         super.setUp(ClobColumnEntity.class, DROP_TABLES, "openjpa.jdbc.SchemaFactory", "native");
 
-        if(_firstRun) {
+        if (_firstRun) {
             emf.createEntityManager().close(); // trigger table creation.
             _firstRun = false;
         }
@@ -77,28 +77,36 @@ class TestClobColumnType extends SingleEMFTestCase {
     @Test
     void smallLob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.tinyTextTypeName, getCol("smallLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.tinyTextTypeName,
+                    getCol("smallLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void medLob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.mediumTextTypeName, getCol("medLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.mediumTextTypeName,
+                    getCol("medLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void longBlob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.longTextTypeName, getCol("longLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.longTextTypeName,
+                    getCol("longLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void defaultLob() {
         if (_runTest) {
-            assertEquals(getDBDictionary().clobTypeName, getCol("defaultLob").getTypeIdentifier().getName());
+            assertEquals(
+                    getDBDictionary().clobTypeName,
+                    getCol("defaultLob").getTypeIdentifier().getName());
         }
     }
 }

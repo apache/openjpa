@@ -28,23 +28,23 @@ import org.apache.openjpa.slice.Slice;
  *
  */
 public class SliceStoreManager extends JDBCStoreManager {
-	private final Slice _slice;
+    private final Slice _slice;
 
-	/**
-	 * Construct with immutable logical name of the slice.
-	 */
-	public SliceStoreManager(Slice slice) {
-		_slice = slice;
-	}
+    /**
+     * Construct with immutable logical name of the slice.
+     */
+    public SliceStoreManager(Slice slice) {
+        _slice = slice;
+    }
 
-	/**
-	 * Gets the slice for which this receiver is working.
-	 */
-	public Slice getSlice() {
-	    return _slice;
-	}
+    /**
+     * Gets the slice for which this receiver is working.
+     */
+    public Slice getSlice() {
+        return _slice;
+    }
 
-	public String getName() {
-	    return _slice.getName();
-	}
+    public String getName() {
+        return _slice.getName();
+    }
 }

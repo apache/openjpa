@@ -32,7 +32,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="OCCourse")
+@Table(name = "OCCourse")
 public class Course {
 
     private int id;
@@ -42,15 +42,14 @@ public class Course {
     private Set<Student> students;
     private List<Student> waitList;
 
-    public Course() {
-    }
+    public Course() {}
 
     public Course(String name) {
         this.name = name;
     }
 
-    @ManyToMany(cascade=CascadeType.PERSIST)
-    @JoinTable(name="COURSE_ENROLLMENT")
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(name = "COURSE_ENROLLMENT")
     public Set<Student> getStudents() {
         return students;
     }
@@ -59,9 +58,9 @@ public class Course {
         this.students = students;
     }
 
-    @ManyToMany(cascade=CascadeType.PERSIST)
-    @JoinTable(name="WAIT_LIST")
-    @OrderColumn(name="WAITLIST_ORDER")
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(name = "WAIT_LIST")
+    @OrderColumn(name = "WAITLIST_ORDER")
     public List<Student> getWaitList() {
         return waitList;
     }
@@ -92,11 +91,9 @@ public class Course {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Course) {
-            Course course = (Course)obj;
-            return getId() == course.getId() &&
-                getName().equalsIgnoreCase(course.getName());
+            Course course = (Course) obj;
+            return getId() == course.getId() && getName().equalsIgnoreCase(course.getName());
         }
         return false;
     }
-
 }

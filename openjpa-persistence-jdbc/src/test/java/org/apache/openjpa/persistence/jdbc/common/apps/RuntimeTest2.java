@@ -26,15 +26,12 @@ import jakarta.persistence.Entity;
  * @author Abe White
  */
 @Entity
-public class RuntimeTest2
-    extends RuntimeTest1 {
+public class RuntimeTest2 extends RuntimeTest1 {
 
-    
     private static final long serialVersionUID = 1L;
     private int intField2;
 
-    public RuntimeTest2() {
-    }
+    public RuntimeTest2() {}
 
     public RuntimeTest2(String str, int i) {
         super(str, i);

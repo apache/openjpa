@@ -38,9 +38,13 @@ class TestConvertedMapKeyCompat extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(MapConvertedEntity.class, MapConvertedChild.class,
-            MapConvertedEmb.class, DROP_TABLES,
-            "openjpa.Compatibility", "ConvertBasicMapKeyAndValue=false");
+        setUp(
+                MapConvertedEntity.class,
+                MapConvertedChild.class,
+                MapConvertedEmb.class,
+                DROP_TABLES,
+                "openjpa.Compatibility",
+                "ConvertBasicMapKeyAndValue=false");
     }
 
     @Test

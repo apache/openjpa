@@ -21,8 +21,10 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface RootEntity {
     Object fetchId();
+
     void updateId(Object obj);
 
     String getRootEntityData();
+
     void setRootEntityData(String rootEntityData);
 }

@@ -86,5 +86,4 @@ public class Car {
     public void setModelYear(String modelYear) {
         this.modelYear = modelYear;
     }
-
 }

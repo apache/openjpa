@@ -28,9 +28,11 @@ public abstract class SliceTestCase extends SingleEMFTestCase {
     @Override
     public void setUp(Object... props) {
         super.setUp(props);
-        assertInstanceOf(DistributedJDBCConfiguration.class, emf.getConfiguration(), emf.getClass()
-                + " is not a slice configuration. Check that BrokerFactory for the persistence unit is set to slice");
-
+        assertInstanceOf(
+                DistributedJDBCConfiguration.class,
+                emf.getConfiguration(),
+                emf.getClass()
+                        + " is not a slice configuration. Check that BrokerFactory for the persistence unit is set to slice");
     }
 
     int count(Class<?> type) {
@@ -39,5 +41,4 @@ public abstract class SliceTestCase extends SingleEMFTestCase {
         Number number = (Number) em.createQuery(query).getSingleResult();
         return number.intValue();
     }
-
 }

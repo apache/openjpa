@@ -35,26 +35,22 @@ import org.apache.openjpa.util.UserException;
  * @deprecated Use <code>matches()</code> instead.
  */
 @Deprecated
-public class JDBCWildcardMatch
-    extends WildcardMatch
-    implements JDBCFilterListener {
+public class JDBCWildcardMatch extends WildcardMatch implements JDBCFilterListener {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (JDBCWildcardMatch.class);
+    private static final Localizer _loc = Localizer.forPackage(JDBCWildcardMatch.class);
 
     @Override
-    public void appendTo(SQLBuffer sql, FilterValue target, FilterValue[] args,
-        ClassMapping type, JDBCStore store) {
-        if (!args[0].isConstant())
+    public void appendTo(SQLBuffer sql, FilterValue target, FilterValue[] args, ClassMapping type, JDBCStore store) {
+        if (!args[0].isConstant()) {
             throw new UserException(_loc.get("const-only", TAG));
+        }
 
         Object val = args[0].getValue();
         target.appendTo(sql);
-        if (val == null)
+        if (val == null) {
             sql.append(" IS ").appendValue(null);
-        else {
+        } else {
             // create a DB wildcard string by replacing '*' with '%' and
             // '?' with '_'
             String wild = val.toString().replace('*', '%').replace('?', '_');

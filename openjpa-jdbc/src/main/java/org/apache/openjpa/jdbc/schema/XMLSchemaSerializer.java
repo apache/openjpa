@@ -41,12 +41,9 @@ import org.xml.sax.SAXException;
  *
  * @author Abe White
  */
-public class XMLSchemaSerializer
-    extends XMLMetaDataSerializer
-    implements SchemaSerializer {
+public class XMLSchemaSerializer extends XMLMetaDataSerializer implements SchemaSerializer {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLSchemaSerializer.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLSchemaSerializer.class);
 
     private final Collection<Table> _tables = new TreeSet<>();
     private final Collection<Sequence> _seqs = new TreeSet<>();
@@ -65,8 +62,9 @@ public class XMLSchemaSerializer
 
     @Override
     public void addTable(Table table) {
-        if (table != null)
+        if (table != null) {
             _tables.add(table);
+        }
     }
 
     @Override
@@ -79,8 +77,9 @@ public class XMLSchemaSerializer
     }
 
     public void addSequence(Sequence seq) {
-        if (seq != null)
+        if (seq != null) {
             _seqs.add(seq);
+        }
     }
 
     public boolean removeSequence(Sequence seq) {
@@ -89,8 +88,9 @@ public class XMLSchemaSerializer
 
     @Override
     public void addAll(Schema schema) {
-        if (schema == null)
+        if (schema == null) {
             return;
+        }
         Table[] tables = schema.getTables();
         for (Table table : tables) {
             addTable(table);
@@ -103,8 +103,9 @@ public class XMLSchemaSerializer
 
     @Override
     public void addAll(SchemaGroup group) {
-        if (group == null)
+        if (group == null) {
             return;
+        }
         Schema[] schemas = group.getSchemas();
         for (Schema schema : schemas) {
             addAll(schema);
@@ -113,8 +114,9 @@ public class XMLSchemaSerializer
 
     @Override
     public boolean removeAll(Schema schema) {
-        if (schema == null)
+        if (schema == null) {
             return false;
+        }
 
         boolean removed = false;
         Table[] tables = schema.getTables();
@@ -130,8 +132,9 @@ public class XMLSchemaSerializer
 
     @Override
     public boolean removeAll(SchemaGroup group) {
-        if (group == null)
+        if (group == null) {
             return false;
+        }
 
         boolean removed = false;
         Schema[] schemas = group.getSchemas();
@@ -149,10 +152,12 @@ public class XMLSchemaSerializer
 
     @Override
     protected Collection getObjects() {
-        if (_seqs.isEmpty())
+        if (_seqs.isEmpty()) {
             return _tables;
-        if (_tables.isEmpty())
+        }
+        if (_tables.isEmpty()) {
             return _seqs;
+        }
         List<Object> all = new ArrayList<>(_seqs.size() + _tables.size());
         all.addAll(_seqs);
         all.addAll(_tables);
@@ -160,8 +165,7 @@ public class XMLSchemaSerializer
     }
 
     @Override
-    protected void serialize(Collection objs)
-        throws SAXException {
+    protected void serialize(Collection objs) throws SAXException {
         // group the objects by schema
         Map schemas = new HashMap();
         String schemaName;
@@ -169,10 +173,11 @@ public class XMLSchemaSerializer
         Object obj;
         for (Object value : objs) {
             obj = value;
-            if (obj instanceof Table)
+            if (obj instanceof Table) {
                 schemaName = ((Table) obj).getSchemaName();
-            else
+            } else {
                 schemaName = ((Sequence) obj).getSchemaName();
+            }
             schemaObjs = (Collection) schemas.get(schemaName);
             if (schemaObjs == null) {
                 schemaObjs = new LinkedList();
@@ -185,8 +190,7 @@ public class XMLSchemaSerializer
         Map.Entry entry;
         for (Object o : schemas.entrySet()) {
             entry = (Map.Entry) o;
-            serializeSchema((String) entry.getKey(), (Collection)
-                    entry.getValue());
+            serializeSchema((String) entry.getKey(), (Collection) entry.getValue());
         }
         endElement("schemas");
     }
@@ -194,26 +198,29 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given objects together into the current schema.
      */
-    private void serializeSchema(String name, Collection<?> objs)
-        throws SAXException {
-        if (objs.isEmpty())
+    private void serializeSchema(String name, Collection<?> objs) throws SAXException {
+        if (objs.isEmpty()) {
             return;
+        }
 
-        if (getLog().isTraceEnabled())
+        if (getLog().isTraceEnabled()) {
             getLog().trace(_loc.get("ser-schema", name));
+        }
 
-        if (name != null)
+        if (name != null) {
             addAttribute("name", name);
+        }
         startElement("schema");
 
         // tables and seqs
         Object obj;
         for (Object o : objs) {
             obj = o;
-            if (obj instanceof Table)
+            if (obj instanceof Table) {
                 serializeTable((Table) obj);
-            else
+            } else {
                 serializeSequence((Sequence) obj);
+            }
         }
 
         endElement("schema");
@@ -222,16 +229,17 @@ public class XMLSchemaSerializer
     /**
      * Serialize the given sequence.
      */
-    private void serializeSequence(Sequence seq)
-        throws SAXException {
+    private void serializeSequence(Sequence seq) throws SAXException {
         addAttribute("name", seq.getName());
-        if (seq.getInitialValue() != 1)
-            addAttribute("initial-value",
-                String.valueOf(seq.getInitialValue()));
-        if (seq.getIncrement() > 1)
+        if (seq.getInitialValue() != 1) {
+            addAttribute("initial-value", String.valueOf(seq.getInitialValue()));
+        }
+        if (seq.getIncrement() > 1) {
             addAttribute("increment", String.valueOf(seq.getIncrement()));
-        if (seq.getAllocate() > 1)
+        }
+        if (seq.getAllocate() > 1) {
             addAttribute("allocate", String.valueOf(seq.getAllocate()));
+        }
         startElement("sequence");
         endElement("sequence");
     }
@@ -239,15 +247,15 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given table.
      */
-    private void serializeTable(Table table)
-        throws SAXException {
+    private void serializeTable(Table table) throws SAXException {
         addAttribute("name", table.getName());
         startElement("table");
 
         // primary key
         PrimaryKey pk = table.getPrimaryKey();
-        if (pk != null)
+        if (pk != null) {
             serializePrimaryKey(pk);
+        }
 
         // columns
         Column[] cols = table.getColumns();
@@ -279,25 +287,28 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given column.
      */
-    private void serializeColumn(Column col)
-        throws SAXException {
+    private void serializeColumn(Column col) throws SAXException {
         addAttribute("name", col.getName());
         addAttribute("type", Schemas.getJDBCName(col.getType()));
         if (!StringUtil.isEmpty(col.getTypeName())
-            && !col.getTypeName().equalsIgnoreCase
-            (Schemas.getJDBCName(col.getType())))
+                && !col.getTypeName().equalsIgnoreCase(Schemas.getJDBCName(col.getType()))) {
             addAttribute("type-name", col.getTypeName());
-        if (col.isNotNull())
+        }
+        if (col.isNotNull()) {
             addAttribute("not-null", "true");
-        if (col.isAutoAssigned())
+        }
+        if (col.isAutoAssigned()) {
             addAttribute("auto-assign", "true");
-        if (col.getDefaultString() != null)
+        }
+        if (col.getDefaultString() != null) {
             addAttribute("default", col.getDefaultString());
-        if (col.getSize() != 0)
+        }
+        if (col.getSize() != 0) {
             addAttribute("size", String.valueOf(col.getSize()));
-        if (col.getDecimalDigits() != 0)
-            addAttribute("decimal-digits", String.valueOf
-                (col.getDecimalDigits()));
+        }
+        if (col.getDecimalDigits() != 0) {
+            addAttribute("decimal-digits", String.valueOf(col.getDecimalDigits()));
+        }
         startElement("column");
         endElement("column");
     }
@@ -305,23 +316,26 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given primary key.
      */
-    private void serializePrimaryKey(PrimaryKey pk)
-        throws SAXException {
-        if (pk.getName() != null)
+    private void serializePrimaryKey(PrimaryKey pk) throws SAXException {
+        if (pk.getName() != null) {
             addAttribute("name", pk.getName());
-        if (pk.isLogical())
+        }
+        if (pk.isLogical()) {
             addAttribute("logical", "true");
+        }
 
         Column[] cols = pk.getColumns();
-        if (cols.length == 1)
+        if (cols.length == 1) {
             addAttribute("column", cols[0].getName());
+        }
         startElement("pk");
 
         // columns
-        if (cols.length > 1)
+        if (cols.length > 1) {
             for (Column col : cols) {
                 serializeOn(col);
             }
+        }
 
         endElement("pk");
     }
@@ -329,21 +343,23 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given index.
      */
-    private void serializeIndex(Index idx)
-        throws SAXException {
+    private void serializeIndex(Index idx) throws SAXException {
         addAttribute("name", idx.getName());
-        if (idx.isUnique())
+        if (idx.isUnique()) {
             addAttribute("unique", "true");
+        }
         Column[] cols = idx.getColumns();
-        if (cols.length == 1)
+        if (cols.length == 1) {
             addAttribute("column", cols[0].getName());
+        }
         startElement("index");
 
         // columns
-        if (cols.length > 1)
+        if (cols.length > 1) {
             for (Column col : cols) {
                 serializeOn(col);
             }
+        }
 
         endElement("index");
     }
@@ -351,22 +367,25 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given constraint.
      */
-    private void serializeUnique(Unique unq)
-        throws SAXException {
-        if (unq.getName() != null)
+    private void serializeUnique(Unique unq) throws SAXException {
+        if (unq.getName() != null) {
             addAttribute("name", unq.getName());
-        if (unq.isDeferred())
+        }
+        if (unq.isDeferred()) {
             addAttribute("deferred", "true");
+        }
         Column[] cols = unq.getColumns();
-        if (cols.length == 1)
+        if (cols.length == 1) {
             addAttribute("column", cols[0].getName());
+        }
         startElement("unique");
 
         // columns
-        if (cols.length > 1)
+        if (cols.length > 1) {
             for (Column col : cols) {
                 serializeOn(col);
             }
+        }
 
         endElement("unique");
     }
@@ -374,35 +393,38 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given foreign key.
      */
-    private void serializeForeignKey(ForeignKey fk)
-        throws SAXException {
-        if (fk.getName() != null)
+    private void serializeForeignKey(ForeignKey fk) throws SAXException {
+        if (fk.getName() != null) {
             addAttribute("name", fk.getName());
+        }
 
-        if (fk.isDeferred())
+        if (fk.isDeferred()) {
             addAttribute("deferred", "true");
+        }
 
-        if (fk.getDeleteAction() != ForeignKey.ACTION_NONE)
-            addAttribute("delete-action", ForeignKey.getActionName
-                (fk.getDeleteAction()));
-        if (fk.getUpdateAction() != ForeignKey.ACTION_NONE
-            && fk.getUpdateAction() != ForeignKey.ACTION_RESTRICT)
-            addAttribute("update-action", ForeignKey.getActionName
-                (fk.getUpdateAction()));
+        if (fk.getDeleteAction() != ForeignKey.ACTION_NONE) {
+            addAttribute("delete-action", ForeignKey.getActionName(fk.getDeleteAction()));
+        }
+        if (fk.getUpdateAction() != ForeignKey.ACTION_NONE && fk.getUpdateAction() != ForeignKey.ACTION_RESTRICT) {
+            addAttribute("update-action", ForeignKey.getActionName(fk.getUpdateAction()));
+        }
 
         Column[] cols = fk.getColumns();
         Column[] pks = fk.getPrimaryKeyColumns();
         Column[] consts = fk.getConstantColumns();
         Column[] constsPK = fk.getConstantPrimaryKeyColumns();
         addAttribute("to-table", fk.getPrimaryKeyTable().getFullName());
-        if (cols.length == 1 && consts.length == 0 && constsPK.length == 0)
+        if (cols.length == 1 && consts.length == 0 && constsPK.length == 0) {
             addAttribute("column", cols[0].getName());
+        }
         startElement("fk");
 
         // columns
-        if (cols.length > 1 || consts.length > 0 || constsPK.length > 0)
-            for (int i = 0; i < cols.length; i++)
+        if (cols.length > 1 || consts.length > 0 || constsPK.length > 0) {
+            for (int i = 0; i < cols.length; i++) {
                 serializeJoin(cols[i], pks[i]);
+            }
+        }
         for (Column aConst : consts) {
             serializeJoin(aConst, fk.getConstant(aConst));
         }
@@ -416,8 +438,7 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given column to an 'on' element.
      */
-    private void serializeOn(Column col)
-        throws SAXException {
+    private void serializeOn(Column col) throws SAXException {
         addAttribute("column", col.getName());
         startElement("on");
         endElement("on");
@@ -426,8 +447,7 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given columns to a 'join' element.
      */
-    private void serializeJoin(Column col, Column pk)
-        throws SAXException {
+    private void serializeJoin(Column col, Column pk) throws SAXException {
         addAttribute("column", col.getName());
         addAttribute("to-column", pk.getName());
         startElement("join");
@@ -437,8 +457,7 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given values to a 'join' element.
      */
-    private void serializeJoin(Object val, Column pk)
-        throws SAXException {
+    private void serializeJoin(Object val, Column pk) throws SAXException {
         addAttribute("value", stringifyConstant(val));
         addAttribute("to-column", pk.getName());
         startElement("join");
@@ -448,8 +467,7 @@ public class XMLSchemaSerializer
     /**
      * Serializes the given values to a 'join' element.
      */
-    private void serializeJoin(Column col, Object val)
-        throws SAXException {
+    private void serializeJoin(Column col, Object val) throws SAXException {
         addAttribute("column", col.getName());
         addAttribute("value", stringifyConstant(val));
         startElement("join");
@@ -460,10 +478,12 @@ public class XMLSchemaSerializer
      * Stringify the given constant value.
      */
     private static String stringifyConstant(Object val) {
-        if (val == null)
+        if (val == null) {
             return "null";
-        if (val instanceof String)
+        }
+        if (val instanceof String) {
             return "'" + val + "'";
+        }
         return val.toString();
     }
 }

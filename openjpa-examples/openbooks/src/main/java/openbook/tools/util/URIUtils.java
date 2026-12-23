@@ -44,7 +44,7 @@ public class URIUtils {
             throw new IllegalArgumentException("Reference URI may nor be null");
         }
         String s = reference.toString();
-        boolean emptyReference = s.length() == 0;
+        boolean emptyReference = s.isEmpty();
         if (emptyReference) {
             reference = URI.create("#");
         }
@@ -72,7 +72,7 @@ public class URIUtils {
         String[] inputSegments = path.split("/");
         Stack<String> outputSegments = new Stack<>();
         for (int i = 0; i < inputSegments.length; i++) {
-            if ((inputSegments[i].length() == 0) || (".".equals(inputSegments[i]))) {
+            if ((inputSegments[i].isEmpty()) || (".".equals(inputSegments[i]))) {
                 // Do nothing
             } else if ("..".equals(inputSegments[i])) {
                 if (!outputSegments.isEmpty()) {
@@ -87,8 +87,8 @@ public class URIUtils {
             outputBuffer.append('/').append(outputSegment);
         }
         try {
-            return new URI(uri.getScheme(), uri.getAuthority(), outputBuffer.toString(), uri.getQuery(), uri
-                    .getFragment());
+            return new URI(
+                    uri.getScheme(), uri.getAuthority(), outputBuffer.toString(), uri.getQuery(), uri.getFragment());
         } catch (URISyntaxException e) {
             throw new IllegalArgumentException(e);
         }
@@ -113,8 +113,9 @@ public class URIUtils {
             if (target[i].equals(base[i])) {
                 common += target[i] + pathSeparator;
                 commonIndex++;
+            } else {
+                break;
             }
-            else break;
         }
 
         if (commonIndex == 0) {
@@ -128,7 +129,7 @@ public class URIUtils {
         if (base.length == commonIndex) {
             //  Comment this out if you prefer that a relative path not start with ./
             relative = "." + pathSeparator;
-        }  else {
+        } else {
             int numDirsUp = base.length - commonIndex - (isDir ? 0 : 1); /* only subtract 1 if it  is a file. */
             //  The number of directories we have to backtrack is the length of
             //  the base path MINUS the number of common path elements, minus
@@ -137,13 +138,12 @@ public class URIUtils {
                 relative += ".." + pathSeparator;
             }
         }
-        //if we are comparing directories
+        // if we are comparing directories
         if (targetPath.length() > common.length()) {
-           //it's OK, it isn't a directory
-           relative += targetPath.substring(common.length());
+            // it's OK, it isn't a directory
+            relative += targetPath.substring(common.length());
         }
 
         return relative;
     }
-
 }

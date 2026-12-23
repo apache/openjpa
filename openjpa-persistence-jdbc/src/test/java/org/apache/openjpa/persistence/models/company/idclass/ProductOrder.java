@@ -32,7 +32,7 @@ import org.apache.openjpa.persistence.models.company.ICustomer;
 import org.apache.openjpa.persistence.models.company.ILineItem;
 import org.apache.openjpa.persistence.models.company.IProductOrder;
 
-@Entity(name="IDC_ProductOrder")
+@Entity(name = "IDC_ProductOrder")
 public class ProductOrder implements IProductOrder {
     private static int ids = 1;
 
@@ -61,7 +61,6 @@ public class ProductOrder implements IProductOrder {
         return this.items;
     }
 
-
     @Override
     public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
@@ -72,7 +71,6 @@ public class ProductOrder implements IProductOrder {
         return this.orderDate;
     }
 
-
     @Override
     public void setShippedDate(Date shippedDate) {
         this.shippedDate = shippedDate;
@@ -82,7 +80,6 @@ public class ProductOrder implements IProductOrder {
     public Date getShippedDate() {
         return this.shippedDate;
     }
-
 
     @Override
     public void setCustomer(ICustomer customer) {

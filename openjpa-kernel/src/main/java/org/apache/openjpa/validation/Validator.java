@@ -45,8 +45,7 @@ public interface Validator {
      * @return ValidationException if the validator produces one or more
      *         constraint violations.
      */
-    <T> ValidationException validateProperty(T arg0,
-            String property, int event);
+    <T> ValidationException validateProperty(T arg0, String property, int event);
 
     /**
      * Validates a value based upon the constraints applied to a given class
@@ -59,8 +58,7 @@ public interface Validator {
      * @return ValidationException if the validator produces one or more
      *         constraint violations.
      */
-    <T> ValidationException validateValue(Class<T> arg0,
-        String arg1, Object arg2, int event);
+    <T> ValidationException validateValue(Class<T> arg0, String arg1, Object arg2, int event);
 
     /**
      * Method for determining whether validation is active for the given

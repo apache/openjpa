@@ -32,7 +32,7 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestAttrOverrides  extends SQLListenerTestCase {
+public class TestAttrOverrides extends SQLListenerTestCase {
     public int numPersons = 4;
     public int numPropertiesPerPersons = 4;
     public int eId = 1;
@@ -40,9 +40,15 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(DROP_TABLES, Address.class, Customer.class,
-            PropertyInfo.class, PropertyOwner.class, PropertyRecord.class,
-            Zipcode.class, Person.class);
+        super.setUp(
+                DROP_TABLES,
+                Address.class,
+                Customer.class,
+                PropertyInfo.class,
+                PropertyOwner.class,
+                PropertyRecord.class,
+                Zipcode.class,
+                Person.class);
     }
 
     /**
@@ -85,8 +91,9 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
     public void createObj1() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createCustomer(em, eId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -132,8 +139,9 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
     public void createObj2() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPropertyRecord(em, pId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -156,9 +164,9 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
         p.setOwner(owner);
         for (int i = 0; i < numPropertiesPerPersons; i++) {
             PropertyInfo info = new PropertyInfo();
-            info.setParcelNumber(id*10 + i);
-            info.setSize(id*10 + i);
-            info.setTax(new BigDecimal(id*10 + i));
+            info.setParcelNumber(id * 10 + i);
+            info.setSize(id * 10 + i);
+            info.setTax(new BigDecimal(id * 10 + i));
             Address paddr = new Address();
             paddr.setCity("pcity_" + id + "_" + i);
             paddr.setState("pstate_" + id + "_" + i);
@@ -192,8 +200,7 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
         assertEquals("street_1", p.getOwner().getAddress().getStreet());
         assertEquals("state_1", p.getOwner().getAddress().getState());
         assertEquals("zip_1", p.getOwner().getAddress().getZipcode().getZip());
-        assertEquals(
-            "+4_1", p.getOwner().getAddress().getZipcode().getPlusFour());
+        assertEquals("+4_1", p.getOwner().getAddress().getZipcode().getPlusFour());
 
         assertEquals(p.getParcels().size(), numPropertiesPerPersons);
         em.close();
@@ -217,29 +224,33 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
             if (sqlStr.indexOf("CREATE TABLE " + tableName + " ") != -1) {
                 if (tableName.equals("CUS_ATTROVER")) {
                     found = true;
-                    if (sqlStr.indexOf("ADDR_STATE") == -1 ||
-                        sqlStr.indexOf("ADDR_ZIP") == -1 ||
-                        sqlStr.indexOf("ADDR_PLUSFOUR") == -1 )
+                    if (sqlStr.indexOf("ADDR_STATE") == -1
+                            || sqlStr.indexOf("ADDR_ZIP") == -1
+                            || sqlStr.indexOf("ADDR_PLUSFOUR") == -1) {
                         fail();
+                    }
                 } else if (tableName.equals("PROPREC_ATTROVER_parcels")) {
                     found = true;
-                    if (sqlStr.indexOf("STREET_NAME") == -1 ||
-                        sqlStr.indexOf("SQUARE_FEET") == -1 ||
-                        sqlStr.indexOf("ASSESSMENT") == -1 )
+                    if (sqlStr.indexOf("STREET_NAME") == -1
+                            || sqlStr.indexOf("SQUARE_FEET") == -1
+                            || sqlStr.indexOf("ASSESSMENT") == -1) {
                         fail();
+                    }
                 }
                 break;
             }
         }
-        if (!found)
+        if (!found) {
             fail();
+        }
     }
 
     public void createObj3() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
+        for (int i = 0; i < numPersons; i++) {
             createPerson(em, eId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -253,9 +264,9 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
 
         for (int i = 4; i > 0; i--) {
             Address addr = new Address();
-            addr.setCity("city_" + id + "_" + i );
-            addr.setState("state_" + id + "_"  + i);
-            addr.setStreet("street_" + id + "_"  + i);
+            addr.setCity("city_" + id + "_" + i);
+            addr.setState("state_" + id + "_" + i);
+            addr.setStreet("street_" + id + "_" + i);
             Zipcode zipCode = new Zipcode();
             zipCode.setZip("zip_" + id + "_" + i);
             zipCode.setPlusFour("plusFour_" + id + "_" + i);
@@ -278,8 +289,8 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
             String plusFour = a.getZipcode().getPlusFour();
             String expZip = "zip_1_";
             String expPlusFour = "plusFour_1_";
-            expZip = expZip + i;
-            expPlusFour = expPlusFour + i;
+            expZip += i;
+            expPlusFour += i;
             assertEquals(expZip, zip);
             assertEquals(expPlusFour, plusFour);
             i++;
@@ -294,6 +305,5 @@ public class TestAttrOverrides  extends SQLListenerTestCase {
             i--;
         }
         em.close();
-   }
+    }
 }
-

@@ -52,6 +52,6 @@ public interface QueryBuilder {
      *             path expression corresponding to the domain object used to
      *             derive the subquery root.
      * @return the subquery DomainObject
-         */
-	DomainObject createSubqueryDefinition(PathExpression path);
+     */
+    DomainObject createSubqueryDefinition(PathExpression path);
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.embed;
 
-
 public class Embed_EmbedXml {
     protected int intVal1;
     protected int intVal2;

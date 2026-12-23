@@ -29,6 +29,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
@@ -48,11 +54,6 @@ import org.apache.openjpa.persistence.common.utils.DatabaseHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Root;
 
 public class TestEJBQLFunction extends AbstractTestCase {
 
@@ -70,19 +71,18 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
     @BeforeEach
     void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES, CompUser.class, CompVerUser.class, MaleUser.class,
-                FemaleUser.class, Address.class
-        );
+        super.setUp(CLEAR_TABLES, CompUser.class, CompVerUser.class, MaleUser.class, FemaleUser.class, Address.class);
         OpenJPAEntityManagerSPI em = (OpenJPAEntityManagerSPI) currentEntityManager();
         startTx(em);
 
-        Address[] add = new Address[]{
+        Address[] add = new Address[] {
             new Address("43 Sansome", "SF", "United-Kingdom", "94104"),
             new Address("24 Mink", "ANTIOCH", "USA", "94513"),
             new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
             new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
             new Address("23 Bellflower", "Ogui", null, "02000"),
-            new Address("22 Montgomery", "SF", null, "50054") };
+            new Address("22 Montgomery", "SF", null, "50054")
+        };
 
         CompUser user1 = createUser("Seetha", "MAC", add[0], 36, true);
         CompUser user2 = createUser("Shannon ", "PC", add[1], 36, false);
@@ -140,9 +140,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(user, "user is null");
         assertEquals("Seetha", user.getName(), "the name is not seetha");
 
-        String query = "UPDATE CompUser e SET e.name = " +
-            "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) " +
-            "WHERE e.name='Seetha'";
+        String query = "UPDATE CompUser e SET e.name = "
+                + "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) " + "WHERE e.name='Seetha'";
         int result = em.createQuery(query).executeUpdate();
 
         assertEquals(1, result, "the result is not 1");
@@ -151,12 +150,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         em.refresh(user);
 
         assertNotNull(user, "the user is null");
-        assertEquals("Ablahumeeth", user.getName(),
-            "the users name is not Ablahumeeth");
+        assertEquals("Ablahumeeth", user.getName(), "the users name is not Ablahumeeth");
 
-        query = "UPDATE CompUser e SET e.name = " +
-            "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) " +
-            "WHERE e.name='Ablahumeeth'";
+        query = "UPDATE CompUser e SET e.name = " + "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) "
+                + "WHERE e.name='Ablahumeeth'";
         result = em.createQuery(query).executeUpdate();
 
         assertEquals(1, result, "the result is not 1");
@@ -165,12 +162,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         em.refresh(user);
 
         assertNotNull(user, "the user is null");
-        assertEquals("XYZeeth", user.getName(),
-            "the users name is not XYZeeth");
+        assertEquals("XYZeeth", user.getName(), "the users name is not XYZeeth");
 
-        query = "UPDATE CompUser e SET e.name = " +
-            "CONCAT('CAD', SUBSTRING(e.name, LOCATE('e', e.name, 5))) " +
-            "WHERE e.name='XYZeeth'";
+        query = "UPDATE CompUser e SET e.name = " + "CONCAT('CAD', SUBSTRING(e.name, LOCATE('e', e.name, 5))) "
+                + "WHERE e.name='XYZeeth'";
         result = em.createQuery(query).executeUpdate();
 
         assertEquals(1, result, "the result is not 1");
@@ -179,8 +174,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         em.refresh(user);
 
         assertNotNull(user, "the user is null");
-        assertEquals("CADeth", user.getName(),
-            "the users name is not CADeth");
+        assertEquals("CADeth", user.getName(), "the users name is not CADeth");
 
         endTx(em);
         endEm(em);
@@ -195,9 +189,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(user, "the user is null");
         assertEquals("Seetha", user.getName(), "the users name is not seetha");
 
-        String query = "UPDATE CompUser e " +
-            "SET e.name = " +
-            "CONCAT('', '') WHERE e.name='Seetha'";
+        String query = "UPDATE CompUser e " + "SET e.name = " + "CONCAT('', '') WHERE e.name='Seetha'";
         int result = em.createQuery(query).executeUpdate();
 
         assertEquals(1, result);
@@ -212,11 +204,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // The note in this section of Oracle doc explains the behavior:
         // http://download.oracle.com/docs/cd/B14117_01/server.101/ +
         // b10759/sql_elements005.htm#sthref511
-        DBDictionary dict = ((JDBCConfiguration) getEmf().getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) getEmf().getConfiguration()).getDBDictionaryInstance();
         if (dict instanceof OracleDictionary) {
-            assertTrue(user.getName() == null ||
-                "".equals(user.getName()));
+            assertTrue(user.getName() == null || "".equals(user.getName()));
         } else if (dict instanceof SybaseDictionary) {
             assertEquals(" ", user.getName());
         } else {
@@ -231,13 +221,14 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void concatFuncMoreThanThreeArguments() {
         EntityManager em = currentEntityManager();
 
-        List<?> result = em.createQuery("SELECT CONCAT(e.name, '-', 'a', 'b') FROM CompUser e "
-            + "WHERE e.name = 'Seetha'").getResultList();
+        List<?> result = em.createQuery(
+                        "SELECT CONCAT(e.name, '-', 'a', 'b') FROM CompUser e " + "WHERE e.name = 'Seetha'")
+                .getResultList();
         assertEquals(List.of("Seetha-ab"), result);
 
         result = em.createQuery("SELECT e.name FROM CompUser e "
-            + "WHERE CONCAT(e.name, '-', e.computerName, '-', e.address.city) = 'Seetha-MAC-SF'")
-            .getResultList();
+                        + "WHERE CONCAT(e.name, '-', e.computerName, '-', e.address.city) = 'Seetha-MAC-SF'")
+                .getResultList();
         assertEquals(List.of("Seetha"), result);
 
         endEm(em);
@@ -252,9 +243,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(user);
         assertEquals(expectedShannonName, user.getName());
 
-        String query = "UPDATE CompUser e SET " +
-            "e.name = Trim(e.name) WHERE " +
-            "e.name='Shannon '";
+        String query = "UPDATE CompUser e SET " + "e.name = Trim(e.name) WHERE " + "e.name='Shannon '";
         int result = em.createQuery(query).executeUpdate();
 
         user = em.find(CompUser.class, userid2);
@@ -286,18 +275,22 @@ public class TestEJBQLFunction extends AbstractTestCase {
                 dict.trimLeadingFunction = "TRIM(LEADING {1} FROM {0})";
                 dict.trimBothFunction = "TRIM(BOTH {1} FROM {0})";
             }
-            if (!dict.trimLeadingFunction.contains("{1}")
-                || !dict.trimBothFunction.contains("{1}")) {
+            if (!dict.trimLeadingFunction.contains("{1}") || !dict.trimBothFunction.contains("{1}")) {
                 // the dictionary cannot trim another character than a blank
                 em.createQuery("SELECT TRIM(LEADING :c FROM e.name) FROM CompUser e");
                 return;
             }
-            assertTrimmed(em, "SELECT TRIM(LEADING :c FROM e.name) FROM CompUser e "
-                + "WHERE e.name = '_Jacob'", '_', "Jacob");
-            assertTrimmed(em, "SELECT TRIM(?1 FROM e.name) FROM CompUser e "
-                + "WHERE e.name = '_Jacob'", "_", "Jacob");
-            assertTrimmed(em, "SELECT e.name FROM CompUser e "
-                + "WHERE TRIM(LEADING :c FROM e.name) = 'Jacob'", '_', "_Jacob");
+            assertTrimmed(
+                    em,
+                    "SELECT TRIM(LEADING :c FROM e.name) FROM CompUser e " + "WHERE e.name = '_Jacob'",
+                    '_',
+                    "Jacob");
+            assertTrimmed(em, "SELECT TRIM(?1 FROM e.name) FROM CompUser e " + "WHERE e.name = '_Jacob'", "_", "Jacob");
+            assertTrimmed(
+                    em,
+                    "SELECT e.name FROM CompUser e " + "WHERE TRIM(LEADING :c FROM e.name) = 'Jacob'",
+                    '_',
+                    "_Jacob");
         } finally {
             dict.trimLeadingFunction = trimLeading;
             dict.trimBothFunction = trimBoth;
@@ -327,8 +320,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(user);
         assertEquals("Ugo", user.getName());
 
-        String query = "UPDATE CompUser e SET " +
-            "e.name = LOWER(e.name) WHERE e.name='Ugo'";
+        String query = "UPDATE CompUser e SET " + "e.name = LOWER(e.name) WHERE e.name='Ugo'";
 
         int result = em.createQuery(query).executeUpdate();
 
@@ -378,8 +370,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(user);
         assertEquals("Ugo", user.getName());
 
-        String query = "UPDATE CompUser e SET " +
-            "e.name = UPPER(e.name) WHERE e.name='Ugo'";
+        String query = "UPDATE CompUser e SET " + "e.name = UPPER(e.name) WHERE e.name='Ugo'";
 
         int result = em.createQuery(query).executeUpdate();
 
@@ -424,9 +415,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void lengthFunc() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT o.name " +
-            "FROM CompUser o " +
-            "WHERE LENGTH(o.address.country) = 3";
+        String query = "SELECT o.name " + "FROM CompUser o " + "WHERE LENGTH(o.address.country) = 3";
 
         List result = em.createQuery(query).getResultList();
 
@@ -495,7 +484,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void leftAndRightWithExpressionLength() {
         EntityManager em = currentEntityManager();
         String query = "SELECT LEFT(u.name, LENGTH(u.computerName)), RIGHT(u.name, LENGTH(u.computerName))"
-            + " FROM CompUser AS u WHERE u.name = 'Seetha'";
+                + " FROM CompUser AS u WHERE u.name = 'Seetha'";
         List<Object[]> result = em.createQuery(query).getResultList();
 
         assertEquals(1, result.size());
@@ -577,7 +566,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void leftAndRightOnStringLiteral() {
         EntityManager em = currentEntityManager();
         String query = "SELECT u.name FROM CompUser AS u WHERE LEFT('Seetha', 2) = LEFT(u.name, 2)"
-            + " AND RIGHT('Seetha', 3) = RIGHT(u.name, 3) AND LEFT('Seetha', 10) = u.name";
+                + " AND RIGHT('Seetha', 3) = RIGHT(u.name, 3) AND LEFT('Seetha', 10) = u.name";
         List result = em.createQuery(query).getResultList();
 
         assertEquals(1, result.size());
@@ -589,8 +578,11 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void leftAndRightOnStringParameter() {
         EntityManager em = currentEntityManager();
         String query = "SELECT u.name FROM CompUser AS u WHERE LEFT(:s, :len) = LEFT(u.name, 2)"
-            + " AND RIGHT(:s, 3) = RIGHT(u.name, 3) AND RIGHT(:s, 10) = u.name";
-        List result = em.createQuery(query).setParameter("s", "Seetha").setParameter("len", 2).getResultList();
+                + " AND RIGHT(:s, 3) = RIGHT(u.name, 3) AND RIGHT(:s, 10) = u.name";
+        List result = em.createQuery(query)
+                .setParameter("s", "Seetha")
+                .setParameter("len", 2)
+                .getResultList();
 
         assertEquals(1, result.size());
         assertEquals("Seetha", result.get(0));
@@ -608,8 +600,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals("Seetha", user.getName());
         assertEquals(36, user.getAge());
 
-        String query =
-            "UPDATE CompUser e SET e.age = ABS(e.age) WHERE e.name='Seetha'";
+        String query = "UPDATE CompUser e SET e.age = ABS(e.age) WHERE e.name='Seetha'";
         int num = em.createQuery(query).executeUpdate();
 
         assertNotNull(num);
@@ -620,10 +611,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertEquals(36, user.getAge());
 
-        //----------------------ABS Tested
+        // ----------------------ABS Tested
 
-        query =
-            "UPDATE CompUser e SET e.age = SQRT(e.age) WHERE e.name='Seetha'";
+        query = "UPDATE CompUser e SET e.age = SQRT(e.age) WHERE e.name='Seetha'";
         num = em.createQuery(query).executeUpdate();
 
         assertNotNull(num);
@@ -634,10 +624,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertEquals(6, user.getAge());
 
-        //-------------------------SQRT Tested
+        // -------------------------SQRT Tested
 
-        query =
-            "UPDATE CompUser e SET e.age = MOD(e.age, 4) WHERE e.name='Seetha'";
+        query = "UPDATE CompUser e SET e.age = MOD(e.age, 4) WHERE e.name='Seetha'";
         num = em.createQuery(query).executeUpdate();
 
         assertNotNull(num);
@@ -648,7 +637,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         assertEquals(2, user.getAge());
 
-        //-------------------------MOD Tested
+        // -------------------------MOD Tested
 
         query = "SELECT e.name FROM CompUser e WHERE SIZE(e.nicknames) = 6";
         List result = em.createQuery(query).getResultList();
@@ -656,7 +645,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertNotNull(result);
         assertEquals(0, result.size());
 
-        //------------------------SIZE Tested
+        // ------------------------SIZE Tested
 
         endTx(em);
         endEm(em);
@@ -666,8 +655,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void groupByHavingClause() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT c.name FROM CompUser c GROUP BY c.name "
-            + "HAVING c.name LIKE 'S%'";
+        String query = "SELECT c.name FROM CompUser c GROUP BY c.name " + "HAVING c.name LIKE 'S%'";
 
         List result = em.createQuery(query).getResultList();
 
@@ -684,8 +672,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void orderByClause() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT c.name FROM CompUser c WHERE c.name LIKE 'S%' "
-            + "ORDER BY c.name";
+        String query = "SELECT c.name FROM CompUser c WHERE c.name LIKE 'S%' " + "ORDER BY c.name";
 
         List result = em.createQuery(query).getResultList();
 
@@ -703,7 +690,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
         /**
          * To be Tested: AVG, COUNT, MAX, MIN, SUM
          */
-
         EntityManager em = currentEntityManager();
 
         String query = "SELECT AVG(e.age) FROM CompUser e";
@@ -725,27 +711,33 @@ public class TestEJBQLFunction extends AbstractTestCase {
     @Test
     void avgOfIntegralValueReturnsDouble() {
         try (EntityManager em = getEmf().createEntityManager()) {
-            assertEquals(23.4, em.createQuery("SELECT AVG(DISTINCT e.age) FROM CompUser e",
-                Double.class).getSingleResult(), 0.0001);
+            assertEquals(
+                    23.4,
+                    em.createQuery("SELECT AVG(DISTINCT e.age) FROM CompUser e", Double.class)
+                            .getSingleResult(),
+                    0.0001);
 
             // PC users are 36 and 19 years old, an average truncated to 27
             // would not match
-            assertEquals(List.of("PC"), em.createQuery("SELECT e.computerName FROM CompUser e "
-                + "GROUP BY e.computerName HAVING AVG(e.age) BETWEEN 27.2 AND 30", String.class)
-                .getResultList());
+            assertEquals(
+                    List.of("PC"),
+                    em.createQuery(
+                                    "SELECT e.computerName FROM CompUser e "
+                                            + "GROUP BY e.computerName HAVING AVG(e.age) BETWEEN 27.2 AND 30",
+                                    String.class)
+                            .getResultList());
 
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Double> cq = cb.createQuery(Double.class);
             Root<CompUser> user = cq.from(CompUser.class);
-            cq.select(cb.avg(user.<Integer> get("age")));
+            cq.select(cb.avg(user.<Integer>get("age")));
             assertEquals(25.5, em.createQuery(cq).getSingleResult(), 0.0001);
 
             List<?> users = em.createQuery("SELECT e FROM CompUser e").getResultList();
             // the query must differ from the ones above, which are kept in
             // the prepared query cache and do not take a candidate collection
             Query q = em.createQuery("SELECT AVG(m.age) FROM CompUser m");
-            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
-                .setCandidateCollection(users);
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate()).setCandidateCollection(users);
             assertEquals(List.of(25.5), q.getResultList());
         }
     }
@@ -910,23 +902,27 @@ public class TestEJBQLFunction extends AbstractTestCase {
         try (EntityManager em = getEmf().createEntityManager()) {
             String query = "SELECT POWER(c.age, 2) FROM CompUser c WHERE c.name = 'Ugo'";
             assertEquals(List.of(361.0), em.createQuery(query).getResultList());
-            assertEquals(1.0 / 19, em.createQuery("SELECT POWER(c.age, -1) FROM CompUser c "
-                + "WHERE c.name = 'Ugo'", Double.class).getSingleResult(), 0.0001);
-            assertEquals(Math.sqrt(19), em.createQuery("SELECT POWER(c.age, 0.5) FROM CompUser c "
-                + "WHERE c.name = 'Ugo'", Double.class).getSingleResult(), 0.0001);
+            assertEquals(
+                    1.0 / 19,
+                    em.createQuery("SELECT POWER(c.age, -1) FROM CompUser c " + "WHERE c.name = 'Ugo'", Double.class)
+                            .getSingleResult(),
+                    0.0001);
+            assertEquals(
+                    Math.sqrt(19),
+                    em.createQuery("SELECT POWER(c.age, 0.5) FROM CompUser c " + "WHERE c.name = 'Ugo'", Double.class)
+                            .getSingleResult(),
+                    0.0001);
 
             List<?> users = em.createQuery("SELECT e FROM CompUser e").getResultList();
             // the queries must differ from the ones above, which are kept in
             // the prepared query cache and do not take a candidate collection
             Query q = em.createQuery("SELECT POWER(m.age, 2) FROM CompUser m WHERE m.name = 'Ugo'");
-            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
-                .setCandidateCollection(users);
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate()).setCandidateCollection(users);
             assertEquals(List.of(361.0), q.getResultList());
 
             // a decimal exponent must not be truncated to an integer
             q = em.createQuery("SELECT POWER(m.age, 0.5) FROM CompUser m WHERE m.name = 'Ugo'");
-            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate())
-                .setCandidateCollection(users);
+            ((org.apache.openjpa.kernel.QueryImpl) ((QueryImpl<?>) q).getDelegate()).setCandidateCollection(users);
             assertEquals(Math.sqrt(19), (Double) q.getSingleResult(), 0.0001);
         }
     }
@@ -980,7 +976,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void extractDateFromInstant() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT c FROM CompUser AS c WHERE EXTRACT(DATE FROM {ts '2005-03-21 01:32:20'}) > {d '2005-02-10'}";
+        String query =
+                "SELECT c FROM CompUser AS c WHERE EXTRACT(DATE FROM {ts '2005-03-21 01:32:20'}) > {d '2005-02-10'}";
 
         List<CompUser> result = em.createQuery(query, CompUser.class).getResultList();
 
@@ -993,7 +990,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void extractTimeFromInstant() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT c FROM CompUser AS c WHERE EXTRACT(TIME FROM {ts '2005-03-21 01:32:21'}) = {t '01:32:21'}";
+        String query =
+                "SELECT c FROM CompUser AS c WHERE EXTRACT(TIME FROM {ts '2005-03-21 01:32:21'}) = {t '01:32:21'}";
 
         List<CompUser> result = em.createQuery(query, CompUser.class).getResultList();
 
@@ -1142,7 +1140,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void extractSECOND() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT EXTRACT(SECOND FROM {ts '2006-03-21 18:19:23'}) - c.age FROM CompUser AS c ORDER BY c.age";
+        String query =
+                "SELECT EXTRACT(SECOND FROM {ts '2006-03-21 18:19:23'}) - c.age FROM CompUser AS c ORDER BY c.age";
 
         List result = em.createQuery(query).getResultList();
 
@@ -1162,9 +1161,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
         EntityManager em = currentEntityManager();
 
         List<?> result = em.createQuery("SELECT EXTRACT(SECOND FROM {ts '2006-03-21 18:19:23.5'}), "
-            + "EXTRACT(SECOND FROM :ts) FROM CompUser AS c WHERE c.age = 23")
-            .setParameter("ts", LocalDateTime.of(2006, 3, 21, 18, 19, 30, 250_000_000))
-            .getResultList();
+                        + "EXTRACT(SECOND FROM :ts) FROM CompUser AS c WHERE c.age = 23")
+                .setParameter("ts", LocalDateTime.of(2006, 3, 21, 18, 19, 30, 250_000_000))
+                .getResultList();
 
         assertEquals(1, result.size());
         Object[] row = (Object[]) result.get(0);
@@ -1184,8 +1183,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
         EntityManager em = currentEntityManager();
 
         List<?> result = em.createQuery("SELECT EXTRACT(SECOND FROM :t) FROM CompUser AS c WHERE c.age = 23")
-            .setParameter("t", LocalTime.of(18, 19, 42, 750_000_000))
-            .getResultList();
+                .setParameter("t", LocalTime.of(18, 19, 42, 750_000_000))
+                .getResultList();
 
         assertEquals(1, result.size());
         assertEquals(42.75f, (float) result.get(0));
@@ -1195,7 +1194,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
     @Test
     void extractHourFromLocalTime() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT CURRENT_TIME, (EXTRACT(HOUR FROM LOCAL TIME) - c.age) FROM CompUser as c WHERE c.age = 23";
+        String query =
+                "SELECT CURRENT_TIME, (EXTRACT(HOUR FROM LOCAL TIME) - c.age) FROM CompUser as c WHERE c.age = 23";
 
         List result = em.createQuery(query).getResultList();
 
@@ -1266,7 +1266,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals("Seetha", ((CompUser) result.get(0)).getName());
 
         endEm(em);
-
     }
 
     @Test
@@ -1280,7 +1279,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals("Seetha", ((CompUser) result.get(0)).getName());
 
         endEm(em);
-
     }
 
     @Test
@@ -1294,7 +1292,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals("Famzy", ((CompUser) result.get(0)).getName());
 
         endEm(em);
-
     }
 
     @Test
@@ -1308,7 +1305,6 @@ public class TestEJBQLFunction extends AbstractTestCase {
         assertEquals(29d, ((double) result.get(0)));
 
         endEm(em);
-
     }
 
     @Test
@@ -1318,7 +1314,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
             return;
         }
         EntityManager em = currentEntityManager();
-        String query = "SELECT replace(u.name, '_J', 'J') FROM CompUser AS u WHERE REPLACE(u.address.city, 'cester', 'st') = :value";
+        String query =
+                "SELECT replace(u.name, '_J', 'J') FROM CompUser AS u WHERE REPLACE(u.address.city, 'cester', 'st') = :value";
 
         List result = em.createQuery(query).setParameter("value", "Worst").getResultList();
 
@@ -1390,9 +1387,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // The exact order between the two nulls is undefined, but they should come first
         String first = (String) result.get(0);
         String second = (String) result.get(1);
-        assertTrue((first.equals("Famzy") || first.equals("Shade")) &&
-            (second.equals("Famzy") || second.equals("Shade")),
-            "Expected null-country users first, got: " + first + ", " + second);
+        assertTrue(
+                (first.equals("Famzy") || first.equals("Shade")) && (second.equals("Famzy") || second.equals("Shade")),
+                "Expected null-country users first, got: " + first + ", " + second);
 
         endEm(em);
     }
@@ -1410,9 +1407,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // last two results should be users with null country
         String fifth = (String) result.get(4);
         String sixth = (String) result.get(5);
-        assertTrue((fifth.equals("Famzy") || fifth.equals("Shade")) &&
-            (sixth.equals("Famzy") || sixth.equals("Shade")),
-            "Expected null-country users last, got: " + fifth + ", " + sixth);
+        assertTrue(
+                (fifth.equals("Famzy") || fifth.equals("Shade")) && (sixth.equals("Famzy") || sixth.equals("Shade")),
+                "Expected null-country users last, got: " + fifth + ", " + sixth);
 
         endEm(em);
     }
@@ -1432,8 +1429,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
         String first = (String) result.get(0);
         String second = (String) result.get(1);
         Set<String> firsts = Set.of(first, second);
-        assertTrue(firsts.contains("Alice") && firsts.contains("Bob"),
-            "Expected null-age users first, got: " + first + ", " + second);
+        assertTrue(
+                firsts.contains("Alice") && firsts.contains("Bob"),
+                "Expected null-age users first, got: " + first + ", " + second);
 
         endEm(em);
     }
@@ -1444,7 +1442,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         String query = "SELECT ID(u) FROM CompUser AS u WHERE u.name = :name";
 
-        List result = em.createQuery(query, Integer.class).setParameter("name", "Seetha").getResultList();
+        List result = em.createQuery(query, Integer.class)
+                .setParameter("name", "Seetha")
+                .getResultList();
 
         assertEquals(1, result.size());
         assertEquals(userid1, result.get(0));
@@ -1477,7 +1477,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         int currentVersion = (int) result.get(0);
 
         query = "SELECT u FROM CompVerUser AS u WHERE u.name = :name AND version(u) = :version";
-        result = em.createQuery(query).setParameter("name", "Seetha1").setParameter("version", currentVersion).getResultList();
+        result = em.createQuery(query)
+                .setParameter("name", "Seetha1")
+                .setParameter("version", currentVersion)
+                .getResultList();
 
         assertEquals(1, result.size());
         assertEquals("Seetha1", ((CompVerUser) result.get(0)).getName());
@@ -1485,8 +1488,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // a version that no row carries must match nothing. Without this the test
         // would still pass if version(u) were compared against another column,
         // such as the primary key, that happens to hold the same value
-        result = em.createQuery(query).setParameter("name", "Seetha1")
-            .setParameter("version", currentVersion + 1).getResultList();
+        result = em.createQuery(query)
+                .setParameter("name", "Seetha1")
+                .setParameter("version", currentVersion + 1)
+                .getResultList();
 
         assertEquals(0, result.size());
 
@@ -1570,13 +1575,13 @@ public class TestEJBQLFunction extends AbstractTestCase {
             fail("Did not get ArgumentException for VERSION() on an unversioned type");
         } catch (ArgumentException ae) {
             String msg = String.valueOf(ae.getMessage());
-            assertTrue(msg.contains(CompUser.class.getName()),
-                "the message does not name the unversioned type: " + msg);
-            assertTrue(msg.contains("version"),
-                "the message does not mention the missing version: " + msg);
+            assertTrue(
+                    msg.contains(CompUser.class.getName()), "the message does not name the unversioned type: " + msg);
+            assertTrue(msg.contains("version"), "the message does not mention the missing version: " + msg);
             for (Throwable c = ae; c != null && c != c.getCause(); c = c.getCause()) {
-                assertFalse(c instanceof NullPointerException, "VERSION() on an unversioned type must not fail with a "
-                    + "NullPointerException: " + c);
+                assertFalse(
+                        c instanceof NullPointerException,
+                        "VERSION() on an unversioned type must not fail with a " + "NullPointerException: " + c);
             }
         }
 
@@ -1592,9 +1597,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
             EntityManager em = currentEntityManager();
             startTx(em);
 
-            CompVerUser user = (CompVerUser) em.createQuery(
-                "SELECT u FROM CompVerUser AS u WHERE u.name = :name")
-                .setParameter("name", name).getSingleResult();
+            CompVerUser user = (CompVerUser) em.createQuery("SELECT u FROM CompVerUser AS u WHERE u.name = :name")
+                    .setParameter("name", name)
+                    .getSingleResult();
             user.setAge(user.getAge() == null ? 1 : user.getAge() + 1);
 
             endTx(em);
@@ -1611,11 +1616,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
             int previous = ((Number) ((Object[]) result.get(i - 1))[1]).intValue();
             int current = ((Number) ((Object[]) result.get(i))[1]).intValue();
             if (asc) {
-                assertTrue(previous < current,
-                    "versions are not ascending: " + previous + ", " + current);
+                assertTrue(previous < current, "versions are not ascending: " + previous + ", " + current);
             } else {
-                assertTrue(previous > current,
-                    "versions are not descending: " + previous + ", " + current);
+                assertTrue(previous > current, "versions are not descending: " + previous + ", " + current);
             }
         }
     }
@@ -1624,11 +1627,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void unionProjection() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT u.name FROM CompUser u WHERE u.age > 30"
-            + " UNION"
-            + " SELECT u.name FROM CompUser u"
-            + " WHERE u.name = 'Ugo'";
+        String query = "SELECT u.name FROM CompUser u WHERE u.age > 30"
+                + " UNION"
+                + " SELECT u.name FROM CompUser u"
+                + " WHERE u.name = 'Ugo'";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -1645,10 +1647,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
                 names.add(String.valueOf(o));
             }
         }
-        assertTrue(names.contains("Seetha"),
-            "Expected Seetha: " + names);
-        assertTrue(names.contains("Ugo"),
-            "Expected Ugo: " + names);
+        assertTrue(names.contains("Seetha"), "Expected Seetha: " + names);
+        assertTrue(names.contains("Ugo"), "Expected Ugo: " + names);
 
         endEm(em);
     }
@@ -1657,11 +1657,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void unionAllProjection() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT u.name FROM CompUser u WHERE u.age > 25"
-            + " UNION ALL"
-            + " SELECT u.name FROM CompUser u"
-            + " WHERE u.age > 30";
+        String query = "SELECT u.name FROM CompUser u WHERE u.age > 25"
+                + " UNION ALL"
+                + " SELECT u.name FROM CompUser u"
+                + " WHERE u.age > 30";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -1680,11 +1679,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // age > 20: Seetha(36), Shannon(36), Famzy(29), Shade(23)
         // age > 30: Seetha(36), Shannon(36)
         // EXCEPT: Famzy(29), Shade(23)
-        String query =
-            "SELECT u.name FROM CompUser u WHERE u.age > 20"
-            + " EXCEPT"
-            + " SELECT u.name FROM CompUser u"
-            + " WHERE u.age > 30";
+        String query = "SELECT u.name FROM CompUser u WHERE u.age > 20"
+                + " EXCEPT"
+                + " SELECT u.name FROM CompUser u"
+                + " WHERE u.age > 30";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -1698,10 +1696,8 @@ public class TestEJBQLFunction extends AbstractTestCase {
                 names.add(String.valueOf(o));
             }
         }
-        assertTrue(names.contains("Famzy"),
-            "Expected Famzy: " + names);
-        assertTrue(names.contains("Shade"),
-            "Expected Shade: " + names);
+        assertTrue(names.contains("Famzy"), "Expected Famzy: " + names);
+        assertTrue(names.contains("Shade"), "Expected Shade: " + names);
 
         endEm(em);
     }
@@ -1713,11 +1709,10 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // age > 20: Seetha(36), Shannon(36), Famzy(29), Shade(23)
         // age > 30: Seetha(36), Shannon(36)
         // INTERSECT: Seetha(36), Shannon(36)
-        String query =
-            "SELECT u.name FROM CompUser u WHERE u.age > 20"
-            + " INTERSECT"
-            + " SELECT u.name FROM CompUser u"
-            + " WHERE u.age > 30";
+        String query = "SELECT u.name FROM CompUser u WHERE u.age > 20"
+                + " INTERSECT"
+                + " SELECT u.name FROM CompUser u"
+                + " WHERE u.age > 30";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -1733,9 +1728,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String unionAllQuery(String var) {
         return "SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 25"
-            + " UNION ALL SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 30";
+                + " WHERE " + var + ".age > 25"
+                + " UNION ALL SELECT " + var + ".name FROM CompUser " + var
+                + " WHERE " + var + ".age > 30";
     }
 
     /**
@@ -1745,9 +1740,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String unionQuery(String var) {
         return "SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 30"
-            + " UNION SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".name = 'Ugo'";
+                + " WHERE " + var + ".age > 30"
+                + " UNION SELECT " + var + ".name FROM CompUser " + var
+                + " WHERE " + var + ".name = 'Ugo'";
     }
 
     /**
@@ -1756,9 +1751,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String intersectQuery(String var) {
         return "SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 20"
-            + " INTERSECT SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 30";
+                + " WHERE " + var + ".age > 20"
+                + " INTERSECT SELECT " + var + ".name FROM CompUser " + var
+                + " WHERE " + var + ".age > 30";
     }
 
     /**
@@ -1767,9 +1762,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String exceptQuery(String var) {
         return "SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 20"
-            + " EXCEPT SELECT " + var + ".name FROM CompUser " + var
-            + " WHERE " + var + ".age > 30";
+                + " WHERE " + var + ".age > 20"
+                + " EXCEPT SELECT " + var + ".name FROM CompUser " + var
+                + " WHERE " + var + ".age > 30";
     }
 
     /**
@@ -1779,9 +1774,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String entityUnionQuery(String var) {
         return "SELECT " + var + " FROM CompUser " + var
-            + " WHERE " + var + ".age > 30"
-            + " UNION SELECT " + var + " FROM CompUser " + var
-            + " WHERE " + var + ".name = 'Ugo'";
+                + " WHERE " + var + ".age > 30"
+                + " UNION SELECT " + var + " FROM CompUser " + var
+                + " WHERE " + var + ".name = 'Ugo'";
     }
 
     /**
@@ -1806,54 +1801,112 @@ public class TestEJBQLFunction extends AbstractTestCase {
         // UNION ALL, 3 rows + 2 rows = 5. The max-4 case is load-bearing:
         // it is unsatisfiable if the bound had been pushed into operand 1,
         // which yields only 3 rows.
-        assertEquals(5, em.createQuery(unionAllQuery("a1"))
-            .getResultList().size());
-        assertEquals(4, em.createQuery(unionAllQuery("a2")).setMaxResults(4)
-            .getResultList().size());
-        assertEquals(2, em.createQuery(unionAllQuery("a3")).setFirstResult(3)
-            .getResultList().size());
-        assertEquals(2, em.createQuery(unionAllQuery("a4")).setFirstResult(1)
-            .setMaxResults(2).getResultList().size());
-        assertEquals(0, em.createQuery(unionAllQuery("a5")).setFirstResult(5)
-            .getResultList().size());
+        assertEquals(5, em.createQuery(unionAllQuery("a1")).getResultList().size());
+        assertEquals(
+                4,
+                em.createQuery(unionAllQuery("a2"))
+                        .setMaxResults(4)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                2,
+                em.createQuery(unionAllQuery("a3"))
+                        .setFirstResult(3)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                2,
+                em.createQuery(unionAllQuery("a4"))
+                        .setFirstResult(1)
+                        .setMaxResults(2)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                0,
+                em.createQuery(unionAllQuery("a5"))
+                        .setFirstResult(5)
+                        .getResultList()
+                        .size());
 
         // UNION (duplicate elimination), 3 distinct rows - same query as
         // testUnionProjection. setFirstResult(2) must yield 1, proving the
         // window is applied after the database's dedup (a window over the
         // 5-row pre-dedup stream would yield more).
-        assertEquals(3, em.createQuery(unionQuery("b1"))
-            .getResultList().size());
-        assertEquals(2, em.createQuery(unionQuery("b2")).setMaxResults(2)
-            .getResultList().size());
-        assertEquals(1, em.createQuery(unionQuery("b3")).setFirstResult(2)
-            .getResultList().size());
+        assertEquals(3, em.createQuery(unionQuery("b1")).getResultList().size());
+        assertEquals(
+                2,
+                em.createQuery(unionQuery("b2"))
+                        .setMaxResults(2)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                1,
+                em.createQuery(unionQuery("b3"))
+                        .setFirstResult(2)
+                        .getResultList()
+                        .size());
         // a range wider than the result set is a no-op
-        assertEquals(3, em.createQuery(unionQuery("b4")).setMaxResults(10)
-            .getResultList().size());
+        assertEquals(
+                3,
+                em.createQuery(unionQuery("b4"))
+                        .setMaxResults(10)
+                        .getResultList()
+                        .size());
 
         // INTERSECT, 2 rows - same query as testIntersectProjection.
-        assertEquals(1, em.createQuery(intersectQuery("c1")).setMaxResults(1)
-            .getResultList().size());
-        assertEquals(1, em.createQuery(intersectQuery("c2")).setFirstResult(1)
-            .getResultList().size());
-        assertEquals(0, em.createQuery(intersectQuery("c3")).setFirstResult(2)
-            .getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery(intersectQuery("c1"))
+                        .setMaxResults(1)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                1,
+                em.createQuery(intersectQuery("c2"))
+                        .setFirstResult(1)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                0,
+                em.createQuery(intersectQuery("c3"))
+                        .setFirstResult(2)
+                        .getResultList()
+                        .size());
 
         // EXCEPT, 2 rows - same query as testExceptProjection.
-        assertEquals(1, em.createQuery(exceptQuery("d1")).setMaxResults(1)
-            .getResultList().size());
-        assertEquals(1, em.createQuery(exceptQuery("d2")).setFirstResult(1)
-            .getResultList().size());
-        assertEquals(0, em.createQuery(exceptQuery("d3")).setFirstResult(2)
-            .getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery(exceptQuery("d1"))
+                        .setMaxResults(1)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                1,
+                em.createQuery(exceptQuery("d2"))
+                        .setFirstResult(1)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                0,
+                em.createQuery(exceptQuery("d3"))
+                        .setFirstResult(2)
+                        .getResultList()
+                        .size());
 
         // the entity, not a projection: the other provider branch.
-        assertEquals(3, em.createQuery(entityUnionQuery("e1"))
-            .getResultList().size());
-        assertEquals(2, em.createQuery(entityUnionQuery("e2")).setMaxResults(2)
-            .getResultList().size());
-        assertEquals(1, em.createQuery(entityUnionQuery("e3")).setFirstResult(2)
-            .getResultList().size());
+        assertEquals(3, em.createQuery(entityUnionQuery("e1")).getResultList().size());
+        assertEquals(
+                2,
+                em.createQuery(entityUnionQuery("e2"))
+                        .setMaxResults(2)
+                        .getResultList()
+                        .size());
+        assertEquals(
+                1,
+                em.createQuery(entityUnionQuery("e3"))
+                        .setFirstResult(2)
+                        .getResultList()
+                        .size());
 
         endEm(em);
     }
@@ -1869,20 +1922,25 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         List<Object> union = sorted(List.of("Seetha", expectedShannonName, "Ugo"));
         assertEquals(union, sorted(em.createQuery(unionQuery("a1")).getResultList()));
-        assertEquals(union, sorted(em.createQuery(unionQuery("a2"), String.class).getResultList()));
+        assertEquals(
+                union, sorted(em.createQuery(unionQuery("a2"), String.class).getResultList()));
 
-        List<Object> unionAll = sorted(List.of("Seetha", expectedShannonName, "Famzy",
-            "Seetha", expectedShannonName));
+        List<Object> unionAll = sorted(List.of("Seetha", expectedShannonName, "Famzy", "Seetha", expectedShannonName));
         assertEquals(unionAll, sorted(em.createQuery(unionAllQuery("b1")).getResultList()));
-        assertEquals(unionAll, sorted(em.createQuery(unionAllQuery("b2"), String.class).getResultList()));
+        assertEquals(
+                unionAll,
+                sorted(em.createQuery(unionAllQuery("b2"), String.class).getResultList()));
 
         List<Object> intersect = sorted(List.of("Seetha", expectedShannonName));
         assertEquals(intersect, sorted(em.createQuery(intersectQuery("c1")).getResultList()));
-        assertEquals(intersect, sorted(em.createQuery(intersectQuery("c2"), String.class).getResultList()));
+        assertEquals(
+                intersect,
+                sorted(em.createQuery(intersectQuery("c2"), String.class).getResultList()));
 
         List<Object> except = sorted(List.of("Famzy", "Shade"));
         assertEquals(except, sorted(em.createQuery(exceptQuery("d1")).getResultList()));
-        assertEquals(except, sorted(em.createQuery(exceptQuery("d2"), String.class).getResultList()));
+        assertEquals(
+                except, sorted(em.createQuery(exceptQuery("d2"), String.class).getResultList()));
 
         endEm(em);
     }
@@ -1897,13 +1955,17 @@ public class TestEJBQLFunction extends AbstractTestCase {
     void setOperatorMultiColumnAndAggregateResults() {
         EntityManager em = currentEntityManager();
 
-        assertEquals(sorted(List.of("Seetha 36", expectedShannonName + " 36", "Ugo 19")),
-            sorted(nameAndAge(em.createQuery(nameAndAgeUnionQuery("a"), Object[].class).getResultList())));
+        assertEquals(
+                sorted(List.of("Seetha 36", expectedShannonName + " 36", "Ugo 19")),
+                sorted(nameAndAge(em.createQuery(nameAndAgeUnionQuery("a"), Object[].class)
+                        .getResultList())));
 
         String counts = "SELECT COUNT(a) FROM CompUser a WHERE a.age > 30"
-            + " UNION ALL SELECT COUNT(a) FROM CompUser a WHERE a.age > 25";
+                + " UNION ALL SELECT COUNT(a) FROM CompUser a WHERE a.age > 25";
         assertEquals(sorted(List.of(2L, 3L)), sorted(em.createQuery(counts).getResultList()));
-        assertEquals(sorted(List.of(2L, 3L)), sorted(em.createQuery(counts, Long.class).getResultList()));
+        assertEquals(
+                sorted(List.of(2L, 3L)),
+                sorted(em.createQuery(counts, Long.class).getResultList()));
 
         endEm(em);
     }
@@ -1924,10 +1986,12 @@ public class TestEJBQLFunction extends AbstractTestCase {
         List<Object> expectedRows = sorted(List.of("Seetha 36", expectedShannonName + " 36", "Ugo 19"));
         for (int run = 1; run <= 2; run++) {
             assertEquals(expectedNames, sorted(em.createQuery(names).getResultList()), "run " + run);
-            assertEquals(expectedNames, sorted(em.createQuery(names, String.class).getResultList()),
-                "run " + run);
-            assertEquals(expectedRows,
-                sorted(nameAndAge(em.createQuery(rows, Object[].class).getResultList())), "run " + run);
+            assertEquals(
+                    expectedNames, sorted(em.createQuery(names, String.class).getResultList()), "run " + run);
+            assertEquals(
+                    expectedRows,
+                    sorted(nameAndAge(em.createQuery(rows, Object[].class).getResultList())),
+                    "run " + run);
             List<Object> entityNames = new ArrayList<>();
             for (CompUser user : em.createQuery(entities, CompUser.class).getResultList()) {
                 entityNames.add(user.getName());
@@ -1959,15 +2023,17 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         String dto = NameAndAge.class.getName();
         String constructed = "SELECT NEW " + dto + "(a.name, a.age) FROM CompUser a WHERE a.age > 30"
-            + " UNION SELECT NEW " + dto + "(a.name, a.age) FROM CompUser a WHERE a.name = 'Ugo'";
+                + " UNION SELECT NEW " + dto + "(a.name, a.age) FROM CompUser a WHERE a.name = 'Ugo'";
         List<Object> expected = sorted(List.of("Seetha 36", expectedShannonName + " 36", "Ugo 19"));
         String mixed = "SELECT NEW " + dto + "(a.name, a.age), a.age FROM CompUser a WHERE a.age > 30"
-            + " UNION SELECT NEW " + dto + "(a.name, a.age), a.age FROM CompUser a WHERE a.name = 'Ugo'";
+                + " UNION SELECT NEW " + dto + "(a.name, a.age), a.age FROM CompUser a WHERE a.name = 'Ugo'";
         List<Object> expectedMixed = sorted(List.of("Seetha 36 36", expectedShannonName + " 36 36", "Ugo 19 19"));
         for (int run = 1; run <= 2; run++) {
             assertEquals(expected, constructed(em.createQuery(constructed).getResultList()), "run " + run);
-            assertEquals(expected, constructed(em.createQuery(constructed, NameAndAge.class).getResultList()),
-                "run " + run);
+            assertEquals(
+                    expected,
+                    constructed(em.createQuery(constructed, NameAndAge.class).getResultList()),
+                    "run " + run);
             List<Object> rows = new ArrayList<>();
             for (Object[] row : em.createQuery(mixed, Object[].class).getResultList()) {
                 assertEquals(2, row.length);
@@ -1986,9 +2052,9 @@ public class TestEJBQLFunction extends AbstractTestCase {
      */
     private String nameAndAgeUnionQuery(String var) {
         return "SELECT " + var + ".name, " + var + ".age FROM CompUser " + var
-            + " WHERE " + var + ".age > 30"
-            + " UNION SELECT " + var + ".name, " + var + ".age FROM CompUser " + var
-            + " WHERE " + var + ".name = 'Ugo'";
+                + " WHERE " + var + ".age > 30"
+                + " UNION SELECT " + var + ".name, " + var + ".age FROM CompUser " + var
+                + " WHERE " + var + ".name = 'Ugo'";
     }
 
     private static List<Object> constructed(List<?> results) {
@@ -2025,9 +2091,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         EntityManager em = currentEntityManager();
 
         // JPA 3.2: scalar expressions in ORDER BY
-        String query =
-            "SELECT u.name FROM CompUser u"
-            + " ORDER BY LENGTH(u.name) DESC";
+        String query = "SELECT u.name FROM CompUser u" + " ORDER BY LENGTH(u.name) DESC";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -2037,15 +2101,16 @@ public class TestEJBQLFunction extends AbstractTestCase {
         int prevLen = Integer.MAX_VALUE;
         for (Object o : result) {
             String name;
-            if (o instanceof Object[])
+            if (o instanceof Object[]) {
                 name = String.valueOf(((Object[]) o)[0]);
-            else
+            } else {
                 name = String.valueOf(o);
+            }
             assertTrue(
-                name.length() <= prevLen,
-                "Expected descending length order but '"
-                + name + "' (len=" + name.length()
-                + ") came after length " + prevLen);
+                    name.length() <= prevLen,
+                    "Expected descending length order but '"
+                            + name + "' (len=" + name.length()
+                            + ") came after length " + prevLen);
             prevLen = name.length();
         }
 
@@ -2074,9 +2139,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         // JPA 3.2: identification variable is optional,
         // implicit "this" variable is available
-        String query =
-            "SELECT this FROM CompUser"
-            + " WHERE this.age > 30";
+        String query = "SELECT this FROM CompUser" + " WHERE this.age > 30";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -2093,8 +2156,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
 
         // JPA 3.2: both SELECT clause and identification
         // variable are optional
-        String query =
-            "FROM CompUser WHERE this.age > 30";
+        String query = "FROM CompUser WHERE this.age > 30";
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
@@ -2105,8 +2167,7 @@ public class TestEJBQLFunction extends AbstractTestCase {
         endEm(em);
     }
 
-    public CompUser createUser(String name, String cName, Address add, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, Address add, int age, boolean isMale) {
         CompUser user = null;
         if (isMale) {
             user = new MaleUser();
@@ -2125,5 +2186,4 @@ public class TestEJBQLFunction extends AbstractTestCase {
         }
         return user;
     }
-
 }

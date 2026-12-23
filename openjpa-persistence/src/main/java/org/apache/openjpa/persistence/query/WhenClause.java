@@ -25,31 +25,34 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class WhenClause {
-	private final Object when;
-	private Object then;
+    private final Object when;
+    private Object then;
 
-	WhenClause(Object op) {
-		when = op;
-	}
+    WhenClause(Object op) {
+        when = op;
+    }
 
-	Object getThen() {
-		return then;
-	}
+    Object getThen() {
+        return then;
+    }
 
-	void setThen(Object then) {
-		if (hasThen())
+    void setThen(Object then) {
+        if (hasThen()) {
             throw new IllegalStateException("then() is already set");
-		this.then = then;
-	}
+        }
+        this.then = then;
+    }
 
-	boolean hasThen() {
-		return then != null;
-	}
+    boolean hasThen() {
+        return then != null;
+    }
 
-	public String toJPQL(AliasContext ctx) {
-		StringBuilder tmp = new StringBuilder();
-		tmp.append(" WHEN ").append(JPQLHelper.toJPQL(ctx, when))
-		   .append(" THEN ").append(JPQLHelper.toJPQL(ctx, then));
-		return tmp.toString();
-	}
+    public String toJPQL(AliasContext ctx) {
+        StringBuilder tmp = new StringBuilder();
+        tmp.append(" WHEN ")
+                .append(JPQLHelper.toJPQL(ctx, when))
+                .append(" THEN ")
+                .append(JPQLHelper.toJPQL(ctx, then));
+        return tmp.toString();
+    }
 }

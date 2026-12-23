@@ -21,7 +21,6 @@ package org.apache.openjpa.persistence.kernel.common.apps;
 /**
  * @author <A HREF="mailto:pinaki.poddar@gmail.com>Pinaki Poddar</A>
  */
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,23 +30,24 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class PCFile {
 
-    @Column(name="name_col")
+    @Column(name = "name_col")
     private String _name;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     private PCDirectory _dir;
 
-    
     protected PCFile() {
         super();
     }
 
     PCFile(PCDirectory dir, String name) {
         super();
-        if (dir == null)
+        if (dir == null) {
             throw new NullPointerException("null directory");
-        if (name == null || name.trim().length() == 0)
+        }
+        if (name == null || name.trim().isEmpty()) {
             throw new NullPointerException("null name");
+        }
 
         _dir = dir;
         _name = name;

@@ -24,8 +24,7 @@ import jakarta.persistence.Embeddable;
 public class SerialAddress {
     private String city;
 
-    public SerialAddress() {
-    }
+    public SerialAddress() {}
 
     public SerialAddress(String city) {
         this.city = city;

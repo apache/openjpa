@@ -26,17 +26,16 @@ import java.util.StringTokenizer;
 import jakarta.persistence.Entity;
 
 @Entity
-public class HorizAppSingleA
-    implements HorizAppA {
+public class HorizAppSingleA implements HorizAppA {
 
     // initialize PK values to random values
-	//FIXME
-	/*
-    private String pk1 = "PK-" + ClassUtil.getClassName(getClass().getName());
-    private int pk2 = com.solarmetric.test.AbstractTestCase.
-        randomInt().intValue();
-	*/
-	private String pk1;
+    // FIXME
+    /*
+       private String pk1 = "PK-" + ClassUtil.getClassName(getClass().getName());
+       private int pk2 = com.solarmetric.test.AbstractTestCase.
+           randomInt().intValue();
+    */
+    private String pk1;
     private int pk2;
 
     private String stringA;
@@ -83,16 +82,13 @@ public class HorizAppSingleA
         return this.intA;
     }
 
-    public static class ID
-        implements Serializable {
+    public static class ID implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public String pk1;
         public int pk2;
 
-        public ID() {
-        }
+        public ID() {}
 
         public ID(String str) {
             StringTokenizer tok = new StringTokenizer(str, ":");
@@ -107,17 +103,14 @@ public class HorizAppSingleA
 
         @Override
         public int hashCode() {
-            return (pk2 + (pk1 == null ? 0 : pk1.hashCode()))
-                % Integer.MAX_VALUE;
+            return (pk2 + (pk1 == null ? 0 : pk1.hashCode())) % Integer.MAX_VALUE;
         }
 
         @Override
         public boolean equals(Object other) {
             return other instanceof ID
-                && ((ID) other).pk2 == pk2
-                && (((ID) other).pk1 == null
-                ? pk1 == null
-                : ((ID) other).pk1.equals(pk1));
+                    && ((ID) other).pk2 == pk2
+                    && (((ID) other).pk1 == null ? pk1 == null : ((ID) other).pk1.equals(pk1));
         }
     }
 
@@ -129,6 +122,3 @@ public class HorizAppSingleA
         return this.relations;
     }
 }
-
-
-

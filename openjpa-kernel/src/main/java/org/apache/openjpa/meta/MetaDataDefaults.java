@@ -28,8 +28,7 @@ import org.apache.openjpa.event.CallbackModes;
  *
  * @author Abe White
  */
-public interface MetaDataDefaults
-    extends CallbackModes {
+public interface MetaDataDefaults extends CallbackModes {
 
     /**
      * Return the default access type for a base persistent class with
@@ -105,8 +104,7 @@ public interface MetaDataDefaults
      *
      * @since 2.0.0
      */
-    Member getMemberByProperty(ClassMetaData meta, String attribute,
-    	int access, boolean scanAnnotation);
+    Member getMemberByProperty(ClassMetaData meta, String attribute, int access, boolean scanAnnotation);
 
     /**
      * Return a runtime exception class to throw for un-implemented

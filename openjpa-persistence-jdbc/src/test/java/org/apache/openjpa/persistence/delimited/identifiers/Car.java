@@ -27,17 +27,19 @@ import jakarta.persistence.Table;
 
 @Entity
 @Inheritance
-@DiscriminatorColumn(name="discr col", columnDefinition="VARCHAR(10)")
-@Table(name="Car")
+@DiscriminatorColumn(name = "discr col", columnDefinition = "VARCHAR(10)")
+@Table(name = "Car")
 public class Car {
     @Id
     private int id;
 
-    @Column(name="car model")
+    @Column(name = "car model")
     protected String model;
-    @Column(name="car color")
+
+    @Column(name = "car color")
     protected String color;
-    @Column(name="model year")
+
+    @Column(name = "model year")
     protected String modelYear;
 
     public Car() {}
@@ -101,5 +103,4 @@ public class Car {
     public void setModelYear(String modelYear) {
         this.modelYear = modelYear;
     }
-
 }

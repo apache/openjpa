@@ -42,8 +42,7 @@ class TestJoin extends SingleEMFTestCase {
      */
     @Test
     void selfJoin() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf,
-                Item.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, Item.class);
         FieldMapping fm = cm.getFieldMapping("itemId");
         assertNotNull(fm);
         assertNull(fm.getJoinForeignKey());

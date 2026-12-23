@@ -36,7 +36,7 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-@Table(name="LIBBOOK")
+@Table(name = "LIBBOOK")
 public class Book {
     private static final int WEEKS_TIME_MS = 1000 * 60 * 60 * 24 * 7;
 
@@ -63,11 +63,13 @@ public class Book {
     }
 
     public Book(String title) {
-        if (title != null)
+        if (title != null) {
             title = title.trim();
+        }
 
-        if ((title == null) || (title.length() <= 0))
+        if ((title == null) || (title.length() <= 0)) {
             throw new IllegalArgumentException("Title cannot be empty or null");
+        }
 
         this.title = title;
         subjects = new HashSet<>();
@@ -122,15 +124,15 @@ public class Book {
     }
 
     public List<Subject> getSubjects() {
-        if (subjects == null)
+        if (subjects == null) {
             return null;
+        }
         return new ArrayList<>(subjects);
     }
 
     @Override
     public String toString() {
-        return "book [" + oid + "] \"" + title + "\""
-                + ((dueDate == null) ? "" : (" due back: " + dueDate));
+        return "book [" + oid + "] \"" + title + "\"" + ((dueDate == null) ? "" : (" due back: " + dueDate));
     }
 
     @Override
@@ -144,14 +146,16 @@ public class Book {
     @Override
     public boolean equals(Object other) {
         // standard fare
-        if (other == this)
+        if (other == this) {
             return true;
+        }
 
         // if the oid is 0, then this object is not persistent.
         // in that case, it cannot be considered equivalent to
         // other managed or unmanaged objects
-        if (oid == 0)
+        if (oid == 0) {
             return false;
+        }
 
         if (other instanceof Book) {
             Book ob = (Book) other;

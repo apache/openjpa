@@ -46,8 +46,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-public class TestClassMetaData
-    extends AbstractTestCase {
+public class TestClassMetaData extends AbstractTestCase {
 
     private MetaDataRepository _repos = null;
 
@@ -62,8 +61,7 @@ public class TestClassMetaData
     }
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         _repos = getRepository();
         _metaTest5 = _repos.getMetaData(MetaTest5.class, null, true);
         _metaTest3 = _repos.getMetaData(MetaTest3.class, null, true);
@@ -72,10 +70,9 @@ public class TestClassMetaData
         _metaTest6 = _repos.getMetaData(MetaTest6.class, null, true);
     }
 
-    protected MetaDataRepository getRepository()
-        throws Exception {
-        //return new OpenJPAConfigurationImpl().newMetaDataRepositoryInstance();
-        //return getConfiguration().newMetaDataRepositoryInstance();
+    protected MetaDataRepository getRepository() throws Exception {
+        // return new OpenJPAConfigurationImpl().newMetaDataRepositoryInstance();
+        // return getConfiguration().newMetaDataRepositoryInstance();
         EntityManager em = currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
         return broker.getConfiguration().newMetaDataRepositoryInstance();
@@ -86,16 +83,14 @@ public class TestClassMetaData
      */
     @Test
     void classDefaults() {
-        assertEquals(MetaTest1.class.getName(),
-            _metaTest1.getDescribedType().getName());
+        assertEquals(MetaTest1.class.getName(), _metaTest1.getDescribedType().getName());
         assertNull(_metaTest1.getPCSuperclass());
-        assertEquals(ClassMetaData.ID_DATASTORE,
-            _metaTest1.getIdentityType());
+        assertEquals(ClassMetaData.ID_DATASTORE, _metaTest1.getIdentityType());
         assertTrue(_metaTest1.getRequiresExtent());
     }
 
     @Test
-    void getProxyFields(){
+    void getProxyFields() {
         FieldMetaData[] proxies = _metaTest3.getProxyFields();
         assertEquals(2, proxies.length);
 
@@ -104,7 +99,6 @@ public class TestClassMetaData
 
         proxies = _metaTest5.getProxyFields();
         assertEquals(0, proxies.length);
-
     }
 
     /**
@@ -150,14 +144,12 @@ public class TestClassMetaData
         assertEquals(JavaTypes.ARRAY, fmd.getTypeCode());
         assertEquals(JavaTypes.PC, fmd.getElement().getTypeCode());
         assertEquals(JavaTypes.ARRAY, fmd.getDeclaredTypeCode());
-        assertEquals(JavaTypes.PC,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.PC, fmd.getElement().getDeclaredTypeCode());
         fmd = _metaTest1.getField("intArrayField");
         assertEquals(JavaTypes.ARRAY, fmd.getTypeCode());
         assertEquals(JavaTypes.INT, fmd.getElement().getTypeCode());
         assertEquals(JavaTypes.ARRAY, fmd.getDeclaredTypeCode());
-        assertEquals(JavaTypes.INT,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.INT, fmd.getElement().getDeclaredTypeCode());
         fmd = _metaTest1.getField("intField");
         assertEquals(FieldMetaData.NULL_EXCEPTION, fmd.getNullValue());
         assertFalse(fmd.isInDefaultFetchGroup());
@@ -179,10 +171,8 @@ public class TestClassMetaData
         assertEquals(JavaTypes.OBJECT, fmd.getElement().getTypeCode());
         assertEquals(Object.class, fmd.getElement().getType());
         assertNull(fmd.getElement().getTypeMetaData());
-        assertEquals(JavaTypes.COLLECTION,
-            fmd.getDeclaredTypeCode());
-        assertEquals(JavaTypes.OBJECT,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.COLLECTION, fmd.getDeclaredTypeCode());
+        assertEquals(JavaTypes.OBJECT, fmd.getElement().getDeclaredTypeCode());
         assertEquals(Object.class, fmd.getElement().getDeclaredType());
         assertNull(fmd.getElement().getTypeMetaData());
         assertTrue(fmd.getElement().isEmbedded());
@@ -191,10 +181,8 @@ public class TestClassMetaData
         assertEquals(JavaTypes.PC, fmd.getElement().getTypeCode());
         assertEquals(MetaTest3.class, fmd.getElement().getType());
         assertEquals(_metaTest3, fmd.getElement().getTypeMetaData());
-        assertEquals(JavaTypes.COLLECTION,
-            fmd.getDeclaredTypeCode());
-        assertEquals(JavaTypes.PC,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.COLLECTION, fmd.getDeclaredTypeCode());
+        assertEquals(JavaTypes.PC, fmd.getElement().getDeclaredTypeCode());
         assertEquals(MetaTest3.class, fmd.getElement().getDeclaredType());
         assertEquals(_metaTest3, fmd.getElement().getDeclaredTypeMetaData());
         assertFalse(fmd.getElement().isEmbedded());
@@ -208,8 +196,7 @@ public class TestClassMetaData
         assertEquals(Object.class, fmd.getElement().getType());
         assertEquals(JavaTypes.MAP, fmd.getDeclaredTypeCode());
         assertEquals(JavaTypes.OBJECT, fmd.getKey().getDeclaredTypeCode());
-        assertEquals(JavaTypes.OBJECT,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.OBJECT, fmd.getElement().getDeclaredTypeCode());
         assertEquals(Object.class, fmd.getKey().getDeclaredType());
         assertNull(fmd.getKey().getDeclaredTypeMetaData());
         assertEquals(Object.class, fmd.getElement().getDeclaredType());
@@ -223,8 +210,7 @@ public class TestClassMetaData
         assertEquals(Integer.class, fmd.getElement().getType());
         assertEquals(JavaTypes.MAP, fmd.getDeclaredTypeCode());
         assertEquals(JavaTypes.STRING, fmd.getKey().getDeclaredTypeCode());
-        assertEquals(JavaTypes.INT_OBJ,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.INT_OBJ, fmd.getElement().getDeclaredTypeCode());
         assertEquals(String.class, fmd.getKey().getDeclaredType());
         assertEquals(Integer.class, fmd.getElement().getDeclaredType());
         assertTrue(fmd.getKey().isEmbedded());
@@ -245,14 +231,14 @@ public class TestClassMetaData
      */
     @Test
     void applicationIdentity() {
-        assertEquals(ClassMetaData.ID_APPLICATION,
-            _metaTest5.getIdentityType());
-        assertEquals(MetaTest5.MetaTest5Id.class.getName(),
-            _metaTest5.getObjectIdType().getName());
-        assertEquals(ClassMetaData.ID_APPLICATION,
-            _metaTest6.getIdentityType());
-        assertEquals(MetaTest5.MetaTest5Id.class.getName(),
-            _metaTest6.getObjectIdType().getName());
+        assertEquals(ClassMetaData.ID_APPLICATION, _metaTest5.getIdentityType());
+        assertEquals(
+                MetaTest5.MetaTest5Id.class.getName(),
+                _metaTest5.getObjectIdType().getName());
+        assertEquals(ClassMetaData.ID_APPLICATION, _metaTest6.getIdentityType());
+        assertEquals(
+                MetaTest5.MetaTest5Id.class.getName(),
+                _metaTest6.getObjectIdType().getName());
     }
 
     /**
@@ -264,8 +250,7 @@ public class TestClassMetaData
         assertEquals(1, _metaTest1.getField("intArrayField").getIndex());
         assertEquals(2, _metaTest1.getField("intField").getIndex());
         assertEquals(3, _metaTest1.getField("intWrapperField").getIndex());
-        assertEquals(4, _metaTest1.getField("metaTest2ArrayField").
-            getIndex());
+        assertEquals(4, _metaTest1.getField("metaTest2ArrayField").getIndex());
         assertEquals(5, _metaTest1.getField("metaTest2Field").getIndex());
         assertEquals(6, _metaTest1.getField("stringField").getIndex());
         assertEquals(7, _metaTest2.getField("collectionField1").getIndex());
@@ -327,8 +312,7 @@ public class TestClassMetaData
         assertEquals(String.class, fmd.getKey().getType());
         assertEquals(Object.class, fmd.getKey().getDeclaredType());
         assertEquals(JavaTypes.PC, fmd.getElement().getTypeCode());
-        assertEquals(JavaTypes.OBJECT,
-            fmd.getElement().getDeclaredTypeCode());
+        assertEquals(JavaTypes.OBJECT, fmd.getElement().getDeclaredTypeCode());
         assertEquals(MetaTest2.class, fmd.getElement().getType());
         assertEquals(Object.class, fmd.getElement().getDeclaredType());
         assertEquals(_metaTest2, fmd.getElement().getTypeMetaData());

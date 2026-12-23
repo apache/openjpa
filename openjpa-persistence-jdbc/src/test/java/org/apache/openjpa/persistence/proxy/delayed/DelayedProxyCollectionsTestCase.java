@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.kernel.DetachedStateManager;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
@@ -43,8 +45,6 @@ import org.apache.openjpa.util.proxy.DelayedProxy;
 import org.apache.openjpa.util.proxy.ProxyCollection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.persistence.EntityManager;
 
 /**
  * Verifies generic delay-load capabilities for delay-load collection proxies.
@@ -56,11 +56,12 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
     protected static Set<Class<?>> _ignoreInterfaces;
 
     @BeforeEach
-    public void setUp(Object...props) {
+    public void setUp(Object... props) {
         List<Object> parms = new ArrayList<>();
         parms.addAll(Arrays.asList(
                 CLEAR_TABLES,
-                "openjpa.ProxyManager", "delayCollectionLoading=true",
+                "openjpa.ProxyManager",
+                "delayCollectionLoading=true",
                 Award.class,
                 Location.class,
                 Product.class,
@@ -70,19 +71,33 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
     }
 
     public abstract IAccount createAccount(String name, IUserIdentity ui);
+
     public abstract IDepartment createDepartment();
+
     public abstract IDepartment findDepartment(EntityManager em, int id);
+
     public abstract IEmployee createEmployee();
+
     public abstract Collection<IEmployee> createEmployees();
+
     public abstract IMember createMember(String name);
+
     public abstract IUserIdentity findUserIdentity(EntityManager em, int id);
+
     public abstract IUserIdentity createUserIdentity();
+
     public abstract Collection<Product> createProducts();
+
     public abstract Collection<Certification> createCertifications();
+
     public abstract IEmployee getEmployee(Collection<IEmployee> emps, int idx);
+
     public abstract Collection<Award> createAwards();
+
     public abstract Product getProduct(Collection<Product> products, int idx);
+
     public abstract Collection<Location> createLocations();
+
     public abstract Collection<IAccount> createAccounts();
 
     static {
@@ -222,7 +237,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         // assert there was no select
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedProxy.class, emps);
-        DelayedProxy dep = (DelayedProxy)emps;
+        DelayedProxy dep = (DelayedProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, emps.size());
         dep.setDirectAccess(false);
@@ -279,7 +294,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         // assert there was no select
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedProxy.class, emps);
-        DelayedProxy dep = (DelayedProxy)emps;
+        DelayedProxy dep = (DelayedProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, emps.size());
         dep.setDirectAccess(false);
@@ -343,7 +358,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         // assert there was no select
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedProxy.class, emps);
-        DelayedProxy dep = (DelayedProxy)emps;
+        DelayedProxy dep = (DelayedProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, emps.size());
         dep.setDirectAccess(false);
@@ -429,7 +444,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         resetSQL();
         products = d.getProducts();
         assertInstanceOf(DelayedProxy.class, products);
-        ProxyCollection pxycoll = (ProxyCollection)products;
+        ProxyCollection pxycoll = (ProxyCollection) products;
         assertFalse(pxycoll.getOwner().isDelayed(pxycoll.getOwnerField()));
         Product p3 = getProduct(products, 0);
         assertTrue(products.contains(p3));
@@ -467,7 +482,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         assertAnySQLAnyOrder("SELECT .* DC_DEP_LOC .*");
         resetSQL();
         assertInstanceOf(DelayedProxy.class, locations);
-        ProxyCollection pxycoll = (ProxyCollection)locations;
+        ProxyCollection pxycoll = (ProxyCollection) locations;
         assertFalse(pxycoll.getOwner().isDelayed(pxycoll.getOwnerField()));
         assertEquals(1, locations.size());
         assertNoneSQLAnyOrder("SELECT .* DC_DEPARTMENT .*", "SELECT .* DC_DEP_LOC .*");
@@ -504,7 +519,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         // assert there was no select
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedProxy.class, emps);
-        DelayedProxy dep = (DelayedProxy)emps;
+        DelayedProxy dep = (DelayedProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, emps.size());
         dep.setDirectAccess(false);
@@ -569,7 +584,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         certs = d.getCertifications();
         assertNoneSQLAnyOrder("SELECT .* DC_DEP_CERT .*");
         assertInstanceOf(DelayedProxy.class, certs);
-        assertEquals(2,certs.size());
+        assertEquals(2, certs.size());
         assertAnySQLAnyOrder("SELECT .* DC_DEP_CERT .*");
 
         em.close();
@@ -603,16 +618,15 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         assertAnySQLAnyOrder("SELECT .* DC_DEP_AWD .*");
         resetSQL();
         awards = d.getAwards();
-        ProxyCollection pxycoll = (ProxyCollection)awards;
+        ProxyCollection pxycoll = (ProxyCollection) awards;
         assertFalse(pxycoll.getOwner().isDelayed(pxycoll.getOwnerField()));
         assertNoneSQLAnyOrder("SELECT .* DC_DEP_AWD .*");
         assertInstanceOf(DelayedProxy.class, awards);
-        assertEquals(3,awards.size());
+        assertEquals(3, awards.size());
         assertNoneSQLAnyOrder("SELECT .* DC_DEP_AWD .*");
 
         em.close();
     }
-
 
     /*
      * Verify that a collection can be loaded post detachment
@@ -643,7 +657,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         // assert there was no select on the employee table
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedProxy.class, emps);
-        DelayedProxy dep = (DelayedProxy)emps;
+        DelayedProxy dep = (DelayedProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, emps.size());
         dep.setDirectAccess(false);
@@ -658,7 +672,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         assertEquals(1, emps.size());
         // Verify the delay load entity is detached
         assertInstanceOf(PersistenceCapable.class, e);
-        PersistenceCapable pc = (PersistenceCapable)e;
+        PersistenceCapable pc = (PersistenceCapable) e;
         assertInstanceOf(DetachedStateManager.class, pc.pcGetStateManager());
         // verify a second SQL was not issued to get the size
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
@@ -724,7 +738,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         resetSQL();
         accounts = m.getAccounts();
 
-        ProxyCollection pxycoll = (ProxyCollection)accounts;
+        ProxyCollection pxycoll = (ProxyCollection) accounts;
         assertTrue(pxycoll.getOwner().isDelayed(pxycoll.getOwnerField()));
         assertNoneSQLAnyOrder("SELECT .* DC_ACCOUNT .*");
         assertInstanceOf(DelayedProxy.class, accounts);
@@ -733,7 +747,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         for (IAccount a : accounts) {
             count++;
         }
-        assertEquals(2,count);
+        assertEquals(2, count);
         assertAnySQLAnyOrder("SELECT .* DC_ACCOUNT .*");
 
         em.close();
@@ -805,7 +819,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
     private Object[] buildArgs(Method m, Collection<?> emps) {
         Class<?>[] parmTypes = m.getParameterTypes();
         if (parmTypes == null) {
-            return new Object[]{};
+            return new Object[] {};
         }
         int intNum = 0;
         int objNum = 0;
@@ -841,7 +855,7 @@ public abstract class DelayedProxyCollectionsTestCase extends SQLListenerTestCas
         if (java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
             return true;
         }
-        if(_ignoreInterfaces.contains(m.getDeclaringClass())) {
+        if (_ignoreInterfaces.contains(m.getDeclaringClass())) {
             return true;
         }
         if (_ignoreMethods.contains(stringMethodName(m))) {

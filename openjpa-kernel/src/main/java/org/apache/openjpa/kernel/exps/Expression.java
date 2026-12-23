@@ -26,8 +26,7 @@ import java.io.Serializable;
  *
  * @author Abe White
  */
-public interface Expression
-    extends Serializable {
+public interface Expression extends Serializable {
 
     /**
      * Accept a visit from a tree visitor.

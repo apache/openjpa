@@ -67,5 +67,4 @@ public class EmptyIterator<E> extends AbstractEmptyIterator<E> implements Resett
     protected EmptyIterator() {
         super();
     }
-
 }

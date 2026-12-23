@@ -44,10 +44,8 @@ import org.apache.openjpa.util.UnsupportedException;
  *
  * @author Abe White
  */
-public class SelectConstructor
-    implements Serializable {
+public class SelectConstructor implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private boolean _extent = false;
     private Select _subselect = null;
@@ -73,8 +71,8 @@ public class SelectConstructor
      * @param ctx fill with execution context
      * @param state will be filled with expression state
      */
-    public Select evaluate(ExpContext ctx, Select parent, String alias,
-        QueryExpressions exps, QueryExpressionsState state) {
+    public Select evaluate(
+            ExpContext ctx, Select parent, String alias, QueryExpressions exps, QueryExpressionsState state) {
         // already know that this query is equivalent to an extent?
         Select sel;
         if (_extent) {
@@ -92,21 +90,22 @@ public class SelectConstructor
         // no ordering or projections, we return null to signify that this
         // query should be treated like an extent
         Select inner = sel.getFromSelect();
-        SQLBuffer where = buildWhere((inner != null) ? inner : sel, ctx,
-            state.filter, exps.filter);
-        if (where == null && exps.projections.length == 0
-            && exps.ordering.length == 0
-            && (sel.getJoins() == null || sel.getJoins().isEmpty())) {
+        SQLBuffer where = buildWhere((inner != null) ? inner : sel, ctx, state.filter, exps.filter);
+        if (where == null
+                && exps.projections.length == 0
+                && exps.ordering.length == 0
+                && (sel.getJoins() == null || sel.getJoins().isEmpty())) {
             _extent = true;
             sel.setAutoDistinct((exps.distinct & QueryExpressions.DISTINCT_AUTO) != 0);
             return sel;
         }
 
         // now set sql criteria; it goes on the inner select if present
-        if (inner != null)
+        if (inner != null) {
             inner.where(where);
-        else
+        } else {
             sel.where(where);
+        }
 
         // apply grouping and having.  this does not select the grouping
         // columns, just builds the GROUP BY clauses.  we don't build the
@@ -118,12 +117,13 @@ public class SelectConstructor
             havingExp.appendTo(sel, ctx, state.having, buf);
             sel.having(buf);
         }
-        for (int i = 0; i < exps.grouping.length; i++)
+        for (int i = 0; i < exps.grouping.length; i++) {
             ((Val) exps.grouping[i]).groupBy(sel, ctx, state.grouping[i]);
+        }
 
         if (exps.projections.length == 1) {
             Val val = (Val) exps.projections[0];
-            if (val instanceof Count && ((Count)val).isCountDistinctMultiCols()) {
+            if (val instanceof Count && ((Count) val).isCountDistinctMultiCols()) {
                 Select newSel = ctx.store.getSQLFactory().newSelect();
                 newSel.select("COUNT(*)", val);
                 newSel.setExpectedResultCount(1, true);
@@ -138,11 +138,10 @@ public class SelectConstructor
     /**
      * Return a new select with expressions initialized.
      */
-    private Select newSelect(ExpContext ctx, Select parent,
-        String alias, QueryExpressions exps, QueryExpressionsState state) {
+    private Select newSelect(
+            ExpContext ctx, Select parent, String alias, QueryExpressions exps, QueryExpressionsState state) {
         Select subselect = JDBCStoreQuery.getThreadLocalSelect(_subselect);
-        Select sel = parent != null ? subselect
-            : ctx.store.getSQLFactory().newSelect();
+        Select sel = parent != null ? subselect : ctx.store.getSQLFactory().newSelect();
         sel.setAutoDistinct((exps.distinct & QueryExpressions.DISTINCT_AUTO) != 0);
         sel.setJoinSyntax(getJoinSyntax(ctx, parent, exps));
         sel.setParent(parent, alias);
@@ -156,8 +155,9 @@ public class SelectConstructor
             }
         }
 
-        if (sel.ctx() == null)
+        if (sel.ctx() == null) {
             sel.setContext(lctx);
+        }
 
         if (parent == null && lctx.getSubselContexts() != null) {
             // this is the case subselect was created before parent got created
@@ -174,12 +174,13 @@ public class SelectConstructor
         initialize(sel, ctx, exps, state);
 
         if (!sel.getAutoDistinct()) {
-            if ((exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0)
+            if ((exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0) {
                 sel.setDistinct(true);
-            else if ((exps.distinct & QueryExpressions.DISTINCT_FALSE) != 0)
+            } else if ((exps.distinct & QueryExpressions.DISTINCT_FALSE) != 0) {
                 sel.setDistinct(false);
+            }
         } else if (exps.projections.length > 0) {
-            if (!sel.isDistinct() && (exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0){
+            if (!sel.isDistinct() && (exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0) {
                 // if the select is not distinct but the query is, force
                 // the select to be distinct
                 sel.setDistinct(true);
@@ -192,27 +193,23 @@ public class SelectConstructor
                 // applies the where conditions; the outer select applies
                 // ordering, grouping, etc
                 boolean agg = exps.isAggregate();
-                boolean candidate = ProjectionExpressionVisitor.
-                    hasCandidateProjections(exps.projections);
-                if (agg || (candidate
-                    && (exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0)) {
+                boolean candidate = ProjectionExpressionVisitor.hasCandidateProjections(exps.projections);
+                if (agg || (candidate && (exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0)) {
                     DBDictionary dict = ctx.store.getDBDictionary();
-                    dict.assertSupport(dict.supportsSubselect,
-                        "SupportsSubselect");
+                    dict.assertSupport(dict.supportsSubselect, "SupportsSubselect");
 
                     Select inner = sel;
                     sel = ctx.store.getSQLFactory().newSelect();
                     sel.setParent(parent, alias);
-                    sel.setDistinct(agg
-                        && (exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0);
+                    sel.setDistinct(agg && (exps.distinct & QueryExpressions.DISTINCT_TRUE) != 0);
                     sel.setFromSelect(inner);
 
-                // auto-distincting happens to get unique candidate instances
-                // back; don't auto-distinct if the user isn't selecting
-                // candidate data
-                } else if (!candidate
-                    && (exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0)
+                    // auto-distincting happens to get unique candidate instances
+                    // back; don't auto-distinct if the user isn't selecting
+                    // candidate data
+                } else if (!candidate && (exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0) {
                     sel.setDistinct(false);
+                }
             }
         }
         return sel;
@@ -226,11 +223,9 @@ public class SelectConstructor
      * the ON clause, see {@link DBDictionary#getJoinConditionSyntax}. The
      * subselects of a select that uses them do so as well.
      */
-    private static int getJoinSyntax(ExpContext ctx, Select parent,
-        QueryExpressions exps) {
+    private static int getJoinSyntax(ExpContext ctx, Select parent, QueryExpressions exps) {
         int syntax = ctx.fetch.getJoinSyntax();
-        int condSyntax = ctx.store.getDBDictionary()
-            .getJoinConditionSyntax(syntax);
+        int condSyntax = ctx.store.getDBDictionary().getJoinConditionSyntax(syntax);
         if (condSyntax == syntax) {
             return syntax;
         }
@@ -246,19 +241,20 @@ public class SelectConstructor
     /**
      * Initialize all expressions.
      */
-    private void initialize(Select sel, ExpContext ctx, QueryExpressions exps,
-        QueryExpressionsState state) {
+    private void initialize(Select sel, ExpContext ctx, QueryExpressions exps, QueryExpressionsState state) {
         Map contains = null;
         if (HasContainsExpressionVisitor.hasContains(exps.filter)
-            || HasContainsExpressionVisitor.hasContains(exps.having))
+                || HasContainsExpressionVisitor.hasContains(exps.having)) {
             contains = new HashMap(7);
+        }
 
         // initialize filter and having expressions
         Exp filterExp = (Exp) exps.filter;
         state.filter = filterExp.initialize(sel, ctx, contains);
         Exp havingExp = (Exp) exps.having;
-        if (havingExp != null)
+        if (havingExp != null) {
             state.having = havingExp.initialize(sel, ctx, contains);
+        }
 
         // get the top-level joins and null the expression's joins
         // at the same time so they aren't included in the where/having SQL
@@ -273,15 +269,15 @@ public class SelectConstructor
             for (int i = 0; i < exps.projections.length; i++) {
                 resultVal = (Val) exps.projections[i];
                 if (!ctx.store.getDBDictionary().supportsParameterInSelect && resultVal instanceof Lit) {
-                    ((Lit)resultVal).setRaw(true);
+                    ((Lit) resultVal).setRaw(true);
                 }
                 // have to join through to related type for pc object
                 // projections; this ensures that we have all our joins cached
-                state.projections[i] = resultVal.initialize(sel, ctx,
-                    Val.JOIN_REL | Val.FORCE_OUTER);
+                state.projections[i] = resultVal.initialize(sel, ctx, Val.JOIN_REL | Val.FORCE_OUTER);
                 if (exps.projections.length > 1 && resultVal instanceof Count) {
-                    if (((Count)resultVal).isCountDistinctMultiCols())
+                    if (((Count) resultVal).isCountDistinctMultiCols()) {
                         throw new UnsupportedException(_loc.get("count-distinct-multi-col-only"));
+                    }
                 }
                 joins = sel.and(joins, state.projections[i].joins);
             }
@@ -306,10 +302,11 @@ public class SelectConstructor
             Val orderVal;
             for (int i = 0; i < exps.ordering.length; i++) {
                 orderVal = (Val) exps.ordering[i];
-                if (contains(orderVal, exps.grouping))
+                if (contains(orderVal, exps.grouping)) {
                     state.ordering[i] = orderVal.initialize(sel, ctx, Val.JOIN_REL);
-                else
+                } else {
                     state.ordering[i] = orderVal.initialize(sel, ctx, 0);
+                }
 
                 joins = sel.and(joins, state.ordering[i].joins);
             }
@@ -320,8 +317,9 @@ public class SelectConstructor
     private boolean contains(Val orderVal, Value[] grouping) {
         for (Value value : grouping) {
             Val groupVal = (Val) value;
-            if (orderVal.equals(groupVal))
+            if (orderVal.equals(groupVal)) {
                 return true;
+            }
         }
         return false;
     }
@@ -329,41 +327,46 @@ public class SelectConstructor
     /**
      * Create the where sql.
      */
-    private SQLBuffer buildWhere(Select sel, ExpContext ctx, ExpState state,
-        Expression filter) {
+    private SQLBuffer buildWhere(Select sel, ExpContext ctx, ExpState state, Expression filter) {
         // create where buffer
         SQLBuffer where = new SQLBuffer(ctx.store.getDBDictionary());
         where.append("(");
         Exp filterExp = (Exp) filter;
         filterExp.appendTo(sel, ctx, state, where);
 
-        if (where.sqlEquals("(") || where.sqlEquals("(1 = 1"))
+        if (where.sqlEquals("(") || where.sqlEquals("(1 = 1")) {
             return null;
+        }
         return where.append(")");
     }
 
     /**
      * Select the data for this query.
      */
-    public void select(Select sel, ExpContext ctx, ClassMapping mapping,
-        boolean subclasses, QueryExpressions exps, QueryExpressionsState state,
-        int eager) {
+    public void select(
+            Select sel,
+            ExpContext ctx,
+            ClassMapping mapping,
+            boolean subclasses,
+            QueryExpressions exps,
+            QueryExpressionsState state,
+            int eager) {
         Select inner = sel.getFromSelect();
         Val val;
         Joins joins = null;
         boolean isCountDistinctMultiCols = false;
 
-        if (sel.getSubselectPath() != null)
+        if (sel.getSubselectPath() != null) {
             joins = sel.newJoins().setSubselect(sel.getSubselectPath());
+        }
 
         // build ordering clauses before select so that any eager join
         // ordering gets applied after query ordering
         for (int i = 0; i < exps.ordering.length; i++) {
-            ((Val) exps.ordering[i]).orderBy(sel, ctx, state.ordering[i],
-                exps.ascending[i]);
-            if (exps.nullPrecedence.length > i
-                && exps.nullPrecedence[i] != QueryExpressions.NULLS_DEFAULT)
+            ((Val) exps.ordering[i]).orderBy(sel, ctx, state.ordering[i], exps.ascending[i]);
+            if (exps.nullPrecedence.length > i && exps.nullPrecedence[i] != QueryExpressions.NULLS_DEFAULT) {
                 sel.appendNullsPrecedence(exps.nullPrecedence[i]);
+            }
         }
 
         // if no result string set, select matching objects like normal
@@ -376,17 +379,19 @@ public class SelectConstructor
         } else {
             if (exps.projections.length == 1) {
                 val = (Val) exps.projections[0];
-                if (val instanceof Count && ((Count)val).isCountDistinctMultiCols()) {
+                if (val instanceof Count && ((Count) val).isCountDistinctMultiCols()) {
                     isCountDistinctMultiCols = true;
-                    if (sel.getParent() != null)
+                    if (sel.getParent() != null) {
                         throw new UnsupportedException(_loc.get("count-distinct-multi-col-subselect-unsupported"));
+                    }
                 }
             }
 
             // if we have an inner select, we need to select the candidate
             // class' pk columns to guarantee unique instances
-            if (inner != null && !isCountDistinctMultiCols)
+            if (inner != null && !isCountDistinctMultiCols) {
                 inner.select(mapping.getPrimaryKeyColumns(), joins);
+            }
 
             // select each result value; no need to pass on the eager mode since
             // under projections we always use EAGER_NONE
@@ -394,27 +399,30 @@ public class SelectConstructor
             for (int i = 0; i < exps.projections.length; i++) {
                 val = (Val) exps.projections[i];
                 if (inner != null) {
-                    if (!isCountDistinctMultiCols)
+                    if (!isCountDistinctMultiCols) {
                         val.selectColumns(inner, ctx, state.projections[i], pks);
-                    else
+                    } else {
                         val.select(inner, ctx, state.projections[i], pks);
-                } else
+                    }
+                } else {
                     val.select(sel, ctx, state.projections[i], pks);
+                }
             }
 
             // make sure having columns are selected since it is required by
             // some DBs.  put them last so they don't affect result processing
-            if (exps.having != null && inner != null)
-                ((Exp) exps.having).selectColumns(inner, ctx, state.having,
-                    true);
+            if (exps.having != null && inner != null) {
+                ((Exp) exps.having).selectColumns(inner, ctx, state.having, true);
+            }
         }
 
         // select ordering columns, since it is required by some DBs.  put them
         // last so they don't affect result processing
         for (int i = 0; i < exps.ordering.length; i++) {
             val = (Val) exps.ordering[i];
-            if (inner != null)
+            if (inner != null) {
                 val.selectColumns(inner, ctx, state.ordering[i], true);
+            }
             val.select(sel, ctx, state.ordering[i], true);
         }
 
@@ -422,16 +430,14 @@ public class SelectConstructor
         // this isn't a projection or a subq then they will already be added
         if (exps.projections.length > 0 || sel.getParent() != null) {
             ctx.store.loadSubclasses(mapping);
-            mapping.getDiscriminator().addClassConditions((inner != null)
-                ? inner : sel, subclasses, joins);
+            mapping.getDiscriminator().addClassConditions((inner != null) ? inner : sel, subclasses, joins);
         }
     }
 
     /**
      * Used to check whether a query's result projections are on the candidate.
      */
-    private static class ProjectionExpressionVisitor
-        extends AbstractExpressionVisitor {
+    private static class ProjectionExpressionVisitor extends AbstractExpressionVisitor {
 
         private boolean _candidate = false;
         private int _level = 0;
@@ -440,8 +446,9 @@ public class SelectConstructor
             ProjectionExpressionVisitor v = new ProjectionExpressionVisitor();
             for (Value proj : projs) {
                 proj.acceptVisit(v);
-                if (v._candidate)
+                if (v._candidate) {
                     return true;
+                }
             }
             return false;
         }
@@ -450,8 +457,7 @@ public class SelectConstructor
         public void enter(Value val) {
             if (!_candidate) {
                 _candidate = (_level == 0 && val instanceof Constant)
-                    || (val instanceof PCPath
-                    && !((PCPath) val).isVariablePath());
+                        || (val instanceof PCPath && !((PCPath) val).isVariablePath());
             }
             _level++;
         }
@@ -466,14 +472,12 @@ public class SelectConstructor
      * Used to check whether a query or one of its subqueries has the ON
      * condition of an outer join.
      */
-    private static class JoinConditionExpressionVisitor
-        extends AbstractExpressionVisitor {
+    private static class JoinConditionExpressionVisitor extends AbstractExpressionVisitor {
 
         private boolean _found = false;
 
         public static boolean hasJoinCondition(QueryExpressions exps) {
-            JoinConditionExpressionVisitor v =
-                new JoinConditionExpressionVisitor();
+            JoinConditionExpressionVisitor v = new JoinConditionExpressionVisitor();
             if (exps.filter != null) {
                 exps.filter.acceptVisit(v);
             }

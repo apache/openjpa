@@ -34,7 +34,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="LIBBORROWER")
+@Table(name = "LIBBORROWER")
 public class Borrower {
     @Id
     @GeneratedValue
@@ -47,8 +47,9 @@ public class Borrower {
     @OneToMany(mappedBy = "borrower", fetch = FetchType.EAGER)
     private Set<Book> books;
 
-    @OneToOne(mappedBy = "borrower", cascade = { CascadeType.PERSIST,
-            CascadeType.REMOVE })
+    @OneToOne(
+            mappedBy = "borrower",
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private Volunteer volunteer;
 
     protected Borrower() {
@@ -56,11 +57,13 @@ public class Borrower {
     }
 
     public Borrower(String name) {
-        if (name != null)
+        if (name != null) {
             name = name.trim();
+        }
 
-        if ((name == null) || (name.length() <= 0))
+        if ((name == null) || (name.length() <= 0)) {
             throw new IllegalArgumentException("name cannot be empty or null");
+        }
 
         this.name = name;
         books = new HashSet<>();
@@ -71,22 +74,25 @@ public class Borrower {
     }
 
     public List<Book> getBooks() {
-        if (books == null)
+        if (books == null) {
             return null;
+        }
         return new ArrayList<>(books);
     }
 
     public void borrowBook(Book book) {
-        if (book == null)
+        if (book == null) {
             return;
+        }
 
         books.add(book);
         book.setBorrower(this);
     }
 
     public void returnBook(Book book) {
-        if (book == null)
+        if (book == null) {
             return;
+        }
 
         books.remove(book);
         book.clearBorrower();
@@ -116,14 +122,16 @@ public class Borrower {
     @Override
     public boolean equals(Object other) {
         // standard fare
-        if (other == this)
+        if (other == this) {
             return true;
+        }
 
         // if the oid is 0, then this object is not persistent.
         // in that case, it cannot be considered equivalent to
         // other managed or unmanaged objects
-        if (oid == 0)
+        if (oid == 0) {
             return false;
+        }
 
         if (other instanceof Borrower) {
             Borrower ob = (Borrower) other;

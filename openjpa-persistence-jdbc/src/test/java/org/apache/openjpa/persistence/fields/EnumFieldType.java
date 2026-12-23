@@ -28,7 +28,7 @@ import jakarta.persistence.Id;
 import org.apache.openjpa.persistence.PersistentCollection;
 
 @Entity
-//@DetachedState(enabled = false) // ##### shouldn't need this
+// @DetachedState(enabled = false) // ##### shouldn't need this
 public class EnumFieldType {
     @Id
     @GeneratedValue
@@ -40,8 +40,7 @@ public class EnumFieldType {
     private List<SampleEnum> enumList = new ArrayList<>();
 
     // for OpenJPA
-    protected EnumFieldType() {
-    }
+    protected EnumFieldType() {}
 
     public EnumFieldType(int intField, SampleEnum enumField) {
         this.intField = intField;

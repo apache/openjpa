@@ -34,111 +34,96 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
-
 /**
  *	<p>Persitent type used in testing.</p>
  *
  *	@author		Abe White
  */
 @Entity
-@Table(name="rtest1")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class RuntimeTest1 implements Serializable
-{
+@Table(name = "rtest1")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class RuntimeTest1 implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Transient
-	public static final String someStaticField = "someField";
+    @Transient
+    public static final String someStaticField = "someField";
 
-	private Locale		localeField;
+    private Locale localeField;
 
-	@Id
-	private int			intField;
+    @Id
+    private int intField;
 
-	@Column(length=35)
-	private String		stringField;
+    @Column(length = 35)
+    private String stringField;
 
-	// transactional only
-	@Column(length=35)
-	public String		transString;
+    // transactional only
+    @Column(length = 35)
+    public String transString;
 
-	// relations
-	//@Transient
-    @OneToOne(fetch=FetchType.LAZY, cascade={CascadeType.PERSIST,
-            CascadeType.REMOVE})
-	private RuntimeTest1	selfOneOne;
+    // relations
+    // @Transient
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private RuntimeTest1 selfOneOne;
 
-	@Transient
-	private Set		selfOneMany = new HashSet ();
+    @Transient
+    private Set selfOneMany = new HashSet();
 
+    public RuntimeTest1() {}
 
-	public RuntimeTest1 ()
-	{}
+    public RuntimeTest1(int key) {
+        this.intField = key;
+    }
 
-	public RuntimeTest1(int key)
-	{
-		this.intField = key;
-	}
+    public RuntimeTest1(String str, int i) {
+        stringField = str;
+        intField = i;
+    }
 
-	public RuntimeTest1 (String str, int i)
-	{
-		stringField = str;
-		intField = i;
-	}
+    public int getIntField() {
+        return this.intField;
+    }
 
-	public int getIntField ()
-	{
-		return this.intField;
-	}
+    public void setIntField(int intField) {
+        this.intField = intField;
+    }
 
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public void setIntField (int intField)
-	{
-		this.intField = intField;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public RuntimeTest1 getSelfOneOne() {
+        return this.selfOneOne;
+    }
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public void setSelfOneOne(RuntimeTest1 selfOneOne) {
+        this.selfOneOne = selfOneOne;
+    }
 
-	public RuntimeTest1 getSelfOneOne ()
-	{
-		return this.selfOneOne;
-	}
+    public Set getSelfOneMany() {
+        return this.selfOneMany;
+    }
 
-	public void setSelfOneOne (RuntimeTest1 selfOneOne)
-	{
-		this.selfOneOne = selfOneOne;
-	}
+    public void setSelfOneMany(Set selfOneMany) {
+        this.selfOneMany = selfOneMany;
+    }
 
-	public Set getSelfOneMany ()
-	{
-		return this.selfOneMany;
-	}
+    @Override
+    public String toString() {
+        return "IntField: " + intField + ", StringField: " + stringField + " .";
+    }
 
-	public void setSelfOneMany (Set selfOneMany)
-	{
-		this.selfOneMany = selfOneMany;
-	}
+    public Locale getLocaleField() {
+        return localeField;
+    }
 
-	@Override
-    public String toString()
-	{
-		return "IntField: "+intField+", StringField: "+stringField+" .";
-	}
-
-	public Locale getLocaleField() {
-		return localeField;
-	}
-
-	public void setLocaleField(Locale localeField) {
-		this.localeField = localeField;
-	}
+    public void setLocaleField(Locale localeField) {
+        this.localeField = localeField;
+    }
 }

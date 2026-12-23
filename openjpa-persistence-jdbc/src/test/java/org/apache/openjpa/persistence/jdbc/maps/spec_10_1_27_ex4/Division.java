@@ -24,12 +24,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S27x4Div")
+@Table(name = "S27x4Div")
 public class Division {
     @Id
     int id;
 
-    @Column(length=8)
+    @Column(length = 8)
     String name;
 
     public int getId() {
@@ -51,9 +51,9 @@ public class Division {
     @Override
     public boolean equals(Object o) {
         Division d = (Division) o;
-        if (d.name.equals(name) &&
-            d.getId() == id)
+        if (d.name.equals(name) && d.getId() == id) {
             return true;
+        }
         return false;
     }
 
@@ -61,7 +61,7 @@ public class Division {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

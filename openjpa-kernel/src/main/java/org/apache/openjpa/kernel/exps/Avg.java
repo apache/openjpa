@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Avg
-    extends AggregateVal {
+class Avg extends AggregateVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -50,20 +48,23 @@ class Avg
 
     @Override
     protected Object operate(Collection os, Class c) {
-        if (os.isEmpty())
+        if (os.isEmpty()) {
             return null;
+        }
 
         double sum = 0;
         int size = 0;
         for (Object o : os) {
-            if (o == null)
+            if (o == null) {
                 continue;
+            }
 
             sum += ((Number) Filters.convert(o, Double.class)).doubleValue();
             size++;
         }
-        if (size == 0)
+        if (size == 0) {
             return null;
+        }
         return sum / size;
     }
 }

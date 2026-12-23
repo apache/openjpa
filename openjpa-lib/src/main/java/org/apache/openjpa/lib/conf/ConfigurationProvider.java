@@ -33,13 +33,13 @@ public interface ConfigurationProvider {
     /**
      * Return properties loaded thus far, or empty map if none.
      */
-    Map<String,Object> getProperties();
+    Map<String, Object> getProperties();
 
     /**
      * Add the given properties to those in this provider, overwriting
      * any existing properties under the same keys.
      */
-    void addProperties(Map<?,?> props);
+    void addProperties(Map<?, ?> props);
 
     /**
      * Add a single property, overwriting any existing property under the

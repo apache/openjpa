@@ -65,9 +65,7 @@ import org.apache.openjpa.util.UserException;
  * @author Marc Prud'hommeaux
  * @author Abe White
  */
-public class JDBCConfigurationImpl
-    extends OpenJPAConfigurationImpl
-    implements JDBCConfiguration {
+public class JDBCConfigurationImpl extends OpenJPAConfigurationImpl implements JDBCConfiguration {
 
     public StringValue schema;
     public StringListValue schemas;
@@ -128,15 +126,12 @@ public class JDBCConfigurationImpl
         schemas = addStringList("jdbc.Schemas");
 
         transactionIsolation = addInt("jdbc.TransactionIsolation");
-        aliases = new String[]{
+        aliases = new String[] {
             "default", String.valueOf(-1),
             "none", String.valueOf(Connection.TRANSACTION_NONE),
-            "read-committed", String.valueOf
-            (Connection.TRANSACTION_READ_COMMITTED),
-            "read-uncommitted", String.valueOf
-            (Connection.TRANSACTION_READ_UNCOMMITTED),
-            "repeatable-read", String.valueOf
-            (Connection.TRANSACTION_REPEATABLE_READ),
+            "read-committed", String.valueOf(Connection.TRANSACTION_READ_COMMITTED),
+            "read-uncommitted", String.valueOf(Connection.TRANSACTION_READ_UNCOMMITTED),
+            "repeatable-read", String.valueOf(Connection.TRANSACTION_REPEATABLE_READ),
             "serializable", String.valueOf(Connection.TRANSACTION_SERIALIZABLE)
         };
         transactionIsolation.setAliases(aliases);
@@ -145,12 +140,10 @@ public class JDBCConfigurationImpl
         transactionIsolation.setAliasListComprehensive(true);
 
         resultSetType = addInt("jdbc.ResultSetType");
-        aliases = new String[]{
+        aliases = new String[] {
             "forward-only", String.valueOf(ResultSet.TYPE_FORWARD_ONLY),
-            "scroll-sensitive", String.valueOf
-            (ResultSet.TYPE_SCROLL_SENSITIVE),
-            "scroll-insensitive", String.valueOf
-            (ResultSet.TYPE_SCROLL_INSENSITIVE),
+            "scroll-sensitive", String.valueOf(ResultSet.TYPE_SCROLL_SENSITIVE),
+            "scroll-insensitive", String.valueOf(ResultSet.TYPE_SCROLL_INSENSITIVE),
         };
         resultSetType.setAliases(aliases);
         resultSetType.setDefault(aliases[0]);
@@ -158,7 +151,7 @@ public class JDBCConfigurationImpl
         resultSetType.setAliasListComprehensive(true);
 
         fetchDirection = addInt("jdbc.FetchDirection");
-        aliases = new String[]{
+        aliases = new String[] {
             "forward", String.valueOf(ResultSet.FETCH_FORWARD),
             "reverse", String.valueOf(ResultSet.FETCH_REVERSE),
             "unknown", String.valueOf(ResultSet.FETCH_UNKNOWN),
@@ -179,7 +172,7 @@ public class JDBCConfigurationImpl
         addValue(subclassFetchMode);
 
         lrsSize = addInt("jdbc.LRSSize");
-        aliases = new String[]{
+        aliases = new String[] {
             "query", String.valueOf(LRSSizes.SIZE_QUERY),
             "unknown", String.valueOf(LRSSizes.SIZE_UNKNOWN),
             "last", String.valueOf(LRSSizes.SIZE_LAST),
@@ -190,7 +183,7 @@ public class JDBCConfigurationImpl
         lrsSize.setAliasListComprehensive(true);
 
         synchronizeMappings = addString("jdbc.SynchronizeMappings");
-        aliases = new String[]{ "false", null };
+        aliases = new String[] {"false", null};
         synchronizeMappings.setAliases(aliases);
         synchronizeMappings.setDefault(aliases[0]);
 
@@ -199,13 +192,11 @@ public class JDBCConfigurationImpl
         jdbcListenerPlugins = addPluginList("jdbc.JDBCListeners");
         jdbcListenerPlugins.setInstantiatingGetter("getJDBCListenerInstances");
 
-        connectionDecoratorPlugins = addPluginList
-            ("jdbc.ConnectionDecorators");
-        connectionDecoratorPlugins.setInstantiatingGetter
-            ("getConnectionDecoratorInstances");
+        connectionDecoratorPlugins = addPluginList("jdbc.ConnectionDecorators");
+        connectionDecoratorPlugins.setInstantiatingGetter("getConnectionDecoratorInstances");
 
         dbdictionaryPlugin = addPlugin("jdbc.DBDictionary", true);
-        aliases = new String[]{
+        aliases = new String[] {
             "access", org.apache.openjpa.jdbc.sql.AccessDictionary.class.getName(),
             "db2", org.apache.openjpa.jdbc.sql.DB2Dictionary.class.getName(),
             "derby", org.apache.openjpa.jdbc.sql.DerbyDictionary.class.getName(),
@@ -231,7 +222,7 @@ public class JDBCConfigurationImpl
         dbdictionaryPlugin.setInstantiatingGetter("getDBDictionaryInstance");
 
         updateManagerPlugin = addPlugin("jdbc.UpdateManager", true);
-        aliases = new String[]{
+        aliases = new String[] {
             "default",
             BatchingConstraintUpdateManager.class.getName(),
             "operation-order",
@@ -249,7 +240,7 @@ public class JDBCConfigurationImpl
         updateManagerPlugin.setInstantiatingGetter("getUpdateManagerInstance");
 
         driverDataSourcePlugin = addPlugin("jdbc.DriverDataSource", false);
-        aliases = new String[]{
+        aliases = new String[] {
             "auto", "org.apache.openjpa.jdbc.schema.AutoDriverDataSource",
             "simple", "org.apache.openjpa.jdbc.schema.SimpleDriverDataSource",
             "dbcp", "org.apache.openjpa.jdbc.schema.DBCPDriverDataSource"
@@ -259,7 +250,7 @@ public class JDBCConfigurationImpl
         driverDataSourcePlugin.setString(aliases[0]);
 
         schemaFactoryPlugin = addPlugin("jdbc.SchemaFactory", true);
-        aliases = new String[]{
+        aliases = new String[] {
             "dynamic", "org.apache.openjpa.jdbc.schema.DynamicSchemaFactory",
             "native", "org.apache.openjpa.jdbc.schema.LazySchemaFactory",
             "file", "org.apache.openjpa.jdbc.schema.FileSchemaFactory",
@@ -273,7 +264,7 @@ public class JDBCConfigurationImpl
         schemaFactoryPlugin.setInstantiatingGetter("getSchemaFactoryInstance");
 
         sqlFactoryPlugin = addPlugin("jdbc.SQLFactory", true);
-        aliases = new String[]{
+        aliases = new String[] {
             "default", "org.apache.openjpa.jdbc.sql.SQLFactoryImpl",
         };
         sqlFactoryPlugin.setAliases(aliases);
@@ -285,14 +276,13 @@ public class JDBCConfigurationImpl
         addValue(mappingFactoryPlugin);
 
         mappingDefaultsPlugin = addPlugin("jdbc.MappingDefaults", true);
-        aliases = new String[]{
+        aliases = new String[] {
             "default", "org.apache.openjpa.jdbc.meta.MappingDefaultsImpl",
         };
         mappingDefaultsPlugin.setAliases(aliases);
         mappingDefaultsPlugin.setDefault(aliases[0]);
         mappingDefaultsPlugin.setString(aliases[0]);
-        mappingDefaultsPlugin.setInstantiatingGetter
-            ("getMappingDefaultsInstance");
+        mappingDefaultsPlugin.setInstantiatingGetter("getMappingDefaultsInstance");
 
         // set up broker factory defaults
         brokerFactoryPlugin.setAlias("jdbc", JDBCBrokerFactory.class.getName());
@@ -300,20 +290,17 @@ public class JDBCConfigurationImpl
         brokerFactoryPlugin.setString("jdbc");
 
         // set new default for mapping repos
-        metaRepositoryPlugin.setAlias("default",
-            "org.apache.openjpa.jdbc.meta.MappingRepository");
+        metaRepositoryPlugin.setAlias("default", "org.apache.openjpa.jdbc.meta.MappingRepository");
         metaRepositoryPlugin.setDefault("default");
         metaRepositoryPlugin.setString("default");
 
         // set new default for lock manager
-        lockManagerPlugin.setAlias("pessimistic",
-            PessimisticLockManager.class.getName());
+        lockManagerPlugin.setAlias("pessimistic", PessimisticLockManager.class.getName());
         lockManagerPlugin.setDefault("pessimistic");
         lockManagerPlugin.setString("pessimistic");
 
         // native savepoint manager options
-        savepointManagerPlugin.setAlias("jdbc",
-            "org.apache.openjpa.jdbc.kernel.JDBC3SavepointManager");
+        savepointManagerPlugin.setAlias("jdbc", "org.apache.openjpa.jdbc.kernel.JDBC3SavepointManager");
 
         // set new aliases and defaults for sequence
         seqPlugin.setAliases(JDBCSeqValue.ALIASES);
@@ -324,23 +311,16 @@ public class JDBCConfigurationImpl
         // because PreparedQueryCache is currently available for JDBC
         // backend only
         preparedQueryCachePlugin = addPlugin("jdbc.QuerySQLCache", true);
-        aliases = new String[] {
-            "true", "org.apache.openjpa.jdbc.kernel.PreparedQueryCacheImpl",
-            "false", null
-        };
+        aliases = new String[] {"true", "org.apache.openjpa.jdbc.kernel.PreparedQueryCacheImpl", "false", null};
         preparedQueryCachePlugin.setAliases(aliases);
         preparedQueryCachePlugin.setAliasListComprehensive(true);
         preparedQueryCachePlugin.setDefault(aliases[0]);
         preparedQueryCachePlugin.setClassName(aliases[1]);
         preparedQueryCachePlugin.setDynamic(true);
-        preparedQueryCachePlugin.setInstantiatingGetter(
-                "getQuerySQLCacheInstance");
+        preparedQueryCachePlugin.setInstantiatingGetter("getQuerySQLCacheInstance");
 
         finderCachePlugin = addPlugin("jdbc.FinderCache", true);
-        aliases = new String[] {
-            "true", "org.apache.openjpa.jdbc.kernel.FinderCacheImpl",
-            "false", null
-        };
+        aliases = new String[] {"true", "org.apache.openjpa.jdbc.kernel.FinderCacheImpl", "false", null};
         finderCachePlugin.setAliases(aliases);
         finderCachePlugin.setAliasListComprehensive(true);
         finderCachePlugin.setDefault(aliases[0]);
@@ -349,8 +329,7 @@ public class JDBCConfigurationImpl
         finderCachePlugin.setInstantiatingGetter("getFinderCacheInstance");
 
         identifierUtilPlugin = addPlugin("jdbc.IdentifierUtil", true);
-        aliases = new String[] {
-            "default", "org.apache.openjpa.jdbc.identifier.DBIdentifierUtilImpl" };
+        aliases = new String[] {"default", "org.apache.openjpa.jdbc.identifier.DBIdentifierUtilImpl"};
         identifierUtilPlugin.setAliases(aliases);
         identifierUtilPlugin.setDefault(aliases[0]);
         identifierUtilPlugin.setString(aliases[0]);
@@ -361,10 +340,12 @@ public class JDBCConfigurationImpl
         supportedOptions().remove(OPTION_VALUE_INCREMENT);
         supportedOptions().remove(OPTION_NULL_CONTAINER);
 
-        if (derivations)
+        if (derivations) {
             ProductDerivations.beforeConfigurationLoad(this);
-        if (loadGlobals)
+        }
+        if (loadGlobals) {
             loadGlobals();
+        }
     }
 
     /**
@@ -372,8 +353,9 @@ public class JDBCConfigurationImpl
      */
     public JDBCConfigurationImpl(JDBCConfiguration conf) {
         this(true, false);
-        if (conf != null)
+        if (conf != null) {
             fromProperties(conf.toProperties(false));
+        }
     }
 
     @Override
@@ -563,8 +545,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public JDBCListener[] getJDBCListenerInstances() {
-        if (jdbcListenerPlugins.get() == null)
+        if (jdbcListenerPlugins.get() == null) {
             jdbcListenerPlugins.instantiate(JDBCListener.class, this);
+        }
         return (JDBCListener[]) jdbcListenerPlugins.get();
     }
 
@@ -586,8 +569,7 @@ public class JDBCConfigurationImpl
     @Override
     public ConnectionDecorator[] getConnectionDecoratorInstances() {
         if (connectionDecoratorPlugins.get() == null) {
-            connectionDecoratorPlugins.instantiate
-                (ConnectionDecorator.class, this);
+            connectionDecoratorPlugins.instantiate(ConnectionDecorator.class, this);
         }
         return (ConnectionDecorator[]) connectionDecoratorPlugins.get();
     }
@@ -606,9 +588,9 @@ public class JDBCConfigurationImpl
     public void setDBDictionary(DBDictionary dbdictionary) {
         // we can't allow the dictionary to be set after the connection
         // factory, due to initialization issues
-        if (connectionFactory.get() != null
-            || connectionFactory2.get() != null)
+        if (connectionFactory.get() != null || connectionFactory2.get() != null) {
             throw new IllegalStateException();
+        }
 
         dbdictionaryPlugin.set(dbdictionary);
     }
@@ -623,22 +605,19 @@ public class JDBCConfigurationImpl
             String clsName = dbdictionaryPlugin.getClassName();
             String props = dbdictionaryPlugin.getProperties();
             if (!StringUtil.isEmpty(clsName)) {
-                dbdictionary = DBDictionaryFactory.newDBDictionary
-                    (this, clsName, props);
+                dbdictionary = DBDictionaryFactory.newDBDictionary(this, clsName, props);
             } else {
                 // if the dictionary class isn't set, try to guess from
                 // connection URL and driver name
-                dbdictionary = DBDictionaryFactory.calculateDBDictionary
-                    (this, getConnectionURL(), getConnectionDriverName(),
-                        props);
+                dbdictionary = DBDictionaryFactory.calculateDBDictionary(
+                        this, getConnectionURL(), getConnectionDriverName(), props);
 
                 // if the url and driver name aren't enough, connect to
                 // the DB and use the connection metadata
                 if (dbdictionary == null) {
                     Log log = getLog(LOG_JDBC);
                     if (log.isTraceEnabled()) {
-                        Localizer loc = Localizer.forPackage
-                            (JDBCConfigurationImpl.class);
+                        Localizer loc = Localizer.forPackage(JDBCConfigurationImpl.class);
                         log.trace(loc.get("connecting-for-dictionary"));
                     }
 
@@ -647,8 +626,7 @@ public class JDBCConfigurationImpl
                     // on passing the connection through the dictionary,
                     // resulting in infinite loops
                     DataSource ds = createConnectionFactory();
-                    dbdictionary = DBDictionaryFactory.newDBDictionary
-                        (this, getDataSource(null, ds), props);
+                    dbdictionary = DBDictionaryFactory.newDBDictionary(this, getDataSource(null, ds), props);
                 }
             }
             dbdictionaryPlugin.set(dbdictionary, true);
@@ -673,8 +651,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public UpdateManager getUpdateManagerInstance() {
-        if (updateManagerPlugin.get() == null)
+        if (updateManagerPlugin.get() == null) {
             updateManagerPlugin.instantiate(UpdateManager.class, this);
+        }
         return (UpdateManager) updateManagerPlugin.get();
     }
 
@@ -690,8 +669,7 @@ public class JDBCConfigurationImpl
 
     @Override
     public DriverDataSource newDriverDataSourceInstance() {
-        return (DriverDataSource) driverDataSourcePlugin.
-            instantiate(DriverDataSource.class, this);
+        return (DriverDataSource) driverDataSourcePlugin.instantiate(DriverDataSource.class, this);
     }
 
     @Override
@@ -711,8 +689,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public SchemaFactory getSchemaFactoryInstance() {
-        if (schemaFactoryPlugin.get() == null)
+        if (schemaFactoryPlugin.get() == null) {
             schemaFactoryPlugin.instantiate(SchemaFactory.class, this);
+        }
         return (SchemaFactory) schemaFactoryPlugin.get();
     }
 
@@ -733,8 +712,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public SQLFactory getSQLFactoryInstance() {
-        if (sqlFactoryPlugin.get() == null)
+        if (sqlFactoryPlugin.get() == null) {
             sqlFactoryPlugin.instantiate(SQLFactory.class, this);
+        }
         return (SQLFactory) sqlFactoryPlugin.get();
     }
 
@@ -750,8 +730,7 @@ public class JDBCConfigurationImpl
 
     @Override
     public MetaDataFactory newMetaDataFactoryInstance() {
-        return mappingFactoryPlugin.instantiateMetaDataFactory(this,
-            metaFactoryPlugin, getMapping());
+        return mappingFactoryPlugin.instantiateMetaDataFactory(this, metaFactoryPlugin, getMapping());
     }
 
     @Override
@@ -771,8 +750,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public MappingDefaults getMappingDefaultsInstance() {
-        if (mappingDefaultsPlugin.get() == null)
+        if (mappingDefaultsPlugin.get() == null) {
             mappingDefaultsPlugin.instantiate(MappingDefaults.class, this);
+        }
         return (MappingDefaults) mappingDefaultsPlugin.get();
     }
 
@@ -803,8 +783,7 @@ public class JDBCConfigurationImpl
         // override to configure data source
         if (dataSource == null) {
             DecoratingDataSource ds = createConnectionFactory();
-            dataSource = DataSourceFactory.installDBDictionary
-                (getDBDictionaryInstance(), ds, this, false);
+            dataSource = DataSourceFactory.installDBDictionary(getDBDictionaryInstance(), ds, this, false);
         }
         return dataSource;
     }
@@ -813,38 +792,40 @@ public class JDBCConfigurationImpl
     public void setConnectionFactory(Object factory) {
         // there's a lot of one-time initialization involved for
         // connection factories, so ignore resets
-        if (factory == connectionFactory.get())
+        if (factory == connectionFactory.get()) {
             return;
+        }
 
         // override to configure data source
         if (factory != null) {
             // need to ensure it is decorated before we set the dict
-            DecoratingDataSource ds =
-                setupConnectionFactory((DataSource) factory, false);
-            dataSource = DataSourceFactory.installDBDictionary
-                (getDBDictionaryInstance(), ds, this, false);
-        } else
+            DecoratingDataSource ds = setupConnectionFactory((DataSource) factory, false);
+            dataSource = DataSourceFactory.installDBDictionary(getDBDictionaryInstance(), ds, this, false);
+        } else {
             connectionFactory.set(null);
+        }
     }
 
     /**
      * Ensure that the specified DataSource is decorated and set in the cache.
      */
-    private DecoratingDataSource setupConnectionFactory(DataSource ds,
-        boolean factory2) {
-        if (ds == null)
+    private DecoratingDataSource setupConnectionFactory(DataSource ds, boolean factory2) {
+        if (ds == null) {
             return null;
+        }
 
         DecoratingDataSource dds;
-        if (ds instanceof DecoratingDataSource)
+        if (ds instanceof DecoratingDataSource) {
             dds = (DecoratingDataSource) ds;
-        else
+        } else {
             dds = DataSourceFactory.decorateDataSource(ds, this, factory2);
+        }
 
-        if (!factory2 && connectionFactory.get() != ds)
+        if (!factory2 && connectionFactory.get() != ds) {
             connectionFactory.set(dds, true);
-        else if (factory2 && connectionFactory2.get() != ds)
+        } else if (factory2 && connectionFactory2.get() != ds) {
             connectionFactory2.set(dds, true);
+        }
 
         return dds;
     }
@@ -857,14 +838,16 @@ public class JDBCConfigurationImpl
             Object obj = super.getConnectionFactory2();
             DataSource ds = null;
             if (obj != null) {
-                if (obj instanceof DataSource)
+                if (obj instanceof DataSource) {
                     ds = (DataSource) obj;
-                else {
+                } else {
                     Log log = getLog(LOG_JDBC);
                     if (log.isTraceEnabled()) {
                         Localizer loc = Localizer.forPackage(JDBCConfigurationImpl.class);
-                        log.trace(loc.get("unknown-datasource", getConnectionFactory2Name(),
-                            obj.getClass().getName()));
+                        log.trace(loc.get(
+                                "unknown-datasource",
+                                getConnectionFactory2Name(),
+                                obj.getClass().getName()));
                     }
                 }
             }
@@ -873,14 +856,13 @@ public class JDBCConfigurationImpl
                 // the driver name is always required, so if not specified,
                 // then no connection factory 2
                 String driver = getConnection2DriverName();
-                if (!StringUtil.isEmpty(driver))
+                if (!StringUtil.isEmpty(driver)) {
                     ds = DataSourceFactory.newDataSource(this, true);
+                }
             }
             if (ds != null) {
-                DecoratingDataSource dds =
-                    setupConnectionFactory(ds, true); // before dict
-                dataSource2 = DataSourceFactory.installDBDictionary
-                    (getDBDictionaryInstance(), dds, this, true);
+                DecoratingDataSource dds = setupConnectionFactory(ds, true); // before dict
+                dataSource2 = DataSourceFactory.installDBDictionary(getDBDictionaryInstance(), dds, this, true);
             }
         }
         return dataSource2;
@@ -888,18 +870,18 @@ public class JDBCConfigurationImpl
 
     @Override
     public void setConnectionFactory2(Object factory) {
-        if (factory == connectionFactory2.get())
+        if (factory == connectionFactory2.get()) {
             return;
+        }
 
         // override to configure data source
         if (factory != null) {
             // need to ensure it is decorated before we set the dict
-            DecoratingDataSource ds = setupConnectionFactory((DataSource)
-                factory, true);
-            dataSource2 = DataSourceFactory.installDBDictionary
-                (getDBDictionaryInstance(), ds, this, true);
-        } else
+            DecoratingDataSource ds = setupConnectionFactory((DataSource) factory, true);
+            dataSource2 = DataSourceFactory.installDBDictionary(getDBDictionaryInstance(), ds, this, true);
+        } else {
             connectionFactory2.set(null);
+        }
     }
 
     /**
@@ -909,24 +891,28 @@ public class JDBCConfigurationImpl
         DataSource ds = (DataSource) connectionFactory.get();
         Log log = getLog(LOG_JDBC);
         if (ds != null) {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("createConnectionFactory: DataSource:" + ds);
+            }
 
             return setupConnectionFactory(ds, false);
         }
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("createConnectionFactory: connectionFactory not created yet, attempt JNDI lookup...");
+        }
 
         ds = (DataSource) super.getConnectionFactory(); // JNDI lookup
         if (ds == null) {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("createConnectionFactory: JNDI lookup failed, attempt DataSource properties...");
+            }
             ds = DataSourceFactory.newDataSource(this, false);
         }
 
-        if (log.isTraceEnabled())
-            log.trace("createConnectionFactory: DataSource="+ds);
+        if (log.isTraceEnabled()) {
+            log.trace("createConnectionFactory: DataSource=" + ds);
+        }
 
         return setupConnectionFactory(ds, false);
     }
@@ -936,25 +922,24 @@ public class JDBCConfigurationImpl
         Log log = getLog(LOG_RUNTIME);
         DataSource ds = null;
 
-        if(ctx != null && StringUtil.isNotEmpty(ctx.getConnectionFactoryName())) {
-            ds =  getDataSource(ctx, (DataSource) ctx.getConnectionFactory());
+        if (ctx != null && StringUtil.isNotEmpty(ctx.getConnectionFactoryName())) {
+            ds = getDataSource(ctx, (DataSource) ctx.getConnectionFactory());
             // fail fast if a cfName has been provided, but was not available in JNDI
             if (ds == null) {
                 throw new UserException(_loc.get("invalid-datasource", ctx.getConnectionFactoryName())).setFatal(true);
             }
-            if(! (ds instanceof DecoratingDataSource)) {
+            if (!(ds instanceof DecoratingDataSource)) {
                 ds = DataSourceFactory.decorateDataSource(ds, this, false);
             }
             if (log.isTraceEnabled()) {
                 log.trace("Found datasource1: " + ds + " from StoreContext using jndiName: "
-                    + ctx.getConnectionFactory2Name());
+                        + ctx.getConnectionFactory2Name());
             }
             return ds;
-        }
-        else {
+        } else {
             ds = getDataSource(ctx, (DataSource) getConnectionFactory());
             if (log.isTraceEnabled()) {
-                log.trace("Found datasource1: " + ds + " from configuration. StoreContext: " + ctx );
+                log.trace("Found datasource1: " + ds + " from configuration. StoreContext: " + ctx);
             }
             return ds;
         }
@@ -972,27 +957,27 @@ public class JDBCConfigurationImpl
                 // fail fast. If the non-jta-data-source is configured on the context we want an immediate error.
                 throw new UserException(_loc.get("invalid-datasource", ctx.getConnectionFactory2Name())).setFatal(true);
             }
-            if(! (ds instanceof DecoratingDataSource)) {
+            if (!(ds instanceof DecoratingDataSource)) {
                 ds = DataSourceFactory.decorateDataSource(ds, this, false);
             }
             if (log.isTraceEnabled()) {
                 log.trace("Found datasource2: " + ds + " from StoreContext using jndiName: "
-                    + ctx.getConnectionFactory2Name());
+                        + ctx.getConnectionFactory2Name());
             }
             return ds;
         }
 
         // If not set on context or value from context is not available try cf2 from config
-        else{
+        else {
             ds = (DataSource) getConnectionFactory2();
             if (log.isTraceEnabled()) {
-                log.trace("Found datasource 2: "+ ds + " from config. StoreContext: " + ctx);
+                log.trace("Found datasource 2: " + ds + " from config. StoreContext: " + ctx);
             }
         }
 
         // fallback to cf1 / datasource1
         if (ds == null) {
-            if(log.isTraceEnabled()) {
+            if (log.isTraceEnabled()) {
                 log.trace("Trying datasource1");
             }
             return getDataSource(ctx);
@@ -1026,11 +1011,13 @@ public class JDBCConfigurationImpl
             // if no context, default to the global auth info, or the auth info
             // of the first context if none
             user = getConnectionUserName();
-            if (user == null)
+            if (user == null) {
                 user = firstUser;
+            }
             pass = getConnectionPassword();
-            if (pass == null)
+            if (pass == null) {
                 pass = firstPass;
+            }
         } else {
             // use the context's auth info
             user = ctx.getConnectionUserName();
@@ -1057,15 +1044,18 @@ public class JDBCConfigurationImpl
 
     @Override
     protected boolean isInvalidProperty(String propName) {
-        if (super.isInvalidProperty(propName))
+        if (super.isInvalidProperty(propName)) {
             return true;
+        }
 
         // handle openjpa.jdbc.SomeMisspelledProperty, but not
         // openjpa.someotherimplementation.SomeProperty
         String[] prefixes = ProductDerivations.getConfigurationPrefixes();
-        for (String prefix : prefixes)
-            if (propName.toLowerCase(Locale.ENGLISH).startsWith(prefix + ".jdbc"))
+        for (String prefix : prefixes) {
+            if (propName.toLowerCase(Locale.ENGLISH).startsWith(prefix + ".jdbc")) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -1076,8 +1066,9 @@ public class JDBCConfigurationImpl
 
     @Override
     public DBIdentifierUtil getIdentifierUtilInstance() {
-        if (identifierUtilPlugin.get() == null)
+        if (identifierUtilPlugin.get() == null) {
             identifierUtilPlugin.instantiate(DBIdentifierUtil.class, this);
+        }
         return (DBIdentifierUtil) identifierUtilPlugin.get();
     }
 
@@ -1085,5 +1076,4 @@ public class JDBCConfigurationImpl
     public void setIdentifierUtil(DBIdentifierUtil util) {
         identifierUtilPlugin.set(util);
     }
-
 }

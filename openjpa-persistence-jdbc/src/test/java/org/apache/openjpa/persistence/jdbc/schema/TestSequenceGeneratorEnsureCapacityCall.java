@@ -33,7 +33,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.SeqD;
 import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.junit.jupiter.api.Test;
 
-
 class TestSequenceGeneratorEnsureCapacityCall extends TestSQLListenerTestCase {
 
     // class SeqA uses the default sequence factory.
@@ -55,27 +54,28 @@ class TestSequenceGeneratorEnsureCapacityCall extends TestSQLListenerTestCase {
         // do its thing.
         int amountToIncrement = generatorIncrement * 2;
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        //FIXME jthomas
-        //Sequence s = pm.getIdentitySequence(cls);
-        Sequence s =null;
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        // FIXME jthomas
+        // Sequence s = pm.getIdentitySequence(cls);
+        Sequence s = null;
         s.setAllocate(amountToIncrement);
 
         sql.clear();
         for (int i = 0; i < amountToIncrement; i++) {
             s.getIncrement();
-            assertEquals(0, sql.size(), "SQL list should have been empty on sequence"
-                + " fetch #" + i + " of #" + amountToIncrement
-                + ", but contained: " + sql);
+            assertEquals(
+                    0,
+                    sql.size(),
+                    "SQL list should have been empty on sequence"
+                            + " fetch #" + i + " of #" + amountToIncrement
+                            + ", but contained: " + sql);
         }
     }
 
     private Seq seqForClass(Class cls) {
         OpenJPAConfiguration conf = getConfiguration();
-        ClassMetaData meta = conf.getMetaDataRepositoryInstance().getMetaData
-            (cls, null, true);
+        ClassMetaData meta = conf.getMetaDataRepositoryInstance().getMetaData(cls, null, true);
         SequenceMetaData smeta = meta.getIdentitySequenceMetaData();
-        return (smeta == null) ? conf.getSequenceInstance()
-            : smeta.getInstance(null);
+        return (smeta == null) ? conf.getSequenceInstance() : smeta.getInstance(null);
     }
 }

@@ -31,15 +31,11 @@ import org.apache.openjpa.util.CacheMap;
  *
  * @since 0.4.0
  */
-public class ConcurrentDataCache
-    extends AbstractDataCache
-    implements RemoteCommitListener {
+public class ConcurrentDataCache extends AbstractDataCache implements RemoteCommitListener {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ConcurrentDataCache.class);
+    private static final Localizer _loc = Localizer.forPackage(ConcurrentDataCache.class);
 
     private CacheMap _cache;
     private int _cacheSize = Integer.MIN_VALUE;
@@ -109,8 +105,9 @@ public class ConcurrentDataCache
 
     @Override
     public void unpinAll(Class<?> cls, boolean subs) {
-        if (log.isWarnEnabled())
+        if (log.isWarnEnabled()) {
             log.warn(_loc.get("cache-class-unpin-all", getName()));
+        }
         unpinAll(_cache.getPinnedKeys());
     }
 
@@ -175,8 +172,8 @@ public class ConcurrentDataCache
 
     @Override
     protected boolean unpinInternal(Object key) {
-        return _cache.unpin (key);
-	}
+        return _cache.unpin(key);
+    }
 
     @Override
     protected boolean recacheUpdates() {

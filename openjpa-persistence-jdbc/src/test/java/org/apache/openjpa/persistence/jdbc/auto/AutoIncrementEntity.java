@@ -40,5 +40,4 @@ public class AutoIncrementEntity {
     public Integer getId() {
         return id;
     }
-
 }

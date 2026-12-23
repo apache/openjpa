@@ -26,13 +26,12 @@ package org.apache.openjpa.lib.util.collections;
  * @param <V> the type of mapped values
  * @since 3.0
  */
-public final class UnmodifiableOrderedMapIterator<K, V> implements OrderedMapIterator<K, V>,
-        Unmodifiable {
+public final class UnmodifiableOrderedMapIterator<K, V> implements OrderedMapIterator<K, V>, Unmodifiable {
 
     /** The iterator being decorated */
     private final OrderedMapIterator<? extends K, ? extends V> iterator;
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Decorates the specified iterator such that it cannot be modified.
      *
@@ -56,7 +55,7 @@ public final class UnmodifiableOrderedMapIterator<K, V> implements OrderedMapIte
         return new UnmodifiableOrderedMapIterator<>(iterator);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor.
      *
@@ -67,7 +66,7 @@ public final class UnmodifiableOrderedMapIterator<K, V> implements OrderedMapIte
         this.iterator = iterator;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public boolean hasNext() {
         return iterator.hasNext();
@@ -107,5 +106,4 @@ public final class UnmodifiableOrderedMapIterator<K, V> implements OrderedMapIte
     public void remove() {
         throw new UnsupportedOperationException("remove() is not supported");
     }
-
 }

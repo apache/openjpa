@@ -29,15 +29,15 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EMP3_MBI")
+@Table(name = "EMP3_MBI")
 public class Employee3 {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     int empId;
 
     String name;
 
-    @OneToMany(mappedBy="emp")
+    @OneToMany(mappedBy = "emp")
     List<Dependent3> dependents = new ArrayList<>();
 
     public int getEmpId() {
@@ -66,19 +66,36 @@ public class Employee3 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Employee3)) return false;
-        Employee3 e = (Employee3)o;
-        if (empId != e.getEmpId()) return false;
-        if (name != null && !name.equals(e.getName())) return false;
-        if (name == null && e.getName() != null) return false;
-        List<Dependent3> ds0 = e.getDependents();
-        if (ds0 != null && ds0.size() != 0 && dependents == null) return false;
-        if (ds0 == null && dependents != null && dependents.size() != 0)
+        if (o == null) {
             return false;
-        if (ds0 == null && dependents == null) return true;
+        }
+        if (!(o instanceof Employee3)) {
+            return false;
+        }
+        Employee3 e = (Employee3) o;
+        if (empId != e.getEmpId()) {
+            return false;
+        }
+        if (name != null && !name.equals(e.getName())) {
+            return false;
+        }
+        if (name == null && e.getName() != null) {
+            return false;
+        }
+        List<Dependent3> ds0 = e.getDependents();
+        if (ds0 != null && ds0.size() != 0 && dependents == null) {
+            return false;
+        }
+        if (ds0 == null && dependents != null && dependents.size() != 0) {
+            return false;
+        }
+        if (ds0 == null && dependents == null) {
+            return true;
+        }
         if (ds0 != null && dependents != null) {
-            if (ds0.size() != dependents.size()) return false;
+            if (ds0.size() != dependents.size()) {
+                return false;
+            }
         }
         return true;
     }
@@ -88,9 +105,11 @@ public class Employee3 {
         int ret = 0;
         ret = ret * 31 + empId;
         ret = ret * 31 + name.hashCode();
-        if (dependents != null)
-            for (Dependent3 d : dependents)
+        if (dependents != null) {
+            for (Dependent3 d : dependents) {
                 ret = ret * 31 + d.id.hashCode();
+            }
+        }
         return ret;
     }
 }

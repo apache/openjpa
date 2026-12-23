@@ -46,11 +46,11 @@ public class StatusBar extends JPanel implements PropertyChangeListener {
 
         messageText = new JLabel();
 
-        setLayout(new GridLayout(1,0));
+        setLayout(new GridLayout(1, 0));
         add(messageText);
         add(Box.createHorizontalGlue());
         add(memoryBar);
-        add(new JLabel("Total " + (Runtime.getRuntime().maxMemory()/1000000) + "MB"));
+        add(new JLabel("Total " + (Runtime.getRuntime().maxMemory() / 1000000) + "MB"));
         add(progressBar);
         MemoryDisplay memory = new MemoryDisplay(memoryBar);
         new Timer(100, memory).start();
@@ -84,10 +84,9 @@ public class StatusBar extends JPanel implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if ("progress".equals(evt.getPropertyName())) {
-            progressBar.setValue((Integer)evt.getNewValue());
+            progressBar.setValue((Integer) evt.getNewValue());
         }
     }
-
 
     public void stopTimer() {
         if (task != null) {
@@ -108,9 +107,10 @@ public class StatusBar extends JPanel implements PropertyChangeListener {
         private int _interval = 100;
 
         public TaskProgress(long total, int interval) {
-            _total    = Math.max(total, 1);
+            _total = Math.max(total, 1);
             _interval = Math.max(interval, 1);
         }
+
         @Override
         public Void doInBackground() {
             startTimeInMillis = System.currentTimeMillis();
@@ -119,7 +119,7 @@ public class StatusBar extends JPanel implements PropertyChangeListener {
             while (current < endTimeInMillis && !isCancelled()) {
                 try {
                     current = System.currentTimeMillis();
-                    int pctComplete = (int)((100*(current - startTimeInMillis))/_total);
+                    int pctComplete = (int) ((100 * (current - startTimeInMillis)) / _total);
                     setProgress(pctComplete);
                     Thread.sleep(_interval);
                 } catch (InterruptedException ignore) {
@@ -131,32 +131,33 @@ public class StatusBar extends JPanel implements PropertyChangeListener {
 
     public class MemoryDisplay implements ActionListener {
         JProgressBar bar;
+
         public MemoryDisplay(JProgressBar bar) {
             this.bar = bar;
             bar.setStringPainted(true);
             bar.setMinimum(0);
             bar.setMaximum(100);
         }
+
         @Override
         public void actionPerformed(ActionEvent e) {
             Runtime jvm = Runtime.getRuntime();
             long totalMemory = jvm.totalMemory();
-            long usedMemory = totalMemory-jvm.freeMemory();
-            int usedPct = (int)((100*usedMemory)/totalMemory);
+            long usedMemory = totalMemory - jvm.freeMemory();
+            int usedPct = (int) ((100 * usedMemory) / totalMemory);
             bar.setForeground(getColor(usedPct));
             bar.setValue(usedPct);
             bar.setString(usedPct + "% (" + mb(usedMemory) + "/" + mb(totalMemory) + "MB) ");
         }
 
         private long mb(long m) {
-            return m/1000000;
+            return m / 1000000;
         }
 
         Color getColor(int pct) {
-            int red = 255*pct/100;
-            int green = 255*(100-pct)/100;
+            int red = 255 * pct / 100;
+            int green = 255 * (100 - pct) / 100;
             return new Color(red, green, 0);
         }
     }
-
 }

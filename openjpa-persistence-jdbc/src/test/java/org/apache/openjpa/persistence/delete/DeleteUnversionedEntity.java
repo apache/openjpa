@@ -31,8 +31,7 @@ public class DeleteUnversionedEntity {
 
     private String name;
 
-    protected DeleteUnversionedEntity() {
-    }
+    protected DeleteUnversionedEntity() {}
 
     public DeleteUnversionedEntity(int id, String name) {
         this.id = id;

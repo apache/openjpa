@@ -33,10 +33,10 @@ public class HandlerToHandlerMapInstance {
     private int id;
 
     @PersistentMap
-    @ContainerTable(name="NONSTD_MAPPING_MAP")
-    private Map<String,String> map = new HashMap<>();
+    @ContainerTable(name = "NONSTD_MAPPING_MAP")
+    private Map<String, String> map = new HashMap<>();
 
-    public Map<String,String> getMap() {
+    public Map<String, String> getMap() {
         return map;
     }
 }

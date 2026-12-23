@@ -106,11 +106,12 @@ class TestRedefineLoadedUnenhancedClass {
          */
         static String[] inMemoryDatabase() {
             if (isPresent("org.apache.derby.jdbc.EmbeddedDriver")) {
-                return new String[] { "org.apache.derby.jdbc.EmbeddedDriver",
-                    "jdbc:derby:memory:openjpa-redefine-loaded;create=true" };
+                return new String[] {
+                    "org.apache.derby.jdbc.EmbeddedDriver", "jdbc:derby:memory:openjpa-redefine-loaded;create=true"
+                };
             }
             if (isPresent("org.h2.Driver")) {
-                return new String[] { "org.h2.Driver", "jdbc:h2:mem:openjpa-redefine-loaded;DB_CLOSE_DELAY=-1" };
+                return new String[] {"org.h2.Driver", "jdbc:h2:mem:openjpa-redefine-loaded;DB_CLOSE_DELAY=-1"};
             }
             return null;
         }
@@ -172,7 +173,8 @@ class TestRedefineLoadedUnenhancedClass {
 
             // register the class transformers of the persistence unit like a container does
             OpenJPAConfiguration conf = OpenJPAPersistence.cast(emf).getConfiguration();
-            Instrumentation inst = InstrumentationFactory.getInstrumentation(conf.getLog(OpenJPAConfiguration.LOG_ENHANCE));
+            Instrumentation inst =
+                    InstrumentationFactory.getInstrumentation(conf.getLog(OpenJPAConfiguration.LOG_ENHANCE));
             if (inst == null) {
                 System.out.println("no instrumentation available");
                 System.exit(1);
@@ -184,8 +186,9 @@ class TestRedefineLoadedUnenhancedClass {
             for (ClassTransformer transformer : transformers) {
                 inst.addTransformer(new ClassFileTransformer() {
                     @Override
-                    public byte[] transform(ClassLoader loader, String className, Class<?> redef,
-                        ProtectionDomain domain, byte[] bytes) throws IllegalClassFormatException {
+                    public byte[] transform(
+                            ClassLoader loader, String className, Class<?> redef, ProtectionDomain domain, byte[] bytes)
+                            throws IllegalClassFormatException {
                         try {
                             return transformer.transform(loader, className, redef, domain, bytes);
                         } catch (TransformerException e) {
@@ -213,7 +216,7 @@ class TestRedefineLoadedUnenhancedClass {
                 UnenhancedRedefinedMovie found = em.find(UnenhancedRedefinedMovie.class, 1L);
                 if (found == null || !"Pulp Fiction".equals(found.getTitle()) || found.getYear() != 1994) {
                     System.out.println("change of the managed instance was not stored: "
-                        + (found == null ? null : found.getTitle() + " " + found.getYear()));
+                            + (found == null ? null : found.getTitle() + " " + found.getYear()));
                     System.exit(1);
                 }
                 em.close();

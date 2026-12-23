@@ -58,20 +58,22 @@ public class ModInstanceCallbackTests {
 
     @Column(length = 35)
     private String stringField = null;
+
     @Basic
     private int intField = 0;
+
     @Basic
     private int nonDFGField = 0;
 
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ModRuntimeTest1 oneOne = null;
 
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ModInstanceCallbackTests rel;
+
     private transient Object relId;
 
-    public ModInstanceCallbackTests() {
-    }
+    public ModInstanceCallbackTests() {}
 
     public ModInstanceCallbackTests(String stringField, int intField) {
         this.stringField = stringField;
@@ -119,8 +121,9 @@ public class ModInstanceCallbackTests {
         postLoadInvocations++;
 
         postLoadCalled = true;
-        if (nonNullString == null)
+        if (nonNullString == null) {
             throw new IllegalStateException();
+        }
     }
 
     public void jdoPreClear() {
@@ -138,24 +141,26 @@ public class ModInstanceCallbackTests {
 
         // ensure that whenever this object is persisted,
         // nonNullString is, in fact, not null.
-        if (nonNullString == null)
+        if (nonNullString == null) {
             nonNullString = "** this string is not null **";
+        }
 
         // assign new value to relation; should get persisted
-        if ("bar".equals(stringField))
+        if ("bar".equals(stringField)) {
             oneOne = new ModRuntimeTest1("jdoPreStore", 100);
+        }
         if (relId != null) {
             ModInstanceCallbackTests rel = (ModInstanceCallbackTests)
-                OpenJPAPersistence.getEntityManager(this)
-                    .find(ModInstanceCallbackTests.class, relId);
+                    OpenJPAPersistence.getEntityManager(this).find(ModInstanceCallbackTests.class, relId);
             rel.setRel(this);
             rel.setIntField(8888);
         }
 
         if (flushInPreStore) {
             OpenJPAEntityManager pm = OpenJPAPersistence.getEntityManager(this);
-            if (pm != null)
+            if (pm != null) {
                 pm.flush();
+            }
         }
     }
 

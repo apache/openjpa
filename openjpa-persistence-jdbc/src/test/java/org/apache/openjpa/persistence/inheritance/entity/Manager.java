@@ -35,7 +35,7 @@ import jakarta.persistence.OneToMany;
 @Entity
 @DiscriminatorValue("3")
 public class Manager extends FTEmployee {
-    @OneToMany(mappedBy="manager")
+    @OneToMany(mappedBy = "manager")
     private List<Employee> managesList;
 
     public List<Employee> getManagesList() {
@@ -47,5 +47,4 @@ public class Manager extends FTEmployee {
         String str = super.toString();
         return "Manager " + str;
     }
-
 }

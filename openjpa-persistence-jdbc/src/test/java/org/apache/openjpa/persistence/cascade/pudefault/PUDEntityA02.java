@@ -67,9 +67,6 @@ public class PUDEntityA02 {
 
     @Override
     public String toString() {
-        return "PUDEntityA02 [id=" + id + ", strData=" + strData + ", emb="
-            + emb + "]";
+        return "PUDEntityA02 [id=" + id + ", strData=" + strData + ", emb=" + emb + "]";
     }
-
-
 }

@@ -27,8 +27,14 @@ import org.apache.openjpa.event.PostDeleteListener;
 import org.apache.openjpa.event.PostPersistListener;
 import org.apache.openjpa.event.StoreListener;
 
-public class PerInstanceListener implements PersistListener, DeleteListener, DirtyListener,
-        LoadListener, StoreListener, PostPersistListener, PostDeleteListener {
+public class PerInstanceListener
+        implements PersistListener,
+                DeleteListener,
+                DirtyListener,
+                LoadListener,
+                StoreListener,
+                PostPersistListener,
+                PostDeleteListener {
 
     int beforeStore;
     int afterStore;

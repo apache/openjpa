@@ -49,5 +49,4 @@ public class EmptyOrderedMapIterator<K, V> extends AbstractEmptyMapIterator<K, V
     protected EmptyOrderedMapIterator() {
         super();
     }
-
 }

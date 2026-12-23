@@ -54,8 +54,7 @@ public class Test2EJBConcurrency extends AbstractTestCase {
      * Test optimistic concurrency.
      */
     @Test
-    void optConcurrency1()
-        throws Exception {
+    void optConcurrency1() throws Exception {
         EntityManager em1 = currentEntityManager();
         startTx(em1);
 
@@ -65,28 +64,23 @@ public class Test2EJBConcurrency extends AbstractTestCase {
         Entity1 b1 = (Entity1) em1.find(Entity1.class, 3);
         b1.setStringField("STRING2");
         endTx(em1);
-        assertEquals("STRING2", b1.getStringField(),
-            "b1.getstringField is not STRING2 as exp.");
+        assertEquals("STRING2", b1.getStringField(), "b1.getstringField is not STRING2 as exp.");
 
         Entity1 b2 = (Entity1) em2.find(Entity1.class, 3);
-        assertEquals("STRING2", b2.getStringField(),
-            "b2.getstringField is not STRING2 as exp.");
+        assertEquals("STRING2", b2.getStringField(), "b2.getstringField is not STRING2 as exp.");
         b2.setStringField("STRING3");
         endTx(em2);
-        assertEquals("STRING3", b2.getStringField(),
-            "b2.getstringField is not STRING3 as exp.");
+        assertEquals("STRING3", b2.getStringField(), "b2.getstringField is not STRING3 as exp.");
 
         startTx(em1);
         b1 = (Entity1) em1.find(Entity1.class, 3);
         em1.refresh(b1);
-        assertEquals("STRING2", b1.getStringField(),
-            "b1.getstringField is not STRING3 as exp.");
+        assertEquals("STRING2", b1.getStringField(), "b1.getstringField is not STRING3 as exp.");
         b1.setStringField("STRING4");
         endTx(em1);
 
         b2 = (Entity1) em2.find(Entity1.class, 3);
-        assertEquals("STRING3", b2.getStringField(),
-            "b2.getstringField is not STRING3 as exp.");
+        assertEquals("STRING3", b2.getStringField(), "b2.getstringField is not STRING3 as exp.");
 
         endEm(em1);
         endEm(em2);
@@ -95,51 +89,50 @@ public class Test2EJBConcurrency extends AbstractTestCase {
     /**
      *	Test optimistic concurrency.
      */
-//	@Test void optConcurrency2 ()
-//		throws Exception
-//	{
-//		EntityManager em1 = currentEntityManager();
-//		startTx(em1);
-//
-//		EntityManager em2 = currentEntityManager();
-//		startTx(em2);
-//
-//		Entity1 b1 = (Entity1) em1.find (Entity1.class, 3);
-//		Entity1 b2 = (Entity1) em2.find (Entity1.class, 3);
-//
-//      assertEquals("b1.getstringField is not STRING as exp.", "STRING",
-//          b1.getStringField());
-//      assertEquals("b2.getstringField is not STRING as exp.", "STRING",
-//          b2.getStringField());
-//
-//		b1.setStringField("STRING2");
-//		endTx(em1);
-//      assertEquals("b1.getstringField is not STRING as exp.", "STRING2",
-//          b1.getStringField());
-//
-//      assertEquals("b2.getstringField is not STRING as exp.", "STRING",
-//          b2.getStringField());
-//		b2.setStringField("STRING3");
-//
-//		try
-//		{
-//			endTx(em2);
-//			fail ("OL Violation");
-//		}
-//		catch (Exception ole)
-//		{
-//			// expected
-//		}
-//
-//		rollbackTx(em2);
-//
-//
-//    	b2 = (Entity1) em2.find (Entity1.class, 3);
-//      assertEquals ("b2.getstringField is not STRING2 as exp.", "STRING2",
-//          b2.getStringField ());
-//
-//		endEm(em1);
-//		endEm(em2);
-//	}
+    //	@Test void optConcurrency2 ()
+    //		throws Exception
+    //	{
+    //		EntityManager em1 = currentEntityManager();
+    //		startTx(em1);
+    //
+    //		EntityManager em2 = currentEntityManager();
+    //		startTx(em2);
+    //
+    //		Entity1 b1 = (Entity1) em1.find (Entity1.class, 3);
+    //		Entity1 b2 = (Entity1) em2.find (Entity1.class, 3);
+    //
+    //      assertEquals("b1.getstringField is not STRING as exp.", "STRING",
+    //          b1.getStringField());
+    //      assertEquals("b2.getstringField is not STRING as exp.", "STRING",
+    //          b2.getStringField());
+    //
+    //		b1.setStringField("STRING2");
+    //		endTx(em1);
+    //      assertEquals("b1.getstringField is not STRING as exp.", "STRING2",
+    //          b1.getStringField());
+    //
+    //      assertEquals("b2.getstringField is not STRING as exp.", "STRING",
+    //          b2.getStringField());
+    //		b2.setStringField("STRING3");
+    //
+    //		try
+    //		{
+    //			endTx(em2);
+    //			fail ("OL Violation");
+    //		}
+    //		catch (Exception ole)
+    //		{
+    //			// expected
+    //		}
+    //
+    //		rollbackTx(em2);
+    //
+    //
+    //    	b2 = (Entity1) em2.find (Entity1.class, 3);
+    //      assertEquals ("b2.getstringField is not STRING2 as exp.", "STRING2",
+    //          b2.getStringField ());
+    //
+    //		endEm(em1);
+    //		endEm(em2);
+    //	}
 }
-

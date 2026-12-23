@@ -40,8 +40,7 @@ class TestRelationToUnlistedClass extends SingleEMFTestCase {
             emf.createEntityManager().close();
             fail("should not be able to initialize system");
         } catch (Exception e) {
-            assertTrue(e.getMessage().startsWith(
-                "The following classes were not specified"));
+            assertTrue(e.getMessage().startsWith("The following classes were not specified"));
         }
     }
 }

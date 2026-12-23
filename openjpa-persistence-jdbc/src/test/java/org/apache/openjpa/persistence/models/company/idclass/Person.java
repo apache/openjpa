@@ -28,8 +28,8 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.models.company.IAddress;
 import org.apache.openjpa.persistence.models.company.IPerson;
 
-@Entity(name="IDC_Person")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Entity(name = "IDC_Person")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public abstract class Person implements IPerson {
     private static int ids = 1;
 
@@ -55,7 +55,6 @@ public abstract class Person implements IPerson {
         return this.firstName;
     }
 
-
     @Override
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -65,7 +64,6 @@ public abstract class Person implements IPerson {
     public String getLastName() {
         return this.lastName;
     }
-
 
     @Override
     public void setHomeAddress(IAddress homeAddress) {

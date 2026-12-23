@@ -42,9 +42,7 @@ class TestHintedQuery extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
-                TimeKeeper.class);
+        super.setUp(CLEAR_TABLES, "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)", TimeKeeper.class);
     }
 
     @Test
@@ -68,8 +66,7 @@ class TestHintedQuery extends SQLListenerTestCase {
 
         // The dictionaries the hints are meant for should use the hints.
         // Other dictionaries should ignore them.
-        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         if (dict instanceof MariaDBDictionary) {
             assertContainsSQL("SELECT " + mariadbHint + " ");
             return;

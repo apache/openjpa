@@ -18,18 +18,11 @@
  */
 package org.apache.openjpa.jdbc.kernel.exps;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
-
-import org.apache.openjpa.kernel.Filters;
-
 /**
  * Sign value.
  */
-public class Sign
-    extends UnaryOp {
+public class Sign extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -54,4 +47,3 @@ public class Sign
         return Val.SIGN_VAL;
     }
 }
-

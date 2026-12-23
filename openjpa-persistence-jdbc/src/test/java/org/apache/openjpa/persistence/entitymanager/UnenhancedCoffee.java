@@ -35,8 +35,7 @@ public class UnenhancedCoffee implements java.io.Serializable {
     private String brandName;
     private Float price;
 
-    public UnenhancedCoffee() {
-    }
+    public UnenhancedCoffee() {}
 
     public UnenhancedCoffee(Integer id, String brandName, float price) {
         this.id = id;
@@ -74,7 +73,6 @@ public class UnenhancedCoffee implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "UnenhancedCoffee[id=" + id + ", brandName=" + brandName
-            + ", price=" + price + "]";
+        return "UnenhancedCoffee[id=" + id + ", brandName=" + brandName + ", price=" + price + "]";
     }
 }

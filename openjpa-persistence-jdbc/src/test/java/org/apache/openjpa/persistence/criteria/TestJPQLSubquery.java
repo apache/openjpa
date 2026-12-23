@@ -60,20 +60,21 @@ class TestJPQLSubquery extends CriteriaTest {
     private String avg(String column) {
         DBDictionary dict = getDictionary();
         return dict.requiresCastForAverage
-            ? "AVG(CAST(" + column + " AS " + dict.doubleTypeName + "))" : "AVG(" + column + ")";
+                ? "AVG(CAST(" + column + " AS " + dict.doubleTypeName + "))"
+                : "AVG(" + column + ")";
     }
 
     @Test
     void subqueries1() {
         String jpql = "SELECT goodCustomer FROM Customer goodCustomer WHERE "
-            + "goodCustomer.balanceOwed < (SELECT AVG(c.balanceOwed) "
-            + " FROM Customer c)";
+                + "goodCustomer.balanceOwed < (SELECT AVG(c.balanceOwed) "
+                + " FROM Customer c)";
         String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, "
-            + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, "
-            + "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, t0.status "
-            + "FROM CR_CUST t0 LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
-            + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
-            + "WHERE (t0.balanceOwed < (SELECT " + avg("t1.balanceOwed") + " FROM CR_CUST t1))";
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, "
+                + "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, t0.status "
+                + "FROM CR_CUST t0 LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
+                + "WHERE (t0.balanceOwed < (SELECT " + avg("t1.balanceOwed") + " FROM CR_CUST t1))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -82,8 +83,7 @@ class TestJPQLSubquery extends CriteriaTest {
         q.select(goodCustomer);
         Subquery<Double> sq = q.subquery(Double.class);
         Root<Customer> c = sq.from(Customer.class);
-        q.where(cb.lt(goodCustomer.get(Customer_.balanceOwed), sq
-                .select(cb.avg(c.get(Customer_.balanceOwed)))));
+        q.where(cb.lt(goodCustomer.get(Customer_.balanceOwed), sq.select(cb.avg(c.get(Customer_.balanceOwed)))));
 
         assertEquivalence(q, jpql);
     }
@@ -91,22 +91,22 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries2() {
         String jpql = "SELECT DISTINCT emp FROM Employee emp WHERE EXISTS ("
-            + "SELECT spouseEmp FROM Employee spouseEmp WHERE spouseEmp ="
-            + " emp.spouse)";
+                + "SELECT spouseEmp FROM Employee spouseEmp WHERE spouseEmp ="
+                + " emp.spouse)";
         String expectedSQL = "SELECT t1.empId, t1.EMP_TYPE, t2.id, t2.city, t2.country, t2.county, t2.state, "
-            + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t4.deptNo, "
-            + "t4.name, t5.id, t5.annualMiles, t5.name, t6.id, t7.deptNo, t7.name, t6.name, t6.salary, t1.name, "
-            + "t1.rating, t1.salary, t8.empId, t8.EMP_TYPE, t8.ADDRESS_ID, t8.DEPARTMENT_DEPTNO, "
-            + "t8.FREQUENTFLIERPLAN_ID, "
-            + "t8.MANAGER_ID, t8.name, t8.rating, t8.salary, t8.hireDate, t1.hireDate "
-            + "FROM CR_EMP t1 LEFT OUTER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
-            + "LEFT OUTER JOIN CR_DEPT t4 ON t1.DEPARTMENT_DEPTNO = t4.deptNo "
-            + "LEFT OUTER JOIN FrequentFlierPlan t5 ON t1.FREQUENTFLIERPLAN_ID = t5.id "
-            + "LEFT OUTER JOIN CR_MGR t6 ON t1.MANAGER_ID = t6.id "
-            + "LEFT OUTER JOIN CR_EMP t8 ON t1.SPOUSE_EMPID = t8.empId "
-            + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
-            + "LEFT OUTER JOIN CR_DEPT t7 ON t6.DEPARTMENT_DEPTNO = t7.deptNo "
-            + "WHERE (EXISTS (SELECT t0.empId FROM CR_EMP t0 WHERE (t0.empId = t1.SPOUSE_EMPID)))";
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t4.deptNo, "
+                + "t4.name, t5.id, t5.annualMiles, t5.name, t6.id, t7.deptNo, t7.name, t6.name, t6.salary, t1.name, "
+                + "t1.rating, t1.salary, t8.empId, t8.EMP_TYPE, t8.ADDRESS_ID, t8.DEPARTMENT_DEPTNO, "
+                + "t8.FREQUENTFLIERPLAN_ID, "
+                + "t8.MANAGER_ID, t8.name, t8.rating, t8.salary, t8.hireDate, t1.hireDate "
+                + "FROM CR_EMP t1 LEFT OUTER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CR_DEPT t4 ON t1.DEPARTMENT_DEPTNO = t4.deptNo "
+                + "LEFT OUTER JOIN FrequentFlierPlan t5 ON t1.FREQUENTFLIERPLAN_ID = t5.id "
+                + "LEFT OUTER JOIN CR_MGR t6 ON t1.MANAGER_ID = t6.id "
+                + "LEFT OUTER JOIN CR_EMP t8 ON t1.SPOUSE_EMPID = t8.empId "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
+                + "LEFT OUTER JOIN CR_DEPT t7 ON t6.DEPARTMENT_DEPTNO = t7.deptNo "
+                + "WHERE (EXISTS (SELECT t0.empId FROM CR_EMP t0 WHERE (t0.empId = t1.SPOUSE_EMPID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -124,22 +124,22 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries3() {
         String jpql = "SELECT emp FROM Employee emp WHERE emp.salary > ALL ("
-            + "SELECT m.salary FROM Manager m WHERE m.department = "
-            + "emp.department)";
+                + "SELECT m.salary FROM Manager m WHERE m.department = "
+                + "emp.department)";
         String expectedSQL = "SELECT t0.empId, t0.EMP_TYPE, t2.id, t2.city, t2.country, t2.county, t2.state, "
-            + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t4.deptNo, "
-            + "t4.name, t5.id, t5.annualMiles, t5.name, t6.id, t7.deptNo, t7.name, t6.name, t6.salary, t0.name, "
-            + "t0.rating, t0.salary, t8.empId, t8.EMP_TYPE, t8.ADDRESS_ID, t8.DEPARTMENT_DEPTNO, "
-            + "t8.FREQUENTFLIERPLAN_ID, t8.MANAGER_ID, t8.name, t8.rating, t8.salary, t8.hireDate, t0.hireDate "
-            + "FROM CR_EMP t0 LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
-            + "LEFT OUTER JOIN CR_DEPT t4 ON t0.DEPARTMENT_DEPTNO = t4.deptNo "
-            + "LEFT OUTER JOIN FrequentFlierPlan t5 ON t0.FREQUENTFLIERPLAN_ID = t5.id "
-            + "LEFT OUTER JOIN CR_MGR t6 ON t0.MANAGER_ID = t6.id "
-            + "LEFT OUTER JOIN CR_EMP t8 ON t0.SPOUSE_EMPID = t8.empId "
-            + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
-            + "LEFT OUTER JOIN CR_DEPT t7 ON t6.DEPARTMENT_DEPTNO = t7.deptNo "
-            + "WHERE (t0.salary > ALL (SELECT t1.salary "
-            + "FROM CR_MGR t1 WHERE (t1.DEPARTMENT_DEPTNO = t0.DEPARTMENT_DEPTNO)))";
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t4.deptNo, "
+                + "t4.name, t5.id, t5.annualMiles, t5.name, t6.id, t7.deptNo, t7.name, t6.name, t6.salary, t0.name, "
+                + "t0.rating, t0.salary, t8.empId, t8.EMP_TYPE, t8.ADDRESS_ID, t8.DEPARTMENT_DEPTNO, "
+                + "t8.FREQUENTFLIERPLAN_ID, t8.MANAGER_ID, t8.name, t8.rating, t8.salary, t8.hireDate, t0.hireDate "
+                + "FROM CR_EMP t0 LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CR_DEPT t4 ON t0.DEPARTMENT_DEPTNO = t4.deptNo "
+                + "LEFT OUTER JOIN FrequentFlierPlan t5 ON t0.FREQUENTFLIERPLAN_ID = t5.id "
+                + "LEFT OUTER JOIN CR_MGR t6 ON t0.MANAGER_ID = t6.id "
+                + "LEFT OUTER JOIN CR_EMP t8 ON t0.SPOUSE_EMPID = t8.empId "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
+                + "LEFT OUTER JOIN CR_DEPT t7 ON t6.DEPARTMENT_DEPTNO = t7.deptNo "
+                + "WHERE (t0.salary > ALL (SELECT t1.salary "
+                + "FROM CR_MGR t1 WHERE (t1.DEPARTMENT_DEPTNO = t0.DEPARTMENT_DEPTNO)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -157,16 +157,15 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries4() {
-        String jpql = "SELECT c FROM Customer c WHERE "
-            + "(SELECT COUNT(o) FROM c.orders o) > 10";
+        String jpql = "SELECT c FROM Customer c WHERE " + "(SELECT COUNT(o) FROM c.orders o) > 10";
         String expectedSQL = "SELECT t0.id, t0.accountNum, t3.id, t3.city, t3.country, t3.county, t3.state, "
-            + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
-            + "t0.balanceOwed, t0.creditRating, "
-            + "t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, t0.status "
-            + "FROM CR_CUST t0 LEFT OUTER JOIN CR_ADDR t3 ON t0.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
-            + "WHERE ((SELECT COUNT(t2.id) FROM CR_ODR t1, CR_ODR t2 WHERE (t1.id = t2.id) AND "
-            + "(t0.id = t1.CUSTOMER_ID)) > ?)";
+                + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
+                + "t0.balanceOwed, t0.creditRating, "
+                + "t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, t0.status "
+                + "FROM CR_CUST t0 LEFT OUTER JOIN CR_ADDR t3 ON t0.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
+                + "WHERE ((SELECT COUNT(t2.id) FROM CR_ODR t1, CR_ODR t2 WHERE (t1.id = t2.id) AND "
+                + "(t0.id = t1.CUSTOMER_ID)) > ?)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -184,14 +183,14 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries4a() {
         String jpql = "SELECT c FROM Customer c WHERE "
-            + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o WHERE c = c1) > 10";
+                + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o WHERE c = c1) > 10";
         String expectedSQL = "SELECT t2.id, t2.accountNum, t3.id, t3.city, t3.country, t3.county, t3.state, "
-            + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
-            + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
-            + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
-            + "WHERE ((SELECT COUNT(t1.id) "
-            + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t2.id = t0.id)) > ?)";
+                + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
+                + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
+                + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
+                + "WHERE ((SELECT COUNT(t1.id) "
+                + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t2.id = t0.id)) > ?)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -210,15 +209,15 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries4b() {
         String jpql = "SELECT c FROM Customer c WHERE "
-            + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o WHERE c.id = c1.id) > 10";
+                + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o WHERE c.id = c1.id) > 10";
 
         String expectedSQL = "SELECT t2.id, t2.accountNum, t3.id, t3.city, t3.country, t3.county, t3.state, "
-            + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
-            + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
-            + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
-            + "WHERE ((SELECT COUNT(t1.id) "
-            + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t2.id = t0.id)) > ?)";
+                + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
+                + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
+                + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
+                + "WHERE ((SELECT COUNT(t1.id) "
+                + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t2.id = t0.id)) > ?)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -236,14 +235,13 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries4c() {
-        String jpql = "SELECT c FROM Customer c WHERE "
-            + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o) > 10";
+        String jpql = "SELECT c FROM Customer c WHERE " + "(SELECT COUNT(o) FROM Customer c1 JOIN c1.orders o) > 10";
         String expectedSQL = "SELECT t2.id, t2.accountNum, t3.id, t3.city, t3.country, t3.county, t3.state, "
-            + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
-            + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
-            + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
-            + "WHERE ((SELECT COUNT(t1.id) FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID) > ?)";
+                + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
+                + "t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, t2.name, t2.status "
+                + "FROM CR_CUST t2 LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID "
+                + "WHERE ((SELECT COUNT(t1.id) FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID) > ?)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -261,21 +259,21 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries4d() {
         String jpql = "SELECT c FROM Customer c WHERE (SELECT COUNT(o) "
-            + "FROM Customer c1 JOIN c1.orders o WHERE c.address.county = c1.address.county) > 10";
+                + "FROM Customer c1 JOIN c1.orders o WHERE c.address.county = c1.address.county) > 10";
 
         String expectedSQL = "SELECT t2.id, t2.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, "
-            + "t5.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, "
-            + "t2.name, t2.status "
-            + "FROM CR_CUST t2 "
-            + "INNER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t2.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
-            + "WHERE ((SELECT COUNT(t1.id) "
-            + "FROM CR_CUST t0 "
-            + "INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
-            + "INNER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
-            + "WHERE (t3.county = t4.county)) > ?)";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, "
+                + "t5.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, t2.lastName, "
+                + "t2.name, t2.status "
+                + "FROM CR_CUST t2 "
+                + "INNER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t2.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
+                + "WHERE ((SELECT COUNT(t1.id) "
+                + "FROM CR_CUST t0 "
+                + "INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
+                + "INNER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
+                + "WHERE (t3.county = t4.county)) > ?)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -285,8 +283,9 @@ class TestJPQLSubquery extends CriteriaTest {
         Subquery<Long> sq = q.subquery(Long.class);
         Root<Customer> c1 = sq.from(Customer.class);
         Join<Customer, Order> o = c1.join(Customer_.orders);
-        sq.where(cb.equal(c.get(Customer_.address).get(Address_.county),
-            c1.get(Customer_.address).get(Address_.county)));
+        sq.where(cb.equal(
+                c.get(Customer_.address).get(Address_.county),
+                c1.get(Customer_.address).get(Address_.county)));
         q.where(cb.gt(sq.select(cb.count(o)), 10));
 
         assertEquivalence(q, jpql);
@@ -294,15 +293,14 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries4e() {
-        String jpql = "SELECT c FROM Customer c WHERE EXISTS "
-            + "(SELECT o.id FROM Order o WHERE o.customer = c)";
-        String expectedSQL = "SELECT t1.id, t1.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, " +
-        "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t1.balanceOwed, " +
-        "t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, t1.status " +
-        "FROM CR_CUST t1 " +
-        "LEFT OUTER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id " +
-        "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE " +
-        "(EXISTS (SELECT t0.id FROM CR_ODR t0 WHERE (t0.CUSTOMER_ID = t1.id)))";
+        String jpql = "SELECT c FROM Customer c WHERE EXISTS " + "(SELECT o.id FROM Order o WHERE o.customer = c)";
+        String expectedSQL = "SELECT t1.id, t1.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, "
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, t1.balanceOwed, "
+                + "t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, t1.status "
+                + "FROM CR_CUST t1 "
+                + "LEFT OUTER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE "
+                + "(EXISTS (SELECT t0.id FROM CR_ODR t0 WHERE (t0.CUSTOMER_ID = t1.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -316,23 +314,22 @@ class TestJPQLSubquery extends CriteriaTest {
         q.where(cb.exists(sq));
 
         assertEquivalence(q, jpql);
-
     }
 
     @Test
     void subqueries5() {
-        String jpql = "SELECT o FROM Order o WHERE 10000 < ALL ("
-            + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o WHERE 10000 < ALL (" + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
         String expectedSQL = "SELECT t3.id, t3.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t3.delivered, t3.name, t3.orderTs, t3.quantity, t3.totalCost "
-            + "FROM CR_ODR t3 LEFT OUTER JOIN CR_CUST t4 ON t3.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
-            + "WHERE (? < ALL (SELECT t2.balance FROM CR_CUST t0 INNER JOIN CR_CUST_CR_ACCT t1 ON "
-            + "t0.id = t1.CUSTOMER_ID INNER JOIN CR_ACCT t2 ON t1.ACCOUNTS_ID = t2.id "
-            + "WHERE (t3.CUSTOMER_ID = t0.id)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t3.delivered, t3.name, t3.orderTs, t3.quantity, t3.totalCost "
+                + "FROM CR_ODR t3 LEFT OUTER JOIN CR_CUST t4 ON t3.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
+                + "WHERE (? < ALL (SELECT t2.balance FROM CR_CUST t0 INNER JOIN CR_CUST_CR_ACCT t1 ON "
+                + "t0.id = t1.CUSTOMER_ID INNER JOIN CR_ACCT t2 ON t1.ACCOUNTS_ID = t2.id "
+                + "WHERE (t3.CUSTOMER_ID = t0.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -341,8 +338,8 @@ class TestJPQLSubquery extends CriteriaTest {
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o1 = sq.correlate(o);
-        Join<Order,Customer> c = o1.join(Order_.customer);
-        ListJoin<Customer,Account> a = c.join(Customer_.accounts);
+        Join<Order, Customer> c = o1.join(Order_.customer);
+        ListJoin<Customer, Account> a = c.join(Customer_.accounts);
         sq.select(a.get(Account_.balance));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
 
@@ -351,18 +348,18 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries5a() {
-        String jpql = "SELECT o FROM Order o WHERE o.name = SOME ("
-            + "SELECT a.name FROM o.customer c JOIN c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o WHERE o.name = SOME (" + "SELECT a.name FROM o.customer c JOIN c.accounts a)";
         String expectedSQL = "SELECT t3.id, t3.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t3.delivered, t3.name, t3.orderTs, t3.quantity, t3.totalCost "
-            + "FROM CR_ODR t3 LEFT OUTER JOIN CR_CUST t4 ON t3.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
-            + "WHERE (t3.name = ANY (SELECT t2.name "
-            + "FROM CR_CUST t0 INNER JOIN CR_CUST_CR_ACCT t1 ON t0.id = t1.CUSTOMER_ID "
-            + "INNER JOIN CR_ACCT t2 ON t1.ACCOUNTS_ID = t2.id WHERE (t3.CUSTOMER_ID = t0.id)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t3.delivered, t3.name, t3.orderTs, t3.quantity, t3.totalCost "
+                + "FROM CR_ODR t3 LEFT OUTER JOIN CR_CUST t4 ON t3.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID "
+                + "WHERE (t3.name = ANY (SELECT t2.name "
+                + "FROM CR_CUST t0 INNER JOIN CR_CUST_CR_ACCT t1 ON t0.id = t1.CUSTOMER_ID "
+                + "INNER JOIN CR_ACCT t2 ON t1.ACCOUNTS_ID = t2.id WHERE (t3.CUSTOMER_ID = t0.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -371,8 +368,8 @@ class TestJPQLSubquery extends CriteriaTest {
         q.select(o);
         Subquery<String> sq = q.subquery(String.class);
         Root<Order> o1 = sq.correlate(o);
-        Join<Order,Customer> c = o1.join(Order_.customer);
-        ListJoin<Customer,Account> a = c.join(Customer_.accounts);
+        Join<Order, Customer> c = o1.join(Order_.customer);
+        ListJoin<Customer, Account> a = c.join(Customer_.accounts);
         sq.select(a.get(Account_.name));
         q.where(cb.equal(o.get(Order_.name), cb.some(sq)));
 
@@ -381,28 +378,28 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries6() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-            + "ALL (SELECT a.balance FROM c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < " + "ALL (SELECT a.balance FROM c.accounts a)";
         String expectedSQL = "SELECT t0.id, t0.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
-            + "SELECT t3.balance FROM CR_CUST_CR_ACCT t2, CR_ACCT t3 WHERE (t2.ACCOUNTS_ID = t3.id) AND "
-            + "(t1.id = t2.CUSTOMER_ID)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
+                + "SELECT t3.balance FROM CR_CUST_CR_ACCT t2, CR_ACCT t3 WHERE (t2.ACCOUNTS_ID = t3.id) AND "
+                + "(t1.id = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
+        Join<Order, Customer> c = o.join(Order_.customer);
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
-        ListJoin<Customer,Account> a = c1.join(Customer_.accounts);
+        Join<Order, Customer> c1 = sq.correlate(c);
+        ListJoin<Customer, Account> a = c1.join(Customer_.accounts);
         sq.select(a.get(Account_.balance));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
 
@@ -411,28 +408,28 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries6a() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE o.name = "
-            + "SOME (SELECT a.name FROM c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE o.name = " + "SOME (SELECT a.name FROM c.accounts a)";
         String expectedSQL = "SELECT t0.id, t0.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (t0.name = ANY ("
-            + "SELECT t3.name FROM CR_CUST_CR_ACCT t2, CR_ACCT t3 WHERE (t2.ACCOUNTS_ID = t3.id) "
-            + "AND (t1.id = t2.CUSTOMER_ID)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (t0.name = ANY ("
+                + "SELECT t3.name FROM CR_CUST_CR_ACCT t2, CR_ACCT t3 WHERE (t2.ACCOUNTS_ID = t3.id) "
+                + "AND (t1.id = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
+        Join<Order, Customer> c = o.join(Order_.customer);
         q.select(o);
         Subquery<String> sq = q.subquery(String.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
-        ListJoin<Customer,Account> a = c1.join(Customer_.accounts);
+        Join<Order, Customer> c1 = sq.correlate(c);
+        ListJoin<Customer, Account> a = c1.join(Customer_.accounts);
         sq.select(a.get(Account_.name));
         q.where(cb.equal(o.get(Order_.name), cb.some(sq)));
 
@@ -441,27 +438,27 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries6b() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE o.name = "
-            + "SOME (SELECT a.county FROM c.address a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE o.name = " + "SOME (SELECT a.county FROM c.address a)";
         String expectedSQL = "SELECT t0.id, t0.cnt, t3.id, t3.accountNum, t4.id, t4.city, t4.country, t4.county, "
-            + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, t4.zipCode, "
-            + "t3.balanceOwed, t3.creditRating, t3.filledOrderCount, t3.firstName, t3.lastName, t3.name, t3.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t3 ON t0.CUSTOMER_ID = t3.id "
-            + "LEFT OUTER JOIN CR_ADDR t4 ON t3.ADDRESS_ID = t4.id "
-            + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (t0.name = ANY "
-            + "(SELECT t2.county FROM CR_ADDR t2 WHERE (t1.ADDRESS_ID = t2.id)))";
+                + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, t4.zipCode, "
+                + "t3.balanceOwed, t3.creditRating, t3.filledOrderCount, t3.firstName, t3.lastName, t3.name, t3.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t3 ON t0.CUSTOMER_ID = t3.id "
+                + "LEFT OUTER JOIN CR_ADDR t4 ON t3.ADDRESS_ID = t4.id "
+                + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (t0.name = ANY "
+                + "(SELECT t2.county FROM CR_ADDR t2 WHERE (t1.ADDRESS_ID = t2.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
+        Join<Order, Customer> c = o.join(Order_.customer);
         q.select(o);
         Subquery<String> sq = q.subquery(String.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
-        Join<Customer,Address> a = c1.join(Customer_.address);
+        Join<Order, Customer> c1 = sq.correlate(c);
+        Join<Customer, Address> a = c1.join(Customer_.address);
         sq.select(a.get(Address_.county));
         q.where(cb.equal(o.get(Order_.name), cb.some(sq)));
 
@@ -471,28 +468,28 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries6c() {
         String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-            + "ALL (SELECT u.age FROM c.address a JOIN a.user u)";
+                + "ALL (SELECT u.age FROM c.address a JOIN a.user u)";
 
         String expectedSQL = "SELECT t0.id, t0.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
-            + "SELECT t3.age FROM CR_ADDR t2 INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
-            + "WHERE (t1.ADDRESS_ID = t2.id)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
+                + "SELECT t3.age FROM CR_ADDR t2 INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
+                + "WHERE (t1.ADDRESS_ID = t2.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
+        Join<Order, Customer> c = o.join(Order_.customer);
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
-        Join<Customer,Address> a = c1.join(Customer_.address);
+        Join<Order, Customer> c1 = sq.correlate(c);
+        Join<Customer, Address> a = c1.join(Customer_.address);
         Join<Address, CompUser> u = a.join(Address_.user);
         sq.select(u.get(CompUser_.age));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
@@ -503,29 +500,29 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries6d() {
         String jpql = "SELECT o FROM Order o JOIN o.customer c JOIN c.address a WHERE 10000 < "
-            + "ALL (SELECT u.age FROM c.address a1 JOIN a1.user u WHERE a.city = a1.city)";
+                + "ALL (SELECT u.age FROM c.address a1 JOIN a1.user u WHERE a.city = a1.city)";
         String expectedSQL = "SELECT t2.id, t2.cnt, t5.id, t5.accountNum, t6.id, t6.city, t6.country, t6.county, "
-            + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
-            + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
-            + "t2.delivered, t2.name, t2.orderTs, t2.quantity, t2.totalCost "
-            + "FROM CR_ODR t2 INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id "
-            + "LEFT OUTER JOIN CR_CUST t5 ON t2.CUSTOMER_ID = t5.id "
-            + "INNER JOIN CR_ADDR t4 ON t3.ADDRESS_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
-            + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID WHERE (? < ALL ("
-            + "SELECT t1.age FROM CR_ADDR t0 INNER JOIN CompUser t1 ON t0.id = t1.ADD_ID WHERE (t4.city = t0.city AND "
-            + "t3.ADDRESS_ID = t0.id)) AND 1 = 1)";
+                + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
+                + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
+                + "t2.delivered, t2.name, t2.orderTs, t2.quantity, t2.totalCost "
+                + "FROM CR_ODR t2 INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id "
+                + "LEFT OUTER JOIN CR_CUST t5 ON t2.CUSTOMER_ID = t5.id "
+                + "INNER JOIN CR_ADDR t4 ON t3.ADDRESS_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
+                + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID WHERE (? < ALL ("
+                + "SELECT t1.age FROM CR_ADDR t0 INNER JOIN CompUser t1 ON t0.id = t1.ADD_ID WHERE (t4.city = t0.city AND "
+                + "t3.ADDRESS_ID = t0.id)) AND 1 = 1)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
-        Join<Customer,Address> a = c.join(Customer_.address);
+        Join<Order, Customer> c = o.join(Order_.customer);
+        Join<Customer, Address> a = c.join(Customer_.address);
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
-        Join<Customer,Address> a1 = c1.join(Customer_.address);
+        Join<Order, Customer> c1 = sq.correlate(c);
+        Join<Customer, Address> a1 = c1.join(Customer_.address);
         Join<Address, CompUser> u = a1.join(Address_.user);
         sq.select(u.get(CompUser_.age));
         sq.where(cb.equal(a.get(Address_.city), a1.get(Address_.city)));
@@ -537,29 +534,29 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries6e() {
         String jpql = "SELECT o FROM Order o JOIN o.customer c JOIN c.address a WHERE 10000 < "
-            + "ALL (SELECT u.age FROM a.user u)";
+                + "ALL (SELECT u.age FROM a.user u)";
 
         String expectedSQL = "SELECT t0.id, t0.cnt, t5.id, t5.accountNum, t6.id, t6.city, t6.country, t6.county, "
-            + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
-            + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t5 ON t0.CUSTOMER_ID = t5.id "
-            + "INNER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
-            + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
-            + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID "
-            + "WHERE (? < ALL (SELECT t4.age FROM CompUser t3, CompUser t4 "
-            + "WHERE (t3.userid = t4.userid) AND (t2.id = t3.ADD_ID)) AND 1 = 1)";
+                + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
+                + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t5 ON t0.CUSTOMER_ID = t5.id "
+                + "INNER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
+                + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID "
+                + "WHERE (? < ALL (SELECT t4.age FROM CompUser t3, CompUser t4 "
+                + "WHERE (t3.userid = t4.userid) AND (t2.id = t3.ADD_ID)) AND 1 = 1)";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
-        Join<Customer,Address> a = c.join(Customer_.address);
+        Join<Order, Customer> c = o.join(Order_.customer);
+        Join<Customer, Address> a = c.join(Customer_.address);
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
-        Join<Customer,Address> a1 = sq.correlate(a);
+        Join<Customer, Address> a1 = sq.correlate(a);
         Join<Address, CompUser> u = a1.join(Address_.user);
         sq.select(u.get(CompUser_.age));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
@@ -569,20 +566,20 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subqueries6f() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-            + "ALL (SELECT u.age FROM c.address.user u)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < " + "ALL (SELECT u.age FROM c.address.user u)";
 
         String expectedSQL = "SELECT t0.id, t0.cnt, t5.id, t5.accountNum, t6.id, t6.city, t6.country, t6.county, "
-            + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
-            + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t5 ON t0.CUSTOMER_ID = t5.id "
-            + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
-            + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID "
-            + "WHERE (? < ALL (SELECT t4.age "
-            + "FROM CR_ADDR t2 INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID, CompUser t4 "
-            + "WHERE (t3.userid = t4.userid) AND (t1.ADDRESS_ID = t2.id)))";
+                + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
+                + "t5.balanceOwed, t5.creditRating, t5.filledOrderCount, t5.firstName, t5.lastName, t5.name, t5.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t5 ON t0.CUSTOMER_ID = t5.id "
+                + "LEFT OUTER JOIN CR_ADDR t6 ON t5.ADDRESS_ID = t6.id "
+                + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID "
+                + "WHERE (? < ALL (SELECT t4.age "
+                + "FROM CR_ADDR t2 INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID, CompUser t4 "
+                + "WHERE (t3.userid = t4.userid) AND (t1.ADDRESS_ID = t2.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
     }
@@ -590,29 +587,29 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subqueries6g() {
         String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-            + "ALL (SELECT u.age FROM c.address a JOIN a.user u)";
+                + "ALL (SELECT u.age FROM c.address a JOIN a.user u)";
 
         String expectedSQL = "SELECT t0.id, t0.cnt, t4.id, t4.accountNum, t5.id, t5.city, t5.country, t5.county, "
-            + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
-            + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
-            + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
-            + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
-            + "SELECT t3.age "
-            + "FROM CR_ADDR t2 "
-            + "INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t1.ADDRESS_ID = t2.id)))";
+                + "t5.state, t5.street, t6.userid, t6.DTYPE, t6.age, t6.compName, t6.creditRating, t6.name, t5.zipCode, "
+                + "t4.balanceOwed, t4.creditRating, t4.filledOrderCount, t4.firstName, t4.lastName, t4.name, t4.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 "
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t4 ON t0.CUSTOMER_ID = t4.id "
+                + "LEFT OUTER JOIN CR_ADDR t5 ON t4.ADDRESS_ID = t5.id "
+                + "LEFT OUTER JOIN CompUser t6 ON t5.id = t6.ADD_ID WHERE (? < ALL ("
+                + "SELECT t3.age "
+                + "FROM CR_ADDR t2 "
+                + "INNER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t1.ADDRESS_ID = t2.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
+        Join<Order, Customer> c = o.join(Order_.customer);
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
-        Join<Order,Customer> c1 = sq.correlate(c);
+        Join<Order, Customer> c1 = sq.correlate(c);
         Join<Address, CompUser> u = c1.join(Customer_.address).join(Address_.user);
         sq.select(u.get(CompUser_.age));
         q.where(cb.lt(cb.literal(10000), cb.all(sq)));
@@ -624,18 +621,18 @@ class TestJPQLSubquery extends CriteriaTest {
     // compare to 6e, t3 should be in main query for LEFT OUTER JOIN
     @Test
     void subqueries6h() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer.address a WHERE 10000 < "
-            + "ALL (SELECT u.age FROM a.user u)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer.address a WHERE 10000 < " + "ALL (SELECT u.age FROM a.user u)";
         String expectedSQL = "SELECT t0.id, t0.cnt, t1.id, t1.accountNum, t6.id, t6.city, t6.country, t6.county, "
-            + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
-            + "t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, t1.status, "
-            + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "INNER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
-            + "LEFT OUTER JOIN CR_ADDR t6 ON t1.ADDRESS_ID = t6.id "
-            + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID WHERE (? < ALL ("
-            + "SELECT t5.age FROM CR_CUST t3, CompUser t4, CompUser t5 "
-            + "WHERE (t4.userid = t5.userid) AND (t0.CUSTOMER_ID = t3.id) AND (t2.id = t4.ADD_ID)))";
+                + "t6.state, t6.street, t7.userid, t7.DTYPE, t7.age, t7.compName, t7.creditRating, t7.name, t6.zipCode, "
+                + "t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, t1.status, "
+                + "t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "INNER JOIN CR_ADDR t2 ON t1.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CR_ADDR t6 ON t1.ADDRESS_ID = t6.id "
+                + "LEFT OUTER JOIN CompUser t7 ON t6.id = t7.ADD_ID WHERE (? < ALL ("
+                + "SELECT t5.age FROM CR_CUST t3, CompUser t4, CompUser t5 "
+                + "WHERE (t4.userid = t5.userid) AND (t0.CUSTOMER_ID = t3.id) AND (t2.id = t4.ADD_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
     }
@@ -643,10 +640,10 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void exist1() {
         String jpql = "SELECT DISTINCT c.name FROM CompUser c WHERE EXISTS"
-            + " (SELECT a FROM Address a WHERE a = c.address )";
+                + " (SELECT a FROM Address a WHERE a = c.address )";
 
         String expectedSQL = "SELECT DISTINCT t1.name FROM CompUser t1 WHERE (EXISTS ("
-            + "SELECT t0.id FROM CR_ADDR t0 WHERE (t0.id = t1.ADD_ID)))";
+                + "SELECT t0.id FROM CR_ADDR t0 WHERE (t0.id = t1.ADD_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -665,14 +662,14 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void exist1a() {
         String jpql = "SELECT DISTINCT o.name FROM CompUser o WHERE EXISTS"
-            + " (SELECT s FROM CompUser s WHERE s.address.country = "
-            + "o.address.country)";
+                + " (SELECT s FROM CompUser s WHERE s.address.country = "
+                + "o.address.country)";
 
         String expectedSQL = "SELECT DISTINCT t2.name " + "FROM CompUser t2 "
-        + "INNER JOIN CR_ADDR t3 ON t2.ADD_ID = t3.id "
-        + "WHERE (EXISTS (" + "SELECT t0.userid " + "FROM CompUser t0 "
-        + "INNER JOIN CR_ADDR t1 ON t0.ADD_ID = t1.id "
-        + "WHERE (t1.country = t3.country)))";
+                + "INNER JOIN CR_ADDR t3 ON t2.ADD_ID = t3.id "
+                + "WHERE (EXISTS (" + "SELECT t0.userid " + "FROM CompUser t0 "
+                + "INNER JOIN CR_ADDR t1 ON t0.ADD_ID = t1.id "
+                + "WHERE (t1.country = t3.country)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -682,8 +679,9 @@ class TestJPQLSubquery extends CriteriaTest {
         Subquery<CompUser> sq = q.subquery(CompUser.class);
         Root<CompUser> s = sq.from(CompUser.class);
         sq.select(s);
-        sq.where(cb.equal(s.get(CompUser_.address).get(Address_.country),
-            o.get(CompUser_.address).get(Address_.country)));
+        sq.where(cb.equal(
+                s.get(CompUser_.address).get(Address_.country),
+                o.get(CompUser_.address).get(Address_.country)));
         q.where(cb.exists(sq));
 
         assertEquivalence(q, jpql);
@@ -692,18 +690,18 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void exist1b() {
         String jpql = "select c from Customer c left join c.orders o where exists"
-            + " (select o2 from c.orders o2 where o2 = o)";
+                + " (select o2 from c.orders o2 where o2 = o)";
 
         String expectedSQL = "SELECT t0.id, t0.accountNum, t4.id, t4.city, t4.country, t4.county, "
-            + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
-            + "t4.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, "
-            + "t0.name, t0.status "
-            + "FROM CR_CUST t0 "
-            + "LEFT OUTER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
-            + "LEFT OUTER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
-            + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (EXISTS ("
-            + "SELECT t3.id FROM CR_ODR t2, CR_ODR t3 WHERE (t1.id = t3.id AND t2.id = t3.id) "
-            + "AND (t0.id = t2.CUSTOMER_ID)))";
+                + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
+                + "t4.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, "
+                + "t0.name, t0.status "
+                + "FROM CR_CUST t0 "
+                + "LEFT OUTER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
+                + "LEFT OUTER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
+                + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (EXISTS ("
+                + "SELECT t3.id FROM CR_ODR t2, CR_ODR t3 WHERE (t1.id = t3.id AND t2.id = t3.id) "
+                + "AND (t0.id = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -713,7 +711,7 @@ class TestJPQLSubquery extends CriteriaTest {
         q.select(c);
         Subquery<Order> sq = q.subquery(Order.class);
         Root<Customer> c1 = sq.correlate(c);
-        Join<Customer,Order> o2 = c1.join(Customer_.orders);
+        Join<Customer, Order> o2 = c1.join(Customer_.orders);
         sq.select(o2);
         sq.where(cb.equal(o2, o));
         q.where(cb.exists(sq));
@@ -724,10 +722,10 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void notExist1() {
         String jpql = "SELECT DISTINCT c.name FROM CompUser c WHERE NOT EXISTS"
-            + " (SELECT a FROM Address a WHERE a = c.address )";
+                + " (SELECT a FROM Address a WHERE a = c.address )";
 
         String expectedSQL = "SELECT DISTINCT t1.name FROM CompUser t1 WHERE (NOT (EXISTS ("
-            + "SELECT t0.id FROM CR_ADDR t0 WHERE (t0.id = t1.ADD_ID))))";
+                + "SELECT t0.id FROM CR_ADDR t0 WHERE (t0.id = t1.ADD_ID))))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -746,28 +744,28 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void notExist1a() {
         String jpql = "select c from Customer c left join c.orders o where not exists"
-            + " (select o2 from c.orders o2 where o2 = o)";
+                + " (select o2 from c.orders o2 where o2 = o)";
 
         String expectedSQL = "SELECT t0.id, t0.accountNum, t4.id, t4.city, t4.country, t4.county, "
-            + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
-            + "t4.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, "
-            + "t0.name, t0.status "
-            + "FROM CR_CUST t0 "
-            + "LEFT OUTER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
-            + "LEFT OUTER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
-            + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (NOT (EXISTS ("
-            + "SELECT t3.id FROM CR_ODR t2, CR_ODR t3 WHERE (t1.id = t3.id AND t2.id = t3.id) "
-            + "AND (t0.id = t2.CUSTOMER_ID))))";
+                + "t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
+                + "t4.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, "
+                + "t0.name, t0.status "
+                + "FROM CR_CUST t0 "
+                + "LEFT OUTER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID "
+                + "LEFT OUTER JOIN CR_ADDR t4 ON t0.ADDRESS_ID = t4.id "
+                + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (NOT (EXISTS ("
+                + "SELECT t3.id FROM CR_ODR t2, CR_ODR t3 WHERE (t1.id = t3.id AND t2.id = t3.id) "
+                + "AND (t0.id = t2.CUSTOMER_ID))))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer,Order> o = c.join(Customer_.orders, JoinType.LEFT);
+        SetJoin<Customer, Order> o = c.join(Customer_.orders, JoinType.LEFT);
         q.select(c);
         Subquery<Order> sq = q.subquery(Order.class);
         Root<Customer> c1 = sq.correlate(c);
-        SetJoin<Customer,Order> o2 = c1.join(Customer_.orders);
+        SetJoin<Customer, Order> o2 = c1.join(Customer_.orders);
         sq.select(o2);
         sq.where(cb.equal(o2, o));
         q.where(cb.exists(sq).not());
@@ -778,16 +776,16 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void any() {
         String jpql = "SELECT o.name FROM CompUser o "
-            + "WHERE o.address.zipCode = ANY (SELECT s.computerName "
-            + " FROM CompUser s WHERE s.address.country IS NOT NULL)";
+                + "WHERE o.address.zipCode = ANY (SELECT s.computerName "
+                + " FROM CompUser s WHERE s.address.country IS NOT NULL)";
 
         String expectedSQL = "SELECT t0.name "
-            + "FROM CompUser t0 "
-            + "INNER JOIN CR_ADDR t1 ON t0.ADD_ID = t1.id "
-            + "WHERE (t1.zipCode = ANY ("
-            + "SELECT t2.compName "
-            + "FROM CompUser t2 "
-            + "INNER JOIN CR_ADDR t3 ON t2.ADD_ID = t3.id WHERE (t3.country IS NOT NULL)))";
+                + "FROM CompUser t0 "
+                + "INNER JOIN CR_ADDR t1 ON t0.ADD_ID = t1.id "
+                + "WHERE (t1.zipCode = ANY ("
+                + "SELECT t2.compName "
+                + "FROM CompUser t2 "
+                + "INNER JOIN CR_ADDR t3 ON t2.ADD_ID = t3.id WHERE (t3.country IS NOT NULL)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -807,16 +805,15 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery01() {
         String jpql = "select o1.id from Order o1 where o1.id in "
-            + " (select distinct o.id from LineItem i, Order o"
-            + " where i.quantity > 10 and o.count > 1000 and i.id = o.id)";
+                + " (select distinct o.id from LineItem i, Order o"
+                + " where i.quantity > 10 and o.count > 1000 and i.id = o.id)";
 
-        String crossJoin = (getDictionary() instanceof DerbyDictionary)
-             ? "JOIN CR_ODR t2 ON (1 = 1)"
-             : "CROSS JOIN CR_ODR t2";
+        String crossJoin =
+                (getDictionary() instanceof DerbyDictionary) ? "JOIN CR_ODR t2 ON (1 = 1)" : "CROSS JOIN CR_ODR t2";
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.id IN ("
-            + "SELECT DISTINCT t2.id "
-            + "FROM CR_ODR t1 " + crossJoin + ", CR_LI t3 WHERE ("
-            + "t3.quantity > ? AND t2.cnt > ? AND t3.id = t2.id)))";
+                + "SELECT DISTINCT t2.id "
+                + "FROM CR_ODR t1 " + crossJoin + ", CR_LI t3 WHERE ("
+                + "t3.quantity > ? AND t2.cnt > ? AND t3.id = t2.id)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -828,9 +825,10 @@ class TestJPQLSubquery extends CriteriaTest {
         Root<LineItem> i = sq.from(LineItem.class);
         Root<Order> o = sq.from(Order.class);
         sq.select(o.get(Order_.id)).distinct(true);
-        sq.where(cb.gt(i.get(LineItem_.quantity), 10),
-                 cb.gt(o.get(Order_.count), 1000),
-                 cb.equal(i.get(LineItem_.id), o.get(Order_.id)));
+        sq.where(
+                cb.gt(i.get(LineItem_.quantity), 10),
+                cb.gt(o.get(Order_.count), 1000),
+                cb.equal(i.get(LineItem_.id), o.get(Order_.id)));
         q.where(o1.get(Order_.id).in(sq));
 
         assertEquivalence(q, jpql);
@@ -839,13 +837,13 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery02() {
         String jpql = "select o.id from Order o where o.customer.balanceOwed ="
-            + " (select max(o2.customer.balanceOwed) from Order o2"
-            + " where o.customer.id = o2.customer.id)";
+                + " (select max(o2.customer.balanceOwed) from Order o2"
+                + " where o.customer.id = o2.customer.id)";
 
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t1.balanceOwed = ("
-            + "SELECT MAX(t3.balanceOwed) FROM CR_ODR t2 "
-            + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t1.balanceOwed = ("
+                + "SELECT MAX(t3.balanceOwed) FROM CR_ODR t2 "
+                + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -856,7 +854,8 @@ class TestJPQLSubquery extends CriteriaTest {
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o2 = sq.from(Order.class);
         sq.select(cb.max(o2.get(Order_.customer).get(Customer_.balanceOwed)));
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id),
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
                 o2.get(Order_.customer).get(Customer_.id)));
         q.where(cb.equal(o.get(Order_.customer).get(Customer_.balanceOwed), sq));
 
@@ -866,19 +865,19 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery03() {
         String jpql = "select o from Order o where o.customer.balanceOwed ="
-            + " (select max(o2.customer.balanceOwed) from Order o2"
-            + " where o.customer.id = o2.customer.id)";
+                + " (select max(o2.customer.balanceOwed) from Order o2"
+                + " where o.customer.id = o2.customer.id)";
 
         String expectedSQL = "SELECT t0.id, t0.cnt, t1.id, t1.accountNum, t4.id, t4.city, t4.country, "
-            + "t4.county, t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
-            + "t4.zipCode, t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, "
-            + "t1.name, t1.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_ADDR t4 ON t1.ADDRESS_ID = t4.id "
-            + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (t1.balanceOwed = ("
-            + "SELECT MAX(t3.balanceOwed) FROM CR_ODR t2 "
-            + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
+                + "t4.county, t4.state, t4.street, t5.userid, t5.DTYPE, t5.age, t5.compName, t5.creditRating, t5.name, "
+                + "t4.zipCode, t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, "
+                + "t1.name, t1.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 "
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_ADDR t4 ON t1.ADDRESS_ID = t4.id "
+                + "LEFT OUTER JOIN CompUser t5 ON t4.id = t5.ADD_ID WHERE (t1.balanceOwed = ("
+                + "SELECT MAX(t3.balanceOwed) FROM CR_ODR t2 "
+                + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -889,7 +888,8 @@ class TestJPQLSubquery extends CriteriaTest {
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o2 = sq.from(Order.class);
         sq.select(cb.max(o2.get(Order_.customer).get(Customer_.balanceOwed)));
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id),
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
                 o2.get(Order_.customer).get(Customer_.id)));
         q.where(cb.equal(o.get(Order_.customer).get(Customer_.balanceOwed), sq));
 
@@ -898,12 +898,11 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subquery04() {
-        String jpql = "select o.id from Order o where o.quantity >"
-            + " (select count(i) from o.lineItems i)";
+        String jpql = "select o.id from Order o where o.quantity >" + " (select count(i) from o.lineItems i)";
 
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT COUNT(t2.id) FROM CR_LI t1, CR_LI t2 "
-            + "WHERE (t1.id = t2.id) AND (t0.id = t1.ORDER_ID)))";
+                + "SELECT COUNT(t2.id) FROM CR_LI t1, CR_LI t2 "
+                + "WHERE (t1.id = t2.id) AND (t0.id = t1.ORDER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -922,11 +921,10 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subquery05() {
-        String jpql = "select o.id from Order o where o.quantity >"
-            + " (select count(o.quantity) from Order o)";
+        String jpql = "select o.id from Order o where o.quantity >" + " (select count(o.quantity) from Order o)";
 
-        String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT COUNT(t1.quantity) FROM CR_ODR t1))";
+        String expectedSQL =
+                "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > (" + "SELECT COUNT(t1.quantity) FROM CR_ODR t1))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -943,11 +941,10 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subquery06() {
-        String jpql = "select o.id from Order o where o.quantity >"
-            + " (select count(o.id) from Order o)";
+        String jpql = "select o.id from Order o where o.quantity >" + " (select count(o.id) from Order o)";
 
-        String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT COUNT(t1.id) FROM CR_ODR t1))";
+        String expectedSQL =
+                "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > (" + "SELECT COUNT(t1.id) FROM CR_ODR t1))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -965,11 +962,10 @@ class TestJPQLSubquery extends CriteriaTest {
 
     @Test
     void subquery07() {
-        String jpql = "select o.id from Order o where o.quantity >"
-            + " (select avg(o.quantity) from Order o)";
+        String jpql = "select o.id from Order o where o.quantity >" + " (select avg(o.quantity) from Order o)";
 
-        String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT " + avg("t1.quantity") + " FROM CR_ODR t1))";
+        String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > (" + "SELECT " + avg("t1.quantity")
+                + " FROM CR_ODR t1))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -987,14 +983,14 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery08() {
         String jpql = "select c.name from Customer c "
-            + "where exists (select o from c.orders o where o.id = 1) "
-            + "or exists (select o from c.orders o where o.id = 2)";
+                + "where exists (select o from c.orders o where o.id = 1) "
+                + "or exists (select o from c.orders o where o.id = 2)";
 
         String expectedSQL = "SELECT t0.name FROM CR_CUST t0 WHERE (EXISTS ("
-            + "SELECT t2.id FROM CR_ODR t1, CR_ODR t2 "
-            + "WHERE (t2.id = ? AND t1.id = t2.id) AND (t0.id = t1.CUSTOMER_ID)) OR EXISTS ("
-            + "SELECT t4.id FROM CR_ODR t3, CR_ODR t4 "
-            + "WHERE (t4.id = ? AND t3.id = t4.id) AND (t0.id = t3.CUSTOMER_ID)))";
+                + "SELECT t2.id FROM CR_ODR t1, CR_ODR t2 "
+                + "WHERE (t2.id = ? AND t1.id = t2.id) AND (t0.id = t1.CUSTOMER_ID)) OR EXISTS ("
+                + "SELECT t4.id FROM CR_ODR t3, CR_ODR t4 "
+                + "WHERE (t4.id = ? AND t3.id = t4.id) AND (t0.id = t3.CUSTOMER_ID)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
@@ -1003,13 +999,13 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<Order> sq1 = q.subquery(Order.class);
         Root<Customer> c1 = sq1.correlate(c);
-        SetJoin<Customer,Order> o1 = c1.join(Customer_.orders);
+        SetJoin<Customer, Order> o1 = c1.join(Customer_.orders);
         sq1.select(o1);
         sq1.where(cb.equal(o1.get(Order_.id), 1));
 
         Subquery<Order> sq2 = q.subquery(Order.class);
         Root<Customer> c2 = sq2.correlate(c);
-        SetJoin<Customer,Order> o2 = c2.join(Customer_.orders);
+        SetJoin<Customer, Order> o2 = c2.join(Customer_.orders);
         sq2.select(o2);
         sq2.where(cb.equal(o2.get(Order_.id), 2));
 
@@ -1021,19 +1017,19 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery09() {
         String jpql = "select c.name from Customer c, in(c.orders) o "
-            + "where o.quantity between "
-            + "(select max(o.quantity) from Order o) and "
-            + "(select avg(o.quantity) from Order o) ";
+                + "where o.quantity between "
+                + "(select max(o.quantity) from Order o) and "
+                + "(select avg(o.quantity) from Order o) ";
 
         String expectedSQL = "SELECT t0.name "
-            + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE ("
-            + "t1.quantity >= (SELECT MAX(t2.quantity) FROM CR_ODR t2) AND "
-            + "t1.quantity <= (SELECT " + avg("t3.quantity") + " FROM CR_ODR t3))";
+                + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE ("
+                + "t1.quantity >= (SELECT MAX(t2.quantity) FROM CR_ODR t2) AND "
+                + "t1.quantity <= (SELECT " + avg("t3.quantity") + " FROM CR_ODR t3))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer,Order> o = c.join(Customer_.orders);
+        SetJoin<Customer, Order> o = c.join(Customer_.orders);
         q.select(c.get(Customer_.name));
 
         Subquery<Integer> sq1 = q.subquery(Integer.class);
@@ -1052,11 +1048,11 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery10() {
         String jpql = "select o.id from Order o where o.quantity >"
-            + " (select sum(o2.quantity) from Customer c, "
-            + "in(c.orders) o2) ";
+                + " (select sum(o2.quantity) from Customer c, "
+                + "in(c.orders) o2) ";
 
         String expectedSQL = "SELECT t2.id FROM CR_ODR t2 WHERE (t2.quantity > ("
-            + "SELECT SUM(t1.quantity) FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID))";
+                + "SELECT SUM(t1.quantity) FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1065,7 +1061,7 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Customer> c = sq.from(Customer.class);
-        Join<Customer,Order> o2 = c.join(Customer_.orders);
+        Join<Customer, Order> o2 = c.join(Customer_.orders);
         sq.select(cb.sum(o2.get(Order_.quantity)));
 
         q.where(cb.gt(o.get(Order_.quantity), sq));
@@ -1076,16 +1072,16 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery11() {
         String jpql = "select o.id from Order o where o.quantity between"
-            + " (select avg(o2.quantity) from Customer c, in(c.orders) o2)"
-            + " and (select min(o2.quantity) from Customer c, in(c.orders)"
-            + " o2)";
+                + " (select avg(o2.quantity) from Customer c, in(c.orders) o2)"
+                + " and (select min(o2.quantity) from Customer c, in(c.orders)"
+                + " o2)";
 
         String expectedSQL = "SELECT t4.id FROM CR_ODR t4 WHERE (t4.quantity >= ("
-            + "SELECT " + avg("t1.quantity") + " "
-            + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID) AND "
-            + "t4.quantity <= ("
-            + "SELECT MIN(t3.quantity) "
-            + "FROM CR_CUST t2 INNER JOIN CR_ODR t3 ON t2.id = t3.CUSTOMER_ID))";
+                + "SELECT " + avg("t1.quantity") + " "
+                + "FROM CR_CUST t0 INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID) AND "
+                + "t4.quantity <= ("
+                + "SELECT MIN(t3.quantity) "
+                + "FROM CR_CUST t2 INNER JOIN CR_ODR t3 ON t2.id = t3.CUSTOMER_ID))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1110,23 +1106,23 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery12() {
         String jpql = "select o.id from Customer c, in(c.orders)o "
-            + "where o.quantity > (select sum(o2.quantity)"
-            + " from c.orders o2)";
+                + "where o.quantity > (select sum(o2.quantity)"
+                + " from c.orders o2)";
 
         String expectedSQL = "SELECT t1.id FROM CR_CUST t0 "
-            + "INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t1.quantity > ("
-            + "SELECT SUM(t3.quantity) FROM CR_ODR t2, CR_ODR t3 "
-            + "WHERE (t2.id = t3.id) AND (t0.id = t2.CUSTOMER_ID)))";
+                + "INNER JOIN CR_ODR t1 ON t0.id = t1.CUSTOMER_ID WHERE (t1.quantity > ("
+                + "SELECT SUM(t3.quantity) FROM CR_ODR t2, CR_ODR t3 "
+                + "WHERE (t2.id = t3.id) AND (t0.id = t2.CUSTOMER_ID)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Customer> c = q.from(Customer.class);
-        SetJoin<Customer,Order> o = c.join(Customer_.orders);
+        SetJoin<Customer, Order> o = c.join(Customer_.orders);
         q.select(o.get(Order_.id));
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Customer> c1 = sq.correlate(c);
-        Join<Customer,Order> o2 = c1.join(Customer_.orders);
+        Join<Customer, Order> o2 = c1.join(Customer_.orders);
         sq.select(cb.sum(o2.get(Order_.quantity)));
 
         q.where(cb.gt(o.get(Order_.quantity), sq));
@@ -1137,15 +1133,14 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery13() {
         String jpql = "select o1.id, c.name from Order o1, Customer c"
-            + " where o1.quantity = "
-            + " any(select o2.quantity from in(c.orders) o2)";
+                + " where o1.quantity = "
+                + " any(select o2.quantity from in(c.orders) o2)";
 
-        String crossJoin = getDictionary() instanceof DerbyDictionary
-            ? "JOIN CR_CUST t1 ON (1 = 1)"
-            : "CROSS JOIN CR_CUST t1";
-        String expectedSQL = "SELECT t0.id, t1.name " +
-        "FROM CR_ODR t0 " + crossJoin + " WHERE (t0.quantity = ANY (" +
-        "SELECT t3.quantity FROM CR_ODR t2, CR_ODR t3 WHERE (t2.id = t3.id) AND (t1.id = t2.CUSTOMER_ID)))";
+        String crossJoin =
+                getDictionary() instanceof DerbyDictionary ? "JOIN CR_CUST t1 ON (1 = 1)" : "CROSS JOIN CR_CUST t1";
+        String expectedSQL = "SELECT t0.id, t1.name " + "FROM CR_ODR t0 "
+                + crossJoin + " WHERE (t0.quantity = ANY ("
+                + "SELECT t3.quantity FROM CR_ODR t2, CR_ODR t3 WHERE (t2.id = t3.id) AND (t1.id = t2.CUSTOMER_ID)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -1156,7 +1151,7 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Customer> c1 = sq.correlate(c);
-        Join<Customer,Order> o2 = c1.join(Customer_.orders);
+        Join<Customer, Order> o2 = c1.join(Customer_.orders);
         sq.select(o2.get(Order_.quantity));
 
         q.where(cb.equal(o1.get(Order_.quantity), cb.any(sq)));
@@ -1167,17 +1162,17 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery14() {
         String jpql = "SELECT p, m FROM Publisher p "
-            + "LEFT OUTER JOIN p.magazineCollection m "
-            + "WHERE m.id = (SELECT MAX(m2.id) FROM Magazine m2 "
-            + "WHERE m2.idPublisher.id = p.id AND m2.id = "
-            + "(SELECT MAX(m3.id) FROM Magazine m3 "
-            + "WHERE m3.idPublisher.id = p.id)) ";
+                + "LEFT OUTER JOIN p.magazineCollection m "
+                + "WHERE m.id = (SELECT MAX(m2.id) FROM Magazine m2 "
+                + "WHERE m2.idPublisher.id = p.id AND m2.id = "
+                + "(SELECT MAX(m3.id) FROM Magazine m3 "
+                + "WHERE m3.idPublisher.id = p.id)) ";
 
         String expectedSQL = "SELECT t0.id, t1.id, t1.date_published, t1.id_publisher, t1.name "
-            + "FROM CR_PSH t0 LEFT OUTER JOIN CR_MG t1 ON t0.id = t1.id_publisher WHERE (t1.id = ("
-            + "SELECT MAX(t2.id) FROM CR_MG t2 WHERE ("
-            + "t2.id_publisher = t0.id AND "
-            + "t2.id = (SELECT MAX(t3.id) FROM CR_MG t3 WHERE (t3.id_publisher = t0.id)))))";
+                + "FROM CR_PSH t0 LEFT OUTER JOIN CR_MG t1 ON t0.id = t1.id_publisher WHERE (t1.id = ("
+                + "SELECT MAX(t2.id) FROM CR_MG t2 WHERE ("
+                + "t2.id_publisher = t0.id AND "
+                + "t2.id = (SELECT MAX(t3.id) FROM CR_MG t3 WHERE (t3.id_publisher = t0.id)))))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<?> q = cb.createQuery();
@@ -1195,8 +1190,8 @@ class TestJPQLSubquery extends CriteriaTest {
         sq2.where(cb.equal(m3.get(Magazine_.idPublisher).get(Publisher_.id), p.get(Publisher_.id)));
 
         sq.where(
-            cb.equal(m2.get(Magazine_.idPublisher).get(Publisher_.id), p.get(Publisher_.id)),
-            cb.equal(m2.get(Magazine_.id), sq2));
+                cb.equal(m2.get(Magazine_.idPublisher).get(Publisher_.id), p.get(Publisher_.id)),
+                cb.equal(m2.get(Magazine_.id), sq2));
 
         q.where(cb.equal(m.get(Magazine_.id), sq));
 
@@ -1206,22 +1201,22 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery15() {
         String jpql = "select o.id from Order o where o.delivered =(select "
-            + "   CASE WHEN o2.quantity > 10 THEN true"
-            + "     WHEN o2.quantity = 10 THEN false "
-            + "     ELSE false END from Order o2"
-            + " where o.customer.id = o2.customer.id)";
+                + "   CASE WHEN o2.quantity > 10 THEN true"
+                + "     WHEN o2.quantity = 10 THEN false "
+                + "     ELSE false END from Order o2"
+                + " where o.customer.id = o2.customer.id)";
 
         String expectedSQL = null;
         DBDictionary dict = getDictionary();
-		if (dict instanceof DerbyDictionary || dict instanceof MariaDBDictionary || dict instanceof MySQLDictionary) {
-			expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.delivered = ("
-					+ "SELECT  CASE  WHEN t1.quantity > ? THEN 1 WHEN t1.quantity = ? THEN 0 ELSE 0 END  "
-					+ "FROM CR_ODR t1 WHERE (t0.CUSTOMER_ID = t1.CUSTOMER_ID)))";
-		} else {
-			expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.delivered = ("
-					+ "SELECT  CASE  WHEN t1.quantity > ? THEN true WHEN t1.quantity = ? THEN false ELSE false END  "
-					+ "FROM CR_ODR t1 WHERE (t0.CUSTOMER_ID = t1.CUSTOMER_ID)))";
-		}
+        if (dict instanceof DerbyDictionary || dict instanceof MariaDBDictionary || dict instanceof MySQLDictionary) {
+            expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.delivered = ("
+                    + "SELECT  CASE  WHEN t1.quantity > ? THEN 1 WHEN t1.quantity = ? THEN 0 ELSE 0 END  "
+                    + "FROM CR_ODR t1 WHERE (t0.CUSTOMER_ID = t1.CUSTOMER_ID)))";
+        } else {
+            expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.delivered = ("
+                    + "SELECT  CASE  WHEN t1.quantity > ? THEN true WHEN t1.quantity = ? THEN false ELSE false END  "
+                    + "FROM CR_ODR t1 WHERE (t0.CUSTOMER_ID = t1.CUSTOMER_ID)))";
+        }
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1230,16 +1225,15 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<Object> sq = q.subquery(Object.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
-        sq.select(
-            cb.selectCase().when(cb.gt(o2.get(Order_.quantity), 10), true)
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
+        sq.select(cb.selectCase()
+                .when(cb.gt(o2.get(Order_.quantity), 10), true)
                 .when(cb.equal(o2.get(Order_.quantity), 10), false)
-                .otherwise(false)
-        );
+                .otherwise(false));
 
         q.where(cb.equal(o.get(Order_.delivered), sq));
-
 
         assertEquivalence(q, jpql);
     }
@@ -1247,15 +1241,14 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery16() {
         String jpql = "select o1.id from Order o1 where o1.quantity > "
-            + " (select o.quantity*2 from LineItem i, Order o"
-            + " where i.quantity > 10 and o.quantity > 1000 and i.id = "
-            + "o.id)";
-        String crossJoin = (getDictionary() instanceof DerbyDictionary)
-        ? "JOIN CR_ODR t2 ON (1 = 1)"
-        : "CROSS JOIN CR_ODR t2";
+                + " (select o.quantity*2 from LineItem i, Order o"
+                + " where i.quantity > 10 and o.quantity > 1000 and i.id = "
+                + "o.id)";
+        String crossJoin =
+                (getDictionary() instanceof DerbyDictionary) ? "JOIN CR_ODR t2 ON (1 = 1)" : "CROSS JOIN CR_ODR t2";
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT (t2.quantity * ?) FROM CR_ODR t1 " + crossJoin + ", CR_LI t3 WHERE ("
-            + "t3.quantity > ? AND t2.quantity > ? AND t3.id = t2.id)))";
+                + "SELECT (t2.quantity * ?) FROM CR_ODR t1 " + crossJoin + ", CR_LI t3 WHERE ("
+                + "t3.quantity > ? AND t2.quantity > ? AND t3.id = t2.id)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1265,12 +1258,11 @@ class TestJPQLSubquery extends CriteriaTest {
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<LineItem> i = sq.from(LineItem.class);
         Root<Order> o = sq.from(Order.class);
-        sq.where(cb.and(cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o
-                .get(Order_.quantity), 1000)), cb.equal(i.get(LineItem_.id), o
-                .get(Order_.id))));
+        sq.where(cb.and(
+                cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o.get(Order_.quantity), 1000)),
+                cb.equal(i.get(LineItem_.id), o.get(Order_.id))));
 
-        q.where(cb.gt(o1.get(Order_.quantity), sq.select(cb.prod(o
-                .get(Order_.quantity), 2))));
+        q.where(cb.gt(o1.get(Order_.quantity), sq.select(cb.prod(o.get(Order_.quantity), 2))));
 
         assertEquivalence(q, jpql);
     }
@@ -1278,17 +1270,17 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery17() {
         String jpql = "select o.id from Order o where o.customer.name ="
-            + " (select substring(o2.customer.name, 3) from Order o2"
-            + " where o.customer.id = o2.customer.id)";
+                + " (select substring(o2.customer.name, 3) from Order o2"
+                + " where o.customer.id = o2.customer.id)";
 
         String useCast = (getDictionary() instanceof DerbyDictionary)
-        ? "SUBSTR(CAST((t3.name) AS VARCHAR(1000)), 3) "
-        : "SUBSTRING(t3.name, 3) ";
+                ? "SUBSTR(CAST((t3.name) AS VARCHAR(1000)), 3) "
+                : "SUBSTRING(t3.name, 3) ";
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t1.name = ("
-            + "SELECT " + useCast
-            + "FROM CR_ODR t2 INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id "
-            + "WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t1.name = ("
+                + "SELECT " + useCast
+                + "FROM CR_ODR t2 INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id "
+                + "WHERE (t0.CUSTOMER_ID = t2.CUSTOMER_ID)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1297,24 +1289,24 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<String> sq = q.subquery(String.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
 
-        q.where(cb.equal(o.get(Order_.customer).get(Customer_.name), sq
-                .select(cb.substring(o2.get(Order_.customer)
-                        .get(Customer_.name), 3))));
+        q.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.name),
+                sq.select(cb.substring(o2.get(Order_.customer).get(Customer_.name), 3))));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void subquery18() {
-        String jpql = "select o.id from Order o where o.orderTs >"
-            + " (select CURRENT_TIMESTAMP from o.lineItems i)";
+        String jpql = "select o.id from Order o where o.orderTs >" + " (select CURRENT_TIMESTAMP from o.lineItems i)";
 
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.orderTs > ("
-            + "SELECT CURRENT_TIMESTAMP FROM CR_LI t1, CR_LI t2 WHERE (t1.id = t2.id) AND "
-            + "(t0.id = t1.ORDER_ID)))";
+                + "SELECT CURRENT_TIMESTAMP FROM CR_LI t1, CR_LI t2 WHERE (t1.id = t2.id) AND "
+                + "(t0.id = t1.ORDER_ID)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1325,7 +1317,9 @@ class TestJPQLSubquery extends CriteriaTest {
         Root<Order> o2 = sq.correlate(o);
         ListJoin<Order, LineItem> i = o2.join(Order_.lineItems);
 
-        q.where(cb.greaterThan(o.get(Order_.orderTs).as(Long.class), sq.select(cb.currentTimestamp()).as(Long.class)));
+        q.where(cb.greaterThan(
+                o.get(Order_.orderTs).as(Long.class),
+                sq.select(cb.currentTimestamp()).as(Long.class)));
 
         assertEquivalence(q, jpql);
     }
@@ -1333,11 +1327,11 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery19() {
         String jpql = "select o.id from Order o where o.quantity >"
-            + " (select SQRT(o.quantity) from Order o where o.delivered"
-            + " = true)";
+                + " (select SQRT(o.quantity) from Order o where o.delivered"
+                + " = true)";
 
         String expectedSQL = "SELECT t0.id FROM CR_ODR t0 WHERE (t0.quantity > ("
-            + "SELECT SQRT(t1.quantity) FROM CR_ODR t1 WHERE (t1.delivered = ?)))";
+                + "SELECT SQRT(t1.quantity) FROM CR_ODR t1 WHERE (t1.delivered = ?)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1348,23 +1342,22 @@ class TestJPQLSubquery extends CriteriaTest {
         Root<Order> o2 = sq.from(Order.class);
         sq.where(cb.equal(o2.get(Order_.delivered), true));
 
-        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.sqrt(o2
-                .get(Order_.quantity)))));
+        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.sqrt(o2.get(Order_.quantity)))));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void subquery20() {
         String jpql = "select o.id from Order o where o.customer.name in"
-            + " (select CONCAT(o.customer.name, 'XX') from Order o"
-            + " where o.quantity > 10)";
+                + " (select CONCAT(o.customer.name, 'XX') from Order o"
+                + " where o.quantity > 10)";
         String useCast = getDictionary() instanceof DerbyDictionary
-           ? "(CAST(t1.name AS VARCHAR(1000)) || CAST(? AS VARCHAR(1000))) "
-           : ((getDictionary() instanceof PostgresDictionary) ? "(t1.name||?) " :  "CONCAT(t1.name,?) ");
+                ? "(CAST(t1.name AS VARCHAR(1000)) || CAST(? AS VARCHAR(1000))) "
+                : ((getDictionary() instanceof PostgresDictionary) ? "(t1.name||?) " : "CONCAT(t1.name,?) ");
         String expectedSQL = "SELECT t2.id FROM CR_ODR t2 "
-            + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t3.name IN ("
-            + "SELECT " + useCast
-            + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t0.quantity > ?)))";
+                + "INNER JOIN CR_CUST t3 ON t2.CUSTOMER_ID = t3.id WHERE (t3.name IN ("
+                + "SELECT " + useCast
+                + "FROM CR_ODR t0 INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id WHERE (t0.quantity > ?)))";
 
         executeAndCompareSQL(jpql, expectedSQL);
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
@@ -1375,34 +1368,33 @@ class TestJPQLSubquery extends CriteriaTest {
         Root<Order> o2 = sq.from(Order.class);
         sq.where(cb.gt(o2.get(Order_.quantity), 10));
 
-        q.where(cb.in(o.get(Order_.customer).get(Customer_.name)).value(
-                sq.select(cb.concat(
-                        o2.get(Order_.customer).get(Customer_.name), "XX"))));
+        q.where(cb.in(o.get(Order_.customer).get(Customer_.name))
+                .value(sq.select(cb.concat(o2.get(Order_.customer).get(Customer_.name), "XX"))));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void subquery21() {
         String jpql = "select c from Customer c where c.creditRating ="
-            + " (select CASE WHEN o2.quantity > 10 THEN "
-            + "            Customer$CreditRating.POOR "
-            + "        WHEN o2.quantity = 10 THEN "
-            + "            Customer$CreditRating.GOOD "
-            + "        ELSE "
-            + "            Customer$CreditRating.EXCELLENT "
-            + "        END from Order o2 "
-            + "   where c.id = o2.customer.id)";
+                + " (select CASE WHEN o2.quantity > 10 THEN "
+                + "            Customer$CreditRating.POOR "
+                + "        WHEN o2.quantity = 10 THEN "
+                + "            Customer$CreditRating.GOOD "
+                + "        ELSE "
+                + "            Customer$CreditRating.EXCELLENT "
+                + "        END from Order o2 "
+                + "   where c.id = o2.customer.id)";
 
-        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, " +
-        "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, " +
-        "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, " +
-        "t0.status " +
-        "FROM CR_CUST t0 " +
-        "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id " +
-        "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID " +
-        "WHERE (t0.creditRating = (" +
-        "SELECT  CASE  WHEN t1.quantity > ? THEN 0 WHEN t1.quantity = ? THEN 1 ELSE 2 END  " +
-        "FROM CR_ODR t1 WHERE (t0.id = t1.CUSTOMER_ID)))";
+        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, "
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, "
+                + "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, "
+                + "t0.status "
+                + "FROM CR_CUST t0 "
+                + "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID "
+                + "WHERE (t0.creditRating = ("
+                + "SELECT  CASE  WHEN t1.quantity > ? THEN 0 WHEN t1.quantity = ? THEN 1 ELSE 2 END  "
+                + "FROM CR_ODR t1 WHERE (t0.id = t1.CUSTOMER_ID)))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
@@ -1411,14 +1403,10 @@ class TestJPQLSubquery extends CriteriaTest {
 
         Subquery<Object> sq = q.subquery(Object.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(
-            c.get(Customer_.id),
-            o2.get(Order_.customer).get(Customer_.id)));
+        sq.where(cb.equal(c.get(Customer_.id), o2.get(Order_.customer).get(Customer_.id)));
         Expression<Object> generalCase = cb.selectCase()
-                .when(cb.gt(o2.get(Order_.quantity), 10),
-                        Customer.CreditRating.POOR)
-                .when(cb.equal(o2.get(Order_.quantity), 10),
-                        Customer.CreditRating.GOOD)
+                .when(cb.gt(o2.get(Order_.quantity), 10), Customer.CreditRating.POOR)
+                .when(cb.equal(o2.get(Order_.quantity), 10), Customer.CreditRating.GOOD)
                 .otherwise(Customer.CreditRating.EXCELLENT);
 
         sq.select(generalCase);
@@ -1429,21 +1417,21 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery22() {
         String jpql = "select c from Customer c "
-            + "where c.creditRating = (select COALESCE (c1.creditRating, "
-            + "org.apache.openjpa.persistence.criteria."
-            + "Customer$CreditRating.POOR) "
-            + "from Customer c1 where c1.name = 'Famzy') order by c.name "
-            + "DESC";
+                + "where c.creditRating = (select COALESCE (c1.creditRating, "
+                + "org.apache.openjpa.persistence.criteria."
+                + "Customer$CreditRating.POOR) "
+                + "from Customer c1 where c1.name = 'Famzy') order by c.name "
+                + "DESC";
 
-        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, " +
-        "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, " +
-        "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, " +
-        "t0.status " +
-        "FROM CR_CUST t0 " +
-        "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id " +
-        "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t0.creditRating = (" +
-        "SELECT  COALESCE(t1.creditRating,0) FROM CR_CUST t1 WHERE (t1.name = ?))) " +
-        "ORDER BY t0.name DESC";
+        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, t2.state, "
+                + "t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, t2.zipCode, "
+                + "t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, t0.name, "
+                + "t0.status "
+                + "FROM CR_CUST t0 "
+                + "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t0.creditRating = ("
+                + "SELECT  COALESCE(t1.creditRating,0) FROM CR_CUST t1 WHERE (t1.name = ?))) "
+                + "ORDER BY t0.name DESC";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
@@ -1451,16 +1439,14 @@ class TestJPQLSubquery extends CriteriaTest {
         q.select(c);
         q.orderBy(cb.desc(c.get(Customer_.name)));
 
-        Subquery<Customer.CreditRating> sq =
-            q.subquery(Customer.CreditRating.class);
+        Subquery<Customer.CreditRating> sq = q.subquery(Customer.CreditRating.class);
         Root<Customer> c1 = sq.from(Customer.class);
         sq.where(cb.equal(c1.get(Customer_.name), "Famzy"));
 
-        Expression<Customer.CreditRating> coalesce = cb.coalesce(
-                c1.get(Customer_.creditRating),
-                Customer.CreditRating.POOR);
+        Expression<Customer.CreditRating> coalesce =
+                cb.coalesce(c1.get(Customer_.creditRating), Customer.CreditRating.POOR);
         sq.select(coalesce);
-        q.where(cb.equal(c.get(Customer_.creditRating),sq));
+        q.where(cb.equal(c.get(Customer_.creditRating), sq));
 
         assertEquivalence(q, jpql);
     }
@@ -1468,53 +1454,51 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void subquery23() {
         String jpql = "select c from Customer c "
-            + "where c.creditRating = (select NULLIF (c1.creditRating, "
-            + "org.apache.openjpa.persistence.criteria."
-            + "Customer$CreditRating.POOR) "
-            + "from Customer c1 where c1.name = 'Famzy') "
-            + "order by c.name DESC";
+                + "where c.creditRating = (select NULLIF (c1.creditRating, "
+                + "org.apache.openjpa.persistence.criteria."
+                + "Customer$CreditRating.POOR) "
+                + "from Customer c1 where c1.name = 'Famzy') "
+                + "order by c.name DESC";
 
-        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, " +
-        "t2.state, t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, " +
-        "t2.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, " +
-        "t0.name, t0.status " +
-        "FROM CR_CUST t0 " +
-        "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id " +
-        "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t0.creditRating = (" +
-        "SELECT  NULLIF(t1.creditRating,0) FROM CR_CUST t1 WHERE (t1.name = ?))) " +
-        "ORDER BY t0.name DESC";
+        String expectedSQL = "SELECT t0.id, t0.accountNum, t2.id, t2.city, t2.country, t2.county, "
+                + "t2.state, t2.street, t3.userid, t3.DTYPE, t3.age, t3.compName, t3.creditRating, t3.name, "
+                + "t2.zipCode, t0.balanceOwed, t0.creditRating, t0.filledOrderCount, t0.firstName, t0.lastName, "
+                + "t0.name, t0.status "
+                + "FROM CR_CUST t0 "
+                + "LEFT OUTER JOIN CR_ADDR t2 ON t0.ADDRESS_ID = t2.id "
+                + "LEFT OUTER JOIN CompUser t3 ON t2.id = t3.ADD_ID WHERE (t0.creditRating = ("
+                + "SELECT  NULLIF(t1.creditRating,0) FROM CR_CUST t1 WHERE (t1.name = ?))) "
+                + "ORDER BY t0.name DESC";
         executeAndCompareSQL(jpql, expectedSQL);
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
         q.select(c);
         q.orderBy(cb.desc(c.get(Customer_.name)));
 
-        Subquery<Customer.CreditRating> sq =
-            q.subquery(Customer.CreditRating.class);
+        Subquery<Customer.CreditRating> sq = q.subquery(Customer.CreditRating.class);
         Root<Customer> c1 = sq.from(Customer.class);
         sq.where(cb.equal(c1.get(Customer_.name), "Famzy"));
 
-        q.where(cb.equal(c.get(Customer_.creditRating),
-            sq.select(cb.nullif(c1.get(Customer_.creditRating),
-                Customer.CreditRating.POOR))));
+        q.where(cb.equal(
+                c.get(Customer_.creditRating),
+                sq.select(cb.nullif(c1.get(Customer_.creditRating), Customer.CreditRating.POOR))));
         assertEquivalence(q, jpql);
-
     }
 
     @Test
     void subquery24() {
         String jpql = "select o from Order o where o.count > (select count(o) from Order o)";
 
-        String expectedSQL = "SELECT t0.id, t0.cnt, t2.id, t2.accountNum, t3.id, t3.city, t3.country, " +
-        "t3.county, t3.state, t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, " +
-        "t4.name, t3.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, " +
-        "t2.lastName, t2.name, t2.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, " +
-        "t0.totalCost " +
-        "FROM CR_ODR t0 " +
-        "LEFT OUTER JOIN CR_CUST t2 ON t0.CUSTOMER_ID = t2.id " +
-        "LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id " +
-        "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (t0.cnt > (" +
-        "SELECT COUNT(t1.id) FROM CR_ODR t1))";
+        String expectedSQL = "SELECT t0.id, t0.cnt, t2.id, t2.accountNum, t3.id, t3.city, t3.country, "
+                + "t3.county, t3.state, t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, "
+                + "t4.name, t3.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, "
+                + "t2.lastName, t2.name, t2.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, "
+                + "t0.totalCost "
+                + "FROM CR_ODR t0 "
+                + "LEFT OUTER JOIN CR_CUST t2 ON t0.CUSTOMER_ID = t2.id "
+                + "LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (t0.cnt > ("
+                + "SELECT COUNT(t1.id) FROM CR_ODR t1))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
@@ -1533,16 +1517,16 @@ class TestJPQLSubquery extends CriteriaTest {
     void subquery25() {
         String jpql = "select o from Order o where o.count > (select count(o2) from Order o2)";
 
-        String expectedSQL = "SELECT t0.id, t0.cnt, t2.id, t2.accountNum, t3.id, t3.city, t3.country, " +
-        "t3.county, t3.state, t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, " +
-        "t4.name, t3.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, " +
-        "t2.lastName, t2.name, t2.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, " +
-        "t0.totalCost " +
-        "FROM CR_ODR t0 " +
-        "LEFT OUTER JOIN CR_CUST t2 ON t0.CUSTOMER_ID = t2.id " +
-        "LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id " +
-        "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (t0.cnt > (" +
-        "SELECT COUNT(t1.id) FROM CR_ODR t1))";
+        String expectedSQL = "SELECT t0.id, t0.cnt, t2.id, t2.accountNum, t3.id, t3.city, t3.country, "
+                + "t3.county, t3.state, t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, "
+                + "t4.name, t3.zipCode, t2.balanceOwed, t2.creditRating, t2.filledOrderCount, t2.firstName, "
+                + "t2.lastName, t2.name, t2.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, "
+                + "t0.totalCost "
+                + "FROM CR_ODR t0 "
+                + "LEFT OUTER JOIN CR_CUST t2 ON t0.CUSTOMER_ID = t2.id "
+                + "LEFT OUTER JOIN CR_ADDR t3 ON t2.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (t0.cnt > ("
+                + "SELECT COUNT(t1.id) FROM CR_ODR t1))";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
@@ -1557,14 +1541,13 @@ class TestJPQLSubquery extends CriteriaTest {
         assertEquivalence(q, jpql);
     }
 
-
     @Test
     void subSelectMaxDateRange() {
         String jpql = "SELECT e,d from Employee e, Dependent d "
-            + "WHERE e.empId = :empid "
-            + "AND d.id.empid = (SELECT MAX (e2.empId) FROM Employee e2) "
-            + "AND d.id.effDate > :minDate "
-            + "AND d.id.effDate < :maxDate ";
+                + "WHERE e.empId = :empid "
+                + "AND d.id.empid = (SELECT MAX (e2.empId) FROM Employee e2) "
+                + "AND d.id.effDate > :minDate "
+                + "AND d.id.effDate < :maxDate ";
 
         Query jQ = em.createQuery(jpql);
         jQ.setParameter("empid", (long) 101);
@@ -1588,14 +1571,17 @@ class TestJPQLSubquery extends CriteriaTest {
         Predicate p4 = cb.lessThan(d.get(Dependent_.id).get(DependentId_.effDate), maxDate);
 
         q.where(cb.and(cb.and(cb.and(p1, p2), p3), p4));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("empid",   101L);
-                q.setParameter("minDate", new Date(100));
-                q.setParameter("maxDate", new Date(100000));
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("empid", 101L);
+                        q.setParameter("minDate", new Date(100));
+                        q.setParameter("maxDate", new Date(100000));
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -1606,13 +1592,13 @@ class TestJPQLSubquery extends CriteriaTest {
                 + "        exists (select o.id from Order o where o.customer = c and o.count = 1))";
 
         String expectedSQL = "SELECT t1.id, t1.accountNum, t3.id, t3.city, t3.country, t3.county, t3.state, "
-            + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
-            + "t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, "
-            + "t1.status "
-            + "FROM CR_CUST t1 LEFT OUTER JOIN CR_ADDR t3 ON t1.ADDRESS_ID = t3.id "
-            + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (NOT (EXISTS ("
-            + "SELECT t0.id FROM CR_ACCT t0 WHERE (t0.CUSTOMER_ID = t1.id AND EXISTS ("
-            + "SELECT t2.id FROM CR_ODR t2 WHERE (t2.CUSTOMER_ID = t1.id AND t2.cnt = ?))))))";
+                + "t3.street, t4.userid, t4.DTYPE, t4.age, t4.compName, t4.creditRating, t4.name, t3.zipCode, "
+                + "t1.balanceOwed, t1.creditRating, t1.filledOrderCount, t1.firstName, t1.lastName, t1.name, "
+                + "t1.status "
+                + "FROM CR_CUST t1 LEFT OUTER JOIN CR_ADDR t3 ON t1.ADDRESS_ID = t3.id "
+                + "LEFT OUTER JOIN CompUser t4 ON t3.id = t4.ADD_ID WHERE (NOT (EXISTS ("
+                + "SELECT t0.id FROM CR_ACCT t0 WHERE (t0.CUSTOMER_ID = t1.id AND EXISTS ("
+                + "SELECT t2.id FROM CR_ODR t2 WHERE (t2.CUSTOMER_ID = t1.id AND t2.cnt = ?))))))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -1629,7 +1615,6 @@ class TestJPQLSubquery extends CriteriaTest {
         sq1.select(o.get(Order_.id));
         sq1.where(cb.and(cb.equal(o.get(Order_.customer), c), cb.equal(o.get(Order_.count), 1)));
 
-
         sq.where(cb.and(cb.equal(a.get(Account_.customer), c), cb.exists(sq1)));
 
         q.where(cb.exists(sq).not());
@@ -1639,13 +1624,13 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void correlatedNestedSubquery1a() {
         String jpql = "Select Object (o) From Product o Where Not Exists ("
-            + "   Select a.id From Account As a Where "
-            + "        a.product = o  And "
-            + "        exists (select r.id from Request r where r.account = a and r.status = 1))";
+                + "   Select a.id From Account As a Where "
+                + "        a.product = o  And "
+                + "        exists (select r.id from Request r where r.account = a and r.status = 1))";
 
         String expectedSQL = "SELECT t1.pid, t1.version, t1.productType FROM CR_PRD t1 WHERE (NOT (EXISTS ("
-            + "SELECT t0.id FROM CR_ACCT t0 WHERE (t0.PRODUCT_PID = t1.pid AND EXISTS ("
-            + "SELECT t2.id FROM Request t2 WHERE (t2.ACCOUNT_ID = t0.id AND t2.status = ?))))))";
+                + "SELECT t0.id FROM CR_ACCT t0 WHERE (t0.PRODUCT_PID = t1.pid AND EXISTS ("
+                + "SELECT t2.id FROM Request t2 WHERE (t2.ACCOUNT_ID = t0.id AND t2.status = ?))))))";
 
         executeAndCompareSQL(jpql, expectedSQL);
 
@@ -1662,7 +1647,6 @@ class TestJPQLSubquery extends CriteriaTest {
         sq1.select(r.get(Request_.id));
         sq1.where(cb.and(cb.equal(r.get(Request_.account), a), cb.equal(r.get(Request_.status), 1)));
 
-
         sq.where(cb.and(cb.equal(a.get(Account_.product), o), cb.exists(sq1)));
 
         q.where(cb.exists(sq).not());
@@ -1672,17 +1656,17 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void pluralCorrelatedJoin1() {
         String jpql = "SELECT o.quantity, o.totalCost*1.08, "
-            + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
-            + "WHERE a.state = "
-            + "(SELECT o.name from Customer c1 JOIN c1.orders o1 where o.quantity = o1.quantity)";
+                + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = "
+                + "(SELECT o.name from Customer c1 JOIN c1.orders o1 where o.quantity = o1.quantity)";
 
         String expectedSQL = "SELECT t2.quantity, (t2.totalCost * ?), t1.zipCode "
-            + "FROM CR_CUST t0 INNER JOIN CR_ODR t2 ON t0.id = t2.CUSTOMER_ID "
-            + "INNER JOIN CR_ADDR t1 ON t0.ADDRESS_ID = t1.id "
-            + "WHERE (t1.state = "
-            + "(SELECT t2.name "
-            + "FROM CR_CUST t3 INNER JOIN CR_ODR t4 ON t3.id = t4.CUSTOMER_ID "
-            + "WHERE (t2.quantity = t4.quantity)) AND 1 = 1)";
+                + "FROM CR_CUST t0 INNER JOIN CR_ODR t2 ON t0.id = t2.CUSTOMER_ID "
+                + "INNER JOIN CR_ADDR t1 ON t0.ADDRESS_ID = t1.id "
+                + "WHERE (t1.state = "
+                + "(SELECT t2.name "
+                + "FROM CR_CUST t3 INNER JOIN CR_ODR t4 ON t3.id = t4.CUSTOMER_ID "
+                + "WHERE (t2.quantity = t4.quantity)) AND 1 = 1)";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<?> q = cb.createQuery();
@@ -1705,17 +1689,17 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void pluralCorrelatedJoin2() {
         String jpql = "SELECT d.name FROM Department d JOIN d.employees e JOIN e.manager m "
-           + "WHERE m.salary = (SELECT e1.salary from Employee e1 JOIN e1.manager m1 "
-           + "where m.name = m1.name)";
+                + "WHERE m.salary = (SELECT e1.salary from Employee e1 JOIN e1.manager m1 "
+                + "where m.name = m1.name)";
         String expectedSQL = "SELECT t0.name FROM CR_DEPT t0 "
-            + "INNER JOIN CR_DEPT_CR_EMP t1 ON t0.deptNo = t1.DEPARTMENT_DEPTNO "
-            + "INNER JOIN CR_EMP t2 ON t1.EMPLOYEES_EMPID = t2.empId "
-            + "INNER JOIN CR_EMP t6 ON t1.EMPLOYEES_EMPID = t6.empId "
-            + "INNER JOIN CR_MGR t3 ON t2.MANAGER_ID = t3.id "
-            + "INNER JOIN CR_MGR t7 ON t6.MANAGER_ID = t7.id "
-            + "WHERE (t3.salary = (SELECT t4.salary FROM CR_EMP t4 "
-            + "INNER JOIN CR_MGR t5 ON t4.MANAGER_ID = t5.id "
-            + "WHERE (t7.name = t5.name)) AND 1 = 1)";
+                + "INNER JOIN CR_DEPT_CR_EMP t1 ON t0.deptNo = t1.DEPARTMENT_DEPTNO "
+                + "INNER JOIN CR_EMP t2 ON t1.EMPLOYEES_EMPID = t2.empId "
+                + "INNER JOIN CR_EMP t6 ON t1.EMPLOYEES_EMPID = t6.empId "
+                + "INNER JOIN CR_MGR t3 ON t2.MANAGER_ID = t3.id "
+                + "INNER JOIN CR_MGR t7 ON t6.MANAGER_ID = t7.id "
+                + "WHERE (t3.salary = (SELECT t4.salary FROM CR_EMP t4 "
+                + "INNER JOIN CR_MGR t5 ON t4.MANAGER_ID = t5.id "
+                + "WHERE (t7.name = t5.name)) AND 1 = 1)";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
@@ -1736,32 +1720,32 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void pluralCorrelatedJoin3() {
         String jpql = "SELECT o FROM Order o JOIN o.customer c JOIN c.accounts a WHERE 10000 < "
-            + "ANY (SELECT a1.balance FROM Account a1 WHERE a.owner = a1.owner)";
+                + "ANY (SELECT a1.balance FROM Account a1 WHERE a.owner = a1.owner)";
         String expectedSQL = "SELECT t0.id, t0.cnt, t6.id, t6.accountNum, t7.id, t7.city, "
-            + "t7.country, t7.county, t7.state, t7.street, t8.userid, t8.DTYPE, t8.age, "
-            + "t8.compName, t8.creditRating, t8.name, t7.zipCode, t6.balanceOwed, "
-            + "t6.creditRating, t6.filledOrderCount, t6.firstName, t6.lastName, t6.name, "
-            + "t6.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
-            + "FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "LEFT OUTER JOIN CR_CUST t6 ON t0.CUSTOMER_ID = t6.id "
-            + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
-            + "LEFT OUTER JOIN CR_ADDR t7 ON t6.ADDRESS_ID = t7.id "
-            + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
-            + "INNER JOIN CR_ACCT t4 ON t2.ACCOUNTS_ID = t4.id "
-            + "LEFT OUTER JOIN CompUser t8 ON t7.id = t8.ADD_ID WHERE (? < "
-            + "ANY (SELECT t5.balance FROM CR_ACCT t5 "
-            + "WHERE (t4.OWNER_ID = t5.OWNER_ID)) AND 1 = 1)";
+                + "t7.country, t7.county, t7.state, t7.street, t8.userid, t8.DTYPE, t8.age, "
+                + "t8.compName, t8.creditRating, t8.name, t7.zipCode, t6.balanceOwed, "
+                + "t6.creditRating, t6.filledOrderCount, t6.firstName, t6.lastName, t6.name, "
+                + "t6.status, t0.delivered, t0.name, t0.orderTs, t0.quantity, t0.totalCost "
+                + "FROM CR_ODR t0 "
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "LEFT OUTER JOIN CR_CUST t6 ON t0.CUSTOMER_ID = t6.id "
+                + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
+                + "LEFT OUTER JOIN CR_ADDR t7 ON t6.ADDRESS_ID = t7.id "
+                + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
+                + "INNER JOIN CR_ACCT t4 ON t2.ACCOUNTS_ID = t4.id "
+                + "LEFT OUTER JOIN CompUser t8 ON t7.id = t8.ADD_ID WHERE (? < "
+                + "ANY (SELECT t5.balance FROM CR_ACCT t5 "
+                + "WHERE (t4.OWNER_ID = t5.OWNER_ID)) AND 1 = 1)";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
-        ListJoin<Customer,Account> a = c.joinList("accounts");
+        Join<Order, Customer> c = o.join(Order_.customer);
+        ListJoin<Customer, Account> a = c.joinList("accounts");
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Account> a1 = sq.from(Account.class);
-        ListJoin<Customer,Account> corrJoin = sq.correlate(a);
+        ListJoin<Customer, Account> corrJoin = sq.correlate(a);
         sq.select(a1.get(Account_.balance));
         sq.where(cb.equal(corrJoin.get(Account_.owner), a1.get(Account_.owner)));
         q.where(cb.lt(cb.literal(10000), cb.any(sq)));
@@ -1772,30 +1756,30 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void pluralCorrelatedJoin4() {
         String jpql =
-        "SELECT o.quantity FROM Order o JOIN o.customer c JOIN c.accounts a JOIN a.owner owner WHERE 10000 < "
-        + "ANY (SELECT a1.balance FROM Account a1 JOIN a1.owner owner1 WHERE owner.name = owner1.name)";
+                "SELECT o.quantity FROM Order o JOIN o.customer c JOIN c.accounts a JOIN a.owner owner WHERE 10000 < "
+                        + "ANY (SELECT a1.balance FROM Account a1 JOIN a1.owner owner1 WHERE owner.name = owner1.name)";
         String expectedSQL = "SELECT t0.quantity FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
-            + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
-            + "INNER JOIN CR_ACCT t7 ON t2.ACCOUNTS_ID = t7.id "
-            + "INNER JOIN CR_PSN t4 ON t3.OWNER_ID = t4.id "
-            + "INNER JOIN CR_PSN t8 ON t7.OWNER_ID = t8.id WHERE (? < "
-            + "ANY (SELECT t5.balance "
-            + "FROM CR_ACCT t5 INNER JOIN CR_PSN t6 ON t5.OWNER_ID = t6.id "
-            + "WHERE (t8.name = t6.name)) AND 1 = 1)";
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
+                + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
+                + "INNER JOIN CR_ACCT t7 ON t2.ACCOUNTS_ID = t7.id "
+                + "INNER JOIN CR_PSN t4 ON t3.OWNER_ID = t4.id "
+                + "INNER JOIN CR_PSN t8 ON t7.OWNER_ID = t8.id WHERE (? < "
+                + "ANY (SELECT t5.balance "
+                + "FROM CR_ACCT t5 INNER JOIN CR_PSN t6 ON t5.OWNER_ID = t6.id "
+                + "WHERE (t8.name = t6.name)) AND 1 = 1)";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
-        ListJoin<Customer,Account> a = c.joinList("accounts");
-        Join<Account,Person> owner = a.join(Account_.owner);
+        Join<Order, Customer> c = o.join(Order_.customer);
+        ListJoin<Customer, Account> a = c.joinList("accounts");
+        Join<Account, Person> owner = a.join(Account_.owner);
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Account> a1 = sq.from(Account.class);
-        Join<Account,Person> owner1 = a1.join(Account_.owner);
-        Join<Account,Person> corrJoin = sq.correlate(owner);
+        Join<Account, Person> owner1 = a1.join(Account_.owner);
+        Join<Account, Person> corrJoin = sq.correlate(owner);
         sq.where(cb.equal(corrJoin.get(Person_.name), owner1.get(Person_.name)));
         q.where(cb.lt(cb.literal(10000), cb.any(sq.select(a1.get(Account_.balance)))));
         q.select(o.get(Order_.quantity));
@@ -1805,29 +1789,28 @@ class TestJPQLSubquery extends CriteriaTest {
     @Test
     void pluralCorrelatedJoin5() {
         String jpql = "SELECT o.quantity FROM Order o JOIN o.customer c JOIN c.accounts a WHERE c.name = "
-            + "ANY (SELECT owner.name FROM a.owner owner WHERE owner.id = 1)";
+                + "ANY (SELECT owner.name FROM a.owner owner WHERE owner.id = 1)";
         String expectedSQL = "SELECT t0.quantity FROM CR_ODR t0 "
-            + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
-            + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
-            + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
-            + "INNER JOIN CR_ACCT t4 ON t2.ACCOUNTS_ID = t4.id "
-            + "WHERE (t1.name = "
-            + "ANY (SELECT t5.name FROM CR_PSN t5 WHERE (t5.id = ? AND t4.OWNER_ID = t5.id)) "
-            + "AND 1 = 1)";
+                + "INNER JOIN CR_CUST t1 ON t0.CUSTOMER_ID = t1.id "
+                + "INNER JOIN CR_CUST_CR_ACCT t2 ON t1.id = t2.CUSTOMER_ID "
+                + "INNER JOIN CR_ACCT t3 ON t2.ACCOUNTS_ID = t3.id "
+                + "INNER JOIN CR_ACCT t4 ON t2.ACCOUNTS_ID = t4.id "
+                + "WHERE (t1.name = "
+                + "ANY (SELECT t5.name FROM CR_PSN t5 WHERE (t5.id = ? AND t4.OWNER_ID = t5.id)) "
+                + "AND 1 = 1)";
         executeAndCompareSQL(jpql, expectedSQL);
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
-        Join<Order,Customer> c = o.join(Order_.customer);
-        ListJoin<Customer,Account> a = c.joinList("accounts");
+        Join<Order, Customer> c = o.join(Order_.customer);
+        ListJoin<Customer, Account> a = c.joinList("accounts");
 
         Subquery<String> sq = q.subquery(String.class);
-        ListJoin<Customer,Account> a1 = sq.correlate(a);
-        Join<Account,Person> owner = a1.join(Account_.owner);
+        ListJoin<Customer, Account> a1 = sq.correlate(a);
+        Join<Account, Person> owner = a1.join(Account_.owner);
         sq.where(cb.equal(owner.get(Person_.id), 1));
         q.where(cb.equal(c.get(Customer_.name), cb.any(sq.select(owner.get(Person_.name)))));
         q.select(o.get(Order_.quantity));
         assertEquivalence(q, jpql);
     }
-
 }

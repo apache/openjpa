@@ -45,14 +45,13 @@ import org.junit.jupiter.api.Test;
 public class TestSetParameter extends SingleEMFTestCase {
     private int userid;
     private static String ORIGINAL_NAME = "Shannon";
-    private static int ORIGINAL_AGE     = 62;
-    private static String UPDATED_NAME  = "Obama";
-    private static int UPDATED_AGE      = 29;
+    private static int ORIGINAL_AGE = 62;
+    private static String UPDATED_NAME = "Obama";
+    private static int UPDATED_AGE = 29;
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, CompUser.class, MaleUser.class,
-            FemaleUser.class, Address.class);
+        super.setUp(CLEAR_TABLES, CompUser.class, MaleUser.class, FemaleUser.class, Address.class);
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
@@ -69,14 +68,13 @@ public class TestSetParameter extends SingleEMFTestCase {
     void setPositionalParameter() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        String query = "UPDATE CompUser e set e.name= ?1, e.age = ?2 "
-            + "WHERE e.userid = ?3";
+        String query = "UPDATE CompUser e set e.name= ?1, e.age = ?2 " + "WHERE e.userid = ?3";
 
-        int count = em.createQuery(query).
-            setParameter(1, UPDATED_NAME).
-            setParameter(2, UPDATED_AGE).
-            setParameter(3, userid).
-            executeUpdate();
+        int count = em.createQuery(query)
+                .setParameter(1, UPDATED_NAME)
+                .setParameter(2, UPDATED_AGE)
+                .setParameter(3, userid)
+                .executeUpdate();
         em.getTransaction().commit();
         assertEquals(1, count);
 
@@ -88,14 +86,13 @@ public class TestSetParameter extends SingleEMFTestCase {
     void setPositionalParameterInNonIntutiveOrder() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        String query = "UPDATE CompUser e set e.name= ?2, e.age = ?1 "
-            + "WHERE e.userid = ?3";
+        String query = "UPDATE CompUser e set e.name= ?2, e.age = ?1 " + "WHERE e.userid = ?3";
 
-        int count = em.createQuery(query).
-            setParameter(2, UPDATED_NAME).
-            setParameter(1, UPDATED_AGE).
-            setParameter(3, userid).
-            executeUpdate();
+        int count = em.createQuery(query)
+                .setParameter(2, UPDATED_NAME)
+                .setParameter(1, UPDATED_AGE)
+                .setParameter(3, userid)
+                .executeUpdate();
         em.getTransaction().commit();
         assertEquals(1, count);
 
@@ -103,19 +100,17 @@ public class TestSetParameter extends SingleEMFTestCase {
         verifyUpdate();
     }
 
-
     @Test
     void setNamedParameter() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        String query = "UPDATE CompUser e set e.name= :name, e.age = :age "
-            + "WHERE e.userid = :id";
+        String query = "UPDATE CompUser e set e.name= :name, e.age = :age " + "WHERE e.userid = :id";
 
-        int count = em.createQuery(query).
-            setParameter("name", UPDATED_NAME).
-            setParameter("age", UPDATED_AGE).
-            setParameter("id", userid).
-            executeUpdate();
+        int count = em.createQuery(query)
+                .setParameter("name", UPDATED_NAME)
+                .setParameter("age", UPDATED_AGE)
+                .setParameter("id", userid)
+                .executeUpdate();
         em.getTransaction().commit();
         assertEquals(1, count);
 
@@ -135,14 +130,14 @@ public class TestSetParameter extends SingleEMFTestCase {
             proposedId = (int) System.currentTimeMillis() % 10000;
         } while (em.find(Address.class, proposedId) != null);
 
-        int count = em.createNativeQuery("INSERT INTO Address (id, city,"
-          + " country, streetAd, zipcode) VALUES (?,?,?,?,?)")
-          .setParameter(1, proposedId)
-          .setParameter(2, "Some City")
-          .setParameter(3, "Some Country")
-          .setParameter(4, "Some Street")
-          .setParameter(5, String.valueOf(System.currentTimeMillis()%10000))
-          .executeUpdate();
+        int count = em.createNativeQuery(
+                        "INSERT INTO Address (id, city," + " country, streetAd, zipcode) VALUES (?,?,?,?,?)")
+                .setParameter(1, proposedId)
+                .setParameter(2, "Some City")
+                .setParameter(3, "Some Country")
+                .setParameter(4, "Some Street")
+                .setParameter(5, String.valueOf(System.currentTimeMillis() % 10000))
+                .executeUpdate();
         em.getTransaction().commit();
         assertEquals(1, count);
     }
@@ -173,11 +168,9 @@ public class TestSetParameter extends SingleEMFTestCase {
         em.close();
     }
 
-    public CompUser createUser(String name, String cName, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, int age, boolean isMale) {
         CompUser user = null;
-        Address addr = new Address("43 Sansome", "SF", "United-Kingdom",
-                "94104");
+        Address addr = new Address("43 Sansome", "SF", "United-Kingdom", "94104");
         if (isMale) {
             user = new MaleUser();
             user.setName(name);

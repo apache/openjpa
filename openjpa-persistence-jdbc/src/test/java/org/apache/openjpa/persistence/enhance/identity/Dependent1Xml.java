@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.enhance.identity;
 
-
 public class Dependent1Xml {
     DependentId1Xml id;
 
@@ -42,14 +41,24 @@ public class Dependent1Xml {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Dependent1Xml)) return false;
-        Dependent1Xml d0 = (Dependent1Xml)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Dependent1Xml)) {
+            return false;
+        }
+        Dependent1Xml d0 = (Dependent1Xml) o;
         DependentId1Xml id0 = d0.getId();
-        if (!id.equals(id0)) return false;
+        if (!id.equals(id0)) {
+            return false;
+        }
         Employee1Xml e0 = d0.getEmp();
-        if (emp != null && !emp.equals(e0)) return false;
-        if (emp == null && e0 != null) return false;
+        if (emp != null && !emp.equals(e0)) {
+            return false;
+        }
+        if (emp == null && e0 != null) {
+            return false;
+        }
         return true;
     }
 
@@ -60,5 +69,4 @@ public class Dependent1Xml {
         ret = ret * 31 + emp.hashCode();
         return ret;
     }
-
 }

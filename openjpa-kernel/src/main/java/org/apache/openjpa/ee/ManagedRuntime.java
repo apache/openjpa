@@ -36,8 +36,7 @@ public interface ManagedRuntime {
      * map transactional PersistenceManagers to the current transaction,
      * and possibly to enlist XA resources.
      */
-    TransactionManager getTransactionManager()
-        throws Exception;
+    TransactionManager getTransactionManager() throws Exception;
 
     /**
      * Sets the rollback only flag on the current transaction. If the
@@ -47,8 +46,7 @@ public interface ManagedRuntime {
      * @param  cause  the Throwable that caused the transaction to be
      *                marked for rollback, or null of none is known
      */
-    void setRollbackOnly(Throwable cause)
-        throws Exception;
+    void setRollbackOnly(Throwable cause) throws Exception;
 
     /**
      * Returns the Throwable that caused the current transaction to be
@@ -56,16 +54,14 @@ public interface ManagedRuntime {
      *
      * @return the Throwable cause, or null if none
      */
-    Throwable getRollbackCause()
-        throws Exception;
+    Throwable getRollbackCause() throws Exception;
 
     /**
      * Returns a transaction key that can be used to associate transactions
      * and Brokers.
      * @return the transaction key
      */
-    Object getTransactionKey()
-        throws Exception, SystemException;
+    Object getTransactionKey() throws Exception, SystemException;
 
     /**
      * <P>
@@ -85,7 +81,5 @@ public interface ManagedRuntime {
      * @throws NotSupportedException
      *             if the transaction can not be suspended.
      */
-    void doNonTransactionalWork(Runnable runnable)
-            throws NotSupportedException;
-
+    void doNonTransactionalWork(Runnable runnable) throws NotSupportedException;
 }

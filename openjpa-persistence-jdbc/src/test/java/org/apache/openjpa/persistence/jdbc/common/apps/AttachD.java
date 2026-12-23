@@ -28,10 +28,8 @@ import java.util.TreeMap;
 import jakarta.persistence.Entity;
 
 @Entity
-public class AttachD
-    implements Serializable {
+public class AttachD implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private Object version;

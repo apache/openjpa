@@ -16,6 +16,12 @@
  */
 package org.apache.openjpa.enhance;
 
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
+import jakarta.persistence.Basic;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.TemporaryClassLoader;
@@ -30,16 +36,13 @@ import org.apache.openjpa.util.asm.EnhancementProject;
 import org.apache.xbean.asm9.tree.ClassNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.Access;
-import jakarta.persistence.AccessType;
-import jakarta.persistence.Basic;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 
 class TestSubclassValidator extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
                 Department.class,
                 RuntimeTest2.class,
                 EnhanceableGetterEntity.class,
@@ -59,17 +62,21 @@ class TestSubclassValidator extends SingleEMFTestCase {
         final Log log = conf.getLog(OpenJPAConfiguration.LOG_ENHANCE);
 
         {
-            ClassNode classNode = AsmHelper.readClassNode(EnhanceableGetterEntity.class.getClassLoader(), EnhanceableGetterEntity.class.getName());
+            ClassNode classNode = AsmHelper.readClassNode(
+                    EnhanceableGetterEntity.class.getClassLoader(), EnhanceableGetterEntity.class.getName());
             project.loadClass(EnhanceableGetterEntity.class.getName(), tempCl);
-            final ClassMetaData meta = repos.getMetaData(tempCl.loadClass(EnhanceableGetterEntity.class.getName()), tempCl, false);
+            final ClassMetaData meta =
+                    repos.getMetaData(tempCl.loadClass(EnhanceableGetterEntity.class.getName()), tempCl, false);
             PCSubclassValidator subclassValidator = new PCSubclassValidator(meta, classNode, log, true);
             subclassValidator.assertCanSubclass();
         }
 
         {
-            ClassNode classNode = AsmHelper.readClassNode(UnenhancedPropertyAccess.class.getClassLoader(), UnenhancedPropertyAccess.class.getName());
+            ClassNode classNode = AsmHelper.readClassNode(
+                    UnenhancedPropertyAccess.class.getClassLoader(), UnenhancedPropertyAccess.class.getName());
             project.loadClass(UnenhancedPropertyAccess.class.getName(), tempCl);
-            final ClassMetaData meta = repos.getMetaData(tempCl.loadClass(UnenhancedPropertyAccess.class.getName()), tempCl, false);
+            final ClassMetaData meta =
+                    repos.getMetaData(tempCl.loadClass(UnenhancedPropertyAccess.class.getName()), tempCl, false);
             PCSubclassValidator subclassValidator = new PCSubclassValidator(meta, classNode, log, true);
             subclassValidator.assertCanSubclass();
         }

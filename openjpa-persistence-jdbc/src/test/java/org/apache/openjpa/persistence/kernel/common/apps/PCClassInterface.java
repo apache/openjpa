@@ -23,6 +23,4 @@ package org.apache.openjpa.persistence.kernel.common.apps;
  *
  * @author Abe White
  */
-public interface PCClassInterface {
-
-}
+public interface PCClassInterface {}

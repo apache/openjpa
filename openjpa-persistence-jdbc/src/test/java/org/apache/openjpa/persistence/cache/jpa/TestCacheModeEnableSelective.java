@@ -43,10 +43,12 @@ public class TestCacheModeEnableSelective extends AbstractCacheModeTestCase {
     private static List<String> sql = new ArrayList<>();
     private static JDBCListener listener;
 
-    private static Class<?>[] expectedInCache =
-        { CacheableEntity.class, XmlCacheableEntity.class, NegatedUncacheableEntity.class, };
-    private static Class<?>[] expectedNotInCache =
-        { UncacheableEntity.class, XmlUncacheableEntity.class, UnspecifiedEntity.class, };
+    private static Class<?>[] expectedInCache = {
+        CacheableEntity.class, XmlCacheableEntity.class, NegatedUncacheableEntity.class,
+    };
+    private static Class<?>[] expectedNotInCache = {
+        UncacheableEntity.class, XmlUncacheableEntity.class, UnspecifiedEntity.class,
+    };
 
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
@@ -101,5 +103,4 @@ public class TestCacheModeEnableSelective extends AbstractCacheModeTestCase {
     void unspecified() {
         assertUnspecified(cache, false);
     }
-
 }

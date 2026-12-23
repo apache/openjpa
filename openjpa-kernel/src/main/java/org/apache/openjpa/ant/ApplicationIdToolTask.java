@@ -41,8 +41,7 @@ import org.apache.openjpa.lib.util.Files;
  * It can also take an embedded <code>codeFormat</code> element with attributes
  * for the bean properties of the {@link CodeFormat}.</p>
  */
-public class ApplicationIdToolTask
-    extends AbstractTask {
+public class ApplicationIdToolTask extends AbstractTask {
 
     protected ApplicationIdTool.Flags flags = new ApplicationIdTool.Flags();
     protected String dirName = null;
@@ -104,11 +103,8 @@ public class ApplicationIdToolTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws IOException, ClassNotFoundException {
-        flags.directory = (dirName == null) ? null
-            : Files.getFile(dirName, getClassLoader());
-        ApplicationIdTool.run((OpenJPAConfiguration) getConfiguration(), files,
-            flags, getClassLoader ());
+    protected void executeOn(String[] files) throws IOException, ClassNotFoundException {
+        flags.directory = (dirName == null) ? null : Files.getFile(dirName, getClassLoader());
+        ApplicationIdTool.run((OpenJPAConfiguration) getConfiguration(), files, flags, getClassLoader());
     }
 }

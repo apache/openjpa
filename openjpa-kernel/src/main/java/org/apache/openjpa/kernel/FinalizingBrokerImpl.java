@@ -26,20 +26,18 @@ package org.apache.openjpa.kernel;
  *
  * @since 0.9.7
  */
-public class FinalizingBrokerImpl
-    extends BrokerImpl {
+public class FinalizingBrokerImpl extends BrokerImpl {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
      * Close on finalize.
      */
     @Override
-    protected void finalize()
-        throws Throwable {
+    protected void finalize() throws Throwable {
         super.finalize();
-        if (!isClosed())
+        if (!isClosed()) {
             free();
+        }
     }
 }

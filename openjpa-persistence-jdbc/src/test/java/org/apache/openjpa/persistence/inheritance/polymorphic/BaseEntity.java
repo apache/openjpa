@@ -38,18 +38,18 @@ import jakarta.persistence.Version;
  */
 @MappedSuperclass
 public abstract class BaseEntity {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	@Version
-	private long version;
+    @Version
+    private long version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public long getVersion() {
-		return version;
-	}
+    public long getVersion() {
+        return version;
+    }
 }

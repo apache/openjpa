@@ -25,8 +25,8 @@ public class SimpleProvider extends AbstractInstrumentationProvider {
 
     public static final String[] SIMPLE_INSTRUMENT_ALIASES = {
         "DataCache", "org.apache.openjpa.instrumentation.DCInstrument",
-        "QueryCache","org.apache.openjpa.instrumentation.QCInstrument",
-        "QuerySQLCache","org.apache.openjpa.instrumentation.QSCInstrument"
+        "QueryCache", "org.apache.openjpa.instrumentation.QCInstrument",
+        "QuerySQLCache", "org.apache.openjpa.instrumentation.QSCInstrument"
     };
 
     @Override
@@ -38,7 +38,7 @@ public class SimpleProvider extends AbstractInstrumentationProvider {
     public void stop() {
         setStarted(false);
         for (Instrument inst : getInstruments()) {
-           stopInstrument(inst);
+            stopInstrument(inst);
         }
     }
 

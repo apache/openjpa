@@ -34,82 +34,80 @@ import jakarta.persistence.PostUpdate;
 import jakarta.persistence.Transient;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @EntityListeners({NameValidator.class, LongNameValidator.class})
 public class Employee implements NamedEntity {
-	
-	private static final Logger logger = Logger.getLogger(Employee.class.getCanonicalName());
-	
-	@Id
-	private int id;
 
-	@Basic
-	protected String name;
+    private static final Logger logger = Logger.getLogger(Employee.class.getCanonicalName());
 
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	protected int lifecheck;
+    @Id
+    private int id;
 
-	@Transient
-	protected long syncTime;
+    @Basic
+    protected String name;
 
-	public Employee() {
-	}
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    protected int lifecheck;
 
-	public Employee(int id, String name) {
-		this.id = id;
-		this.name = name;
-	}
+    @Transient
+    protected long syncTime;
 
-	@Override
+    public Employee() {}
+
+    public Employee(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    @Override
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	@PostPersist
-	private void resetSyncTime() {
+    @PostPersist
+    private void resetSyncTime() {
         logger.finest(String.format("resetSyncTime is running on %s GEN #: %s", this, lifecheck));
-		syncTime = System.currentTimeMillis();
+        syncTime = System.currentTimeMillis();
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepop");
-		store.getClist().add("gen#"+lifecheck);
-	}
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepop");
+        store.getClist().add("gen#" + lifecheck);
+    }
 
-	@PostLoad
-	public void pload() {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepol");
-	}
+    @PostLoad
+    public void pload() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepol");
+    }
 
-	@PostUpdate
-	public void pupdate() {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepou");
-	}
+    @PostUpdate
+    public void pupdate() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepou");
+    }
 
-	@Override
+    @Override
     public String toString() {
-        return "Name: " + name + " of " + this.getClass().getName()
-            + " Id: " + id + " Synctime: " + syncTime;
-	}
+        return "Name: " + name + " of " + this.getClass().getName() + " Id: " + id + " Synctime: " + syncTime;
+    }
 
-	public int getCheck() {
-		return this.lifecheck;
-	}
+    public int getCheck() {
+        return this.lifecheck;
+    }
 
-	public void setCheck(int check) {
-		this.lifecheck = check;
-	}
+    public void setCheck(int check) {
+        this.lifecheck = check;
+    }
 }

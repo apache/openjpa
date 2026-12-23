@@ -34,13 +34,11 @@ import org.junit.jupiter.api.Test;
  * Test that you traverse an inverse key-baesd relation to an abstract
  * class using joined inheritance.
  */
-class TestAbstractJoinedAppId
-    extends SingleEMFTestCase {
+class TestAbstractJoinedAppId extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Superclass.class, Subclass.class, RelationOwner.class,
-            DROP_TABLES);
+        setUp(Superclass.class, Subclass.class, RelationOwner.class, DROP_TABLES);
 
         Subclass s = new Subclass();
         s.setId(99);
@@ -49,7 +47,7 @@ class TestAbstractJoinedAppId
 
         RelationOwner ro = new RelationOwner();
         ro.setId(1);
-        ro.setSupers(Arrays.asList(new Superclass[] { s }));
+        ro.setSupers(Arrays.asList(new Superclass[] {s}));
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -64,11 +62,15 @@ class TestAbstractJoinedAppId
         String query = "select s from RelationOwner r join r.supers s where TYPE(s) = Subclass";
         List rs = em.createQuery(query).getResultList();
         assertTrue(rs.size() > 0);
-        for (Object o : rs) assertInstanceOf(Subclass.class, o);
+        for (Object o : rs) {
+            assertInstanceOf(Subclass.class, o);
+        }
         query = "select s from Superclass s where TYPE(s) = Subclass";
         rs = em.createQuery(query).getResultList();
         assertTrue(rs.size() > 0);
-        for (Object r : rs) assertInstanceOf(Subclass.class, r);
+        for (Object r : rs) {
+            assertInstanceOf(Subclass.class, r);
+        }
         em.close();
     }
 

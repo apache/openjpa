@@ -27,10 +27,8 @@ import java.util.EventObject;
  *
  * @author Abe White
  */
-public class TypesChangedEvent
-    extends EventObject {
+public class TypesChangedEvent extends EventObject {
 
-    
     private static final long serialVersionUID = 1L;
     private final Collection _types;
 
@@ -50,5 +48,5 @@ public class TypesChangedEvent
      */
     public Collection getTypes() {
         return _types;
-	}
+    }
 }

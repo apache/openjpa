@@ -21,13 +21,11 @@ package org.apache.openjpa.persistence.kernel.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class AttachVersionB
-    extends AttachVersionA {
+public class AttachVersionB extends AttachVersionA {
 
     private String stringField2;
 
-    public AttachVersionB() {
-    }
+    public AttachVersionB() {}
 
     public AttachVersionB(int pk) {
         super(pk);

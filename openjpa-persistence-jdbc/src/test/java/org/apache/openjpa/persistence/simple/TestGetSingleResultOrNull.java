@@ -45,9 +45,8 @@ class TestGetSingleResultOrNull extends SingleEMFTestCase {
     @Test
     void returnsNullWhenNoResult() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.intField = 99999",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.intField = 99999", AllFieldTypes.class);
         AllFieldTypes result = q.getSingleResultOrNull();
         assertNull(result);
         em.close();
@@ -65,9 +64,8 @@ class TestGetSingleResultOrNull extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = 'testSingle'",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = 'testSingle'", AllFieldTypes.class);
         AllFieldTypes result = q.getSingleResultOrNull();
         assertNotNull(result);
         assertEquals(42, result.getIntField());
@@ -86,9 +84,8 @@ class TestGetSingleResultOrNull extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        TypedQuery<String> q = em.createQuery(
-            "SELECT o.stringField FROM AllFieldTypes o WHERE o.intField = 7",
-            String.class);
+        TypedQuery<String> q =
+                em.createQuery("SELECT o.stringField FROM AllFieldTypes o WHERE o.intField = 7", String.class);
         String result = q.getSingleResultOrNull();
         assertNull(result);
         em.close();
@@ -108,9 +105,8 @@ class TestGetSingleResultOrNull extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.intField = 100",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.intField = 100", AllFieldTypes.class);
         try {
             q.getSingleResultOrNull();
             fail("Expected NonUniqueResultException");
@@ -123,8 +119,7 @@ class TestGetSingleResultOrNull extends SingleEMFTestCase {
     @Test
     void onClosedEntityManagerThrows() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o", AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q = em.createQuery("SELECT o FROM AllFieldTypes o", AllFieldTypes.class);
         em.close();
         try {
             q.getSingleResultOrNull();

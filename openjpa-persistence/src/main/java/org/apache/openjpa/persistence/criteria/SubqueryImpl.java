@@ -67,9 +67,9 @@ import org.apache.openjpa.persistence.meta.Types;
 class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
     private final AbstractQuery<?> _parent;
     private final CriteriaQueryImpl<T> _delegate;
-    private final MetamodelImpl  _model;
+    private final MetamodelImpl _model;
     private transient org.apache.openjpa.kernel.exps.Subquery _subq;
-    private List<Join<?,?>> _corrJoins = null;
+    private List<Join<?, ?>> _corrJoins = null;
 
     /**
      * Construct a subquery always in the context of a parent query.
@@ -85,13 +85,13 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
         // subquery belongs to, hence also the lock that serializes it
         TranslationLock translationLock;
         if (parent instanceof CriteriaQueryImpl) {
-            _model = ((CriteriaQueryImpl<?>)parent).getMetamodel();
-            params = ((CriteriaQueryImpl<?>)parent).getParameterTypes();
-            translationLock = ((CriteriaQueryImpl<?>)parent).getTranslationLock();
+            _model = ((CriteriaQueryImpl<?>) parent).getMetamodel();
+            params = ((CriteriaQueryImpl<?>) parent).getParameterTypes();
+            translationLock = ((CriteriaQueryImpl<?>) parent).getTranslationLock();
         } else if (parent instanceof SubqueryImpl) {
-            _model = ((SubqueryImpl<?>)parent).getMetamodel();
-            params = ((SubqueryImpl<?>)parent).getInnermostParent().getParameterTypes();
-            translationLock = ((SubqueryImpl<?>)parent).getInnermostParent().getTranslationLock();
+            _model = ((SubqueryImpl<?>) parent).getMetamodel();
+            params = ((SubqueryImpl<?>) parent).getInnermostParent().getParameterTypes();
+            translationLock = ((SubqueryImpl<?>) parent).getInnermostParent().getTranslationLock();
         } else {
             _model = null;
             params = null;
@@ -133,8 +133,8 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
      * Gets the 'root' query for this subquery.
      */
     public CriteriaQueryImpl<?> getInnermostParent() {
-        return (CriteriaQueryImpl<?>)(((_parent instanceof CriteriaQueryImpl)) ?
-            _parent : ((SubqueryImpl<?>)_parent).getInnermostParent());
+        return (CriteriaQueryImpl<?>)
+                (((_parent instanceof CriteriaQueryImpl)) ? _parent : ((SubqueryImpl<?>) _parent).getInnermostParent());
     }
 
     @Override
@@ -145,7 +145,7 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
 
     @Override
     public Expression<T> getSelection() {
-        return (Expression<T>)_delegate.getSelection();
+        return (Expression<T>) _delegate.getSelection();
     }
 
     @Override
@@ -239,15 +239,15 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
      */
     @Override
     public <Y> Root<Y> correlate(Root<Y> root) {
-        Types.Entity<Y> entity = (Types.Entity<Y>)root.getModel();
+        Types.Entity<Y> entity = (Types.Entity<Y>) root.getModel();
         RootImpl<Y> corrRoot = new RootImpl<>(entity);
-        corrRoot.setCorrelatedPath((RootImpl<Y>)root);
+        corrRoot.setCorrelatedPath((RootImpl<Y>) root);
         _delegate.addRoot(corrRoot);
         return corrRoot;
     }
 
     @Override
-    public Set<Join<?,?>> getCorrelatedJoins() {
+    public Set<Join<?, ?>> getCorrelatedJoins() {
         return _corrJoins == null ? Collections.emptySet() : new CopyOnWriteArraySet(_corrJoins);
     }
 
@@ -255,13 +255,14 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
      * Correlate this subquery with the given join.
      */
     @Override
-    public <X,Y> Join<X,Y> correlate(Join<X,Y> parentJoin) {
-        Join<?,?> corrJoin = Joins.clone(parentJoin);
-        ((PathImpl<?,?>)corrJoin).setCorrelatedPath((PathImpl<?,?>)parentJoin);
-        if (_corrJoins == null)
+    public <X, Y> Join<X, Y> correlate(Join<X, Y> parentJoin) {
+        Join<?, ?> corrJoin = Joins.clone(parentJoin);
+        ((PathImpl<?, ?>) corrJoin).setCorrelatedPath((PathImpl<?, ?>) parentJoin);
+        if (_corrJoins == null) {
             _corrJoins = new ArrayList<>();
+        }
         _corrJoins.add(corrJoin);
-        return (Join<X,Y>)corrJoin;
+        return (Join<X, Y>) corrJoin;
     }
 
     /**
@@ -272,43 +273,47 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
     }
 
     @Override
-    public <X,Y> CollectionJoin<X,Y> correlate(CollectionJoin<X,Y> parentJoin) {
-        Join corrJoin = Joins.clone((Joins.Collection)parentJoin);
-        ((PathImpl<?,?>)corrJoin).setCorrelatedPath((PathImpl<?,?>)parentJoin);
-        if (_corrJoins == null)
+    public <X, Y> CollectionJoin<X, Y> correlate(CollectionJoin<X, Y> parentJoin) {
+        Join corrJoin = Joins.clone((Joins.Collection) parentJoin);
+        ((PathImpl<?, ?>) corrJoin).setCorrelatedPath((PathImpl<?, ?>) parentJoin);
+        if (_corrJoins == null) {
             _corrJoins = new ArrayList<>();
+        }
         _corrJoins.add(corrJoin);
-        return (CollectionJoin<X,Y>)corrJoin;
+        return (CollectionJoin<X, Y>) corrJoin;
     }
 
     @Override
-    public <X,Y> SetJoin<X,Y> correlate(SetJoin<X,Y> parentJoin) {
-        Join corrJoin = Joins.clone((Joins.Set)parentJoin);
-        ((PathImpl<?,?>)corrJoin).setCorrelatedPath((PathImpl<?,?>)parentJoin);
-        if (_corrJoins == null)
+    public <X, Y> SetJoin<X, Y> correlate(SetJoin<X, Y> parentJoin) {
+        Join corrJoin = Joins.clone((Joins.Set) parentJoin);
+        ((PathImpl<?, ?>) corrJoin).setCorrelatedPath((PathImpl<?, ?>) parentJoin);
+        if (_corrJoins == null) {
             _corrJoins = new ArrayList<>();
+        }
         _corrJoins.add(corrJoin);
-        return (SetJoin<X,Y>)corrJoin;
+        return (SetJoin<X, Y>) corrJoin;
     }
 
     @Override
-    public <X,Y> ListJoin<X,Y> correlate(ListJoin<X,Y> parentJoin) {
-        Join corrJoin = Joins.clone((Joins.List)parentJoin);
-        ((PathImpl<?,?>)corrJoin).setCorrelatedPath((PathImpl<?,?>)parentJoin);
-        if (_corrJoins == null)
+    public <X, Y> ListJoin<X, Y> correlate(ListJoin<X, Y> parentJoin) {
+        Join corrJoin = Joins.clone((Joins.List) parentJoin);
+        ((PathImpl<?, ?>) corrJoin).setCorrelatedPath((PathImpl<?, ?>) parentJoin);
+        if (_corrJoins == null) {
             _corrJoins = new ArrayList<>();
+        }
         _corrJoins.add(corrJoin);
-        return (ListJoin<X,Y>)corrJoin;
+        return (ListJoin<X, Y>) corrJoin;
     }
 
     @Override
-    public <X,K,V> MapJoin<X,K,V> correlate(MapJoin<X,K,V> parentJoin) {
-        Join corrJoin = Joins.clone((Joins.Map)parentJoin);
-        ((PathImpl<?,?>)corrJoin).setCorrelatedPath((PathImpl<?,?>)parentJoin);
-        if (_corrJoins == null)
+    public <X, K, V> MapJoin<X, K, V> correlate(MapJoin<X, K, V> parentJoin) {
+        Join corrJoin = Joins.clone((Joins.Map) parentJoin);
+        ((PathImpl<?, ?>) corrJoin).setCorrelatedPath((PathImpl<?, ?>) parentJoin);
+        if (_corrJoins == null) {
             _corrJoins = new ArrayList<>();
+        }
         _corrJoins.add(corrJoin);
-        return (MapJoin<X,K,V>)corrJoin;
+        return (MapJoin<X, K, V>) corrJoin;
     }
 
     org.apache.openjpa.kernel.exps.Subquery getSubQ() {
@@ -334,8 +339,9 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
         _subq.setQueryExpressions(subexp);
         // the enclosing query reads everything the subquery reads
         q.addAccessPathMetaDatas(subexp.accessPath);
-        if (subexp.projections.length > 0)
+        if (subexp.projections.length > 0) {
             JPQLExpressionBuilder.checkEmbeddable(subexp.projections[0], null);
+        }
         contexts.pop();
         return _subq;
     }
@@ -345,57 +351,60 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
     // should be the class metadata of the collection element
     private ClassMetaData getCandidate() {
         if (getRoots().isEmpty() && _corrJoins != null) {
-            FromImpl<?,?> corrJoin = (FromImpl<?,?>) _corrJoins.get(0);
+            FromImpl<?, ?> corrJoin = (FromImpl<?, ?>) _corrJoins.get(0);
             if (corrJoin.getJoins() != null) {
-                FromImpl<?,?> join = (FromImpl<?,?>)corrJoin.getJoins().iterator().next();
+                FromImpl<?, ?> join =
+                        (FromImpl<?, ?>) corrJoin.getJoins().iterator().next();
                 return getInnermostCandidate(join);
             }
         }
 
-        RootImpl<?> root = (RootImpl<?>)getRoot();
+        RootImpl<?> root = (RootImpl<?>) getRoot();
         if (root != null && root.getCorrelatedPath() != null && !root.getJoins().isEmpty()) {
-            FromImpl<?,?> join = (FromImpl<?,?>) root.getJoins().iterator().next();
+            FromImpl<?, ?> join = (FromImpl<?, ?>) root.getJoins().iterator().next();
             return getInnermostCandidate(join);
         }
 
-        return ((AbstractManagedType<?>)root.getModel()).meta;
+        return ((AbstractManagedType<?>) root.getModel()).meta;
     }
 
-    private ClassMetaData getInnermostCandidate(FromImpl<?,?> from) {
+    private ClassMetaData getInnermostCandidate(FromImpl<?, ?> from) {
         if (!from.getJoins().isEmpty()) {
-            from = (FromImpl<?,?>) from.getJoins().iterator().next();
+            from = (FromImpl<?, ?>) from.getJoins().iterator().next();
             return getInnermostCandidate(from);
         }
         return getCandidate(from);
     }
 
-
-    private ClassMetaData getCandidate(FromImpl<?,?> from) {
+    private ClassMetaData getCandidate(FromImpl<?, ?> from) {
         return getFieldType(from._member.fmd);
     }
 
     private static ClassMetaData getFieldType(FieldMetaData fmd) {
-        if (fmd == null)
+        if (fmd == null) {
             return null;
+        }
 
         ClassMetaData cmd = null;
         ValueMetaData vmd;
 
-        if ((vmd = fmd.getElement()) != null)
+        if ((vmd = fmd.getElement()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
-        else if ((vmd = fmd.getKey()) != null)
+        } else if ((vmd = fmd.getKey()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
-        else if ((vmd = fmd.getValue()) != null)
+        } else if ((vmd = fmd.getValue()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
+        }
 
-        if (cmd == null || cmd.getDescribedType() == Object.class)
+        if (cmd == null || cmd.getDescribedType() == Object.class) {
             cmd = fmd.getDeclaredTypeMetaData();
-        if (cmd == null && fmd.isElementCollection())
+        }
+        if (cmd == null && fmd.isElementCollection()) {
             cmd = fmd.getDefiningMetaData();
+        }
 
         return cmd;
     }
-
 
     @Override
     public Class<T> getResultType() {
@@ -414,60 +423,59 @@ class SubqueryImpl<T> extends ExpressionImpl<T> implements Subquery<T> {
         return asValue(q);
     }
 
-	@Override
-	public <U> Subquery<U> subquery(EntityType<U> type) {
-		return subquery(type.getJavaType());
-	}
+    @Override
+    public <U> Subquery<U> subquery(EntityType<U> type) {
+        return subquery(type.getJavaType());
+    }
 
-	@Override
-	public Set<ParameterExpression<?>> getParameters() {
-		return _delegate.getParameters();
-	}
+    @Override
+    public Set<ParameterExpression<?>> getParameters() {
+        return _delegate.getParameters();
+    }
 
-	@Override
-	public Predicate equalTo(Expression<?> value) {
-		return new Expressions.Equal(this, value);
-	}
+    @Override
+    public Predicate equalTo(Expression<?> value) {
+        return new Expressions.Equal(this, value);
+    }
 
-	@Override
-	public Predicate equalTo(Object value) {
-		return new Expressions.Equal(this, value);
-	}
+    @Override
+    public Predicate equalTo(Object value) {
+        return new Expressions.Equal(this, value);
+    }
 
-	@Override
-	public Predicate notEqualTo(Expression<?> value) {
-		return new Expressions.NotEqual(this, value);
-	}
+    @Override
+    public Predicate notEqualTo(Expression<?> value) {
+        return new Expressions.NotEqual(this, value);
+    }
 
-	@Override
-	public Predicate notEqualTo(Object value) {
-		return new Expressions.NotEqual(this, value);
-	}
+    @Override
+    public Predicate notEqualTo(Object value) {
+        return new Expressions.NotEqual(this, value);
+    }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <X> Expression<X> cast(Class<X> type) {
-		return ((ExpressionImpl<T>) this).cast(type);
-	}
+    @Override
+    @SuppressWarnings("unchecked")
+    public <X> Expression<X> cast(Class<X> type) {
+        return ((ExpressionImpl<T>) this).cast(type);
+    }
 
-	@Override
-	public Subquery<T> where(List<Predicate> restrictions) {
-		if (restrictions == null) {
-			_delegate.where((Predicate[]) null);
-		} else {
-			_delegate.where(restrictions.toArray(new Predicate[0]));
-		}
-		return this;
-	}
+    @Override
+    public Subquery<T> where(List<Predicate> restrictions) {
+        if (restrictions == null) {
+            _delegate.where((Predicate[]) null);
+        } else {
+            _delegate.where(restrictions.toArray(new Predicate[0]));
+        }
+        return this;
+    }
 
-	@Override
-	public Subquery<T> having(List<Predicate> restrictions) {
-		if (restrictions == null) {
-			_delegate.having((Predicate[]) null);
-		} else {
-			_delegate.having(restrictions.toArray(new Predicate[0]));
-		}
-		return this;
-	}
-
+    @Override
+    public Subquery<T> having(List<Predicate> restrictions) {
+        if (restrictions == null) {
+            _delegate.having((Predicate[]) null);
+        } else {
+            _delegate.having(restrictions.toArray(new Predicate[0]));
+        }
+        return this;
+    }
 }

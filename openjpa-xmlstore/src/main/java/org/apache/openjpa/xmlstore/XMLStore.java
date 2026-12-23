@@ -72,8 +72,9 @@ public class XMLStore {
      */
     private Map getMap(ClassMetaData meta) {
         Map m = (Map) _metaOidMaps.get(meta);
-        if (m != null)
+        if (m != null) {
             return m;
+        }
 
         // load datas from file and cache them
         Collection datas = _conf.getFileHandler().load(meta);
@@ -92,8 +93,9 @@ public class XMLStore {
      * least-derived metadata.
      */
     private static ClassMetaData getLeastDerived(ClassMetaData meta) {
-        while (meta.getPCSuperclass() != null)
+        while (meta.getPCSuperclass() != null) {
             meta = meta.getPCSuperclassMetaData();
+        }
         return meta;
     }
 
@@ -103,11 +105,12 @@ public class XMLStore {
      */
     public synchronized void beginTransaction() {
         // lock store
-        while (_locked)
+        while (_locked) {
             try {
                 wait();
             } catch (InterruptedException ie) {
             }
+        }
         _locked = true;
     }
 
@@ -117,8 +120,7 @@ public class XMLStore {
      * @param updates {@link ObjectData} instances to insert or update
      * @param deletes {@link ObjectData} instances to delete
      */
-    public synchronized void endTransaction(Collection<ObjectData> updates,
-                                            Collection<ObjectData> deletes) {
+    public synchronized void endTransaction(Collection<ObjectData> updates, Collection<ObjectData> deletes) {
         // track dirty types
         Set dirty = new HashSet();
         try {
@@ -146,8 +148,7 @@ public class XMLStore {
                 ClassMetaData meta = (ClassMetaData) o;
                 fh.store(meta, getMap(meta).values());
             }
-        }
-        finally {
+        } finally {
             // unlock store
             notify();
             _locked = false;

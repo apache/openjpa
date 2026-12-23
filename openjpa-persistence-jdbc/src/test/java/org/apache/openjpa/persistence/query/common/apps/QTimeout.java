@@ -33,18 +33,16 @@ import jakarta.persistence.Version;
 @Entity
 @Table(name = "qtimeout")
 @NamedNativeQueries({
-@NamedNativeQuery(name = "NoHintList",
-    query = "select id from qtimeout where mod(DELAY(2,id),2)=0"),
-@NamedNativeQuery(name = "NoHintSingle",
-    query = "select id from qtimeout where mod(DELAY(2,id),2)=1"),
-@NamedNativeQuery(name = "Hint0msec",
-    query = "select id from qtimeout where mod(DELAY(2,id),2)=0",
-    hints = { @QueryHint(name = "jakarta.persistence.query.timeout",
-        value = "0") }),
-@NamedNativeQuery(name = "Hint1000msec",
-    query = "select id from qtimeout where mod(DELAY(2,id),2)=0",
-    hints = { @QueryHint(name = "jakarta.persistence.query.timeout",
-        value = "1000") })
+    @NamedNativeQuery(name = "NoHintList", query = "select id from qtimeout where mod(DELAY(2,id),2)=0"),
+    @NamedNativeQuery(name = "NoHintSingle", query = "select id from qtimeout where mod(DELAY(2,id),2)=1"),
+    @NamedNativeQuery(
+            name = "Hint0msec",
+            query = "select id from qtimeout where mod(DELAY(2,id),2)=0",
+            hints = {@QueryHint(name = "jakarta.persistence.query.timeout", value = "0")}),
+    @NamedNativeQuery(
+            name = "Hint1000msec",
+            query = "select id from qtimeout where mod(DELAY(2,id),2)=0",
+            hints = {@QueryHint(name = "jakarta.persistence.query.timeout", value = "1000")})
 })
 public class QTimeout implements Serializable {
     private static final long serialVersionUID = -622382368446668547L;
@@ -59,8 +57,7 @@ public class QTimeout implements Serializable {
     @Version
     protected int versionField;
 
-    public QTimeout() {
-    }
+    public QTimeout() {}
 
     public QTimeout(int i, String s) {
         this.id = i;

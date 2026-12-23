@@ -46,10 +46,9 @@ class TestGitUtils {
 
     private static Stream<Arguments> validGitInfo() {
         return Stream.of(
-            Arguments.of("BC614E", 0xBC614EL),
-            Arguments.of("BC614Em", 0xBC614EL),
-            Arguments.of("BC614EM", 0xBC614EL),
-            Arguments.of("fef543b", 0xfef543bL)
-        );
+                Arguments.of("BC614E", 0xBC614EL),
+                Arguments.of("BC614Em", 0xBC614EL),
+                Arguments.of("BC614EM", 0xBC614EL),
+                Arguments.of("fef543b", 0xfef543bL));
     }
 }

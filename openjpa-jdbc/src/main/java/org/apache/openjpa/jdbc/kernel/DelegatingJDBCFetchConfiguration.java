@@ -38,11 +38,8 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @author Abe White
  * @since 0.4.0
  */
-public class DelegatingJDBCFetchConfiguration
-    extends DelegatingFetchConfiguration
-    implements JDBCFetchConfiguration {
+public class DelegatingJDBCFetchConfiguration extends DelegatingFetchConfiguration implements JDBCFetchConfiguration {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -55,8 +52,7 @@ public class DelegatingJDBCFetchConfiguration
     /**
      * Constructor; supply delegate and exception translator.
      */
-    public DelegatingJDBCFetchConfiguration(JDBCFetchConfiguration delegate,
-        RuntimeExceptionTranslator trans) {
+    public DelegatingJDBCFetchConfiguration(JDBCFetchConfiguration delegate, RuntimeExceptionTranslator trans) {
         super(delegate, trans);
     }
 
@@ -323,6 +319,7 @@ public class DelegatingJDBCFetchConfiguration
             throw translate(re);
         }
     }
+
     @Override
     public void setIgnoreDfgForFkSelect(boolean b) {
         try {

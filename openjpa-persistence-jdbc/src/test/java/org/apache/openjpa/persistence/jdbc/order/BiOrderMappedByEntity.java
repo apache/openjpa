@@ -27,13 +27,13 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 
 @Entity
-public class BiOrderMappedByEntity  {
+public class BiOrderMappedByEntity {
 
     @Id
     private int id;
 
-    @OneToMany(mappedBy="bo2mbEntity")
-    @OrderColumn(name="bo2mEntities_ORDER")
+    @OneToMany(mappedBy = "bo2mbEntity")
+    @OrderColumn(name = "bo2mEntities_ORDER")
     private List<BiOrderEntity> bo2mEntities;
 
     public int getId() {
@@ -44,7 +44,6 @@ public class BiOrderMappedByEntity  {
         this.id = id;
     }
 
-
     public List<BiOrderEntity> getBo2mEntities() {
         return bo2mEntities;
     }
@@ -54,7 +53,7 @@ public class BiOrderMappedByEntity  {
     }
 
     public void addBo2mEntity(BiOrderEntity name) {
-        if( bo2mEntities == null) {
+        if (bo2mEntities == null) {
             bo2mEntities = new ArrayList<>();
         }
         bo2mEntities.add(name);
@@ -62,14 +61,14 @@ public class BiOrderMappedByEntity  {
 
     public BiOrderEntity removeBo2mEntity(int location) {
         BiOrderEntity rtnVal = null;
-        if( bo2mEntities != null) {
+        if (bo2mEntities != null) {
             rtnVal = bo2mEntities.remove(location);
         }
         return rtnVal;
     }
 
     public void insertBo2mEntity(int location, BiOrderEntity name) {
-        if( bo2mEntities == null) {
+        if (bo2mEntities == null) {
             bo2mEntities = new ArrayList<>();
         }
         bo2mEntities.add(location, name);
@@ -78,7 +77,7 @@ public class BiOrderMappedByEntity  {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof BiOrderMappedByEntity) {
-            BiOrderMappedByEntity boe = (BiOrderMappedByEntity)obj;
+            BiOrderMappedByEntity boe = (BiOrderMappedByEntity) obj;
             return boe.getId() == getId();
         }
         return false;

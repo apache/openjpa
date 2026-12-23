@@ -53,9 +53,8 @@ public class DeviceId {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof DeviceId) {
-            DeviceId did = (DeviceId)obj;
-            return did.getId() == getId() &&
-                did.getType() == getType();
+            DeviceId did = (DeviceId) obj;
+            return did.getId() == getId() && did.getType() == getType();
         }
         return false;
     }

@@ -42,15 +42,15 @@ class JoinSet {
     private int _size = 0;
     private List _sorted = null;
 
-    public JoinSet() {
-    }
+    public JoinSet() {}
 
     public JoinSet(JoinSet copy) {
         for (int i = 0; i < copy._graph.size(); i++) {
-            if (copy._graph.get(i) == null)
+            if (copy._graph.get(i) == null) {
                 _graph.add(null);
-            else
+            } else {
                 _graph.add(((Node) copy._graph.get(i)).clone());
+            }
         }
         _size = copy._size;
         _sorted = copy._sorted;
@@ -60,8 +60,9 @@ class JoinSet {
      * Return the recorded join matching the given join's aliases.
      */
     public Join getRecordedJoin(Join join) {
-        if (join == null)
+        if (join == null) {
             return null;
+        }
         Node node = getNode(join, join.getIndex1());
         return (node == null) ? null : node.join;
     }
@@ -70,12 +71,15 @@ class JoinSet {
      * Return the node for the specified join and index.
      */
     private Node getNode(Join join, int idx) {
-        if (_graph.size() <= idx)
+        if (_graph.size() <= idx) {
             return null;
+        }
         Node node = (Node) _graph.get(idx);
-        for (; node != null; node = node.next)
-            if (node.join.equals(join))
+        for (; node != null; node = node.next) {
+            if (node.join.equals(join)) {
                 return node;
+            }
+        }
         return null;
     }
 
@@ -83,11 +87,13 @@ class JoinSet {
      * Return the logical last join.
      */
     public Join last() {
-        if (_size == 0)
+        if (_size == 0) {
             return null;
+        }
         Node node = (Node) _graph.get(_graph.size() - 1);
-        while (node.next != null)
+        while (node.next != null) {
             node = node.next;
+        }
         return node.join;
     }
 
@@ -95,15 +101,16 @@ class JoinSet {
      * Iterator over joins that prepares them for SQL translation.
      */
     public Iterator joinIterator() {
-        if (_size < 2)
+        if (_size < 2) {
             return iterator();
-        if (_sorted != null)
+        }
+        if (_sorted != null) {
             return _sorted.iterator();
+        }
 
         List sorted = new ArrayList(_size);
         LinkedList queue = new LinkedList();
-        BitSet seen = new BitSet(_graph.size() * _graph.size()
-            + _graph.size());
+        BitSet seen = new BitSet(_graph.size() * _graph.size() + _graph.size());
 
         // traverse graph
         Node n;
@@ -117,8 +124,9 @@ class JoinSet {
                     queue.add(n);
                 }
             }
-            if (queue.isEmpty())
+            if (queue.isEmpty()) {
                 continue;
+            }
 
             // traverse from those joins to reachables
             while (!queue.isEmpty()) {
@@ -152,8 +160,7 @@ class JoinSet {
      */
     private int getSeenIndex(Join join) {
         // we reserve indexes 0..._graph.size() for joined tables
-        return join.getIndex1() * _graph.size() + join.getIndex2()
-            + _graph.size();
+        return join.getIndex1() * _graph.size() + join.getIndex2() + _graph.size();
     }
 
     public boolean add(Join join) {
@@ -172,18 +179,21 @@ class JoinSet {
             node.join = join;
             getNode(join, join.getIndex2()).join = join;
             _sorted = null;
-        } else
+        } else {
             addNode(join);
+        }
         return true;
     }
 
     public boolean addAll(JoinSet js) {
-        if (js.isEmpty())
+        if (js.isEmpty()) {
             return false;
+        }
 
         boolean added = false;
-        for (Iterator itr = js.iterator(); itr.hasNext();)
+        for (Iterator itr = js.iterator(); itr.hasNext(); ) {
             added = add((Join) itr.next()) || added;
+        }
         return added;
     }
 
@@ -194,24 +204,27 @@ class JoinSet {
         _sorted = null;
 
         int size = Math.max(join.getIndex1(), join.getIndex2()) + 1;
-        while (_graph.size() < size)
+        while (_graph.size() < size) {
             _graph.add(null);
+        }
 
         Node node = (Node) _graph.get(join.getIndex1());
-        if (node == null)
+        if (node == null) {
             _graph.set(join.getIndex1(), new Node(join, true));
-        else {
-            while (node.next != null)
+        } else {
+            while (node.next != null) {
                 node = node.next;
+            }
             node.next = new Node(join, true);
         }
 
         node = (Node) _graph.get(join.getIndex2());
-        if (node == null)
+        if (node == null) {
             _graph.set(join.getIndex2(), new Node(join, false));
-        else {
-            while (node.next != null)
+        } else {
+            while (node.next != null) {
                 node = node.next;
+            }
             node.next = new Node(join, false);
         }
         _size++;
@@ -224,23 +237,27 @@ class JoinSet {
 
             @Override
             public boolean hasNext() {
-                if (_next != null)
+                if (_next != null) {
                     return true;
+                }
 
                 while (++_idx < _graph.size()) {
                     _next = (Node) _graph.get(_idx);
-                    while (_next != null && !_next.forward)
+                    while (_next != null && !_next.forward) {
                         _next = _next.next;
-                    if (_next != null)
+                    }
+                    if (_next != null) {
                         return true;
+                    }
                 }
                 return false;
             }
 
             @Override
             public Object next() {
-                if (!hasNext())
+                if (!hasNext()) {
                     throw new NoSuchElementException();
+                }
                 Join j = _next.join;
                 do {
                     _next = _next.next;
@@ -256,8 +273,9 @@ class JoinSet {
     }
 
     public boolean remove(Join join) {
-        if (join == null || _graph.size() <= join.getIndex1())
+        if (join == null || _graph.size() <= join.getIndex1()) {
             return false;
+        }
         if (remove(join, join.getIndex1())) {
             _size--;
             return remove(join, join.getIndex2());
@@ -272,17 +290,18 @@ class JoinSet {
     private boolean remove(Join join, int idx) {
         Node node = (Node) _graph.get(idx);
         for (Node prev = null; node != null; prev = node, node = node.next) {
-            if (!node.join.equals(join))
+            if (!node.join.equals(join)) {
                 continue;
+            }
 
-            if (prev != null)
+            if (prev != null) {
                 prev.next = node.next;
-            else {
+            } else {
                 _graph.set(idx, node.next);
                 // trim to size
-                while (!_graph.isEmpty() && _graph.get(idx) == null
-                    && idx == _graph.size() - 1)
+                while (!_graph.isEmpty() && _graph.get(idx) == null && idx == _graph.size() - 1) {
                     _graph.remove(idx--);
+                }
             }
             return true;
         }
@@ -291,18 +310,20 @@ class JoinSet {
 
     public boolean removeAll(JoinSet js) {
         boolean remd = false;
-        for (Iterator itr = js.iterator(); itr.hasNext();)
+        for (Iterator itr = js.iterator(); itr.hasNext(); ) {
             remd = remove((Join) itr.next()) || remd;
+        }
         return remd;
     }
 
     public boolean retainAll(JoinSet js) {
         boolean remd = false;
         Join join;
-        for (Iterator itr = iterator(); itr.hasNext();) {
+        for (Iterator itr = iterator(); itr.hasNext(); ) {
             join = (Join) itr.next();
-            if (!js.contains(join))
+            if (!js.contains(join)) {
                 remd = remove(join);
+            }
         }
         return remd;
     }
@@ -318,11 +339,14 @@ class JoinSet {
     }
 
     public boolean containsAll(JoinSet js) {
-        if (js._size > _size || js._graph.size() > _graph.size())
+        if (js._size > _size || js._graph.size() > _graph.size()) {
             return false;
-        for (Iterator itr = js.iterator(); itr.hasNext();)
-            if (!contains((Join) itr.next()))
+        }
+        for (Iterator itr = js.iterator(); itr.hasNext(); ) {
+            if (!contains((Join) itr.next())) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -336,10 +360,12 @@ class JoinSet {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof JoinSet))
+        }
+        if (!(other instanceof JoinSet)) {
             return false;
+        }
         return _graph.equals(((JoinSet) other)._graph);
     }
 
@@ -352,10 +378,11 @@ class JoinSet {
     public String toString() {
         StringBuilder buf = new StringBuilder();
         buf.append("[");
-        for (Iterator itr = iterator(); itr.hasNext();) {
+        for (Iterator itr = iterator(); itr.hasNext(); ) {
             buf.append("<").append(itr.next()).append(">");
-            if (itr.hasNext())
+            if (itr.hasNext()) {
                 buf.append(", ");
+            }
         }
         return buf.append("]").toString();
     }
@@ -363,8 +390,7 @@ class JoinSet {
     /**
      * A graph node.
      */
-    private static class Node
-        implements Cloneable {
+    private static class Node implements Cloneable {
 
         public Join join;
         public Node next;
@@ -379,26 +405,28 @@ class JoinSet {
         public int hashCode() {
             int rs = 17;
             rs = 37 * rs + join.hashCode();
-            if (next != null)
+            if (next != null) {
                 rs = 37 * rs + next.hashCode();
+            }
             return rs;
         }
 
         @Override
         public boolean equals(Object other) {
-            if (!(other instanceof Node))
+            if (!(other instanceof Node)) {
                 return false;
+            }
             Node node = (Node) other;
-            return Objects.equals(join, node.join)
-                && Objects.equals(next, node.next);
+            return Objects.equals(join, node.join) && Objects.equals(next, node.next);
         }
 
         @Override
         public Object clone() {
             try {
                 Node node = (Node) super.clone();
-                if (node.next != null)
+                if (node.next != null) {
                     node.next = (Node) node.next.clone();
+                }
                 return node;
             } catch (CloneNotSupportedException cnse) {
                 // can't happen
@@ -408,8 +436,7 @@ class JoinSet {
 
         @Override
         public String toString() {
-            return join + "(" + ((forward) ? "forward" : "backward") + ")"
-                + "; next: " + next;
+            return join + "(" + ((forward) ? "forward" : "backward") + ")" + "; next: " + next;
         }
     }
 }

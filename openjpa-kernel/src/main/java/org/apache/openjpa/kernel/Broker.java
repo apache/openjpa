@@ -42,9 +42,16 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @author Abe White
  */
 public interface Broker
-    extends Synchronization, Closeable, StoreContext,
-    ConnectionRetainModes, DetachState, LockLevels,
-    RestoreState, AutoClear, AutoDetach, CallbackModes {
+        extends Synchronization,
+                Closeable,
+                StoreContext,
+                ConnectionRetainModes,
+                DetachState,
+                LockLevels,
+                RestoreState,
+                AutoClear,
+                AutoDetach,
+                CallbackModes {
 
     /**
      * Set the broker's behavior for implicit actions such as flushing,
@@ -53,8 +60,7 @@ public interface Broker
      * after the first invocation with non-null arguments,
      * subsequent invocations of this method are ignored.
      */
-    void setImplicitBehavior(OpCallbacks call,
-        RuntimeExceptionTranslator ex);
+    void setImplicitBehavior(OpCallbacks call, RuntimeExceptionTranslator ex);
 
     /**
      * Return the factory that produced this broker.
@@ -311,7 +317,6 @@ public interface Broker
      * The callback mode for handling exceptions from lifecycle event listeners.
      */
     void setLifecycleListenerCallbackMode(int mode);
-
 
     /**
      * Affirms if this receiver is caching prepared queries.
@@ -611,8 +616,7 @@ public interface Broker
      * @return the re-attached instances
      * @param copyNew whether to copy new instances
      */
-    Object[] attachAll(Collection objs, boolean copyNew,
-        OpCallbacks call);
+    Object[] attachAll(Collection objs, boolean copyNew, OpCallbacks call);
 
     /**
      * Create a new instance of type <code>cls</code>. If <code>cls</code> is
@@ -691,8 +695,7 @@ public interface Broker
      * giving up, or -1 for no limit
      * @since 0.3.1
      */
-    void lockAll(Collection objs, int level, int timeout,
-        OpCallbacks call);
+    void lockAll(Collection objs, int level, int timeout, OpCallbacks call);
 
     /**
      * Ensure that the given instances are locked at the current lock level, as
@@ -754,7 +757,8 @@ public interface Broker
     /**
      * Close the broker.
      */
-    @Override void close();
+    @Override
+    void close();
 
     /**
      * Throw an exception if this broker has been closed.
@@ -769,12 +773,12 @@ public interface Broker
     /**
      * Throw an exception if there is no transaction active and
      * nontransactional reading is not enabled.
-	 */
-	void assertNontransactionalRead ();
+     */
+    void assertNontransactionalRead();
 
-	/**
-	 * Throw an exception if a write operation is not permitted (there is
-	 * no active transaction and nontransactional writing is not enabled).
-	 */
-	void assertWriteOperation ();
+    /**
+     * Throw an exception if a write operation is not permitted (there is
+     * no active transaction and nontransactional writing is not enabled).
+     */
+    void assertWriteOperation();
 }

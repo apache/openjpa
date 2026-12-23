@@ -32,13 +32,16 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "SEQGEN_ENTITY")
-@SequenceGenerators({
-    @SequenceGenerator(name = "TEST_SEQ_GEN", allocationSize = 1, initialValue = 10)
-})
+@SequenceGenerators({@SequenceGenerator(name = "TEST_SEQ_GEN", allocationSize = 1, initialValue = 10)})
 public class SeqGenEntity {
     @Id
     private int id;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }

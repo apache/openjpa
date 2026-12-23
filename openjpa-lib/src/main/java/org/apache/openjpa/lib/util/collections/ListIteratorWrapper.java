@@ -46,7 +46,7 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
 
     /** Message used when set or add are called. */
     private static final String UNSUPPORTED_OPERATION_MESSAGE =
-        "ListIteratorWrapper does not support optional operations of ListIterator.";
+            "ListIteratorWrapper does not support optional operations of ListIterator.";
 
     /** Message used when set or add are called. */
     private static final String CANNOT_REMOVE_MESSAGE = "Cannot remove element at index {0}.";
@@ -64,7 +64,7 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
     private boolean removeState;
 
     // Constructor
-    //-------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     /**
      * Constructs a new <code>ListIteratorWrapper</code> that will wrap
      * the given iterator.
@@ -81,7 +81,7 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
     }
 
     // ListIterator interface
-    //-------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     /**
      * Throws {@link UnsupportedOperationException}
      * unless the underlying <code>Iterator</code> is a <code>ListIterator</code>.
@@ -247,7 +247,7 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
     }
 
     // ResettableIterator interface
-    //-------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     /**
      * Resets this iterator back to the position at which the iterator
      * was created.
@@ -255,7 +255,7 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
      * @since 3.2
      */
     @Override
-    public void reset()  {
+    public void reset() {
         if (iterator instanceof ListIterator) {
             final ListIterator<?> li = (ListIterator<?>) iterator;
             while (li.previousIndex() >= 0) {
@@ -265,5 +265,4 @@ public class ListIteratorWrapper<E> implements ResettableListIterator<E> {
         }
         currentIndex = 0;
     }
-
 }

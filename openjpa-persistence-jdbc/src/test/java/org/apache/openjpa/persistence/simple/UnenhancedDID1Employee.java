@@ -38,8 +38,7 @@ public class UnenhancedDID1Employee implements Serializable {
 
     private String name;
 
-    public UnenhancedDID1Employee() {
-    }
+    public UnenhancedDID1Employee() {}
 
     public UnenhancedDID1Employee(long id, String name) {
         this.id = id;

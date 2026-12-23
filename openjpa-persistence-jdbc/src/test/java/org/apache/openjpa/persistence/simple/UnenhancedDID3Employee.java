@@ -36,8 +36,7 @@ public class UnenhancedDID3Employee implements Serializable {
     @EmbeddedId
     UnenhancedDID3EmployeeId empId;
 
-    public UnenhancedDID3Employee() {
-    }
+    public UnenhancedDID3Employee() {}
 
     public UnenhancedDID3Employee(UnenhancedDID3EmployeeId eId) {
         this.empId = eId;

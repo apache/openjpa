@@ -35,24 +35,25 @@ import org.apache.openjpa.lib.conf.ProductDerivations;
  * encapsulated configuration.
  *
  */
-public class BrokerFactoryValue
-    extends PluginValue {
+public class BrokerFactoryValue extends PluginValue {
 
     public static final String KEY = "BrokerFactory";
 
     private static final String[] _aliases;
+
     static {
         Map<String, String> aliases = new HashMap<>();
         aliases.put("abstractstore", AbstractStoreBrokerFactory.class.getName());
         ProductDerivation[] ds = ProductDerivations.getProductDerivations();
         for (ProductDerivation d : ds) {
-            if (d instanceof OpenJPAProductDerivation)
+            if (d instanceof OpenJPAProductDerivation) {
                 ((OpenJPAProductDerivation) d).putBrokerFactoryAliases(aliases);
+            }
         }
 
         _aliases = new String[aliases.size() * 2];
         int i = 0;
-        for(Map.Entry<String, String>e : aliases.entrySet()) {
+        for (Map.Entry<String, String> e : aliases.entrySet()) {
             _aliases[i++] = e.getKey();
             _aliases[i++] = e.getValue();
         }
@@ -70,8 +71,7 @@ public class BrokerFactoryValue
      * Set the value of this property in the given provider.
      */
     public static void set(ConfigurationProvider cp, String value) {
-        String key = ProductDerivations.getConfigurationKey(KEY,
-            cp.getProperties());
+        String key = ProductDerivations.getConfigurationKey(KEY, cp.getProperties());
         cp.addProperty(key, value);
     }
 

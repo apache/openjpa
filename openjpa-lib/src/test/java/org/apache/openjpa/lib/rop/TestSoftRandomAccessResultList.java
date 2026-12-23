@@ -29,5 +29,4 @@ public class TestSoftRandomAccessResultList extends ResultListTest {
     protected ResultList getResultList(ResultObjectProvider provider) {
         return new SoftRandomAccessResultList(provider);
     }
-
 }

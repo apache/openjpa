@@ -33,7 +33,6 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
-import org.apache.openjpa.lib.util.collections.AbstractReferenceMap.ReferenceStrength;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.ClassUtil;
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
@@ -42,8 +41,8 @@ import org.apache.openjpa.lib.util.Options;
 import org.apache.openjpa.lib.util.ParseException;
 import org.apache.openjpa.lib.util.StringDistance;
 import org.apache.openjpa.lib.util.StringUtil;
+import org.apache.openjpa.lib.util.collections.AbstractReferenceMap.ReferenceStrength;
 import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashMap;
-
 
 /**
  * Utility methods dealing with configuration.
@@ -54,8 +53,8 @@ public class Configurations {
 
     private static final Localizer _loc = Localizer.forPackage(Configurations.class);
 
-    private static final ConcurrentReferenceHashMap _loaders = new
-        ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+    private static final ConcurrentReferenceHashMap _loaders =
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
 
     private static final Object NULL_LOADER = "null-loader";
 
@@ -80,37 +79,43 @@ public class Configurations {
      * Return either the class name or properties string from a plugin string.
      */
     private static String getPluginComponent(String plugin, boolean clsName) {
-        if (plugin != null)
+        if (plugin != null) {
             plugin = plugin.trim();
-        if (StringUtil.isEmpty(plugin))
+        }
+        if (StringUtil.isEmpty(plugin)) {
             return null;
+        }
 
         int openParen = -1;
-        if (plugin.charAt(plugin.length() - 1) == ')')
+        if (plugin.charAt(plugin.length() - 1) == ')') {
             openParen = plugin.indexOf('(');
+        }
         if (openParen == -1) {
             int eq = plugin.indexOf('=');
-            if (eq == -1)
+            if (eq == -1) {
                 return (clsName) ? plugin : null;
+            }
             return (clsName) ? null : plugin;
         }
 
         // clsName(props) form
-        if (clsName)
+        if (clsName) {
             return plugin.substring(0, openParen).trim();
-        String prop = plugin.substring(openParen + 1,
-            plugin.length() - 1).trim();
-        return (prop.length() == 0) ? null : prop;
+        }
+        String prop = plugin.substring(openParen + 1, plugin.length() - 1).trim();
+        return (prop.isEmpty()) ? null : prop;
     }
 
     /**
      * Combine the given class name and properties into a plugin string.
      */
     public static String getPlugin(String clsName, String props) {
-        if (StringUtil.isEmpty(clsName))
+        if (StringUtil.isEmpty(clsName)) {
             return props;
-        if (StringUtil.isEmpty(props))
+        }
+        if (StringUtil.isEmpty(props)) {
             return clsName;
+        }
         return clsName + "(" + props + ")";
     }
 
@@ -120,29 +125,34 @@ public class Configurations {
      * same properties of <code>orig</code>.
      */
     public static String combinePlugins(String orig, String override) {
-        if (StringUtil.isEmpty(orig))
+        if (StringUtil.isEmpty(orig)) {
             return override;
-        if (StringUtil.isEmpty(override))
+        }
+        if (StringUtil.isEmpty(override)) {
             return orig;
+        }
 
         String origCls = getClassName(orig);
         String overrideCls = getClassName(override);
         String cls;
-        if (StringUtil.isEmpty(origCls))
+        if (StringUtil.isEmpty(origCls)) {
             cls = overrideCls;
-        else if (StringUtil.isEmpty(overrideCls))
+        } else if (StringUtil.isEmpty(overrideCls)) {
             cls = origCls;
-        else if (!origCls.equals(overrideCls))
+        } else if (!origCls.equals(overrideCls)) {
             return override; // completely different plugin
-        else
+        } else {
             cls = origCls;
+        }
 
         String origProps = getProperties(orig);
         String overrideProps = getProperties(override);
-        if (StringUtil.isEmpty(origProps))
+        if (StringUtil.isEmpty(origProps)) {
             return getPlugin(cls, overrideProps);
-        if (StringUtil.isEmpty(overrideProps))
+        }
+        if (StringUtil.isEmpty(overrideProps)) {
             return getPlugin(cls, origProps);
+        }
 
         Properties props = parseProperties(origProps);
         props.putAll(parseProperties(overrideProps));
@@ -162,8 +172,7 @@ public class Configurations {
      * Create and configure an instance with the given class name and
      * properties as a String.
      */
-    public static Object newInstance(String clsName, Configuration conf,
-        String props, ClassLoader loader) {
+    public static Object newInstance(String clsName, Configuration conf, String props, ClassLoader loader) {
         Object obj = newInstance(clsName, null, conf, loader, true);
         configureInstance(obj, conf, props);
         return obj;
@@ -173,8 +182,7 @@ public class Configurations {
      * Create and configure an instance with the given class name and
      * properties.
      */
-    public static Object newInstance(String clsName, Configuration conf,
-        Properties props, ClassLoader loader) {
+    public static Object newInstance(String clsName, Configuration conf, Properties props, ClassLoader loader) {
         Object obj = newInstance(clsName, null, conf, loader, true);
         configureInstance(obj, conf, props);
         return obj;
@@ -189,13 +197,12 @@ public class Configurations {
     static Class<?> loadClass(String clsName, ClassLoader loader) {
         Class<?> cls = null;
         Object key = loader == null ? NULL_LOADER : loader;
-        Map<String,Class<?>> loaderCache = (Map<String,Class<?>>) _loaders.get(key);
+        Map<String, Class<?>> loaderCache = (Map<String, Class<?>>) _loaders.get(key);
         if (loaderCache == null) { // We don't have a cache for this loader.
-            //OPENJPA-2636: Changed to HARD/WEAK to avoid Classloader leak:
-            loaderCache = new ConcurrentReferenceHashMap(ReferenceStrength.HARD,
-                ReferenceStrength.WEAK);
+            // OPENJPA-2636: Changed to HARD/WEAK to avoid Classloader leak:
+            loaderCache = new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.WEAK);
             _loaders.put(key, loaderCache);
-        } else {  // We have a cache for this loader.
+        } else { // We have a cache for this loader.
             cls = (Class<?>) loaderCache.get(clsName);
         }
         if (cls == null) {
@@ -213,27 +220,29 @@ public class Configurations {
      * Helper method used by members of this package to instantiate plugin
      * values.
      */
-    static Object newInstance(String clsName, Value val, Configuration conf,
-        ClassLoader loader, boolean fatal) {
-        if (StringUtil.isEmpty(clsName))
+    static Object newInstance(String clsName, Value val, Configuration conf, ClassLoader loader, boolean fatal) {
+        if (StringUtil.isEmpty(clsName)) {
             return null;
+        }
 
         Class<?> cls = loadClass(clsName, findDerivedLoader(conf, loader));
         if (cls == null) {
-        	cls = loadClass(clsName, findDerivedLoader(conf, null));
+            cls = loadClass(clsName, findDerivedLoader(conf, null));
         }
         if (cls == null && conf.getUserClassLoader() != null) {
-        	cls = loadClass(clsName, conf.getUserClassLoader());
+            cls = loadClass(clsName, conf.getUserClassLoader());
         }
 
         if (cls == null) {
-            if (fatal)
-              throw getCreateException(clsName, val, new ClassNotFoundException(clsName));
+            if (fatal) {
+                throw getCreateException(clsName, val, new ClassNotFoundException(clsName));
+            }
             Log log = (conf == null) ? null : conf.getConfigurationLog();
-	        if (log != null && log.isErrorEnabled())
-	            log.error(_loc.get("plugin-creation-exception", val));
-	        return null;
-       }
+            if (log != null && log.isErrorEnabled()) {
+                log.error(_loc.get("plugin-creation-exception", val));
+            }
+            return null;
+        }
 
         try {
             return J2DoPrivHelper.newInstance(cls);
@@ -241,12 +250,15 @@ public class Configurations {
             if (e instanceof PrivilegedActionException) {
                 e = ((PrivilegedActionException) e).getException();
             }
-            RuntimeException re = new RuntimeException(_loc.get("obj-create", cls).getMessage(), e);
-            if (fatal)
+            RuntimeException re =
+                    new RuntimeException(_loc.get("obj-create", cls).getMessage(), e);
+            if (fatal) {
                 throw re;
+            }
             Log log = (conf == null) ? null : conf.getConfigurationLog();
-            if (log != null && log.isErrorEnabled())
+            if (log != null && log.isErrorEnabled()) {
                 log.error(_loc.get("plugin-creation-exception", val), re);
+            }
             return null;
         }
     }
@@ -267,30 +279,33 @@ public class Configurations {
             } else if (conf != null) {
                 return classLoaderOf(conf.getClass());
             } else {
-            	return classLoaderOf(Configurations.class);
+                return classLoaderOf(Configurations.class);
             }
         }
 
         for (ClassLoader parent = ctxLoader; parent != null; parent = parentClassLoaderOf(parent)) {
-            if (parent == loader)
+            if (parent == loader) {
                 return ctxLoader;
+            }
         }
         if (conf != null) {
-            for (ClassLoader parent = classLoaderOf(conf.getClass()); parent != null;
+            for (ClassLoader parent = classLoaderOf(conf.getClass());
+                    parent != null;
                     parent = parentClassLoaderOf(parent)) {
-                if (parent == loader)
+                if (parent == loader) {
                     return classLoaderOf(conf.getClass());
+                }
             }
         }
         return loader;
     }
 
     static ClassLoader classLoaderOf(Class<?> cls) {
-    	return cls.getClassLoader();
+        return cls.getClassLoader();
     }
 
     static ClassLoader parentClassLoaderOf(ClassLoader loader) {
-    	return loader.getParent();
+        return loader.getParent();
     }
 
     /**
@@ -309,17 +324,16 @@ public class Configurations {
      *
      * @since 1.1.0
      */
-    public static List<String> getFullyQualifiedAnchorsInPropertiesLocation(
-        Options opts) {
+    public static List<String> getFullyQualifiedAnchorsInPropertiesLocation(Options opts) {
         String props = opts.getProperty("properties", "p", null);
         if (props != null) {
-            int anchorPosition = props.indexOf("#");
-            if (anchorPosition > -1)
-                return Arrays.asList(new String[] { props });
+            int anchorPosition = props.indexOf('#');
+            if (anchorPosition > -1) {
+                return Arrays.asList(new String[] {props});
+            }
         }
 
-        return ProductDerivations.getFullyQualifiedAnchorsInPropertiesLocation(
-            props);
+        return ProductDerivations.getFullyQualifiedAnchorsInPropertiesLocation(props);
     }
 
     /**
@@ -339,25 +353,27 @@ public class Configurations {
             String anchor = result.get(CONFIG_RESOURCE_ANCHOR);
 
             File file = new File(path);
-            if (file.isFile())
+            if (file.isFile()) {
                 provider = ProductDerivations.load(file, anchor, null);
-            else {
+            } else {
                 file = new File("META-INF" + File.separatorChar + path);
-                if (file.isFile())
+                if (file.isFile()) {
                     provider = ProductDerivations.load(file, anchor, null);
-                else
+                } else {
                     provider = ProductDerivations.load(path, anchor, null);
+                }
             }
-            if (provider != null)
+            if (provider != null) {
                 provider.setInto(conf);
-            else
-                throw new MissingResourceException(_loc.get("no-provider",
-                    props).getMessage(), Configurations.class.getName(),
-                    props);
+            } else {
+                throw new MissingResourceException(
+                        _loc.get("no-provider", props).getMessage(), Configurations.class.getName(), props);
+            }
         } else {
             provider = ProductDerivations.loadDefaults(null);
-            if (provider != null)
+            if (provider != null) {
                 provider.setInto(conf);
+            }
         }
         opts.setInto(conf);
     }
@@ -367,15 +383,16 @@ public class Configurations {
         String anchor = null;
         int idx = path.lastIndexOf('#');
         if (idx != -1) {
-            if (idx < path.length() - 1)
+            if (idx < path.length() - 1) {
                 anchor = path.substring(idx + 1);
+            }
             path = path.substring(0, idx);
-            if (path.length() == 0)
-                throw new MissingResourceException(_loc.get("anchor-only",
-                    props).getMessage(), Configurations.class.getName(),
-                    props);
+            if (path.isEmpty()) {
+                throw new MissingResourceException(
+                        _loc.get("anchor-only", props).getMessage(), Configurations.class.getName(), props);
+            }
         }
-        Map <String, String> result = new HashMap<>();
+        Map<String, String> result = new HashMap<>();
         result.put(CONFIG_RESOURCE_PATH, path);
         result.put(CONFIG_RESOURCE_ANCHOR, anchor);
         return result;
@@ -392,29 +409,31 @@ public class Configurations {
         String alias = val.alias(clsName);
         String[] aliases = val.getAliases();
         String[] keys;
-        if (aliases.length == 0)
+        if (aliases.length == 0) {
             keys = aliases;
-        else {
+        } else {
             keys = new String[aliases.length / 2];
-            for (int i = 0; i < aliases.length; i += 2)
+            for (int i = 0; i < aliases.length; i += 2) {
                 keys[i / 2] = aliases[i];
+            }
         }
 
         String closest;
         if (keys.length == 0) {
             msg = "invalid-plugin";
-            params = new Object[]{ val.getProperty(), alias, e.toString(), };
-        } else if ((closest = StringDistance.getClosestLevenshteinDistance
-            (alias, keys, 0.5f)) == null) {
-            msg = "invalid-plugin-aliases";
-            params = new Object[]{
+            params = new Object[] {
                 val.getProperty(), alias, e.toString(),
-                new TreeSet<>(Arrays.asList(keys)), };
+            };
+        } else if ((closest = StringDistance.getClosestLevenshteinDistance(alias, keys, 0.5f)) == null) {
+            msg = "invalid-plugin-aliases";
+            params = new Object[] {
+                val.getProperty(), alias, e.toString(), new TreeSet<>(Arrays.asList(keys)),
+            };
         } else {
             msg = "invalid-plugin-aliases-hint";
-            params = new Object[]{
-                val.getProperty(), alias, e.toString(),
-                new TreeSet<>(Arrays.asList(keys)), closest, };
+            params = new Object[] {
+                val.getProperty(), alias, e.toString(), new TreeSet<>(Arrays.asList(keys)), closest,
+            };
         }
         return new ParseException(_loc.get(msg, params), e);
     }
@@ -428,8 +447,7 @@ public class Configurations {
      *
      * @throws RuntimeException on configuration error
      */
-    public static void configureInstance(Object obj, Configuration conf,
-        String properties) {
+    public static void configureInstance(Object obj, Configuration conf, String properties) {
         configureInstance(obj, conf, properties, null);
     }
 
@@ -442,14 +460,15 @@ public class Configurations {
      *
      * @throws RuntimeException on configuration error
      */
-    public static void configureInstance(Object obj, Configuration conf,
-        String properties, String configurationName) {
-        if (obj == null)
+    public static void configureInstance(Object obj, Configuration conf, String properties, String configurationName) {
+        if (obj == null) {
             return;
+        }
 
         Properties props = null;
-        if (!StringUtil.isEmpty(properties))
+        if (!StringUtil.isEmpty(properties)) {
             props = parseProperties(properties);
+        }
         configureInstance(obj, conf, props, configurationName);
     }
 
@@ -460,8 +479,7 @@ public class Configurations {
      *
      * @throws RuntimeException on configuration error
      */
-    public static void configureInstance(Object obj, Configuration conf,
-        Properties properties) {
+    public static void configureInstance(Object obj, Configuration conf, Properties properties) {
         configureInstance(obj, conf, properties, null);
     }
 
@@ -474,58 +492,64 @@ public class Configurations {
      *
      * @throws RuntimeException on configuration error
      */
-    public static void configureInstance(Object obj, Configuration conf,
-        Properties properties, String configurationName) {
-        if (obj == null)
+    public static void configureInstance(
+            Object obj, Configuration conf, Properties properties, String configurationName) {
+        if (obj == null) {
             return;
+        }
 
         Options opts;
-        if (properties instanceof Options)
+        if (properties instanceof Options) {
             opts = (Options) properties;
-        else {
+        } else {
             opts = new Options();
-            if (properties != null)
+            if (properties != null) {
                 opts.putAll(properties);
+            }
         }
 
         Configurable configurable = null;
-        if (conf != null && obj instanceof Configurable)
+        if (conf != null && obj instanceof Configurable) {
             configurable = (Configurable) obj;
+        }
 
         if (configurable != null) {
             configurable.setConfiguration(conf);
             configurable.startConfiguration();
         }
         Options invalidEntries = opts.setInto(obj);
-        if (obj instanceof GenericConfigurable)
+        if (obj instanceof GenericConfigurable) {
             ((GenericConfigurable) obj).setInto(invalidEntries);
+        }
 
-		if (!invalidEntries.isEmpty() && configurationName != null) {
-			Localizer.Message msg = null;
+        if (!invalidEntries.isEmpty() && configurationName != null) {
+            Localizer.Message msg = null;
             String first = (String) invalidEntries.keySet().iterator().next();
-			if (invalidEntries.keySet().size() == 1 &&
-				first.indexOf('.') == -1) {
+            if (invalidEntries.keySet().size() == 1 && first.indexOf('.') == -1) {
                 // if there's just one misspelling and this is not a
-				// path traversal, check for near misses.
+                // path traversal, check for near misses.
                 Collection<String> options = findOptionsFor(obj.getClass());
-                String close = StringDistance.getClosestLevenshteinDistance
-					(first, options, 0.75f);
-				if (close != null)
-                    msg = _loc.get("invalid-config-param-hint", new Object[]{
-                            configurationName, obj.getClass(), first, close,
-						    options, });
-			}
+                String close = StringDistance.getClosestLevenshteinDistance(first, options, 0.75f);
+                if (close != null) {
+                    msg = _loc.get("invalid-config-param-hint", new Object[] {
+                        configurationName, obj.getClass(), first, close, options,
+                    });
+                }
+            }
 
             if (msg == null) {
-                msg = _loc.get("invalid-config-params", new String[]{
-                    configurationName, obj.getClass().getName(),
+                msg = _loc.get("invalid-config-params", new String[] {
+                    configurationName,
+                    obj.getClass().getName(),
                     invalidEntries.keySet().toString(),
-                    findOptionsFor(obj.getClass()).toString(), });
+                    findOptionsFor(obj.getClass()).toString(),
+                });
             }
             throw new ParseException(msg);
         }
-        if (configurable != null)
+        if (configurable != null) {
             configurable.endConfiguration();
+        }
     }
 
     private static Collection<String> findOptionsFor(Class<?> cls) {
@@ -533,10 +557,12 @@ public class Configurations {
 
         // remove Configurable.setConfiguration() and
         // GenericConfigurable.setInto() from the set, if applicable.
-        if (Configurable.class.isAssignableFrom(cls))
+        if (Configurable.class.isAssignableFrom(cls)) {
             c.remove("Configuration");
-        if (GenericConfigurable.class.isAssignableFrom(cls))
+        }
+        if (GenericConfigurable.class.isAssignableFrom(cls)) {
             c.remove("Into");
+        }
 
         return c;
     }
@@ -545,22 +571,25 @@ public class Configurations {
      * Turn a set of properties into a comma-separated string.
      */
     public static String serializeProperties(Map map) {
-        if (map == null || map.isEmpty())
+        if (map == null || map.isEmpty()) {
             return null;
+        }
 
         StringBuilder buf = new StringBuilder();
         Map.Entry entry;
         String val;
         for (Object o : map.entrySet()) {
             entry = (Map.Entry) o;
-            if (buf.length() > 0)
+            if (buf.length() > 0) {
                 buf.append(", ");
+            }
             buf.append(entry.getKey()).append('=');
             val = String.valueOf(entry.getValue());
-            if (val.indexOf(',') != -1)
+            if (val.indexOf(',') != -1) {
                 buf.append('"').append(val).append('"');
-            else
+            } else {
                 buf.append(val);
+            }
         }
         return buf.toString();
     }
@@ -571,8 +600,9 @@ public class Configurations {
     public static Options parseProperties(String properties) {
         Options opts = new Options();
         properties = StringUtil.trimToNull(properties);
-        if (properties == null)
+        if (properties == null) {
             return opts;
+        }
 
         try {
             String[] props = StringUtil.split(properties, ",", 0);
@@ -599,11 +629,10 @@ public class Configurations {
                 }
 
                 // if the value is quoted, read until the end quote
-                if (((val.startsWith("\"") && val.endsWith("\""))
-                    || (val.startsWith("'") && val.endsWith("'")))
-                    && val.length() > 1)
+                if (((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'")))
+                        && val.length() > 1) {
                     val = val.substring(1, val.length() - 1);
-                else if (val.startsWith("\"") || val.startsWith("'")) {
+                } else if (val.startsWith("\"") || val.startsWith("'")) {
                     quote = val.charAt(0);
                     StringBuilder buf = new StringBuilder(val.substring(1));
                     int quotIdx;
@@ -613,11 +642,13 @@ public class Configurations {
                         quotIdx = props[i].indexOf(quote);
                         if (quotIdx != -1) {
                             buf.append(props[i].substring(0, quotIdx));
-                            if (quotIdx + 1 < props[i].length())
+                            if (quotIdx + 1 < props[i].length()) {
                                 buf.append(props[i].substring(quotIdx + 1));
+                            }
                             break;
-                        } else
+                        } else {
                             buf.append(props[i]);
+                        }
                     }
                     val = buf.toString();
                 }
@@ -633,19 +664,20 @@ public class Configurations {
      * Looks up the given name in JNDI. If the name is null, null is returned.
      */
     public static Object lookup(String name, String userKey, Log log) {
-        if (StringUtil.isEmpty(name))
+        if (StringUtil.isEmpty(name)) {
             return null;
+        }
 
         Context ctx = null;
         try {
             ctx = new InitialContext();
             Object result = ctx.lookup(name);
-            if (result == null && log != null && log.isWarnEnabled())
-            	log.warn(_loc.get("jndi-lookup-failed", userKey, name));
+            if (result == null && log != null && log.isWarnEnabled()) {
+                log.warn(_loc.get("jndi-lookup-failed", userKey, name));
+            }
             return result;
         } catch (NamingException ne) {
-            throw new RuntimeException(
-                _loc.get("naming-err", name).getMessage(), ne);
+            throw new RuntimeException(_loc.get("naming-err", name).getMessage(), ne);
         } finally {
             if (ctx != null) {
                 try {
@@ -662,13 +694,14 @@ public class Configurations {
      * possible configuration prefix.
      */
     public static boolean containsProperty(Value value, Map props) {
-        if (value == null || props == null || props.isEmpty())
+        if (value == null || props == null || props.isEmpty()) {
             return false;
+        }
         List<String> partialKeys = value.getPropertyKeys();
         for (String partialKey : partialKeys) {
-            if (props.containsKey(
-                ProductDerivations.getConfigurationKey(partialKey, props)))
+            if (props.containsKey(ProductDerivations.getConfigurationKey(partialKey, props))) {
                 return true;
+            }
         }
         return false;
     }
@@ -678,11 +711,11 @@ public class Configurations {
      * possible configuration prefix.
      */
     public static boolean containsProperty(String partialKey, Map props) {
-        if (partialKey == null || props == null || props.isEmpty())
+        if (partialKey == null || props == null || props.isEmpty()) {
             return false;
-        else
-            return props.containsKey(
-                ProductDerivations.getConfigurationKey(partialKey, props));
+        } else {
+            return props.containsKey(ProductDerivations.getConfigurationKey(partialKey, props));
+        }
     }
 
     /**
@@ -690,10 +723,11 @@ public class Configurations {
      * configuration prefix.
      */
     public static Object getProperty(String partialKey, Map m) {
-        if (partialKey == null || m == null || m.isEmpty())
+        if (partialKey == null || m == null || m.isEmpty()) {
             return null;
-        else
+        } else {
             return m.get(ProductDerivations.getConfigurationKey(partialKey, m));
+        }
     }
 
     /**
@@ -701,15 +735,17 @@ public class Configurations {
      * possible configuration prefix.
      */
     public static Object removeProperty(String partialKey, Map props) {
-        if (partialKey == null || props == null || props.isEmpty())
+        if (partialKey == null || props == null || props.isEmpty()) {
             return null;
-        if (containsProperty(partialKey, props))
+        }
+        if (containsProperty(partialKey, props)) {
             return props.remove(ProductDerivations.getConfigurationKey(partialKey, props));
-        else
+        } else {
             return null;
+        }
     }
 
-    public static void removeProperty(String partialKey, Map<?,?> remaining, Map<?,?> props) {
+    public static void removeProperty(String partialKey, Map<?, ?> remaining, Map<?, ?> props) {
         if (removeProperty(partialKey, remaining) != null) {
             removeProperty(partialKey, props);
         }
@@ -723,25 +759,24 @@ public class Configurations {
      *
      * @since 1.1.0
      */
-    public static boolean runAgainstAllAnchors(Options opts,
-        Configurations.Runnable runnable) {
+    public static boolean runAgainstAllAnchors(Options opts, Configurations.Runnable runnable) {
         if (opts.containsKey("help") || opts.containsKey("-help")) {
             return false;
         }
-        List<String> anchors =
-            Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
+        List<String> anchors = Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
 
         // We use 'properties' below; get rid of 'p' to avoid conflicts. This
         // relies on knowing what getFullyQualifiedAnchorsInPropertiesLocation
         // looks for.
-        if (opts.containsKey("p"))
+        if (opts.containsKey("p")) {
             opts.remove("p");
+        }
 
         boolean ret = true;
-        if (anchors.size() == 0) {
+        if (anchors.isEmpty()) {
             ret = launchRunnable(opts, runnable);
         } else {
-            for(String s : anchors ) {
+            for (String s : anchors) {
                 Options clonedOptions = (Options) opts.clone();
                 clonedOptions.setProperty("properties", s);
                 ret &= launchRunnable(clonedOptions, runnable);
@@ -750,16 +785,16 @@ public class Configurations {
         return ret;
     }
 
-    private static boolean launchRunnable(Options opts,
-        Configurations.Runnable runnable) {
+    private static boolean launchRunnable(Options opts, Configurations.Runnable runnable) {
         boolean ret = true;
         try {
             ret = runnable.run(opts);
         } catch (Exception e) {
-            if (!(e instanceof RuntimeException))
+            if (!(e instanceof RuntimeException)) {
                 throw new RuntimeException(e);
-            else
+            } else {
                 throw (RuntimeException) e;
+            }
         }
         return ret;
     }

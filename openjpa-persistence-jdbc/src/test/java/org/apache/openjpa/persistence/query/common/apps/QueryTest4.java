@@ -34,13 +34,14 @@ import jakarta.persistence.OneToOne;
 public class QueryTest4 {
 
     public int num3 = 0;
-    @OneToOne(cascade = { CascadeType.ALL })
+
+    @OneToOne(cascade = {CascadeType.ALL})
     public QueryTest2 oneToOne2 = null;
 
-    @OneToOne(cascade = { CascadeType.ALL })
+    @OneToOne(cascade = {CascadeType.ALL})
     public QueryTest2 oneToOne3 = null;
 
-    @ManyToMany(cascade = { CascadeType.ALL })
+    @ManyToMany(cascade = {CascadeType.ALL})
     public Collection<QueryTest2> manyToMany3 = null;
 
     public int getNum3() {

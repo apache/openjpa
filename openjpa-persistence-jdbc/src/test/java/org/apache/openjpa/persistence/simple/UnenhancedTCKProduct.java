@@ -44,8 +44,7 @@ public class UnenhancedTCKProduct implements java.io.Serializable {
     private double price;
     private int quantity;
 
-    public UnenhancedTCKProduct() {
-    }
+    public UnenhancedTCKProduct() {}
 
     public UnenhancedTCKProduct(String id, String name, double price, int quantity) {
         this.id = id;

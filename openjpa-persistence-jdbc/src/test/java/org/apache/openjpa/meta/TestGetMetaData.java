@@ -29,8 +29,7 @@ class TestGetMetaData extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Item.class, Person.class, Artist.class, Painter.class,
-            CLEAR_TABLES);
+        setUp(Item.class, Person.class, Artist.class, Painter.class, CLEAR_TABLES);
     }
 
     @Test

@@ -29,36 +29,44 @@ import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.SqlResultSetMapping;
 
 @NamedNativeQueries({
-@NamedNativeQuery(name = "ResultClsQueryDoubleQuotes",
-    query = "select \"1\",\"2\" FROM ResultClsAnnoEntity",
-    resultSetMapping = "ResultClsRSMapping",
-    resultClass = ResultClsAnnotation.class),
-@NamedNativeQuery(name = "ResultClsQueryBackTicks",
-    query = "select `1`,`2` FROM ResultClsAnnoEntity",
-    resultSetMapping = "ResultClsRSMapping",
-    resultClass = ResultClsAnnotation.class),
-@NamedNativeQuery(name = "ResultClsQueryBrackets",
-    query = "select [1],[2] FROM ResultClsAnnoEntity",
-    resultSetMapping = "ResultClsRSMapping",
-    resultClass = ResultClsAnnotation.class),
-@NamedNativeQuery(name = "ResultClsQueryDefault",
-    query = "select * FROM ResultClsAnnoEntity",
-    resultSetMapping = "ResultClsRSMapping",
-    resultClass = ResultClsAnnotation.class)
+    @NamedNativeQuery(
+            name = "ResultClsQueryDoubleQuotes",
+            query = "select \"1\",\"2\" FROM ResultClsAnnoEntity",
+            resultSetMapping = "ResultClsRSMapping",
+            resultClass = ResultClsAnnotation.class),
+    @NamedNativeQuery(
+            name = "ResultClsQueryBackTicks",
+            query = "select `1`,`2` FROM ResultClsAnnoEntity",
+            resultSetMapping = "ResultClsRSMapping",
+            resultClass = ResultClsAnnotation.class),
+    @NamedNativeQuery(
+            name = "ResultClsQueryBrackets",
+            query = "select [1],[2] FROM ResultClsAnnoEntity",
+            resultSetMapping = "ResultClsRSMapping",
+            resultClass = ResultClsAnnotation.class),
+    @NamedNativeQuery(
+            name = "ResultClsQueryDefault",
+            query = "select * FROM ResultClsAnnoEntity",
+            resultSetMapping = "ResultClsRSMapping",
+            resultClass = ResultClsAnnotation.class)
 })
-
-@SqlResultSetMapping(name = "ResultClsRSMapping",
-    entities = @EntityResult(entityClass = ResultClsAnnotation.class, fields = {
-        @FieldResult(name = "id", column = "1"),
-        @FieldResult(name = "description", column = "2") }))
+@SqlResultSetMapping(
+        name = "ResultClsRSMapping",
+        entities =
+                @EntityResult(
+                        entityClass = ResultClsAnnotation.class,
+                        fields = {
+                            @FieldResult(name = "id", column = "1"),
+                            @FieldResult(name = "description", column = "2")
+                        }))
 @Entity(name = "ResultClsAnnoEntity")
 public class ResultClsAnnotation {
-    public ResultClsAnnotation() {
-    }
+    public ResultClsAnnotation() {}
 
     @Id
     @Column(name = "1")
     public String id;
+
     @Basic
     @Column(name = "2")
     public String description;
@@ -78,5 +86,4 @@ public class ResultClsAnnotation {
     public void setDescription(String description) {
         this.description = description;
     }
-
 }

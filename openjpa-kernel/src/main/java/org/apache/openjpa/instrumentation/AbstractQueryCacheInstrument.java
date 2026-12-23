@@ -34,8 +34,7 @@ import org.apache.openjpa.lib.instrumentation.InstrumentationLevel;
  * class can be extended to create a provider specific instrument for the
  * query cache.
  */
-public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
-    implements QueryCacheInstrument {
+public abstract class AbstractQueryCacheInstrument extends AbstractInstrument implements QueryCacheInstrument {
 
     /**
      * Value indicating that cache statistics are not available.
@@ -71,16 +70,18 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     }
 
     private QueryStatistics<QueryKey> getStatistics() {
-        if (_qc == null)
+        if (_qc == null) {
             return null;
+        }
         return _qc.getStatistics();
     }
 
     @Override
     public long getExecutionCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getExecutionCount();
+        }
         return NO_STATS;
     }
 
@@ -97,8 +98,9 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public long getTotalExecutionCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalExecutionCount();
+        }
         return NO_STATS;
     }
 
@@ -115,8 +117,9 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public long getHitCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getHitCount();
+        }
         return NO_STATS;
     }
 
@@ -133,8 +136,9 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public long getTotalHitCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalHitCount();
+        }
         return NO_STATS;
     }
 
@@ -151,23 +155,26 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public void reset() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             stats.reset();
+        }
     }
 
     @Override
     public Date sinceDate() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.since();
+        }
         return null;
     }
 
     @Override
     public Date startDate() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.start();
+        }
         return null;
     }
 
@@ -177,8 +184,9 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public long getEvictionCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getEvictionCount();
+        }
         return NO_STATS;
     }
 
@@ -188,8 +196,9 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
     @Override
     public long getTotalEvictionCount() {
         QueryStatistics<QueryKey> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalEvictionCount();
+        }
         return NO_STATS;
     }
 
@@ -225,7 +234,7 @@ public abstract class AbstractQueryCacheInstrument extends AbstractInstrument
             return NO_STATS;
         }
         if (_qc instanceof AbstractQueryCache) {
-            AbstractQueryCache aqc = (AbstractQueryCache)_qc;
+            AbstractQueryCache aqc = (AbstractQueryCache) _qc;
             return aqc.count();
         }
         return NO_STATS;

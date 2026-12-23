@@ -28,9 +28,7 @@ public class SoftwareId {
 
     private String idString;
 
-    public SoftwareId() {
-
-    }
+    public SoftwareId() {}
 
     public SoftwareId(int idint) {
         usedConstructor[0] = true;
@@ -47,8 +45,9 @@ public class SoftwareId {
         usedConstructor[2] = true;
         idInteger = idinteger;
         idInt = idint;
-        idString =idstring;
+        idString = idstring;
     }
+
     public Integer getIdInteger() {
         return idInteger;
     }
@@ -64,10 +63,10 @@ public class SoftwareId {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof SoftwareId) {
-            SoftwareId swid = (SoftwareId)obj;
-            return swid.getIdInt() == getIdInt() &&
-                swid.getIdInteger().equals(getIdInteger()) &&
-                swid.getIdString().equals(getIdString());
+            SoftwareId swid = (SoftwareId) obj;
+            return swid.getIdInt() == getIdInt()
+                    && swid.getIdInteger().equals(getIdInteger())
+                    && swid.getIdString().equals(getIdString());
         }
         return false;
     }
@@ -76,5 +75,4 @@ public class SoftwareId {
     public int hashCode() {
         return getIdInt() + getIdInteger().hashCode() + getIdString().hashCode();
     }
-
 }

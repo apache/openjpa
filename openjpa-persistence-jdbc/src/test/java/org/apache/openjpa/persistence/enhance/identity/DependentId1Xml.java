@@ -47,12 +47,22 @@ public class DependentId1Xml {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof DependentId1Xml)) return false;
-        DependentId1Xml d = (DependentId1Xml)o;
-        if (empPK != d.getEmpPK()) return false;
-        if (name != null && !name.equals(d.getName())) return false;
-        if (name == null && d.getName() != null) return false;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof DependentId1Xml)) {
+            return false;
+        }
+        DependentId1Xml d = (DependentId1Xml) o;
+        if (empPK != d.getEmpPK()) {
+            return false;
+        }
+        if (name != null && !name.equals(d.getName())) {
+            return false;
+        }
+        if (name == null && d.getName() != null) {
+            return false;
+        }
         return true;
     }
 
@@ -63,5 +73,4 @@ public class DependentId1Xml {
         ret = ret * 31 + name.hashCode();
         return ret;
     }
-
 }

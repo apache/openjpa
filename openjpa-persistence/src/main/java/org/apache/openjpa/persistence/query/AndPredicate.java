@@ -28,10 +28,10 @@ import static org.apache.openjpa.persistence.query.ConditionalOperator.OR;
  *
  */
 public class AndPredicate extends LogicalPredicate {
-	
+
     private static final long serialVersionUID = 1L;
 
     public AndPredicate(Predicate p1, Predicate p2) {
-		super(p1, AND, OR, p2);
-	}
+        super(p1, AND, OR, p2);
+    }
 }

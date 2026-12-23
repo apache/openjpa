@@ -38,8 +38,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @author Marc Prud'hommeaux
  * @author Abe White
  */
-public interface Configuration
-    extends BeanInfo, Serializable, Closeable, Cloneable {
+public interface Configuration extends BeanInfo, Serializable, Closeable, Cloneable {
 
     /**
      * Attribute of returned {@link Value} property descriptors listing
@@ -77,10 +76,9 @@ public interface Configuration
      */
     String ATTRIBUTE_XML = "xmlName";
 
-    int INIT_STATE_LIQUID   = 0;
+    int INIT_STATE_LIQUID = 0;
     int INIT_STATE_FREEZING = 1;
-    int INIT_STATE_FROZEN   = 2;
-
+    int INIT_STATE_FROZEN = 2;
 
     /**
      * Return the product name. Defaults to <code>openjpa</code>.
@@ -125,7 +123,6 @@ public interface Configuration
      */
     Log getConfigurationLog();
 
-
     /**
      * An environment-specific identifier for this configuration. This
      * might correspond to a JPA persistence-unit name, or to some other
@@ -159,7 +156,7 @@ public interface Configuration
      * method replaces any existing value under the same property.
      */
     <T extends Value> T addValue(T val);
-    //public Value addValue(Value val);
+    // public Value addValue(Value val);
 
     /**
      * Remove the given value from the set of configuration properties.
@@ -174,7 +171,7 @@ public interface Configuration
      * @param storeDefaults if true, then properties will be written
      * out even if they match the default value for a property
      */
-    Map<String,Object> toProperties(boolean storeDefaults);
+    Map<String, Object> toProperties(boolean storeDefaults);
 
     /**
      * Get the set of all known property keys, including any equivalent keys,
@@ -244,7 +241,8 @@ public interface Configuration
     /**
      * Free the resources used by this object.
      */
-    @Override void close();
+    @Override
+    void close();
 
     /**
      * Return a copy of this configuration.

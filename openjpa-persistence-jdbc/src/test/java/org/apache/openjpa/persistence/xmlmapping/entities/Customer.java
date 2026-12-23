@@ -33,111 +33,121 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="TCUSTOMER")
+@Table(name = "TCUSTOMER")
 public class Customer {
 
-	@Embeddable
-	public static class CustomerKey {
-		public String countryCode;
-		public int id;
+    @Embeddable
+    public static class CustomerKey {
+        public String countryCode;
+        public int id;
 
-		public CustomerKey(){}
+        public CustomerKey() {}
 
-		public  CustomerKey(String cc, int id){
-			countryCode=cc;
-			this.id=id;
-		}
+        public CustomerKey(String cc, int id) {
+            countryCode = cc;
+            this.id = id;
+        }
 
-		@Override
+        @Override
         public String toString() {
-			return countryCode+"/"+id;
-		}
-		@Override
-		public boolean equals(Object obj){
-			if (obj == this)
+            return countryCode + "/" + id;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (obj == this) {
                 return true;
-			if (! (obj instanceof CustomerKey))
+            }
+            if (!(obj instanceof CustomerKey)) {
                 return false;
-			CustomerKey key = (CustomerKey)obj;
-			if (key.countryCode.equals(this.countryCode)
-                && key.id==this.id)
+            }
+            CustomerKey key = (CustomerKey) obj;
+            if (key.countryCode.equals(this.countryCode) && key.id == this.id) {
                 return true;
-			return false;
-		}
+            }
+            return false;
+        }
 
-		@Override
-		public int hashCode() {
-			return this.countryCode.hashCode()
-				^ this.id;
-		}
-	}
-
-	public enum CreditRating { POOR, GOOD, EXCELLENT }
-
-    @EmbeddedId
-	CustomerKey cid;
-	@Column(length=30)
-	String name;
-	@Enumerated
-	CreditRating creditRating;
-	@Embedded
-	EAddress address;
-	@Version
-	long version;
-
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="customer")
-	private Collection<Order> orders = new ArrayList<>();
-
-	public Customer() {
+        @Override
+        public int hashCode() {
+            return this.countryCode.hashCode() ^ this.id;
+        }
     }
 
-	public Customer(CustomerKey cid, String name, CreditRating rating) {
-		this.cid=cid;
-		this.name=name;
-		this.creditRating=rating;
-	}
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 
-	public String getName() {
-		return name;
-	}
+    @EmbeddedId
+    CustomerKey cid;
+
+    @Column(length = 30)
+    String name;
+
+    @Enumerated
+    CreditRating creditRating;
+
+    @Embedded
+    EAddress address;
+
+    @Version
+    long version;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "customer")
+    private Collection<Order> orders = new ArrayList<>();
+
+    public Customer() {}
+
+    public Customer(CustomerKey cid, String name, CreditRating rating) {
+        this.cid = cid;
+        this.name = name;
+        this.creditRating = rating;
+    }
+
+    public String getName() {
+        return name;
+    }
 
     public void setName(String name) {
-		this.name = name;
-	}
+        this.name = name;
+    }
 
     public CreditRating getRating() {
-		return creditRating;
-	}
+        return creditRating;
+    }
 
     public void setRating(CreditRating rating) {
-		this.creditRating = rating;
-	}
+        this.creditRating = rating;
+    }
 
-	public Collection<Order> getOrders() {
-		return orders;
-	}
-	public void setOrders(Collection<Order> orders) {
-		this.orders = orders;
-	}
+    public Collection<Order> getOrders() {
+        return orders;
+    }
 
-	@Override
+    public void setOrders(Collection<Order> orders) {
+        this.orders = orders;
+    }
+
+    @Override
     public String toString() {
-		return "Customer:" + cid + " name:" + name;
-	}
+        return "Customer:" + cid + " name:" + name;
+    }
 
-	public CustomerKey getCid() {
-		return cid;
-	}
+    public CustomerKey getCid() {
+        return cid;
+    }
 
-	public void setCid(CustomerKey cid) {
-		this.cid = cid;
-	}
+    public void setCid(CustomerKey cid) {
+        this.cid = cid;
+    }
 
-	public EAddress getAddress() {
-		return address;
-	}
+    public EAddress getAddress() {
+        return address;
+    }
 
-	public void setAddress(EAddress address) {
-		this.address = address;
-	}
+    public void setAddress(EAddress address) {
+        this.address = address;
+    }
 }

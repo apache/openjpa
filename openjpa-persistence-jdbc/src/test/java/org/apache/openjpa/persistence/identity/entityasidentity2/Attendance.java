@@ -54,15 +54,17 @@ public class Attendance {
         @Override
         public boolean equals(Object other) {
             return this == other
-                || other instanceof AttendanceId
-                    && student == ((AttendanceId) other).student
-                    && course == ((AttendanceId) other).course;
+                    || other instanceof AttendanceId
+                            && student == ((AttendanceId) other).student
+                            && course == ((AttendanceId) other).course;
         }
     }
 
-    @Id @ManyToOne
+    @Id
+    @ManyToOne
     Student student;
 
-    @Id @ManyToOne
+    @Id
+    @ManyToOne
     Course course;
 }

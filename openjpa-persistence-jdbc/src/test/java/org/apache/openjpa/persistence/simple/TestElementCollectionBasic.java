@@ -38,9 +38,7 @@ class TestElementCollectionBasic extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedElementCollectionEntity.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(DROP_TABLES, UnenhancedElementCollectionEntity.class, "openjpa.RuntimeUnenhancedClasses", "supported");
     }
 
     /**
@@ -52,8 +50,7 @@ class TestElementCollectionBasic extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedElementCollectionEntity expected =
-            new UnenhancedElementCollectionEntity();
+        UnenhancedElementCollectionEntity expected = new UnenhancedElementCollectionEntity();
         expected.setId("1");
         expected.setPhones(Arrays.asList("781-442-2010", "781-442-2011", "781-442-2012"));
         em.persist(expected);
@@ -62,8 +59,7 @@ class TestElementCollectionBasic extends SingleEMFTestCase {
         em.clear();
 
         em.getTransaction().begin();
-        UnenhancedElementCollectionEntity cust =
-            em.find(UnenhancedElementCollectionEntity.class, "1");
+        UnenhancedElementCollectionEntity cust = em.find(UnenhancedElementCollectionEntity.class, "1");
         assertNotNull(cust, "Entity should be found");
 
         // This mirrors TCK toString() which accesses this.phones directly

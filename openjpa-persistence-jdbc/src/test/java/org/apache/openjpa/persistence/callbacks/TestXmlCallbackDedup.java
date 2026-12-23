@@ -65,8 +65,7 @@ class TestXmlCallbackDedup extends SingleEMFTestCase {
 
             // Clear and re-query to trigger PostLoad
             em.clear();
-            Query q = em.createQuery(
-                "SELECT e FROM XmlCallbackEntity e WHERE e.id = 'test1'");
+            Query q = em.createQuery("SELECT e FROM XmlCallbackEntity e WHERE e.id = 'test1'");
             List<?> results = q.getResultList();
             assertFalse(results.isEmpty(), "Expected at least one result");
 
@@ -74,8 +73,7 @@ class TestXmlCallbackDedup extends SingleEMFTestCase {
             List<String> calls = loaded.getPostLoadCalls();
 
             // The listener should fire exactly once, not twice
-            assertEquals(1,
-                calls.size(), "PostLoad should fire exactly once, not duplicated");
+            assertEquals(1, calls.size(), "PostLoad should fire exactly once, not duplicated");
             assertEquals("XmlCallbackListener", calls.get(0));
 
             em.getTransaction().commit();

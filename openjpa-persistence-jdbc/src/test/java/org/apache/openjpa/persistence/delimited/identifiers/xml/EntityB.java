@@ -26,7 +26,6 @@ public class EntityB {
         this.name = name;
     }
 
-
     /**
      * @return the id
      */

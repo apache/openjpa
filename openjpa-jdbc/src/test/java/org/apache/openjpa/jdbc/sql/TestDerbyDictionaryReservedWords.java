@@ -48,8 +48,15 @@ class TestDerbyDictionaryReservedWords {
      * schema names that the dictionary did not know as reserved words.
      */
     private static final List<String> TABLE_WORDS = List.of(
-        "BIGINT", "CURRENT_ROLE", "CURSORS", "DEFINER", "DETERMINISTIC",
-        "GETCURRENTCONNECTION", "INVOKER", "WINDOW", "XMLQUERY");
+            "BIGINT",
+            "CURRENT_ROLE",
+            "CURSORS",
+            "DEFINER",
+            "DETERMINISTIC",
+            "GETCURRENTCONNECTION",
+            "INVOKER",
+            "WINDOW",
+            "XMLQUERY");
 
     private DerbyDictionary dict;
     private Schema schema;
@@ -86,7 +93,10 @@ class TestDerbyDictionaryReservedWords {
         assertTrue(dict.getInvalidTableWordSet().containsAll(TABLE_WORDS));
         for (String word : dict.getInvalidTableWordSet()) {
             if (word.indexOf('-') < 0) {
-                assertEquals(word + "0", dict.getValidDefaultTableName(DBIdentifier.newTable(word)).getName());
+                assertEquals(
+                        word + "0",
+                        dict.getValidDefaultTableName(DBIdentifier.newTable(word))
+                                .getName());
             }
         }
     }
@@ -101,8 +111,9 @@ class TestDerbyDictionaryReservedWords {
     @Test
     void rejectedDefaultTableNames() {
         for (String name : List.of("Window", "window", "WINDOW", "Order", "User", "Current_date", "Session_user")) {
-            assertEquals(name.toUpperCase(Locale.ENGLISH) + "0",
-                dict.getValidDefaultTableName(DBIdentifier.newTable(name)).getName());
+            assertEquals(
+                    name.toUpperCase(Locale.ENGLISH) + "0",
+                    dict.getValidDefaultTableName(DBIdentifier.newTable(name)).getName());
         }
     }
 
@@ -121,15 +132,19 @@ class TestDerbyDictionaryReservedWords {
     void defaultTableNameIsNotMadeUnique() {
         // an existing table must not lead to another name for the same entity
         schema.addTable(DBIdentifier.newTable("WINDOW0"));
-        assertEquals("WINDOW0", dict.getValidDefaultTableName(DBIdentifier.newTable("Window")).getName());
+        assertEquals(
+                "WINDOW0",
+                dict.getValidDefaultTableName(DBIdentifier.newTable("Window")).getName());
         assertEquals("WINDOW01", dict.getValidTableName("Window", schema));
     }
 
     @Test
     void rejectedDefaultSequenceNames() {
         for (String name : List.of("Window", "window", "Order", "User", "Cursors")) {
-            assertEquals(name.toUpperCase(Locale.ENGLISH) + "0",
-                dict.getValidDefaultSequenceName(DBIdentifier.newSequence(name)).getName());
+            assertEquals(
+                    name.toUpperCase(Locale.ENGLISH) + "0",
+                    dict.getValidDefaultSequenceName(DBIdentifier.newSequence(name))
+                            .getName());
         }
     }
 
@@ -153,8 +168,8 @@ class TestDerbyDictionaryReservedWords {
         assertSame(delimited, dict.getValidDefaultTableName(delimited));
 
         DerbyDictionary delimitingDict = new DerbyDictionary();
-        Configurations.configureInstance(delimitingDict, new JDBCConfigurationImpl(), "DelimitIdentifiers=true",
-            "DBDictionary");
+        Configurations.configureInstance(
+                delimitingDict, new JDBCConfigurationImpl(), "DelimitIdentifiers=true", "DBDictionary");
         DBIdentifier sName = DBIdentifier.newTable("Window");
         assertSame(sName, delimitingDict.getValidDefaultTableName(sName));
     }

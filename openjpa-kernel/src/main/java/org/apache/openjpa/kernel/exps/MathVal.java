@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-abstract class MathVal
-    extends Val {
+abstract class MathVal extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -50,12 +48,10 @@ abstract class MathVal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object o1 = _val1.eval(candidate, orig, ctx, params);
         Object o2 = _val2.eval(candidate, orig, ctx, params);
         return operate(o1, operandType(_val1, o1), o2, operandType(_val2, o2));
@@ -76,8 +72,7 @@ abstract class MathVal
     /**
      * Return the result of this mathematical operation on the two values.
      */
-    protected abstract Object operate(Object o1, Class c1, Object o2,
-        Class c2);
+    protected abstract Object operate(Object o1, Class c1, Object o2, Class c2);
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

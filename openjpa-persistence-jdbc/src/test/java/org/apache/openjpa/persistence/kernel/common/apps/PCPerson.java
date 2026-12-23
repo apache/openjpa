@@ -36,14 +36,11 @@ import org.apache.openjpa.persistence.FetchGroups;
  */
 @Entity
 @FetchGroups({
-@FetchGroup(name = "detail+children-names", fetchGroups = "detail"),
-@FetchGroup(name = "detail", fetchGroups = "default",
-    attributes = @FetchAttribute(name = "address")),
-@FetchGroup(name = "detail+children-list", fetchGroups = "detail",
-    attributes = @FetchAttribute(name = "children")),
-@FetchGroup(name = "person.address",
-    attributes = @FetchAttribute(name = "address"))
-    })
+    @FetchGroup(name = "detail+children-names", fetchGroups = "detail"),
+    @FetchGroup(name = "detail", fetchGroups = "default", attributes = @FetchAttribute(name = "address")),
+    @FetchGroup(name = "detail+children-list", fetchGroups = "detail", attributes = @FetchAttribute(name = "children")),
+    @FetchGroup(name = "person.address", attributes = @FetchAttribute(name = "address"))
+})
 public class PCPerson {
 
     private String name;
@@ -82,8 +79,9 @@ public class PCPerson {
     }
 
     public void addChildren(PCPerson child) {
-        if (children == null)
+        if (children == null) {
             children = new HashSet();
+        }
         children.add(child);
     }
 
@@ -104,8 +102,9 @@ public class PCPerson {
     }
 
     public static Object reflect(PCPerson instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCPerson.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

@@ -40,8 +40,12 @@ class TestMutableNamedEntityGraphCompatibility extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EGNamedEmp.class, EGNamedDept.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "ImmutableNamedEntityGraphs=false");
+        setUp(
+                EGNamedEmp.class,
+                EGNamedDept.class,
+                CLEAR_TABLES,
+                "openjpa.Compatibility",
+                "ImmutableNamedEntityGraphs=false");
     }
 
     @Test
@@ -61,7 +65,8 @@ class TestMutableNamedEntityGraphCompatibility extends SingleEMFTestCase {
     void createEntityGraphReturnsDeepCopy() {
         try (EntityManager em = emf.createEntityManager()) {
             deptSubgraph(em.createEntityGraph(GRAPH)).addAttributeNode("name");
-            assertEquals(List.of("id"), names(deptSubgraph(em.getEntityGraph(GRAPH)).getAttributeNodes()));
+            assertEquals(
+                    List.of("id"), names(deptSubgraph(em.getEntityGraph(GRAPH)).getAttributeNodes()));
         }
     }
 }

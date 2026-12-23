@@ -62,7 +62,6 @@ import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.Serialization;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * TCP-based implementation of {@link RemoteCommitProvider} that
  * listens for object modifications and propagates those changes to
@@ -117,8 +116,8 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
         // cache the local IP addresses.
         try {
             temp = NetworkInterface.networkInterfaces()
-                .flatMap(NetworkInterface::inetAddresses)
-                .collect(Collectors.toUnmodifiableSet());
+                    .flatMap(NetworkInterface::inetAddresses)
+                    .collect(Collectors.toUnmodifiableSet());
         } catch (SocketException se) {
             temp = Set.of(local);
         }
@@ -350,8 +349,10 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
     protected boolean acceptsConnectionFrom(final InetAddress address) {
         // localAddresses only holds the interface addresses, such as 127.0.0.1, while all of 127.0.0.0/8 is
         // loopback; it also falls back to the local host address alone if the interfaces cannot be listed
-        return !_restrictToPeers || address.isLoopbackAddress() || localAddresses.contains(address)
-            || _peerAddresses.contains(address);
+        return !_restrictToPeers
+                || address.isLoopbackAddress()
+                || localAddresses.contains(address)
+                || _peerAddresses.contains(address);
     }
 
     /**
@@ -480,7 +481,7 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
         _broadcastQueue.close();
 
         // Wait for _broadcastThreads to get cleaned up.
-        while(!_broadcastThreads.isEmpty()) {
+        while (!_broadcastThreads.isEmpty()) {
             try {
                 Thread.sleep(500);
             } catch (InterruptedException ie) {
@@ -542,8 +543,7 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
     /**
      * Threads to broadcast packets placed in the {@link BroadcastQueue}.
      */
-    private class BroadcastWorkerThread
-        extends Thread {
+    private class BroadcastWorkerThread extends Thread {
 
         private boolean _keepRunning = true;
 
@@ -684,8 +684,8 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
                         closeRejected(s);
                         continue;
                     }
-                    ReceiveSocketHandler sh = new ReceiveSocketHandler(s, admission == Admission.UNKNOWN_HOST,
-                        acceptedNanos);
+                    ReceiveSocketHandler sh =
+                            new ReceiveSocketHandler(s, admission == Admission.UNKNOWN_HOST, acceptedNanos);
                     Thread receiverThread = new Thread(sh);
                     receiverThread.setDaemon(true);
                     // add before starting, the thread removes itself when it is done
@@ -940,8 +940,9 @@ public class TCPRemoteCommitProvider extends AbstractRemoteCommitProvider {
                 synchronized (_providers) {
                     // bleair: We're iterating, but currenlty there can really
                     // only be a single provider.
-                    _providers.stream().filter(provider -> senderId != provider._id || !fromSelf).
-                            forEach(provider -> provider.eventManager.fireEvent(rce));
+                    _providers.stream()
+                            .filter(provider -> senderId != provider._id || !fromSelf)
+                            .forEach(provider -> provider.eventManager.fireEvent(rce));
                 }
             }
         }

@@ -39,12 +39,10 @@ import org.apache.openjpa.jdbc.schema.XMLSchemaParser;
 import org.apache.openjpa.jdbc.schema.XMLSchemaSerializer;
 import org.apache.openjpa.lib.meta.MetaDataSerializer;
 
-
-public class TestXMLSchemaSerializer extends TestXMLSchemaParser{
+public class TestXMLSchemaSerializer extends TestXMLSchemaParser {
 
     @Override
-    protected SchemaGroup getSchemaGroup()
-    throws Exception {
+    protected SchemaGroup getSchemaGroup() throws Exception {
         // parse in the schema group, then serialize it to a buffer, then
         // recreate it and test againt that to make sure it's the same as the
         // original
@@ -57,8 +55,7 @@ public class TestXMLSchemaSerializer extends TestXMLSchemaParser{
         byte[] bytes = out.toByteArray();
 
         SchemaParser parser = new XMLSchemaParser(this.conf);
-        parser.parse(new InputStreamReader
-                (new ByteArrayInputStream(bytes)), "bytes");
+        parser.parse(new InputStreamReader(new ByteArrayInputStream(bytes)), "bytes");
         return parser.getSchemaGroup();
     }
 }

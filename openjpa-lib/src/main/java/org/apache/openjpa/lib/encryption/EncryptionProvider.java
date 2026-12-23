@@ -27,23 +27,23 @@ package org.apache.openjpa.lib.encryption;
  */
 public interface EncryptionProvider {
 
-	/**
-	 * This method will decrypt the provided string. If null is passed into this
-	 * method it should noop and return null. No exceptions should ever escape
-	 * from this method.
-	 *
-	 * Note: Currently method is ONLY called to decrypt
-	 * openjpa.ConnectionPassword and openjpa.Connection2Password properties.
-	 */
-	String decrypt(String password);
+    /**
+     * This method will decrypt the provided string. If null is passed into this
+     * method it should noop and return null. No exceptions should ever escape
+     * from this method.
+     *
+     * Note: Currently method is ONLY called to decrypt
+     * openjpa.ConnectionPassword and openjpa.Connection2Password properties.
+     */
+    String decrypt(String password);
 
-	/**
-	 * This method will encrypt the provided string. If null is passed into this
-	 * method it should noop and return null. No exceptions should ever escape
-	 * from this method.
-	 *
-	 * NOTE : This method is not called by the OpenJPA runtime. It is here for
-	 * possible future uses.
-	 */
-	String encrypt(String password);
+    /**
+     * This method will encrypt the provided string. If null is passed into this
+     * method it should noop and return null. No exceptions should ever escape
+     * from this method.
+     *
+     * NOTE : This method is not called by the OpenJPA runtime. It is here for
+     * possible future uses.
+     */
+    String encrypt(String password);
 }

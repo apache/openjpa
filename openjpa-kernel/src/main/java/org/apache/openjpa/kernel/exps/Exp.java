@@ -27,17 +27,14 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-public class Exp
-    implements Expression {
+public class Exp implements Expression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
      * Evaluate the expression for the given candidate.
      */
-    public final boolean evaluate(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    public final boolean evaluate(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         try {
             return eval(candidate, candidate, ctx, params);
         } catch (ClassCastException | NullPointerException cce) {
@@ -48,8 +45,7 @@ public class Exp
     /**
      * Evaluate the expression for the given candidate group.
      */
-    public final boolean evaluate(Collection candidates,
-        StoreContext ctx, Object[] params) {
+    public final boolean evaluate(Collection candidates, StoreContext ctx, Object[] params) {
         try {
             return eval(candidates, ctx, params);
         } catch (ClassCastException | NullPointerException cce) {
@@ -61,18 +57,16 @@ public class Exp
      * Evaluate the expression for the given context candidate and original
      * candidate.
      */
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return true;
     }
 
     /**
      * Evaluate the expression for the given group.
      */
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         return true;
-	}
+    }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

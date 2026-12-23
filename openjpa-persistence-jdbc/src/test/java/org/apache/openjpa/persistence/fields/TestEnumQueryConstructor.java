@@ -27,8 +27,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEnumQueryConstructor
-    extends SingleEMTestCase {
+class TestEnumQueryConstructor extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -45,9 +44,7 @@ class TestEnumQueryConstructor
 
     @Test
     void enumQueryConstructor() {
-        Query q = em.createQuery(
-            "select new EnumFieldType(e.intField, e.enumField) " +
-                "from EnumFieldType e");
+        Query q = em.createQuery("select new EnumFieldType(e.intField, e.enumField) " + "from EnumFieldType e");
         EnumFieldType e = (EnumFieldType) q.getSingleResult();
         assertEquals(SampleEnum.FOO, e.getEnumField());
     }

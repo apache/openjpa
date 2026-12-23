@@ -28,9 +28,9 @@ import java.io.Serializable;
  */
 public class BlobValue implements Serializable {
     private static final long serialVersionUID = 833553627832894685L;
-    private String  strVal;
-    private int     intVal;
-    private byte[]  bytes;
+    private String strVal;
+    private int intVal;
+    private byte[] bytes;
 
     public String getStrVal() {
         return strVal;

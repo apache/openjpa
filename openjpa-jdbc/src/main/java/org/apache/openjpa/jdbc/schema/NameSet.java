@@ -76,17 +76,18 @@ public class NameSet implements Serializable {
      */
     protected void addName(DBIdentifier name, boolean validate) {
         if (DBIdentifier.isNull(name) || StringUtil.isEmpty(name.getName())) {
-            if (validate)
-                throw new IllegalArgumentException(_loc.get("bad-name", name)
-                    .getMessage());
+            if (validate) {
+                throw new IllegalArgumentException(_loc.get("bad-name", name).getMessage());
+            }
             return;
         }
 
         // unfortunately, we can't check for duplicate names, because different
         // DBs use different namespaces for components, and it would be
         // difficult to find a scheme that fits all and is still useful
-        if (_names == null)
+        if (_names == null) {
             _names = new HashSet<>();
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         _names.add(sName);
     }
@@ -109,5 +110,4 @@ public class NameSet implements Serializable {
             _names.remove(sName);
         }
     }
-
 }

@@ -27,7 +27,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S274Comp")
+@Table(name = "S274Comp")
 public class Company {
     @Id
     int id;

@@ -47,8 +47,12 @@ class TestCascadeManyToOneAndEM2 extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CascadeAEntity.class, CascadeBAllEntity.class, CascadeBPersistEntity.class,
-              SimpleOrderEntity.class, CLEAR_TABLES);
+        setUp(
+                CascadeAEntity.class,
+                CascadeBAllEntity.class,
+                CascadeBPersistEntity.class,
+                SimpleOrderEntity.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -224,8 +228,8 @@ class TestCascadeManyToOneAndEM2 extends SingleEMFTestCase {
                 }
                 // Read it back
                 SimpleOrderEntity order = new SimpleOrderEntity();
-                try (PreparedStatement stmt = connection.prepareStatement(
-                        "SELECT ID, TOTAL, DESCRIPTION FROM SIMPLE_ORDER WHERE ID = ?")) {
+                try (PreparedStatement stmt =
+                        connection.prepareStatement("SELECT ID, TOTAL, DESCRIPTION FROM SIMPLE_ORDER WHERE ID = ?")) {
                     stmt.setInt(1, 60);
                     stmt.execute();
                     ResultSet rSet = stmt.getResultSet();

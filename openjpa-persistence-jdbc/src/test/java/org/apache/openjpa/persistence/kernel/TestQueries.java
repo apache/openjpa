@@ -46,8 +46,7 @@ public class TestQueries extends BaseKernelTest {
     private int id = 10000;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         super.setUp(RuntimeTest1.class, RuntimeTest2.class, RuntimeTest3.class);
     }
 
@@ -58,8 +57,7 @@ public class TestQueries extends BaseKernelTest {
         persist(newRuntimeTest1("SimpleQueryA", 50), pm);
         persist(newRuntimeTest2("SimpleQueryB", 50), pm);
 
-        Collection results = runQuery(RuntimeTest1.class, false,
-            "stringField = \'SimpleQueryA\'", pm);
+        Collection results = runQuery(RuntimeTest1.class, false, "stringField = \'SimpleQueryA\'", pm);
         assertEquals(1, results.size());
 
         results = runQuery(RuntimeTest1.class, true, "intField1 = 50", pm);
@@ -85,13 +83,13 @@ public class TestQueries extends BaseKernelTest {
             deleteByQuery(RuntimeTest1.class, false, query, pm);
 
             startTx(pm);
-            for (int i = 1; i <= currentCount; i++)
+            for (int i = 1; i <= currentCount; i++) {
                 pm.persist(newRuntimeTest1("AndQueryTest", 30 + i));
+            }
             endTx(pm);
 
             // verify that the query works.
-            Collection results = runQuery(RuntimeTest1.class, false,
-                query, pm);
+            Collection results = runQuery(RuntimeTest1.class, false, query, pm);
             assertEquals(currentCount, results.size());
             endEm(pm);
         }
@@ -109,20 +107,21 @@ public class TestQueries extends BaseKernelTest {
     public void relationQuery(int intField, String stringField, int count) {
         OpenJPAEntityManager pm = getPM();
 
-        String query = "selfOneOne.intField1 = " + intField
-            + " AND o.selfOneOne.stringField = '" + stringField + "'";
+        String query = "selfOneOne.intField1 = " + intField + " AND o.selfOneOne.stringField = '" + stringField + "'";
         deleteByQuery(RuntimeTest1.class, true, query, pm);
 
         // we go up the to max count, adding to the people, and validate
         // with a query each time.
         for (int currentcount = 0; currentcount <= count; currentcount++) {
-            if (currentcount != 0)
+            if (currentcount != 0) {
                 persist(newRuntimeTest2(stringField, intField), pm);
+            }
 
             Collection results = runQuery(RuntimeTest1.class, true, query, pm);
-            assertEquals(currentcount * CHILD_COUNT,
-                results.size(), "query (" + query + ") failed to yield "
-                + currentcount + " instances");
+            assertEquals(
+                    currentcount * CHILD_COUNT,
+                    results.size(),
+                    "query (" + query + ") failed to yield " + currentcount + " instances");
         }
 
         endEm(pm);
@@ -136,12 +135,12 @@ public class TestQueries extends BaseKernelTest {
         endTx(pm);
 
         pm.setNontransactionalRead(false);
-//        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest1.class);
+        //        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest1.class);
         OpenJPAQuery q = pm.createQuery("SELECT o FROM RuntimeTest1 o");
         try {
             q.getResultList();
             fail("Query.execute() should have thrown a JDOException when "
-                + "PM is outside a Transaction and NTR==false");
+                    + "PM is outside a Transaction and NTR==false");
         } catch (Exception jdoe) {
             // good
             startTx(pm);
@@ -153,42 +152,37 @@ public class TestQueries extends BaseKernelTest {
     /**
      * Delete the results of a query, so we can reinsert and test.
      */
-    private void deleteByQuery(Class type, boolean subs, String filter,
-        OpenJPAEntityManager pm) {
+    private void deleteByQuery(Class type, boolean subs, String filter, OpenJPAEntityManager pm) {
         startTx(pm);
         pm.createExtent(type, subs);
-        //FIXME jthomas
-//        OpenJPAQuery query = pm.newQuery(extent, filter);
-//        Collection items = (Collection) query.execute();
+        // FIXME jthomas
+        //        OpenJPAQuery query = pm.newQuery(extent, filter);
+        //        Collection items = (Collection) query.execute();
         String cstrng = type.getSimpleName();
 
-        OpenJPAQuery query =
-            pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
+        OpenJPAQuery query = pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
         query.setSubclasses(subs);
         Collection items = query.getResultList();
-        for (Object item : items) pm.remove(item);
+        for (Object item : items) {
+            pm.remove(item);
+        }
 
-        //FIXME jthomas
-        //query = pm.newQuery(extent, filter);
+        // FIXME jthomas
+        // query = pm.newQuery(extent, filter);
 
-        query =
-            pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
+        query = pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
         query.setSubclasses(subs);
         items = query.getResultList();
         endTx(pm);
-        assertEquals(0,
-            items.size(), "after deleting from query (" + query
-            + "), there should have been zero items");
+        assertEquals(0, items.size(), "after deleting from query (" + query + "), there should have been zero items");
     }
 
-    private Collection runQuery(Class type, boolean subs, String filter,
-        OpenJPAEntityManager pm) {
+    private Collection runQuery(Class type, boolean subs, String filter, OpenJPAEntityManager pm) {
         pm.createExtent(type, subs);
-        //FIXME jthomas
-        //Query query = pm.newQuery(extent, filter);
+        // FIXME jthomas
+        // Query query = pm.newQuery(extent, filter);
         String cstrng = type.getName();
-        OpenJPAQuery query =
-            pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
+        OpenJPAQuery query = pm.createQuery("SELECT o FROM " + cstrng + " o WHERE o." + filter);
         query.setSubclasses(subs);
         Collection results = query.getResultList();
         return results;

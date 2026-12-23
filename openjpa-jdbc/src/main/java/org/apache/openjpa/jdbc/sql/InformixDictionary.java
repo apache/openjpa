@@ -56,8 +56,7 @@ import org.apache.openjpa.util.UnsupportedException;
  * maximum concurrency.</li>
  * </ul>
  */
-public class InformixDictionary
-    extends DBDictionary {
+public class InformixDictionary extends DBDictionary {
 
     public static final String VENDOR_IBM = "ibm";
 
@@ -84,23 +83,20 @@ public class InformixDictionary
 
     protected boolean useJCC = false;
     // weak set of connections we've already executed lock mode sql on
-    private final Collection _seenConnections = Collections.synchronizedSet(
-            new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK));
+    private final Collection _seenConnections =
+            Collections.synchronizedSet(new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK));
 
-    public boolean disableRetainUpdateLocksSQL=false;
+    public boolean disableRetainUpdateLocksSQL = false;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (InformixDictionary.class);
+    private static final Localizer _loc = Localizer.forPackage(InformixDictionary.class);
 
     public InformixDictionary() {
         platform = "Informix";
-        validationSQL = "SELECT FIRST 1 CURRENT TIMESTAMP "
-            + "FROM informix.systables";
+        validationSQL = "SELECT FIRST 1 CURRENT TIMESTAMP " + "FROM informix.systables";
 
         supportsAutoAssign = true;
         autoAssignTypeName = "serial";
-        lastGeneratedKeyQuery = "SELECT FIRST 1 DBINFO('sqlca.sqlerrd1') "
-            + "FROM informix.systables";
+        lastGeneratedKeyQuery = "SELECT FIRST 1 DBINFO('sqlca.sqlerrd1') " + "FROM informix.systables";
 
         // informix actually does support deferred constraints, but not
         // in the table definition; deferred constraints can be activated by
@@ -127,9 +123,8 @@ public class InformixDictionary
         floatTypeName = "REAL";
         bigintTypeName = "NUMERIC(32,0)";
         doubleTypeName = "DOUBLE PRECISION";
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
-            "BYTE", "DOUBLE PRECISION", "INTERVAL", "SMALLFLOAT", "TEXT",
-            "INT8",
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {
+            "BYTE", "DOUBLE PRECISION", "INTERVAL", "SMALLFLOAT", "TEXT", "INT8",
         }));
 
         // OpenJPA-2045: NAME has been removed from common reserved words to
@@ -166,36 +161,35 @@ public class InformixDictionary
     }
 
     @Override
-    public void connectedConfiguration(Connection conn)
-        throws SQLException {
+    public void connectedConfiguration(Connection conn) throws SQLException {
         super.connectedConfiguration(conn);
 
         DatabaseMetaData meta = conn.getMetaData();
         String driverName = meta.getDriverName();
         if (driverName != null) {
-            if (driverName.equals("IBM DB2 JDBC Universal Driver Architecture"))
-            {
+            if (driverName.equals("IBM DB2 JDBC Universal Driver Architecture")) {
                 driverVendor = VENDOR_IBM;
                 useJCC = true;
                 setIdentifierCase(meta);
-            }
-            else if (driverName.equals("IBM Informix JDBC Driver for IBM Informix Dynamic Server")) {
+            } else if (driverName.equals("IBM Informix JDBC Driver for IBM Informix Dynamic Server")) {
                 setIdentifierCase(meta);
                 driverVendor = VENDOR_IBM;
-            }
-            else if ("Informix".equalsIgnoreCase(driverName))
+            } else if ("Informix".equalsIgnoreCase(driverName)) {
                 driverVendor = VENDOR_DATADIRECT;
-            else
+            } else {
                 driverVendor = VENDOR_OTHER;
-        } else
+            }
+        } else {
             driverVendor = VENDOR_OTHER;
+        }
 
         if (isJDBC3) {
             conn.setHoldability(ResultSet.HOLD_CURSORS_OVER_COMMIT);
-            if (log.isTraceEnabled())
-                log.trace(_loc.get("connection-defaults", new Object[]{
-                    conn.getAutoCommit(), conn.getHoldability(),
-                    conn.getTransactionIsolation()}));
+            if (log.isTraceEnabled()) {
+                log.trace(_loc.get(
+                        "connection-defaults",
+                        new Object[] {conn.getAutoCommit(), conn.getHoldability(), conn.getTransactionIsolation()}));
+            }
         }
     }
 
@@ -205,13 +199,11 @@ public class InformixDictionary
             // Informix JDBC drivers
             if (meta.storesLowerCaseIdentifiers()) {
                 schemaCase = SCHEMA_CASE_LOWER;
-            }
-            else if (meta.storesMixedCaseIdentifiers()) {
+            } else if (meta.storesMixedCaseIdentifiers()) {
                 schemaCase = SCHEMA_CASE_PRESERVE;
             }
             // otherwise, use the default (upper)
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             getLog().warn("cannot-determine-identifier-base-case");
             if (getLog().isTraceEnabled()) {
                 getLog().trace(e.toString(), e);
@@ -220,59 +212,72 @@ public class InformixDictionary
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, String columnName, Connection conn)
-        throws SQLException {
-        return getColumns(meta, DBIdentifier.newCatalog(catalog),
-            DBIdentifier.newSchema(schemaName),DBIdentifier.newTable(tableName),
-            DBIdentifier.newColumn(columnName), conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            String catalog,
+            String schemaName,
+            String tableName,
+            String columnName,
+            Connection conn)
+            throws SQLException {
+        return getColumns(
+                meta,
+                DBIdentifier.newCatalog(catalog),
+                DBIdentifier.newSchema(schemaName),
+                DBIdentifier.newTable(tableName),
+                DBIdentifier.newColumn(columnName),
+                conn);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog,
-        DBIdentifier schemaName, DBIdentifier tableName, DBIdentifier columnName, Connection conn)
-        throws SQLException {
-        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName,
-            columnName, conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
+        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
 
         // treat logvarchar as clob
-        for (int i = 0; cols != null && i < cols.length; i++)
-            if (cols[i].getType() == Types.LONGVARCHAR)
+        for (int i = 0; cols != null && i < cols.length; i++) {
+            if (cols[i].getType() == Types.LONGVARCHAR) {
                 cols[i].setType(Types.CLOB);
+            }
+        }
         return cols;
     }
 
     @Override
-    public Column newColumn(ResultSet colMeta)
-        throws SQLException {
+    public Column newColumn(ResultSet colMeta) throws SQLException {
         Column col = super.newColumn(colMeta);
-        if (swapSchemaAndCatalog)
+        if (swapSchemaAndCatalog) {
             col.setSchemaIdentifier(fromDBName(colMeta.getString("TABLE_CAT"), DBIdentifierType.CATALOG));
+        }
         return col;
     }
 
     @Override
-    public PrimaryKey newPrimaryKey(ResultSet pkMeta)
-        throws SQLException {
+    public PrimaryKey newPrimaryKey(ResultSet pkMeta) throws SQLException {
         PrimaryKey pk = super.newPrimaryKey(pkMeta);
-        if (swapSchemaAndCatalog)
+        if (swapSchemaAndCatalog) {
             pk.setSchemaIdentifier(fromDBName(pkMeta.getString("TABLE_CAT"), DBIdentifierType.CATALOG));
+        }
         return pk;
     }
 
     @Override
-    public Index newIndex(ResultSet idxMeta)
-        throws SQLException {
+    public Index newIndex(ResultSet idxMeta) throws SQLException {
         Index idx = super.newIndex(idxMeta);
-        if (swapSchemaAndCatalog)
+        if (swapSchemaAndCatalog) {
             idx.setSchemaIdentifier(fromDBName(idxMeta.getString("TABLE_CAT"), DBIdentifierType.CATALOG));
+        }
         return idx;
     }
 
     @Override
-    public void setBoolean(PreparedStatement stmnt, int idx, boolean val,
-        Column col)
-        throws SQLException {
+    public void setBoolean(PreparedStatement stmnt, int idx, boolean val, Column col) throws SQLException {
         // informix actually requires that a boolean be set: it cannot
         // handle a numeric argument
         stmnt.setString(idx, val ? "t" : "f");
@@ -288,39 +293,35 @@ public class InformixDictionary
     @Override
     public String[] getAddPrimaryKeySQL(PrimaryKey pk) {
         String pksql = getPrimaryKeyConstraintSQL(pk);
-        if (pksql == null)
+        if (pksql == null) {
             return new String[0];
-        return new String[]{ "ALTER TABLE "
-            + getFullName(pk.getTable(), false) + " ADD CONSTRAINT " + pksql };
+        }
+        return new String[] {"ALTER TABLE " + getFullName(pk.getTable(), false) + " ADD CONSTRAINT " + pksql};
     }
 
     @Override
     public String[] getAddForeignKeySQL(ForeignKey fk) {
         String fksql = getForeignKeyConstraintSQL(fk);
-        if (fksql == null)
+        if (fksql == null) {
             return new String[0];
-        return new String[]{ "ALTER TABLE "
-            + getFullName(fk.getTable(), false) + " ADD CONSTRAINT " + fksql };
+        }
+        return new String[] {"ALTER TABLE " + getFullName(fk.getTable(), false) + " ADD CONSTRAINT " + fksql};
     }
 
     @Override
-    public boolean supportsRandomAccessResultSet(Select sel,
-        boolean forUpdate) {
-        return !forUpdate && !sel.isLob()
-            && super.supportsRandomAccessResultSet(sel, forUpdate);
+    public boolean supportsRandomAccessResultSet(Select sel, boolean forUpdate) {
+        return !forUpdate && !sel.isLob() && super.supportsRandomAccessResultSet(sel, forUpdate);
     }
 
     @Override
-    public Connection decorate(Connection conn)
-        throws SQLException {
+    public Connection decorate(Connection conn) throws SQLException {
         conn = super.decorate(conn);
-        if (isJDBC3 && conn.getHoldability() !=
-            ResultSet.HOLD_CURSORS_OVER_COMMIT) {
+        if (isJDBC3 && conn.getHoldability() != ResultSet.HOLD_CURSORS_OVER_COMMIT) {
             conn.setHoldability(ResultSet.HOLD_CURSORS_OVER_COMMIT);
             if (log.isTraceEnabled()) {
-                log.trace(_loc.get("connection-defaults", new Object[]{
-                    conn.getAutoCommit(), conn.getHoldability(),
-                    conn.getTransactionIsolation()}));
+                log.trace(_loc.get(
+                        "connection-defaults",
+                        new Object[] {conn.getAutoCommit(), conn.getHoldability(), conn.getTransactionIsolation()}));
             }
         }
 
@@ -329,12 +330,13 @@ public class InformixDictionary
         if (_seenConnections.add(conn)) {
             if (lockModeEnabled) {
                 String sql = "SET LOCK MODE TO WAIT";
-                if (lockWaitSeconds > 0)
+                if (lockWaitSeconds > 0) {
                     sql = sql + " " + lockWaitSeconds;
+                }
                 execute(sql, conn, true);
             }
 
-            if (!disableRetainUpdateLocksSQL){
+            if (!disableRetainUpdateLocksSQL) {
                 String sql = "SET ENVIRONMENT RETAINUPDATELOCKS 'ALL'";
                 execute(sql, conn, false);
             }
@@ -342,11 +344,12 @@ public class InformixDictionary
 
         // the datadirect driver requires that we issue a rollback before using
         // each connection
-        if (VENDOR_DATADIRECT.equalsIgnoreCase(driverVendor))
+        if (VENDOR_DATADIRECT.equalsIgnoreCase(driverVendor)) {
             try {
                 conn.rollback();
             } catch (SQLException se) {
             }
+        }
         return conn;
     }
 
@@ -356,34 +359,34 @@ public class InformixDictionary
             stmnt = conn.createStatement();
             stmnt.executeUpdate(sql);
         } catch (SQLException se) {
-            if (throwExc)
+            if (throwExc) {
                 throw SQLExceptions.getStore(se, this);
-            else {
-                if (log.isTraceEnabled())
+            } else {
+                if (log.isTraceEnabled()) {
                     log.trace(_loc.get("can-not-execute", sql));
+                }
             }
         } finally {
-            if (stmnt != null)
+            if (stmnt != null) {
                 try {
                     stmnt.close();
                 } catch (SQLException se) {
                 }
+            }
         }
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
-        throw new UnsupportedException(_loc.get("function-not-supported",
-                getClass(), "LOCATE"));
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
+        throw new UnsupportedException(_loc.get("function-not-supported", getClass(), "LOCATE"));
     }
 
     @Override
     public boolean needsToCreateIndex(Index idx, Table table) {
-       // Informix will automatically create a unique index for the
-       // primary key, so don't create another index again
-       PrimaryKey pk = table.getPrimaryKey();
-       return pk == null || !idx.columnsMatch(pk.getColumns());
+        // Informix will automatically create a unique index for the
+        // primary key, so don't create another index again
+        PrimaryKey pk = table.getPrimaryKey();
+        return pk == null || !idx.columnsMatch(pk.getColumns());
     }
 
     public boolean useJCC() {
@@ -394,7 +397,7 @@ public class InformixDictionary
      * Return DB specific schemaCase
      */
     @Override
-    public String getSchemaCase(){
+    public String getSchemaCase() {
         return schemaCase;
     }
 
@@ -405,7 +408,7 @@ public class InformixDictionary
         // category, so only return Boolean.TRUE if we match SQL Codes
         // recoverable = Boolean.FALSE;
         if ((subtype == StoreException.LOCK && checkNestedErrorCodes(ex, "IX000", -154))
-          ||(subtype == StoreException.QUERY && ex.getErrorCode() == -213)) {
+                || (subtype == StoreException.QUERY && ex.getErrorCode() == -213)) {
             return false;
         }
 
@@ -431,18 +434,18 @@ public class InformixDictionary
      * @return A constant indicating the category of error as defined in {@link StoreException}.
      */
     @Override
-    protected int matchErrorState(Map<Integer,Set<String>> errorStates, SQLException ex) {
+    protected int matchErrorState(Map<Integer, Set<String>> errorStates, SQLException ex) {
         // Informix SQLState IX000 is a general SQLState that applies to many possible conditions
         // If the underlying cause is also an IX000 with error code:
         // -107 ISAM error: record is locked. || -154 ISAM error: Lock Timeout Expired.
         // the exception type is LOCK.
         if (checkNestedErrorCodes(ex, "IX000", -107, -154)) {
-           return StoreException.LOCK;
+            return StoreException.LOCK;
         }
         return super.matchErrorState(errorStates, ex);
     }
 
-    private boolean checkNestedErrorCodes(SQLException ex, String sqlState, int...errorCodes) {
+    private boolean checkNestedErrorCodes(SQLException ex, String sqlState, int... errorCodes) {
         SQLException cause = ex;
         int level = 0;
         // Query at most 5 exceptions deep to prevent infinite iteration exception loops
@@ -462,4 +465,3 @@ public class InformixDictionary
         return false;
     }
 }
-

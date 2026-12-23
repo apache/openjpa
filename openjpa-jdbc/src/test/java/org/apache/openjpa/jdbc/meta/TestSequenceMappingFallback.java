@@ -74,8 +74,7 @@ class TestSequenceMappingFallback {
      * A dictionary for a database without sequence objects, like MySQL or
      * Derby: <code>nextSequenceQuery</code> stays null even when connected.
      */
-    public static class NoSequences extends DBDictionary {
-    }
+    public static class NoSequences extends DBDictionary {}
 
     /**
      * A dictionary declaring sequence support in its constructor, like
@@ -96,15 +95,15 @@ class TestSequenceMappingFallback {
      */
     @Test
     void connectFailureIsNotAnswerWithTheTableFallback() {
-        JDBCConfigurationImpl conf = newConfiguration(SequencesOnceConnected.class,
-            UnreachableDataSource.class);
+        JDBCConfigurationImpl conf = newConfiguration(SequencesOnceConnected.class, UnreachableDataSource.class);
         try {
             Seq seq = generator(conf).getInstance(null);
             fail("expected the connect failure to surface, got " + seq);
         } catch (MetaDataException e) {
             assertTrue(e.getMessage().contains("no connection could be obtained"), e.getMessage());
-            assertTrue(causeChain(e).contains(UnreachableDataSource.MESSAGE),
-                "the real cause has to be reachable: " + e.getCause());
+            assertTrue(
+                    causeChain(e).contains(UnreachableDataSource.MESSAGE),
+                    "the real cause has to be reachable: " + e.getCause());
         }
     }
 
@@ -114,12 +113,10 @@ class TestSequenceMappingFallback {
      */
     @Test
     void sequenceSupportLearnedOnConnectKeepsTheNativePath() {
-        JDBCConfigurationImpl conf = newConfiguration(SequencesOnceConnected.class,
-            StubDataSource.class);
+        JDBCConfigurationImpl conf = newConfiguration(SequencesOnceConnected.class, StubDataSource.class);
         Seq seq = generator(conf).getInstance(null);
         assertEquals(NativeJDBCSeq.class, seq.getClass());
-        assertTrue(conf.getDBDictionaryInstance().isConnected(),
-            "the dictionary has to have been connected");
+        assertTrue(conf.getDBDictionaryInstance().isConnected(), "the dictionary has to have been connected");
     }
 
     /**
@@ -153,12 +150,10 @@ class TestSequenceMappingFallback {
      */
     @Test
     void declaredSequenceSupportIsResolvedWithoutConnecting() {
-        JDBCConfigurationImpl conf = newConfiguration(SequencesDeclared.class,
-            UnreachableDataSource.class);
+        JDBCConfigurationImpl conf = newConfiguration(SequencesDeclared.class, UnreachableDataSource.class);
         Seq seq = generator(conf).getInstance(null);
         assertEquals(NativeJDBCSeq.class, seq.getClass());
-        assertFalse(conf.getDBDictionaryInstance().isConnected(),
-            "no connection may have been attempted");
+        assertFalse(conf.getDBDictionaryInstance().isConnected(), "no connection may have been attempted");
     }
 
     /**
@@ -220,8 +215,8 @@ class TestSequenceMappingFallback {
         return seq;
     }
 
-    private static JDBCConfigurationImpl newConfiguration(Class<? extends DBDictionary> dict,
-        Class<? extends DataSource> ds) {
+    private static JDBCConfigurationImpl newConfiguration(
+            Class<? extends DBDictionary> dict, Class<? extends DataSource> ds) {
         JDBCConfigurationImpl conf = new JDBCConfigurationImpl();
         conf.setDBDictionary(dict.getName());
         conf.setConnectionDriverName(ds.getName());
@@ -237,23 +232,21 @@ class TestSequenceMappingFallback {
 
         @Override
         public Connection getConnection() {
-            final DatabaseMetaData metaData = (DatabaseMetaData) proxy(DatabaseMetaData.class,
-                name -> {
-                    switch (name) {
-                        case "getDatabaseProductName":
-                            return "OpenJPA 3014 stub";
-                        case "getDatabaseProductVersion":
-                            return "1.0";
-                        case "getIdentifierQuoteString":
-                            return "\"";
-                        case "getURL":
-                            return "jdbc:openjpa-3014:stub";
-                        default:
-                            return null;
-                    }
-                });
-            return (Connection) proxy(Connection.class,
-                name -> "getMetaData".equals(name) ? metaData : null);
+            final DatabaseMetaData metaData = (DatabaseMetaData) proxy(DatabaseMetaData.class, name -> {
+                switch (name) {
+                    case "getDatabaseProductName":
+                        return "OpenJPA 3014 stub";
+                    case "getDatabaseProductVersion":
+                        return "1.0";
+                    case "getIdentifierQuoteString":
+                        return "\"";
+                    case "getURL":
+                        return "jdbc:openjpa-3014:stub";
+                    default:
+                        return null;
+                }
+            });
+            return (Connection) proxy(Connection.class, name -> "getMetaData".equals(name) ? metaData : null);
         }
     }
 
@@ -278,24 +271,26 @@ class TestSequenceMappingFallback {
          * type appropriate default (false / 0 / "" / null) otherwise.
          */
         static Object proxy(final Class<?> iface, final Function<String, Object> answers) {
-            return Proxy.newProxyInstance(TestSequenceMappingFallback.class.getClassLoader(),
-                new Class<?>[] { iface }, new InvocationHandler() {
-                    @Override
-                    public Object invoke(Object proxy, Method method, Object[] args) {
-                        switch (method.getName()) {
-                            case "toString":
-                                return "stub " + iface.getSimpleName();
-                            case "hashCode":
-                                return System.identityHashCode(proxy);
-                            case "equals":
-                                return proxy == args[0];
-                            default:
-                                break;
+            return Proxy.newProxyInstance(
+                    TestSequenceMappingFallback.class.getClassLoader(),
+                    new Class<?>[] {iface},
+                    new InvocationHandler() {
+                        @Override
+                        public Object invoke(Object proxy, Method method, Object[] args) {
+                            switch (method.getName()) {
+                                case "toString":
+                                    return "stub " + iface.getSimpleName();
+                                case "hashCode":
+                                    return System.identityHashCode(proxy);
+                                case "equals":
+                                    return proxy == args[0];
+                                default:
+                                    break;
+                            }
+                            Object value = answers.apply(method.getName());
+                            return value != null ? value : defaultValue(method.getReturnType());
                         }
-                        Object value = answers.apply(method.getName());
-                        return value != null ? value : defaultValue(method.getReturnType());
-                    }
-                });
+                    });
         }
 
         @Override
@@ -309,12 +304,10 @@ class TestSequenceMappingFallback {
         }
 
         @Override
-        public void setLogWriter(PrintWriter out) {
-        }
+        public void setLogWriter(PrintWriter out) {}
 
         @Override
-        public void setLoginTimeout(int seconds) {
-        }
+        public void setLoginTimeout(int seconds) {}
 
         @Override
         public int getLoginTimeout() {

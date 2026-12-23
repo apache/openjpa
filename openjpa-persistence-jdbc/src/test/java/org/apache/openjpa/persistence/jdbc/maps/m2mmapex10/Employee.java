@@ -29,7 +29,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="M10Emp")
+@Table(name = "M10Emp")
 public class Employee {
     @EmbeddedId
     EmployeePK empPK;
@@ -46,7 +46,6 @@ public class Employee {
     public void setEmpPK(EmployeePK empPK) {
         this.empPK = empPK;
     }
-
 
     public Map<PhonePK, PhoneNumber> getPhoneNumbers() {
         return phones;
@@ -72,16 +71,18 @@ public class Employee {
     public boolean equals(Object o) {
         Employee e = (Employee) o;
         Map<PhonePK, PhoneNumber> map = e.getPhoneNumbers();
-        if (map.size() != phones.size())
+        if (map.size() != phones.size()) {
             return false;
+        }
         Collection<Map.Entry<PhonePK, PhoneNumber>> entries =
-            (Collection<Map.Entry<PhonePK, PhoneNumber>>) phones.entrySet();
+                (Collection<Map.Entry<PhonePK, PhoneNumber>>) phones.entrySet();
         for (Map.Entry<PhonePK, PhoneNumber> entry : entries) {
             PhonePK key = entry.getKey();
             PhoneNumber p = entry.getValue();
             PhoneNumber p0 = map.get(key);
-            if (!p.getPhonePK().equals(p0.getPhonePK()))
+            if (!p.getPhonePK().equals(p0.getPhonePK())) {
                 return false;
+            }
         }
         return true;
     }
@@ -100,10 +101,10 @@ public class Employee {
         String bDateStr = key.getBDay().toString();
         Set<EmployeePK> keys = map.keySet();
         for (EmployeePK thisKey : keys) {
-           if (name.equals(thisKey.getName()) &&
-               bDateStr.equals(thisKey.getBDay().toString())) {
-               return map.get(thisKey);
-           }
+            if (name.equals(thisKey.getName())
+                    && bDateStr.equals(thisKey.getBDay().toString())) {
+                return map.get(thisKey);
+            }
         }
         return null;
     }

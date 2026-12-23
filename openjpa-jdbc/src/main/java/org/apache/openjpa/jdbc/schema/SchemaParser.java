@@ -28,8 +28,7 @@ import org.apache.openjpa.lib.meta.MetaDataParser;
  *
  * @author Abe White
  */
-public interface SchemaParser
-    extends MetaDataParser {
+public interface SchemaParser extends MetaDataParser {
 
     /**
      * Delay resolution of foreign key constraints until

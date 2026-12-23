@@ -25,16 +25,13 @@ import org.apache.openjpa.jdbc.meta.Version;
  *
  * @author Abe White
  */
-public class NoneVersionStrategy
-    extends AbstractVersionStrategy {
+public class NoneVersionStrategy extends AbstractVersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "none";
 
-    private static final NoneVersionStrategy _instance =
-        new NoneVersionStrategy();
+    private static final NoneVersionStrategy _instance = new NoneVersionStrategy();
 
     /**
      * Return singleton instance.
@@ -46,8 +43,7 @@ public class NoneVersionStrategy
     /**
      * Hide constructor.
      */
-    private NoneVersionStrategy() {
-    }
+    private NoneVersionStrategy() {}
 
     @Override
     public String getAlias() {
@@ -55,6 +51,5 @@ public class NoneVersionStrategy
     }
 
     @Override
-    public void setVersion(Version owner) {
-    }
+    public void setVersion(Version owner) {}
 }

@@ -26,6 +26,6 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum ConditionalOperator {
-	AND,
-	OR
+    AND,
+    OR
 }

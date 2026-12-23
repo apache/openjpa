@@ -50,9 +50,7 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class JDBCFetchConfigurationImpl
-    extends FetchConfigurationImpl
-    implements JDBCFetchConfiguration {
+public class JDBCFetchConfigurationImpl extends FetchConfigurationImpl implements JDBCFetchConfiguration {
 
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(JDBCFetchConfigurationImpl.class);
@@ -81,7 +79,7 @@ public class JDBCFetchConfigurationImpl
      * Configurable JDBC state shared throughout a traversal chain.
      */
     protected static class JDBCConfigurationState implements Serializable {
-        
+
         private static final long serialVersionUID = 1L;
         public int eagerMode = 0;
         public int subclassMode = 0;
@@ -101,8 +99,7 @@ public class JDBCFetchConfigurationImpl
         this(null, null);
     }
 
-    protected JDBCFetchConfigurationImpl(ConfigurationState state,
-        JDBCConfigurationState jstate) {
+    protected JDBCFetchConfigurationImpl(ConfigurationState state, JDBCConfigurationState jstate) {
         super(state);
         _state = (jstate == null) ? new JDBCConfigurationState() : jstate;
     }
@@ -117,8 +114,9 @@ public class JDBCFetchConfigurationImpl
     public void setContext(StoreContext ctx) {
         super.setContext(ctx);
         JDBCConfiguration conf = getJDBCConfiguration();
-        if (conf == null)
+        if (conf == null) {
             return;
+        }
 
         setEagerFetchMode(conf.getEagerFetchModeConstant());
         setSubclassFetchMode(conf.getSubclassFetchModeConstant());
@@ -160,18 +158,21 @@ public class JDBCFetchConfigurationImpl
     @Override
     public JDBCFetchConfiguration setEagerFetchMode(int mode) {
         if (mode != DEFAULT
-            && mode != EagerFetchModes.EAGER_NONE
-            && mode != EagerFetchModes.EAGER_JOIN
-            && mode != EagerFetchModes.EAGER_PARALLEL)
+                && mode != EagerFetchModes.EAGER_NONE
+                && mode != EagerFetchModes.EAGER_JOIN
+                && mode != EagerFetchModes.EAGER_PARALLEL) {
             throw new IllegalArgumentException(_loc.get("bad-fetch-mode", mode).getMessage());
+        }
 
         if (mode == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 mode = conf.getEagerFetchModeConstant();
+            }
         }
-        if (mode != DEFAULT)
+        if (mode != DEFAULT) {
             _state.eagerMode = mode;
+        }
         return this;
     }
 
@@ -182,29 +183,34 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public int getSubclassFetchMode(ClassMapping cls) {
-        if (cls == null)
+        if (cls == null) {
             return _state.subclassMode;
+        }
         int mode = cls.getSubclassFetchMode();
-        if (mode == DEFAULT)
+        if (mode == DEFAULT) {
             return _state.subclassMode;
+        }
         return Math.min(mode, _state.subclassMode);
     }
 
     @Override
     public JDBCFetchConfiguration setSubclassFetchMode(int mode) {
         if (mode != DEFAULT
-            && mode != EagerFetchModes.EAGER_NONE
-            && mode != EagerFetchModes.EAGER_JOIN
-            && mode != EagerFetchModes.EAGER_PARALLEL)
+                && mode != EagerFetchModes.EAGER_NONE
+                && mode != EagerFetchModes.EAGER_JOIN
+                && mode != EagerFetchModes.EAGER_PARALLEL) {
             throw new IllegalArgumentException(_loc.get("bad-fetch-mode", mode).getMessage());
+        }
 
         if (mode == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 mode = conf.getSubclassFetchModeConstant();
+            }
         }
-        if (mode != DEFAULT)
+        if (mode != DEFAULT) {
             _state.subclassMode = mode;
+        }
         return this;
     }
 
@@ -216,17 +222,21 @@ public class JDBCFetchConfigurationImpl
     @Override
     public JDBCFetchConfiguration setResultSetType(int type) {
         if (type != DEFAULT
-            && type != ResultSet.TYPE_FORWARD_ONLY
-            && type != ResultSet.TYPE_SCROLL_INSENSITIVE
-            && type != ResultSet.TYPE_SCROLL_SENSITIVE)
-            throw new IllegalArgumentException(_loc.get("bad-resultset-type", type).getMessage());
+                && type != ResultSet.TYPE_FORWARD_ONLY
+                && type != ResultSet.TYPE_SCROLL_INSENSITIVE
+                && type != ResultSet.TYPE_SCROLL_SENSITIVE) {
+            throw new IllegalArgumentException(
+                    _loc.get("bad-resultset-type", type).getMessage());
+        }
 
         if (type == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 _state.type = conf.getResultSetTypeConstant();
-        } else
+            }
+        } else {
             _state.type = type;
+        }
         return this;
     }
 
@@ -238,18 +248,21 @@ public class JDBCFetchConfigurationImpl
     @Override
     public JDBCFetchConfiguration setFetchDirection(int direction) {
         if (direction != DEFAULT
-            && direction != ResultSet.FETCH_FORWARD
-            && direction != ResultSet.FETCH_REVERSE
-            && direction != ResultSet.FETCH_UNKNOWN)
-            throw new IllegalArgumentException(_loc.get("bad-fetch-direction", direction)
-                .getMessage());
+                && direction != ResultSet.FETCH_FORWARD
+                && direction != ResultSet.FETCH_REVERSE
+                && direction != ResultSet.FETCH_UNKNOWN) {
+            throw new IllegalArgumentException(
+                    _loc.get("bad-fetch-direction", direction).getMessage());
+        }
 
         if (direction == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 _state.direction = conf.getFetchDirectionConstant();
-        } else
+            }
+        } else {
             _state.direction = direction;
+        }
         return this;
     }
 
@@ -261,17 +274,20 @@ public class JDBCFetchConfigurationImpl
     @Override
     public JDBCFetchConfiguration setLRSSize(int size) {
         if (size != DEFAULT
-            && size != LRSSizes.SIZE_QUERY
-            && size != LRSSizes.SIZE_LAST
-            && size != LRSSizes.SIZE_UNKNOWN)
+                && size != LRSSizes.SIZE_QUERY
+                && size != LRSSizes.SIZE_LAST
+                && size != LRSSizes.SIZE_UNKNOWN) {
             throw new IllegalArgumentException(_loc.get("bad-lrs-size", size).getMessage());
+        }
 
         if (size == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 _state.size = conf.getLRSSizeConstant();
-        } else
+            }
+        } else {
             _state.size = size;
+        }
         return this;
     }
 
@@ -283,48 +299,56 @@ public class JDBCFetchConfigurationImpl
     @Override
     public JDBCFetchConfiguration setJoinSyntax(int syntax) {
         if (syntax != DEFAULT
-            && syntax != JoinSyntaxes.SYNTAX_SQL92
-            && syntax != JoinSyntaxes.SYNTAX_TRADITIONAL
-            && syntax != JoinSyntaxes.SYNTAX_DATABASE)
-            throw new IllegalArgumentException(_loc.get("bad-join-syntax", syntax).getMessage());
+                && syntax != JoinSyntaxes.SYNTAX_SQL92
+                && syntax != JoinSyntaxes.SYNTAX_TRADITIONAL
+                && syntax != JoinSyntaxes.SYNTAX_DATABASE) {
+            throw new IllegalArgumentException(
+                    _loc.get("bad-join-syntax", syntax).getMessage());
+        }
 
         if (syntax == DEFAULT) {
             JDBCConfiguration conf = getJDBCConfiguration();
-            if (conf != null)
+            if (conf != null) {
                 _state.syntax = conf.getDBDictionaryInstance().joinSyntax;
-        } else
+            }
+        } else {
             _state.syntax = syntax;
+        }
         return this;
     }
 
     @Override
     public ResultList<?> newResultList(ResultObjectProvider rop) {
         // if built around a list, just use a simple wrapper
-        if (rop instanceof ListResultObjectProvider)
+        if (rop instanceof ListResultObjectProvider) {
             return new SimpleResultList(rop);
+        }
 
         // if built around a paging list, use a window provider with the
         // same window size
-        if (rop instanceof PagingResultObjectProvider)
-            return new WindowResultList(rop, ((PagingResultObjectProvider)
-                rop).getPageSize());
+        if (rop instanceof PagingResultObjectProvider) {
+            return new WindowResultList(rop, ((PagingResultObjectProvider) rop).getPageSize());
+        }
 
         // if fetch size < 0 just read in all results immediately
-        if (getFetchBatchSize() < 0)
+        if (getFetchBatchSize() < 0) {
             return new EagerResultList(rop);
+        }
 
         // if foward only or forward direction use a forward window
         if (_state.type == ResultSet.TYPE_FORWARD_ONLY
-            || _state.direction == ResultSet.FETCH_FORWARD
-            || !rop.supportsRandomAccess()) {
-            if (getFetchBatchSize() > 0 && getFetchBatchSize() <= 50)
+                || _state.direction == ResultSet.FETCH_FORWARD
+                || !rop.supportsRandomAccess()) {
+            if (getFetchBatchSize() > 0 && getFetchBatchSize() <= 50) {
                 return new WindowResultList(rop, getFetchBatchSize());
+            }
             return new WindowResultList(rop, 50);
         }
 
         // if skipping around use a caching random access list
-        if (_state.direction == ResultSet.FETCH_UNKNOWN)
+        if (_state.direction == ResultSet.FETCH_UNKNOWN) {
             return new SoftRandomAccessResultList(rop);
+        }
 
         // scrolling reverse... just use non-caching simple result list
         return new SimpleResultList(rop);
@@ -332,8 +356,9 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public Set<String> getJoins() {
-        if (_state.joins == null)
+        if (_state.joins == null) {
             return Collections.emptySet();
+        }
         return _state.joins;
     }
 
@@ -344,13 +369,15 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public JDBCFetchConfiguration addJoin(String join) {
-        if (StringUtil.isEmpty(join))
+        if (StringUtil.isEmpty(join)) {
             throw new UserException(_loc.get("null-join"));
+        }
 
         lock();
         try {
-            if (_state.joins == null)
+            if (_state.joins == null) {
                 _state.joins = new HashSet<>();
+            }
             _state.joins.add(join);
         } finally {
             unlock();
@@ -360,8 +387,9 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public JDBCFetchConfiguration addJoins(Collection<String> joins) {
-        if (joins == null || joins.isEmpty())
+        if (joins == null || joins.isEmpty()) {
             return this;
+        }
         for (String join : joins) {
             addJoin(join);
         }
@@ -372,8 +400,9 @@ public class JDBCFetchConfigurationImpl
     public JDBCFetchConfiguration removeJoin(String field) {
         lock();
         try {
-            if (_state.joins != null)
+            if (_state.joins != null) {
                 _state.joins.remove(field);
+            }
         } finally {
             unlock();
         }
@@ -384,8 +413,9 @@ public class JDBCFetchConfigurationImpl
     public JDBCFetchConfiguration removeJoins(Collection<String> joins) {
         lock();
         try {
-            if (_state.joins != null)
+            if (_state.joins != null) {
                 _state.joins.removeAll(joins);
+            }
         } finally {
             unlock();
         }
@@ -396,8 +426,9 @@ public class JDBCFetchConfigurationImpl
     public JDBCFetchConfiguration clearJoins() {
         lock();
         try {
-            if (_state.joins != null)
+            if (_state.joins != null) {
                 _state.joins.clear();
+            }
         } finally {
             unlock();
         }
@@ -411,18 +442,21 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public JDBCFetchConfiguration setIsolation(int level) {
-        if (level != -1 && level != DEFAULT
-            && level != Connection.TRANSACTION_NONE
-            && level != Connection.TRANSACTION_READ_UNCOMMITTED
-            && level != Connection.TRANSACTION_READ_COMMITTED
-            && level != Connection.TRANSACTION_REPEATABLE_READ
-            && level != Connection.TRANSACTION_SERIALIZABLE)
+        if (level != -1
+                && level != DEFAULT
+                && level != Connection.TRANSACTION_NONE
+                && level != Connection.TRANSACTION_READ_UNCOMMITTED
+                && level != Connection.TRANSACTION_READ_COMMITTED
+                && level != Connection.TRANSACTION_REPEATABLE_READ
+                && level != Connection.TRANSACTION_SERIALIZABLE) {
             throw new IllegalArgumentException(_loc.get("bad-level", level).getMessage());
+        }
 
-        if (level == DEFAULT)
+        if (level == DEFAULT) {
             _state.isolationLevel = -1;
-        else
+        } else {
             _state.isolationLevel = level;
+        }
         return this;
     }
 
@@ -438,36 +472,40 @@ public class JDBCFetchConfigurationImpl
      */
     private JDBCConfiguration getJDBCConfiguration() {
         StoreContext ctx = getContext();
-        if (ctx == null)
+        if (ctx == null) {
             return null;
+        }
         OpenJPAConfiguration conf = ctx.getConfiguration();
-        if (!(conf instanceof JDBCConfiguration))
+        if (!(conf instanceof JDBCConfiguration)) {
             return null;
+        }
         return (JDBCConfiguration) conf;
     }
 
     @Override
     public Set<String> getFetchInnerJoins() {
-        if (_state.fetchInnerJoins == null)
+        if (_state.fetchInnerJoins == null) {
             return Collections.emptySet();
+        }
         return _state.fetchInnerJoins;
     }
 
     @Override
     public boolean hasFetchInnerJoin(String field) {
-        return _state.fetchInnerJoins != null &&
-            _state.fetchInnerJoins.contains(field);
+        return _state.fetchInnerJoins != null && _state.fetchInnerJoins.contains(field);
     }
 
     @Override
     public JDBCFetchConfiguration addFetchInnerJoin(String join) {
-        if (StringUtil.isEmpty(join))
+        if (StringUtil.isEmpty(join)) {
             throw new UserException(_loc.get("null-join"));
+        }
 
         lock();
         try {
-            if (_state.fetchInnerJoins == null)
+            if (_state.fetchInnerJoins == null) {
                 _state.fetchInnerJoins = new HashSet<>();
+            }
             _state.fetchInnerJoins.add(join);
         } finally {
             unlock();
@@ -477,8 +515,9 @@ public class JDBCFetchConfigurationImpl
 
     @Override
     public JDBCFetchConfiguration addFetchInnerJoins(Collection<String> joins) {
-        if (joins == null || joins.isEmpty())
+        if (joins == null || joins.isEmpty()) {
             return this;
+        }
         for (String join : joins) {
             addFetchInnerJoin(join);
         }

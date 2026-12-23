@@ -26,10 +26,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Marc Prud'hommeaux
  */
-class Distinct
-    extends UnaryOp {
+class Distinct extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     public Distinct(Val val) {
@@ -48,20 +46,20 @@ class Distinct
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         Val val = getValue();
         if (val instanceof PCPath) {
             boolean noParen = getNoParen();
             sql.append(getOperator());
             sql.append(noParen ? " " : "(");
-            ((PCPath)val).appendTo(sel, ctx, state, sql);
+            ((PCPath) val).appendTo(sel, ctx, state, sql);
             sql.addCastForParam(getOperator(), val);
-            if (!noParen)
+            if (!noParen) {
                 sql.append(")");
+            }
 
-        } else
+        } else {
             super.appendTo(sel, ctx, state, sql, index);
+        }
     }
-
 }

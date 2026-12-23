@@ -46,6 +46,7 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
      * context by {@link #registerServiceListener(BundleContext)}.
      */
     private static TransactionManager transactionManager;
+
     private static ServiceReference serviceReference;
     private static ServiceListener listener;
 
@@ -65,13 +66,11 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
         public void serviceChanged(ServiceEvent event) {
 
             synchronized (this.clazzRef) {
-
                 switch (event.getType()) {
-
                     case ServiceEvent.REGISTERED:
                         OSGiManagedRuntime.serviceReference = event.getServiceReference();
                         OSGiManagedRuntime.transactionManager =
-                            (TransactionManager) this.bundleContext.getService(OSGiManagedRuntime.serviceReference);
+                                (TransactionManager) this.bundleContext.getService(OSGiManagedRuntime.serviceReference);
                         break;
 
                     case ServiceEvent.UNREGISTERING:
@@ -96,8 +95,7 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
      * @param bundleContext The bundle context, which is currently being started.
      * @throws InvalidSyntaxException When the filter expression is invalid.
      */
-    public static synchronized void registerServiceListener(BundleContext bundleContext)
-    throws InvalidSyntaxException {
+    public static synchronized void registerServiceListener(BundleContext bundleContext) throws InvalidSyntaxException {
 
         if (listener != null) {
             throw new InternalException("Another OSGi service listener has already been registered.");
@@ -105,13 +103,13 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
 
         listener = new Listener(bundleContext);
 
-        bundleContext.addServiceListener(listener, "(" + Constants.OBJECTCLASS
-            + "=jakarta.transaction.TransactionManager)");
+        bundleContext.addServiceListener(
+                listener, "(" + Constants.OBJECTCLASS + "=jakarta.transaction.TransactionManager)");
 
         serviceReference = bundleContext.getServiceReference("jakarta.transaction.TransactionManager");
 
         if (serviceReference != null) {
-            transactionManager = (TransactionManager)bundleContext.getService(serviceReference);
+            transactionManager = (TransactionManager) bundleContext.getService(serviceReference);
         }
     }
 
@@ -129,8 +127,7 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
                 transactionManager = null;
                 serviceReference = null;
             }
-        }
-        finally {
+        } finally {
             // assure, that the service listener is removed, whatever happens above.
             if (listener != null) {
                 bundleContext.removeServiceListener(listener);
@@ -145,10 +142,9 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
     @Override
     public TransactionManager getTransactionManager() throws Exception {
         synchronized (OSGiManagedRuntime.class) {
-
             if (transactionManager == null) {
-                throw new InternalException("No jakarta.transaction.TransactionManager " +
-                		"service is currently registered as an OSGi service.");
+                throw new InternalException("No jakarta.transaction.TransactionManager "
+                        + "service is currently registered as an OSGi service.");
             }
 
             return transactionManager;
@@ -174,5 +170,4 @@ public class OSGiManagedRuntime extends AbstractManagedRuntime {
         // there is no generic support for setting the rollback cause
         return null;
     }
-
 }

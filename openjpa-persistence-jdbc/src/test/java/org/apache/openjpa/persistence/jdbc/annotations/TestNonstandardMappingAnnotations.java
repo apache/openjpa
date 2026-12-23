@@ -46,26 +46,32 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-public class TestNonstandardMappingAnnotations
-    extends SingleEMFTestCase {
+public class TestNonstandardMappingAnnotations extends SingleEMFTestCase {
 
     private ClassMapping _mapping;
     private DBDictionary _dict;
 
     @BeforeEach
     public void setUp() {
-        setUp(NonstandardMappingEntity.class, NonstandardMappingEntity3.class, ExtensionsEntity.class,
-            NonstandardMappingMappedSuper.class, EmbedValue2.class, EmbedValue3.class,
-            EmbedValue.class, NonstandardMappingEntity4.class, NonstandardMappingMappedSuper4.class,
-            CLEAR_TABLES, RETAIN_DATA);
+        setUp(
+                NonstandardMappingEntity.class,
+                NonstandardMappingEntity3.class,
+                ExtensionsEntity.class,
+                NonstandardMappingMappedSuper.class,
+                EmbedValue2.class,
+                EmbedValue3.class,
+                EmbedValue.class,
+                NonstandardMappingEntity4.class,
+                NonstandardMappingMappedSuper4.class,
+                CLEAR_TABLES,
+                RETAIN_DATA);
 
         // trigger complete resolution of metadata etc.
         emf.createEntityManager().close();
 
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
         _dict = conf.getDBDictionaryInstance();
-        _mapping = (ClassMapping) JPAFacadeHelper.getMetaData(emf,
-            NonstandardMappingEntity.class);
+        _mapping = (ClassMapping) JPAFacadeHelper.getMetaData(emf, NonstandardMappingEntity.class);
     }
 
     @Test
@@ -73,8 +79,7 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("superRel");
         assertEquals(ValueMapping.POLY_FALSE, fm.getPolymorphic());
 
-        ValueMapping vm = _mapping.getFieldMapping("joinCollection").
-            getElementMapping();
+        ValueMapping vm = _mapping.getFieldMapping("joinCollection").getElementMapping();
         assertEquals(ValueMapping.POLY_JOINABLE, vm.getPolymorphic());
 
         vm = _mapping.getFieldMapping("joinMap").getKeyMapping();
@@ -104,11 +109,9 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("superCollection");
         assertEquals("SUP_COLL", fm.getTable().getName());
         assertEquals(1, fm.getJoinForeignKey().getColumns().length);
-        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].
-            getName());
+        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].getName());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("SUP_ELEM", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("SUP_ELEM", fm.getElementMapping().getColumns()[0].getName());
         assertNull(fm.getElementMapping().getValueIndex());
         assertNotNull(fm.getJoinIndex());
     }
@@ -128,11 +131,9 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("stringCollection");
         assertEquals("STRINGS_COLL", fm.getTable().getName());
         assertEquals(1, fm.getJoinForeignKey().getColumns().length);
-        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].
-            getName());
+        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].getName());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("STR_ELEM", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("STR_ELEM", fm.getElementMapping().getColumns()[0].getName());
         assertEquals(127, fm.getElementMapping().getColumns()[0].getSize());
         assertNotNull(fm.getElementMapping().getValueIndex());
         assertNull(fm.getJoinIndex());
@@ -143,18 +144,17 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("joinCollection");
         assertEquals("JOIN_COLL", fm.getTable().getName());
         assertEquals(1, fm.getJoinForeignKey().getColumns().length);
-        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].
-            getName());
+        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].getName());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("JOIN_ELEM", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("JOIN_ELEM", fm.getElementMapping().getColumns()[0].getName());
         assertForeignKey(fm.getJoinForeignKey());
         assertForeignKey(fm.getElementMapping().getForeignKey());
     }
 
     private void assertForeignKey(ForeignKey fk) {
-        if (_dict.supportsForeignKeys)
+        if (_dict.supportsForeignKeys) {
             assertEquals(ForeignKey.ACTION_RESTRICT, fk.getDeleteAction());
+        }
     }
 
     @Test
@@ -162,15 +162,12 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("stringMap");
         assertEquals("STRINGS_MAP", fm.getTable().getName());
         assertEquals(1, fm.getJoinForeignKey().getColumns().length);
-        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].
-            getName());
+        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].getName());
         assertEquals(1, fm.getKeyMapping().getColumns().length);
-        assertEquals("STR_KEY", fm.getKeyMapping().getColumns()[0].
-            getName());
+        assertEquals("STR_KEY", fm.getKeyMapping().getColumns()[0].getName());
         assertEquals(127, fm.getKeyMapping().getColumns()[0].getSize());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("STR_VAL", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("STR_VAL", fm.getElementMapping().getColumns()[0].getName());
         assertEquals(127, fm.getElementMapping().getColumns()[0].getSize());
         assertNull(fm.getJoinIndex());
         assertNotNull(fm.getKeyMapping().getValueIndex());
@@ -182,14 +179,11 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("joinMap");
         assertEquals("JOIN_MAP", fm.getTable().getName());
         assertEquals(1, fm.getJoinForeignKey().getColumns().length);
-        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].
-            getName());
+        assertEquals("OWNER", fm.getJoinForeignKey().getColumns()[0].getName());
         assertEquals(1, fm.getKeyMapping().getColumns().length);
-        assertEquals("JOIN_KEY", fm.getKeyMapping().getColumns()[0].
-            getName());
+        assertEquals("JOIN_KEY", fm.getKeyMapping().getColumns()[0].getName());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("JOIN_VAL", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("JOIN_VAL", fm.getElementMapping().getColumns()[0].getName());
         assertForeignKey(fm.getJoinForeignKey());
         assertForeignKey(fm.getKeyMapping().getForeignKey());
         assertForeignKey(fm.getElementMapping().getForeignKey());
@@ -200,8 +194,7 @@ public class TestNonstandardMappingAnnotations
         FieldMapping fm = _mapping.getFieldMapping("embed");
         assertTrue(fm.isEmbedded());
         assertEquals(1, fm.getColumns().length);
-        assertTrue("UUID_HEX".equalsIgnoreCase(fm.getColumns()[0].
-            getName()));
+        assertTrue("UUID_HEX".equalsIgnoreCase(fm.getColumns()[0].getName()));
 
         ClassMapping embed = fm.getEmbeddedMapping();
         fm = embed.getFieldMapping("rel");
@@ -210,8 +203,7 @@ public class TestNonstandardMappingAnnotations
         fm = embed.getFieldMapping("eager");
         assertEquals("EM_EAGER", fm.getTable().getName());
         assertEquals(1, fm.getElementMapping().getColumns().length);
-        assertEquals("ELEM_EAGER_ID", fm.getElementMapping().getColumns()[0].
-            getName());
+        assertEquals("ELEM_EAGER_ID", fm.getElementMapping().getColumns()[0].getName());
     }
 
     @Test
@@ -229,8 +221,9 @@ public class TestNonstandardMappingAnnotations
 
     @Test
     void insertAndRetrieve() {
-        if (_dict instanceof PostgresDictionary)
+        if (_dict instanceof PostgresDictionary) {
             return;
+        }
 
         NonstandardMappingEntity pc = new NonstandardMappingEntity();
         pc.getSuperCollection().add("super");
@@ -251,7 +244,7 @@ public class TestNonstandardMappingAnnotations
 
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        em.persistAll(new Object[]{ pc, pc2, pc3 });
+        em.persistAll(new Object[] {pc, pc2, pc3});
         em.getTransaction().commit();
         Object pcId = em.getObjectId(pc);
         Object pc2Id = em.getObjectId(pc2);

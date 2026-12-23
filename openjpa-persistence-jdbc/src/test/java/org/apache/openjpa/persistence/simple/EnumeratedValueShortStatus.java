@@ -26,7 +26,6 @@ import jakarta.persistence.EnumeratedValue;
  * Integer while the value declared by the enum is a Short.
  */
 public enum EnumeratedValueShortStatus {
-
     ACTIVE((short) 11),
     INACTIVE((short) 22),
     PENDING((short) 33);

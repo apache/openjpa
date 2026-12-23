@@ -31,11 +31,9 @@ public class UnenhancedCompoundPKPropertyAccess {
     private int id0;
     private int id1;
 
-    protected UnenhancedCompoundPKPropertyAccess() {
-    }
+    protected UnenhancedCompoundPKPropertyAccess() {}
 
-    public UnenhancedCompoundPKPropertyAccess(
-        int i0, int i1) {
+    public UnenhancedCompoundPKPropertyAccess(int i0, int i1) {
         id0 = i0;
         id1 = i1;
     }
@@ -62,8 +60,7 @@ public class UnenhancedCompoundPKPropertyAccess {
         static {
             // register persistent class in JVM
             try {
-                Class.forName(
-                    UnenhancedCompoundPKPropertyAccess.class.getName());
+                Class.forName(UnenhancedCompoundPKPropertyAccess.class.getName());
             } catch (Exception e) {
                 // ignore
             }
@@ -72,8 +69,7 @@ public class UnenhancedCompoundPKPropertyAccess {
         public int id0;
         public int id1;
 
-        public PK() {
-        }
+        public PK() {}
 
         public PK(int i0, int i1) {
             id0 = i0;
@@ -98,8 +94,7 @@ public class UnenhancedCompoundPKPropertyAccess {
 
         @Override
         public String toString() {
-            return id0
-                + "::" + id1;
+            return id0 + "::" + id1;
         }
 
         @Override
@@ -112,14 +107,15 @@ public class UnenhancedCompoundPKPropertyAccess {
 
         @Override
         public boolean equals(Object obj) {
-            if(this == obj)
+            if (this == obj) {
                 return true;
-            if(obj == null || obj.getClass() != getClass())
+            }
+            if (obj == null || obj.getClass() != getClass()) {
                 return false;
+            }
 
             PK other = (PK) obj;
-            return (id0 == other.id0)
-                && (id1 == other.id1);
+            return (id0 == other.id0) && (id1 == other.id1);
         }
     }
 }

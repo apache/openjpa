@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceException;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,9 +37,15 @@ class TestEntityJoin extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        List<Object> props = new ArrayList<>(List.of(EJEmployee.class,
-            EJDepartment.class, EJSpecialDepartment.class, EJLocation.class,
-            EJAddress.class, EJVehicle.class, EJCar.class, DROP_TABLES));
+        List<Object> props = new ArrayList<>(List.of(
+                EJEmployee.class,
+                EJDepartment.class,
+                EJSpecialDepartment.class,
+                EJLocation.class,
+                EJAddress.class,
+                EJVehicle.class,
+                EJCar.class,
+                DROP_TABLES));
         props.addAll(List.of(getProperties()));
         setUp(props.toArray());
 
@@ -69,59 +74,69 @@ class TestEntityJoin extends SingleEMFTestCase {
 
     @Test
     void innerJoin() {
-        List<String> expected = List.of("Jones Research", "Miller Sales",
-            "Smith Sales");
-        assertEquals(expected, rows("SELECT e.name, d.name FROM EJEmployee e"
-            + " JOIN EJDepartment d ON d.code = e.deptCode ORDER BY e.name"));
-        assertEquals(expected, rows("SELECT e.name, d.name FROM EJEmployee e"
-            + " INNER JOIN EJDepartment AS d ON e.deptCode = d.code"
-            + " ORDER BY e.name"));
+        List<String> expected = List.of("Jones Research", "Miller Sales", "Smith Sales");
+        assertEquals(
+                expected,
+                rows("SELECT e.name, d.name FROM EJEmployee e"
+                        + " JOIN EJDepartment d ON d.code = e.deptCode ORDER BY e.name"));
+        assertEquals(
+                expected,
+                rows("SELECT e.name, d.name FROM EJEmployee e"
+                        + " INNER JOIN EJDepartment AS d ON e.deptCode = d.code"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void innerJoinWithWhere() {
-        assertEquals(List.of("Miller", "Smith"), rows("SELECT e.name"
-            + " FROM EJEmployee e JOIN EJDepartment d ON d.code = e.deptCode"
-            + " WHERE d.name = 'Sales' ORDER BY e.name"));
+        assertEquals(
+                List.of("Miller", "Smith"),
+                rows("SELECT e.name"
+                        + " FROM EJEmployee e JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " WHERE d.name = 'Sales' ORDER BY e.name"));
     }
 
     @Test
     void innerJoinWithoutOn() {
-        assertEquals(List.of("8"), rows("SELECT COUNT(e) FROM EJEmployee e"
-            + " JOIN EJDepartment d"));
+        assertEquals(List.of("8"), rows("SELECT COUNT(e) FROM EJEmployee e" + " JOIN EJDepartment d"));
     }
 
     @Test
     void leftJoin() {
-        assertEquals(List.of("Brown null", "Jones Research", "Miller Sales",
-            "Smith Sales"), rows("SELECT e.name, d.name FROM EJEmployee e"
-            + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown null", "Jones Research", "Miller Sales", "Smith Sales"),
+                rows("SELECT e.name, d.name FROM EJEmployee e"
+                        + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void leftJoinRestrictsJoinedRowsOnly() {
-        assertEquals(List.of("Brown null", "Jones null", "Miller Sales",
-            "Smith Sales"), rows("SELECT e.name, d.name FROM EJEmployee e"
-            + " LEFT OUTER JOIN EJDepartment d"
-            + " ON d.code = e.deptCode AND d.name = 'Sales'"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown null", "Jones null", "Miller Sales", "Smith Sales"),
+                rows("SELECT e.name, d.name FROM EJEmployee e"
+                        + " LEFT OUTER JOIN EJDepartment d"
+                        + " ON d.code = e.deptCode AND d.name = 'Sales'"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void leftJoinWithWhereOnJoinedEntity() {
-        assertEquals(List.of("Brown"), rows("SELECT e.name FROM EJEmployee e"
-            + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
-            + " WHERE d.id IS NULL"));
+        assertEquals(
+                List.of("Brown"),
+                rows("SELECT e.name FROM EJEmployee e"
+                        + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " WHERE d.id IS NULL"));
     }
 
     @Test
     void selectJoinedEntity() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<EJDepartment> r = em.createQuery("SELECT d FROM EJEmployee e"
-                + " JOIN EJDepartment d ON d.code = e.deptCode"
-                + " WHERE e.name = 'Jones'", EJDepartment.class)
-                .getResultList();
+            List<EJDepartment> r = em.createQuery(
+                            "SELECT d FROM EJEmployee e"
+                                    + " JOIN EJDepartment d ON d.code = e.deptCode"
+                                    + " WHERE e.name = 'Jones'",
+                            EJDepartment.class)
+                    .getResultList();
             assertEquals(1, r.size());
             assertEquals("Research", r.get(0).getName());
         }
@@ -129,113 +144,131 @@ class TestEntityJoin extends SingleEMFTestCase {
 
     @Test
     void joinPathOfJoinedEntity() {
-        assertEquals(List.of("Miller Berlin", "Smith Berlin"),
-            rows("SELECT e.name, l.name FROM EJEmployee e"
-            + " JOIN EJDepartment d ON d.code = e.deptCode"
-            + " JOIN d.location l ORDER BY e.name"));
-        assertEquals(List.of("Brown null", "Jones null", "Miller Berlin",
-            "Smith Berlin"), rows("SELECT e.name, l.name FROM EJEmployee e"
-            + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
-            + " LEFT JOIN d.location l ORDER BY e.name"));
+        assertEquals(
+                List.of("Miller Berlin", "Smith Berlin"),
+                rows("SELECT e.name, l.name FROM EJEmployee e"
+                        + " JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " JOIN d.location l ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown null", "Jones null", "Miller Berlin", "Smith Berlin"),
+                rows("SELECT e.name, l.name FROM EJEmployee e"
+                        + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " LEFT JOIN d.location l ORDER BY e.name"));
     }
 
     @Test
     void pathOfJoinedEntity() {
-        assertEquals(List.of("Miller Berlin", "Smith Berlin"),
-            rows("SELECT e.name, d.location.name FROM EJEmployee e"
-            + " JOIN EJDepartment d ON d.code = e.deptCode"
-            + " WHERE d.location.name = 'Berlin' ORDER BY e.name"));
+        assertEquals(
+                List.of("Miller Berlin", "Smith Berlin"),
+                rows("SELECT e.name, d.location.name FROM EJEmployee e"
+                        + " JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " WHERE d.location.name = 'Berlin' ORDER BY e.name"));
     }
 
     @Test
     void joinToSubclass() {
-        assertEquals(List.of("Jones"), rows("SELECT e.name FROM EJEmployee e"
-            + " JOIN EJSpecialDepartment s ON s.code = e.deptCode"));
-        assertEquals(List.of("Brown null", "Jones Research", "Miller null",
-            "Smith null"), rows("SELECT e.name, s.name FROM EJEmployee e"
-            + " LEFT JOIN EJSpecialDepartment s ON s.code = e.deptCode"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Jones"),
+                rows("SELECT e.name FROM EJEmployee e" + " JOIN EJSpecialDepartment s ON s.code = e.deptCode"));
+        assertEquals(
+                List.of("Brown null", "Jones Research", "Miller null", "Smith null"),
+                rows("SELECT e.name, s.name FROM EJEmployee e"
+                        + " LEFT JOIN EJSpecialDepartment s ON s.code = e.deptCode"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void joinToJoinedSubclass() {
-        assertEquals(List.of("Smith Beetle"), rows("SELECT e.name, c.model"
-            + " FROM EJEmployee e JOIN EJCar c ON c.ownerId = e.id"));
-        assertEquals(List.of("Brown null", "Jones null", "Miller null",
-            "Smith Beetle"), rows("SELECT e.name, c.model FROM EJEmployee e"
-            + " LEFT JOIN EJCar c ON c.ownerId = e.id ORDER BY e.name"));
-        assertEquals(List.of("Brown null", "Jones 2", "Miller null",
-            "Smith 1"), rows("SELECT e.name, v.id FROM EJEmployee e"
-            + " LEFT JOIN EJVehicle v ON v.ownerId = e.id ORDER BY e.name"));
+        assertEquals(
+                List.of("Smith Beetle"),
+                rows("SELECT e.name, c.model" + " FROM EJEmployee e JOIN EJCar c ON c.ownerId = e.id"));
+        assertEquals(
+                List.of("Brown null", "Jones null", "Miller null", "Smith Beetle"),
+                rows("SELECT e.name, c.model FROM EJEmployee e"
+                        + " LEFT JOIN EJCar c ON c.ownerId = e.id ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown null", "Jones 2", "Miller null", "Smith 1"),
+                rows("SELECT e.name, v.id FROM EJEmployee e"
+                        + " LEFT JOIN EJVehicle v ON v.ownerId = e.id ORDER BY e.name"));
     }
 
     @Test
     void selfJoin() {
-        assertEquals(List.of("Miller Smith", "Smith Miller"),
-            rows("SELECT e.name, o.name FROM EJEmployee e"
-            + " JOIN EJEmployee o ON o.deptCode = e.deptCode AND o.id <> e.id"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Miller Smith", "Smith Miller"),
+                rows("SELECT e.name, o.name FROM EJEmployee e"
+                        + " JOIN EJEmployee o ON o.deptCode = e.deptCode AND o.id <> e.id"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void twoEntityJoins() {
-        assertEquals(List.of("Brown null null", "Jones Research null",
-            "Miller Sales Berlin", "Smith Sales Berlin"),
-            rows("SELECT e.name, d.name, l.name FROM EJEmployee e"
-            + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
-            + " LEFT JOIN EJLocation l ON l.id = d.location.id"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown null null", "Jones Research null", "Miller Sales Berlin", "Smith Sales Berlin"),
+                rows("SELECT e.name, d.name, l.name FROM EJEmployee e"
+                        + " LEFT JOIN EJDepartment d ON d.code = e.deptCode"
+                        + " LEFT JOIN EJLocation l ON l.id = d.location.id"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void mixedWithPathJoin() {
-        assertEquals(List.of("Berlin Miller", "Berlin Smith"),
-            rows("SELECT l.name, e.name FROM EJDepartment d"
-            + " JOIN d.location l JOIN EJEmployee e ON e.deptCode = d.code"
-            + " ORDER BY e.name"));
+        assertEquals(
+                List.of("Berlin Miller", "Berlin Smith"),
+                rows("SELECT l.name, e.name FROM EJDepartment d"
+                        + " JOIN d.location l JOIN EJEmployee e ON e.deptCode = d.code"
+                        + " ORDER BY e.name"));
     }
 
     @Test
     void entityJoinInSubquery() {
-        assertEquals(List.of("Jones", "Miller", "Smith"),
-            rows("SELECT e.name FROM EJEmployee e WHERE EXISTS"
-            + " (SELECT d.id FROM EJEmployee e2"
-            + " JOIN EJDepartment d ON d.code = e2.deptCode"
-            + " WHERE e2.id = e.id) ORDER BY e.name"));
+        assertEquals(
+                List.of("Jones", "Miller", "Smith"),
+                rows("SELECT e.name FROM EJEmployee e WHERE EXISTS"
+                        + " (SELECT d.id FROM EJEmployee e2"
+                        + " JOIN EJDepartment d ON d.code = e2.deptCode"
+                        + " WHERE e2.id = e.id) ORDER BY e.name"));
     }
 
     @Test
     void entityJoinInSubqueryCount() {
-        assertEquals(List.of("Jones", "Miller", "Smith"),
-            rows("SELECT e.name FROM EJEmployee e WHERE"
-            + " (SELECT COUNT(d) FROM EJEmployee e2"
-            + " JOIN EJDepartment d ON d.code = e2.deptCode"
-            + " WHERE e2.id = e.id) = 1 ORDER BY e.name"));
+        assertEquals(
+                List.of("Jones", "Miller", "Smith"),
+                rows("SELECT e.name FROM EJEmployee e WHERE"
+                        + " (SELECT COUNT(d) FROM EJEmployee e2"
+                        + " JOIN EJDepartment d ON d.code = e2.deptCode"
+                        + " WHERE e2.id = e.id) = 1 ORDER BY e.name"));
     }
 
     @Test
     void leftEntityJoinInSubquery() {
-        assertEquals(List.of("Brown"), rows("SELECT e.name FROM EJEmployee e"
-            + " WHERE EXISTS (SELECT e2.id FROM EJEmployee e2"
-            + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
-            + " WHERE e2.id = e.id AND d.id IS NULL)"));
-        assertEquals(List.of("Brown"), rows("SELECT e.name FROM EJEmployee e"
-            + " WHERE e.id IN (SELECT e2.id FROM EJEmployee e2"
-            + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
-            + " WHERE d.id IS NULL)"));
-        assertEquals(List.of("Brown", "Jones", "Miller", "Smith"),
-            rows("SELECT e.name FROM EJEmployee e WHERE"
-            + " (SELECT COUNT(e2) FROM EJEmployee e2"
-            + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
-            + " WHERE e2.id = e.id) = 1 ORDER BY e.name"));
+        assertEquals(
+                List.of("Brown"),
+                rows("SELECT e.name FROM EJEmployee e"
+                        + " WHERE EXISTS (SELECT e2.id FROM EJEmployee e2"
+                        + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
+                        + " WHERE e2.id = e.id AND d.id IS NULL)"));
+        assertEquals(
+                List.of("Brown"),
+                rows("SELECT e.name FROM EJEmployee e"
+                        + " WHERE e.id IN (SELECT e2.id FROM EJEmployee e2"
+                        + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
+                        + " WHERE d.id IS NULL)"));
+        assertEquals(
+                List.of("Brown", "Jones", "Miller", "Smith"),
+                rows("SELECT e.name FROM EJEmployee e WHERE"
+                        + " (SELECT COUNT(e2) FROM EJEmployee e2"
+                        + " LEFT JOIN EJDepartment d ON d.code = e2.deptCode"
+                        + " WHERE e2.id = e.id) = 1 ORDER BY e.name"));
     }
 
     @Test
     void unknownEntity() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class, () -> em.createQuery(
-                "SELECT e FROM EJEmployee e JOIN NoSuchEntity n ON n.id = e.id")
-                .getResultList());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.createQuery("SELECT e FROM EJEmployee e JOIN NoSuchEntity n ON n.id = e.id")
+                            .getResultList());
         }
     }
 

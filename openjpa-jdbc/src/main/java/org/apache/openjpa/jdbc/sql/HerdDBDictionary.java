@@ -21,8 +21,7 @@ package org.apache.openjpa.jdbc.sql;
 /**
  * Dictionary for HerdDB.
  */
-public class HerdDBDictionary
-    extends org.apache.openjpa.jdbc.sql.DBDictionary {
+public class HerdDBDictionary extends org.apache.openjpa.jdbc.sql.DBDictionary {
 
     private static final String DELIMITER_BACK_TICK = "`";
 
@@ -32,7 +31,8 @@ public class HerdDBDictionary
         schemaCase = SCHEMA_CASE_LOWER;
         delimitedCase = SCHEMA_CASE_LOWER;
         // OPENJPA-2837 with useSchemaName + delimiters TableJDBCSeq has serious problems
-        // in HerdDB the schema is mapped to a TableSpace and not a "database", not a big deal to have it disabled by default
+        // in HerdDB the schema is mapped to a TableSpace and not a "database", not a big deal to have it disabled by
+        // default
         // users can enabled it explictly in the PersistenceUnit configuraiton
         useSchemaName = false;
 
@@ -46,4 +46,3 @@ public class HerdDBDictionary
         setTrailingDelimiter(DELIMITER_BACK_TICK);
     }
 }
-

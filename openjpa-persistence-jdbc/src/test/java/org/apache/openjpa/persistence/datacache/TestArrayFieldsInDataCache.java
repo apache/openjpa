@@ -37,20 +37,17 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestArrayFieldsInDataCache
-    extends SingleEMFTestCase {
+class TestArrayFieldsInDataCache extends SingleEMFTestCase {
 
-    private static final String[] STRINGS = new String[]{ "a", "b", "c" };
-    private static final int[] INTS = new int[]{ 1, 2, 3 };
+    private static final String[] STRINGS = new String[] {"a", "b", "c"};
+    private static final int[] INTS = new int[] {1, 2, 3};
 
     private Object jpaOid;
     private Object internalOid;
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            AllFieldTypes.class);
+        setUp("openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm", AllFieldTypes.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -71,17 +68,14 @@ class TestArrayFieldsInDataCache
     @Test
     void arrayOfStrings() {
         // check that the data cache contains an efficient representation
-        StoreCacheImpl storeCache = (StoreCacheImpl)
-            OpenJPAPersistence.cast(emf).getStoreCache();
+        StoreCacheImpl storeCache =
+                (StoreCacheImpl) OpenJPAPersistence.cast(emf).getStoreCache();
         DataCache cache = storeCache.getDelegate();
         PCData data = cache.get(internalOid);
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            AllFieldTypes.class);
-        Object cachedFieldData =
-            data.getData(meta.getField("arrayOfStrings").getIndex());
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, AllFieldTypes.class);
+        Object cachedFieldData = data.getData(meta.getField("arrayOfStrings").getIndex());
         assertTrue(cachedFieldData.getClass().isArray());
-        assertEquals(String.class,
-            cachedFieldData.getClass().getComponentType());
+        assertEquals(String.class, cachedFieldData.getClass().getComponentType());
 
         // make sure that the returned results are correct
         EntityManager em = emf.createEntityManager();
@@ -94,14 +88,12 @@ class TestArrayFieldsInDataCache
     @Test
     void arrayOfInts() {
         // check that the data cache contains an efficient representation
-        StoreCacheImpl storeCache = (StoreCacheImpl)
-            OpenJPAPersistence.cast(emf).getStoreCache();
+        StoreCacheImpl storeCache =
+                (StoreCacheImpl) OpenJPAPersistence.cast(emf).getStoreCache();
         DataCache cache = storeCache.getDelegate();
         PCData data = cache.get(internalOid);
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            AllFieldTypes.class);
-        Object cachedFieldData =
-            data.getData(meta.getField("arrayOfInts").getIndex());
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, AllFieldTypes.class);
+        Object cachedFieldData = data.getData(meta.getField("arrayOfInts").getIndex());
         assertTrue(cachedFieldData.getClass().isArray());
         assertEquals(int.class, cachedFieldData.getClass().getComponentType());
 

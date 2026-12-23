@@ -52,7 +52,6 @@ import org.apache.xbean.asm9.tree.MethodNode;
 import org.apache.xbean.asm9.tree.TypeInsnNode;
 import org.apache.xbean.asm9.tree.VarInsnNode;
 
-
 /**
  * Generates {@link PCData} instances which avoid primitive wrappers
  * to optimize memory use and performance at the cost of slightly higher
@@ -97,8 +96,9 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         if (storage == null) {
             storage = generateStorage(meta);
             _generated.put(type, storage);
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("pcdata-created", type.getName(), meta));
+            }
         }
         DynamicPCData data = (DynamicPCData) storage.newInstance();
         data.setId(oid);
@@ -126,8 +126,7 @@ public class PCDataGenerator extends DynamicStorageGenerator {
     /**
      * Perform any final actions before the pcdata is returned to client code.
      */
-    protected void finish(DynamicPCData data, ClassMetaData meta) {
-    }
+    protected void finish(DynamicPCData data, ClassMetaData meta) {}
 
     @Override
     protected int getCreateFieldMethods(int typeCode) {
@@ -181,8 +180,7 @@ public class PCDataGenerator extends DynamicStorageGenerator {
     /**
      * Apply additional decoration to generated class.
      */
-    protected void decorate(ClassNodeTracker bc, ClassMetaData meta) {
-    }
+    protected void decorate(ClassNodeTracker bc, ClassMetaData meta) {}
 
     /**
      * Enhance constructor to initialize fields
@@ -198,7 +196,6 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         InsnList instructions = new InsnList();
 
-
         // private BitSet loaded = new BitSet();
         FieldNode loaded = addBeanField(bc, "loaded", BitSet.class);
 
@@ -206,10 +203,11 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(BitSet.class)));
         instructions.add(new InsnNode(Opcodes.DUP));
         instructions.add(AsmHelper.getLoadConstantInsn(classNode.fields.size()));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(BitSet.class),
-                                            "<init>",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(BitSet.class),
+                "<init>",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
         instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, loaded.name, loaded.desc));
 
         defaultCt.instructions.insertBefore(defaultCt.instructions.getLast(), instructions);
@@ -222,14 +220,13 @@ public class PCDataGenerator extends DynamicStorageGenerator {
      */
     private void addGetType(ClassNodeTracker bc, ClassMetaData meta) {
         ClassNode classNode = bc.getClassNode();
-        FieldNode typeField = new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "type", Type.getDescriptor(Class.class), null, null);
+        FieldNode typeField = new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "type", Type.getDescriptor(Class.class), null, null);
         classNode.fields.add(typeField);
 
         // public Class getType() {
-        MethodNode getter = new MethodNode(Opcodes.ACC_PUBLIC,
-                                           "getType",
-                                           Type.getMethodDescriptor(Type.getType(Class.class)),
-                                           null, null);
+        MethodNode getter = new MethodNode(
+                Opcodes.ACC_PUBLIC, "getType", Type.getMethodDescriptor(Type.getType(Class.class)), null, null);
         classNode.methods.add(getter);
 
         InsnList instructions = getter.instructions;
@@ -245,10 +242,11 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         // actual type = PCDataGenerator.getType(name)
         instructions.add(AsmHelper.getLoadConstantInsn(meta.getDescribedType().getName()));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                            Type.getInternalName(PCDataGenerator.class),
-                                            "getType",
-                                            Type.getMethodDescriptor(Type.getType(Class.class), Type.getType(String.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(PCDataGenerator.class),
+                "getType",
+                Type.getMethodDescriptor(Type.getType(Class.class), Type.getType(String.class))));
         instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, typeField.name, typeField.desc));
 
         instructions.add(lblEndIfNN);
@@ -259,8 +257,7 @@ public class PCDataGenerator extends DynamicStorageGenerator {
     public static Class<?> getType(String className) {
         try {
             return Class.forName(className, true, Thread.currentThread().getContextClassLoader());
-        }
-        catch (ClassNotFoundException cnfe) {
+        } catch (ClassNotFoundException cnfe) {
             throw new InternalException();
         }
     }
@@ -281,63 +278,69 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         ClassNode classNode = bc.getClassNode();
 
         // void storeImplData(OpenJPAStateManager);
-        MethodNode storeM = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "storeImplData",
-                                         Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
-                                         null, null);
+        MethodNode storeM = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "storeImplData",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
+                null,
+                null);
         classNode.methods.add(storeM);
         InsnList instructions = storeM.instructions;
 
         FieldNode impl = null;
         if (!usesImplData(meta)) {
             instructions.add(new InsnNode(Opcodes.RETURN));
-        }
-        else {
+        } else {
             // if (sm.isImplDataCacheable())
             //         setImplData(sm.getImplData());
             impl = addBeanField(bc, "implData", Object.class);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "isImplDataCacheable",
-                                                Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "isImplDataCacheable",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
             LabelNode lblEndIfEq = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIfEq));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getImplData",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getImplData",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
 
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                "setImplData",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    "setImplData",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
 
             instructions.add(lblEndIfEq);
             instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         // void loadImplData(OpenJPAStateManager);
-        MethodNode loadM = new MethodNode(Opcodes.ACC_PUBLIC,
-                                           "loadImplData",
-                                           Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
-                                           null, null);
+        MethodNode loadM = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "loadImplData",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
+                null,
+                null);
         classNode.methods.add(loadM);
         instructions = loadM.instructions;
 
         if (!usesImplData(meta)) {
             instructions.add(new InsnNode(Opcodes.RETURN));
-        }
-        else {
+        } else {
             // if (sm.getImplData() == null && implData != null)
             //         sm.setImplData(impl, true);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getImplData",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getImplData",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
             LabelNode lblEndIf = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblEndIf));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
@@ -349,10 +352,11 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, impl.name, impl.desc));
             instructions.add(AsmHelper.getLoadConstantInsn(true));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "setImplData",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.BOOLEAN_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "setImplData",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.BOOLEAN_TYPE)));
             instructions.add(lblEndIf);
             instructions.add(lblEndIf2);
             instructions.add(new InsnNode(Opcodes.RETURN));
@@ -369,17 +373,18 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         // public void loadImplData(OpenJPAStateManager sm, int i)
         {
-            MethodNode meth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                             "loadImplData",
-                                             Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE),
-                                             null, null);
+            MethodNode meth = new MethodNode(
+                    Opcodes.ACC_PRIVATE,
+                    "loadImplData",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE),
+                    null,
+                    null);
             classNode.methods.add(meth);
             InsnList instructions = meth.instructions;
 
             if (count == 0) {
                 instructions.add(new InsnNode(Opcodes.RETURN));
-            }
-            else {
+            } else {
                 // Object[] fieldImpl
                 impl = new FieldNode(Opcodes.ACC_PRIVATE, "fieldImpl", Type.getDescriptor(Object[].class), null, null);
                 classNode.fields.add(impl);
@@ -437,28 +442,30 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter OpenJPAStateManager
                 instructions.add(new VarInsnNode(Opcodes.ILOAD, 2)); // 2nd parameter int
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, objVarPos)); // the previously stored fieldImpl
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(OpenJPAStateManager.class),
-                                                    "setImplData",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(OpenJPAStateManager.class),
+                        "setImplData",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
                 instructions.add(new InsnNode(Opcodes.RETURN));
             }
         }
 
         // void storeImplData(OpenJPAStateManager sm, int index, boolean loaded)
         {
-            MethodNode meth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                             "storeImplData",
-                                             Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                      Type.getType(OpenJPAStateManager.class), Type.INT_TYPE, Type.BOOLEAN_TYPE),
-                                             null, null);
+            MethodNode meth = new MethodNode(
+                    Opcodes.ACC_PRIVATE,
+                    "storeImplData",
+                    Type.getMethodDescriptor(
+                            Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE, Type.BOOLEAN_TYPE),
+                    null,
+                    null);
             classNode.methods.add(meth);
             InsnList instructions = meth.instructions;
 
             if (count == 0) {
                 instructions.add(new InsnNode(Opcodes.RETURN));
-            }
-            else {
+            } else {
                 // int arrIdx = -1;
                 // switch(index)
                 int arrIdxVarPos = AsmHelper.getLocalVarPos(meth);
@@ -505,13 +512,14 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
 
                 // Object obj = sm.getImplData(index)
-                int objVarPos = arrIdxVarPos+1;
+                int objVarPos = arrIdxVarPos + 1;
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, OpenJPAStateManager
                 instructions.add(new VarInsnNode(Opcodes.ILOAD, 2)); // 2st param, int
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(OpenJPAStateManager.class),
-                                                    "getImplData",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(OpenJPAStateManager.class),
+                        "getImplData",
+                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
                 instructions.add(new VarInsnNode(Opcodes.ASTORE, objVarPos));
 
                 // if (fieldImpl == null)
@@ -567,51 +575,57 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         // void storeVersion(OpenJPAStateManager sm);
         {
-            MethodNode storeMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                  "storeVersion",
-                                                  Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
-                                                  null, null);
+            MethodNode storeMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    "storeVersion",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
+                    null,
+                    null);
             classNode.methods.add(storeMeth);
             InsnList instructions = storeMeth.instructions;
-
 
             // version = sm.getVersion();
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getVersion",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getVersion",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
             instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, versionField.name, versionField.desc));
             instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         // void loadVersion(OpenJPAStateManager sm)
         {
-            MethodNode loadMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                 "loadVersion",
-                                                 Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
-                                                 null, null);
+            MethodNode loadMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    "loadVersion",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
+                    null,
+                    null);
             classNode.methods.add(loadMeth);
             InsnList instructions = loadMeth.instructions;
 
             // if (sm.getVersion() == null)
             //         sm.setVersion(version);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getVersion",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getVersion",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
 
             LabelNode lblEndIf = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblEndIf));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, versionField.name, versionField.desc));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "setVersion",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "setVersion",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
 
             instructions.add(lblEndIf);
             instructions.add(new InsnNode(Opcodes.RETURN));
@@ -648,12 +662,14 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
 
             // if (loaded.get(i)) or (!loaded.get(i)) depending on inter resp
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
             instructions.add(AsmHelper.getLoadConstantInsn(i));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "get",
-                                                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "get",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
             instructions.add(new JumpInsnNode(intermediate ? Opcodes.IFNE : Opcodes.IFEQ, lblEndIf));
 
             // if (fetch.requiresFetch(fmds[i])!=FetchConfiguration.FETCH_NONE)
@@ -669,23 +685,25 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param FetchConfiguration
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param OpenJPAStateManager
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getMetaData",
-                                                Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getMetaData",
+                    Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
             instructions.add(AsmHelper.getLoadConstantInsn(fmds[i].getIndex()));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ClassMetaData.class),
-                                                "getField",
-                                                Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(FetchConfiguration.class),
-                                                "requiresFetch",
-                                                Type.getMethodDescriptor(Type.INT_TYPE, Type.getType(FieldMetaData.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ClassMetaData.class),
+                    "getField",
+                    Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(FetchConfiguration.class),
+                    "requiresFetch",
+                    Type.getMethodDescriptor(Type.INT_TYPE, Type.getType(FieldMetaData.class))));
             instructions.add(AsmHelper.getLoadConstantInsn(FetchConfiguration.FETCH_NONE));
             instructions.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, lblEndIf));
             addLoad(classNode, instructions, fmds[i], objectCount, localVarPos, false);
-
 
             if (replaceType(fmds[i]) >= JavaTypes.OBJECT) {
                 objectCount++;
@@ -731,27 +749,29 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             //         if (loaded.get(i))
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param, BitSet
             instructions.add(AsmHelper.getLoadConstantInsn(i));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "get",
-                                                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "get",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
 
             instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
             instructions.add(AsmHelper.getLoadConstantInsn(i));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "get",
-                                                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "get",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
 
             LabelNode lblEndIf2 = null;
             if (intermediate) {
                 // nested if/else. Thus we need another jump target
                 lblEndIf2 = new LabelNode();
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf2));
-            }
-            else {
+            } else {
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
             }
 
@@ -762,20 +782,22 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, OpenJPAStateManager
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    classNode.name,
-                                                    "loadImplData",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                             Type.getType(OpenJPAStateManager.class), Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        classNode.name,
+                        "loadImplData",
+                        Type.getMethodDescriptor(
+                                Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE)));
             }
 
             // fields.clear(i);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param, BitSet
             instructions.add(AsmHelper.getLoadConstantInsn(i));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "clear",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "clear",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
 
             if (intermediate) {
                 instructions.add(new JumpInsnNode(Opcodes.GOTO, lblEndIf));
@@ -795,7 +817,6 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         }
 
         instructions.add(new InsnNode(Opcodes.RETURN));
-
     }
 
     /**
@@ -804,47 +825,52 @@ public class PCDataGenerator extends DynamicStorageGenerator {
     private MethodNode addLoadMethod(ClassNodeTracker cnt, boolean fields) {
         String mDesc;
         if (fields) {
-            mDesc = Type.getMethodDescriptor(Type.VOID_TYPE,
-                                             Type.getType(OpenJPAStateManager.class),
-                                             Type.getType(BitSet.class),
-                                             Type.getType(FetchConfiguration.class),
-                                             AsmHelper.TYPE_OBJECT);
+            mDesc = Type.getMethodDescriptor(
+                    Type.VOID_TYPE,
+                    Type.getType(OpenJPAStateManager.class),
+                    Type.getType(BitSet.class),
+                    Type.getType(FetchConfiguration.class),
+                    AsmHelper.TYPE_OBJECT);
+        } else {
+            mDesc = Type.getMethodDescriptor(
+                    Type.VOID_TYPE,
+                    Type.getType(OpenJPAStateManager.class),
+                    Type.getType(FetchConfiguration.class),
+                    AsmHelper.TYPE_OBJECT);
         }
-        else {
-            mDesc = Type.getMethodDescriptor(Type.VOID_TYPE,
-                                             Type.getType(OpenJPAStateManager.class),
-                                             Type.getType(FetchConfiguration.class),
-                                             AsmHelper.TYPE_OBJECT);
-        }
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "load",
-                                         mDesc,
-                                         null, null);
+        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC, "load", mDesc, null, null);
         cnt.getClassNode().methods.add(meth);
 
         // loadVersion(sm);
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // OpenJPAStateManager
-        meth.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                 cnt.getClassNode().name,
-                                                 "loadVersion",
-                                                 Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
+        meth.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                cnt.getClassNode().name,
+                "loadVersion",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
 
-        //loadImplData(sm);
+        // loadImplData(sm);
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // OpenJPAStateManager
-        meth.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                 cnt.getClassNode().name,
-                                                 "loadImplData",
-                                                 Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
+        meth.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                cnt.getClassNode().name,
+                "loadImplData",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
         return meth;
     }
 
     /**
      * Add the field load.
      */
-    private void addLoad(ClassNode classNode, InsnList instructions, FieldMetaData fmd,
-                         int objectCount, int localVarPos, boolean fields) {
+    private void addLoad(
+            ClassNode classNode,
+            InsnList instructions,
+            FieldMetaData fmd,
+            int objectCount,
+            int localVarPos,
+            boolean fields) {
         int index = fmd.getIndex();
         int typeCode = replaceType(fmd);
         if (typeCode < JavaTypes.OBJECT) {
@@ -853,25 +879,28 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(AsmHelper.getLoadConstantInsn(index));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, getFieldName(index), Type.getDescriptor(type)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "store" + StringUtil.capitalize(type.getName()),
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, Type.getType(type))));
-        }
-        else {
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, getFieldName(index), Type.getDescriptor(type)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "store" + StringUtil.capitalize(type.getName()),
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, Type.getType(type))));
+        } else {
             // fmd = sm.getMetaData().getField(i);
             int offset = fields ? 1 : 0;
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getMetaData",
-                                                Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getMetaData",
+                    Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
             instructions.add(AsmHelper.getLoadConstantInsn(index));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ClassMetaData.class),
-                                                "getField",
-                                                Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ClassMetaData.class),
+                    "getField",
+                    Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
             instructions.add(new VarInsnNode(Opcodes.ASTORE, localVarPos));
 
             // sm.storeField(i, toField(sm, fmd, objects[objectCount],
@@ -882,36 +911,42 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(new VarInsnNode(Opcodes.ALOAD, localVarPos));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
             instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
             instructions.add(new InsnNode(Opcodes.AALOAD));
 
-            instructions.add(new VarInsnNode(Opcodes.ALOAD, 2+offset));
-            instructions.add(new VarInsnNode(Opcodes.ALOAD, 3+offset));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                "toField",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                         Type.getType(OpenJPAStateManager.class),
-                                                                         Type.getType(FieldMetaData.class),
-                                                                         AsmHelper.TYPE_OBJECT,
-                                                                         Type.getType(FetchConfiguration.class),
-                                                                         AsmHelper.TYPE_OBJECT)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "storeField",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new VarInsnNode(Opcodes.ALOAD, 2 + offset));
+            instructions.add(new VarInsnNode(Opcodes.ALOAD, 3 + offset));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    "toField",
+                    Type.getMethodDescriptor(
+                            AsmHelper.TYPE_OBJECT,
+                            Type.getType(OpenJPAStateManager.class),
+                            Type.getType(FieldMetaData.class),
+                            AsmHelper.TYPE_OBJECT,
+                            Type.getType(FetchConfiguration.class),
+                            AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "storeField",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
         }
     }
 
     /**
      * Load intermediate data if possible.
      */
-    private void addLoadIntermediate(ClassNode classNode, InsnList instructions, int index, int objectCount, int interVarPos) {
+    private void addLoadIntermediate(
+            ClassNode classNode, InsnList instructions, int index, int objectCount, int interVarPos) {
         // {
         //    Object inter = objects[objectCount];
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+        instructions.add(
+                new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
         instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
         instructions.add(new InsnNode(Opcodes.AALOAD));
         instructions.add(new VarInsnNode(Opcodes.ASTORE, interVarPos));
@@ -921,25 +956,28 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, interVarPos));
         instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndIf));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "getLoaded",
-                                            Type.getMethodDescriptor(Type.getType(BitSet.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "getLoaded",
+                Type.getMethodDescriptor(Type.getType(BitSet.class))));
         instructions.add(AsmHelper.getLoadConstantInsn(index));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(BitSet.class),
-                                            "get",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(BitSet.class),
+                "get",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
         instructions.add(new JumpInsnNode(Opcodes.IFNE, lblEndIf));
 
         //            sm.setIntermediate(index, inter);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st Param
         instructions.add(AsmHelper.getLoadConstantInsn(index));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, interVarPos));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "setIntermediate",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "setIntermediate",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, AsmHelper.TYPE_OBJECT)));
 
         //    }  // end if - done with lblEndIf
         instructions.add(lblEndIf);
@@ -956,18 +994,20 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         MethodNode store;
         if (fields) {
-            store = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
-                                   "store",
-                                   Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                            Type.getType(OpenJPAStateManager.class), Type.getType(BitSet.class)),
-                                   null, null);
-        }
-        else {
-            store = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
-                                   "store",
-                                   Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                            Type.getType(OpenJPAStateManager.class)),
-                                   null, null);
+            store = new MethodNode(
+                    Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
+                    "store",
+                    Type.getMethodDescriptor(
+                            Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.getType(BitSet.class)),
+                    null,
+                    null);
+        } else {
+            store = new MethodNode(
+                    Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
+                    "store",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class)),
+                    null,
+                    null);
         }
         ClassNode classNode = cnt.getClassNode();
         classNode.methods.add(store);
@@ -975,26 +1015,26 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         // initialize();
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "initialize",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, classNode.name, "initialize", Type.getMethodDescriptor(Type.VOID_TYPE)));
 
         // storeVersion(sm);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "storeVersion",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                classNode.name,
+                "storeVersion",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
 
         // storeImplData(sm);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "storeImplData",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                classNode.name,
+                "storeImplData",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class))));
 
         FieldMetaData[] fmds = meta.getFields();
         int objectCount = 0;
@@ -1007,23 +1047,26 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndIf));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd parameter, BitSet
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    Type.getInternalName(BitSet.class),
-                                                    "get",
-                                                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(BitSet.class),
+                        "get",
+                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
             } else {
                 // if (sm.getLoaded().get(index)))
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter, OpenJPAStateManager
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(OpenJPAStateManager.class),
-                                                    "getLoaded",
-                                                    Type.getMethodDescriptor(Type.getType(BitSet.class))));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(OpenJPAStateManager.class),
+                        "getLoaded",
+                        Type.getMethodDescriptor(Type.getType(BitSet.class))));
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    Type.getInternalName(BitSet.class),
-                                                    "get",
-                                                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(BitSet.class),
+                        "get",
+                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
             }
             addStore(classNode, store, instructions, fmds[i], objectCount);
@@ -1033,32 +1076,36 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 LabelNode lblEndElse = new LabelNode(); // new jump target for end else
                 instructions.add(new JumpInsnNode(Opcodes.GOTO, lblEndElse));
                 instructions.add(lblEndIf); // actually this is now the begin of the else part
-                lblEndIf = new LabelNode(); //X TODO not sure!
+                lblEndIf = new LabelNode(); // X TODO not sure!
 
                 // if (!loaded.get(index))
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    Type.getInternalName(BitSet.class),
-                                                    "get",
-                                                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(BitSet.class),
+                        "get",
+                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
                 instructions.add(new JumpInsnNode(Opcodes.IFNE, lblEndElse));
                 // Object val = sm.getIntermediate(index);
                 // if (val != null)
                 //         objects[objectCount] = val;
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(OpenJPAStateManager.class),
-                                                    "getIntermediate",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(OpenJPAStateManager.class),
+                        "getIntermediate",
+                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
                 int localVarPos = AsmHelper.getLocalVarPos(store);
                 instructions.add(new VarInsnNode(Opcodes.ASTORE, localVarPos));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, localVarPos));
                 instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndElse));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
                 instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, localVarPos));
                 instructions.add(new InsnNode(Opcodes.AASTORE));
@@ -1070,14 +1117,16 @@ public class PCDataGenerator extends DynamicStorageGenerator {
                 instructions.add(lblEndIf);
             }
 
-            if (replaceType(fmds[i]) >= JavaTypes.OBJECT)
+            if (replaceType(fmds[i]) >= JavaTypes.OBJECT) {
                 objectCount++;
+            }
         }
 
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
-    private void addStore(ClassNode classNode, MethodNode meth, InsnList instructions, FieldMetaData fmd, int objectCount) {
+    private void addStore(
+            ClassNode classNode, MethodNode meth, InsnList instructions, FieldMetaData fmd, int objectCount) {
         int typeCode = replaceType(fmd);
         int index = fmd.getIndex();
         if (typeCode < JavaTypes.OBJECT) {
@@ -1087,55 +1136,64 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(AsmHelper.getLoadConstantInsn(index));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "fetch" + StringUtil.capitalize(type.getName()),
-                                                Type.getMethodDescriptor(Type.getType(type), Type.INT_TYPE)));
-            instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, getFieldName(index), Type.getDescriptor(type)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "fetch" + StringUtil.capitalize(type.getName()),
+                    Type.getMethodDescriptor(Type.getType(type), Type.INT_TYPE)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, getFieldName(index), Type.getDescriptor(type)));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
             instructions.add(AsmHelper.getLoadConstantInsn(index));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "set",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
-        }
-        else {
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "set",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+        } else {
             // Object val = toData(sm.getMetaData().getField(index),
             //         sm.fetchField(index, false), sm.getContext());
             int localVarPos = AsmHelper.getLocalVarPos(meth);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getMetaData",
-                                                Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getMetaData",
+                    Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
             instructions.add(AsmHelper.getLoadConstantInsn(fmd.getIndex()));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ClassMetaData.class),
-                                                "getField",
-                                                Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ClassMetaData.class),
+                    "getField",
+                    Type.getMethodDescriptor(Type.getType(FieldMetaData.class), Type.INT_TYPE)));
 
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(AsmHelper.getLoadConstantInsn(fmd.getIndex()));
             instructions.add(AsmHelper.getLoadConstantInsn(false));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "fetchField",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE, Type.BOOLEAN_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "fetchField",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE, Type.BOOLEAN_TYPE)));
 
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(OpenJPAStateManager.class),
-                                                "getContext",
-                                                Type.getMethodDescriptor(Type.getType(StoreContext.class))));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                "toData",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                         Type.getType(FieldMetaData.class),
-                                                                         AsmHelper.TYPE_OBJECT,
-                                                                         Type.getType(StoreContext.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(OpenJPAStateManager.class),
+                    "getContext",
+                    Type.getMethodDescriptor(Type.getType(StoreContext.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    "toData",
+                    Type.getMethodDescriptor(
+                            AsmHelper.TYPE_OBJECT,
+                            Type.getType(FieldMetaData.class),
+                            AsmHelper.TYPE_OBJECT,
+                            Type.getType(StoreContext.class))));
             instructions.add(new VarInsnNode(Opcodes.ASTORE, localVarPos));
 
             // if (val == NULL) {
@@ -1145,34 +1203,42 @@ public class PCDataGenerator extends DynamicStorageGenerator {
             //         loaded.set(index);
             //     objects[objectCount] = val;
             instructions.add(new VarInsnNode(Opcodes.ALOAD, localVarPos));
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(AbstractPCData.class),
-                                               "NULL", AsmHelper.TYPE_OBJECT.getDescriptor()));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(AbstractPCData.class),
+                    "NULL",
+                    AsmHelper.TYPE_OBJECT.getDescriptor()));
             LabelNode lblElse = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lblElse));
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
             instructions.add(new VarInsnNode(Opcodes.ASTORE, localVarPos));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
             instructions.add(AsmHelper.getLoadConstantInsn(index));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "clear",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "clear",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
             LabelNode lblEndIf = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.GOTO, lblEndIf));
 
             instructions.add(lblElse);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
             instructions.add(AsmHelper.getLoadConstantInsn(index));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(BitSet.class),
-                                                "set",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(BitSet.class),
+                    "set",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
 
             instructions.add(lblEndIf);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
             instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, localVarPos));
             instructions.add(new InsnNode(Opcodes.AASTORE));
@@ -1186,67 +1252,79 @@ public class PCDataGenerator extends DynamicStorageGenerator {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
         instructions.add(AsmHelper.getLoadConstantInsn(index));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
+        instructions.add(
+                new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "loaded", Type.getDescriptor(BitSet.class)));
         instructions.add(AsmHelper.getLoadConstantInsn(index));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(BitSet.class),
-                                            "get",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "storeImplData",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                     Type.getType(OpenJPAStateManager.class), Type.INT_TYPE, Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(BitSet.class),
+                "get",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                classNode.name,
+                "storeImplData",
+                Type.getMethodDescriptor(
+                        Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE, Type.BOOLEAN_TYPE)));
     }
 
     private void addNewEmbedded(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "newEmbeddedPCData",
-                                         Type.getMethodDescriptor(Type.getType(PCData.class), Type.getType(OpenJPAStateManager.class)),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "newEmbeddedPCData",
+                Type.getMethodDescriptor(Type.getType(PCData.class), Type.getType(OpenJPAStateManager.class)),
+                null,
+                null);
         classNode.methods.add(meth);
         InsnList instructions = meth.instructions;
 
         // return getStorageGenerator().generatePCData
         //         (sm.getId(), sm.getMetaData());
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "storageGenerator", Type.getDescriptor(PCDataGenerator.class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETFIELD, classNode.name, "storageGenerator", Type.getDescriptor(PCDataGenerator.class)));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter OpenJPAStateManager
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "getId",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "getId",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter OpenJPAStateManager
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "getMetaData",
-                                            Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(PCDataGenerator.class),
-                                            "generatePCData",
-                                            Type.getMethodDescriptor(Type.getType(PCData.class),
-                                                                     AsmHelper.TYPE_OBJECT, Type.getType(ClassMetaData.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "getMetaData",
+                Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(PCDataGenerator.class),
+                "generatePCData",
+                Type.getMethodDescriptor(
+                        Type.getType(PCData.class), AsmHelper.TYPE_OBJECT, Type.getType(ClassMetaData.class))));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
     private void addGetData(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
 
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "getData",
-                                         Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "getData",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(meth);
         InsnList instructions = meth.instructions;
 
         // return getObjectField(i);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ILOAD, 1)); // 1st parameter int
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "getObject",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                classNode.name,
+                "getObject",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
@@ -1258,8 +1336,9 @@ public class PCDataGenerator extends DynamicStorageGenerator {
      * Return a valid {@link JavaTypes} constant for the given field
      */
     protected int replaceType(FieldMetaData fmd) {
-        if (usesIntermediate(fmd))
+        if (usesIntermediate(fmd)) {
             return JavaTypes.OBJECT;
+        }
         return fmd.getTypeCode();
     }
 
@@ -1290,9 +1369,11 @@ public class PCDataGenerator extends DynamicStorageGenerator {
     private int countImplDataFields(ClassMetaData meta) {
         FieldMetaData[] fmds = meta.getFields();
         int count = 0;
-        for (FieldMetaData fmd : fmds)
-            if (usesImplData(fmd))
+        for (FieldMetaData fmd : fmds) {
+            if (usesImplData(fmd)) {
                 count++;
+            }
+        }
         return count;
     }
 
@@ -1304,6 +1385,6 @@ public class PCDataGenerator extends DynamicStorageGenerator {
 
         void setId(Object oid);
 
-        void setStorageGenerator (PCDataGenerator generator);
+        void setStorageGenerator(PCDataGenerator generator);
     }
 }

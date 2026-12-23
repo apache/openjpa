@@ -37,66 +37,66 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 @Entity
 public class TblChild {
 
-	@Id
-	@Column(name = "CHILD_ID",nullable=false)
-	private Integer childId;
+    @Id
+    @Column(name = "CHILD_ID", nullable = false)
+    private Integer childId;
 
-	@Version
-	@Column(name = "VRS_NBR")
-	private Integer vrsNbr;
+    @Version
+    @Column(name = "VRS_NBR")
+    private Integer vrsNbr;
 
-	@OneToMany(mappedBy="tblChild",fetch = FetchType.EAGER,
-			cascade = {CascadeType.PERSIST,CascadeType.MERGE})
-	private Collection<TblGrandChild> tblGrandChildren =
-        new ArrayList<>();
+    @OneToMany(
+            mappedBy = "tblChild",
+            fetch = FetchType.EAGER,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private Collection<TblGrandChild> tblGrandChildren = new ArrayList<>();
 
-	@ManyToOne(fetch = FetchType.LAZY,
-			cascade = {CascadeType.PERSIST,CascadeType.MERGE })
-	@JoinColumns({@JoinColumn(name =
-		"PARENT_ID",referencedColumnName="PARENT_ID")})
-	@ForeignKey
-	private TblParent tblParent;
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumns({@JoinColumn(name = "PARENT_ID", referencedColumnName = "PARENT_ID")})
+    @ForeignKey
+    private TblParent tblParent;
 
-	public Integer getChildId() {
-		return childId;
-	}
+    public Integer getChildId() {
+        return childId;
+    }
 
-	public void setChildId(Integer childId) {
-		this.childId = childId;
-	}
+    public void setChildId(Integer childId) {
+        this.childId = childId;
+    }
 
-	public Integer getVrsNbr() {
-		return vrsNbr;
-	}
+    public Integer getVrsNbr() {
+        return vrsNbr;
+    }
 
-	public void setVrsNbr(Integer vrsNbr) {
-		this.vrsNbr = vrsNbr;
-	}
+    public void setVrsNbr(Integer vrsNbr) {
+        this.vrsNbr = vrsNbr;
+    }
 
-	public Collection<TblGrandChild> getTblGrandChildren() {
-		return tblGrandChildren;
-	}
+    public Collection<TblGrandChild> getTblGrandChildren() {
+        return tblGrandChildren;
+    }
 
-	public void setTblGrandChildren(Collection<TblGrandChild>
-        tblGrandChildren) {
-		this.tblGrandChildren = tblGrandChildren;
-	}
+    public void setTblGrandChildren(Collection<TblGrandChild> tblGrandChildren) {
+        this.tblGrandChildren = tblGrandChildren;
+    }
 
-	public void addTblGrandChild(TblGrandChild tblGrandChild) {
-		tblGrandChild.setTblChild(this);
-		tblGrandChildren.add(tblGrandChild);
-	}
+    public void addTblGrandChild(TblGrandChild tblGrandChild) {
+        tblGrandChild.setTblChild(this);
+        tblGrandChildren.add(tblGrandChild);
+    }
 
-	public void removeTblGrandChild(TblGrandChild tblGrandChild) {
-		tblGrandChild.setTblChild(null);
-		tblGrandChildren.remove(tblGrandChild);
-	}
+    public void removeTblGrandChild(TblGrandChild tblGrandChild) {
+        tblGrandChild.setTblChild(null);
+        tblGrandChildren.remove(tblGrandChild);
+    }
 
-	public TblParent getTblParent() {
-		return tblParent;
-	}
+    public TblParent getTblParent() {
+        return tblParent;
+    }
 
-	public void setTblParent(TblParent tblParent) {
-		this.tblParent = tblParent;
-	}
+    public void setTblParent(TblParent tblParent) {
+        this.tblParent = tblParent;
+    }
 }

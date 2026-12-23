@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Marc Prud'hommeaux
  */
-class GetMapValue
-    extends Val {
+class GetMapValue extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _map;
     private final Val _arg;
@@ -54,13 +52,10 @@ class GetMapValue
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        return ((Map) _map.eval(candidate, orig, ctx, params)).
-            get(_arg.eval(candidate, orig, ctx, params));
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        return ((Map) _map.eval(candidate, orig, ctx, params)).get(_arg.eval(candidate, orig, ctx, params));
     }
 }

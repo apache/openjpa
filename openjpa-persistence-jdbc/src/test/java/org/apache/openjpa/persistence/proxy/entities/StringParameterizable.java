@@ -22,38 +22,38 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class StringParameterizable implements Parameterizable<String, String> {
-	private static final long serialVersionUID = -4289064323865338447L;
-	private Map<String, String> params = new HashMap<>();
+    private static final long serialVersionUID = -4289064323865338447L;
+    private Map<String, String> params = new HashMap<>();
 
-	@Override
+    @Override
     public void addParameter(String key, String value) {
-		this.params.put(key, value);
-	}
+        this.params.put(key, value);
+    }
 
-	@Override
+    @Override
     public Map<String, String> getParameters() {
-		return this.params;
-	}
+        return this.params;
+    }
 
-	@Override
+    @Override
     public void removeParameter(String key) {
-		this.params.remove(key);
-	}
+        this.params.remove(key);
+    }
 
-	@Override
+    @Override
     public void clearAllParameters() {
-		this.params.clear();
-	}
+        this.params.clear();
+    }
 
-	@Override
+    @Override
     public String getParameterValue(String key) {
-		return this.params.get(key);
-	}
+        return this.params.get(key);
+    }
 
-	@Override
+    @Override
     public void addAllParams(Map<String, String> newParams) {
-		if (newParams != null) {
-			params.putAll(newParams);
-		}
-	}
+        if (newParams != null) {
+            params.putAll(newParams);
+        }
+    }
 }

@@ -69,15 +69,42 @@ public abstract class EmbeddableDomainTestCase extends AbstractCriteriaTestCase 
     protected CriteriaBuilder cb = null;
     protected EntityManager em = null;
 
-    protected static Class<?>[] CLASSES =
-        { Company1.class, Company2.class, Department1.class, Department2.class, Department3.class, Division.class,
-            Embed.class, Embed_Coll_Embed.class, Embed_Coll_Integer.class, Embed_Embed.class, Embed_Embed_ToMany.class,
-            Embed_MappedToOne.class, Embed_ToMany.class, Embed_ToOne.class, Employee1.class, Employee2.class,
-            Employee3.class, EmployeeName3.class, EmployeePK2.class, EntityA_Coll_Embed_Embed.class,
-            EntityA_Coll_Embed_ToOne.class, EntityA_Coll_String.class, EntityA_Embed_Coll_Embed.class,
-            EntityA_Embed_Coll_Integer.class, EntityA_Embed_Embed.class, EntityA_Embed_Embed_ToMany.class,
-            EntityA_Embed_MappedToOne.class, EntityA_Embed_ToMany.class, EntityA_Embed_ToOne.class, EntityB1.class,
-            Item1.class, Item2.class, Item3.class, VicePresident.class };
+    protected static Class<?>[] CLASSES = {
+        Company1.class,
+        Company2.class,
+        Department1.class,
+        Department2.class,
+        Department3.class,
+        Division.class,
+        Embed.class,
+        Embed_Coll_Embed.class,
+        Embed_Coll_Integer.class,
+        Embed_Embed.class,
+        Embed_Embed_ToMany.class,
+        Embed_MappedToOne.class,
+        Embed_ToMany.class,
+        Embed_ToOne.class,
+        Employee1.class,
+        Employee2.class,
+        Employee3.class,
+        EmployeeName3.class,
+        EmployeePK2.class,
+        EntityA_Coll_Embed_Embed.class,
+        EntityA_Coll_Embed_ToOne.class,
+        EntityA_Coll_String.class,
+        EntityA_Embed_Coll_Embed.class,
+        EntityA_Embed_Coll_Integer.class,
+        EntityA_Embed_Embed.class,
+        EntityA_Embed_Embed_ToMany.class,
+        EntityA_Embed_MappedToOne.class,
+        EntityA_Embed_ToMany.class,
+        EntityA_Embed_ToOne.class,
+        EntityB1.class,
+        Item1.class,
+        Item2.class,
+        Item3.class,
+        VicePresident.class
+    };
 
     protected Class<?>[] getDomainClasses() {
         return CLASSES;
@@ -137,5 +164,4 @@ public abstract class EmbeddableDomainTestCase extends AbstractCriteriaTestCase 
     protected void setEntityManager(EntityManager em) {
         this.em = em;
     }
-
 }

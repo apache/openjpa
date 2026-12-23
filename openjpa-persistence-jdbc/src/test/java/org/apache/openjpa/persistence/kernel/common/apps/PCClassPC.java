@@ -31,10 +31,8 @@ import org.apache.openjpa.persistence.Type;
  * @author Abe White
  */
 @Entity
-public class PCClassPC
-    implements PCClassInterface, Serializable {
+public class PCClassPC implements PCClassInterface, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Persistent

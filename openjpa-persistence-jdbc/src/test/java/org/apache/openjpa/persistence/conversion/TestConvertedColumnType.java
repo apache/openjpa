@@ -54,14 +54,13 @@ class TestConvertedColumnType extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(ConvertedColumnTypeEntity.class, RankConverter.class, BoxConverter.class,
-            DROP_TABLES);
+        setUp(ConvertedColumnTypeEntity.class, RankConverter.class, BoxConverter.class, DROP_TABLES);
     }
 
     private Column column(String field) {
         ClassMapping cm = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance()
-            .getMapping(ConvertedColumnTypeEntity.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(ConvertedColumnTypeEntity.class, null, true);
         FieldMapping fm = (FieldMapping) cm.getField(field);
         Column[] cols = fm.getColumns();
         assertEquals(1, cols.length);
@@ -86,7 +85,7 @@ class TestConvertedColumnType extends SingleEMFTestCase {
         if (getDBDictionary().supportsUuidType) {
             assertColumn("nativeUuid", JavaTypes.UUID_OBJ, Types.OTHER);
         } else {
-        	assertColumn("nativeUuid", JavaTypes.STRING, Types.VARCHAR);
+            assertColumn("nativeUuid", JavaTypes.STRING, Types.VARCHAR);
         }
     }
 
@@ -125,10 +124,10 @@ class TestConvertedColumnType extends SingleEMFTestCase {
         }
         String table = column("code").getTable().getIdentifier().getName();
         try (EntityManager em = emf.createEntityManager();
-             Connection conn = (Connection) OpenJPAPersistence.cast(em).getConnection()) {
+                Connection conn = (Connection) OpenJPAPersistence.cast(em).getConnection()) {
             DatabaseMetaData meta = conn.getMetaData();
-            for (String field : List.of("externalized", "converted", "code",
-                "inheritedCode", "interfaceCode", "rating", "box")) {
+            for (String field :
+                    List.of("externalized", "converted", "code", "inheritedCode", "interfaceCode", "rating", "box")) {
                 String name = column(field).getIdentifier().getName();
                 int type = dbColumnType(meta, table, name);
                 switch (type) {
@@ -142,8 +141,7 @@ class TestConvertedColumnType extends SingleEMFTestCase {
         }
     }
 
-    private static int dbColumnType(DatabaseMetaData meta, String table, String column)
-        throws SQLException {
+    private static int dbColumnType(DatabaseMetaData meta, String table, String column) throws SQLException {
         for (String t : List.of(table, table.toUpperCase(), table.toLowerCase())) {
             for (String c : List.of(column, column.toUpperCase(), column.toLowerCase())) {
                 try (ResultSet rs = meta.getColumns(null, null, t, c)) {

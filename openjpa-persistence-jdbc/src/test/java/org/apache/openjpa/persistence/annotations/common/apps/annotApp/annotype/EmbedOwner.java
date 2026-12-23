@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.AttributeOverride;
@@ -33,20 +32,23 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.SqlResultSetMapping;
 
 @Entity
-@SqlResultSetMapping(name = "EmbedMapping", entities = {
-@EntityResult(entityClass = EmbedOwner.class, fields = {
-@FieldResult(name = "pk", column = "OWNER_PK"),
-@FieldResult(name = "basic", column = "OWNER_BASIC"),
-@FieldResult(name = "embed.basic", column = "EMBED_BASIC"),
-@FieldResult(name = "embed.clob", column = "EMBED_CLOB")
-    })
-    })
+@SqlResultSetMapping(
+        name = "EmbedMapping",
+        entities = {
+            @EntityResult(
+                    entityClass = EmbedOwner.class,
+                    fields = {
+                        @FieldResult(name = "pk", column = "OWNER_PK"),
+                        @FieldResult(name = "basic", column = "OWNER_BASIC"),
+                        @FieldResult(name = "embed.basic", column = "EMBED_BASIC"),
+                        @FieldResult(name = "embed.clob", column = "EMBED_CLOB")
+                    })
+        })
 public class EmbedOwner {
 
     @Embedded
     @AttributeOverride(name = "basic", column = @Column(name = "OVER_BASIC"))
-    @AssociationOverride(name = "owner",
-        joinColumns = @JoinColumn(name = "OVER_OWNER"))
+    @AssociationOverride(name = "owner", joinColumns = @JoinColumn(name = "OVER_OWNER"))
     protected EmbedValue embed;
 
     @Basic

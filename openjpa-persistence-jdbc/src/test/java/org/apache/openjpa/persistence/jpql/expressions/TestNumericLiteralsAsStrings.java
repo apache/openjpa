@@ -36,8 +36,7 @@ class TestNumericLiteralsAsStrings extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, DecimalString.class,
-            "openjpa.jdbc.DBDictionary", "storeLargeNumbersAsStrings=true");
+        super.setUp(DROP_TABLES, DecimalString.class, "openjpa.jdbc.DBDictionary", "storeLargeNumbersAsStrings=true");
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             em.persist(new DecimalString(1, new BigDecimal("25.50")));
@@ -58,8 +57,10 @@ class TestNumericLiteralsAsStrings extends SingleEMFTestCase {
     void decimalLiteralInBulkUpdate() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery("UPDATE DecimalString n SET n.amount = 12.30 WHERE n.id = 1")
-                .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE DecimalString n SET n.amount = 12.30 WHERE n.id = 1")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
         assertEquals(List.of(1L), ids("SELECT n.id FROM DecimalString n WHERE n.amount = 12.30BD"));

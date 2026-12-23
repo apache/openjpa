@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Catalina Wei
  */
-public class Coalesce
-    extends Val {
+public class Coalesce extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val[] _val;
 
@@ -41,36 +39,35 @@ public class Coalesce
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig, StoreContext ctx,
-        Object[] params) {
-        for (int i = 0; i < _val.length-1; i++) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        for (int i = 0; i < _val.length - 1; i++) {
             Object o1 = _val[i].eval(candidate, orig, ctx, params);
-            if (o1 != null)
-               return o1;
-           else
-               continue;
+            if (o1 != null) {
+                return o1;
+            } else {
+                continue;
+            }
         }
-        return _val[_val.length-1].eval(candidate, orig, ctx, params);
+        return _val[_val.length - 1].eval(candidate, orig, ctx, params);
     }
 
-    protected Object eval(Object candidate, StoreContext ctx,
-        Object[] params) {
-        for (int i = 0; i < _val.length-1; i++) {
+    protected Object eval(Object candidate, StoreContext ctx, Object[] params) {
+        for (int i = 0; i < _val.length - 1; i++) {
             Object o1 = _val[i].eval(candidate, null, ctx, params);
-            if (o1 != null)
-               return o1;
-           else
-               continue;
+            if (o1 != null) {
+                return o1;
+            } else {
+                continue;
+            }
         }
-        return _val[_val.length-1].eval(candidate, null, ctx, params);
+        return _val[_val.length - 1].eval(candidate, null, ctx, params);
     }
 
     /**
      * Compare the two values.
      */
     protected boolean compare(Object o1, Object o2) {
-        return (o1 == null && o2 == null)
-            || (o1 != null && o1.equals(o2));
+        return (o1 == null && o2 == null) || (o1 != null && o1.equals(o2));
     }
 
     public Val[] getVal() {
@@ -88,8 +85,7 @@ public class Coalesce
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

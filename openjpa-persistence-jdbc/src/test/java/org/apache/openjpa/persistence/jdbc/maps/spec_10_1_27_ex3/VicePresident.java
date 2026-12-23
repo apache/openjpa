@@ -24,7 +24,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S27x3VP")
+@Table(name = "S27x3VP")
 public class VicePresident {
     @Id
     int id;

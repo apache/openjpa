@@ -31,5 +31,4 @@ public enum DateTimeExtractPart {
      * Means the time
      */
     TIME;
-    
 }

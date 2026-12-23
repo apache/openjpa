@@ -35,10 +35,8 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-class InstanceofExpression
-    implements Exp {
+class InstanceofExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final PCPath _path;
     private final Class _cls;
@@ -65,9 +63,10 @@ class InstanceofExpression
             FieldMapping field = _path.getFieldMapping(pathState);
             switch (field.getTypeCode()) {
                 case JavaTypes.MAP:
-                    if (_path.isKey())
+                    if (_path.isKey()) {
                         rel = field.getKey().getDeclaredType();
-                    // no break
+                    }
+                // no break
                 case JavaTypes.ARRAY:
                 case JavaTypes.COLLECTION:
                     rel = field.getElement().getDeclaredType();
@@ -75,31 +74,30 @@ class InstanceofExpression
                 default:
                     rel = field.getDeclaredType();
             }
-        } else
+        } else {
             rel = relMapping.getDescribedType();
+        }
 
         // if the path represents a relation, get its class indicator and
         // make sure it's joined down to its base type
-        Discriminator discrim = (relMapping == null
-            || !relMapping.getDescribedType().isAssignableFrom(_cls))
-            ? null : relMapping.getDiscriminator();
+        Discriminator discrim =
+                (relMapping == null || !relMapping.getDescribedType().isAssignableFrom(_cls))
+                        ? null
+                        : relMapping.getDiscriminator();
         ClassMapping mapping = null;
         Joins joins = pathState.joins;
         if (discrim != null) {
             // cache mapping for cast
-            MappingRepository repos = ctx.store.getConfiguration().
-                getMappingRepositoryInstance();
-            mapping = repos.getMapping(_cls, ctx.store.getContext().
-                getClassLoader(), false);
+            MappingRepository repos = ctx.store.getConfiguration().getMappingRepositoryInstance();
+            mapping = repos.getMapping(_cls, ctx.store.getContext().getClassLoader(), false);
 
             // if not looking for a PC, don't bother with indicator
-            if (mapping == null || !discrim.hasClassConditions(mapping, true))
+            if (mapping == null || !discrim.hasClassConditions(mapping, true)) {
                 discrim = null;
-            else {
+            } else {
                 ClassMapping owner = discrim.getClassMapping();
                 ClassMapping from, to;
-                if (relMapping.getDescribedType().isAssignableFrom
-                    (owner.getDescribedType())) {
+                if (relMapping.getDescribedType().isAssignableFrom(owner.getDescribedType())) {
                     from = owner;
                     to = relMapping;
                 } else {
@@ -107,9 +105,9 @@ class InstanceofExpression
                     to = owner;
                 }
 
-                for (; from != null && from != to;
-                    from = from.getJoinablePCSuperclassMapping())
+                for (; from != null && from != to; from = from.getJoinablePCSuperclassMapping()) {
                     joins = from.joinSuperclass(joins, false);
+                }
             }
         }
         return new InstanceofExpState(joins, pathState, mapping, discrim, rel);
@@ -118,16 +116,15 @@ class InstanceofExpression
     /**
      * Expression state.
      */
-    private static class InstanceofExpState
-        extends ExpState {
+    private static class InstanceofExpState extends ExpState {
 
         public final ExpState pathState;
         public final ClassMapping mapping;
         public final Discriminator discrim;
         public final Class rel;
 
-        public InstanceofExpState(Joins joins, ExpState pathState,
-            ClassMapping mapping, Discriminator discrim, Class rel) {
+        public InstanceofExpState(
+                Joins joins, ExpState pathState, ClassMapping mapping, Discriminator discrim, Class rel) {
             super(joins);
             this.pathState = pathState;
             this.mapping = mapping;
@@ -137,16 +134,16 @@ class InstanceofExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         // if no class indicator or a final class, just append true or false
         // depending on whether the cast matches the expected type
         InstanceofExpState istate = (InstanceofExpState) state;
         if (istate.discrim == null) {
-            if (_cls.isAssignableFrom(istate.rel))
+            if (_cls.isAssignableFrom(istate.rel)) {
                 sql.append("1 = 1");
-            else
+            } else {
                 sql.append("1 <> 1");
+            }
         } else {
             ctx.store.loadSubclasses(istate.discrim.getClassMapping());
             // resolve the alias of the class indicator in the query that
@@ -154,19 +151,18 @@ class InstanceofExpression
             if (_path.getSchemaAlias() != null) {
                 sel.setSchemaAlias(_path.getSchemaAlias());
             }
-            SQLBuffer buf = istate.discrim.getClassConditions(sel,
-                istate.joins, istate.mapping, true);
+            SQLBuffer buf = istate.discrim.getClassConditions(sel, istate.joins, istate.mapping, true);
             sql.append(buf);
         }
         sel.append(sql, istate.joins);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         InstanceofExpState istate = (InstanceofExpState) state;
-        if (istate.discrim != null)
+        if (istate.discrim != null) {
             sel.select(istate.discrim.getColumns(), istate.joins);
+        }
     }
 
     @Override
@@ -176,4 +172,3 @@ class InstanceofExpression
         visitor.exit(this);
     }
 }
-

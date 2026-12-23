@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestMultithreadedReparameterization {
-	private static final Logger logger = Logger.getLogger(TestMultithreadedReparameterization.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestMultithreadedReparameterization.class.getCanonicalName());
     private static String RESOURCE = "META-INF/persistence.xml";
     private static String UNIT_NAME = "PreparedQuery";
     protected static OpenJPAEntityManagerFactory emf;
@@ -70,22 +70,22 @@ class TestMultithreadedReparameterization {
         int nThreads = 80;
         for (int i = 0; i < nThreads; i++) {
             Person p = new Person();
-            p.setId(baseId+i);
+            p.setId(baseId + i);
             p.setFirstName("First" + i);
             p.setLastName("Last" + i);
-            p.setAge((short)(20 + i));
+            p.setAge((short) (20 + i));
             em.persist(p);
         }
         em.getTransaction().commit();
 
         String jpql = "select p from Person p "
-                    + "where p.id = :id and p.firstName = :first and p.lastName = :last and p.age = :age";
+                + "where p.id = :id and p.firstName = :first and p.lastName = :last and p.age = :age";
         int nRepeats = 20;
         Thread[] threads = new Thread[nThreads];
         final List<Throwable> exceptions = Collections.synchronizedList(new ArrayList<>());
 
         for (int i = 0; i < nThreads; i++) {
-            Object[] args = {"id", baseId + i, "first", "First" + i, "last", "Last" + i, "age", (short)(20 + i)};
+            Object[] args = {"id", baseId + i, "first", "First" + i, "last", "Last" + i, "age", (short) (20 + i)};
             QueryThread thread = new QueryThread(emf.createEntityManager(), jpql, args, nRepeats, exceptions);
             threads[i] = new Thread(thread);
         }
@@ -96,14 +96,15 @@ class TestMultithreadedReparameterization {
             thread.join();
         }
         try {
-            QueryStatistics<String> stats = emf.getConfiguration().getQuerySQLCacheInstance().getStatistics();
-            for(Throwable t : exceptions) {
+            QueryStatistics<String> stats =
+                    emf.getConfiguration().getQuerySQLCacheInstance().getStatistics();
+            for (Throwable t : exceptions) {
                 fail((t.getCause() != null ? t.getCause().toString() : t.toString()));
             }
             assertEquals(nThreads * nRepeats, stats.getExecutionCount(), stats.getExecutionCount(jpql));
             assertEquals(nThreads * nRepeats - 1, stats.getExecutionCount(), stats.getHitCount(jpql));
         } finally {
-            //clear statistics for other tests
+            // clear statistics for other tests
             emf.getConfiguration().getQuerySQLCacheInstance().clear();
         }
     }
@@ -122,8 +123,8 @@ class TestMultithreadedReparameterization {
     void cacheSwappingUnderHeavyLoad() throws Exception {
         final int nRuns = 10;
         final int nThreads = 20;
-        //This value needs to be more than the max cache size to reliably cause cache
-        //overflow to start swapping between hard -> soft cache
+        // This value needs to be more than the max cache size to reliably cause cache
+        // overflow to start swapping between hard -> soft cache
         // ("openjpa.jdbc.QuerySQLCache", "true(MaxCacheSize=2")
         final int nQueries = 10;
 
@@ -133,7 +134,8 @@ class TestMultithreadedReparameterization {
             Thread[] threads = new Thread[nThreads];
             for (int i = 0; i < nThreads; i++) {
                 threads[i] = new Thread(new Runnable() {
-                    @Override public void run() {
+                    @Override
+                    public void run() {
                         try {
                             EntityManager em = emf.createEntityManager();
                             // Since the cache (CacheMap) is set to a size of '2' all threads will
@@ -151,7 +153,7 @@ class TestMultithreadedReparameterization {
                             logger.warning("\nThread (" + Thread.currentThread().getName()
                                     + "): Caught the following exception: " + t
                                     + "\n  With cause: " + t.getCause());
-                            //catch the AssertionError so that we can fail the main Thread
+                            // catch the AssertionError so that we can fail the main Thread
                             exceptions.add(t);
                         }
                     }
@@ -170,11 +172,11 @@ class TestMultithreadedReparameterization {
             }
 
             try {
-                for(Throwable t : exceptions) {
+                for (Throwable t : exceptions) {
                     fail((t.getCause() != null ? t.getCause().toString() : t.toString()));
                 }
             } finally {
-                //clear statistics for other tests
+                // clear statistics for other tests
                 emf.getConfiguration().getQuerySQLCacheInstance().clear();
             }
         }
@@ -192,6 +194,7 @@ class TestMultithreadedReparameterization {
         public final Object[] args;
         public final int nTimes;
         public final List<Throwable> exceptions;
+
         public QueryThread(EntityManager em, String jpql, Object[] args, int r, List<Throwable> exceptions) {
             this.em = em;
             this.jpql = jpql;
@@ -201,12 +204,12 @@ class TestMultithreadedReparameterization {
         }
 
         @Override
-        public void run()  {
+        public void run() {
             try {
                 for (int i = 0; i < nTimes; i++) {
                     TypedQuery<Person> q = em.createQuery(jpql, Person.class);
                     for (int j = 0; j < args.length; j += 2) {
-                        q.setParameter(args[j].toString(), args[j+1]);
+                        q.setParameter(args[j].toString(), args[j + 1]);
                     }
                     List<Person> result = q.getResultList();
                     assertEquals(1, result.size(), Thread.currentThread() + " failed");
@@ -217,7 +220,7 @@ class TestMultithreadedReparameterization {
                     assertEquals(args[7], p.getAge());
                 }
             } catch (Throwable t) {
-                //catch the AssertionError so that we can fail the main Thread
+                // catch the AssertionError so that we can fail the main Thread
                 exceptions.add(t);
             }
         }

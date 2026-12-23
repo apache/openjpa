@@ -52,5 +52,4 @@ class TestBadVersionField extends SingleEMFTestCase {
 
         }
     }
-
 }

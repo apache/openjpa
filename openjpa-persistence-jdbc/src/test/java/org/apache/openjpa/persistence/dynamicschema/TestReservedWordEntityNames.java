@@ -60,10 +60,14 @@ class TestReservedWordEntityNames extends SingleEMFTestCase {
     void tableNames() {
         // the default table names Derby rejects get a 0 appended, the others
         // are used as they are
-        assertEquals("WINDOW0", getMapping(Window.class).getTable().getIdentifier().getName());
-        assertEquals("ORDER0", getMapping(Order.class).getTable().getIdentifier().getName());
+        assertEquals(
+                "WINDOW0", getMapping(Window.class).getTable().getIdentifier().getName());
+        assertEquals(
+                "ORDER0", getMapping(Order.class).getTable().getIdentifier().getName());
         assertEquals("USER0", getMapping(User.class).getTable().getIdentifier().getName());
-        assertEquals("Session", getMapping(UserSession.class).getTable().getIdentifier().getName());
+        assertEquals(
+                "Session",
+                getMapping(UserSession.class).getTable().getIdentifier().getName());
         assertEquals("ORDER0_WINDOW0", getFieldTableName(Order.class, "windows"));
         assertEquals("Window_panes", getFieldTableName(Window.class, "panes"));
         assertEquals("User_roles", getFieldTableName(User.class, "roles"));
@@ -73,8 +77,9 @@ class TestReservedWordEntityNames extends SingleEMFTestCase {
     @Test
     void defaultSequenceName() {
         // the generator name is the default sequence name, and Derby rejects it
-        SequenceMetaData meta = getMapping(Ticket.class).getMappingRepository()
-            .getSequenceMetaData("Window", Ticket.class.getClassLoader(), true);
+        SequenceMetaData meta = getMapping(Ticket.class)
+                .getMappingRepository()
+                .getSequenceMetaData("Window", Ticket.class.getClassLoader(), true);
         assertTrue(meta.isDefaultSequence());
         assertEquals("Window", meta.getSequence());
         NativeJDBCSeq seq = (NativeJDBCSeq) meta.getInstance(Ticket.class.getClassLoader());
@@ -111,11 +116,20 @@ class TestReservedWordEntityNames extends SingleEMFTestCase {
     void columnNames() {
         ClassMapping mapping = getMapping(Window.class);
         for (String field : List.of("cursors", "definer", "invoker", "xmlquery", "deterministic")) {
-            assertEquals(field.toUpperCase(Locale.ENGLISH) + "0",
-                mapping.getFieldMapping(field).getColumns()[0].getIdentifier().getName());
+            assertEquals(
+                    field.toUpperCase(Locale.ENGLISH) + "0",
+                    mapping.getFieldMapping(field)
+                            .getColumns()[0]
+                            .getIdentifier()
+                            .getName());
         }
         // WINDOW0 is the name of the table already
-        assertEquals("WINDOW01", mapping.getFieldMapping("window").getColumns()[0].getIdentifier().getName());
+        assertEquals(
+                "WINDOW01",
+                mapping.getFieldMapping("window")
+                        .getColumns()[0]
+                        .getIdentifier()
+                        .getName());
     }
 
     @Test
@@ -173,31 +187,41 @@ class TestReservedWordEntityNames extends SingleEMFTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             List<Window> windows = em.createQuery(
-                "SELECT w FROM Window w WHERE w.cursors = :cursors AND w.window = :window"
-                    + " AND w.deterministic = true ORDER BY w.definer, w.invoker, w.xmlquery", Window.class)
-                .setParameter("cursors", "c")
-                .setParameter("window", "w")
-                .getResultList();
+                            "SELECT w FROM Window w WHERE w.cursors = :cursors AND w.window = :window"
+                                    + " AND w.deterministic = true ORDER BY w.definer, w.invoker, w.xmlquery",
+                            Window.class)
+                    .setParameter("cursors", "c")
+                    .setParameter("window", "w")
+                    .getResultList();
             assertEquals(1, windows.size());
             assertEquals(1, windows.get(0).getId());
-            assertEquals("x", em.createQuery("SELECT w.xmlquery FROM Window w WHERE w.cursors = 'c'", String.class)
-                .getSingleResult());
-            assertEquals(3, (int) em.createQuery("SELECT o.id FROM Order o JOIN o.windows w JOIN o.user u"
-                    + " WHERE w.window = 'w' AND 'admin' MEMBER OF u.roles AND 'right' MEMBER OF w.panes",
-                    Integer.class)
-                .getSingleResult());
-            assertEquals(4, (int) em.createQuery("SELECT s.id FROM Session s WHERE 'u' MEMBER OF s.user",
-                    Integer.class)
-                .getSingleResult());
+            assertEquals(
+                    "x",
+                    em.createQuery("SELECT w.xmlquery FROM Window w WHERE w.cursors = 'c'", String.class)
+                            .getSingleResult());
+            assertEquals(3, (int) em.createQuery(
+                            "SELECT o.id FROM Order o JOIN o.windows w JOIN o.user u"
+                                    + " WHERE w.window = 'w' AND 'admin' MEMBER OF u.roles AND 'right' MEMBER OF w.panes",
+                            Integer.class)
+                    .getSingleResult());
+            assertEquals(4, (int) em.createQuery("SELECT s.id FROM Session s WHERE 'u' MEMBER OF s.user", Integer.class)
+                    .getSingleResult());
         }
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery("UPDATE Window w SET w.definer = 'e' WHERE w.cursors = 'c'")
-                .executeUpdate());
-            assertEquals(1, em.createQuery("UPDATE Order o SET o.description = 'p' WHERE o.user.id = 2")
-                .executeUpdate());
-            assertEquals(1, em.createQuery("UPDATE User u SET u.name = 'v' WHERE u.id = 2").executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE Window w SET w.definer = 'e' WHERE w.cursors = 'c'")
+                            .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE Order o SET o.description = 'p' WHERE o.user.id = 2")
+                            .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE User u SET u.name = 'v' WHERE u.id = 2")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
 

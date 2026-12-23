@@ -27,6 +27,7 @@ import java.util.Set;
 
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,15 +45,13 @@ public class TestFetchStatistics {
     }
 
     @AfterEach
-    void tearDown() {
-    }
+    void tearDown() {}
 
     @Test
     void fieldAccess() {
         FetchStatsCollector.clear();
 
         AEntity aEntity = new AEntity(1, "t", "d", null);
-
 
         Set<String> res = FetchStatsCollector.getStatistics();
         assertTrue(res.contains("org.apache.openjpa.enhance.stats.AEntity.name"));
@@ -62,7 +61,6 @@ public class TestFetchStatistics {
         res = FetchStatsCollector.getStatistics();
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.AEntity.name"));
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.AEntity.desc"));
-
     }
 
     @Test
@@ -94,13 +92,11 @@ public class TestFetchStatistics {
 
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.BEntity.name"));
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.BEntity.bool"));
-
     }
 
     @Test
     void mixedAccess() {
         BEntity e = new BEntity(1, "t1", "d1");
-
 
         Set<String> res = FetchStatsCollector.getStatistics();
 
@@ -114,7 +110,6 @@ public class TestFetchStatistics {
 
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.BEntity.name"));
         assertFalse(res.contains("org.apache.openjpa.enhance.stats.BEntity.desc"));
-
     }
 
     @Test
@@ -146,7 +141,6 @@ public class TestFetchStatistics {
         cEntity.getChildName();
         cEntity.getName();
         cEntity.getCustomDesc();
-
 
         res = FetchStatsCollector.getStatistics();
 

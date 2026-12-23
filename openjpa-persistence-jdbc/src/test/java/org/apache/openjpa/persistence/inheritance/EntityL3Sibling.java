@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.inheritance;
 import jakarta.persistence.Entity;
 
 @Entity
-public class EntityL3Sibling
-    extends MappedSuperclassL2 {
+public class EntityL3Sibling extends MappedSuperclassL2 {
 
     private int siblingl3data;
 
@@ -34,4 +33,3 @@ public class EntityL3Sibling
         siblingl3data = data;
     }
 }
-

@@ -23,6 +23,4 @@ package org.apache.openjpa.jdbc.sql;
  * <code>org.apache.openjpa.jdbc.sql.DBDictionary</code>
  *
  */
-public class MaxDBDictionary extends DBDictionary {
-
-}
+public class MaxDBDictionary extends DBDictionary {}

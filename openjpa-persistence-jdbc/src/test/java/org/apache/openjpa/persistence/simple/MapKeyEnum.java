@@ -22,5 +22,7 @@ package org.apache.openjpa.persistence.simple;
  * Enum used as a map key in MapKeyEnumerated tests.
  */
 public enum MapKeyEnum {
-    ONE, TWO, THREE
+    ONE,
+    TWO,
+    THREE
 }

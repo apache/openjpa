@@ -36,23 +36,18 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @since 0.4.0
  */
-public class InvalidStateException
-    extends IllegalStateException
-    implements Serializable, ExceptionInfo {
+public class InvalidStateException extends IllegalStateException implements Serializable, ExceptionInfo {
 
-    
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
     private transient Object _failed = null;
     private transient Throwable[] _nested = null;
 
-    public InvalidStateException(Message msg, Throwable[] nested, Object failed,
-        boolean fatal) {
+    public InvalidStateException(Message msg, Throwable[] nested, Object failed, boolean fatal) {
         this(msg.getMessage(), nested, failed, fatal);
     }
 
-    public InvalidStateException(String msg, Throwable[] nested, Object failed,
-        boolean fatal) {
+    public InvalidStateException(String msg, Throwable[] nested, Object failed, boolean fatal) {
         super(msg);
         _nested = nested;
         _failed = failed;
@@ -111,18 +106,15 @@ public class InvalidStateException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
         _nested = (Throwable[]) in.readObject();
     }
 }
-

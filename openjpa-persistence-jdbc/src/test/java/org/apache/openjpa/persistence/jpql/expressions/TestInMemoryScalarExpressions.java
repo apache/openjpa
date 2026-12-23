@@ -25,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.sql.Timestamp;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -78,13 +77,14 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         OpenJPAEntityManagerSPI em = (OpenJPAEntityManagerSPI) currentEntityManager();
         startTx(em);
 
-        Address[] add = new Address[]{
+        Address[] add = new Address[] {
             new Address("43 Sansome", "SF", "United-Kingdom", "94104"),
             new Address("24 Mink", "ANTIOCH", "USA", "94513"),
             new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
             new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
             new Address("23 Bellflower", "Ogui", null, "02000"),
-            new Address("22 Montgomery", "SF", null, "50054") };
+            new Address("22 Montgomery", "SF", null, "50054")
+        };
 
         CompUser user1 = createUser("Seetha", "MAC", add[0], 36, true);
         CompUser user2 = createUser("Shannon ", "PC", add[1], 36, false);
@@ -107,8 +107,8 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         userid6 = user6.getUserid();
 
         DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
-        if(dict instanceof SybaseDictionary) {
-            expectedShannonName="Shannon";
+        if (dict instanceof SybaseDictionary) {
+            expectedShannonName = "Shannon";
         }
 
         endTx(em);
@@ -125,18 +125,16 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
         // two users have a null country
-        assertNull(first(em, rsall,
-            "SELECT e.address.country FROM CompUser e"
-                + " ORDER BY e.address.country ASC NULLS FIRST"));
-        assertNotNull(first(em, rsall,
-            "SELECT e.address.country FROM CompUser e"
-                + " ORDER BY e.address.country ASC NULLS LAST"));
-        assertNull(first(em, rsall,
-            "SELECT e.address.country FROM CompUser e"
-                + " ORDER BY e.address.country DESC NULLS FIRST"));
-        assertNotNull(first(em, rsall,
-            "SELECT e.address.country FROM CompUser e"
-                + " ORDER BY e.address.country DESC NULLS LAST"));
+        assertNull(first(
+                em, rsall, "SELECT e.address.country FROM CompUser e" + " ORDER BY e.address.country ASC NULLS FIRST"));
+        assertNotNull(first(
+                em, rsall, "SELECT e.address.country FROM CompUser e" + " ORDER BY e.address.country ASC NULLS LAST"));
+        assertNull(first(
+                em,
+                rsall,
+                "SELECT e.address.country FROM CompUser e" + " ORDER BY e.address.country DESC NULLS FIRST"));
+        assertNotNull(first(
+                em, rsall, "SELECT e.address.country FROM CompUser e" + " ORDER BY e.address.country DESC NULLS LAST"));
 
         endEm(em);
     }
@@ -150,10 +148,9 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(
-                "SELECT e.name FROM CompUser e WHERE e.age > 25"
-                    + " UNION SELECT e.name FROM CompUser e WHERE e.age > 30");
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl)
+                em.createQuery("SELECT e.name FROM CompUser e WHERE e.age > 25"
+                        + " UNION SELECT e.name FROM CompUser e WHERE e.age > 30");
         try {
             ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
             q1.getResultList();
@@ -164,8 +161,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
                 sb.append(t.getMessage()).append(' ');
             }
             String msg = sb.toString();
-            assertTrue(msg.contains("cannot be evaluated in-memory"),
-                "must be rejected, not merely fail: " + msg);
+            assertTrue(msg.contains("cannot be evaluated in-memory"), "must be rejected, not merely fail: " + msg);
         } finally {
             endEm(em);
         }
@@ -189,8 +185,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         assertExtract(em, rsall, "WEEK", LocalDate.of(2006, 3, 21), 12);
 
         assertExtract(em, rsall, "WEEK", LocalDateTime.of(2021, 1, 3, 23, 59), 53);
-        assertExtract(em, rsall, "WEEK",
-            OffsetDateTime.of(2021, 1, 3, 23, 59, 0, 0, ZoneOffset.ofHours(5)), 53);
+        assertExtract(em, rsall, "WEEK", OffsetDateTime.of(2021, 1, 3, 23, 59, 0, 0, ZoneOffset.ofHours(5)), 53);
         assertExtract(em, rsall, "WEEK", java.sql.Date.valueOf("2021-01-03"), 53);
         assertExtract(em, rsall, "WEEK", Timestamp.valueOf("2021-01-03 23:59:00"), 53);
 
@@ -234,7 +229,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         assertExtract(em, rsall, "HOUR", cal, 23);
 
         LocalDate ld = LocalDate.of(2021, 11, 3);
-        for (Object value : new Object[] { ld, java.sql.Date.valueOf(ld) }) {
+        for (Object value : new Object[] {ld, java.sql.Date.valueOf(ld)}) {
             assertExtract(em, rsall, "YEAR", value, 2021);
             assertExtract(em, rsall, "QUARTER", value, 4);
             assertExtract(em, rsall, "MONTH", value, 11);
@@ -249,9 +244,8 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         assertExtract(em, rsall, "SECOND", java.sql.Time.valueOf("18:19:23"), 23f);
 
         // EXTRACT of null is null
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(
-                "SELECT EXTRACT(WEEK FROM :d) FROM CompUser e");
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl)
+                em.createQuery("SELECT EXTRACT(WEEK FROM :d) FROM CompUser e");
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
         q1.setParameter("d", null);
         assertNull(q1.getResultList().get(0));
@@ -290,9 +284,8 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         assertExtract(em, rsall, "TIME", time, time);
 
         // EXTRACT of null is null
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(
-                "SELECT EXTRACT(DATE FROM :d) FROM CompUser e");
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl)
+                em.createQuery("SELECT EXTRACT(DATE FROM :d) FROM CompUser e");
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
         q1.setParameter("d", null);
         assertNull(q1.getResultList().get(0));
@@ -314,8 +307,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         CriteriaQuery<LocalDate> date = cb.createQuery(LocalDate.class);
         date.from(CompUser.class);
         date.select(cb.extract(LocalDateTimeField.DATE, cb.parameter(LocalDateTime.class, "d")));
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(date);
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(date);
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(rsall);
         q1.setParameter("d", ldt);
         assertEquals(ldt.toLocalDate(), q1.getResultList().get(0));
@@ -323,8 +315,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         CriteriaQuery<LocalTime> time = cb.createQuery(LocalTime.class);
         time.from(CompUser.class);
         time.select(cb.extract(LocalDateTimeField.TIME, cb.parameter(LocalDateTime.class, "d")));
-        org.apache.openjpa.persistence.QueryImpl q2 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(time);
+        org.apache.openjpa.persistence.QueryImpl q2 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(time);
         ((QueryImpl) q2.getDelegate()).setCandidateCollection(rsall);
         q2.setParameter("d", ldt);
         assertEquals(ldt.toLocalTime(), q2.getResultList().get(0));
@@ -341,8 +332,8 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
     @Test
     void extractWeekInMemoryMatchesDatabase() {
         EntityManager em = currentEntityManager();
-        DBDictionary dict = ((JDBCConfiguration) ((OpenJPAEntityManagerSPI) em)
-            .getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dict =
+                ((JDBCConfiguration) ((OpenJPAEntityManagerSPI) em).getConfiguration()).getDBDictionaryInstance();
         if (!(dict instanceof H2Dictionary)) {
             // Derby does not support EXTRACT
             endEm(em);
@@ -352,11 +343,13 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         Locale locale = Locale.getDefault();
         Locale.setDefault(Locale.US);
         try {
-            String[] dates = { "2024-01-01", "2023-12-31", "2021-01-03" };
-            int[] weeks = { 1, 52, 53 };
+            String[] dates = {"2024-01-01", "2023-12-31", "2021-01-03"};
+            int[] weeks = {1, 52, 53};
             for (int i = 0; i < dates.length; i++) {
-                Object[] db = (Object[]) em.createQuery("SELECT EXTRACT(WEEK FROM {d '"
-                    + dates[i] + "'}), e.userid FROM CompUser e").getResultList().get(0);
+                Object[] db = (Object[])
+                        em.createQuery("SELECT EXTRACT(WEEK FROM {d '" + dates[i] + "'}), e.userid FROM CompUser e")
+                                .getResultList()
+                                .get(0);
                 assertEquals(weeks[i], ((Number) db[0]).intValue(), "WEEK of " + dates[i]);
                 assertExtract(em, rsall, "WEEK", LocalDate.parse(dates[i]), weeks[i]);
             }
@@ -366,20 +359,19 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         endEm(em);
     }
 
-    private void assertExtract(EntityManager em, List candidates, String field,
-        Object value, Object expected) {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(
-                "SELECT EXTRACT(" + field + " FROM :d) FROM CompUser e");
+    private void assertExtract(EntityManager em, List candidates, String field, Object value, Object expected) {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl)
+                em.createQuery("SELECT EXTRACT(" + field + " FROM :d) FROM CompUser e");
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(candidates);
         q1.setParameter("d", value);
-        assertEquals(expected,
-            q1.getResultList().get(0), field + " of " + value + " (" + value.getClass().getName() + ")");
+        assertEquals(
+                expected,
+                q1.getResultList().get(0),
+                field + " of " + value + " (" + value.getClass().getName() + ")");
     }
 
     private Object first(EntityManager em, List candidates, String jpql) {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(jpql);
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(jpql);
         ((QueryImpl) q1.getDelegate()).setCandidateCollection(candidates);
         return q1.getResultList().get(0);
     }
@@ -387,14 +379,11 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
     @Test
     void coalesceExpressions() {
         EntityManager em = currentEntityManager();
-        List rsall = em.createQuery("SELECT e from CompUser e")
-            .getResultList();
+        List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
-        String query = "SELECT e.name as name, " +
-                " COALESCE (e.address.country, 'Unknown')" +
-                " FROM CompUser e ORDER BY name";
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
+        String query = "SELECT e.name as name, " + " COALESCE (e.address.country, 'Unknown')"
+                + " FROM CompUser e ORDER BY name";
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
         Query q2 = q1.getDelegate();
         Query qi = (QueryImpl) q2;
         qi.setCandidateCollection(rsall);
@@ -409,16 +398,13 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
     @Test
     void nullIfExpressions() {
         EntityManager em = currentEntityManager();
-        List rsall = em.createQuery("SELECT e from CompUser e")
-            .getResultList();
+        List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
-        String query = "SELECT e.name,  " +
-            " NULLIF (e.address.country, 'USA'), " +
-            " e.address.country as res " +
-            " FROM CompUser e ORDER BY res";
+        String query = "SELECT e.name,  " + " NULLIF (e.address.country, 'USA'), "
+                + " e.address.country as res "
+                + " FROM CompUser e ORDER BY res";
 
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
         Query q2 = q1.getDelegate();
         Query qi = (QueryImpl) q2;
         qi.setCandidateCollection(rsall);
@@ -433,18 +419,15 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
     @Test
     void simpleCaseExpression() {
         EntityManager em = currentEntityManager();
-        List rsall = em.createQuery("SELECT e from CompUser e")
-            .getResultList();
+        List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
-        String query = "SELECT e.name, " +
-            " CASE e.address.country WHEN 'USA' " +
-            " THEN 'us' " +
-            " ELSE 'non-us'  END as d2, " +
-            " e.address.country " +
-            " FROM CompUser e order by d2";
+        String query = "SELECT e.name, " + " CASE e.address.country WHEN 'USA' "
+                + " THEN 'us' "
+                + " ELSE 'non-us'  END as d2, "
+                + " e.address.country "
+                + " FROM CompUser e order by d2";
 
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
         Query q2 = q1.getDelegate();
         Query qi = (QueryImpl) q2;
         qi.setCandidateCollection(rsall);
@@ -459,19 +442,16 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
     @Test
     void generalCaseExpression() {
         EntityManager em = currentEntityManager();
-        List rsall = em.createQuery("SELECT e from CompUser e")
-            .getResultList();
+        List rsall = em.createQuery("SELECT e from CompUser e").getResultList();
 
-        String query = "SELECT e.name as name, " +
-            " CASE WHEN e.age > 30 THEN  30 " +
-            " WHEN e.age < 15 THEN  15 " +
-            " ELSE 20 " +
-            " END, " +
-            " e.age " +
-            " FROM CompUser e ORDER BY name";
+        String query = "SELECT e.name as name, " + " CASE WHEN e.age > 30 THEN  30 "
+                + " WHEN e.age < 15 THEN  15 "
+                + " ELSE 20 "
+                + " END, "
+                + " e.age "
+                + " FROM CompUser e ORDER BY name";
 
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) em.createQuery(query);
         Query q2 = q1.getDelegate();
         Query qi = (QueryImpl) q2;
         qi.setCandidateCollection(rsall);
@@ -483,8 +463,7 @@ public class TestInMemoryScalarExpressions extends AbstractTestCase {
         endEm(em);
     }
 
-    public CompUser createUser(String name, String cName, Address add, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, Address add, int age, boolean isMale) {
         CompUser user = null;
         if (isMale) {
             user = new MaleUser();

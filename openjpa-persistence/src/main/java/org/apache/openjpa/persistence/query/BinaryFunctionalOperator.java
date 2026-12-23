@@ -28,22 +28,22 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum BinaryFunctionalOperator {
-	DIVIDE("/"),
-	LOCATE("LOCATE"),
-	MINUS("-"),
-	MOD("MOD"),
-	PLUS("+"),
-	RANGE(","),
-	TIMES("*");
+    DIVIDE("/"),
+    LOCATE("LOCATE"),
+    MINUS("-"),
+    MOD("MOD"),
+    PLUS("+"),
+    RANGE(","),
+    TIMES("*");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	BinaryFunctionalOperator(String symbol) {
-		_symbol = symbol;
-	}
+    BinaryFunctionalOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

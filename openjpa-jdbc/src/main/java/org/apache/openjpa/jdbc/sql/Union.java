@@ -23,8 +23,7 @@ package org.apache.openjpa.jdbc.sql;
  *
  * @author Abe White
  */
-public interface Union
-    extends SelectExecutor {
+public interface Union extends SelectExecutor {
 
     /**
      * Return the selects that make up this union.
@@ -55,7 +54,7 @@ public interface Union
     /**
      * A callback used to create the selects in a SQL union.
      */
-    public interface Selector {
+    interface Selector {
 
         /**
          * Populate the <code>i</code>th select in the union.

@@ -49,11 +49,21 @@ public class DID2bDependent implements Serializable {
     DID2bEmployee emp;
 
     public DID2bDependent() {}
+
     public DID2bDependent(DID2bDependentId did, DID2bEmployee e) {
         this.id = did;
         this.emp = e;
     }
-    public DID2bDependentId getId() { return id; }
-    public DID2bEmployee getEmp() { return emp; }
-    public void setEmp(DID2bEmployee e) { emp = e; }
+
+    public DID2bDependentId getId() {
+        return id;
+    }
+
+    public DID2bEmployee getEmp() {
+        return emp;
+    }
+
+    public void setEmp(DID2bEmployee e) {
+        emp = e;
+    }
 }

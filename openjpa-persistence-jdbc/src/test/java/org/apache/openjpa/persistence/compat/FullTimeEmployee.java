@@ -36,4 +36,3 @@ public class FullTimeEmployee extends Employee {
         this.salary = salary;
     }
 }
-

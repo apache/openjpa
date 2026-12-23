@@ -20,7 +20,5 @@ package org.apache.openjpa.persistence.criteria;
 
 import jakarta.persistence.Entity;
 
-
 @Entity
-public class Contractor extends Person {
-}
+public class Contractor extends Person {}

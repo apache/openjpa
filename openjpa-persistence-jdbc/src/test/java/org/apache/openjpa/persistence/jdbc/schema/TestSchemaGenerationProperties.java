@@ -52,20 +52,20 @@ import org.junit.jupiter.api.Test;
  */
 class TestSchemaGenerationProperties extends BaseJDBCTest {
     private static final String[] TABLES_NAME = {
-            "AUTOINCPC1",
-            "AUTOINCPC3",
-            "CONJOINPC4",
-            "CONJOINPC5",
-            "CUSTMAPPC",
-            "DFGTEST",
-            "EAGERPC",
-            "EAGERPCSUB",
-            "HELPERPC",
-            "HELPERPC2",
-            "HELPERPC3",
-            "INVERTA",
-            "INVERTB",
-            "EAGEROUTERJOINPC"
+        "AUTOINCPC1",
+        "AUTOINCPC3",
+        "CONJOINPC4",
+        "CONJOINPC5",
+        "CUSTMAPPC",
+        "DFGTEST",
+        "EAGERPC",
+        "EAGERPCSUB",
+        "HELPERPC",
+        "HELPERPC2",
+        "HELPERPC3",
+        "INVERTA",
+        "INVERTB",
+        "EAGEROUTERJOINPC"
     };
 
     @Override
@@ -110,8 +110,9 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                       "Table " + tableName + " should not exist in the DB.");
+            assertNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should not exist in the DB.");
         }
     }
 
@@ -123,8 +124,9 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
     }
 
@@ -136,8 +138,9 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
     }
 
@@ -148,14 +151,16 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop");
         properties.put("jakarta.persistence.schema-generation.drop-source", "script");
-        properties.put("jakarta.persistence.schema-generation.drop-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.drop-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                       "Table " + tableName + " should not exist in the DB.");
+            assertNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should not exist in the DB.");
         }
     }
 
@@ -171,7 +176,7 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         if (dict instanceof PostgresDictionary) {
             createSql = "org/apache/openjpa/persistence/jdbc/schema/create-postgresql.sql";
         } else if (dict instanceof OracleDictionary) {
-        	createSql = "org/apache/openjpa/persistence/jdbc/schema/create-oracle.sql";
+            createSql = "org/apache/openjpa/persistence/jdbc/schema/create-oracle.sql";
         } else if (dict instanceof SQLServerDictionary) {
             createSql = "org/apache/openjpa/persistence/jdbc/schema/create-mssql.sql";
         }
@@ -179,14 +184,14 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "create");
         properties.put("jakarta.persistence.schema-generation.create-source", "script");
-        properties.put("jakarta.persistence.schema-generation.create-script-source",
-                       createSql);
+        properties.put("jakarta.persistence.schema-generation.create-script-source", createSql);
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
     }
 
@@ -205,23 +210,24 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         } else if (dict instanceof OracleDictionary) {
             createSql = "org/apache/openjpa/persistence/jdbc/schema/create-oracle.sql";
         } else {
-             createSql = "org/apache/openjpa/persistence/jdbc/schema/create.sql";
+            createSql = "org/apache/openjpa/persistence/jdbc/schema/create.sql";
         }
 
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop-and-create");
         properties.put("jakarta.persistence.schema-generation.drop-source", "script");
-        properties.put("jakarta.persistence.schema-generation.drop-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.drop-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
         properties.put("jakarta.persistence.schema-generation.create-source", "script");
-        properties.put("jakarta.persistence.schema-generation.create-script-source",
-                       createSql);
+        properties.put("jakarta.persistence.schema-generation.create-script-source", createSql);
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
     }
 
@@ -235,26 +241,31 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
             SchemaTool schemaTool = new SchemaTool(conf, SchemaTool.ACTION_EXECUTE_SCRIPT);
             schemaTool.setScriptToExecute("org/apache/openjpa/persistence/jdbc/schema/create-after-metadata.sql");
             schemaTool.run();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+        }
 
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop-and-create");
         properties.put("jakarta.persistence.schema-generation.drop-source", "metadata-then-script");
-        properties.put("jakarta.persistence.schema-generation.drop-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/drop-after-metadata.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.drop-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/drop-after-metadata.sql");
         properties.put("jakarta.persistence.schema-generation.create-source", "metadata-then-script");
-        properties.put("jakarta.persistence.schema-generation.create-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/create-after-metadata.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.create-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/create-after-metadata.sql");
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
 
-        assertNotNull(dbSchemaGroup.findTable(getPath(newTable("CREATE_AFTER_METADATA"))),
-                      "Table " + "CREATE_AFTER_METADATA" + " should have been created in the DB, but does not exists.");
+        assertNotNull(
+                dbSchemaGroup.findTable(getPath(newTable("CREATE_AFTER_METADATA"))),
+                "Table " + "CREATE_AFTER_METADATA" + " should have been created in the DB, but does not exists.");
     }
 
     @Test
@@ -267,17 +278,20 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
             SchemaTool schemaTool = new SchemaTool(conf, SchemaTool.ACTION_EXECUTE_SCRIPT);
             schemaTool.setScriptToExecute("org/apache/openjpa/persistence/jdbc/schema/drop-after-metadata.sql");
             schemaTool.run();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+        }
 
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "create");
-        properties.put("jakarta.persistence.schema-generation.create-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/create-after-metadata.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.create-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/create-after-metadata.sql");
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
-        assertNotNull(dbSchemaGroup.findTable(getPath(newTable("CREATE_AFTER_METADATA"))),
-                      "Table " + "CREATE_AFTER_METADATA" + " should have been created in the DB, but does not exists.");
+        assertNotNull(
+                dbSchemaGroup.findTable(getPath(newTable("CREATE_AFTER_METADATA"))),
+                "Table " + "CREATE_AFTER_METADATA" + " should have been created in the DB, but does not exists.");
     }
 
     @Test
@@ -288,8 +302,9 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
     }
 
@@ -299,14 +314,16 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
 
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop");
-        properties.put("jakarta.persistence.schema-generation.drop-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
+        properties.put(
+                "jakarta.persistence.schema-generation.drop-script-source",
+                "org/apache/openjpa/persistence/jdbc/schema/drop.sql");
 
         SchemaGroup dbSchemaGroup = getSchemaGroup(properties);
 
         for (String tableName : TABLES_NAME) {
-            assertNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                       "Table " + tableName + " should not exist in the DB.");
+            assertNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should not exist in the DB.");
         }
     }
 
@@ -315,8 +332,8 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         schemaGenMetadataDropAndCreate();
 
         Map<String, String> properties = new HashMap<>();
-        properties.put("jakarta.persistence.sql-load-script-source",
-                       "org/apache/openjpa/persistence/jdbc/schema/load.sql");
+        properties.put(
+                "jakarta.persistence.sql-load-script-source", "org/apache/openjpa/persistence/jdbc/schema/load.sql");
 
         OpenJPAEntityManagerFactory pmf = getEmf(properties);
         OpenJPAEntityManager entityManager = pmf.createEntityManager();
@@ -326,8 +343,9 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
         SchemaGroup dbSchemaGroup = schemaTool.getDBSchemaGroup();
 
         for (String tableName : TABLES_NAME) {
-            assertNotNull(dbSchemaGroup.findTable(getPath(newTable(tableName))),
-                          "Table " + tableName + " should have been created in the DB, but does not exists.");
+            assertNotNull(
+                    dbSchemaGroup.findTable(getPath(newTable(tableName))),
+                    "Table " + tableName + " should have been created in the DB, but does not exists.");
         }
 
         InvertA invertA = entityManager.find(InvertA.class, 1);
@@ -339,8 +357,7 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
     void schemaGenOutputScriptCreate() throws Exception {
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "create");
-        properties.put("jakarta.persistence.schema-generation.scripts.create-target",
-                       "target/create-db-output.sql");
+        properties.put("jakarta.persistence.schema-generation.scripts.create-target", "target/create-db-output.sql");
 
         getEmf(properties).createEntityManager();
 
@@ -353,8 +370,7 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
     void schemaGenOutputScriptDrop() throws Exception {
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop");
-        properties.put("jakarta.persistence.schema-generation.scripts.drop-target",
-                       "target/drop-db-output.sql");
+        properties.put("jakarta.persistence.schema-generation.scripts.drop-target", "target/drop-db-output.sql");
 
         getEmf(properties).createEntityManager();
 
@@ -367,10 +383,8 @@ class TestSchemaGenerationProperties extends BaseJDBCTest {
     void schemaGenOutputScriptDropAndCreate() throws Exception {
         Map<String, String> properties = new HashMap<>();
         properties.put("jakarta.persistence.schema-generation.database.action", "drop-and-create");
-        properties.put("jakarta.persistence.schema-generation.scripts.create-target",
-                       "target/create-db-output.sql");
-        properties.put("jakarta.persistence.schema-generation.scripts.drop-target",
-                       "target/drop-db-output.sql");
+        properties.put("jakarta.persistence.schema-generation.scripts.create-target", "target/create-db-output.sql");
+        properties.put("jakarta.persistence.schema-generation.scripts.drop-target", "target/drop-db-output.sql");
 
         getEmf(properties).createEntityManager();
 

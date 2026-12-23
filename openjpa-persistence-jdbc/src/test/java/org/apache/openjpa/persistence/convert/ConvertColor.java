@@ -22,5 +22,6 @@ package org.apache.openjpa.persistence.convert;
  * Enum used by {@link ConvertExcludedEntity}.
  */
 public enum ConvertColor {
-    RED, GREEN
+    RED,
+    GREEN
 }

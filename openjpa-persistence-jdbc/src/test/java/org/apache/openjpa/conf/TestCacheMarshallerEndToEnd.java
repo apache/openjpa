@@ -35,18 +35,17 @@ import org.apache.openjpa.persistence.simple.AllFieldTypes;
 import org.apache.openjpa.persistence.test.AbstractCachedEMFTestCase;
 import org.junit.jupiter.api.Test;
 
-class TestCacheMarshallerEndToEnd
-    extends AbstractCachedEMFTestCase  {
+class TestCacheMarshallerEndToEnd extends AbstractCachedEMFTestCase {
 
     private static final Object[] STORE_PROPS = new Object[] {
         "openjpa.CacheMarshallers",
         "default(Id=" + MetaDataCacheMaintenance.class.getName()
-            + ", OutputFile=target/"
-                + MetaDataCacheMaintenance.class.getName() +".ser"
-            + ", ConsumeSerializationErrors=false"
-            + ", ValidationPolicy="
-            + OpenJPAVersionAndConfigurationTypeValidationPolicy.class.getName()
-            + ")",
+                + ", OutputFile=target/"
+                + MetaDataCacheMaintenance.class.getName() + ".ser"
+                + ", ConsumeSerializationErrors=false"
+                + ", ValidationPolicy="
+                + OpenJPAVersionAndConfigurationTypeValidationPolicy.class.getName()
+                + ")",
         "openjpa.QueryCompilationCache",
         "java.util.concurrent.ConcurrentHashMap",
         AllFieldTypes.class,
@@ -57,29 +56,25 @@ class TestCacheMarshallerEndToEnd
     private static final Object[] LOAD_PROPS = new Object[] {
         "openjpa.CacheMarshallers",
         "default(Id=" + MetaDataCacheMaintenance.class.getName()
-            + ", InputURL=file:target/"
+                + ", InputURL=file:target/"
                 + MetaDataCacheMaintenance.class.getName() + ".ser"
-            + ", ConsumeSerializationErrors=false"
-            + ", ValidationPolicy="
-            + OpenJPAVersionAndConfigurationTypeValidationPolicy.class.getName()
-            + ")",
+                + ", ConsumeSerializationErrors=false"
+                + ", ValidationPolicy="
+                + OpenJPAVersionAndConfigurationTypeValidationPolicy.class.getName()
+                + ")",
         "openjpa.QueryCompilationCache",
         "java.util.concurrent.ConcurrentHashMap",
         AllFieldTypes.class,
         NamedQueryEntity.class
     };
 
-
     @Test
-    void cacheMarshallerEndToEnd()
-        throws Exception {
+    void cacheMarshallerEndToEnd() throws Exception {
         OpenJPAEntityManagerFactorySPI emf = createEMF(STORE_PROPS);
-        CacheMarshallerImpl cm = (CacheMarshallerImpl)
-            CacheMarshallersValue.getMarshallerById(
-            emf.getConfiguration(), MetaDataCacheMaintenance.class.getName());
+        CacheMarshallerImpl cm = (CacheMarshallerImpl) CacheMarshallersValue.getMarshallerById(
+                emf.getConfiguration(), MetaDataCacheMaintenance.class.getName());
         cm.getOutputFile().delete();
-        MetaDataCacheMaintenance maint = new MetaDataCacheMaintenance(
-            JPAFacadeHelper.toBrokerFactory(emf), false);
+        MetaDataCacheMaintenance maint = new MetaDataCacheMaintenance(JPAFacadeHelper.toBrokerFactory(emf), false);
         LogImpl log = new LogImpl();
         maint.setLog(log);
         maint.store();
@@ -103,11 +98,12 @@ class TestCacheMarshallerEndToEnd
     }
 
     private void assertContains(List<String> lines, String prefix) {
-        for (String line : lines)
-            if (line.startsWith(prefix))
+        for (String line : lines) {
+            if (line.startsWith(prefix)) {
                 return;
-        fail("should contain a line starting with " + prefix
-            + ": " + lines);
+            }
+        }
+        fail("should contain a line starting with " + prefix + ": " + lines);
     }
 
     private class LogImpl implements Log {

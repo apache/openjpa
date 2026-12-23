@@ -29,7 +29,7 @@ import org.apache.openjpa.meta.C.Identity;
 
 @Entity
 @IdClass(Identity.class)
-@Table(name="meta_C")
+@Table(name = "meta_C")
 public class C {
     private A a;
     private B b;
@@ -76,8 +76,10 @@ public class C {
 
         @Override
         public boolean equals(Object obj) {
-            return obj != null && (obj instanceof Identity)
-                && b.equals(((Identity) obj).b) && num == ((Identity) obj).num;
+            return obj != null
+                    && (obj instanceof Identity)
+                    && b.equals(((Identity) obj).b)
+                    && num == ((Identity) obj).num;
         }
 
         public String getB() {

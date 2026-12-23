@@ -37,9 +37,7 @@ class TestUnenhancedLowercaseGetter extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedLowercaseGetterOrder.class,
-            CLEAR_TABLES,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(UnenhancedLowercaseGetterOrder.class, CLEAR_TABLES, "openjpa.RuntimeUnenhancedClasses", "supported");
     }
 
     /**
@@ -51,15 +49,13 @@ class TestUnenhancedLowercaseGetter extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedLowercaseGetterOrder order =
-            new UnenhancedLowercaseGetterOrder(1, "merged description");
+        UnenhancedLowercaseGetterOrder order = new UnenhancedLowercaseGetterOrder(1, "merged description");
         em.merge(order);
 
         em.getTransaction().commit();
         em.clear();
 
-        UnenhancedLowercaseGetterOrder found =
-            em.find(UnenhancedLowercaseGetterOrder.class, 1);
+        UnenhancedLowercaseGetterOrder found = em.find(UnenhancedLowercaseGetterOrder.class, 1);
         assertNotNull(found);
         assertEquals("merged description", found.getdescription());
 
@@ -74,15 +70,13 @@ class TestUnenhancedLowercaseGetter extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedLowercaseGetterOrder order =
-            new UnenhancedLowercaseGetterOrder(2, "persisted description");
+        UnenhancedLowercaseGetterOrder order = new UnenhancedLowercaseGetterOrder(2, "persisted description");
         em.persist(order);
 
         em.getTransaction().commit();
         em.clear();
 
-        UnenhancedLowercaseGetterOrder found =
-            em.find(UnenhancedLowercaseGetterOrder.class, 2);
+        UnenhancedLowercaseGetterOrder found = em.find(UnenhancedLowercaseGetterOrder.class, 2);
         assertNotNull(found);
         assertEquals("persisted description", found.getdescription());
 

@@ -37,8 +37,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * as it WILL NOT fall back to non-DBCP mode if they are missing. For automatic
  * usage of Commons DBCP when available, use AutoDriverDataSource instead.
  */
-public class DBCPDriverDataSource
-extends SimpleDriverDataSource implements Configurable, Closeable {
+public class DBCPDriverDataSource extends SimpleDriverDataSource implements Configurable, Closeable {
 
     private static String DBCPPACKAGENAME = "org.apache.commons.dbcp2";
     private static String DBCPBASICDATASOURCENAME = "org.apache.commons.dbcp2.BasicDataSource";
@@ -59,14 +58,12 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
         try {
             if (_ds != null) {
                 if (isDBCPLoaded(getClassLoader())) {
-                    ((org.apache.commons.dbcp2.BasicDataSource)_dbcpClass.cast(_ds)).close();
+                    ((org.apache.commons.dbcp2.BasicDataSource) _dbcpClass.cast(_ds)).close();
                 }
             }
-        }
-        catch (Throwable e) {
+        } catch (Throwable e) {
             // no-op
-        }
-        finally {
+        } finally {
             _ds = null;
         }
     }
@@ -74,8 +71,9 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
     protected Connection getDBCPConnection(Properties props) throws SQLException {
         Connection con = getDBCPDataSource(props).getConnection();
         if (con == null) {
-            throw new SQLException(_eloc.get("dbcp-ds-null",
-                DBCPBASICDATASOURCENAME, getConnectionDriverName(), getConnectionURL()).getMessage());
+            throw new SQLException(
+                    _eloc.get("dbcp-ds-null", DBCPBASICDATASOURCENAME, getConnectionDriverName(), getConnectionURL())
+                            .getMessage());
         }
         return con;
     }
@@ -85,10 +83,11 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
             if (_ds == null) {
                 try {
                     Properties dbcpProps = updateDBCPProperties(props);
-                    _ds = (DataSource) Configurations.newInstance(DBCPBASICDATASOURCENAME, conf,
-                        dbcpProps, getClassLoader());
+                    _ds = (DataSource)
+                            Configurations.newInstance(DBCPBASICDATASOURCENAME, conf, dbcpProps, getClassLoader());
                 } catch (Exception e) {
-                    _dbcpEx = new RuntimeException(_eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage(), e);
+                    _dbcpEx = new RuntimeException(
+                            _eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage(), e);
                 }
                 return _ds;
             } else {
@@ -96,8 +95,10 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
             }
         } else {
             // user choose DBCP, so fail if it isn't on the classpath
-            if (_dbcpEx == null)
-                _dbcpEx = new RuntimeException(_eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage());
+            if (_dbcpEx == null) {
+                _dbcpEx = new RuntimeException(
+                        _eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage());
+            }
             throw _dbcpEx;
         }
     }
@@ -110,8 +111,8 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
      *         otherwise false
      */
     protected boolean isDBCPDataSource() {
-        return (getConnectionDriverName() != null &&
-            getConnectionDriverName().toLowerCase(Locale.ENGLISH).indexOf(DBCPPACKAGENAME) >= 0);
+        return (getConnectionDriverName() != null
+                && getConnectionDriverName().toLowerCase(Locale.ENGLISH).indexOf(DBCPPACKAGENAME) >= 0);
     }
 
     /**
@@ -120,7 +121,7 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
      * based on if org.apache.commons.dbcp2.BasicDataSource can be loaded.
      * @return true if Commons DBCP was found on the classpath, otherwise false
      */
-    static protected boolean isDBCPLoaded(ClassLoader cl) {
+    protected static boolean isDBCPLoaded(ClassLoader cl) {
         if (Boolean.TRUE.equals(_dbcpAvail) && (_dbcpClass != null)) {
             return true;
         } else if (Boolean.FALSE.equals(_dbcpAvail)) {
@@ -134,7 +135,8 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
             } catch (Exception e) {
                 _dbcpAvail = Boolean.FALSE;
                 // save exception details for later instead of throwing here
-                _dbcpEx = new RuntimeException(_eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage(), e);
+                _dbcpEx = new RuntimeException(
+                        _eloc.get("driver-null", DBCPBASICDATASOURCENAME).getMessage(), e);
             }
             return _dbcpAvail;
         }
@@ -155,14 +157,14 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
             String propDriver = hasProperty(dbcpProps, "driverClassName");
             if (propDriver == null || propDriver.trim().isEmpty()) {
                 // if user specified DBCP for the connectionDriverName, then make sure they supplied a DriverClassName
-                throw new RuntimeException(_eloc.get("connection-property-invalid", "DriverClassName",
-                    propDriver).getMessage());
+                throw new RuntimeException(_eloc.get("connection-property-invalid", "DriverClassName", propDriver)
+                        .getMessage());
             }
             propDriver = hasProperty(dbcpProps, "url");
             if (propDriver == null || propDriver.trim().isEmpty()) {
                 // if user specified DBCP for the connectionDriverName, then make sure they supplied a Url
-                throw new RuntimeException(_eloc.get("connection-property-invalid", "URL",
-                    propDriver).getMessage());
+                throw new RuntimeException(_eloc.get("connection-property-invalid", "URL", propDriver)
+                        .getMessage());
             }
         } else {
             // set Commons DBCP expected DriverClassName to the original connection driver name
@@ -173,17 +175,19 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
 
         // Commons DBCP requires non-Null username/password values in the connection properties
         if (hasKey(dbcpProps, "username") == null) {
-            if (getConnectionUserName() != null)
+            if (getConnectionUserName() != null) {
                 dbcpProps.setProperty("username", getConnectionUserName());
-            else
+            } else {
                 dbcpProps.setProperty("username", "");
+            }
         }
         // Commons DBCP requires non-Null username/password values in the connection properties
         if (hasKey(dbcpProps, "password") == null) {
-            if (getConnectionPassword() != null)
+            if (getConnectionPassword() != null) {
                 dbcpProps.setProperty("password", getConnectionPassword());
-            else
+            } else {
                 dbcpProps.setProperty("password", "");
+            }
         }
 
         // set some default properties for DBCP
@@ -232,8 +236,7 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
                 if (existingKey != null) {
                     // update existing entry
                     mergedProps.setProperty(existingKey, value);
-                }
-                else {
+                } else {
                     // add property to the merged set
                     mergedProps.setProperty(key, value);
                 }
@@ -259,13 +262,13 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
      * @param defaultKey
      * @return Key name as found in properties or the given defaultKey if it was not found.
      */
-    private String hasKey(Properties props, String key, String defaultKey)
-    {
+    private String hasKey(Properties props, String key, String defaultKey) {
         if (props != null && key != null) {
             for (Object o : props.keySet()) {
                 String entry = (String) o;
-                if (key.equalsIgnoreCase(entry))
+                if (key.equalsIgnoreCase(entry)) {
                     return entry;
+                }
             }
         }
         return defaultKey;
@@ -274,18 +277,19 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
     private String hasProperty(Properties props, String key) {
         if (props != null && key != null) {
             String entry = hasKey(props, key);
-            if (entry != null)
+            if (entry != null) {
                 return props.getProperty(entry);
+            }
         }
         return null;
-
     }
 
     private String removeProperty(Properties props, String key) {
         if (props != null && key != null) {
             String entry = hasKey(props, key);
-            if (entry != null)
-                return (String)props.remove(entry);
+            if (entry != null) {
+                return (String) props.remove(entry);
+            }
         }
         return null;
     }
@@ -293,8 +297,9 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
     // Configurable interface methods
     @Override
     public void setConfiguration(Configuration conf) {
-        if (conf instanceof JDBCConfiguration)
-            this.conf = (JDBCConfiguration)conf;
+        if (conf instanceof JDBCConfiguration) {
+            this.conf = (JDBCConfiguration) conf;
+        }
     }
 
     @Override
@@ -306,6 +311,4 @@ extends SimpleDriverDataSource implements Configurable, Closeable {
     public void endConfiguration() {
         // no-op
     }
-
 }
-

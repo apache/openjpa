@@ -44,7 +44,7 @@ import org.apache.openjpa.util.Proxy;
  * add and remove operations to occur on an unloaded collection.  Operations
  * that require a load will trigger a load.
  */
-@SuppressWarnings({"rawtypes","unchecked"})
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class DelayedVectorProxy extends Vector implements ProxyCollection, DelayedProxy {
     private transient OpenJPAStateManager sm;
     private transient int field;
@@ -63,8 +63,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
         super(paramInt);
     }
 
-    public DelayedVectorProxy() {
-    }
+    public DelayedVectorProxy() {}
 
     public DelayedVectorProxy(Collection paramCollection) {
         super(paramCollection);
@@ -75,8 +74,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
     }
 
     @Override
-    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager,
-            int paramInt) {
+    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
         // If clearing the owner of this proxy, store away what is necessary for
         // delayed loading
         if (sm != null && detaching(paramOpenJPAStateManager, paramInt)) {
@@ -89,8 +87,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
 
         this.sm = paramOpenJPAStateManager;
         if (sm != null && sm.getPersistenceCapable() != null) {
-            _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable()
-                    .pcGetStateManager();
+            _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable().pcGetStateManager();
         }
         this.field = paramInt;
         if (sm != null && sm.getContext() != null) {
@@ -98,8 +95,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
         }
     }
 
-    private boolean detaching(OpenJPAStateManager paramOpenJPAStateManager,
-            int paramInt) {
+    private boolean detaching(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
         if ((paramOpenJPAStateManager == null && paramInt == -1)
                 || (paramOpenJPAStateManager != null && paramOpenJPAStateManager instanceof DetachedStateManager)) {
             return true;
@@ -226,14 +222,12 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
     }
 
     @Override
-    public ProxyCollection newInstance(Class paramClass,
-            Comparator paramComparator, boolean paramBoolean1,
-            boolean paramBoolean2) {
+    public ProxyCollection newInstance(
+            Class paramClass, Comparator paramComparator, boolean paramBoolean1, boolean paramBoolean2) {
         DelayedVectorProxy localproxy = new DelayedVectorProxy();
         localproxy.elementType = paramClass;
         if (paramBoolean1) {
-            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(
-                    localproxy, true, true, paramBoolean2);
+            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(localproxy, true, true, paramBoolean2);
         }
         return localproxy;
     }
@@ -338,8 +332,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
         }
         ProxyCollections.beforeSet(this, paramInt, paramObject);
         Object localObject = super.set(paramInt, paramObject);
-        return ProxyCollections.afterSet(this, paramInt, paramObject,
-                localObject);
+        return ProxyCollections.afterSet(this, paramInt, paramObject, localObject);
     }
 
     @Override
@@ -447,8 +440,7 @@ public class DelayedVectorProxy extends Vector implements ProxyCollection, Delay
             load();
         }
         ListIterator localListIterator = super.listIterator(paramInt);
-        return ProxyCollections.afterListIterator(this, paramInt,
-                localListIterator);
+        return ProxyCollections.afterListIterator(this, paramInt, localListIterator);
     }
 
     @Override

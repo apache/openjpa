@@ -43,6 +43,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.PersistenceUnitUtil;
+import jakarta.persistence.Query;
+
 import org.apache.openjpa.persistence.ArgumentException;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
@@ -50,12 +56,6 @@ import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.PersistenceUnitUtil;
-import jakarta.persistence.Query;
 
 public class TestEmbeddable extends SQLListenerTestCase {
     private static final Calendar cal = new GregorianCalendar();
@@ -90,38 +90,75 @@ public class TestEmbeddable extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Embed.class, Embed_Coll_Embed.class, Embed_Coll_Integer.class,
-            Embed_Embed.class, Embed_Embed_ToMany.class, Embed_ToMany.class,
-            Embed_ToOne.class, EntityA_Coll_Embed_ToOne.class,
-            EntityA_Coll_String.class, EntityA_Embed_Coll_Embed.class,
-            EntityA_Embed_Coll_Integer.class, EntityA_Embed_Embed.class,
-            EntityA_Embed_Embed_ToMany.class, EntityA_Embed_ToMany.class,
-            EntityA_Embed_ToOne.class, EntityB1.class,
-            EntityA_Coll_Embed_Embed.class, ContactInfo.class,
-            Employee.class, JobInfo.class, LocationDetails.class,
-            ParkingSpot.class, PhoneNumber.class, ProgramManager.class,
-            Department1.class, Employee1.class, Department2.class,
-            Employee2.class, EmployeePK2.class, Department3.class,
-            Employee3.class, EmployeeName3.class, Item1.class, Item2.class,
-            Item3.class, Item4.class, Item5.class, FileName4.class,
-            Company1.class, Company2.class, Division.class,
-            VicePresident.class, EntityA_Embed_MappedToOne.class,
-            Embed_MappedToOne.class, Embed_MappedToOneCascadeDelete.class,
-            EntityA_Embed_MappedToOneCascadeDelete.class, EntityB2.class,
-            Book.class, Listing.class, Seller.class,
-            EntityA_Embed_Coll_Map.class, Embed_Coll_Map.class,
-            EntityA_Embed_Single_Coll.class, Embed_Single_Coll.class, EntityA_Embed.class,
-            EntityA_Embed_Complex.class, A.class, CLEAR_TABLES);
-            sql.clear();
+        setUp(
+                Embed.class,
+                Embed_Coll_Embed.class,
+                Embed_Coll_Integer.class,
+                Embed_Embed.class,
+                Embed_Embed_ToMany.class,
+                Embed_ToMany.class,
+                Embed_ToOne.class,
+                EntityA_Coll_Embed_ToOne.class,
+                EntityA_Coll_String.class,
+                EntityA_Embed_Coll_Embed.class,
+                EntityA_Embed_Coll_Integer.class,
+                EntityA_Embed_Embed.class,
+                EntityA_Embed_Embed_ToMany.class,
+                EntityA_Embed_ToMany.class,
+                EntityA_Embed_ToOne.class,
+                EntityB1.class,
+                EntityA_Coll_Embed_Embed.class,
+                ContactInfo.class,
+                Employee.class,
+                JobInfo.class,
+                LocationDetails.class,
+                ParkingSpot.class,
+                PhoneNumber.class,
+                ProgramManager.class,
+                Department1.class,
+                Employee1.class,
+                Department2.class,
+                Employee2.class,
+                EmployeePK2.class,
+                Department3.class,
+                Employee3.class,
+                EmployeeName3.class,
+                Item1.class,
+                Item2.class,
+                Item3.class,
+                Item4.class,
+                Item5.class,
+                FileName4.class,
+                Company1.class,
+                Company2.class,
+                Division.class,
+                VicePresident.class,
+                EntityA_Embed_MappedToOne.class,
+                Embed_MappedToOne.class,
+                Embed_MappedToOneCascadeDelete.class,
+                EntityA_Embed_MappedToOneCascadeDelete.class,
+                EntityB2.class,
+                Book.class,
+                Listing.class,
+                Seller.class,
+                EntityA_Embed_Coll_Map.class,
+                Embed_Coll_Map.class,
+                EntityA_Embed_Single_Coll.class,
+                Embed_Single_Coll.class,
+                EntityA_Embed.class,
+                EntityA_Embed_Complex.class,
+                A.class,
+                CLEAR_TABLES);
+        sql.clear();
     }
 
     @Test
     void groupByEmbed() {
         EntityManager em = emf.createEntityManager();
         String query[] = {
-                "select KEY(e) from Department3 d join d.emps e group by KEY(e)",
-                "select a.embed from EntityA_Embed_Embed a group by a.embed",
-                "select e from EntityA_Embed_Embed a join a.embed e group by e",
+            "select KEY(e) from Department3 d join d.emps e group by KEY(e)",
+            "select a.embed from EntityA_Embed_Embed a group by a.embed",
+            "select e from EntityA_Embed_Embed a join a.embed e group by e",
         };
         List rs = null;
         for (String s : query) {
@@ -139,8 +176,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
     void keyEmbeddableCompare() {
         EntityManager em = emf.createEntityManager();
         String query[] = {
-                "select o from Company1 c join c.organization o where KEY(o) = ?1",
-                "select d from Department3 d join d.emps e where KEY(e) = ? 1"
+            "select o from Company1 c join c.organization o where KEY(o) = ?1",
+            "select d from Department3 d join d.emps e where KEY(e) = ? 1"
         };
         List rs = null;
         Division d = new Division();
@@ -149,18 +186,18 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EmployeeName3 name = new EmployeeName3("fname1", "lname1");
         for (int i = 0; i < query.length; i++) {
             switch (i) {
-            case 0:
-                // Division is an embeddable as well as an entity, comparison is allowed
-                rs = em.createQuery(query[i]).setParameter(1, d).getResultList();
-                break;
-            case 1:
-                try {
-                    rs = em.createQuery(query[i]).setParameter(1, name).getResultList();
-                    fail("Comparing embeddables should not be allowed");
-                } catch(ArgumentException e) {
-                    // as expected : compare embeddable is not allowed System.out.println(e.getMessage());
-                }
-                break;
+                case 0:
+                    // Division is an embeddable as well as an entity, comparison is allowed
+                    rs = em.createQuery(query[i]).setParameter(1, d).getResultList();
+                    break;
+                case 1:
+                    try {
+                        rs = em.createQuery(query[i]).setParameter(1, name).getResultList();
+                        fail("Comparing embeddables should not be allowed");
+                    } catch (ArgumentException e) {
+                        // as expected : compare embeddable is not allowed System.out.println(e.getMessage());
+                    }
+                    break;
             }
         }
         em.close();
@@ -178,7 +215,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
     void entityAEmbedSingleColl() {
         EntityManager em = emf.createEntityManager();
 
-        //create an EntityA_Embed_Single_Coll and persist it.
+        // create an EntityA_Embed_Single_Coll and persist it.
         EntityA_Embed_Single_Coll eesc = new EntityA_Embed_Single_Coll();
         Embed_Single_Coll esc = new Embed_Single_Coll();
         java.sql.Date date = java.sql.Date.valueOf("2010-10-13");
@@ -190,12 +227,11 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.getTransaction().commit();
         em.close();
 
-        //Now query the recently created EntityA_Embed_Single_Coll.  Without OJ-1793, when you query
-        //the EntityA_Embed_Single_Coll object, the issue of OJ-1793 will occur, regardless of the query
-        //string (even the simplest string will do).
+        // Now query the recently created EntityA_Embed_Single_Coll.  Without OJ-1793, when you query
+        // the EntityA_Embed_Single_Coll object, the issue of OJ-1793 will occur, regardless of the query
+        // string (even the simplest string will do).
         em = emf.createEntityManager();
-        Query query1 = em.createQuery("SELECT e FROM EntityA_Embed_Single_Coll e "
-            + "where e.embed.date = :wheredate");
+        Query query1 = em.createQuery("SELECT e FROM EntityA_Embed_Single_Coll e " + "where e.embed.date = :wheredate");
         query1.setParameter("wheredate", date);
         eesc = (EntityA_Embed_Single_Coll) query1.getSingleResult();
         assertEquals(eesc.getEmbed().getDate().toString(), date.toString());
@@ -220,9 +256,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void queryEntityA_Embed_Coll_Map() {
         EntityManager em = emf.createEntityManager();
         String query[] = {
-                "select e from EntityA_Embed_Coll_Map a join a.embed e " +
-                "join e.mapKeyInteger i where value(i) > 0 ",
-            };
+            "select e from EntityA_Embed_Coll_Map a join a.embed e " + "join e.mapKeyInteger i where value(i) > 0 ",
+        };
         List rs = null;
         for (String s : query) {
             rs = em.createQuery(s).getResultList();
@@ -342,8 +377,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
     }
 
     @Test
-    void embeddableContainingRelationWithGeneratedKey()
-        throws Exception {
+    void embeddableContainingRelationWithGeneratedKey() throws Exception {
         createEmbeddableContainingRelationWithGeneratedKey();
     }
 
@@ -371,8 +405,9 @@ public class TestEmbeddable extends SQLListenerTestCase {
         a.setId(id);
         a.setName("a" + id);
         a.setAge(id);
-        for (int i = 0; i < numBasicTypes; i++)
+        for (int i = 0; i < numBasicTypes; i++) {
             a.addNickName("nickName_" + id + i);
+        }
         a.addCreditRating(EntityA_Coll_String.CreditRating.POOR);
         a.addTimestamp(new Timestamp(System.currentTimeMillis()));
         a.addLob("lob");
@@ -438,8 +473,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.persist(a);
     }
 
-    public Embed_MappedToOne createEmbed_MappedToOne(EntityManager em, int id,
-        EntityA_Embed_MappedToOne a) {
+    public Embed_MappedToOne createEmbed_MappedToOne(EntityManager em, int id, EntityA_Embed_MappedToOne a) {
         Embed_MappedToOne embed = new Embed_MappedToOne();
         embed.setName1("name1");
         embed.setName2("name2");
@@ -466,23 +500,19 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.close();
     }
 
-    public void createEntityA_Embed_MappedToOneCascadeDelete(EntityManager em,
-        int id) {
-        EntityA_Embed_MappedToOneCascadeDelete a =
-            new EntityA_Embed_MappedToOneCascadeDelete();
+    public void createEntityA_Embed_MappedToOneCascadeDelete(EntityManager em, int id) {
+        EntityA_Embed_MappedToOneCascadeDelete a = new EntityA_Embed_MappedToOneCascadeDelete();
         a.setId(id);
         a.setName("a" + id);
         a.setAge(id);
-        Embed_MappedToOneCascadeDelete embed =
-            createEmbed_MappedToOneDeleteCascade(em, id, a);
+        Embed_MappedToOneCascadeDelete embed = createEmbed_MappedToOneDeleteCascade(em, id, a);
         a.setEmbed(embed);
         em.persist(a);
     }
 
     public Embed_MappedToOneCascadeDelete createEmbed_MappedToOneDeleteCascade(
-        EntityManager em, int id, EntityA_Embed_MappedToOneCascadeDelete a) {
-        Embed_MappedToOneCascadeDelete embed =
-            new Embed_MappedToOneCascadeDelete();
+            EntityManager em, int id, EntityA_Embed_MappedToOneCascadeDelete a) {
+        Embed_MappedToOneCascadeDelete embed = new Embed_MappedToOneCascadeDelete();
         embed.setName1("name1");
         embed.setName2("name2");
         embed.setName3("name3");
@@ -507,8 +537,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.commit();
         em.clear();
 
-        EntityA_Embed_MappedToOneCascadeDelete a =
-            em.find(EntityA_Embed_MappedToOneCascadeDelete.class, ID);
+        EntityA_Embed_MappedToOneCascadeDelete a = em.find(EntityA_Embed_MappedToOneCascadeDelete.class, ID);
         assertNotNull(a);
 
         EntityB2 b2 = em.find(EntityB2.class, ID);
@@ -517,14 +546,11 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.close();
     }
 
-    public void updateEntityA_Embed_MappedToOneCascadeDelete(EntityManager em,
-        int id) {
-        EntityA_Embed_MappedToOneCascadeDelete a =
-            em.find(EntityA_Embed_MappedToOneCascadeDelete.class, id);
+    public void updateEntityA_Embed_MappedToOneCascadeDelete(EntityManager em, int id) {
+        EntityA_Embed_MappedToOneCascadeDelete a = em.find(EntityA_Embed_MappedToOneCascadeDelete.class, id);
         a.setName("newa" + id);
         a.setAge(id + 1);
-        Embed_MappedToOneCascadeDelete embed =
-            createEmbed_MappedToOneDeleteCascade(em, id+1, a);
+        Embed_MappedToOneCascadeDelete embed = createEmbed_MappedToOneDeleteCascade(em, id + 1, a);
         a.setEmbed(embed);
     }
 
@@ -547,7 +573,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         a.setName("a" + id);
         a.setAge(id);
         for (int i = 0; i < numEmbeddables; i++) {
-            Embed_ToOne embed = createEmbed_ToOne(em, i+id);
+            Embed_ToOne embed = createEmbed_ToOne(em, i + id);
             a.addEmbed1ToOne(embed);
         }
         em.persist(a);
@@ -591,7 +617,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         return embed;
     }
 
-   /*
+    /*
      * Create EntityA_Embed_Embed_ToMany
      */
     public void createEntityA_Embed_Embed_ToMany() {
@@ -614,8 +640,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.persist(a);
     }
 
-    public Embed_Embed_ToMany createEmbed_Embed_ToMany(EntityManager em,
-            int id) {
+    public Embed_Embed_ToMany createEmbed_Embed_ToMany(EntityManager em, int id) {
         Embed_Embed_ToMany embed = new Embed_Embed_ToMany();
         embed.setIntVal1(1);
         embed.setIntVal2(2);
@@ -648,12 +673,11 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.persist(a);
     }
 
-    public Embed_Coll_Integer createEmbed_Coll_Integer(EntityManager em,
-            int id) {
+    public Embed_Coll_Integer createEmbed_Coll_Integer(EntityManager em, int id) {
         Embed_Coll_Integer embed = new Embed_Coll_Integer();
-        embed.setIntVal1(id*10 + 1);
-        embed.setIntVal2(id*10 + 2);
-        embed.setIntVal3(id*10 + 3);
+        embed.setIntVal1(id * 10 + 1);
+        embed.setIntVal2(id * 10 + 2);
+        embed.setIntVal3(id * 10 + 3);
         for (int i = 0; i < numBasicTypes; i++) {
             embed.addOtherIntVal(id * 100 + i);
         }
@@ -799,8 +823,9 @@ public class TestEmbeddable extends SQLListenerTestCase {
 
     public void createProgramManagers(EntityManager em) {
         empId = 1;
-        for (int i = 0; i < numProgramManagers; i++)
+        for (int i = 0; i < numProgramManagers; i++) {
             createProgramManager(em, pmId++);
+        }
     }
 
     public void createProgramManager(EntityManager em, int id) {
@@ -842,8 +867,9 @@ public class TestEmbeddable extends SQLListenerTestCase {
         location.setParkingSpot(parkingSpot);
         e.setLocationDetails(location);
         parkingSpot.setAssignedTo(e);
-        for (int i = 0; i < numNickNames; i++)
+        for (int i = 0; i < numNickNames; i++) {
             e.addNickName("nickName" + id + i);
+        }
         em.persist(parkingSpot);
         em.persist(e);
         return e;
@@ -899,7 +925,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select p from ParkingSpot p");
         List<ParkingSpot> ps = q.getResultList();
-        for (ParkingSpot p : ps){
+        for (ParkingSpot p : ps) {
             assertParkingSpot(p);
         }
         tran.commit();
@@ -912,7 +938,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select pm from ProgramManager pm");
         List<ProgramManager> pms = q.getResultList();
-        for (ProgramManager pm : pms){
+        for (ProgramManager pm : pms) {
             assertProgramManager(pm);
         }
         tran.commit();
@@ -925,7 +951,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select p from PhoneNumber p");
         List<PhoneNumber> ps = q.getResultList();
-        for (PhoneNumber p : ps){
+        for (PhoneNumber p : ps) {
             assertPhoneNumber(p);
         }
         tran.commit();
@@ -938,15 +964,14 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select e from Employee e");
         List<Employee> es = q.getResultList();
-        for (Employee e : es){
+        for (Employee e : es) {
             assertEmployee(e);
         }
         tran.commit();
         em.clear();
         // test range variable over element collection
         String[] query = {
-            "select e from Employee e, in (e.nickNames) n " +
-                " where n like '%1'",
+            "select e from Employee e, in (e.nickNames) n " + " where n like '%1'",
         };
         for (String s : query) {
             es = em.createQuery(s).getResultList();
@@ -982,7 +1007,6 @@ public class TestEmbeddable extends SQLListenerTestCase {
         ProgramManager pm = e.getJobInfo().getProgramManager();
         Set<String> nickNames = e.getNickNames();
         assertEquals(numNickNames, nickNames.size());
-
     }
 
     public void assertPhoneNumber(PhoneNumber p) {
@@ -1016,7 +1040,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.getTransaction().begin();
         em.remove(a);
         em.getTransaction().commit();
-        //delete cascade
+        // delete cascade
         EntityB1 b = em.find(EntityB1.class, ID);
         assertNull(b);
         em.close();
@@ -1042,9 +1066,11 @@ public class TestEmbeddable extends SQLListenerTestCase {
         PersistenceUnitUtil puu = emf.getPersistenceUnitUtil();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         // do not fetch emb
-        kem.getFetchPlan().resetFetchGroups().removeFetchGroup("default")
-            .addField(EntityA_Embed.class, "name")
-            .addField(EntityA_Embed.class, "age");
+        kem.getFetchPlan()
+                .resetFetchGroups()
+                .removeFetchGroup("default")
+                .addField(EntityA_Embed.class, "name")
+                .addField(EntityA_Embed.class, "age");
         a = em.find(EntityA_Embed.class, ID);
         assertNotNull(a);
         Embed embed = a.getEmbed();
@@ -1058,8 +1084,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Embed_MappedToOne() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Embed_MappedToOne a =
-            em.find(EntityA_Embed_MappedToOne.class, ID);
+        EntityA_Embed_MappedToOne a = em.find(EntityA_Embed_MappedToOne.class, ID);
         checkEntityA_Embed_MappedToOne(a);
         em.close();
     }
@@ -1069,8 +1094,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Coll_Embed_ToOne() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Coll_Embed_ToOne a =
-            em.find(EntityA_Coll_Embed_ToOne.class, ID);
+        EntityA_Coll_Embed_ToOne a = em.find(EntityA_Coll_Embed_ToOne.class, ID);
         checkEntityA_Coll_Embed_ToOne(a);
         em.close();
     }
@@ -1090,8 +1114,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Embed_Embed_ToMany() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Embed_Embed_ToMany a =
-            em.find(EntityA_Embed_Embed_ToMany.class, ID);
+        EntityA_Embed_Embed_ToMany a = em.find(EntityA_Embed_Embed_ToMany.class, ID);
         checkEntityA_Embed_Embed_ToMany(a);
         em.close();
     }
@@ -1101,8 +1124,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Embed_Coll_Integer() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Embed_Coll_Integer a =
-            em.find(EntityA_Embed_Coll_Integer.class, ID);
+        EntityA_Embed_Coll_Integer a = em.find(EntityA_Embed_Coll_Integer.class, ID);
         checkEntityA_Embed_Coll_Integer(a);
         em.close();
     }
@@ -1122,8 +1144,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Coll_Embed_Embed() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Coll_Embed_Embed a =
-            em.find(EntityA_Coll_Embed_Embed.class, ID);
+        EntityA_Coll_Embed_Embed a = em.find(EntityA_Coll_Embed_Embed.class, ID);
         checkEntityA_Coll_Embed_Embed(a);
 
         em.clear();
@@ -1140,8 +1161,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
      */
     public void findEntityA_Embed_Coll_Embed() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Embed_Coll_Embed a =
-            em.find(EntityA_Embed_Coll_Embed.class, ID);
+        EntityA_Embed_Coll_Embed a = em.find(EntityA_Embed_Coll_Embed.class, ID);
         checkEntityA_Embed_Coll_Embed(a);
         em.close();
     }
@@ -1154,14 +1174,16 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Set<String> nickNames = a.getNickNames();
-        for (String nickName : nickNames)
+        for (String nickName : nickNames) {
             assertEquals("nickName_" + id + "0", nickName);
+        }
         List<EntityA_Coll_String.CreditRating> cr = a.getCreditRating();
-        for (EntityA_Coll_String.CreditRating c : cr)
+        for (EntityA_Coll_String.CreditRating c : cr) {
             assertEquals("POOR", c.toString());
+        }
     }
 
     /*
@@ -1172,7 +1194,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_ToOne embed = a.getEmbed();
         checkEmbed_ToOne(embed);
@@ -1186,7 +1208,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_MappedToOne embed = a.getEmbed();
         checkEmbed_MappedToOne(embed);
@@ -1200,11 +1222,12 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Set<Embed_ToOne> embeds = a.getEmbed1ToOnes();
-        for (Embed_ToOne embed : embeds)
+        for (Embed_ToOne embed : embeds) {
             checkEmbed_ToOne(embed);
+        }
     }
 
     public void checkEmbed_ToOne(Embed_ToOne embed) {
@@ -1239,7 +1262,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_ToMany embed = a.getEmbed();
         checkEmbed_ToMany(embed);
@@ -1267,7 +1290,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_Embed_ToMany embed = a.getEmbed();
         checkEmbed_Embed_ToMany(embed);
@@ -1292,7 +1315,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_Coll_Integer embed = a.getEmbed();
         checkEmbed_Integers(embed);
@@ -1319,7 +1342,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_Embed embed = a.getEmbed();
         checkEmbed_Embed(embed);
@@ -1353,11 +1376,12 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         List<Embed_Embed> embeds = a.getEmbeds();
-        for (Embed_Embed embed : embeds)
+        for (Embed_Embed embed : embeds) {
             checkEmbed_Embed(embed);
+        }
     }
 
     /*
@@ -1368,7 +1392,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Embed_Coll_Embed embed = a.getEmbed();
         checkEmbed_Coll_Embed(embed);
@@ -1382,8 +1406,9 @@ public class TestEmbeddable extends SQLListenerTestCase {
         assertEquals(12, intVal2);
         assertEquals(13, intVal3);
         List<Embed> embeds = embed.getEmbeds();
-        for (Embed embed1 : embeds)
+        for (Embed embed1 : embeds) {
             checkEmbed(embed1);
+        }
     }
 
     /*
@@ -1392,51 +1417,40 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void queryEntityA_Coll_String() {
         EntityManager em = emf.createEntityManager();
         String[] query = {
-            "select e from " +
-                " EntityA_Coll_String a " +
-                " , in (a.nickNames) e order by a.id",
-            "select e from " +
-                " EntityA_Coll_String a " +
-                " , in (a.nickNames) e order by a.id",
-            "select e from " +
-                " EntityA_Coll_String a " +
-                " , in (a.nickNames) e order by e",
-            "select a from " +
-                " EntityA_Coll_String a " +
-                " WHERE a.nickNames IS EMPTY order by a",
-            "select a from " +
-                " EntityA_Coll_String a " +
-                " WHERE exists (select n from EntityA_Coll_String a, " +
-                " in (a.nickNames) n where n like '%1') " +
-                " order by a",
+            "select e from " + " EntityA_Coll_String a " + " , in (a.nickNames) e order by a.id",
+            "select e from " + " EntityA_Coll_String a " + " , in (a.nickNames) e order by a.id",
+            "select e from " + " EntityA_Coll_String a " + " , in (a.nickNames) e order by e",
+            "select a from " + " EntityA_Coll_String a " + " WHERE a.nickNames IS EMPTY order by a",
+            "select a from " + " EntityA_Coll_String a "
+                    + " WHERE exists (select n from EntityA_Coll_String a, "
+                    + " in (a.nickNames) n where n like '%1') "
+                    + " order by a",
         };
         List rs = null;
         for (int i = 0; i < query.length; i++) {
             rs = em.createQuery(query[i]).getResultList();
             switch (i) {
-            case 0:
-            case 1:
-            case 2:
-                assertTrue(rs.size() > 0);
-                Object obj = rs.get(0);
-                assertInstanceOf(String.class, obj);
-                break;
-            case 3:
-            case 4:
-                assertEquals(0, rs.size());
+                case 0:
+                case 1:
+                case 2:
+                    assertTrue(rs.size() > 0);
+                    Object obj = rs.get(0);
+                    assertInstanceOf(String.class, obj);
+                    break;
+                case 3:
+                case 4:
+                    assertEquals(0, rs.size());
             }
             em.clear();
         }
 
         String[] queryWithParameters = {
-                "select b.name from " +
-                    "EntityB1 b " +
-                    "WHERE b.id in " +
-                    "(select a.id FROM EntityA_Coll_String a where ?1 MEMBER OF a.nickNames)",
-                "select b.name from " +
-                    "EntityB1 b " +
-                    "WHERE b.id not in " +
-                    "(select a.id FROM EntityA_Coll_String a where ?1 MEMBER OF a.nickNames)"
+            "select b.name from " + "EntityB1 b "
+                    + "WHERE b.id in "
+                    + "(select a.id FROM EntityA_Coll_String a where ?1 MEMBER OF a.nickNames)",
+            "select b.name from " + "EntityB1 b "
+                    + "WHERE b.id not in "
+                    + "(select a.id FROM EntityA_Coll_String a where ?1 MEMBER OF a.nickNames)"
         };
 
         for (int i = 0; i < queryWithParameters.length; i++) {
@@ -1444,13 +1458,13 @@ public class TestEmbeddable extends SQLListenerTestCase {
             q1.setParameter(1, "nickName_10");
             rs = q1.getResultList();
             switch (i) {
-            case 0:
-                String obj = (String)rs.get(0);
-                assertEquals("b1", obj);
-                break;
-            case 1:
-                assertEquals(0, rs.size());
-                break;
+                case 0:
+                    String obj = (String) rs.get(0);
+                    assertEquals("b1", obj);
+                    break;
+                case 1:
+                    assertEquals(0, rs.size());
+                    break;
             }
         }
 
@@ -1472,24 +1486,16 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object
         String[] query = {
-            "select a.embed from " +
-                " EntityA_Embed_ToOne a ",
-            "select a.embed from " +
-                " EntityA_Embed_ToOne a ",
-            "select e from EntityA_Embed_ToOne a " +
-                " join a.embed e join e.b b where e.b.id > 0 order by a.id",
-            "select e from EntityA_Embed_ToOne a " +
-                " join a.embed e join e.b b where e.b.id > 0 order by a.id",
-            "select a.embed from " +
-                " EntityA_Embed_ToOne a ORDER BY a.embed",
-            "select a.embed from " +
-                " EntityA_Embed_ToOne a WHERE a.embed.b IS NOT NULL " +
-                " ORDER BY a.embed",
-            "select a.embed from " +
-                " EntityA_Embed_ToOne a WHERE exists " +
-                " (select a from EntityA_Embed_ToOne a " +
-                " where a.embed.b IS NOT NULL) " +
-                " ORDER BY a.embed",
+            "select a.embed from " + " EntityA_Embed_ToOne a ",
+            "select a.embed from " + " EntityA_Embed_ToOne a ",
+            "select e from EntityA_Embed_ToOne a " + " join a.embed e join e.b b where e.b.id > 0 order by a.id",
+            "select e from EntityA_Embed_ToOne a " + " join a.embed e join e.b b where e.b.id > 0 order by a.id",
+            "select a.embed from " + " EntityA_Embed_ToOne a ORDER BY a.embed",
+            "select a.embed from " + " EntityA_Embed_ToOne a WHERE a.embed.b IS NOT NULL " + " ORDER BY a.embed",
+            "select a.embed from " + " EntityA_Embed_ToOne a WHERE exists "
+                    + " (select a from EntityA_Embed_ToOne a "
+                    + " where a.embed.b IS NOT NULL) "
+                    + " ORDER BY a.embed",
         };
         for (String s : query) {
             List<Object[]> rs = null;
@@ -1518,19 +1524,15 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object
         String[] query = {
-            "select a.embed from " +
-                " EntityA_Embed_MappedToOne a ",
-            "select e from EntityA_Embed_MappedToOne a " +
-                " join a.embed e join e.bm bm where e.bm.id > 0 order by a.id",
-            "select a.embed as e from " +
-                " EntityA_Embed_MappedToOne a ORDER BY e",
-            "select a.embed from " +
-                " EntityA_Embed_MappedToOne a WHERE a.embed.bm IS NOT NULL",
-            "select a.embed from " +
-                " EntityA_Embed_MappedToOne a " +
-                " WHERE exists " +
-                " (select a from EntityA_Embed_MappedToOne a " +
-                " where a.embed.bm IS NOT NULL)",
+            "select a.embed from " + " EntityA_Embed_MappedToOne a ",
+            "select e from EntityA_Embed_MappedToOne a "
+                    + " join a.embed e join e.bm bm where e.bm.id > 0 order by a.id",
+            "select a.embed as e from " + " EntityA_Embed_MappedToOne a ORDER BY e",
+            "select a.embed from " + " EntityA_Embed_MappedToOne a WHERE a.embed.bm IS NOT NULL",
+            "select a.embed from " + " EntityA_Embed_MappedToOne a "
+                    + " WHERE exists "
+                    + " (select a from EntityA_Embed_MappedToOne a "
+                    + " where a.embed.bm IS NOT NULL)",
         };
         for (String value : query) {
             List<Object[]> rs = null;
@@ -1543,24 +1545,21 @@ public class TestEmbeddable extends SQLListenerTestCase {
         }
         String[] query2 = {
             // embeddable in conditional expression should fail
-            "select a.embed from " +
-                " EntityA_Embed_MappedToOne a " +
-                " WHERE exists " +
-                " (select e from EntityA_Embed_MappedToOne a" +
-                " join a.embed e " +
-                " where e.bm IS NOT NULL)",
-            "select a.embed from " +
-                " EntityA_Embed_MappedToOne a " +
-                " WHERE exists " +
-                " (select a.embed from EntityA_Embed_MappedToOne a " +
-                " where a.embed.bm IS NOT NULL)",
+            "select a.embed from " + " EntityA_Embed_MappedToOne a "
+                    + " WHERE exists "
+                    + " (select e from EntityA_Embed_MappedToOne a"
+                    + " join a.embed e "
+                    + " where e.bm IS NOT NULL)",
+            "select a.embed from " + " EntityA_Embed_MappedToOne a "
+                    + " WHERE exists "
+                    + " (select a.embed from EntityA_Embed_MappedToOne a "
+                    + " where a.embed.bm IS NOT NULL)",
         };
         for (String s : query2) {
             List<Object[]> rs = null;
             try {
                 rs = em.createQuery(s).getResultList();
-            }
-            catch (ArgumentException e) {
+            } catch (ArgumentException e) {
                 // as expected
             }
         }
@@ -1583,25 +1582,19 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object from element collection
         String[] query = {
-            "select e, e.b from " +
-                " EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e order by e.name1",
-            "select e, a.id from EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.b.id > 0 order by a.id",
-            "select e, e.b.id  from " +
-                " EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.name1 like '%1'" +
-                " order by e.name3",
-            "select e, e.b.id  from " +
-                " EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.name1 like '%1'" +
-                " order by e",
-            "select e, e.b.id  from " +
-                " EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.name1 like '%1' and" +
-                " a.embed1s IS NOT EMPTY and " +
-                " e.b IS NOT NULL " +
-                " order by e",
+            "select e, e.b from " + " EntityA_Coll_Embed_ToOne a " + " , in (a.embed1s) e order by e.name1",
+            "select e, a.id from EntityA_Coll_Embed_ToOne a " + " , in (a.embed1s) e where e.b.id > 0 order by a.id",
+            "select e, e.b.id  from " + " EntityA_Coll_Embed_ToOne a "
+                    + " , in (a.embed1s) e where e.name1 like '%1'"
+                    + " order by e.name3",
+            "select e, e.b.id  from " + " EntityA_Coll_Embed_ToOne a "
+                    + " , in (a.embed1s) e where e.name1 like '%1'"
+                    + " order by e",
+            "select e, e.b.id  from " + " EntityA_Coll_Embed_ToOne a "
+                    + " , in (a.embed1s) e where e.name1 like '%1' and"
+                    + " a.embed1s IS NOT EMPTY and "
+                    + " e.b IS NOT NULL "
+                    + " order by e",
             // the following query works in DB2 but not in Derby:
             // because Derby subquery is only allowed to
             // return a single column.
@@ -1623,12 +1616,13 @@ public class TestEmbeddable extends SQLListenerTestCase {
             assertInstanceOf(Embed_ToOne.class, obj);
             assertTrue(((Embed_ToOne) obj).getEntityB() != null);
             switch (i) {
-            case 0:
-                Object b = ((Object[]) rs.get(0))[1];
-                assertInstanceOf(EntityB1.class, b);
-                assertEquals(((EntityB1) b).getId(),
-                    ((Embed_ToOne) obj).getEntityB().getId());
-                break;
+                case 0:
+                    Object b = ((Object[]) rs.get(0))[1];
+                    assertInstanceOf(EntityB1.class, b);
+                    assertEquals(
+                            ((EntityB1) b).getId(),
+                            ((Embed_ToOne) obj).getEntityB().getId());
+                    break;
             }
             em.clear();
         }
@@ -1652,45 +1646,39 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String query[] = {
             "select a.embed from EntityA_Embed_ToMany a",
             "select e from EntityA_Embed_ToMany a join a.embed e",
-            "select b from EntityA_Embed_ToMany a join a.embed.bs" +
-                " b",
-            "select e from EntityA_Embed_ToMany a join a.embed e " +
-                " where e.name1 like '%1'",
+            "select b from EntityA_Embed_ToMany a join a.embed.bs" + " b",
+            "select e from EntityA_Embed_ToMany a join a.embed e " + " where e.name1 like '%1'",
             "select a.embed from EntityA_Embed_ToMany a ORDER BY a.embed",
             "select e from EntityA_Embed_ToMany a join a.embed e ORDER BY e",
-            "select b from EntityA_Embed_ToMany a join a.embed.bs" +
-                " b ORDER BY b",
-            "select e from EntityA_Embed_ToMany a join a.embed e " +
-                " WHERE e.bs IS NOT EMPTY ORDER BY e",
-            "select a from EntityA_Embed_ToMany a " +
-                " WHERE exists (select a from EntityA_Embed_ToMany a" +
-                " where a.embed.bs IS NOT EMPTY) ORDER BY a",
-            "select a from EntityA_Embed_ToMany a " +
-                " WHERE exists (select a from EntityA_Embed_ToMany a" +
-                " where a.embed.bs IS NOT EMPTY) ORDER BY a",
-            };
+            "select b from EntityA_Embed_ToMany a join a.embed.bs" + " b ORDER BY b",
+            "select e from EntityA_Embed_ToMany a join a.embed e " + " WHERE e.bs IS NOT EMPTY ORDER BY e",
+            "select a from EntityA_Embed_ToMany a " + " WHERE exists (select a from EntityA_Embed_ToMany a"
+                    + " where a.embed.bs IS NOT EMPTY) ORDER BY a",
+            "select a from EntityA_Embed_ToMany a " + " WHERE exists (select a from EntityA_Embed_ToMany a"
+                    + " where a.embed.bs IS NOT EMPTY) ORDER BY a",
+        };
         List rs = null;
         for (int i = 0; i < query.length; i++) {
             rs = em.createQuery(query[i]).getResultList();
             assertTrue(rs.size() > 0);
             Object obj = rs.get(0);
             switch (i) {
-            case 0:
-            case 1:
-            case 4:
-            case 5:
-            case 7:
-                assertInstanceOf(Embed_ToMany.class, obj);
-                assertTrue(((Embed_ToMany) obj).getEntityBs().size() > 0);
-                break;
-            case 2:
-            case 6:
-                assertInstanceOf(EntityB1.class, obj);
-                break;
-            case 8:
-            case 9:
-                assertInstanceOf(EntityA_Embed_ToMany.class, obj);
-                break;
+                case 0:
+                case 1:
+                case 4:
+                case 5:
+                case 7:
+                    assertInstanceOf(Embed_ToMany.class, obj);
+                    assertTrue(((Embed_ToMany) obj).getEntityBs().size() > 0);
+                    break;
+                case 2:
+                case 6:
+                    assertInstanceOf(EntityB1.class, obj);
+                    break;
+                case 8:
+                case 9:
+                    assertInstanceOf(EntityA_Embed_ToMany.class, obj);
+                    break;
             }
             em.clear();
         }
@@ -1713,27 +1701,19 @@ public class TestEmbeddable extends SQLListenerTestCase {
         // test select embeddable
         String query[] = {
             "select a.embed from EntityA_Embed_Embed_ToMany a",
-            "select a.embed from EntityA_Embed_Embed_ToMany a" +
-                " where a.embed.embed.name1 like '%1' ",
+            "select a.embed from EntityA_Embed_Embed_ToMany a" + " where a.embed.embed.name1 like '%1' ",
             "select a.embed.embed from EntityA_Embed_Embed_ToMany a",
-            "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs" +
-                " b",
-            "select a.embed.embed from EntityA_Embed_Embed_ToMany a " +
-                " where a.embed.embed.name1 like '%1'",
-            "select e2 from EntityA_Embed_Embed_ToMany a " +
-                " left join a.embed e1 left join e1.embed e2",
-            "select e2 from EntityA_Embed_Embed_ToMany a " +
-                " join a.embed e1 join e1.embed e2",
+            "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs" + " b",
+            "select a.embed.embed from EntityA_Embed_Embed_ToMany a " + " where a.embed.embed.name1 like '%1'",
+            "select e2 from EntityA_Embed_Embed_ToMany a " + " left join a.embed e1 left join e1.embed e2",
+            "select e2 from EntityA_Embed_Embed_ToMany a " + " join a.embed e1 join e1.embed e2",
             "select a.embed as e from EntityA_Embed_Embed_ToMany a ORDER BY e",
-            "select a.embed.embed as e from EntityA_Embed_Embed_ToMany a " +
-                " where a.embed.embed.name1 like '%1' ORDER BY e",
-            "select a.embed from EntityA_Embed_Embed_ToMany a " +
-                " where a.embed.embed.bs IS NOT EMPTY",
-            "select a.embed from EntityA_Embed_Embed_ToMany a " +
-                " where exists (select a.embed.embed.bs from " +
-                " EntityA_Embed_Embed_ToMany a)",
-            "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs" +
-                " b",
+            "select a.embed.embed as e from EntityA_Embed_Embed_ToMany a "
+                    + " where a.embed.embed.name1 like '%1' ORDER BY e",
+            "select a.embed from EntityA_Embed_Embed_ToMany a " + " where a.embed.embed.bs IS NOT EMPTY",
+            "select a.embed from EntityA_Embed_Embed_ToMany a " + " where exists (select a.embed.embed.bs from "
+                    + " EntityA_Embed_Embed_ToMany a)",
+            "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs" + " b",
         };
         List rs = null;
         for (int i = 0; i < query.length; i++) {
@@ -1741,27 +1721,27 @@ public class TestEmbeddable extends SQLListenerTestCase {
             assertTrue(rs.size() > 0);
             Object obj = rs.get(0);
             switch (i) {
-            case 0:
-            case 1:
-            case 7:
-            case 9:
-            case 10:
-                assertInstanceOf(Embed_Embed_ToMany.class, obj);
-                assertTrue(((Embed_Embed_ToMany) obj).getEmbed().getEntityBs().
-                    size() > 0);
-                break;
-            case 2:
-            case 4:
-            case 5:
-            case 6:
-            case 8:
-                assertInstanceOf(Embed_ToMany.class, obj);
-                assertTrue(((Embed_ToMany) obj).getEntityBs().size() > 0);
-                break;
-            case 3:
-            case 11:
-                assertInstanceOf(EntityB1.class, obj);
-                break;
+                case 0:
+                case 1:
+                case 7:
+                case 9:
+                case 10:
+                    assertInstanceOf(Embed_Embed_ToMany.class, obj);
+                    assertTrue(
+                            ((Embed_Embed_ToMany) obj).getEmbed().getEntityBs().size() > 0);
+                    break;
+                case 2:
+                case 4:
+                case 5:
+                case 6:
+                case 8:
+                    assertInstanceOf(Embed_ToMany.class, obj);
+                    assertTrue(((Embed_ToMany) obj).getEntityBs().size() > 0);
+                    break;
+                case 3:
+                case 11:
+                    assertInstanceOf(EntityB1.class, obj);
+                    break;
             }
             em.clear();
         }
@@ -1783,35 +1763,26 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object from element collection in embeddable object
         String[] query = {
-            "select e, a.id from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by e",
-            "select e, a.id from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by e",
-            "select e, a.id from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by a.id",
-            "select e, a.embed.intVal1 from EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by a.id",
-            "select e, a.embed.intVal2 from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by e",
-            "select e, a.embed.intVal2 from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e " +
-                " WHERE a.embed.otherIntVals IS NOT EMPTY order by e",
-            "select e, a.embed.intVal2 from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e " +
-                " WHERE exists (select a from " +
-                " EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e " +
-                " where e > 0) order by e",
-            "select e, a0.intVal2 from EntityA_Embed_Coll_Integer a " +
-                "JOIN a.embed a0 JOIN a0.otherIntVals e WHERE exists (select a from " +
-                " EntityA_Embed_Coll_Integer a JOIN a.embed a0 JOIN a0.otherIntVals e " +
-                " where e > 0) order by e",
+            "select e, a.id from " + " EntityA_Embed_Coll_Integer a " + " , in (a.embed.otherIntVals) e order by e",
+            "select e, a.id from " + " EntityA_Embed_Coll_Integer a " + " , in (a.embed.otherIntVals) e order by e",
+            "select e, a.id from " + " EntityA_Embed_Coll_Integer a " + " , in (a.embed.otherIntVals) e order by a.id",
+            "select e, a.embed.intVal1 from EntityA_Embed_Coll_Integer a "
+                    + " , in (a.embed.otherIntVals) e order by a.id",
+            "select e, a.embed.intVal2 from " + " EntityA_Embed_Coll_Integer a "
+                    + " , in (a.embed.otherIntVals) e order by e",
+            "select e, a.embed.intVal2 from " + " EntityA_Embed_Coll_Integer a "
+                    + " , in (a.embed.otherIntVals) e "
+                    + " WHERE a.embed.otherIntVals IS NOT EMPTY order by e",
+            "select e, a.embed.intVal2 from " + " EntityA_Embed_Coll_Integer a "
+                    + " , in (a.embed.otherIntVals) e "
+                    + " WHERE exists (select a from "
+                    + " EntityA_Embed_Coll_Integer a "
+                    + " , in (a.embed.otherIntVals) e "
+                    + " where e > 0) order by e",
+            "select e, a0.intVal2 from EntityA_Embed_Coll_Integer a "
+                    + "JOIN a.embed a0 JOIN a0.otherIntVals e WHERE exists (select a from "
+                    + " EntityA_Embed_Coll_Integer a JOIN a.embed a0 JOIN a0.otherIntVals e "
+                    + " where e > 0) order by e",
         };
         List<Object[]> rs = null;
         for (String s : query) {
@@ -1845,32 +1816,30 @@ public class TestEmbeddable extends SQLListenerTestCase {
             "select a.embed as e from EntityA_Embed_Embed a ORDER BY e",
         };
         String query2[] = {
-            "select a.embed from EntityA_Embed_Embed a WHERE a.embed.embed " +
-                " IS NOT NULL",
-            "select a.embed from EntityA_Embed_Embed a " + " WHERE exists " +
-                " (select a.embed.embed from EntityA_Embed_Embed a" +
-                " where a.embed IS NOT NULL) ",
+            "select a.embed from EntityA_Embed_Embed a WHERE a.embed.embed " + " IS NOT NULL",
+            "select a.embed from EntityA_Embed_Embed a " + " WHERE exists "
+                    + " (select a.embed.embed from EntityA_Embed_Embed a"
+                    + " where a.embed IS NOT NULL) ",
         };
         List rs = null;
         for (int i = 0; i < query.length; i++) {
             rs = em.createQuery(query[i]).getResultList();
             assertTrue(rs.size() > 0);
             switch (i) {
-            case 0:
-            case 2:
-                assertInstanceOf(Embed_Embed.class, rs.get(0));
-                break;
-            case 1:
-                assertInstanceOf(Embed.class, rs.get(0));
-                break;
+                case 0:
+                case 2:
+                    assertInstanceOf(Embed_Embed.class, rs.get(0));
+                    break;
+                case 1:
+                    assertInstanceOf(Embed.class, rs.get(0));
+                    break;
             }
             em.clear();
         }
         for (String s : query2) {
             try {
                 rs = em.createQuery(s).getResultList();
-            }
-            catch (ArgumentException e) {
+            } catch (ArgumentException e) {
                 // as expected: comparison over embedded object is not allowed
             }
         }
@@ -1892,20 +1861,15 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object from element collection
         String[] query = {
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e order by e.intVal3",
-            "select e, a.id from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e order by a.id",
-            "select e, a.id from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e order by e desc",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE a.embeds IS NOT EMPTY " +
-                " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e order by e.intVal3",
+            "select e, a.id from EntityA_Coll_Embed_Embed a " + " , in (a.embeds) e order by a.id",
+            "select e, a.id from EntityA_Coll_Embed_Embed a " + " , in (a.embeds) e order by e desc",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE a.embeds IS NOT EMPTY "
+                    + " order by e.intVal3",
             // the following query works in DB2 but not in Derby,
             // because Derby subquery is only allowed to
             // return a single column.
@@ -1918,92 +1882,77 @@ public class TestEmbeddable extends SQLListenerTestCase {
             */
         };
         String[] query2 = {
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 <= SOME " +
-                " (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 <= SOME "
+                    + " (select e2.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                    + " order by e.intVal3",
             // non-corelated subquery:
             // Fixed in OPENJPA-1185: known problem in table alias resolution for subquery
             //       the genarated SQL subquery should be non-corelated,
             //       but generated corelated subquery.
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ANY (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ALL (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 <= SOME " +
-                " (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 > ALL (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) " +
-                " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ANY (select e.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ALL (select e.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 <= SOME "
+                    + " (select e.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 > ALL (select e.intVal2 "
+                    + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) "
+                    + " order by e.intVal3",
             // corelated subquery:
             // Fixed in OPENJPA-1185: known problem in table alias resolution for subquery
             //       the genarated SQL subquery should be corelated,
             //       but generated non-corelated subquery.
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 " +
-                " from in(a.embeds) e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 " +
-                " from a.embeds e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 <= SOME " +
-                " (select e2.intVal2 " +
-                " from in(a.embeds) e2) " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 " +
-                " from a.embeds e2) " +
-                " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 "
+                    + " from in(a.embeds) e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 "
+                    + " from a.embeds e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 <= SOME "
+                    + " (select e2.intVal2 "
+                    + " from in(a.embeds) e2) "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 "
+                    + " from a.embeds e2) "
+                    + " order by e.intVal3",
         };
         String[] query3 = {
             // query with parameter of embeddable object
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE ?1 MEMBER OF a.embeds " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " left join a.embeds e WHERE ?1 MEMBER OF a.embeds " +
-                " order by e.intVal3",
-            "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE ?1 = e " +
-                " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE ?1 MEMBER OF a.embeds "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " left join a.embeds e WHERE ?1 MEMBER OF a.embeds "
+                    + " order by e.intVal3",
+            "select e, e.intVal1, e.embed.intVal2 from " + " EntityA_Coll_Embed_Embed a "
+                    + " , in (a.embeds) e WHERE ?1 = e "
+                    + " order by e.intVal3",
         };
 
         List rs = null;
@@ -2024,8 +1973,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         for (String s : query3) {
             try {
                 rs = em.createQuery(s).setParameter(1, obj).getResultList();
-            }
-            catch (ArgumentException e) {
+            } catch (ArgumentException e) {
                 // as expected: comparison over embedded object is not allowed
             }
         }
@@ -2050,41 +1998,33 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         // test select embed object from element collection in embeddable object
         String[] query = {
-            "select e, e.intVal1, e.intVal2 from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by e",
-            "select e, e.intVal1 from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by e.intVal3",
-            "select e, a.id from EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by a.id",
-            "select e, e.intVal1, e.intVal2 from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by e.intVal3",
-            "select e, e.intVal1, e.intVal2 from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e where a.embed.embeds IS NOT EMPTY" +
-                " order by e",
-            "select e, e.intVal1, e.intVal2 from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e where exists (select e.intVal1 " +
-                " from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e " +
-                " where e.intVal2 = 105) " +
-                " order by e",
-            "select e, a from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e " +
-                " where e.intVal1 = SOME " +
-                " (select e2.intVal1 from " +
-                " EntityA_Embed_Coll_Embed a2 " +
-                " , in (a2.embed.embeds) e2) " +
-                " order by e",
+            "select e, e.intVal1, e.intVal2 from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e order by e",
+            "select e, e.intVal1 from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e order by e.intVal3",
+            "select e, a.id from EntityA_Embed_Coll_Embed a " + " , in (a.embed.embeds) e order by a.id",
+            "select e, e.intVal1, e.intVal2 from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e order by e.intVal3",
+            "select e, e.intVal1, e.intVal2 from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e where a.embed.embeds IS NOT EMPTY"
+                    + " order by e",
+            "select e, e.intVal1, e.intVal2 from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e where exists (select e.intVal1 "
+                    + " from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e "
+                    + " where e.intVal2 = 105) "
+                    + " order by e",
+            "select e, a from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e "
+                    + " where e.intVal1 = SOME "
+                    + " (select e2.intVal1 from "
+                    + " EntityA_Embed_Coll_Embed a2 "
+                    + " , in (a2.embed.embeds) e2) "
+                    + " order by e",
         };
         String[] query2 = {
-            "select e, a from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e " +
-                " where e = ?1 order by e",
+            "select e, a from " + " EntityA_Embed_Coll_Embed a "
+                    + " , in (a.embed.embeds) e "
+                    + " where e = ?1 order by e",
         };
         List<Object[]> rs = null;
         EntityA_Embed_Coll_Embed ea = null;
@@ -2094,26 +2034,22 @@ public class TestEmbeddable extends SQLListenerTestCase {
             assertTrue(rs.size() > 0);
             obj = ((Object[]) rs.get(0))[0];
             assertInstanceOf(Embed.class, obj);
-            if (i == query.length-1)
+            if (i == query.length - 1) {
                 ea = (EntityA_Embed_Coll_Embed) ((Object[]) rs.get(0))[1];
+            }
         }
 
         for (String s : query2) {
             try {
-                rs = em.createQuery(s).
-                        setParameter(1, (Embed) obj).
-                        getResultList();
-            }
-            catch (ArgumentException e) {
+                rs = em.createQuery(s).setParameter(1, (Embed) obj).getResultList();
+            } catch (ArgumentException e) {
                 // expected exception: comparison over embedded object is not allowed
             }
         }
         try {
-            rs = em.createQuery("select a from " +
-                " EntityA_Embed_Coll_Embed a " +
-                " where a.embed = ?1 order by e").
-                setParameter(1, ea.getEmbed()).
-                getResultList();
+            rs = em.createQuery("select a from " + " EntityA_Embed_Coll_Embed a " + " where a.embed = ?1 order by e")
+                    .setParameter(1, ea.getEmbed())
+                    .getResultList();
         } catch (ArgumentException e) {
             // expected exception: comparison over embedded object is not allowed
         }
@@ -2133,12 +2069,15 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void createObjMapKey() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment1(em, deptId++);
-        for (int i = 0; i < numDepartments; i++)
+        }
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment2(em, deptId++);
-        for (int i = 0; i < numDepartments; i++)
+        }
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment3(em, deptId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -2173,8 +2112,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
         item.setId(1);
         long ts = System.currentTimeMillis();
         Timestamp ts1 = new Timestamp(ts);
-        Timestamp ts2 = new Timestamp(ts+1000000);
-        Timestamp ts3 = new Timestamp(ts+2000000);
+        Timestamp ts2 = new Timestamp(ts + 1000000);
+        Timestamp ts3 = new Timestamp(ts + 2000000);
 
         FileName4 fileName1 = new FileName4("file" + 1, "file" + 1);
         item.addImage(ts1, fileName1);
@@ -2195,16 +2134,21 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void createObjMapKeyClass() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numItems; i++)
+        for (int i = 0; i < numItems; i++) {
             createItem1(em, itemId++);
-        for (int i = 0; i < numItems; i++)
+        }
+        for (int i = 0; i < numItems; i++) {
             createItem2(em, itemId++);
-        for (int i = 0; i < numItems; i++)
+        }
+        for (int i = 0; i < numItems; i++) {
             createItem3(em, itemId++);
-        for (int i = 0; i < numCompany; i++)
+        }
+        for (int i = 0; i < numCompany; i++) {
             createCompany1(em, compId++);
-        for (int i = 0; i < numCompany; i++)
+        }
+        for (int i = 0; i < numCompany; i++) {
             createCompany2(em, compId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -2298,7 +2242,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         Map emps = new HashMap();
         for (int i = 0; i < numEmployeesPerDept; i++) {
             Employee1 e = createEmployee1(em, empId++);
-            //d.addEmployee1(e);
+            // d.addEmployee1(e);
             emps.put(e.getEmpId(), e);
             e.setDepartment(d);
             em.persist(e);
@@ -2380,7 +2324,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void assertDepartment1(Department1 d) {
         int id = d.getDeptId();
         Map<Integer, Employee1> es = d.getEmpMap();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set keys = es.keySet();
         for (Object obj : keys) {
             Integer empId = (Integer) obj;
@@ -2392,7 +2336,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void assertDepartment2(Department2 d) {
         int id = d.getDeptId();
         Map<EmployeePK2, Employee2> es = d.getEmpMap();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set<EmployeePK2> keys = es.keySet();
         for (EmployeePK2 pk : keys) {
             Employee2 e = es.get(pk);
@@ -2403,7 +2347,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void assertDepartment3(Department3 d) {
         int id = d.getDeptId();
         Map<EmployeeName3, Employee3> es = d.getEmployees();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set<EmployeeName3> keys = es.keySet();
         for (EmployeeName3 key : keys) {
             Employee3 e = es.get(key);
@@ -2440,37 +2384,33 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select d from Department1 d");
         List<Department1> ds1 = q1.getResultList();
-        for (Department1 d : ds1){
+        for (Department1 d : ds1) {
             assertDepartment1(d);
         }
 
         Query q2 = em.createQuery("select d from Department2 d");
         List<Department2> ds2 = q2.getResultList();
-        for (Department2 d : ds2){
+        for (Department2 d : ds2) {
             assertDepartment2(d);
         }
 
         Query q3 = em.createQuery("select d from Department3 d");
         List<Department3> ds3 = q3.getResultList();
-        for (Department3 d : ds3){
+        for (Department3 d : ds3) {
             assertDepartment3(d);
         }
 
         tran.commit();
 
         String query[] = {
-            "select d from Department1 d join d.empMap e " +
-                " where KEY(e) > 1 order by d",
-            "select d from Department1 d join d.empMap e" +
-                " where d.deptId = KEY(e) order by d",
-            "select d from Department1 d " +
-                " where d.deptId < ANY " +
-                " (select KEY(e) from in(d.empMap) e) " +
-                " order by d",
-            "select d from Department1 d " +
-                " where d.deptId < SOME " +
-                " (select KEY(e) from Department1 d1, in(d1.empMap) e) " +
-                " order by d",
+            "select d from Department1 d join d.empMap e " + " where KEY(e) > 1 order by d",
+            "select d from Department1 d join d.empMap e" + " where d.deptId = KEY(e) order by d",
+            "select d from Department1 d " + " where d.deptId < ANY "
+                    + " (select KEY(e) from in(d.empMap) e) "
+                    + " order by d",
+            "select d from Department1 d " + " where d.deptId < SOME "
+                    + " (select KEY(e) from Department1 d1, in(d1.empMap) e) "
+                    + " order by d",
         };
         for (String s : query) {
             ds1 = em.createQuery(s).getResultList();
@@ -2485,19 +2425,19 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select e from Employee1 e");
         List<Employee1> es1 = q1.getResultList();
-        for (Employee1 e : es1){
+        for (Employee1 e : es1) {
             assertEmployee1(e);
         }
 
         Query q2 = em.createQuery("select e from Employee2 e");
         List<Employee2> es2 = q2.getResultList();
-        for (Employee2 e : es2){
+        for (Employee2 e : es2) {
             assertEmployee2(e);
         }
 
         Query q3 = em.createQuery("select e from Employee3 e");
         List<Employee3> es3 = q3.getResultList();
-        for (Employee3 e : es3){
+        for (Employee3 e : es3) {
             assertEmployee3(e);
         }
         tran.commit();
@@ -2551,13 +2491,13 @@ public class TestEmbeddable extends SQLListenerTestCase {
     public void assertCompany1(Company1 c) {
         int id = c.getId();
         Map organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertCompany2(Company2 c) {
         int id = c.getId();
         Map organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertDivision(Division d) {
@@ -2603,8 +2543,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
 
     public void queryObjMapKeyTemporal() {
         EntityManager em = emf.createEntityManager();
-        String jpql = "SELECT VALUE(img) FROM Item5 item, IN (item.images) img " +
-            "WHERE img.fName = :fName and item.id = :id";
+        String jpql = "SELECT VALUE(img) FROM Item5 item, IN (item.images) img "
+                + "WHERE img.fName = :fName and item.id = :id";
         Query q = em.createQuery(jpql);
         q.setParameter("fName", "file1");
         q.setParameter("id", 1);
@@ -2619,62 +2559,53 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select i from Item1 i");
         List<Item1> is1 = q1.getResultList();
-        for (Item1 item : is1){
+        for (Item1 item : is1) {
             assertItem1(item);
         }
 
         Query q2 = em.createQuery("select i from Item2 i");
         List<Item2> is2 = q2.getResultList();
-        for (Item2 item : is2){
+        for (Item2 item : is2) {
             assertItem2(item);
         }
 
         Query q3 = em.createQuery("select i from Item3 i");
         List<Item3> is3 = q3.getResultList();
-        for (Item3 item : is3){
+        for (Item3 item : is3) {
             assertItem3(item);
         }
 
         tran.commit();
 
-        String imageKey1 = (String) is1.get(0).getImages().
-            keySet().toArray()[0];
-        String imageKey2 = (String) is2.get(0).getImages().
-            keySet().toArray()[0];
-        String imageKey3 = (String) is3.get(0).getImages().
-            keySet().toArray()[0];
+        String imageKey1 = (String) is1.get(0).getImages().keySet().toArray()[0];
+        String imageKey2 = (String) is2.get(0).getImages().keySet().toArray()[0];
+        String imageKey3 = (String) is3.get(0).getImages().keySet().toArray()[0];
         String[] query = {
-            "select i from Item1 i" +
-                " where ?1 = any " +
-                " (select KEY(e) from Item1 i, in(i.images) e) " +
-                " order by i",
-            "select i from Item1 i" +
-                " where exists " +
-                " (select e from Item1 i, in(i.images) e" +
-                "   where ?1 = KEY(e)) " +
-                " order by i",
+            "select i from Item1 i" + " where ?1 = any "
+                    + " (select KEY(e) from Item1 i, in(i.images) e) "
+                    + " order by i",
+            "select i from Item1 i" + " where exists "
+                    + " (select e from Item1 i, in(i.images) e"
+                    + "   where ?1 = KEY(e)) "
+                    + " order by i",
         };
         String[] query2 = {
-            "select i from Item2 i" +
-                " where ?1 = any " +
-                " (select KEY(e) from Item2 i, in(i.images) e) " +
-                " order by i",
-            "select i from Item2 i" +
-                " where exists " +
-                " (select e from Item2 i, in(i.images) e" +
-                "   where ?1 = KEY(e)) " +
-                " order by i",
+            "select i from Item2 i" + " where ?1 = any "
+                    + " (select KEY(e) from Item2 i, in(i.images) e) "
+                    + " order by i",
+            "select i from Item2 i" + " where exists "
+                    + " (select e from Item2 i, in(i.images) e"
+                    + "   where ?1 = KEY(e)) "
+                    + " order by i",
         };
         String[] query3 = {
-            "select i from Item3 i" +
-                " where ?1 = any " +
-                " (select KEY(e) from Item3 i, in(i.images) e) " +
-                " order by i",
-            "select i from Item3 i" +
-                " where exists " +
-                " (select e from Item3 i, in(i.images) e" +
-                "   where ?1 = KEY(e)) " +
-                " order by i",
+            "select i from Item3 i" + " where ?1 = any "
+                    + " (select KEY(e) from Item3 i, in(i.images) e) "
+                    + " order by i",
+            "select i from Item3 i" + " where exists "
+                    + " (select e from Item3 i, in(i.images) e"
+                    + "   where ?1 = KEY(e)) "
+                    + " order by i",
         };
 
         for (String element : query) {
@@ -2710,38 +2641,34 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select c from Company1 c");
         List<Company1> cs1 = q1.getResultList();
-        for (Company1 c : cs1){
+        for (Company1 c : cs1) {
             assertCompany1(c);
         }
         Query q2 = em.createQuery("select c from Company2 c");
         List<Company2> cs2 = q2.getResultList();
-        for (Company2 c : cs2){
+        for (Company2 c : cs2) {
             assertCompany2(c);
         }
         tran.commit();
 
         em.clear();
         // test KEY(e) in subquery
-        Division d1 = (Division) ((Company1) cs1.get(0)).getOrganization().
-            keySet().toArray()[0];
-        Division d2 = (Division) ((Company2) cs2.get(0)).getOrganization().
-            keySet().toArray()[0];
+        Division d1 =
+                (Division) ((Company1) cs1.get(0)).getOrganization().keySet().toArray()[0];
+        Division d2 =
+                (Division) ((Company2) cs2.get(0)).getOrganization().keySet().toArray()[0];
         String[] query = {
-            "select c from Company1 c, in(c.organization) d " +
-                " where KEY(d) = ?1",
-            "select c from Company1 c " +
-                " where ?1 = " +
-                " (select KEY(d) from Company1 c, in(c.organization) d" +
-                "   where d.id = 1)" +
-                " order by c ",
-            "select c from Company1 c where exists" +
-                " (select d from in(c.organization) d" +
-                "  where KEY(d) = ?1)" +
-                " order by c ",
-            "select c from Company1 c where exists" +
-                " (select d from c.organization d" +
-                "  where KEY(d) = ?1)" +
-                " order by c ",
+            "select c from Company1 c, in(c.organization) d " + " where KEY(d) = ?1",
+            "select c from Company1 c " + " where ?1 = "
+                    + " (select KEY(d) from Company1 c, in(c.organization) d"
+                    + "   where d.id = 1)"
+                    + " order by c ",
+            "select c from Company1 c where exists" + " (select d from in(c.organization) d"
+                    + "  where KEY(d) = ?1)"
+                    + " order by c ",
+            "select c from Company1 c where exists" + " (select d from c.organization d"
+                    + "  where KEY(d) = ?1)"
+                    + " order by c ",
         };
         for (String value : query) {
             Query q = em.createQuery(value);
@@ -2753,19 +2680,16 @@ public class TestEmbeddable extends SQLListenerTestCase {
         }
 
         String[] query2 = {
-            "select c from Company2 c" +
-                " where ?1 = " +
-                " (select KEY(d) from Company2 c, in(c.organization) d" +
-                "   where d.id = 3)" +
-                " order by c ",
-            "select c from Company2 c where exists" +
-                " (select d from in(c.organization) d" +
-                "  where KEY(d) = ?1)" +
-                " order by c ",
-            "select c from Company2 c where exists" +
-                " (select d from c.organization d" +
-                "  where KEY(d) = ?1)" +
-                " order by c ",
+            "select c from Company2 c" + " where ?1 = "
+                    + " (select KEY(d) from Company2 c, in(c.organization) d"
+                    + "   where d.id = 3)"
+                    + " order by c ",
+            "select c from Company2 c where exists" + " (select d from in(c.organization) d"
+                    + "  where KEY(d) = ?1)"
+                    + " order by c ",
+            "select c from Company2 c where exists" + " (select d from c.organization d"
+                    + "  where KEY(d) = ?1)"
+                    + " order by c ",
         };
 
         for (String s : query2) {
@@ -2785,7 +2709,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Division d");
         List<Division> ds = q.getResultList();
-        for (Division d : ds){
+        for (Division d : ds) {
             assertDivision(d);
         }
         tran.commit();
@@ -2798,7 +2722,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select vp from VicePresident vp");
         List<VicePresident> vps = q.getResultList();
-        for (VicePresident vp : vps){
+        for (VicePresident vp : vps) {
             assertVicePresident(vp);
         }
         tran.commit();
@@ -2820,9 +2744,9 @@ public class TestEmbeddable extends SQLListenerTestCase {
         Seller bob = new Seller(BOB_NAME);
         Seller jim = new Seller(JIM_NAME);
         Seller mike = new Seller(MIKE_NAME);
-        b.addListing(new Listing(bob , 44.15));
-        b.addListing(new Listing(jim , 34.15));
-        b.addListing(new Listing(mike , 14.15));
+        b.addListing(new Listing(bob, 44.15));
+        b.addListing(new Listing(jim, 34.15));
+        b.addListing(new Listing(mike, 14.15));
         em.getTransaction().begin();
         em.persist(b);
         em.getTransaction().commit();
@@ -2835,8 +2759,11 @@ public class TestEmbeddable extends SQLListenerTestCase {
             Seller seller = listing.getSeller();
             assertNotNull(seller);
             // In HSQL DB Id can be 0, so `seller.getId() != 0` will fail
-            assertTrue(BOB_NAME.equals(seller.getName()) ||
-                    JIM_NAME.equals(seller.getName()) || MIKE_NAME.equals(seller.getName()), "Unknown seller: " + seller);
+            assertTrue(
+                    BOB_NAME.equals(seller.getName())
+                            || JIM_NAME.equals(seller.getName())
+                            || MIKE_NAME.equals(seller.getName()),
+                    "Unknown seller: " + seller);
         }
         em.close();
     }
@@ -2859,8 +2786,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.clear();
         createEntityA_Embed_Complex(em);
         em.clear();
-        //queryEntityA_Embed_Complex(em);
-        //em.clear();
+        // queryEntityA_Embed_Complex(em);
+        // em.clear();
         findEntityA_Embed_Complex(em);
         em.clear();
         updateEntityA_Embed_Complex(em);
@@ -2879,7 +2806,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         }
         em.getTransaction().begin();
         createEntityA_Embed_Complex(em, ID);
-        //em.getTransaction().begin();
+        // em.getTransaction().begin();
         em.flush();
         em.getTransaction().commit();
         if (emClose) {
@@ -2905,7 +2832,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
             a.addEmbed(embed);
         }
         for (int i = 0; i < numEmbeddables; i++) {
-            Embed_ToOne embed = createEmbed_ToOne(em, i+id);
+            Embed_ToOne embed = createEmbed_ToOne(em, i + id);
             a.addEmbed1ToOnes(embed);
         }
         a.setTransientJavaValue(timeHash);
@@ -2919,7 +2846,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(ID, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(ID, age);
         Set<String> nickNames = a.getNickNames();
         for (String nickName : nickNames) {
@@ -3018,38 +2945,29 @@ public class TestEmbeddable extends SQLListenerTestCase {
             emClose = true;
         }
         String[] query = {
-            "select e from " +
-                " EntityA_Embed_Complex a " +
-                " , in (a.nickNames) e order by a.id",
-            "select e from " +
-                " EntityA_Embed_Complex a " +
-                " , in (a.nickNames) e order by a.id",
-            "select e from " +
-                " EntityA_Embed_Complex a " +
-                " , in (a.nickNames) e order by e",
-            "select a from " +
-                " EntityA_Embed_Complex a " +
-                " WHERE a.nickNames IS EMPTY order by a",
-            "select a from " +
-                " EntityA_Embed_Complex a " +
-                " WHERE exists (select n from EntityA_Embed_Complex a, " +
-                " in (a.nickNames) n where n like '%1') " +
-                " order by a",
+            "select e from " + " EntityA_Embed_Complex a " + " , in (a.nickNames) e order by a.id",
+            "select e from " + " EntityA_Embed_Complex a " + " , in (a.nickNames) e order by a.id",
+            "select e from " + " EntityA_Embed_Complex a " + " , in (a.nickNames) e order by e",
+            "select a from " + " EntityA_Embed_Complex a " + " WHERE a.nickNames IS EMPTY order by a",
+            "select a from " + " EntityA_Embed_Complex a "
+                    + " WHERE exists (select n from EntityA_Embed_Complex a, "
+                    + " in (a.nickNames) n where n like '%1') "
+                    + " order by a",
         };
         List rs = null;
         for (int i = 0; i < query.length; i++) {
             rs = em.createQuery(query[i]).getResultList();
             switch (i) {
-            case 0:
-            case 1:
-            case 2:
-                assertTrue(rs.size() > 0);
-                Object obj = rs.get(0);
-                assertInstanceOf(String.class, obj);
-                break;
-            case 3:
-            case 4:
-                assertEquals(0, rs.size());
+                case 0:
+                case 1:
+                case 2:
+                    assertTrue(rs.size() > 0);
+                    Object obj = rs.get(0);
+                    assertInstanceOf(String.class, obj);
+                    break;
+                case 3:
+                case 4:
+                    assertEquals(0, rs.size());
             }
             em.clear();
         }
@@ -3075,8 +2993,8 @@ public class TestEmbeddable extends SQLListenerTestCase {
         EntityTransaction tran = em.getTransaction();
         Embed_Embed[] embedArray = new Embed_Embed[5];
         for (int i = 1; i < 5; i++) {
-          embedArray[i] = new Embed_Embed();
-          embedArray[i].setIntVal1(i);
+            embedArray[i] = new Embed_Embed();
+            embedArray[i].setIntVal1(i);
         }
 
         List embedList = Arrays.asList(embedArray);
@@ -3091,7 +3009,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         em.flush();
         tran.commit();
 
-        //update
+        // update
         tran.begin();
         Embed_Embed embed1 = new Embed_Embed();
         embed1.setIntVal1(100);
@@ -3099,7 +3017,7 @@ public class TestEmbeddable extends SQLListenerTestCase {
         tran.commit();
         em.clear();
 
-        //find
+        // find
         EntityA_Coll_Embed_Embed findA = em.find(EntityA_Coll_Embed_Embed.class, 1);
         assertEquals(6, findA.getEmbeds().size());
         em.close();

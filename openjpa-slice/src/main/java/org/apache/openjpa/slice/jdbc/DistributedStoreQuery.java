@@ -51,243 +51,248 @@ import org.apache.openjpa.util.StoreException;
 class DistributedStoreQuery extends JDBCStoreQuery {
     private static final long serialVersionUID = 1L;
     private List<StoreQuery> _queries = new ArrayList<>();
-	private ExpressionParser _parser;
+    private ExpressionParser _parser;
 
-	public DistributedStoreQuery(JDBCStore store, ExpressionParser parser) {
-		super(store, parser);
-		_parser = parser;
-	}
+    public DistributedStoreQuery(JDBCStore store, ExpressionParser parser) {
+        super(store, parser);
+        _parser = parser;
+    }
 
-	void add(StoreQuery q) {
-		_queries.add(q);
-	}
+    void add(StoreQuery q) {
+        _queries.add(q);
+    }
 
-	public DistributedJDBCStoreManager getDistributedStore() {
-		return (DistributedJDBCStoreManager) getStore();
-	}
+    public DistributedJDBCStoreManager getDistributedStore() {
+        return (DistributedJDBCStoreManager) getStore();
+    }
 
-	@Override
+    @Override
     public Executor newDataStoreExecutor(ClassMetaData meta, boolean subs) {
-		boolean parallel = !getContext().getStoreContext().getBroker()
-			.getMultithreaded();
-        ParallelExecutor ex = new ParallelExecutor(this, meta, subs, _parser,
-			ctx.getCompilation(), parallel);
-		for (StoreQuery q : _queries) {
-			ex.addExecutor(q.newDataStoreExecutor(meta, subs));
-		}
-		return ex;
-	}
+        boolean parallel = !getContext().getStoreContext().getBroker().getMultithreaded();
+        ParallelExecutor ex = new ParallelExecutor(this, meta, subs, _parser, ctx.getCompilation(), parallel);
+        for (StoreQuery q : _queries) {
+            ex.addExecutor(q.newDataStoreExecutor(meta, subs));
+        }
+        return ex;
+    }
 
-	@Override
+    @Override
     public void setContext(QueryContext ctx) {
-		super.setContext(ctx);
-		for (StoreQuery q : _queries)
-			q.setContext(ctx);
-	}
+        super.setContext(ctx);
+        for (StoreQuery q : _queries) {
+            q.setContext(ctx);
+        }
+    }
 
-	/**
-	 * Executes queries on multiple databases.
-	 *
-	 * @author Pinaki Poddar
-	 *
-	 */
-	public static class ParallelExecutor extends
-			ExpressionStoreQuery.DataStoreExecutor {
+    /**
+     * Executes queries on multiple databases.
+     *
+     * @author Pinaki Poddar
+     *
+     */
+    public static class ParallelExecutor extends ExpressionStoreQuery.DataStoreExecutor {
         private static final long serialVersionUID = 1L;
         private List<Executor> executors = new ArrayList<>();
-		private DistributedStoreQuery owner = null;
+        private DistributedStoreQuery owner = null;
 
-        public ParallelExecutor(DistributedStoreQuery dsq, ClassMetaData meta,
-                boolean subclasses, ExpressionParser parser, Object parsed,
-				boolean parallel) {
-			super(dsq, meta, subclasses, parser, parsed);
-			owner = dsq;
-		}
+        public ParallelExecutor(
+                DistributedStoreQuery dsq,
+                ClassMetaData meta,
+                boolean subclasses,
+                ExpressionParser parser,
+                Object parsed,
+                boolean parallel) {
+            super(dsq, meta, subclasses, parser, parsed);
+            owner = dsq;
+        }
 
-		public void addExecutor(Executor ex) {
-			executors.add(ex);
-		}
+        public void addExecutor(Executor ex) {
+            executors.add(ex);
+        }
 
-		/**
+        /**
          * Each child query must be executed with slice context and not the
-		 * given query context.
-		 */
-		@Override
-        public ResultObjectProvider executeQuery(StoreQuery q,
-				final Object[] params, final Range range) {
-			List<Future<ResultObjectProvider>> futures = new ArrayList<>();
+         * given query context.
+         */
+        @Override
+        public ResultObjectProvider executeQuery(StoreQuery q, final Object[] params, final Range range) {
+            List<Future<ResultObjectProvider>> futures = new ArrayList<>();
             final List<Executor> usedExecutors = new ArrayList<>();
-			final List<ResultObjectProvider> rops = new ArrayList<>();
-			List<SliceStoreManager> targets = findTargets();
-			QueryContext ctx = q.getContext();
-			boolean isReplicated = containsReplicated(ctx);
+            final List<ResultObjectProvider> rops = new ArrayList<>();
+            List<SliceStoreManager> targets = findTargets();
+            QueryContext ctx = q.getContext();
+            boolean isReplicated = containsReplicated(ctx);
             ExecutorService threadPool = SliceThread.getPool();
 
-			for (int i = 0; i < owner._queries.size(); i++) {
+            for (int i = 0; i < owner._queries.size(); i++) {
                 // if replicated, then execute only on single slice
-				if (isReplicated && !usedExecutors.isEmpty()) {
-					break;
-				}
+                if (isReplicated && !usedExecutors.isEmpty()) {
+                    break;
+                }
                 StoreManager sm = owner.getDistributedStore().getSlice(i);
-				if (!targets.contains(sm))
-					continue;
+                if (!targets.contains(sm)) {
+                    continue;
+                }
                 QueryExecutor call = new QueryExecutor();
                 call.executor = executors.get(i);
                 call.query = owner._queries.get(i);
                 call.params = params;
                 call.range = range;
-				usedExecutors.add(call.executor);
+                usedExecutors.add(call.executor);
                 futures.add(threadPool.submit(call));
-			}
-			for (Future<ResultObjectProvider> future : futures) {
-				try {
-					rops.add(future.get());
-				} catch (InterruptedException e) {
-					throw new RuntimeException(e);
-				} catch (ExecutionException e) {
-					throw new StoreException(e.getCause());
-				}
-			}
+            }
+            for (Future<ResultObjectProvider> future : futures) {
+                try {
+                    rops.add(future.get());
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                } catch (ExecutionException e) {
+                    throw new StoreException(e.getCause());
+                }
+            }
 
-			ResultObjectProvider[] tmp = rops.toArray(new ResultObjectProvider[rops.size()]);
-			ResultObjectProvider result = null;
-			boolean[] ascending = getAscending(q);
-			boolean isAscending = ascending.length > 0;
-			boolean isAggregate = ctx.isAggregate();
-			boolean hasRange = ctx.getEndRange() != Long.MAX_VALUE;
-			if (isAggregate) {
-				result = new UniqueResultObjectProvider(tmp, q,	getQueryExpressions());
-			} else if (isAscending) {
-                result = new OrderingMergedResultObjectProvider(tmp, ascending,
-                    usedExecutors.toArray(new Executor[usedExecutors.size()]),
-					q, params);
-			} else {
-				result = new MergedResultObjectProvider(tmp);
-			}
-			if (hasRange) {
+            ResultObjectProvider[] tmp = rops.toArray(new ResultObjectProvider[rops.size()]);
+            ResultObjectProvider result = null;
+            boolean[] ascending = getAscending(q);
+            boolean isAscending = ascending.length > 0;
+            boolean isAggregate = ctx.isAggregate();
+            boolean hasRange = ctx.getEndRange() != Long.MAX_VALUE;
+            if (isAggregate) {
+                result = new UniqueResultObjectProvider(tmp, q, getQueryExpressions());
+            } else if (isAscending) {
+                result = new OrderingMergedResultObjectProvider(
+                        tmp, ascending, usedExecutors.toArray(new Executor[usedExecutors.size()]), q, params);
+            } else {
+                result = new MergedResultObjectProvider(tmp);
+            }
+            if (hasRange) {
                 result = new RangeResultObjectProvider(result, ctx.getStartRange(), ctx.getEndRange());
-			}
-			return result;
-		}
+            }
+            return result;
+        }
 
-		/**
+        /**
          * Scans metadata to find out if a replicated class is the candidate.
-		 */
-		boolean containsReplicated(QueryContext query) {
-			Class<?> candidate = query.getCandidateType();
-			DistributedConfiguration conf = (DistributedConfiguration)query.getStoreContext()
-			    .getConfiguration();
-			if (candidate != null) {
-			    return conf.isReplicated(candidate);
-			}
-			ClassMetaData[] metas = query.getAccessPathMetaDatas();
-			if (metas == null || metas.length < 1)
-				return false;
-			for (ClassMetaData meta : metas)
-				if (conf.isReplicated(meta.getDescribedType()))
-					return true;
-			return false;
-		}
+         */
+        boolean containsReplicated(QueryContext query) {
+            Class<?> candidate = query.getCandidateType();
+            DistributedConfiguration conf =
+                    (DistributedConfiguration) query.getStoreContext().getConfiguration();
+            if (candidate != null) {
+                return conf.isReplicated(candidate);
+            }
+            ClassMetaData[] metas = query.getAccessPathMetaDatas();
+            if (metas == null || metas.length < 1) {
+                return false;
+            }
+            for (ClassMetaData meta : metas) {
+                if (conf.isReplicated(meta.getDescribedType())) {
+                    return true;
+                }
+            }
+            return false;
+        }
 
-		@Override
+        @Override
         public Number executeDelete(StoreQuery q, Object[] params) {
-			List<Future<Number>> futures = new ArrayList<>();
-			int result = 0;
+            List<Future<Number>> futures = new ArrayList<>();
+            int result = 0;
             ExecutorService threadPool = SliceThread.getPool();
-			List<SliceStoreManager> targets = findTargets();
-			for (int i = 0; i < owner._queries.size(); i++) {
+            List<SliceStoreManager> targets = findTargets();
+            for (int i = 0; i < owner._queries.size(); i++) {
                 StoreManager sm = owner.getDistributedStore().getSlice(i);
-				if (!targets.contains(sm))
-					continue;
+                if (!targets.contains(sm)) {
+                    continue;
+                }
 
-				DeleteExecutor call = new DeleteExecutor();
-				call.executor = executors.get(i);
-				call.query = owner._queries.get(i);
-				call.params = params;
-				futures.add(threadPool.submit(call));
-			}
-			for (Future<Number> future : futures) {
-				try {
-					Number n = future.get();
-					if (n != null)
-						result += n.intValue();
-				} catch (InterruptedException e) {
-					throw new RuntimeException(e);
-				} catch (ExecutionException e) {
-					throw new StoreException(e.getCause());
-				}
-			}
-			return result;
-		}
+                DeleteExecutor call = new DeleteExecutor();
+                call.executor = executors.get(i);
+                call.query = owner._queries.get(i);
+                call.params = params;
+                futures.add(threadPool.submit(call));
+            }
+            for (Future<Number> future : futures) {
+                try {
+                    Number n = future.get();
+                    if (n != null) {
+                        result += n.intValue();
+                    }
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                } catch (ExecutionException e) {
+                    throw new StoreException(e.getCause());
+                }
+            }
+            return result;
+        }
 
-		@Override
+        @Override
         public Number executeUpdate(StoreQuery q, Object[] params) {
-			List<Future<Number>> futures = new ArrayList<>();
-			int result = 0;
+            List<Future<Number>> futures = new ArrayList<>();
+            int result = 0;
             ExecutorService threadPool = SliceThread.getPool();
-			List<SliceStoreManager> targets = findTargets();
-			for (int i = 0; i < owner._queries.size(); i++) {
+            List<SliceStoreManager> targets = findTargets();
+            for (int i = 0; i < owner._queries.size(); i++) {
                 StoreManager sm = owner.getDistributedStore().getSlice(i);
-				if (!targets.contains(sm)) {
-					continue;
-				}
-				UpdateExecutor call = new UpdateExecutor();
-				call.executor = executors.get(i);
-				call.query = owner._queries.get(i);
-				call.params = params;
-				futures.add(threadPool.submit(call));
-			}
-			for (Future<Number> future : futures) {
-				try {
-					Number n = future.get();
+                if (!targets.contains(sm)) {
+                    continue;
+                }
+                UpdateExecutor call = new UpdateExecutor();
+                call.executor = executors.get(i);
+                call.query = owner._queries.get(i);
+                call.params = params;
+                futures.add(threadPool.submit(call));
+            }
+            for (Future<Number> future : futures) {
+                try {
+                    Number n = future.get();
                     result += (n == null) ? 0 : n.intValue();
-				} catch (InterruptedException e) {
-					throw new RuntimeException(e);
-				} catch (ExecutionException e) {
-					throw new StoreException(e.getCause());
-				}
-			}
-			return result;
-		}
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                } catch (ExecutionException e) {
+                    throw new StoreException(e.getCause());
+                }
+            }
+            return result;
+        }
 
-		List<SliceStoreManager> findTargets() {
-  		    FetchConfiguration fetch = owner.getContext().getFetchConfiguration();
-			return owner.getDistributedStore().getTargets(fetch);
-		}
+        List<SliceStoreManager> findTargets() {
+            FetchConfiguration fetch = owner.getContext().getFetchConfiguration();
+            return owner.getDistributedStore().getTargets(fetch);
+        }
+    }
 
-	}
+    static class QueryExecutor implements Callable<ResultObjectProvider> {
+        StoreQuery query;
+        Executor executor;
+        Object[] params;
+        Range range;
 
-	static class QueryExecutor implements Callable<ResultObjectProvider> {
-		StoreQuery query;
-		Executor executor;
-		Object[] params;
-		Range range;
-
-		@Override
+        @Override
         public ResultObjectProvider call() throws Exception {
-			return executor.executeQuery(query, params, range);
-		}
-	}
+            return executor.executeQuery(query, params, range);
+        }
+    }
 
-	static class DeleteExecutor implements Callable<Number> {
-		StoreQuery query;
-		Executor executor;
-		Object[] params;
+    static class DeleteExecutor implements Callable<Number> {
+        StoreQuery query;
+        Executor executor;
+        Object[] params;
 
-		@Override
+        @Override
         public Number call() throws Exception {
-			return executor.executeDelete(query, params);
-		}
-	}
+            return executor.executeDelete(query, params);
+        }
+    }
 
-	static class UpdateExecutor implements Callable<Number> {
-		StoreQuery query;
-		Executor executor;
-		Object[] params;
+    static class UpdateExecutor implements Callable<Number> {
+        StoreQuery query;
+        Executor executor;
+        Object[] params;
 
-		@Override
+        @Override
         public Number call() throws Exception {
-		    return executor.executeUpdate(query, params);
-		}
-	}
+            return executor.executeUpdate(query, params);
+        }
+    }
 }

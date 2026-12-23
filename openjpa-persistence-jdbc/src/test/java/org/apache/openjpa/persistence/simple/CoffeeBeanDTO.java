@@ -29,8 +29,7 @@ public class CoffeeBeanDTO {
     private String brandName;
     private Float price;
 
-    public CoffeeBeanDTO() {
-    }
+    public CoffeeBeanDTO() {}
 
     public CoffeeBeanDTO(Integer id, String brandName, float price) {
         this.id = id;

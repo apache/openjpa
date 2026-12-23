@@ -82,15 +82,21 @@ class TestPersistence extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         em.getTransaction().begin();
-        assertEquals(1, em.createQuery
-            ("select x from AllFieldTypes x where x.stringField = 'foo'").
-            getResultList().size());
-        assertEquals(0, em.createQuery
-            ("select x from AllFieldTypes x where x.stringField = 'bar'").
-            getResultList().size());
-        assertEquals(1, em.createQuery
-            ("select x from AllFieldTypes x where x.intField >= 10").
-            getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery("select x from AllFieldTypes x where x.stringField = 'foo'")
+                        .getResultList()
+                        .size());
+        assertEquals(
+                0,
+                em.createQuery("select x from AllFieldTypes x where x.stringField = 'bar'")
+                        .getResultList()
+                        .size());
+        assertEquals(
+                1,
+                em.createQuery("select x from AllFieldTypes x where x.intField >= 10")
+                        .getResultList()
+                        .size());
         em.getTransaction().rollback();
         em.close();
     }

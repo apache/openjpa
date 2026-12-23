@@ -33,80 +33,76 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-//@Inheritance(strategy=InheritanceType.TABLE_PER_CLASS)
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+// @Inheritance(strategy=InheritanceType.TABLE_PER_CLASS)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @EntityListeners({DateValidator.class, StringValidator.class})
-public class Schedule
-{
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int id;
+public class Schedule {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
 
-	@Temporal(TemporalType.DATE)
-	@Basic
-	private Calendar dob;
+    @Temporal(TemporalType.DATE)
+    @Basic
+    private Calendar dob;
 
-	@Temporal(TemporalType.TIME)
-	@Basic
-	private Date startDate;
+    @Temporal(TemporalType.TIME)
+    @Basic
+    private Date startDate;
 
-	@Temporal(TemporalType.TIMESTAMP)
-	@Basic
-	private Date endDate;
+    @Temporal(TemporalType.TIMESTAMP)
+    @Basic
+    private Date endDate;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	public Schedule(){}
+    public Schedule() {}
 
-	public Schedule(String name, Calendar cad, Date sdate, Date endDate)
-	{
-		this.name = name;
-		this.dob = cad;
-		this.startDate = sdate;
-		this.endDate = endDate;
-	}
+    public Schedule(String name, Calendar cad, Date sdate, Date endDate) {
+        this.name = name;
+        this.dob = cad;
+        this.startDate = sdate;
+        this.endDate = endDate;
+    }
 
-	public Calendar getDob() {
-		return dob;
-	}
+    public Calendar getDob() {
+        return dob;
+    }
 
-	public void setDob(Calendar dob) {
-		this.dob = dob;
-	}
+    public void setDob(Calendar dob) {
+        this.dob = dob;
+    }
 
-	public Date getStartDate() {
-		return startDate;
-	}
+    public Date getStartDate() {
+        return startDate;
+    }
 
-	public void setStartDate(Date startDate) {
-		this.startDate = startDate;
-	}
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
 
-	public Date getEndDate() {
-		return endDate;
-	}
+    public Date getEndDate() {
+        return endDate;
+    }
 
-	public void setEndDate(Date endDate) {
-		this.endDate = endDate;
-	}
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	@Override
-    public String toString()
-	{
-		return "Schedule "+name+" Date "+startDate;
-	}
-
+    @Override
+    public String toString() {
+        return "Schedule " + name + " Date " + startDate;
+    }
 }

@@ -32,8 +32,7 @@ import org.apache.openjpa.kernel.exps.FilterListener;
  * @author Patrick Linskey
  * @author Abe White
  */
-public interface Query
-    extends Serializable, QueryContext, QueryOperations, QueryFlushModes {
+public interface Query extends Serializable, QueryContext, QueryOperations, QueryFlushModes {
 
     /**
      * The broker that generated this query.
@@ -99,7 +98,7 @@ public interface Query
     /**
      * Execute with parameter map.
      */
-    Object execute(Map<?,?> params);
+    Object execute(Map<?, ?> params);
 
     /**
      * Execute with parameter array.
@@ -127,7 +126,7 @@ public interface Query
      * @param parameterMap the named parameter map
      * @return the number of instances that were deleted
      */
-    long deleteAll(Map<?,?> parameterMap);
+    long deleteAll(Map<?, ?> parameterMap);
 
     /**
      * Performs an update of the instances that are satisfied by the query.
@@ -150,7 +149,7 @@ public interface Query
      * @param parameterMap the named parameter map
      * @return the number of instances that were update
      */
-    long updateAll(Map<?,?> parameterMap);
+    long updateAll(Map<?, ?> parameterMap);
 
     /**
      * Close all open query results.
@@ -172,7 +171,7 @@ public interface Query
      * @param params the named parameter map for the query invocation
      * @since 0.3.2
      */
-    String[] getDataStoreActions(Map<?,?> params);
+    String[] getDataStoreActions(Map<?, ?> params);
 
     /**
      * Assert that the query's broker is still open.
@@ -187,7 +186,6 @@ public interface Query
     /**
      * Check that the query has not been serialized, which causes it to lose
      * its association with its Broker.
-	 */
-	void assertNotSerialized ();
+     */
+    void assertNotSerialized();
 }
-

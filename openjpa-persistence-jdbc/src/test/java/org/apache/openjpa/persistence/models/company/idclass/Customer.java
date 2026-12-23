@@ -29,10 +29,10 @@ import org.apache.openjpa.persistence.models.company.IAddress;
 import org.apache.openjpa.persistence.models.company.ICustomer;
 import org.apache.openjpa.persistence.models.company.IProductOrder;
 
-@Entity(name="IDC_Customer")
+@Entity(name = "IDC_Customer")
 public class Customer extends Person implements ICustomer {
 
-    @OneToMany(mappedBy="customer")
+    @OneToMany(mappedBy = "customer")
     private Collection<ProductOrder> orders = new ArrayList<>();
 
     @OneToOne
@@ -51,7 +51,6 @@ public class Customer extends Person implements ICustomer {
         return this.orders;
     }
 
-
     @Override
     public void setShippingAddress(IAddress shippingAddress) {
         this.shippingAddress = (Address) shippingAddress;
@@ -61,7 +60,6 @@ public class Customer extends Person implements ICustomer {
     public IAddress getShippingAddress() {
         return this.shippingAddress;
     }
-
 
     @Override
     public void setBillingAddress(IAddress billingAddress) {

@@ -24,34 +24,35 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 
 public class CDIListener {
-	
-	@Inject
-	private CDIBean bean;
-	
-	@Inject @QualifiedCDI
-	private Integer random;
-	
-	@Inject @QualifiedCDI
-	private Instance<Integer> randomInstance;
-	
-	@PrePersist
-	public void prePersist(Object entity) {
-		if (entity instanceof CDIListenedEntity cle) {
-			if (bean != null) {
-				bean.call();
-			}
-			preUpdate(cle);
-		}
-	}
-	
-	@PreUpdate
-	public void preUpdate(Object entity) {
-		if (entity instanceof CDIListenedEntity cle) {
-			cle.setValue(random);
-			if (randomInstance != null) {
-				cle.setCdiRandomInstanceValue(randomInstance.get());
-			}
-		}
-	}
 
+    @Inject
+    private CDIBean bean;
+
+    @Inject
+    @QualifiedCDI
+    private Integer random;
+
+    @Inject
+    @QualifiedCDI
+    private Instance<Integer> randomInstance;
+
+    @PrePersist
+    public void prePersist(Object entity) {
+        if (entity instanceof CDIListenedEntity cle) {
+            if (bean != null) {
+                bean.call();
+            }
+            preUpdate(cle);
+        }
+    }
+
+    @PreUpdate
+    public void preUpdate(Object entity) {
+        if (entity instanceof CDIListenedEntity cle) {
+            cle.setValue(random);
+            if (randomInstance != null) {
+                cle.setCdiRandomInstanceValue(randomInstance.get());
+            }
+        }
+    }
 }

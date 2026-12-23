@@ -35,9 +35,10 @@ class TestMultiEmEntityListeners extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, ListenerInEntity.class, AddListenerEntity.class
-//                , "openjpa.Compatibility", "SingletonLifecycleEventManager=true"
-            );
+        setUp(
+                CLEAR_TABLES, ListenerInEntity.class, AddListenerEntity.class
+                //                , "openjpa.Compatibility", "SingletonLifecycleEventManager=true"
+                );
         DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         if (dict instanceof HSQLDictionary) {
             getLog().warn("Skipping test " + getClass().getSimpleName() + " because of a known bug in the Database");
@@ -126,22 +127,30 @@ class TestMultiEmEntityListeners extends SingleEMFTestCase {
             em1.close();
             em2.close();
         } finally {
-            if (em1 != null && em1.getTransaction().isActive())
+            if (em1 != null && em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em1 != null && em1.isOpen())
+            }
+            if (em1 != null && em1.isOpen()) {
                 em1.close();
-            if (em2 != null && em2.getTransaction().isActive())
+            }
+            if (em2 != null && em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
-            if (em2 != null && em2.isOpen())
+            }
+            if (em2 != null && em2.isOpen()) {
                 em2.close();
+            }
         }
     }
 
-    private void assertListenerInEntityStatus(ListenerInEntity l,
-        int prePersist, int postPersist,
-        int preUpdate, int postUpdate,
-        int preRemove, int postRemove,
-        int postLoad) {
+    private void assertListenerInEntityStatus(
+            ListenerInEntity l,
+            int prePersist,
+            int postPersist,
+            int preUpdate,
+            int postUpdate,
+            int preRemove,
+            int postRemove,
+            int postLoad) {
         assertEquals(prePersist, l.prePersistCount);
         assertEquals(postPersist, l.postPersistCount);
         assertEquals(preUpdate, l.preUpdateCount);
@@ -162,11 +171,11 @@ class TestMultiEmEntityListeners extends SingleEMFTestCase {
         try {
             em1 = emf.createEntityManager();
             PerInstanceListener l1 = new PerInstanceListener();
-            ((OpenJPAEntityManagerSPI) em1).addLifecycleListener(l1, (Class<?>[])null);
+            ((OpenJPAEntityManagerSPI) em1).addLifecycleListener(l1, (Class<?>[]) null);
 
             em2 = emf.createEntityManager();
             PerInstanceListener l2 = new PerInstanceListener();
-            ((OpenJPAEntityManagerSPI) em2).addLifecycleListener(l2, (Class<?>[])null);
+            ((OpenJPAEntityManagerSPI) em2).addLifecycleListener(l2, (Class<?>[]) null);
 
             AddListenerEntity o1 = new AddListenerEntity();
             AddListenerEntity o2 = new AddListenerEntity();
@@ -235,23 +244,33 @@ class TestMultiEmEntityListeners extends SingleEMFTestCase {
             em1.close();
             em2.close();
         } finally {
-            if (em1 != null && em1.getTransaction().isActive())
+            if (em1 != null && em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em1 != null && em1.isOpen())
+            }
+            if (em1 != null && em1.isOpen()) {
                 em1.close();
-            if (em2 != null && em2.getTransaction().isActive())
+            }
+            if (em2 != null && em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
-            if (em2 != null && em2.isOpen())
+            }
+            if (em2 != null && em2.isOpen()) {
                 em2.close();
+            }
         }
     }
 
-    private void assertAddListenerEntityStatus(PerInstanceListener l
-            , int beforePersist, int afterPersist
-            , int beforeStore, int afterStore
-            , int afterLoad, int afterRefresh
-            , int beforeDirty, int afterDirty
-            , int beforeDelete, int afterDelete) {
+    private void assertAddListenerEntityStatus(
+            PerInstanceListener l,
+            int beforePersist,
+            int afterPersist,
+            int beforeStore,
+            int afterStore,
+            int afterLoad,
+            int afterRefresh,
+            int beforeDirty,
+            int afterDirty,
+            int beforeDelete,
+            int afterDelete) {
         assertEquals(beforePersist, l.beforePersist);
         assertEquals(afterPersist, l.afterPersist);
         assertEquals(beforeStore, l.beforeStore);

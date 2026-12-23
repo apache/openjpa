@@ -61,6 +61,4 @@ public class CustomerDetails {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-
 }
-

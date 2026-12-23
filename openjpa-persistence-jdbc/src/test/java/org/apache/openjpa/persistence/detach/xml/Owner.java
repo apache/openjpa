@@ -24,7 +24,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="AUTO_OWNER")
+@Table(name = "AUTO_OWNER")
 public class Owner {
 
     private long id;
@@ -57,5 +57,4 @@ public class Owner {
     public List<Automobile> getAutos() {
         return autos;
     }
-
 }

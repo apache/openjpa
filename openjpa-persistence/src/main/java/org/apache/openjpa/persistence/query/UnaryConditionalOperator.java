@@ -28,23 +28,23 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum UnaryConditionalOperator {
-	EXISTS("EXISTS"),
-	EXISTS_NOT("NOT EXISTS"),
+    EXISTS("EXISTS"),
+    EXISTS_NOT("NOT EXISTS"),
 
-	ISEMPTY("IS EMPTY"),
-	ISEMPTY_NOT("IS NOT EMPTY"),
-	ISNULL("IS NULL"),
-	ISNULL_NOT("IS NOT NULL"),
-	SOME("SOME");
+    ISEMPTY("IS EMPTY"),
+    ISEMPTY_NOT("IS NOT EMPTY"),
+    ISNULL("IS NULL"),
+    ISNULL_NOT("IS NOT NULL"),
+    SOME("SOME");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	UnaryConditionalOperator(String symbol) {
-		_symbol = symbol;
-	}
+    UnaryConditionalOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

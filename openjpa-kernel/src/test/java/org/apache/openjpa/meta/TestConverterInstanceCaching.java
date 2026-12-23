@@ -77,16 +77,14 @@ class TestConverterInstanceCaching {
 
         // a bare configuration is enough; the kernel module has no product
         // derivations to build a real one
-        final BeanWrapperFactory bwf = new NonContextualBeanWrapperFactory(); 
-        final OpenJPAConfiguration conf = (OpenJPAConfiguration)
-            Proxy.newProxyInstance(getClass().getClassLoader(),
-                new Class<?>[] { OpenJPAConfiguration.class },
-                (proxy, method, args) -> {
-                	if (method.getName().equals("getBeanWrapperFactory")) {
-                		return bwf;
-                	} else {
-                		return null;
-                	}
+        final BeanWrapperFactory bwf = new NonContextualBeanWrapperFactory();
+        final OpenJPAConfiguration conf = (OpenJPAConfiguration) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {OpenJPAConfiguration.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getBeanWrapperFactory")) {
+                        return bwf;
+                    } else {
+                        return null;
+                    }
                 });
         MetaDataRepository repos = new MetaDataRepository() {
             @Override
@@ -95,8 +93,7 @@ class TestConverterInstanceCaching {
             }
         };
         ClassMetaData meta = new ClassMetaData(Entity.class, repos);
-        final FieldMetaData fmd = new FieldMetaData("value", String.class,
-            meta);
+        final FieldMetaData fmd = new FieldMetaData("value", String.class, meta);
         fmd.setConverter(SlowConverter.class);
 
         final CountDownLatch start = new CountDownLatch(1);
@@ -106,9 +103,7 @@ class TestConverterInstanceCaching {
             for (int i = 0; i < THREADS; i++) {
                 results.add(pool.submit(() -> {
                     start.await();
-                    return new Object[] {
-                        fmd.getExternalValue("abc", null),
-                        fmd.getFieldValue("ABC", null) };
+                    return new Object[] {fmd.getExternalValue("abc", null), fmd.getFieldValue("ABC", null)};
                 }));
             }
             start.countDown();
@@ -121,7 +116,6 @@ class TestConverterInstanceCaching {
             pool.shutdownNow();
         }
         assertEquals(1, CONSTRUCTED.get());
-
 
         // resetting the converter discards the cached instance
         SECOND_CONSTRUCTION = new CountDownLatch(1);

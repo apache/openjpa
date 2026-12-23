@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

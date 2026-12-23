@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.event;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,7 +42,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestLifecycleEventManager extends AbstractTestCase {
 
     public TestLifecycleEventManager() {
@@ -52,11 +51,10 @@ public class TestLifecycleEventManager extends AbstractTestCase {
 
     @Test
     void allClassListener() {
-        MetaDataRepository repos =
-            ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(
-                OpenJPAPersistence.createEntityManagerFactory("TestConv2", "")))
-                .
-                    getConfiguration().getMetaDataRepositoryInstance();
+        MetaDataRepository repos = ((OpenJPAEntityManagerFactorySPI)
+                        OpenJPAPersistence.cast(OpenJPAPersistence.createEntityManagerFactory("TestConv2", "")))
+                .getConfiguration()
+                .getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getMetaData(RuntimeTest2.class, null, true);
         LifecycleEventManager mgr = new LifecycleEventManager();
         RuntimeTest2 pc = new RuntimeTest2();
@@ -127,11 +125,10 @@ public class TestLifecycleEventManager extends AbstractTestCase {
 
     @Test
     void baseClassListener() {
-        MetaDataRepository repos =
-            ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(
-                OpenJPAPersistence.createEntityManagerFactory("TestConv2", "")))
-                .
-                    getConfiguration().getMetaDataRepositoryInstance();
+        MetaDataRepository repos = ((OpenJPAEntityManagerFactorySPI)
+                        OpenJPAPersistence.cast(OpenJPAPersistence.createEntityManagerFactory("TestConv2", "")))
+                .getConfiguration()
+                .getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getMetaData(RuntimeTest2.class, null, true);
 
         LifecycleEventManager mgr = new LifecycleEventManager();
@@ -141,7 +138,7 @@ public class TestLifecycleEventManager extends AbstractTestCase {
         assertFalse(mgr.hasLoadListeners(pc, meta));
         assertFalse(mgr.hasStoreListeners(pc, meta));
 
-        mgr.addListener(listener, new Class[]{ RuntimeTest1.class });
+        mgr.addListener(listener, new Class[] {RuntimeTest1.class});
         assertEquals(0, listener.load);
         assertEquals(0, listener.store);
         assertTrue(mgr.hasLoadListeners(pc, meta));
@@ -152,7 +149,7 @@ public class TestLifecycleEventManager extends AbstractTestCase {
         assertEquals(0, listener.store);
 
         Listener listener2 = new Listener();
-        mgr.addListener(listener2, new Class[]{ RuntimeTest2.class });
+        mgr.addListener(listener2, new Class[] {RuntimeTest2.class});
         assertTrue(mgr.hasLoadListeners(pc, meta));
         assertTrue(mgr.hasStoreListeners(pc, meta));
         assertFalse(mgr.hasDirtyListeners(pc, meta));
@@ -190,8 +187,7 @@ public class TestLifecycleEventManager extends AbstractTestCase {
         assertEquals(3, listener.load);
         assertEquals(1, listener.store);
 
-        mgr.fireEvent(new RuntimeTest4("foo"), meta,
-            LifecycleEvent.AFTER_STORE);
+        mgr.fireEvent(new RuntimeTest4("foo"), meta, LifecycleEvent.AFTER_STORE);
         assertEquals(3, listener.load);
         assertEquals(1, listener.store);
 
@@ -203,8 +199,7 @@ public class TestLifecycleEventManager extends AbstractTestCase {
         assertEquals(1, listener.store);
     }
 
-    private static class Listener
-        implements LoadListener, StoreListener {
+    private static class Listener implements LoadListener, StoreListener {
 
         public int load = 0;
         public int preStore = 0;

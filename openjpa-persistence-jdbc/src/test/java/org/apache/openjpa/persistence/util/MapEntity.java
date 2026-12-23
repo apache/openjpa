@@ -30,17 +30,17 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MAPENT")
+@Table(name = "MAPENT")
 public class MapEntity {
 
     @Id
     @GeneratedValue
     private int id;
 
-    @OneToOne(fetch=FetchType.EAGER, cascade=CascadeType.ALL)
+    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private MapValEntity mapValEntity;
 
-    @OneToMany(fetch=FetchType.EAGER)
+    @OneToMany(fetch = FetchType.EAGER)
     private Map<MapKeyEmbed, MapValEntity> mapEntities;
 
     public void setId(int id) {

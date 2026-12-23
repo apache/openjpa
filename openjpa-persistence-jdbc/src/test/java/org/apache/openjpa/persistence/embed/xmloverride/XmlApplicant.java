@@ -33,8 +33,7 @@ public class XmlApplicant implements Serializable {
 
     private String address;
 
-    public XmlApplicant() {
-    }
+    public XmlApplicant() {}
 
     public String getName() {
         return name;

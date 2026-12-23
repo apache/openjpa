@@ -48,8 +48,7 @@ public class UnenhancedElementCollectionEntity implements java.io.Serializable {
 
     private List<String> phones = new ArrayList<>();
 
-    public UnenhancedElementCollectionEntity() {
-    }
+    public UnenhancedElementCollectionEntity() {}
 
     public UnenhancedElementCollectionEntity(String id) {
         this.id = id;

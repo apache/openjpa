@@ -51,21 +51,25 @@ public class FileName {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof FileName)) return false;
+        if (!(o instanceof FileName)) {
+            return false;
+        }
         FileName other = (FileName) o;
-        if (fName.equals(other.fName) &&
-            lName.equals(other.lName))
+        if (fName.equals(other.fName) && lName.equals(other.lName)) {
             return true;
+        }
         return false;
     }
 
     @Override
     public int hashCode() {
         int ret = 0;
-        if (lName != null)
+        if (lName != null) {
             ret += lName.hashCode();
-        if (fName != null)
+        }
+        if (fName != null) {
             ret = 31 * ret + fName.hashCode();
+        }
         return ret;
     }
 }

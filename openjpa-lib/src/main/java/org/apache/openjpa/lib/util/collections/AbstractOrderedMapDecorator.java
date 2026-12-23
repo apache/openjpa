@@ -34,8 +34,7 @@ package org.apache.openjpa.lib.util.collections;
  * @param <V> the type of the values in this map
  * @since 3.0
  */
-public abstract class AbstractOrderedMapDecorator<K, V> extends AbstractMapDecorator<K, V>
-        implements OrderedMap<K, V> {
+public abstract class AbstractOrderedMapDecorator<K, V> extends AbstractMapDecorator<K, V> implements OrderedMap<K, V> {
 
     /**
      * Constructor only used in deserialization, do not use otherwise.
@@ -65,7 +64,7 @@ public abstract class AbstractOrderedMapDecorator<K, V> extends AbstractMapDecor
         return (OrderedMap<K, V>) super.decorated();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public K firstKey() {
         return decorated().firstKey();
@@ -90,5 +89,4 @@ public abstract class AbstractOrderedMapDecorator<K, V> extends AbstractMapDecor
     public OrderedMapIterator<K, V> mapIterator() {
         return decorated().mapIterator();
     }
-
 }

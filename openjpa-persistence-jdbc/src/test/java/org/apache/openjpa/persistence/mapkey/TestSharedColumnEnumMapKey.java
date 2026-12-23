@@ -46,12 +46,14 @@ class TestSharedColumnEnumMapKey extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(SharedColDeptOrdinal.class,
-              SharedColEmpOrdinal.class,
-              SharedColDeptString.class,
-              SharedColEmpString.class,
-              "openjpa.RuntimeUnenhancedClasses", "supported",
-              DROP_TABLES);
+        setUp(
+                SharedColDeptOrdinal.class,
+                SharedColEmpOrdinal.class,
+                SharedColDeptString.class,
+                SharedColEmpString.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                DROP_TABLES);
     }
 
     @Test
@@ -85,29 +87,21 @@ class TestSharedColumnEnumMapKey extends SingleEMFTestCase {
         em.clear();
 
         // Verify via native SQL that ordinal values are stored
-        Query nq = em.createNativeQuery(
-            "SELECT OFFICE_ID FROM SC_EMP WHERE ID = ?1");
+        Query nq = em.createNativeQuery("SELECT OFFICE_ID FROM SC_EMP WHERE ID = ?1");
         nq.setParameter(1, emp0Id);
         List<?> results = nq.getResultList();
-        assertFalse(results.isEmpty(),
-            "Expected result from native query");
+        assertFalse(results.isEmpty(), "Expected result from native query");
         String storedVal = results.get(0).toString().trim();
-        assertEquals("0",
-            storedVal, "Ordinal value should be stored as '0'");
+        assertEquals("0", storedVal, "Ordinal value should be stored as '0'");
 
         // Verify loading back through JPA
-        SharedColDeptOrdinal loaded = em.find(
-            SharedColDeptOrdinal.class, deptId);
+        SharedColDeptOrdinal loaded = em.find(SharedColDeptOrdinal.class, deptId);
         assertNotNull(loaded);
-        Map<SharedColOffices, SharedColEmpOrdinal> emps =
-            loaded.getEmployees();
+        Map<SharedColOffices, SharedColEmpOrdinal> emps = loaded.getEmployees();
         assertEquals(2, emps.size());
-        assertNotNull(emps.get(SharedColOffices.OFF000),
-            "OFF000 key should be present");
-        assertNotNull(emps.get(SharedColOffices.OFF001),
-            "OFF001 key should be present");
-        assertEquals("EmpOrd0",
-            emps.get(SharedColOffices.OFF000).getName());
+        assertNotNull(emps.get(SharedColOffices.OFF000), "OFF000 key should be present");
+        assertNotNull(emps.get(SharedColOffices.OFF001), "OFF001 key should be present");
+        assertEquals("EmpOrd0", emps.get(SharedColOffices.OFF000).getName());
 
         em.close();
     }
@@ -143,29 +137,21 @@ class TestSharedColumnEnumMapKey extends SingleEMFTestCase {
         em.clear();
 
         // Verify via native SQL that string names are stored
-        Query nq = em.createNativeQuery(
-            "SELECT OFFICE_ID FROM SC_EMP WHERE ID = ?1");
+        Query nq = em.createNativeQuery("SELECT OFFICE_ID FROM SC_EMP WHERE ID = ?1");
         nq.setParameter(1, emp0Id);
         List<?> results = nq.getResultList();
-        assertFalse(results.isEmpty(),
-            "Expected result from native query");
+        assertFalse(results.isEmpty(), "Expected result from native query");
         String storedVal = results.get(0).toString().trim();
-        assertEquals("OFF002",
-            storedVal, "String value should be stored as enum name");
+        assertEquals("OFF002", storedVal, "String value should be stored as enum name");
 
         // Verify loading back through JPA
-        SharedColDeptString loaded = em.find(
-            SharedColDeptString.class, deptId);
+        SharedColDeptString loaded = em.find(SharedColDeptString.class, deptId);
         assertNotNull(loaded);
-        Map<SharedColOffices, SharedColEmpString> emps =
-            loaded.getEmployees();
+        Map<SharedColOffices, SharedColEmpString> emps = loaded.getEmployees();
         assertEquals(2, emps.size());
-        assertNotNull(emps.get(SharedColOffices.OFF002),
-            "OFF002 key should be present");
-        assertNotNull(emps.get(SharedColOffices.OFF003),
-            "OFF003 key should be present");
-        assertEquals("EmpStr0",
-            emps.get(SharedColOffices.OFF002).getName());
+        assertNotNull(emps.get(SharedColOffices.OFF002), "OFF002 key should be present");
+        assertNotNull(emps.get(SharedColOffices.OFF003), "OFF003 key should be present");
+        assertEquals("EmpStr0", emps.get(SharedColOffices.OFF002).getName());
 
         em.close();
     }
@@ -207,19 +193,15 @@ class TestSharedColumnEnumMapKey extends SingleEMFTestCase {
         em.clear();
 
         // Load both back and verify
-        SharedColDeptOrdinal loadedOrd = em.find(
-            SharedColDeptOrdinal.class, ordDeptId);
+        SharedColDeptOrdinal loadedOrd = em.find(SharedColDeptOrdinal.class, ordDeptId);
         assertNotNull(loadedOrd);
         assertEquals(1, loadedOrd.getEmployees().size());
-        assertNotNull(loadedOrd.getEmployees().get(SharedColOffices.OFF000),
-            "Ordinal OFF000 key should be present");
+        assertNotNull(loadedOrd.getEmployees().get(SharedColOffices.OFF000), "Ordinal OFF000 key should be present");
 
-        SharedColDeptString loadedStr = em.find(
-            SharedColDeptString.class, strDeptId);
+        SharedColDeptString loadedStr = em.find(SharedColDeptString.class, strDeptId);
         assertNotNull(loadedStr);
         assertEquals(1, loadedStr.getEmployees().size());
-        assertNotNull(loadedStr.getEmployees().get(SharedColOffices.OFF004),
-            "String OFF004 key should be present");
+        assertNotNull(loadedStr.getEmployees().get(SharedColOffices.OFF004), "String OFF004 key should be present");
 
         em.close();
     }

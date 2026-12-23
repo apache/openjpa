@@ -46,10 +46,10 @@ class TestCompUserTableNotShared extends CriteriaTest {
         String criteriaTable = tableOf(getEntityManagerFactory(), CompUser.class);
 
         OpenJPAEntityManagerFactorySPI other = createNamedEMF(
-            org.apache.openjpa.persistence.common.apps.CompUser.class,
-            org.apache.openjpa.persistence.common.apps.MaleUser.class,
-            org.apache.openjpa.persistence.common.apps.FemaleUser.class,
-            org.apache.openjpa.persistence.common.apps.Address.class);
+                org.apache.openjpa.persistence.common.apps.CompUser.class,
+                org.apache.openjpa.persistence.common.apps.MaleUser.class,
+                org.apache.openjpa.persistence.common.apps.FemaleUser.class,
+                org.apache.openjpa.persistence.common.apps.Address.class);
         String commonAppsTable;
         try {
             commonAppsTable = tableOf(other, org.apache.openjpa.persistence.common.apps.CompUser.class);
@@ -57,17 +57,19 @@ class TestCompUserTableNotShared extends CriteriaTest {
             other.close();
         }
 
-        assertFalse(criteriaTable.equalsIgnoreCase(commonAppsTable),
-            "org.apache.openjpa.persistence.criteria.CompUser and "
-            + "org.apache.openjpa.persistence.common.apps.CompUser must not share the table \""
-            + criteriaTable + "\": whichever test package runs second rewrites every column of "
-            + "it on every EntityManagerFactory, which MariaDB rejects after about a dozen "
-            + "rotations with \"Row size too large\"");
+        assertFalse(
+                criteriaTable.equalsIgnoreCase(commonAppsTable),
+                "org.apache.openjpa.persistence.criteria.CompUser and "
+                        + "org.apache.openjpa.persistence.common.apps.CompUser must not share the table \""
+                        + criteriaTable + "\": whichever test package runs second rewrites every column of "
+                        + "it on every EntityManagerFactory, which MariaDB rejects after about a dozen "
+                        + "rotations with \"Row size too large\"");
     }
 
     private String tableOf(OpenJPAEntityManagerFactorySPI factory, Class<?> entity) {
         ClassMapping mapping = (ClassMapping) ((JDBCConfiguration) factory.getConfiguration())
-            .getMappingRepositoryInstance().getMetaData(entity, entity.getClassLoader(), true);
+                .getMappingRepositoryInstance()
+                .getMetaData(entity, entity.getClassLoader(), true);
         assertNotNull(mapping, "no mapping for " + entity.getName());
         return mapping.getTable().getIdentifier().getName();
     }

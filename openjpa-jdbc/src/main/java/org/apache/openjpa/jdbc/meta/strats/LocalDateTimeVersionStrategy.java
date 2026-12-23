@@ -30,8 +30,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @since 4.2.0
  */
-public class LocalDateTimeVersionStrategy
-    extends ColumnVersionStrategy {
+public class LocalDateTimeVersionStrategy extends ColumnVersionStrategy {
 
     private static final long serialVersionUID = 1L;
     public static final String ALIAS = "version-local-datetime";

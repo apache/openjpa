@@ -67,7 +67,7 @@ import org.apache.openjpa.lib.conf.Configurable;
  *
  * @since 2.0.0
  */
-public interface FinderCache<K,V,R> extends Configurable {
+public interface FinderCache<K, V, R> extends Configurable {
     /**
      * Get the FinderQuery for the given key.
      *
@@ -76,7 +76,7 @@ public interface FinderCache<K,V,R> extends Configurable {
      *
      * @return FinderQuery for the given mapping.
      */
-    FinderQuery<K,V,R> get(K key, FetchConfiguration fetch);
+    FinderQuery<K, V, R> get(K key, FetchConfiguration fetch);
 
     /**
      * Cache a FinderQuery for the given key and value.
@@ -89,17 +89,17 @@ public interface FinderCache<K,V,R> extends Configurable {
      * constructed or an existing query. If the given key-value can not be
      * cached, then return null.
      */
-    FinderQuery<K,V,R> cache(K key, V value, FetchConfiguration fetch);
+    FinderQuery<K, V, R> cache(K key, V value, FetchConfiguration fetch);
 
-	/**
-	 * Get a map view of the cached entries as strings.
-	 */
-	Map<String, String> getMapView();
+    /**
+     * Get a map view of the cached entries as strings.
+     */
+    Map<String, String> getMapView();
 
-	/**
-	 * Remove the FinderQuery for the given key from this cache.
-	 */
-	boolean invalidate(K key);
+    /**
+     * Remove the FinderQuery for the given key from this cache.
+     */
+    boolean invalidate(K key);
 
     /**
      * Marks the given key as not amenable to caching.
@@ -111,34 +111,34 @@ public interface FinderCache<K,V,R> extends Configurable {
      * @return finder query for the given class if it had been cached before.
      * null otherwise.
      */
-    FinderQuery<K,V,R> markUncachable(K key);
+    FinderQuery<K, V, R> markUncachable(K key);
 
     /**
-	 * Affirms if the given key matches any of the exclusion patterns.
-	 */
-	boolean isExcluded(K key);
+     * Affirms if the given key matches any of the exclusion patterns.
+     */
+    boolean isExcluded(K key);
 
-	/**
-	 * Gets the excluded stringified keys.
-	 */
-	List<String> getExcludes();
+    /**
+     * Gets the excluded stringified keys.
+     */
+    List<String> getExcludes();
 
-	/**
+    /**
      * Adds the given pattern to the list of excluded patterns. Any existing
-	 * cache entry whose key matches the given pattern will be marked
-	 * non-cachable in a reversible manner.
-	 */
-	void addExclusionPattern(String pattern);
+     * cache entry whose key matches the given pattern will be marked
+     * non-cachable in a reversible manner.
+     */
+    void addExclusionPattern(String pattern);
 
-	/**
-	 * Removes the given pattern from the list of excluded patterns.
-	 * Any excluded entry that matches the given pattern can now be cached
-	 * again, unless it has been marked non-cachable explicitly.
-	 */
-	void removeExclusionPattern(String pattern);
+    /**
+     * Removes the given pattern from the list of excluded patterns.
+     * Any excluded entry that matches the given pattern can now be cached
+     * again, unless it has been marked non-cachable explicitly.
+     */
+    void removeExclusionPattern(String pattern);
 
-	/**
-	 * Gets the simple statistics for executed finder queries.
-	 */
-	QueryStatistics<K> getStatistics();
+    /**
+     * Gets the simple statistics for executed finder queries.
+     */
+    QueryStatistics<K> getStatistics();
 }

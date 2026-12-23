@@ -42,34 +42,32 @@ import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.apache.openjpa.util.Id;
 import org.junit.jupiter.api.Test;
 
-
 public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
     private String _outer = "OUTER";
 
     @Override
     public void setUpTestCase() {
         // make sure all classes are registered
-        Class[] reg = new Class[]{
-            Base.class, BaseSub1.class, BaseSub2.class,
-            BaseSub1Sub1.class, BaseSub1Sub2.class,
+        Class[] reg = new Class[] {
+            Base.class, BaseSub1.class, BaseSub2.class, BaseSub1Sub1.class, BaseSub1Sub2.class,
         };
 
-        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().
-                joinSyntax == JoinSyntaxes.SYNTAX_DATABASE)
+        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax
+                == JoinSyntaxes.SYNTAX_DATABASE) {
             _outer = "(+)";
+        }
 
-       deleteAll(Base.class);
+        deleteAll(Base.class);
     }
 
     @Test
-    void base()
-        throws Exception {
+    void base() throws Exception {
         Base pc = new Base();
         pc.setBaseField(1);
         Object oid = persist(pc);
         sql.clear();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         pc = (Base) pm.getObjectId(oid);
         assertEquals(1, pc.getBaseField());
@@ -82,7 +80,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
 
         // should outer join with non-exact oid
         oid = new Id(Base.class, ((Id) oid).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (Base) pm.getObjectId(oid);
         assertEquals(1, pc.getBaseField());
         assertEquals(Base.class, pc.getClass());
@@ -93,15 +91,14 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
     }
 
     @Test
-    void badId()
-        throws Exception {
+    void badId() throws Exception {
         Base pc = new Base();
         pc.setBaseField(1);
         Object oid = persist(pc);
         sql.clear();
 
         Id id = new Id(Base.class, -1);
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         try {
             pm.getObjectId(id);
             fail("No exception on bad id.");
@@ -111,8 +108,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leaf()
-        throws Exception {
+    void leaf() throws Exception {
         BaseSub1Sub2 pc = new BaseSub1Sub2();
         pc.setBaseField(4);
         pc.setBaseSub1Field(5);
@@ -120,7 +116,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
         Object oid = persist(pc);
         sql.clear();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub1Sub2) pm.getObjectId(oid);
         assertEquals(4, pc.getBaseField());
         assertEquals(5, pc.getBaseSub1Field());
@@ -133,7 +129,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
 
         // should outer join with inexact oid
         oid = new Id(Base.class, ((Id) oid).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub1Sub2) pm.getObjectId(oid);
         assertEquals(4, pc.getBaseField());
         assertEquals(5, pc.getBaseSub1Field());
@@ -145,15 +141,14 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leaf2()
-        throws Exception {
+    void leaf2() throws Exception {
         BaseSub2 pc = new BaseSub2();
         pc.setBaseField(3);
         pc.setBaseSub2Field(4);
         Object oid = persist(pc);
         sql.clear();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub2) pm.getObjectId(oid);
         assertEquals(3, pc.getBaseField());
         assertEquals(4, pc.getBaseSub2Field());
@@ -166,7 +161,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
 
         // should outer join with inexact oid
         oid = new Id(Base.class, ((Id) oid).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub2) pm.getObjectId(oid);
         assertEquals(3, pc.getBaseField());
         assertEquals(4, pc.getBaseSub2Field());
@@ -178,15 +173,14 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
     }
 
     @Test
-    void mid()
-        throws Exception {
+    void mid() throws Exception {
         BaseSub1 pc = new BaseSub1();
         pc.setBaseField(2);
         pc.setBaseSub1Field(3);
         Object oid = persist(pc);
         sql.clear();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub1) pm.getObjectId(oid);
         assertEquals(2, pc.getBaseField());
         assertEquals(3, pc.getBaseSub1Field());
@@ -199,7 +193,7 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
 
         // should outer join with inexact oid
         oid = new Id(Base.class, ((Id) oid).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (BaseSub1) pm.getObjectId(oid);
         assertEquals(2, pc.getBaseField());
         assertEquals(3, pc.getBaseSub1Field());
@@ -209,7 +203,4 @@ public class TestSubclassJoinGetObjectById extends TestSQLListenerTestCase {
         assertEquals(1, sql.size());
         assertSQL(_outer);
     }
-
-
-
 }

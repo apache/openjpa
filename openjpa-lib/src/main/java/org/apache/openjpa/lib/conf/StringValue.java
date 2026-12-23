@@ -20,7 +20,6 @@ package org.apache.openjpa.lib.conf;
 
 import java.util.Objects;
 
-
 /**
  * A string {@link Value}.
  *
@@ -54,8 +53,9 @@ public class StringValue extends Value {
         assertChangeable();
         String oldValue = this.value;
         this.value = value;
-        if (!Objects.equals(value, oldValue))
+        if (!Objects.equals(value, oldValue)) {
             valueChanged();
+        }
     }
 
     @Override
@@ -77,4 +77,3 @@ public class StringValue extends Value {
         }
     }
 }
-

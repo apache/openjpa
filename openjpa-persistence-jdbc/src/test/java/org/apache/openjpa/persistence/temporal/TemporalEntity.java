@@ -33,7 +33,6 @@ public class TemporalEntity {
     @Temporal(TemporalType.TIMESTAMP)
     private Date testDate;
 
-
     public TemporalEntity(int id) {
         this.id = id;
     }
@@ -52,7 +51,5 @@ public class TemporalEntity {
 
     public void setTestDate(Date testDate) {
         this.testDate = testDate;
-
     }
-
 }

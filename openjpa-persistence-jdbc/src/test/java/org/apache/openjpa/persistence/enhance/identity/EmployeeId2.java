@@ -50,15 +50,27 @@ public class EmployeeId2 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof EmployeeId2)) return false;
-        EmployeeId2 eid = (EmployeeId2)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof EmployeeId2)) {
+            return false;
+        }
+        EmployeeId2 eid = (EmployeeId2) o;
         String firstName0 = eid.getFirstName();
         String lastName0 = eid.getLastName();
-        if (firstName != null && !firstName.equals(firstName0)) return false;
-        if (firstName == null && firstName0 != null) return false;
-        if (lastName != null && !lastName.equals(lastName0)) return false;
-        if (lastName == null && lastName0 != null) return false;
+        if (firstName != null && !firstName.equals(firstName0)) {
+            return false;
+        }
+        if (firstName == null && firstName0 != null) {
+            return false;
+        }
+        if (lastName != null && !lastName.equals(lastName0)) {
+            return false;
+        }
+        if (lastName == null && lastName0 != null) {
+            return false;
+        }
         return true;
     }
 
@@ -69,5 +81,4 @@ public class EmployeeId2 {
         ret = ret * 31 + lastName.hashCode();
         return ret;
     }
-
 }

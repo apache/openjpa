@@ -40,15 +40,18 @@ class TestHungarianNotationRemoval extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(HungarianNotationFieldDuplicates.class,
-            HungarianNotationFields.class, OtherClass.class, CLEAR_TABLES,
-            "openjpa.jdbc.MappingDefaults", "removeHungarianNotation=true");
+        setUp(
+                HungarianNotationFieldDuplicates.class,
+                HungarianNotationFields.class,
+                OtherClass.class,
+                CLEAR_TABLES,
+                "openjpa.jdbc.MappingDefaults",
+                "removeHungarianNotation=true");
     }
 
     @Test
     void simpleColumnNameTruncation() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, HungarianNotationFields.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, HungarianNotationFields.class);
 
         FieldMapping[] fieldMappings = cm.getFieldMappings();
 
@@ -56,22 +59,23 @@ class TestHungarianNotationRemoval extends SingleEMFTestCase {
             final String name = fieldMapping.getColumns()[0].getName();
 
             // this one doesn't follow the rules
-            if (fieldMapping.getName().equals("m_intFooBar7"))
+            if (fieldMapping.getName().equals("m_intFooBar7")) {
                 continue;
+            }
 
             assertTrue(
-                    name.toUpperCase(Locale.ROOT).startsWith("FOOBAR"), "Failed to removed Hungarian Notation, resulting column name : "
-                            + name);
+                    name.toUpperCase(Locale.ROOT).startsWith("FOOBAR"),
+                    "Failed to removed Hungarian Notation, resulting column name : " + name);
         }
     }
 
     @Test
     void customNameNotAltered() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, HungarianNotationFields.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, HungarianNotationFields.class);
 
-        assertEquals("M_INTFOOBAR7_CUSTOM_NAME",
-            cm.getFieldMapping("m_intFooBar7").getColumns()[0].getName());
+        assertEquals(
+                "M_INTFOOBAR7_CUSTOM_NAME",
+                cm.getFieldMapping("m_intFooBar7").getColumns()[0].getName());
     }
 
     /*
@@ -94,4 +98,3 @@ class TestHungarianNotationRemoval extends SingleEMFTestCase {
     }
     */
 }
-

@@ -41,11 +41,9 @@ public class BuildUTF8SchemaPC {
     @Column(name = "cha\u00EEne", length = 50)
     private String stringField = null;
 
-
     public BuildUTF8SchemaPC() {}
 
-    public BuildUTF8SchemaPC(String chain)
-    {
+    public BuildUTF8SchemaPC(String chain) {
         stringField = chain;
     }
 
@@ -60,5 +58,4 @@ public class BuildUTF8SchemaPC {
     public int getId() {
         return id;
     }
-
 }

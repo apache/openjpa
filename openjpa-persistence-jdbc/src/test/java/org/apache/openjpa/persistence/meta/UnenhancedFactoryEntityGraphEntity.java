@@ -29,8 +29,7 @@ import jakarta.persistence.NamedEntityGraph;
  * EntityManager of an earlier test can have prepared it.
  */
 @Entity
-@NamedEntityGraph(name = "UnenhancedFactoryEntityGraphEntity.name",
-    attributeNodes = @NamedAttributeNode("name"))
+@NamedEntityGraph(name = "UnenhancedFactoryEntityGraphEntity.name", attributeNodes = @NamedAttributeNode("name"))
 public class UnenhancedFactoryEntityGraphEntity {
 
     @Id

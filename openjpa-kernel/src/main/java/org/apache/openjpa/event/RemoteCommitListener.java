@@ -45,8 +45,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public interface RemoteCommitListener
-    extends Closeable {
+public interface RemoteCommitListener extends Closeable {
 
     /**
      * Notification that a transaction associated with a different
@@ -57,5 +56,6 @@ public interface RemoteCommitListener
     /**
      * Free the resources used by this listener.
      */
-    @Override void close();
+    @Override
+    void close();
 }

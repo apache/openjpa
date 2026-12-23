@@ -31,8 +31,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEntityManagerFactoryPool
-    extends SingleEMFTestCase {
+class TestEntityManagerFactoryPool extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -46,8 +45,7 @@ class TestEntityManagerFactoryPool
         Map m = new HashMap();
         // also tests string values for the property
         m.put("openjpa.EntityManagerFactoryPool", "True");
-        EntityManagerFactory emf1 = Persistence.createEntityManagerFactory(
-            "test", m);
+        EntityManagerFactory emf1 = Persistence.createEntityManagerFactory("test", m);
         assertSame(this.emf, emf1);
         clear(emf1);
         closeEMF(emf1);
@@ -57,8 +55,7 @@ class TestEntityManagerFactoryPool
     void brokerFactoryPoolMiss() {
         Map m = new HashMap();
         m.put("openjpa.EntityManagerFactoryPool", Boolean.TRUE);
-        EntityManagerFactory emf1 = Persistence.createEntityManagerFactory(
-            "second-persistence-unit", m);
+        EntityManagerFactory emf1 = Persistence.createEntityManagerFactory("second-persistence-unit", m);
         assertNotSame(this.emf, emf1);
         clear(emf1);
         closeEMF(emf1);

@@ -55,20 +55,16 @@ public class MapKeyTemporalEntity implements java.io.Serializable {
     private String name;
 
     @ElementCollection(targetClass = MapValueEmbeddable.class)
-    @CollectionTable(name = "MKT_EMP_DATE",
-        joinColumns = @JoinColumn(name = "FK_DEPT"))
+    @CollectionTable(name = "MKT_EMP_DATE", joinColumns = @JoinColumn(name = "FK_DEPT"))
     @AttributeOverrides({
-        @AttributeOverride(name = "employeeId",
-            column = @Column(name = "EMP_ID")),
-        @AttributeOverride(name = "employeeName",
-            column = @Column(name = "EMP_NAME"))
+        @AttributeOverride(name = "employeeId", column = @Column(name = "EMP_ID")),
+        @AttributeOverride(name = "employeeName", column = @Column(name = "EMP_NAME"))
     })
     @MapKeyColumn(name = "THEDATE")
     @MapKeyTemporal(TemporalType.DATE)
     private Map<Date, MapValueEmbeddable> lastNameEmployees;
 
-    public MapKeyTemporalEntity() {
-    }
+    public MapKeyTemporalEntity() {}
 
     public MapKeyTemporalEntity(int id, String name) {
         this.id = id;
@@ -95,8 +91,7 @@ public class MapKeyTemporalEntity implements java.io.Serializable {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<Date, MapValueEmbeddable> lastNameEmployees) {
+    public void setLastNameEmployees(Map<Date, MapValueEmbeddable> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

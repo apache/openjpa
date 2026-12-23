@@ -26,7 +26,7 @@ import java.io.Serializable;
  * @author Pinaki Poddar
  */
 public class CallbackOptions implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     private boolean _isPostPersistCallbackImmediate = false;
     private boolean _allowsMultipleMethodsForSameCallback = false;
@@ -84,5 +84,4 @@ public class CallbackOptions implements Serializable {
     public void setAllowsDuplicateListener(boolean flag) {
         _allowsDuplicateListener = flag;
     }
-
 }

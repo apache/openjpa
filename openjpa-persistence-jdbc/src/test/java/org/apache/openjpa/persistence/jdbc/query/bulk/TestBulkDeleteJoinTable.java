@@ -37,8 +37,12 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteOwner.class, BulkDeleteDetails.class,
-            BulkDeleteAddress.class, BulkDeleteItem.class);
+        super.setUp(
+                CLEAR_TABLES,
+                BulkDeleteOwner.class,
+                BulkDeleteDetails.class,
+                BulkDeleteAddress.class,
+                BulkDeleteItem.class);
         createData();
         sql.clear();
     }
@@ -70,8 +74,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
      */
     @Test
     void bulkDeleteWithoutMatches() {
-        assertEquals(0, delete("delete from BulkDeleteOwner o where o.name=:n",
-            "n", "nobody"));
+        assertEquals(0, delete("delete from BulkDeleteOwner o where o.name=:n", "n", "nobody"));
 
         assertEquals(2, count(BulkDeleteOwner.class));
         assertOwnedTablesAreUntouched();
@@ -81,8 +84,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @Test
     void singleDeleteRemovesRowsOfOwnedTables() {
-        assertEquals(1, delete("delete from BulkDeleteOwner o where o.id=:id",
-            "id", 1L));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where o.id=:id", "id", 1L));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();
@@ -95,8 +97,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
      */
     @Test
     void embeddedElementCollectionIsCleaned() {
-        assertEquals(1, delete("delete from BulkDeleteOwner o where o.name=:n",
-            "n", "owner"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where o.name=:n", "n", "owner"));
 
         assertEquals(0, countRows("BULK_OWNER_LABELS"));
         assertSQL("DELETE FROM .*BULK_OWNER_LABELS WHERE .*IN \\(.*");
@@ -109,8 +110,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
      */
     @Test
     void elementCollectionOfEmbeddableIsCleaned() {
-        assertEquals(1, delete("delete from BulkDeleteOwner o where o.name=:n",
-            "n", "owner"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where o.name=:n", "n", "owner"));
 
         assertEquals(0, countRows("BULK_OWNER_ADDRESSES"));
         assertEquals(0, countRows("BULK_OWNER_ALIASES"));
@@ -124,8 +124,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
      */
     @Test
     void size() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteOwner o where size(o.nicknames)=3"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where size(o.nicknames)=3"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();
@@ -134,8 +133,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @Test
     void isNotEmpty() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteOwner o where o.nicknames is not empty"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where o.nicknames is not empty"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();
@@ -148,8 +146,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
      */
     @Test
     void isEmpty() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteOwner o where o.nicknames is empty"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where o.nicknames is empty"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreUntouched();
@@ -157,8 +154,7 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @Test
     void memberOf() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteOwner o where 'nick1' member of o.nicknames"));
+        assertEquals(1, delete("delete from BulkDeleteOwner o where 'nick1' member of o.nicknames"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();
@@ -167,9 +163,14 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @Test
     void correlatedExistsSubquery() {
-        assertEquals(1, delete("delete from BulkDeleteOwner o where exists "
-            + "(select o2 from BulkDeleteOwner o2 where o2.id=o.id "
-            + "and o2.name=:n)", "n", "owner"));
+        assertEquals(
+                1,
+                delete(
+                        "delete from BulkDeleteOwner o where exists "
+                                + "(select o2 from BulkDeleteOwner o2 where o2.id=o.id "
+                                + "and o2.name=:n)",
+                        "n",
+                        "owner"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();
@@ -178,9 +179,13 @@ class TestBulkDeleteJoinTable extends AbstractBulkDeleteTestCase {
 
     @Test
     void uncorrelatedInSubquery() {
-        assertEquals(1, delete("delete from BulkDeleteOwner o where o.id in "
-            + "(select o2.id from BulkDeleteOwner o2 where o2.name=:n)",
-            "n", "owner"));
+        assertEquals(
+                1,
+                delete(
+                        "delete from BulkDeleteOwner o where o.id in "
+                                + "(select o2.id from BulkDeleteOwner o2 where o2.name=:n)",
+                        "n",
+                        "owner"));
 
         assertEquals(1, count(BulkDeleteOwner.class));
         assertOwnedTablesAreEmpty();

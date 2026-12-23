@@ -35,26 +35,21 @@ import org.apache.openjpa.util.Exceptions;
  * @author Abe White
  * @since 0.4.0
  */
-public class ArgumentException
-    extends IllegalArgumentException
-    implements Serializable, ExceptionInfo {
+public class ArgumentException extends IllegalArgumentException implements Serializable, ExceptionInfo {
 
-    
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
     private transient Object _failed = null;
     private transient Throwable[] _nested = null;
 
-    public ArgumentException(String msg, Throwable[] nested, Object failed,
-        boolean fatal) {
+    public ArgumentException(String msg, Throwable[] nested, Object failed, boolean fatal) {
         super(msg);
         _nested = nested;
         _failed = failed;
         _fatal = fatal;
     }
 
-    public ArgumentException(Message msg, Throwable[] nested, Object failed,
-        boolean fatal) {
+    public ArgumentException(Message msg, Throwable[] nested, Object failed, boolean fatal) {
         this(msg.getMessage(), nested, failed, fatal);
     }
 
@@ -110,18 +105,15 @@ public class ArgumentException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
         _nested = (Throwable[]) in.readObject();
     }
 }
-

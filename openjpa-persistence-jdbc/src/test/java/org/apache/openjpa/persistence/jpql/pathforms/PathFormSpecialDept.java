@@ -35,8 +35,7 @@ public class PathFormSpecialDept extends PathFormDept {
     @ManyToMany
     private List<PathFormEmployee> members = new ArrayList<>();
 
-    public PathFormSpecialDept() {
-    }
+    public PathFormSpecialDept() {}
 
     public PathFormSpecialDept(int id, String name, String special) {
         super(id, name);

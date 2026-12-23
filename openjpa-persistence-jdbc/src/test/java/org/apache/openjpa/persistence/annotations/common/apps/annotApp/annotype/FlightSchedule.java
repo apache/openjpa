@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -32,33 +31,30 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @DiscriminatorValue("fsched")
-@Table(name="Flight_Sched",
-		uniqueConstraints=@UniqueConstraint(columnNames={"planeName"}))
-public class FlightSchedule extends Schedule
-{
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int FlightNum;
+@Table(name = "Flight_Sched", uniqueConstraints = @UniqueConstraint(columnNames = {"planeName"}))
+public class FlightSchedule extends Schedule {
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int FlightNum;
 
-	@Column(nullable=false)
-	private String planeName;
+    @Column(nullable = false)
+    private String planeName;
 
-	public FlightSchedule(){}
+    public FlightSchedule() {}
 
-    public FlightSchedule(String name, Calendar cad, Date start, Date end,
-            String pname) {
-		super(name, cad, start, end);
-		this.planeName = pname;
-	}
+    public FlightSchedule(String name, Calendar cad, Date start, Date end, String pname) {
+        super(name, cad, start, end);
+        this.planeName = pname;
+    }
 
-	public String getFlightName() {
-		return planeName;
-	}
+    public String getFlightName() {
+        return planeName;
+    }
 
-	public void setFlightName(String flightName) {
-		planeName = flightName;
-	}
+    public void setFlightName(String flightName) {
+        planeName = flightName;
+    }
 
-	public int getFlightNum() {
-		return FlightNum;
-	}
+    public int getFlightNum() {
+        return FlightNum;
+    }
 }

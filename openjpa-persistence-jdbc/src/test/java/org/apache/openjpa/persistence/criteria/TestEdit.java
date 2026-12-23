@@ -96,7 +96,7 @@ class TestEdit extends CriteriaTest {
         Root<Person> p = c.from(Person.class);
         Predicate p1 = cb.equal(p.get(Person_.name), "XYZ");
         Predicate p2 = cb.equal(p.get(Person_.name), "ABC");
-        c.where(p1,p2);
+        c.where(p1, p2);
 
         assertEquivalence(c, jpql);
 
@@ -213,23 +213,29 @@ class TestEdit extends CriteriaTest {
         Root<Person> p = c.from(Person.class);
         c.where(cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p1", "XYZ");
-            }
-        }, c, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p1", "XYZ");
+                    }
+                },
+                c,
+                jpql);
 
         Predicate where = c.getRestriction();
         c.where(cb.and(where, cb.equal(p.get(Person_.name), cb.parameter(String.class, "p2"))));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p1", "MNO");
-                q.setParameter("p2", "ABC");
-            }
-        }, c, editedjpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p1", "MNO");
+                        q.setParameter("p2", "ABC");
+                    }
+                },
+                c,
+                editedjpql);
     }
 
     @Test
@@ -239,25 +245,32 @@ class TestEdit extends CriteriaTest {
 
         CriteriaQuery<Person> c = cb.createQuery(Person.class);
         Root<Person> p = c.from(Person.class);
-        c.where(cb.and(cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")),
-                       cb.equal(p.get(Person_.name), cb.parameter(String.class, "p2"))));
-        assertEquals(2,c.getParameters().size());
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p1", "XYZ");
-                q.setParameter("p2", "ABC");
-            }
-        }, c, jpql);
+        c.where(cb.and(
+                cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")),
+                cb.equal(p.get(Person_.name), cb.parameter(String.class, "p2"))));
+        assertEquals(2, c.getParameters().size());
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p1", "XYZ");
+                        q.setParameter("p2", "ABC");
+                    }
+                },
+                c,
+                jpql);
 
         c.where(cb.equal(p.get(Person_.name), cb.parameter(String.class, "p3")));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p3", "MNO");
-            }
-        }, c, editedjpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p3", "MNO");
+                    }
+                },
+                c,
+                editedjpql);
     }
 
     @Test
@@ -267,25 +280,32 @@ class TestEdit extends CriteriaTest {
 
         CriteriaQuery<Person> c = cb.createQuery(Person.class);
         Root<Person> p = c.from(Person.class);
-        c.where(cb.and(cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")),
-                       cb.equal(p.get(Person_.name), cb.parameter(String.class, "p2"))));
-        assertEquals(2,c.getParameters().size());
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p1", "XYZ");
-                q.setParameter("p2", "ABC");
-            }
-        }, c, jpql);
+        c.where(cb.and(
+                cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")),
+                cb.equal(p.get(Person_.name), cb.parameter(String.class, "p2"))));
+        assertEquals(2, c.getParameters().size());
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p1", "XYZ");
+                        q.setParameter("p2", "ABC");
+                    }
+                },
+                c,
+                jpql);
 
         c.where(cb.equal(p.get(Person_.name), cb.parameter(String.class, "p1")));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("p1", "MNO");
-            }
-        }, c, editedjpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("p1", "MNO");
+                    }
+                },
+                c,
+                editedjpql);
     }
 
     @Test
@@ -294,11 +314,18 @@ class TestEdit extends CriteriaTest {
         em.createQuery("DELETE FROM Person p").executeUpdate();
         em.getTransaction().commit();
         em.getTransaction().begin();
-        Person p1 = new Person(); p1.setName("Pinaki");
-        Person p2 = new Person(); p2.setName("Pacino");
-        Person p3 = new Person(); p3.setName("Tom");
-        Person p4 = new Person(); p4.setName("Dick");
-        em.persist(p1); em.persist(p2);em.persist(p3); em.persist(p4);
+        Person p1 = new Person();
+        p1.setName("Pinaki");
+        Person p2 = new Person();
+        p2.setName("Pacino");
+        Person p3 = new Person();
+        p3.setName("Tom");
+        Person p4 = new Person();
+        p4.setName("Dick");
+        em.persist(p1);
+        em.persist(p2);
+        em.persist(p3);
+        em.persist(p4);
         em.getTransaction().commit();
 
         CriteriaQuery<Person> c = cb.createQuery(Person.class);
@@ -312,7 +339,7 @@ class TestEdit extends CriteriaTest {
 
         Predicate exact = cb.equal(p.get(Person_.name), cb.parameter(String.class, "exact"));
         c.where(like, exact);
-        TypedQuery<Person> q2 = em.createQuery(c).setParameter("pattern", "P%").setParameter("exact","Pinaki");
+        TypedQuery<Person> q2 = em.createQuery(c).setParameter("pattern", "P%").setParameter("exact", "Pinaki");
         OpenJPAPersistence.cast(q2).setCandidateCollection(r1);
         auditor.clear();
         List<Person> r2 = q2.getResultList();
@@ -328,5 +355,4 @@ class TestEdit extends CriteriaTest {
             // good
         }
     }
-
 }

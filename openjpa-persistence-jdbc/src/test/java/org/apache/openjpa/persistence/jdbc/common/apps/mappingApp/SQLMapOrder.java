@@ -35,64 +35,59 @@ import jakarta.persistence.Table;
  * @author <A HREF="mailto:pinaki.poddar@gmail.com>Pinaki Poddar</A>
  *
  */
-@SqlResultSetMapping(name="Overwritten by Descriptor",
-		entities={
-			@EntityResult(entityClass=SQLMapOrder.class)
-		},
-		columns={
-			@ColumnResult(name="id")
-		}
-	)
-
+@SqlResultSetMapping(
+        name = "Overwritten by Descriptor",
+        entities = {@EntityResult(entityClass = SQLMapOrder.class)},
+        columns = {@ColumnResult(name = "id")})
 @Entity
 @Table(name = "SQLMAP_ORDER")
 public class SQLMapOrder implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
     private static final Logger logger = Logger.getLogger(SQLMapOrder.class.getCanonicalName());
 
     @Id
-	int id;
+    int id;
 
-	int quantity;
+    int quantity;
 
-	@OneToOne
-	SQLMapItem item;
+    @OneToOne
+    SQLMapItem item;
 
-	protected SQLMapOrder() {
-	}
+    protected SQLMapOrder() {}
 
-	public SQLMapOrder(int id) {
-		this(id, 1);
-	}
+    public SQLMapOrder(int id) {
+        this(id, 1);
+    }
 
-	public SQLMapOrder(int id, int quantity) {
-		this.id = id;
-		this.quantity = 1;
-		this.item = null;
-	}
+    public SQLMapOrder(int id, int quantity) {
+        this.id = id;
+        this.quantity = 1;
+        this.item = null;
+    }
 
-	public SQLMapItem getItem() {
-		return item;
-	}
+    public SQLMapItem getItem() {
+        return item;
+    }
 
-	public void setItem(SQLMapItem item) {
-		this.item = item;
-	}
+    public void setItem(SQLMapItem item) {
+        this.item = item;
+    }
 
-	public int getQuantity() {
-		return quantity;
-	}
+    public int getQuantity() {
+        return quantity;
+    }
 
-	public void setQuantity(int quantity) {
-		this.quantity = quantity;
-	}
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 
-	public int getId() {
-		return id;
-	}
-	@PostLoad
-	protected void inform() {
-		logger.fine("Loaded" + this);
-	}
+    public int getId() {
+        return id;
+    }
+
+    @PostLoad
+    protected void inform() {
+        logger.fine("Loaded" + this);
+    }
 }

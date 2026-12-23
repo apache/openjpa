@@ -26,14 +26,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class EntityBInverseEager  {
-	@GeneratedValue
-	@Id private int id;
+public class EntityBInverseEager {
+    @GeneratedValue
+    @Id
+    private int id;
 
     private String name;
 
-	@ManyToOne(fetch=FetchType.EAGER, cascade=CascadeType.ALL)
-	private EntityAInverseEager entityA;
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private EntityAInverseEager entityA;
 
     public EntityBInverseEager() {}
 
@@ -42,16 +43,16 @@ public class EntityBInverseEager  {
     }
 
     public EntityAInverseEager getA() {
-		return entityA;
-	}
+        return entityA;
+    }
 
-	public void setA(EntityAInverseEager entityA) {
-		this.entityA = entityA;
-	}
+    public void setA(EntityAInverseEager entityA) {
+        this.entityA = entityA;
+    }
 
     public int getId() {
-		return id;
-	}
+        return id;
+    }
 
     public String getName() {
         return name;
@@ -60,7 +61,4 @@ public class EntityBInverseEager  {
     public void setName(String name) {
         this.name = name;
     }
-
-
-
 }

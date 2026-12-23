@@ -83,10 +83,9 @@ public abstract class AbstractKeyValue<K, V> implements KeyValue<K, V> {
     @Override
     public String toString() {
         return new StringBuilder()
-            .append(getKey())
-            .append('=')
-            .append(getValue())
-            .toString();
+                .append(getKey())
+                .append('=')
+                .append(getValue())
+                .toString();
     }
-
 }

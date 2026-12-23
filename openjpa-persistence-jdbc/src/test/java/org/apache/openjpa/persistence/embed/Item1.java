@@ -28,12 +28,12 @@ import jakarta.persistence.MapKeyClass;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_EMBED_ITEM")
+@Table(name = "CR_EMBED_ITEM")
 public class Item1 {
     @Id
     int id;
 
-    @ElementCollection(targetClass=String.class)
+    @ElementCollection(targetClass = String.class)
     @MapKeyClass(String.class)
     Map images = new HashMap();
 

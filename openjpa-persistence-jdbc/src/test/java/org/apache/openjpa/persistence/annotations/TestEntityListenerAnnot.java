@@ -30,264 +30,244 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="excluded")
-public class TestEntityListenerAnnot extends AnnotationTestCase
-{
+@AllowFailure(message = "excluded")
+public class TestEntityListenerAnnot extends AnnotationTestCase {
 
-	public TestEntityListenerAnnot()
-	{
-		super("annotationcactusapp");
-	}
+    public TestEntityListenerAnnot() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(Employee.class);
-		deleteAll(ContractEmployee.class);
-		CallbackStorage.clearStore();
-	}
+    void setUp() {
+        deleteAll(Employee.class);
+        deleteAll(ContractEmployee.class);
+        CallbackStorage.clearStore();
+    }
 
     @Test
-    void prePersist()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+    void prePersist() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
 
-		ContractEmployee cemp = new ContractEmployee(21, "afam", 25, 5);
+        ContractEmployee cemp = new ContractEmployee(21, "afam", 25, 5);
 
-		em.persist(cemp);
-		CallbackStorage store = CallbackStorage.getInstance();
+        em.persist(cemp);
+        CallbackStorage store = CallbackStorage.getInstance();
 
-		assertNotNull(store.getClist());
-        assertEquals(2, store.getClist().size(),
-                "@pre/post persist callback is over/under-firing");
-		assertEquals("longnamevalidatorprr", store.getClist().get(0));
-		assertEquals("contractemployee", store.getClist().get(1));
+        assertNotNull(store.getClist());
+        assertEquals(2, store.getClist().size(), "@pre/post persist callback is over/under-firing");
+        assertEquals("longnamevalidatorprr", store.getClist().get(0));
+        assertEquals("contractemployee", store.getClist().get(1));
 
-		endEm(em);
-	}
+        endEm(em);
+    }
 
     @Test
-    void postPersist()
-	{
-		OpenJPAEntityManager em = null;
-	  try{
-		em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void postPersist() {
+        OpenJPAEntityManager em = null;
+        try {
+            em = (OpenJPAEntityManager) currentEntityManager();
+            startTx(em);
 
-		Employee emp = new Employee(1, "john");
+            Employee emp = new Employee(1, "john");
 
-		em.persist(emp);
-		CallbackStorage store = CallbackStorage.getInstance();
+            em.persist(emp);
+            CallbackStorage store = CallbackStorage.getInstance();
 
-		assertNotNull(store.getClist());
-        assertEquals(4, store.getClist().size(),
-                "@pre/post persist callback is over/under-firing");
-		assertEquals("namevalidator", store.getClist().get(0));
-		assertEquals("longnamevalidatorprr", store.getClist().get(1));
-		assertEquals("employeepop", store.getClist().get(2));
-        assertEquals("gen#" + emp.getCheck(), store.getClist().get(3),
-                "We expected 'gen#" +  emp.getCheck() + " : "
-                + emp.getCheck() + "'. However, we got '"
-                + store.getClist().get(3) + "'");
-	  }
-      finally {
-		endTx(em);
-		endEm(em);
-      }
-	}
-
-    @Test
-    void prePostRemove()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
-
-		Employee emp = new Employee(8, "Jonathan");
-		em.persist(emp);
-
-		endTx(em);
-		endEm(em);
-		//--------------------------------------------------------------
-		em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
-
-		emp = em.find(Employee.class, 8);
-
-		CallbackStorage.clearStore(); //clear the store
-		assertTrue(CallbackStorage.isEmpty());
-
-		em.remove(emp);
-
-		assertFalse(CallbackStorage.isEmpty());
-        assertEquals(2, CallbackStorage.size(),
-                "callback is under/over-firing...");
-        assertEquals("namevalidatorprr",
-                CallbackStorage.getInstance().getClist().get(0));
-        assertEquals("namevalidatorpor",
-                CallbackStorage.getInstance().getClist().get(1));
-
-		endTx(em);
-		endEm(em);
-	}
+            assertNotNull(store.getClist());
+            assertEquals(4, store.getClist().size(), "@pre/post persist callback is over/under-firing");
+            assertEquals("namevalidator", store.getClist().get(0));
+            assertEquals("longnamevalidatorprr", store.getClist().get(1));
+            assertEquals("employeepop", store.getClist().get(2));
+            assertEquals(
+                    "gen#" + emp.getCheck(),
+                    store.getClist().get(3),
+                    "We expected 'gen#" + emp.getCheck() + " : "
+                            + emp.getCheck() + "'. However, we got '"
+                            + store.getClist().get(3) + "'");
+        } finally {
+            endTx(em);
+            endEm(em);
+        }
+    }
 
     @Test
-    void preUpdate()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void prePostRemove() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		Employee emp = new Employee(5, "Abraham");
-		em.persist(emp);
+        Employee emp = new Employee(8, "Jonathan");
+        em.persist(emp);
 
-		CallbackStorage.clearStore();
+        endTx(em);
+        endEm(em);
+        // --------------------------------------------------------------
+        em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-        String query =
-            "Update Employee e SET e.name = 'Joseph' WHERE e.id = :id";
+        emp = em.find(Employee.class, 8);
 
-		int result = em.createQuery(query)
-		               .setParameter("id", 5)
-		               .executeUpdate();
+        CallbackStorage.clearStore(); // clear the store
+        assertTrue(CallbackStorage.isEmpty());
 
-		List store = CallbackStorage.getInstance().getClist();
+        em.remove(emp);
 
-		assertNotNull(result);
-		assertEquals(1, result);
-		assertNotNull(store);
-		assertEquals(3, store.size());
-		assertEquals("namevalidatorpou", store.get(0));
-		assertEquals("longnamevalidatorpou", store.get(1));
-		assertEquals("employeepou", store.get(2));
+        assertFalse(CallbackStorage.isEmpty());
+        assertEquals(2, CallbackStorage.size(), "callback is under/over-firing...");
+        assertEquals(
+                "namevalidatorprr", CallbackStorage.getInstance().getClist().get(0));
+        assertEquals(
+                "namevalidatorpor", CallbackStorage.getInstance().getClist().get(1));
 
-		endTx(em);
-		endEm(em);
-	}
-
-    @Test
-    void preUpdate2()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
-
-		Employee emp = new Employee(5, "Abraham");
-		em.persist(emp);
-
-		CallbackStorage.clearStore();
-		endTx(em);
-
-		startTx(em);
-		emp = em.find(Employee.class, 5);
-
-		CallbackStorage.clearStore();
-		assertEquals("Abraham", emp.getName());
-
-		emp.setName("Abrahamovich");
-		em.flush();
-
-		List store = CallbackStorage.getInstance().getClist();
-
-		assertNotNull(store);
-        assertEquals(3,
-                store.size(), "update callback is either underfiring or overfiring...");
-		assertEquals("namevalidatorpou", store.get(0));
-		assertEquals("longnamevalidatorpou", store.get(1));
-		assertEquals("employeepou", store.get(2));
-
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void postLoad()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void preUpdate() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		Employee emp = new Employee(6, "Jefferson");
+        Employee emp = new Employee(5, "Abraham");
+        em.persist(emp);
 
-		em.persist(emp);
-		CallbackStorage.clearStore();
+        CallbackStorage.clearStore();
 
-		endTx(em);
+        String query = "Update Employee e SET e.name = 'Joseph' WHERE e.id = :id";
 
-		startTx(em);
-		CallbackStorage.clearStore();
+        int result = em.createQuery(query).setParameter("id", 5).executeUpdate();
 
-		assertTrue(CallbackStorage.getInstance().getClist().isEmpty());
+        List store = CallbackStorage.getInstance().getClist();
 
-		emp = em.find(Employee.class, 6);
-		em.refresh(emp);
+        assertNotNull(result);
+        assertEquals(1, result);
+        assertNotNull(store);
+        assertEquals(3, store.size());
+        assertEquals("namevalidatorpou", store.get(0));
+        assertEquals("longnamevalidatorpou", store.get(1));
+        assertEquals("employeepou", store.get(2));
 
-		assertNotNull(emp);
-		assertNotNull(CallbackStorage.getInstance().getClist());
-        assertEquals(2, CallbackStorage.getInstance().getClist().size(),
-                "PostLoad is overfiring...not accurate");
-        assertEquals("employeepol",
-                CallbackStorage.getInstance().getClist().get(0));
-        assertEquals("employeepol",
-                CallbackStorage.getInstance().getClist().get(1));
-
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void genPriKeyAvailInPostPersist()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void preUpdate2() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		assertNotNull(em);
+        Employee emp = new Employee(5, "Abraham");
+        em.persist(emp);
 
-		Employee emp = new Employee(7, "Maxwell");
+        CallbackStorage.clearStore();
+        endTx(em);
 
-		assertEquals(0, emp.getCheck());
+        startTx(em);
+        emp = em.find(Employee.class, 5);
 
-		em.persist(emp);
-		int check = emp.getCheck();
+        CallbackStorage.clearStore();
+        assertEquals("Abraham", emp.getName());
 
-		assertNotNull(check);
-        assertTrue(CallbackStorage.getInstance().getClist().contains(
-                "gen#" + check));
+        emp.setName("Abrahamovich");
+        em.flush();
 
-		endTx(em);
-		endEm(em);
-	}
-	/*Fix Me: aokeke - should fail when persisting with invalid id*/
-//	@Test
-//  void exceptionCauseTxRollback2()
-//	{
-//      OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-//		startTx(em);
-//
-//		Employee emp = new Employee(-1, "failure");
-//
-//		try
-//		{
-//          //persisting an entity with an invalid id throws an exception
-//			em.persist(emp);
-//			endTx(em);
-//          fail("Should have failed..persisting an entity with invalid id");
-//		}
-//		catch(RuntimeException e)
-//		{
-//			assertFalse(em.isPersistent(emp));
-//          assertTrue("transaction was not marked for rollback",
-//                  em.getRollbackOnly());
-//			e.printStackTrace();
-//			if(em.getRollbackOnly() == true)
-//				endEm(em);
-//		}
-//		catch(Exception e)
-//		{
-//			assertFalse(em.isPersistent(emp));
-//          assertTrue("transaction was not marked for rollback",
-//                  em.getRollbackOnly());
-//			e.printStackTrace();
-//			if(em.getRollbackOnly() == true)
-//				endEm(em);
-//		}
-//
-//		if(em.isActive())
-//			endEm(em);
-//	}
+        List store = CallbackStorage.getInstance().getClist();
+
+        assertNotNull(store);
+        assertEquals(3, store.size(), "update callback is either underfiring or overfiring...");
+        assertEquals("namevalidatorpou", store.get(0));
+        assertEquals("longnamevalidatorpou", store.get(1));
+        assertEquals("employeepou", store.get(2));
+
+        endTx(em);
+        endEm(em);
+    }
+
+    @Test
+    void postLoad() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
+
+        Employee emp = new Employee(6, "Jefferson");
+
+        em.persist(emp);
+        CallbackStorage.clearStore();
+
+        endTx(em);
+
+        startTx(em);
+        CallbackStorage.clearStore();
+
+        assertTrue(CallbackStorage.getInstance().getClist().isEmpty());
+
+        emp = em.find(Employee.class, 6);
+        em.refresh(emp);
+
+        assertNotNull(emp);
+        assertNotNull(CallbackStorage.getInstance().getClist());
+        assertEquals(2, CallbackStorage.getInstance().getClist().size(), "PostLoad is overfiring...not accurate");
+        assertEquals("employeepol", CallbackStorage.getInstance().getClist().get(0));
+        assertEquals("employeepol", CallbackStorage.getInstance().getClist().get(1));
+
+        endTx(em);
+        endEm(em);
+    }
+
+    @Test
+    void genPriKeyAvailInPostPersist() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
+
+        assertNotNull(em);
+
+        Employee emp = new Employee(7, "Maxwell");
+
+        assertEquals(0, emp.getCheck());
+
+        em.persist(emp);
+        int check = emp.getCheck();
+
+        assertNotNull(check);
+        assertTrue(CallbackStorage.getInstance().getClist().contains("gen#" + check));
+
+        endTx(em);
+        endEm(em);
+    }
+    /*Fix Me: aokeke - should fail when persisting with invalid id*/
+    //	@Test
+    //  void exceptionCauseTxRollback2()
+    //	{
+    //      OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+    //		startTx(em);
+    //
+    //		Employee emp = new Employee(-1, "failure");
+    //
+    //		try
+    //		{
+    //          //persisting an entity with an invalid id throws an exception
+    //			em.persist(emp);
+    //			endTx(em);
+    //          fail("Should have failed..persisting an entity with invalid id");
+    //		}
+    //		catch(RuntimeException e)
+    //		{
+    //			assertFalse(em.isPersistent(emp));
+    //          assertTrue("transaction was not marked for rollback",
+    //                  em.getRollbackOnly());
+    //			e.printStackTrace();
+    //			if(em.getRollbackOnly() == true)
+    //				endEm(em);
+    //		}
+    //		catch(Exception e)
+    //		{
+    //			assertFalse(em.isPersistent(emp));
+    //          assertTrue("transaction was not marked for rollback",
+    //                  em.getRollbackOnly());
+    //			e.printStackTrace();
+    //			if(em.getRollbackOnly() == true)
+    //				endEm(em);
+    //		}
+    //
+    //		if(em.isActive())
+    //			endEm(em);
+    //	}
 }

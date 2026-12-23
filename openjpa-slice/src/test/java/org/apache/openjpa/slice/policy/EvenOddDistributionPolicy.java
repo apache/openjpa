@@ -30,18 +30,20 @@ public class EvenOddDistributionPolicy implements DistributionPolicy {
     @Override
     public String distribute(Object pc, List<String> slices, Object context) {
         if (pc instanceof PObject) {
-            int v = ((PObject)pc).getValue();
-            return (v%2 == 0) ? "Even" : "Odd";
+            int v = ((PObject) pc).getValue();
+            return (v % 2 == 0) ? "Even" : "Odd";
         }
         if (pc instanceof Person) {
-        	String name = ((Person)pc).getName();
-        	char firstChar = Character.toLowerCase(name.charAt(0));
-        	return (firstChar >= 'a' && firstChar <='m') ? "Even" : "Odd";
+            String name = ((Person) pc).getName();
+            char firstChar = Character.toLowerCase(name.charAt(0));
+            return (firstChar >= 'a' && firstChar <= 'm') ? "Even" : "Odd";
         }
-        if (pc instanceof Car)
-            return distribute((Car)pc);
-        if (pc instanceof Manufacturer)
-            return distribute((Manufacturer)pc);
+        if (pc instanceof Car) {
+            return distribute((Car) pc);
+        }
+        if (pc instanceof Manufacturer) {
+            return distribute((Manufacturer) pc);
+        }
 
         return null;
     }
@@ -53,5 +55,4 @@ public class EvenOddDistributionPolicy implements DistributionPolicy {
     String distribute(Manufacturer maker) {
         return "Odd";
     }
-
 }

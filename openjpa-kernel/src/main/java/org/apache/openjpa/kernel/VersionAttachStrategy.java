@@ -42,40 +42,37 @@ import org.apache.openjpa.util.OptimisticException;
  *
  * @author Steve Kim
  */
-class VersionAttachStrategy
-    extends AttachStrategy
-    implements DetachState {
+class VersionAttachStrategy extends AttachStrategy implements DetachState {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (VersionAttachStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(VersionAttachStrategy.class);
 
     @Override
-    protected Object getDetachedObjectId(AttachManager manager,
-        Object toAttach) {
+    protected Object getDetachedObjectId(AttachManager manager, Object toAttach) {
         Broker broker = manager.getBroker();
-        ClassMetaData meta = broker.getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(
-                ImplHelper.getManagedInstance(toAttach).getClass(),
-                broker.getClassLoader(), true);
-        return ApplicationIds.create(ImplHelper.toPersistenceCapable(toAttach,
-            broker.getConfiguration()),
-            meta);
+        ClassMetaData meta = broker.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(ImplHelper.getManagedInstance(toAttach).getClass(), broker.getClassLoader(), true);
+        return ApplicationIds.create(ImplHelper.toPersistenceCapable(toAttach, broker.getConfiguration()), meta);
     }
 
     @Override
-    protected void provideField(Object toAttach, StateManagerImpl sm,
-        int field) {
-        sm.provideField(ImplHelper.toPersistenceCapable(toAttach,
-            sm.getContext().getConfiguration()), this, field);
+    protected void provideField(Object toAttach, StateManagerImpl sm, int field) {
+        sm.provideField(
+                ImplHelper.toPersistenceCapable(toAttach, sm.getContext().getConfiguration()), this, field);
     }
 
     @Override
-    public Object attach(AttachManager manager, Object toAttach,
-        ClassMetaData meta, PersistenceCapable into, OpenJPAStateManager owner,
-        ValueMetaData ownerMeta, boolean explicit) {
+    public Object attach(
+            AttachManager manager,
+            Object toAttach,
+            ClassMetaData meta,
+            PersistenceCapable into,
+            OpenJPAStateManager owner,
+            ValueMetaData ownerMeta,
+            boolean explicit) {
         BrokerImpl broker = manager.getBroker();
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(toAttach,
-            meta.getRepository().getConfiguration());
+        PersistenceCapable pc =
+                ImplHelper.toPersistenceCapable(toAttach, meta.getRepository().getConfiguration());
 
         boolean embedded = ownerMeta != null && ownerMeta.isEmbeddedPC();
 
@@ -93,40 +90,46 @@ class VersionAttachStrategy
         // also, if the user has attached a detached obj from somewhere
         // else in the graph to an embedded field that was previously null,
         // copy into a new embedded instance
-        if (embedded && (isNew || into == null
-            || broker.getStateManager(into) == null)) {
-            if (into == null)
+        if (embedded && (isNew || into == null || broker.getStateManager(into) == null)) {
+            if (into == null) {
                 into = pc.pcNewInstance(null, false);
+            }
             sm = (StateManagerImpl) broker.embed(into, null, owner, ownerMeta);
             into = sm.getPersistenceCapable();
         } else if (isNew) {
             Object oid = null;
-            if (!isPrimaryKeysGenerated(meta))
+            if (!isPrimaryKeysGenerated(meta)) {
                 oid = ApplicationIds.create(pc, meta);
+            }
 
             sm = persist(manager, pc, meta, oid, explicit);
             into = sm.getPersistenceCapable();
         } else if (!embedded && into == null) {
             Object id = getDetachedObjectId(manager, toAttach);
-            if (id != null)
-                into =
-                    ImplHelper.toPersistenceCapable(broker.find(id, true, null),
-                        broker.getConfiguration());
-            if (into == null)
-                throw new OptimisticException(_loc.get("attach-version-del",
-                    ImplHelper.getManagedInstance(pc).getClass(), id, version))
-                    .setFailedObject(toAttach);
+            if (id != null) {
+                into = ImplHelper.toPersistenceCapable(broker.find(id, true, null), broker.getConfiguration());
+            }
+            if (into == null) {
+                throw new OptimisticException(_loc.get(
+                                "attach-version-del",
+                                ImplHelper.getManagedInstance(pc).getClass(),
+                                id,
+                                version))
+                        .setFailedObject(toAttach);
+            }
 
             sm = manager.assertManaged(into);
-            if (meta.getDescribedType()
-                != sm.getMetaData().getDescribedType()) {
-                throw new ObjectNotFoundException(_loc.get
-                    ("attach-wrongclass", id, toAttach.getClass(),
-                        sm.getMetaData().getDescribedType())).
-                    setFailedObject(toAttach);
+            if (meta.getDescribedType() != sm.getMetaData().getDescribedType()) {
+                throw new ObjectNotFoundException(_loc.get(
+                                "attach-wrongclass",
+                                id,
+                                toAttach.getClass(),
+                                sm.getMetaData().getDescribedType()))
+                        .setFailedObject(toAttach);
             }
-        } else
+        } else {
             sm = manager.assertManaged(into);
+        }
 
         // mark that we attached the instance *before* we
         // fill in values to avoid endless recursion
@@ -139,8 +142,7 @@ class VersionAttachStrategy
         }
 
         if (isNew) {
-            broker.fireLifecycleEvent(toAttach, null, meta,
-                LifecycleEvent.BEFORE_PERSIST);
+            broker.fireLifecycleEvent(toAttach, null, meta, LifecycleEvent.BEFORE_PERSIST);
         } else {
             // invoke any preAttach on the detached instance
             manager.fireBeforeAttach(toAttach, meta);
@@ -160,9 +162,9 @@ class VersionAttachStrategy
                         attachField(manager, toAttach, sm, fmd, true);
                         break;
                     case DETACH_FETCH_GROUPS:
-                        if (fetch.requiresFetch(fmd)
-                                != FetchConfiguration.FETCH_NONE)
+                        if (fetch.requiresFetch(fmd) != FetchConfiguration.FETCH_NONE) {
                             attachField(manager, toAttach, sm, fmd, true);
+                        }
                         break;
                     case DETACH_LOADED:
                         attachField(manager, toAttach, sm, fmd, false);
@@ -172,14 +174,14 @@ class VersionAttachStrategy
         } finally {
             pc.pcReplaceStateManager(smBefore);
         }
-        if (!embedded && !isNew)
+        if (!embedded && !isNew) {
             compareVersion(sm, pc);
+        }
         // JPA 3.2: for record embeddables, materialize the record from the
         // field values that were just attached so the return value is a
         // raw record, not the RecordPersistenceCapable wrapper.
         if (into instanceof org.apache.openjpa.enhance.RecordPersistenceCapable) {
-            ((org.apache.openjpa.enhance.RecordPersistenceCapable) into)
-                    .rematerialize(sm);
+            ((org.apache.openjpa.enhance.RecordPersistenceCapable) into).rematerialize(sm);
         }
         return ImplHelper.getManagedInstance(into);
     }
@@ -192,7 +194,8 @@ class VersionAttachStrategy
         // In the event that the version field is a primitive and it is the types default value, we can't differentiate
         // between a value that was set to be the default, and one that defaulted to that value.
         if (version != null
-                && JavaTypes.isPrimitiveDefault(version, sm.getMetaData().getVersionField().getTypeCode())) {
+                && JavaTypes.isPrimitiveDefault(
+                        version, sm.getMetaData().getVersionField().getTypeCode())) {
             Field pcVersionInitField = null;
             try {
                 pcVersionInitField = pc.getClass().getDeclaredField("pcVersionInit");
@@ -234,12 +237,12 @@ class VersionAttachStrategy
     /**
      * Attach the fields of an in-place persisted instance.
      */
-    private void attachFieldsInPlace(AttachManager manager,
-        StateManagerImpl sm) {
+    private void attachFieldsInPlace(AttachManager manager, StateManagerImpl sm) {
         FieldMetaData[] fmds = sm.getMetaData().getFields();
         for (int i = 0; i < fmds.length; i++) {
-            if (fmds[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fmds[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
 
             Object cur, attached;
             switch (fmds[i].getDeclaredTypeCode()) {
@@ -249,23 +252,24 @@ class VersionAttachStrategy
                     attached = attachInPlace(manager, sm, fmds[i], cur);
                     break;
                 case JavaTypes.ARRAY:
-                    if (!fmds[i].getElement().isDeclaredTypePC())
+                    if (!fmds[i].getElement().isDeclaredTypePC()) {
                         continue;
+                    }
                     cur = sm.fetchObjectField(i);
-                    attached =
-                        attachInPlace(manager, sm, fmds[i], (Object[]) cur);
+                    attached = attachInPlace(manager, sm, fmds[i], (Object[]) cur);
                     break;
                 case JavaTypes.COLLECTION:
-                    if (!fmds[i].getElement().isDeclaredTypePC())
+                    if (!fmds[i].getElement().isDeclaredTypePC()) {
                         continue;
+                    }
                     cur = sm.fetchObjectField(i);
-                    attached = attachInPlace(manager, sm, fmds[i],
-                        (Collection) cur);
+                    attached = attachInPlace(manager, sm, fmds[i], (Collection) cur);
                     break;
                 case JavaTypes.MAP:
                     if (!fmds[i].getElement().isDeclaredTypePC()
-                        && !fmds[i].getKey().isDeclaredTypePC())
+                            && !fmds[i].getKey().isDeclaredTypePC()) {
                         continue;
+                    }
                     cur = sm.fetchObjectField(i);
                     attached = attachInPlace(manager, sm, fmds[i], (Map) cur);
                     break;
@@ -273,58 +277,60 @@ class VersionAttachStrategy
                     continue;
             }
 
-            if (cur != attached)
-                sm.settingObjectField(sm.getPersistenceCapable(), i,
-                    cur, attached, StateManager.SET_REMOTE);
+            if (cur != attached) {
+                sm.settingObjectField(sm.getPersistenceCapable(), i, cur, attached, StateManager.SET_REMOTE);
+            }
         }
     }
 
     /**
      * Attach the given pc.
      */
-    private Object attachInPlace(AttachManager manager, StateManagerImpl sm,
-        ValueMetaData vmd, Object pc) {
-        if (pc == null)
+    private Object attachInPlace(AttachManager manager, StateManagerImpl sm, ValueMetaData vmd, Object pc) {
+        if (pc == null) {
             return null;
+        }
         Object attached = manager.getAttachedCopy(pc);
-        if (attached != null)
+        if (attached != null) {
             return attached;
+        }
 
         OpenJPAStateManager into = manager.getBroker().getStateManager(pc);
-        PersistenceCapable intoPC = (into == null) ? null
-            : into.getPersistenceCapable();
-        if (vmd.isEmbedded())
+        PersistenceCapable intoPC = (into == null) ? null : into.getPersistenceCapable();
+        if (vmd.isEmbedded()) {
             return manager.attach(pc, intoPC, sm, vmd, false);
+        }
         return manager.attach(pc, intoPC, null, null, false);
     }
 
     /**
      * Attach the given array.
      */
-    private Object[] attachInPlace(AttachManager manager, StateManagerImpl sm,
-        FieldMetaData fmd, Object[] arr) {
-        if (arr == null)
+    private Object[] attachInPlace(AttachManager manager, StateManagerImpl sm, FieldMetaData fmd, Object[] arr) {
+        if (arr == null) {
             return null;
+        }
 
-        for (int i = 0; i < arr.length; i++)
+        for (int i = 0; i < arr.length; i++) {
             arr[i] = attachInPlace(manager, sm, fmd.getElement(), arr[i]);
+        }
         return arr;
     }
 
     /**
      * Attach the given collection.
      */
-    private Collection attachInPlace(AttachManager manager,
-        StateManagerImpl sm, FieldMetaData fmd, Collection coll) {
-        if (coll == null || coll.isEmpty())
+    private Collection attachInPlace(AttachManager manager, StateManagerImpl sm, FieldMetaData fmd, Collection coll) {
+        if (coll == null || coll.isEmpty()) {
             return coll;
+        }
 
         // copy if elements embedded or contains detached, which will mean
         // we'll have to copy the existing elements
         Collection copy = null;
-        if (fmd.getElement().isEmbedded())
+        if (fmd.getElement().isEmbedded()) {
             copy = (Collection) sm.newFieldProxy(fmd.getIndex());
-        else {
+        } else {
             for (Object o : coll) {
                 if (manager.getBroker().isDetached(o)) {
                     copy = (Collection) sm.newFieldProxy(fmd.getIndex());
@@ -335,10 +341,10 @@ class VersionAttachStrategy
 
         Object attached;
         for (Object o : coll) {
-            attached = attachInPlace(manager, sm, fmd.getElement(),
-                    o);
-            if (copy != null)
+            attached = attachInPlace(manager, sm, fmd.getElement(), o);
+            if (copy != null) {
                 copy.add(attached);
+            }
         }
         return (copy == null) ? coll : copy;
     }
@@ -346,10 +352,10 @@ class VersionAttachStrategy
     /**
      * Attach the given map.
      */
-    private Map attachInPlace(AttachManager manager, StateManagerImpl sm,
-        FieldMetaData fmd, Map map) {
-        if (map == null || map.isEmpty())
+    private Map attachInPlace(AttachManager manager, StateManagerImpl sm, FieldMetaData fmd, Map map) {
+        if (map == null || map.isEmpty()) {
             return map;
+        }
 
         Map copy = null;
         Map.Entry entry;
@@ -358,14 +364,13 @@ class VersionAttachStrategy
 
         // copy if embedded pcs or detached pcs, which will require us to
         // copy elements
-        if (fmd.getKey().isEmbeddedPC() || fmd.getElement().isEmbeddedPC())
+        if (fmd.getKey().isEmbeddedPC() || fmd.getElement().isEmbeddedPC()) {
             copy = (Map) sm.newFieldProxy(fmd.getIndex());
-        else {
+        } else {
             for (Object o : map.entrySet()) {
                 entry = (Map.Entry) o;
                 if ((keyPC && manager.getBroker().isDetached(entry.getKey()))
-                        || (valPC && manager.getBroker().isDetached
-                        (entry.getValue()))) {
+                        || (valPC && manager.getBroker().isDetached(entry.getValue()))) {
                     copy = (Map) sm.newFieldProxy(fmd.getIndex());
                     break;
                 }
@@ -376,16 +381,19 @@ class VersionAttachStrategy
         for (Object o : map.entrySet()) {
             entry = (Map.Entry) o;
             key = entry.getKey();
-            if (keyPC)
+            if (keyPC) {
                 key = attachInPlace(manager, sm, fmd.getKey(), key);
+            }
             val = entry.getValue();
-            if (valPC)
+            if (valPC) {
                 val = attachInPlace(manager, sm, fmd.getElement(), val);
-            if (copy != null)
+            }
+            if (copy != null) {
                 copy.put(key, val);
+            }
         }
         return (copy == null) ? map : copy;
-	}
+    }
 
     /**
      * Find a PersistenceCapable instance of an Object if it exists in the
@@ -398,15 +406,13 @@ class VersionAttachStrategy
      * method returns null. Otherwise a PersistenceCapable representation of the
      * object is returned.
      */
-    protected PersistenceCapable findFromDatabase(AttachManager manager,
-        Object pc) {
-        Object oid = manager.getBroker().newObjectId(pc.getClass(),
-            manager.getDetachedObjectId(pc));
+    protected PersistenceCapable findFromDatabase(AttachManager manager, Object pc) {
+        Object oid = manager.getBroker().newObjectId(pc.getClass(), manager.getDetachedObjectId(pc));
 
         if (oid != null) {
             return ImplHelper.toPersistenceCapable(
-                manager.getBroker().find(oid, true, null),
-                manager.getBroker().getConfiguration());
+                    manager.getBroker().find(oid, true, null),
+                    manager.getBroker().getConfiguration());
         } else {
             return null;
         }
@@ -415,8 +421,9 @@ class VersionAttachStrategy
     private boolean isPrimaryKeysGenerated(ClassMetaData meta) {
         FieldMetaData[] pks = meta.getPrimaryKeyFields();
         for (FieldMetaData pk : pks) {
-            if (pk.getValueStrategy() != ValueStrategies.NONE)
+            if (pk.getValueStrategy() != ValueStrategies.NONE) {
                 return true;
+            }
         }
         return false;
     }

@@ -43,5 +43,4 @@ public interface OrderedIterator<E> extends Iterator<E> {
      * @throws java.util.NoSuchElementException if the iteration is finished
      */
     E previous();
-
 }

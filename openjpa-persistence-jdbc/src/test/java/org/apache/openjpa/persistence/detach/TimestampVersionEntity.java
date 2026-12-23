@@ -29,6 +29,7 @@ public class TimestampVersionEntity {
 
     @Id
     private int id;
+
     private String name;
 
     @Version
@@ -59,5 +60,4 @@ public class TimestampVersionEntity {
     public void setName(String name) {
         this.name = name;
     }
-
 }

@@ -18,16 +18,13 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
 @Entity
-public class OpOrderPCSub
-    extends OpOrderPC
-    implements OpOrder {
+public class OpOrderPCSub extends OpOrderPC implements OpOrder {
 
-	@Id
+    @Id
     private String sub;
 
     @Override

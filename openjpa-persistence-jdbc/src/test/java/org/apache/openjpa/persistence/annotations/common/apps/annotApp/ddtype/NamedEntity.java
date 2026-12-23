@@ -18,9 +18,6 @@
  */
 package org.apache.openjpa.persistence.annotations.common.apps.annotApp.ddtype;
 
-
-public interface NamedEntity
-{
-	String getName();
-
+public interface NamedEntity {
+    String getName();
 }

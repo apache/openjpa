@@ -28,8 +28,7 @@ import jakarta.persistence.Transient;
 @Access(AccessType.FIELD)
 public class Quantity {
 
-    public Quantity() {
-    }
+    public Quantity() {}
 
     public Quantity(double amt, String uom) {
         setAmount(amt);
@@ -54,7 +53,7 @@ public class Quantity {
     }
 
     @Access(AccessType.PROPERTY)
-    @Column(name="U_O_M")
+    @Column(name = "U_O_M")
     public String getUnitOfMeasure() {
         return unit;
     }

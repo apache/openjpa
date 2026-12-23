@@ -30,7 +30,6 @@ import java.io.Reader;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 public class ReaderWrapper extends Reader {
 
     private Reader reader;

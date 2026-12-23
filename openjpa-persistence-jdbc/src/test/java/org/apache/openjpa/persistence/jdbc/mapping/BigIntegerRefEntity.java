@@ -36,8 +36,7 @@ public class BigIntegerRefEntity {
     @ManyToOne
     private BigIntegerEntity target;
 
-    public BigIntegerRefEntity() {
-    }
+    public BigIntegerRefEntity() {}
 
     public BigIntegerRefEntity(long id, BigIntegerEntity target) {
         this.id = id;

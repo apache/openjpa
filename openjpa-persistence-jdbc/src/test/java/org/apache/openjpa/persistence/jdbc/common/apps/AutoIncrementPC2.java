@@ -18,10 +18,8 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-
 
 /**
  *	<p>Persistent type used in testing.</p>
@@ -30,28 +28,20 @@ import jakarta.persistence.Entity;
  */
 @DiscriminatorValue("autoinc2")
 @Entity
-public class AutoIncrementPC2 extends AutoIncrementPC1
-{
-	private int intField = 0;
+public class AutoIncrementPC2 extends AutoIncrementPC1 {
+    private int intField = 0;
 
-	public AutoIncrementPC2()
-	{
-	}
+    public AutoIncrementPC2() {}
 
-	public AutoIncrementPC2(int id)
-	{
-		super(id);
-	}
+    public AutoIncrementPC2(int id) {
+        super(id);
+    }
 
+    public int getIntField() {
+        return this.intField;
+    }
 
-	public int getIntField ()
-	{
-		return this.intField;
-	}
-
-
-	public void setIntField (int intField)
-	{
-		this.intField = intField;
-	}
+    public void setIntField(int intField) {
+        this.intField = intField;
+    }
 }

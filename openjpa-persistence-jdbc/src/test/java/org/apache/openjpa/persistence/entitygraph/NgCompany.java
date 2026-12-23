@@ -31,8 +31,7 @@ public class NgCompany {
     @Basic(fetch = FetchType.LAZY)
     private String address;
 
-    public NgCompany() {
-    }
+    public NgCompany() {}
 
     public NgCompany(long id, String address) {
         this.id = id;

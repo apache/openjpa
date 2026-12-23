@@ -21,15 +21,18 @@ package org.apache.openjpa.persistence.property;
 public interface IContact {
 
     IAddress getAddress();
+
     void setAddress(IAddress address);
 
     String getEmail();
+
     void setEmail(String email);
 
     String getPhone();
+
     void setPhone(String phone);
 
     String getType();
-    void setType(String type);
 
+    void setType(String type);
 }

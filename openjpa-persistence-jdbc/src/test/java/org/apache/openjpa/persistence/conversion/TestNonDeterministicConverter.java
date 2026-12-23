@@ -99,7 +99,9 @@ class TestNonDeterministicConverter extends SQLListenerTestCase {
     void unchangedQueriedInstanceIsNotUpdated() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            SaltedConvertedEntity e = em.createQuery("SELECT e FROM SaltedConvertedEntity e", SaltedConvertedEntity.class).getSingleResult();
+            SaltedConvertedEntity e = em.createQuery(
+                            "SELECT e FROM SaltedConvertedEntity e", SaltedConvertedEntity.class)
+                    .getSingleResult();
             assertEquals(List.of("a", "b"), e.getTags());
             em.createQuery("SELECT COUNT(e) FROM SaltedConvertedEntity e").getSingleResult();
             em.getTransaction().commit();
@@ -126,7 +128,10 @@ class TestNonDeterministicConverter extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             assertEquals("note", find(em).getNote());
-            assertEquals(1, em.createQuery("DELETE FROM SaltedConvertedEntity e WHERE e.id = 1").executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("DELETE FROM SaltedConvertedEntity e WHERE e.id = 1")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
         assertNotSQL("UPDATE .*");
@@ -140,7 +145,10 @@ class TestNonDeterministicConverter extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             assertEquals("note", find(em).getNote());
-            assertEquals(1, em.createNativeQuery("DELETE FROM SaltedConvertedEntity WHERE id = 1").executeUpdate());
+            assertEquals(
+                    1,
+                    em.createNativeQuery("DELETE FROM SaltedConvertedEntity WHERE id = 1")
+                            .executeUpdate());
             em.flush();
             em.getTransaction().commit();
         }
@@ -248,8 +256,13 @@ class TestNonDeterministicConverter extends SQLListenerTestCase {
         resetSQL();
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals("single", em.find(InPlaceConvertedEntity.class, 2L).getItem().getName());
-            assertEquals(1, em.createQuery("DELETE FROM InPlaceConvertedEntity e WHERE e.id = 2").executeUpdate());
+            assertEquals(
+                    "single",
+                    em.find(InPlaceConvertedEntity.class, 2L).getItem().getName());
+            assertEquals(
+                    1,
+                    em.createQuery("DELETE FROM InPlaceConvertedEntity e WHERE e.id = 2")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
         assertNotSQL("UPDATE .*");

@@ -60,11 +60,14 @@ public class DeliveryPage extends JPanel {
 
         _service = service;
 
-        _orders = new EntityTableView<>(PurchaseOrder.class, getOrders(PurchaseOrder.Status.PENDING),
-                EntityDataModel.ALL_ATTR, service.getUnit());
+        _orders = new EntityTableView<>(
+                PurchaseOrder.class,
+                getOrders(PurchaseOrder.Status.PENDING),
+                EntityDataModel.ALL_ATTR,
+                service.getUnit());
 
-        _title = new JLabel(_orders.getDataModel().getRowCount() + " " + PurchaseOrder.Status.PENDING
-                + " PurchaseOrder");
+        _title = new JLabel(
+                _orders.getDataModel().getRowCount() + " " + PurchaseOrder.Status.PENDING + " PurchaseOrder");
 
         _deliver = new JButton("Deliver Pending Orders");
 

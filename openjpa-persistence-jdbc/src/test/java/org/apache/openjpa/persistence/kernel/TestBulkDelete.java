@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
  */
 class TestBulkDelete extends AbstractTestCase {
 
-
     @BeforeEach
     void setUp() throws Exception {
         super.setUp(CalendarFields.class);
@@ -40,8 +39,8 @@ class TestBulkDelete extends AbstractTestCase {
         for (int i = 0; i < 30; i++) {
             EntityManager em = getEmf().createEntityManager();
             em.getTransaction().begin();
-            final TypedQuery<CalendarFields> qry
-                        = em.createQuery("delete from CalendarFields e where e.id = :val", CalendarFields.class);
+            final TypedQuery<CalendarFields> qry =
+                    em.createQuery("delete from CalendarFields e where e.id = :val", CalendarFields.class);
             qry.setParameter("val", 12345);
             qry.executeUpdate();
 

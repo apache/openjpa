@@ -61,5 +61,4 @@ public class ShipPackage {
     public Label getLabel() {
         return label;
     }
-
 }

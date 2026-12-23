@@ -32,8 +32,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestBrokerFactoryListenerRegistry
-    extends SingleEMFTestCase {
+class TestBrokerFactoryListenerRegistry extends SingleEMFTestCase {
 
     private int persistCount = 0;
     private int beginCount = 0;
@@ -46,12 +45,14 @@ class TestBrokerFactoryListenerRegistry
     @Override
     protected OpenJPAEntityManagerFactorySPI createEMF(Object... props) {
         OpenJPAEntityManagerFactorySPI emf = super.createEMF(props);
-        emf.addLifecycleListener(new AbstractLifecycleListener() {
-            @Override
-            public void beforePersist(LifecycleEvent event) {
-                persistCount++;
-            }
-        }, null);
+        emf.addLifecycleListener(
+                new AbstractLifecycleListener() {
+                    @Override
+                    public void beforePersist(LifecycleEvent event) {
+                        persistCount++;
+                    }
+                },
+                null);
         emf.addTransactionListener(new AbstractTransactionListener() {
             @Override
             public void afterBegin(TransactionEvent event) {

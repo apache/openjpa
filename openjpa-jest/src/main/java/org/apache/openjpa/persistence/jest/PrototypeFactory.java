@@ -42,7 +42,7 @@ import org.apache.openjpa.kernel.Filters;
  * @author Pinaki Poddar
  *
  */
-public class PrototypeFactory<K,T> {
+public class PrototypeFactory<K, T> {
     private Map<K, Class<? extends T>> _registry = new TreeMap<>();
 
     /**
@@ -112,15 +112,16 @@ public class PrototypeFactory<K,T> {
                 if (paramTypes.length == types.length) {
                     for (int i = 0; i < paramTypes.length; i++) {
                         match = paramTypes[i].isAssignableFrom(Filters.wrap(types[i]));
-                        if (!match)
+                        if (!match) {
                             break;
                         }
                     }
-                    if (match) {
-                        return (Constructor<? extends T>)cons;
-                    }
+                }
+                if (match) {
+                    return (Constructor<? extends T>) cons;
+                }
             }
         }
-        throw new RuntimeException();//_loc.get("fill-ctor-none", cls, Arrays.toString(types)).getMessage());
+        throw new RuntimeException(); // _loc.get("fill-ctor-none", cls, Arrays.toString(types)).getMessage());
     }
 }

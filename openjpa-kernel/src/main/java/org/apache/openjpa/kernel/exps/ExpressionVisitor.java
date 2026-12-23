@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.kernel.exps;
 
-
 /**
  * Visits nodes of a query expression tree.
  *

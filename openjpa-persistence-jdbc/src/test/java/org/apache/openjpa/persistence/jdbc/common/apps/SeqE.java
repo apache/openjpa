@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public abstract class SeqE {
-
-}
+public abstract class SeqE {}

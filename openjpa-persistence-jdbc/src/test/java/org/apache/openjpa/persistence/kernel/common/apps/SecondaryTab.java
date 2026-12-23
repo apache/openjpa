@@ -28,10 +28,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "sectables")
-@SecondaryTables({
-@SecondaryTable(name = "SEC1_TAB"),
-@SecondaryTable(name = "SEC2_TAB")
-    })
+@SecondaryTables({@SecondaryTable(name = "SEC1_TAB"), @SecondaryTable(name = "SEC2_TAB")})
 public class SecondaryTab {
 
     @Id
@@ -41,8 +38,7 @@ public class SecondaryTab {
     @Column(name = "strngfld", length = 50)
     public String stringField;
 
-    public SecondaryTab() {
-    }
+    public SecondaryTab() {}
 
     public SecondaryTab(int id) {
         this.id = id;

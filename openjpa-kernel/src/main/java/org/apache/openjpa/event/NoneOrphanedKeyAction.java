@@ -27,12 +27,10 @@ import org.apache.openjpa.meta.ValueMetaData;
  * @author Abe White
  * @since 0.3.2.2
  */
-public class NoneOrphanedKeyAction
-    implements OrphanedKeyAction {
+public class NoneOrphanedKeyAction implements OrphanedKeyAction {
 
     @Override
-    public Object orphan(Object oid, OpenJPAStateManager sm,
-        ValueMetaData vmd) {
+    public Object orphan(Object oid, OpenJPAStateManager sm, ValueMetaData vmd) {
         return null;
     }
 }

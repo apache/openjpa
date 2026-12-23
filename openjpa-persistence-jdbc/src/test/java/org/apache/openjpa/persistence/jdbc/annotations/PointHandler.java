@@ -33,7 +33,6 @@ import org.apache.openjpa.meta.JavaTypes;
  */
 public class PointHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -46,15 +45,14 @@ public class PointHandler extends AbstractValueHandler {
      * @param    name    default base name for columns
      */
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         Column xcol = new Column();
         xcol.setName("X" + name);
         xcol.setJavaType(JavaTypes.INT);
         Column ycol = new Column();
         ycol.setName("Y" + name);
         ycol.setJavaType(JavaTypes.INT);
-        return new Column[]{ xcol, ycol };
+        return new Column[] {xcol, ycol};
     }
 
     /**
@@ -69,13 +67,13 @@ public class PointHandler extends AbstractValueHandler {
      * Convert the object value to its datastore equivalent.
      */
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
-        if (val == null)
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
+        if (val == null) {
             return null;
+        }
 
         Point p = (Point) val;
-        return new Object[]{ p.x, p.y };
+        return new Object[] {p.x, p.y};
     }
 
     /**
@@ -84,8 +82,9 @@ public class PointHandler extends AbstractValueHandler {
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
         Object[] vals = (Object[]) val;
-        if (vals[0] == null || vals[1] == null)
+        if (vals[0] == null || vals[1] == null) {
             return null;
+        }
 
         int x = ((Number) vals[0]).intValue();
         int y = ((Number) vals[1]).intValue();

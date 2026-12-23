@@ -49,8 +49,7 @@ import org.apache.openjpa.util.UserException;
 /**
  * Dictionary for SolidDB database.
  */
-public class SolidDBDictionary
-    extends DBDictionary {
+public class SolidDBDictionary extends DBDictionary {
 
     /**
      * Sets whether tables are to be located in-memory or on disk.
@@ -100,9 +99,7 @@ public class SolidDBDictionary
      */
     public String lockingMode = null;
 
-
-    private static final Localizer _loc = Localizer.forPackage
-        (SolidDBDictionary.class);
+    private static final Localizer _loc = Localizer.forPackage(SolidDBDictionary.class);
 
     public SolidDBDictionary() {
         platform = "SolidDB";
@@ -132,10 +129,8 @@ public class SolidDBDictionary
         sequenceSchemaSQL = "SEQSCHEMA = ?";
         sequenceNameSQL = "SEQNAME = ?";
 
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "BIGINT", "BINARY", "DATE", "TIME",
-            "TINYINT", "VARBINARY"
-        }));
+        reservedWordSet.addAll(
+                Arrays.asList(new String[] {"BIGINT", "BINARY", "DATE", "TIME", "TINYINT", "VARBINARY"}));
     }
 
     @Override
@@ -152,8 +147,9 @@ public class SolidDBDictionary
         buf.append("CREATE TABLE ").append(getFullName(table, false)).append(" (");
         Column[] cols = table.getColumns();
         for (int i = 0; i < cols.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 buf.append(", ");
+            }
             buf.append(getDeclareColumnSQL(cols[i], false));
         }
 
@@ -161,16 +157,18 @@ public class SolidDBDictionary
         String pkStr;
         if (pk != null) {
             pkStr = getPrimaryKeyConstraintSQL(pk);
-            if (!StringUtil.isEmpty(pkStr))
+            if (!StringUtil.isEmpty(pkStr)) {
                 buf.append(", ").append(pkStr);
+            }
         }
 
         Unique[] unqs = table.getUniques();
         String unqStr;
         for (Unique unq : unqs) {
             unqStr = getUniqueConstraintSQL(unq);
-            if (unqStr != null)
+            if (unqStr != null) {
                 buf.append(", ").append(unqStr);
+            }
         }
 
         for (String check : getCheckConstraintSQL(table)) {
@@ -178,22 +176,22 @@ public class SolidDBDictionary
         }
 
         buf.append(") STORE ");
-        if (storeIsMemory)
+        if (storeIsMemory) {
             buf.append("MEMORY");
-        else
+        } else {
             buf.append("DISK");
+        }
 
         String[] create = null;
         if (lockingMode != null) {
             StringBuilder buf1 = new StringBuilder();
             if (lockingMode.equalsIgnoreCase("PESSIMISTIC")) {
-                buf1.append("ALTER TABLE ").append(getFullName(table, false)).
-                    append(" SET PESSIMISTIC");
-            } else if (lockingMode.equalsIgnoreCase("OPTIMISTIC")){
-                buf1.append("ALTER TABLE ").append(getFullName(table, false)).
-                    append(" SET OPTIMISTIC");
-            } else
+                buf1.append("ALTER TABLE ").append(getFullName(table, false)).append(" SET PESSIMISTIC");
+            } else if (lockingMode.equalsIgnoreCase("OPTIMISTIC")) {
+                buf1.append("ALTER TABLE ").append(getFullName(table, false)).append(" SET OPTIMISTIC");
+            } else {
                 throw new UserException(_loc.get("invalid-locking-mode", lockingMode));
+            }
 
             create = new String[2];
             create[0] = buf.toString();
@@ -203,26 +201,31 @@ public class SolidDBDictionary
             create[0] = buf.toString();
         }
 
-        if (!useTriggersForAutoAssign)
+        if (!useTriggersForAutoAssign) {
             return create;
+        }
 
         List seqs = null;
         String seq, trig;
         for (int i = 0; cols != null && i < cols.length; i++) {
-            if (!cols[i].isAutoAssigned())
+            if (!cols[i].isAutoAssigned()) {
                 continue;
-            if (seqs == null)
+            }
+            if (seqs == null) {
                 seqs = new ArrayList(4);
+            }
 
             seq = getAutoGenSeqName(cols[i]);
-            if (sequenceExists(table.getSchemaIdentifier().getName(), seq, group))
+            if (sequenceExists(table.getSchemaIdentifier().getName(), seq, group)) {
                 seqs.add("DROP SEQUENCE " + seq);
+            }
             seqs.add("CREATE SEQUENCE " + seq);
 
-            if (openjpa3GeneratedKeyNames)
+            if (openjpa3GeneratedKeyNames) {
                 trig = getOpenJPA3GeneratedKeyTriggerName(cols[i]);
-            else
+            } else {
                 trig = getGeneratedKeyTriggerName(cols[i]);
+            }
 
             // create the trigger that will insert new values into
             // the table whenever a row is created
@@ -234,19 +237,20 @@ public class SolidDBDictionary
             // END;
 
             seqs.add("CREATE TRIGGER " + trig
-                + " ON " + toDBName(table.getIdentifier())
-                + " BEFORE INSERT REFERENCING NEW " + toDBName(cols[i].getIdentifier())
-                + " AS NEW_COL1 BEGIN EXEC SEQUENCE " + seq + " NEXT INTO NEW_COL1; END");
-
+                    + " ON " + toDBName(table.getIdentifier())
+                    + " BEFORE INSERT REFERENCING NEW " + toDBName(cols[i].getIdentifier())
+                    + " AS NEW_COL1 BEGIN EXEC SEQUENCE " + seq + " NEXT INTO NEW_COL1; END");
         }
-        if (seqs == null)
+        if (seqs == null) {
             return create;
+        }
 
         // combine create table sql and create sequences sql
         String[] sql = new String[create.length + seqs.size()];
         System.arraycopy(create, 0, sql, 0, create.length);
-        for (int i = 0; i < seqs.size(); i++)
+        for (int i = 0; i < seqs.size(); i++) {
             sql[create.length + i] = (String) seqs.get(i);
+        }
         return sql;
     }
 
@@ -254,14 +258,16 @@ public class SolidDBDictionary
         Schema[] schemas = group.getSchemas();
         for (Schema schema : schemas) {
             String dbSchemaName = schema.getIdentifier().getName();
-            if (schemaName != null && !schemaName.equalsIgnoreCase(dbSchemaName))
+            if (schemaName != null && !schemaName.equalsIgnoreCase(dbSchemaName)) {
                 continue;
+            }
 
             Sequence[] seqs = schema.getSequences();
             for (Sequence seq : seqs) {
                 String dbSeqName = seq.getName();
-                if (dbSeqName != null && dbSeqName.equalsIgnoreCase(seqName))
+                if (dbSeqName != null && dbSeqName.equalsIgnoreCase(seqName)) {
                     return true;
+                }
             }
         }
         return false;
@@ -282,8 +288,8 @@ public class SolidDBDictionary
     protected String getOpenJPA3GeneratedKeySequenceName(Column col) {
         Table table = col.getTable();
         DBIdentifier sName = DBIdentifier.preCombine(table.getIdentifier(), "SEQ");
-        return toDBName(getNamingUtil().makeIdentifierValid(sName, table.getSchema().
-            getSchemaGroup(), maxTableNameLength, true));
+        return toDBName(getNamingUtil()
+                .makeIdentifierValid(sName, table.getSchema().getSchemaGroup(), maxTableNameLength, true));
     }
 
     /**
@@ -292,36 +298,37 @@ public class SolidDBDictionary
     protected String getOpenJPA3GeneratedKeyTriggerName(Column col) {
         Table table = col.getTable();
         DBIdentifier sName = DBIdentifier.preCombine(table.getIdentifier(), "TRIG");
-        return toDBName(getNamingUtil().makeIdentifierValid(sName, table.getSchema().
-            getSchemaGroup(), maxTableNameLength, true));
+        return toDBName(getNamingUtil()
+                .makeIdentifierValid(sName, table.getSchema().getSchemaGroup(), maxTableNameLength, true));
     }
 
     protected String getAutoGenSeqName(Column col) {
         String seqName = autoAssignSequenceName;
         if (seqName == null) {
-            if (openjpa3GeneratedKeyNames)
+            if (openjpa3GeneratedKeyNames) {
                 seqName = getOpenJPA3GeneratedKeySequenceName(col);
-            else
+            } else {
                 seqName = getGeneratedKeySequenceName(col);
+            }
         }
         return seqName;
     }
 
     @Override
     protected String getGenKeySeqName(String query, Column col) {
-        return MessageFormat.format(query, new Object[]{getAutoGenSeqName(col)});
+        return MessageFormat.format(query, new Object[] {getAutoGenSeqName(col)});
     }
 
     @Override
     public String convertSchemaCase(DBIdentifier objectName) {
-        if (objectName != null && objectName.getName() == null)
+        if (objectName != null && objectName.getName() == null) {
             return "";
+        }
         return super.convertSchemaCase(objectName);
     }
 
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-            FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         if (length != null) {
             super.substring(buf, str, start, length);
         } else {
@@ -336,7 +343,7 @@ public class SolidDBDictionary
             buf.append(", ");
             if (start.getValue() instanceof Number) {
                 long startLong = toLong(start);
-                long endLong = Integer.MAX_VALUE; //2G
+                long endLong = Integer.MAX_VALUE; // 2G
                 buf.append(Long.toString(endLong - startLong));
             } else {
                 buf.append(Integer.toString(Integer.MAX_VALUE));
@@ -349,8 +356,7 @@ public class SolidDBDictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("LOCATE(");
         find.appendTo(buf);
         buf.append(", ");
@@ -368,144 +374,144 @@ public class SolidDBDictionary
         String strName = DBIdentifier.isNull(name) ? null : name.getName();
         boolean startsWith$$ = false;
         if (strName != null) {
-            startsWith$$ = name.isDelimited() ? strName.startsWith("\"$$") :
-                strName.startsWith("$$");
+            startsWith$$ = name.isDelimited() ? strName.startsWith("\"$$") : strName.startsWith("$$");
         }
         return super.isSystemIndex(name, table) || startsWith$$;
     }
 
     @Override
-    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema,
-            boolean targetSchema) {
-        if (super.isSystemSequence(name, schema, targetSchema))
+    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema, boolean targetSchema) {
+        if (super.isSystemSequence(name, schema, targetSchema)) {
             return true;
+        }
         String schemaName = DBIdentifier.isNull(schema) ? null : schema.getName();
-        boolean startsWith_SYSTEM = schema.isDelimited() ? schemaName.startsWith("\"_SYSTEM") :
-            schemaName.startsWith("_SYSTEM");
+        boolean startsWith_SYSTEM =
+                schema.isDelimited() ? schemaName.startsWith("\"_SYSTEM") : schemaName.startsWith("_SYSTEM");
 
         String seqName = DBIdentifier.isNull(name) ? null : name.getName();
-        boolean startsWithSYS_SEQ_ = name.isDelimited() ? seqName.startsWith("\"SYS_SEQ_") :
-            seqName.startsWith("SYS_SEQ_");
-        if (startsWith_SYSTEM && startsWithSYS_SEQ_)
+        boolean startsWithSYS_SEQ_ =
+                name.isDelimited() ? seqName.startsWith("\"SYS_SEQ_") : seqName.startsWith("SYS_SEQ_");
+        if (startsWith_SYSTEM && startsWithSYS_SEQ_) {
             return true;
+        }
         return false;
     }
 
     @Override
-    public void setBigDecimal(PreparedStatement stmnt, int idx, BigDecimal val,
-            Column col) throws SQLException {
-        int type = (val == null || col == null) ? JavaTypes.BIGDECIMAL
-                : col.getJavaType();
+    public void setBigDecimal(PreparedStatement stmnt, int idx, BigDecimal val, Column col) throws SQLException {
+        int type = (val == null || col == null) ? JavaTypes.BIGDECIMAL : col.getJavaType();
         switch (type) {
-        case JavaTypes.DOUBLE:
-        case JavaTypes.DOUBLE_OBJ:
-            setDouble(stmnt, idx, val.doubleValue(), col);
-            break;
-        case JavaTypes.FLOAT:
-        case JavaTypes.FLOAT_OBJ:
-            setFloat(stmnt, idx, val.floatValue(), col);
-            break;
-        case JavaTypes.LONG:
-        case JavaTypes.LONG_OBJ:
-            setLong(stmnt, idx, val.longValue(), col);
-            break;
-        default:
-            super.setBigDecimal(stmnt, idx, val, col);
+            case JavaTypes.DOUBLE:
+            case JavaTypes.DOUBLE_OBJ:
+                setDouble(stmnt, idx, val.doubleValue(), col);
+                break;
+            case JavaTypes.FLOAT:
+            case JavaTypes.FLOAT_OBJ:
+                setFloat(stmnt, idx, val.floatValue(), col);
+                break;
+            case JavaTypes.LONG:
+            case JavaTypes.LONG_OBJ:
+                setLong(stmnt, idx, val.longValue(), col);
+                break;
+            default:
+                super.setBigDecimal(stmnt, idx, val, col);
         }
     }
 
     @Override
-    public void setDouble(PreparedStatement stmnt, int idx, double val,
-            Column col) throws SQLException {
-        int type = (col == null) ? JavaTypes.DOUBLE
-                : col.getJavaType();
+    public void setDouble(PreparedStatement stmnt, int idx, double val, Column col) throws SQLException {
+        int type = (col == null) ? JavaTypes.DOUBLE : col.getJavaType();
         switch (type) {
-        case JavaTypes.DOUBLE:
-        case JavaTypes.DOUBLE_OBJ:
-            super.setDouble(stmnt, idx, val, col);
-            break;
-        case JavaTypes.FLOAT:
-        case JavaTypes.FLOAT_OBJ:
-            setFloat(stmnt, idx, Double.valueOf(val).floatValue(), col);
-            break;
-        case JavaTypes.LONG:
-        case JavaTypes.LONG_OBJ:
-            setLong(stmnt, idx, Double.valueOf(val).longValue(), col);
-            break;
+            case JavaTypes.DOUBLE:
+            case JavaTypes.DOUBLE_OBJ:
+                super.setDouble(stmnt, idx, val, col);
+                break;
+            case JavaTypes.FLOAT:
+            case JavaTypes.FLOAT_OBJ:
+                setFloat(stmnt, idx, Double.valueOf(val).floatValue(), col);
+                break;
+            case JavaTypes.LONG:
+            case JavaTypes.LONG_OBJ:
+                setLong(stmnt, idx, Double.valueOf(val).longValue(), col);
+                break;
         }
     }
 
     @Override
     public boolean needsToCreateIndex(Index idx, Table table, Unique[] uniques) {
-       // SolidDB will automatically create a unique index for the
-       // constraint, so don't create another index again
-       PrimaryKey pk = table.getPrimaryKey();
-       if (pk != null && idx.columnsMatch(pk.getColumns()))
-           return false;
+        // SolidDB will automatically create a unique index for the
+        // constraint, so don't create another index again
+        PrimaryKey pk = table.getPrimaryKey();
+        if (pk != null && idx.columnsMatch(pk.getColumns())) {
+            return false;
+        }
 
-       // If table1 has constraints on column (a, b), an explicit index on (a)
-       // will cause duplicate index error from SolidDB
-       Column[] icols = idx.getColumns();
-       boolean isDuplicate = false;
-       boolean mayBeDuplicate = false;
+        // If table1 has constraints on column (a, b), an explicit index on (a)
+        // will cause duplicate index error from SolidDB
+        Column[] icols = idx.getColumns();
+        boolean isDuplicate = false;
+        boolean mayBeDuplicate = false;
         for (Unique unique : uniques) {
             Column[] ucols = unique.getColumns();
-            if (ucols.length < icols.length)
+            if (ucols.length < icols.length) {
                 continue;
+            }
             for (int j = 0, k = 0; j < ucols.length && k < icols.length; j++, k++) {
                 if (mayBeDuplicate && ucols[j].getQualifiedPath().equals(icols[k].getQualifiedPath())) {
                     if (k == icols.length - 1) {
                         isDuplicate = true;
-                    }
-                    else {
+                    } else {
                         mayBeDuplicate = true;
                     }
-                }
-                else
+                } else {
                     mayBeDuplicate = false;
+                }
             }
-            if (isDuplicate)
+            if (isDuplicate) {
                 break;
+            }
         }
-       return isDuplicate;
+        return isDuplicate;
     }
 
     @Override
     protected String getSequencesSQL(String schemaName, String sequenceName) {
-        return getSequencesSQL(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName));
+        return getSequencesSQL(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName));
     }
 
     @Override
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
         StringBuilder buf = new StringBuilder();
         buf.append(sequenceSQL);
-        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName)) {
             buf.append(" WHERE ");
+        }
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(sequenceSchemaSQL);
-            if (!DBIdentifier.isNull(sequenceName))
+            if (!DBIdentifier.isNull(sequenceName)) {
                 buf.append(" AND ");
+            }
         }
-        if (!DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(sequenceName)) {
             buf.append(sequenceNameSQL);
+        }
         return buf.toString();
     }
 
     @Override
-    protected void appendSelect(SQLBuffer selectSQL, Object alias, Select sel,
-            int idx) {
+    protected void appendSelect(SQLBuffer selectSQL, Object alias, Select sel, int idx) {
         // if this is a literal value, add a cast...
         Object val = sel.getSelects().get(idx);
-        boolean toCast = (val instanceof Lit) &&
-        ((Lit)val).getParseType() != Literal.TYPE_DATE &&
-        ((Lit)val).getParseType() != Literal.TYPE_TIME &&
-        ((Lit)val).getParseType() != Literal.TYPE_TIMESTAMP;
+        boolean toCast = (val instanceof Lit)
+                && ((Lit) val).getParseType() != Literal.TYPE_DATE
+                && ((Lit) val).getParseType() != Literal.TYPE_TIME
+                && ((Lit) val).getParseType() != Literal.TYPE_TIMESTAMP;
 
-        if (toCast)
+        if (toCast) {
             selectSQL.append("CAST(");
+        }
 
-            // ... and add the select per super's behavior...
+        // ... and add the select per super's behavior...
         super.appendSelect(selectSQL, alias, sel, idx);
 
         // ... and finish the cast
@@ -518,8 +524,9 @@ public class SolidDBDictionary
 
             // if the literal is a string, use the default char col size
             // in the cast statement.
-            if (String.class.equals(c))
+            if (String.class.equals(c)) {
                 selectSQL.append("(" + characterColumnSize + ")");
+            }
 
             selectSQL.append(")");
         }
@@ -529,8 +536,7 @@ public class SolidDBDictionary
      * Solid does not support deferred referential integrity checking.
      */
     @Override
-    protected ForeignKey newForeignKey(ResultSet fkMeta)
-    throws SQLException {
+    protected ForeignKey newForeignKey(ResultSet fkMeta) throws SQLException {
         ForeignKey fk = super.newForeignKey(fkMeta);
         fk.setDeferred(false);
         return fk;
@@ -540,8 +546,9 @@ public class SolidDBDictionary
     public boolean isFatalException(int subtype, SQLException ex) {
         String errorState = ex.getSQLState();
         int errorCode = ex.getErrorCode();
-        if (subtype == StoreException.LOCK && errorCode == 14529 && "HY000".equals(errorState))
+        if (subtype == StoreException.LOCK && errorCode == 14529 && "HY000".equals(errorState)) {
             return false;
+        }
         return super.isFatalException(subtype, ex);
     }
 }

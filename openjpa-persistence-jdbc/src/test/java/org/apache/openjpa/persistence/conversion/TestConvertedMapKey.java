@@ -38,8 +38,12 @@ class TestConvertedMapKey extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(MapConvertedEntity.class, MapConvertedChild.class,
-            MapConvertedEmb.class, MapConvertedCodeEntity.class, CLEAR_TABLES);
+        setUp(
+                MapConvertedEntity.class,
+                MapConvertedChild.class,
+                MapConvertedEmb.class,
+                MapConvertedCodeEntity.class,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -62,8 +66,7 @@ class TestConvertedMapKey extends SingleEMFTestCase {
     void keyOfOtherTypeIsConverted() {
         persistCode();
         try (EntityManager em = emf.createEntityManager()) {
-            List<?> raw = em.createNativeQuery("SELECT MKEY FROM MCE_CODES")
-                .getResultList();
+            List<?> raw = em.createNativeQuery("SELECT MKEY FROM MCE_CODES").getResultList();
             assertEquals(7L, ((Number) raw.get(0)).longValue());
         }
         Map<Code, String> codes;
@@ -106,9 +109,8 @@ class TestConvertedMapKey extends SingleEMFTestCase {
         }
         assertEquals("child", load().getByName().get("child").getName());
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> keys = em.createQuery(
-                "SELECT KEY(c) FROM MapConvertedEntity e JOIN e.byName c",
-                String.class).getResultList();
+            List<String> keys = em.createQuery("SELECT KEY(c) FROM MapConvertedEntity e JOIN e.byName c", String.class)
+                    .getResultList();
             assertEquals(List.of("child"), keys);
         }
     }
@@ -143,14 +145,14 @@ class TestConvertedMapKey extends SingleEMFTestCase {
         }
         try (EntityManager em = emf.createEntityManager()) {
             List<String> names = em.createQuery(
-                "SELECT c.name FROM MapConvertedEntity e JOIN e.children c"
-                + " WHERE KEY(c) = :key", String.class)
-                .setParameter("key", "a")
-                .getResultList();
+                            "SELECT c.name FROM MapConvertedEntity e JOIN e.children c" + " WHERE KEY(c) = :key",
+                            String.class)
+                    .setParameter("key", "a")
+                    .getResultList();
             assertEquals(List.of("child"), names);
             List<String> keys = em.createQuery(
-                "SELECT KEY(c) FROM MapConvertedEntity e JOIN e.children c",
-                String.class).getResultList();
+                            "SELECT KEY(c) FROM MapConvertedEntity e JOIN e.children c", String.class)
+                    .getResultList();
             assertEquals(List.of("a"), keys);
         }
     }
@@ -160,14 +162,13 @@ class TestConvertedMapKey extends SingleEMFTestCase {
         persist(e -> e.getKeys().put("a", "v"));
         try (EntityManager em = emf.createEntityManager()) {
             List<String> found = em.createQuery(
-                "SELECT VALUE(k) FROM MapConvertedEntity e JOIN e.keys k"
-                + " WHERE KEY(k) = :key", String.class)
-                .setParameter("key", "a")
-                .getResultList();
+                            "SELECT VALUE(k) FROM MapConvertedEntity e JOIN e.keys k" + " WHERE KEY(k) = :key",
+                            String.class)
+                    .setParameter("key", "a")
+                    .getResultList();
             assertEquals(List.of("v"), found);
-            List<String> keys = em.createQuery(
-                "SELECT KEY(k) FROM MapConvertedEntity e JOIN e.keys k",
-                String.class).getResultList();
+            List<String> keys = em.createQuery("SELECT KEY(k) FROM MapConvertedEntity e JOIN e.keys k", String.class)
+                    .getResultList();
             assertEquals(List.of("a"), keys);
         }
     }
@@ -177,14 +178,13 @@ class TestConvertedMapKey extends SingleEMFTestCase {
         persist(e -> e.getVals().put("a", "v"));
         try (EntityManager em = emf.createEntityManager()) {
             List<String> found = em.createQuery(
-                "SELECT KEY(v) FROM MapConvertedEntity e JOIN e.vals v"
-                + " WHERE VALUE(v) = :val", String.class)
-                .setParameter("val", "v")
-                .getResultList();
+                            "SELECT KEY(v) FROM MapConvertedEntity e JOIN e.vals v" + " WHERE VALUE(v) = :val",
+                            String.class)
+                    .setParameter("val", "v")
+                    .getResultList();
             assertEquals(List.of("a"), found);
-            List<String> vals = em.createQuery(
-                "SELECT VALUE(v) FROM MapConvertedEntity e JOIN e.vals v",
-                String.class).getResultList();
+            List<String> vals = em.createQuery("SELECT VALUE(v) FROM MapConvertedEntity e JOIN e.vals v", String.class)
+                    .getResultList();
             assertEquals(List.of("v"), vals);
         }
     }
@@ -193,9 +193,8 @@ class TestConvertedMapKey extends SingleEMFTestCase {
     void queryOnKeyOfOtherType() {
         persistCode();
         try (EntityManager em = emf.createEntityManager()) {
-            List<Code> keys = em.createQuery(
-                "SELECT KEY(c) FROM MapConvertedCodeEntity e JOIN e.codes c",
-                Code.class).getResultList();
+            List<Code> keys = em.createQuery("SELECT KEY(c) FROM MapConvertedCodeEntity e JOIN e.codes c", Code.class)
+                    .getResultList();
             assertEquals(1, keys.size());
             assertEquals(7L, keys.get(0).getValue());
         }
@@ -236,8 +235,8 @@ class TestConvertedMapKey extends SingleEMFTestCase {
 
     private String rawString(String table, String column) {
         try (EntityManager em = emf.createEntityManager()) {
-            List<?> raw = em.createNativeQuery("SELECT " + column + " FROM " + table)
-                .getResultList();
+            List<?> raw =
+                    em.createNativeQuery("SELECT " + column + " FROM " + table).getResultList();
             assertEquals(1, raw.size());
             return (String) raw.get(0);
         }

@@ -60,5 +60,4 @@ public class Item5 {
     public FileName4 getImage(Timestamp ts) {
         return images.get(ts);
     }
-
 }

@@ -46,9 +46,14 @@ class TestBulkUpdateSubqueryOnTarget extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, BulkSubqueryItem.class, BulkSubqueryProduct.class,
-            BulkSubquerySoftware.class, BulkSubqueryPart.class,
-            BulkSubqueryEngine.class, BulkSubqueryLine.class);
+        setUp(
+                CLEAR_TABLES,
+                BulkSubqueryItem.class,
+                BulkSubqueryProduct.class,
+                BulkSubquerySoftware.class,
+                BulkSubqueryPart.class,
+                BulkSubqueryEngine.class,
+                BulkSubqueryLine.class);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -69,28 +74,33 @@ class TestBulkUpdateSubqueryOnTarget extends SingleEMFTestCase {
 
     @Test
     void updateExistsCorrelatedToTarget() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(1, execute("UPDATE " + entity
-                + " e SET e.quantity = e.quantity * 10 WHERE EXISTS (SELECT s FROM "
-                + entity + " s WHERE e.id = :id)", 1L), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    1,
+                    execute(
+                            "UPDATE " + entity
+                                    + " e SET e.quantity = e.quantity * 10 WHERE EXISTS (SELECT s FROM "
+                                    + entity + " s WHERE e.id = :id)",
+                            1L),
+                    entity);
             assertEquals("1=10,2=2,3=3,4=4", quantities(entity), entity);
         }
     }
 
     @Test
     void updateParametersInSetAndSubquery() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
             try (EntityManager em = emf.createEntityManager()) {
                 em.getTransaction().begin();
                 int count = em.createQuery("UPDATE " + entity
-                    + " e SET e.quantity = e.quantity * :factor"
-                    + " WHERE e.quantity >= :min AND EXISTS (SELECT s FROM "
-                    + entity + " s WHERE e.id = :id AND s.quantity > :sub)")
-                    .setParameter("factor", 7)
-                    .setParameter("min", 2)
-                    .setParameter("id", 3L)
-                    .setParameter("sub", 3)
-                    .executeUpdate();
+                                + " e SET e.quantity = e.quantity * :factor"
+                                + " WHERE e.quantity >= :min AND EXISTS (SELECT s FROM "
+                                + entity + " s WHERE e.id = :id AND s.quantity > :sub)")
+                        .setParameter("factor", 7)
+                        .setParameter("min", 2)
+                        .setParameter("id", 3L)
+                        .setParameter("sub", 3)
+                        .executeUpdate();
                 em.getTransaction().commit();
                 assertEquals(1, count, entity);
             }
@@ -100,104 +110,134 @@ class TestBulkUpdateSubqueryOnTarget extends SingleEMFTestCase {
 
     @Test
     void updateExistsCorrelated() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(3, execute("UPDATE " + entity
-                + " e SET e.quantity = e.quantity + 10 WHERE EXISTS (SELECT s FROM "
-                + entity + " s WHERE s.quantity > e.quantity)"), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    3,
+                    execute("UPDATE " + entity
+                            + " e SET e.quantity = e.quantity + 10 WHERE EXISTS (SELECT s FROM "
+                            + entity + " s WHERE s.quantity > e.quantity)"),
+                    entity);
             assertEquals("1=11,2=12,3=13,4=4", quantities(entity), entity);
         }
     }
 
     @Test
     void updateInSubquery() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(2, execute("UPDATE " + entity
-                + " e SET e.quantity = 0 WHERE e.id IN (SELECT s.id FROM "
-                + entity + " s WHERE s.quantity > 2)"), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    2,
+                    execute("UPDATE " + entity
+                            + " e SET e.quantity = 0 WHERE e.id IN (SELECT s.id FROM "
+                            + entity + " s WHERE s.quantity > 2)"),
+                    entity);
             assertEquals("1=1,2=2,3=0,4=0", quantities(entity), entity);
         }
     }
 
     @Test
     void updateSubquerySeesStateBeforeUpdate() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(3, execute("UPDATE " + entity
-                + " e SET e.quantity = e.quantity + 3 WHERE e.quantity < "
-                + "(SELECT MAX(s.quantity) FROM " + entity + " s)"), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    3,
+                    execute("UPDATE " + entity
+                            + " e SET e.quantity = e.quantity + 3 WHERE e.quantity < "
+                            + "(SELECT MAX(s.quantity) FROM " + entity + " s)"),
+                    entity);
             assertEquals("1=4,2=5,3=6,4=4", quantities(entity), entity);
         }
     }
 
     @Test
     void updateSubclass() {
-        assertEquals(1, execute("UPDATE " + SOFTWARE
-            + " e SET e.quantity = e.quantity + 3 WHERE e.quantity < "
-            + "(SELECT MAX(s.quantity) FROM " + SOFTWARE + " s)"));
+        assertEquals(
+                1,
+                execute("UPDATE " + SOFTWARE
+                        + " e SET e.quantity = e.quantity + 3 WHERE e.quantity < "
+                        + "(SELECT MAX(s.quantity) FROM " + SOFTWARE + " s)"));
         assertEquals("3=6,4=4", quantities(SOFTWARE));
         assertEquals("1=1,2=2,3=6,4=4", quantities(PRODUCT));
     }
 
     @Test
     void updateSubclassTable() {
-        assertEquals(1, execute("UPDATE " + ENGINE
-            + " e SET e.power = e.power + 1 WHERE e.quantity > 3"));
+        assertEquals(1, execute("UPDATE " + ENGINE + " e SET e.power = e.power + 1 WHERE e.quantity > 3"));
         assertEquals("3=30,4=41", powers());
 
-        assertEquals(1, execute("UPDATE " + ENGINE
-            + " e SET e.power = 0 WHERE e.quantity < "
-            + "(SELECT MAX(s.quantity) FROM " + ENGINE + " s)"));
+        assertEquals(
+                1,
+                execute("UPDATE " + ENGINE
+                        + " e SET e.power = 0 WHERE e.quantity < "
+                        + "(SELECT MAX(s.quantity) FROM " + ENGINE + " s)"));
         assertEquals("3=0,4=41", powers());
     }
 
     @Test
     void compositePrimaryKey() {
-        assertEquals(3, execute("UPDATE BulkSubqueryLine e"
-            + " SET e.quantity = e.quantity + 3 WHERE e.quantity < "
-            + "(SELECT MAX(s.quantity) FROM BulkSubqueryLine s)"));
+        assertEquals(
+                3,
+                execute("UPDATE BulkSubqueryLine e"
+                        + " SET e.quantity = e.quantity + 3 WHERE e.quantity < "
+                        + "(SELECT MAX(s.quantity) FROM BulkSubqueryLine s)"));
         assertEquals("1/1=4,1/2=5,2/3=6,2/4=4", lines());
 
-        assertEquals(2, execute("DELETE FROM BulkSubqueryLine e"
-            + " WHERE EXISTS (SELECT s FROM BulkSubqueryLine s"
-            + " WHERE s.orderId = e.orderId AND s.quantity > e.quantity)"));
+        assertEquals(
+                2,
+                execute("DELETE FROM BulkSubqueryLine e"
+                        + " WHERE EXISTS (SELECT s FROM BulkSubqueryLine s"
+                        + " WHERE s.orderId = e.orderId AND s.quantity > e.quantity)"));
         assertEquals("1/2=5,2/3=6", lines());
     }
 
     @Test
     void deleteExistsCorrelatedToTarget() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(1, execute("DELETE FROM " + entity
-                + " e WHERE EXISTS (SELECT s FROM " + entity
-                + " s WHERE e.id = :id)", 1L), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    1,
+                    execute(
+                            "DELETE FROM " + entity
+                                    + " e WHERE EXISTS (SELECT s FROM " + entity
+                                    + " s WHERE e.id = :id)",
+                            1L),
+                    entity);
             assertEquals("2=2,3=3,4=4", quantities(entity), entity);
         }
     }
 
     @Test
     void deleteInSubquery() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(2, execute("DELETE FROM " + entity
-                + " e WHERE e.id IN (SELECT s.id FROM " + entity
-                + " s WHERE s.quantity > 2)"), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    2,
+                    execute("DELETE FROM " + entity
+                            + " e WHERE e.id IN (SELECT s.id FROM " + entity
+                            + " s WHERE s.quantity > 2)"),
+                    entity);
             assertEquals("1=1,2=2", quantities(entity), entity);
         }
     }
 
     @Test
     void deleteScalarSubquery() {
-        for (String entity : new String[] { ITEM, PRODUCT, PART }) {
-            assertEquals(3, execute("DELETE FROM " + entity
-                + " e WHERE e.quantity < (SELECT MAX(s.quantity) FROM "
-                + entity + " s)"), entity);
+        for (String entity : new String[] {ITEM, PRODUCT, PART}) {
+            assertEquals(
+                    3,
+                    execute("DELETE FROM " + entity
+                            + " e WHERE e.quantity < (SELECT MAX(s.quantity) FROM "
+                            + entity + " s)"),
+                    entity);
             assertEquals("4=4", quantities(entity), entity);
         }
     }
 
     @Test
     void deleteSubclass() {
-        for (String entity : new String[] { SOFTWARE, ENGINE }) {
-            assertEquals(1, execute("DELETE FROM " + entity
-                + " e WHERE e.id IN (SELECT s.id FROM " + entity
-                + " s WHERE s.quantity > 3)"), entity);
+        for (String entity : new String[] {SOFTWARE, ENGINE}) {
+            assertEquals(
+                    1,
+                    execute("DELETE FROM " + entity
+                            + " e WHERE e.id IN (SELECT s.id FROM " + entity
+                            + " s WHERE s.quantity > 3)"),
+                    entity);
             assertEquals("3=3", quantities(entity), entity);
         }
     }
@@ -217,17 +257,19 @@ class TestBulkUpdateSubqueryOnTarget extends SingleEMFTestCase {
 
     private String powers() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Object[]> rows = em.createQuery("SELECT e.id, e.power FROM "
-                + ENGINE + " e ORDER BY e.id", Object[].class).getResultList();
+            List<Object[]> rows = em.createQuery(
+                            "SELECT e.id, e.power FROM " + ENGINE + " e ORDER BY e.id", Object[].class)
+                    .getResultList();
             return toString(rows);
         }
     }
 
     private String lines() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Object[]> rows = em.createQuery("SELECT e.orderId, e.lineNo,"
-                + " e.quantity FROM BulkSubqueryLine e ORDER BY e.lineNo",
-                Object[].class).getResultList();
+            List<Object[]> rows = em.createQuery(
+                            "SELECT e.orderId, e.lineNo," + " e.quantity FROM BulkSubqueryLine e ORDER BY e.lineNo",
+                            Object[].class)
+                    .getResultList();
             StringJoiner result = new StringJoiner(",");
             for (Object[] row : rows) {
                 result.add(row[0] + "/" + row[1] + "=" + row[2]);
@@ -238,8 +280,9 @@ class TestBulkUpdateSubqueryOnTarget extends SingleEMFTestCase {
 
     private String quantities(String entity) {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Object[]> rows = em.createQuery("SELECT e.id, e.quantity FROM "
-                + entity + " e ORDER BY e.id", Object[].class).getResultList();
+            List<Object[]> rows = em.createQuery(
+                            "SELECT e.id, e.quantity FROM " + entity + " e ORDER BY e.id", Object[].class)
+                    .getResultList();
             return toString(rows);
         }
     }

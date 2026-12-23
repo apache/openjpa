@@ -53,7 +53,6 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.OrderedMap;
 import org.apache.openjpa.meta.ClassMetaData;
-import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.util.InvalidStateException;
@@ -83,17 +82,14 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class ExpressionStoreQuery
-    extends AbstractStoreQuery {
+public class ExpressionStoreQuery extends AbstractStoreQuery {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ExpressionStoreQuery.class);
+    private static final Localizer _loc = Localizer.forPackage(ExpressionStoreQuery.class);
 
     // maintain support for a couple of deprecated extensions
-    private static final FilterListener[] _listeners = new FilterListener[]{
+    private static final FilterListener[] _listeners = new FilterListener[] {
         new StringContains(), new WildcardMatch(),
     };
 
@@ -156,20 +152,24 @@ public class ExpressionStoreQuery
 
     @Override
     public FilterListener getFilterListener(String tag) {
-        for (FilterListener listener : _listeners)
-            if (listener.getTag().equals(tag))
+        for (FilterListener listener : _listeners) {
+            if (listener.getTag().equals(tag)) {
                 return listener;
+            }
+        }
         return null;
     }
 
     @Override
     public Object newCompilation() {
-        if (_parsed != null)
+        if (_parsed != null) {
             return _parsed;
+        }
         // a query of a non string-based language, e.g. the Criteria API, has no
         // query string to parse again, so its parsed form is its only source
-        if (_source != null && ctx.getQueryString() == null)
+        if (_source != null && ctx.getQueryString() == null) {
             return _source;
+        }
         return _parser.parse(ctx.getQueryString(), this);
     }
 
@@ -195,14 +195,12 @@ public class ExpressionStoreQuery
 
     @Override
     public Executor newInMemoryExecutor(ClassMetaData meta, boolean subs) {
-        return new InMemoryExecutor(this, meta, subs, _parser,
-        		ctx.getCompilation(), new InMemoryExpressionFactory());
+        return new InMemoryExecutor(this, meta, subs, _parser, ctx.getCompilation(), new InMemoryExpressionFactory());
     }
 
     @Override
     public Executor newDataStoreExecutor(ClassMetaData meta, boolean subs) {
-        return new DataStoreExecutor(this, meta, subs, _parser,
-            ctx.getCompilation());
+        return new DataStoreExecutor(this, meta, subs, _parser, ctx.getCompilation());
     }
 
     ////////////////////////
@@ -223,10 +221,15 @@ public class ExpressionStoreQuery
      * @param range result range
      * @return a provider for matching objects
      */
-    protected ResultObjectProvider executeQuery(Executor ex,
-        ClassMetaData base, ClassMetaData[] types, boolean subclasses,
-        ExpressionFactory[] facts, QueryExpressions[] parsed, Object[] params,
-        Range range) {
+    protected ResultObjectProvider executeQuery(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] types,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] parsed,
+            Object[] params,
+            Range range) {
         throw new UnsupportedException();
     }
 
@@ -245,9 +248,14 @@ public class ExpressionStoreQuery
      * @return a number indicating the number of instances deleted,
      * or null to execute the delete in memory
      */
-    protected Number executeDelete(Executor ex, ClassMetaData base,
-        ClassMetaData[] types, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] parsed, Object[] params) {
+    protected Number executeDelete(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] types,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] parsed,
+            Object[] params) {
         return null;
     }
 
@@ -266,9 +274,14 @@ public class ExpressionStoreQuery
      * @return a number indicating the number of instances updated,
      * or null to execute the update in memory.
      */
-    protected Number executeUpdate(Executor ex, ClassMetaData base,
-        ClassMetaData[] types, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] parsed, Object[] params) {
+    protected Number executeUpdate(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] types,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] parsed,
+            Object[] params) {
         return null;
     }
 
@@ -286,9 +299,14 @@ public class ExpressionStoreQuery
      * @param range result range
      * @return a textual description of the query to execute
      */
-    protected String[] getDataStoreActions(ClassMetaData base,
-        ClassMetaData[] types, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] parsed, Object[] params, Range range) {
+    protected String[] getDataStoreActions(
+            ClassMetaData base,
+            ClassMetaData[] types,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] parsed,
+            Object[] params,
+            Range range) {
         return StoreQuery.EMPTY_STRINGS;
     }
 
@@ -296,9 +314,8 @@ public class ExpressionStoreQuery
      * Return the assignable types for the given metadata whose expression
      * trees must be compiled independently.
      */
-    protected ClassMetaData[] getIndependentExpressionCandidates
-        (ClassMetaData type, boolean subclasses) {
-        return new ClassMetaData[]{ type };
+    protected ClassMetaData[] getIndependentExpressionCandidates(ClassMetaData type, boolean subclasses) {
+        return new ClassMetaData[] {type};
     }
 
     /**
@@ -316,17 +333,16 @@ public class ExpressionStoreQuery
      *
      * @author Marc Prud'hommeaux
      */
-    public static abstract class AbstractExpressionExecutor
-        extends AbstractExecutor
-        implements Executor {
+    public abstract static class AbstractExpressionExecutor extends AbstractExecutor implements Executor {
 
         /**
          * Return the query expressions for one candidate type, or die if none.
          */
         private QueryExpressions assertQueryExpression() {
             QueryExpressions[] exp = getQueryExpressions();
-            if (exp == null || exp.length < 1)
+            if (exp == null || exp.length < 1) {
                 throw new InvalidStateException(_loc.get("no-expressions"));
+            }
 
             return exp[0];
         }
@@ -336,8 +352,9 @@ public class ExpressionStoreQuery
          */
         protected void assertNotContainer(Value val, StoreQuery q) {
             // variables represent container elements, not the container itself
-            if (val.isVariable())
+            if (val.isVariable()) {
                 return;
+            }
 
             // Use val.getType() which resolves collection/map fields to their
             // element type (e.g. Map<String,Employee> -> Employee).
@@ -349,8 +366,8 @@ public class ExpressionStoreQuery
                 case JavaTypes.ARRAY:
                 case JavaTypes.COLLECTION:
                 case JavaTypes.MAP:
-                    throw new UserException(_loc.get("container-projection",
-                        q.getContext().getQueryString()));
+                    throw new UserException(
+                            _loc.get("container-projection", q.getContext().getQueryString()));
             }
         }
 
@@ -360,28 +377,24 @@ public class ExpressionStoreQuery
             ValidateGroupingExpressionVisitor.validate(q.getContext(), exps);
         }
 
-
         @Override
         public void getRange(StoreQuery q, Object[] params, Range range) {
             QueryExpressions exps = assertQueryExpression();
-            if (exps.range.length == 0)
+            if (exps.range.length == 0) {
                 return;
+            }
 
-            if (exps.range.length == 2
-                && exps.range[0] instanceof Constant
-                && exps.range[1] instanceof Constant) {
+            if (exps.range.length == 2 && exps.range[0] instanceof Constant && exps.range[1] instanceof Constant) {
                 try {
-                    range.start = ((Number) ((Constant) exps.range[0]).
-                        getValue(params)).longValue();
-                    range.end = ((Number) ((Constant) exps.range[1]).
-                        getValue(params)).longValue();
+                    range.start = ((Number) ((Constant) exps.range[0]).getValue(params)).longValue();
+                    range.end = ((Number) ((Constant) exps.range[1]).getValue(params)).longValue();
                     return;
                 } catch (ClassCastException | NullPointerException cce) {
                     // fall through to exception below
                 }
             }
-            throw new UserException(_loc.get("only-range-constants",
-                q.getContext().getQueryString()));
+            throw new UserException(
+                    _loc.get("only-range-constants", q.getContext().getQueryString()));
         }
 
         @Override
@@ -435,7 +448,7 @@ public class ExpressionStoreQuery
         }
 
         @Override
-        public final OrderedMap<Object,Class<?>> getOrderedParameterTypes(StoreQuery q) {
+        public final OrderedMap<Object, Class<?>> getOrderedParameterTypes(StoreQuery q) {
             return assertQueryExpression().parameterTypes;
         }
 
@@ -443,24 +456,24 @@ public class ExpressionStoreQuery
          * Creates a Object[] from the values of the given user parameters.
          */
         @Override
-        public Object[] toParameterArray(StoreQuery q, Map<?,?> userParams) {
-            if (userParams == null || userParams.isEmpty())
+        public Object[] toParameterArray(StoreQuery q, Map<?, ?> userParams) {
+            if (userParams == null || userParams.isEmpty()) {
                 return StoreQuery.EMPTY_OBJECTS;
+            }
 
-            OrderedMap<?,Class<?>> paramTypes = getOrderedParameterTypes(q);
+            OrderedMap<?, Class<?>> paramTypes = getOrderedParameterTypes(q);
             Object[] arr = new Object[userParams.size()];
             int base = positionalParameterBase(userParams.keySet());
-            for(Entry<?, Class<?>> entry : paramTypes.entrySet()){
+            for (Entry<?, Class<?>> entry : paramTypes.entrySet()) {
                 Object key = entry.getKey();
-                int idx = (key instanceof Integer)
-                    ? (Integer) key - base
-                    : paramTypes.indexOf(key);
-                if (idx >= arr.length || idx < 0)
-                        throw new UserException(_loc.get("gap-query-param",
-                            new Object[]{q.getContext().getQueryString(), key,
-                            userParams.size(), userParams}));
+                int idx = (key instanceof Integer) ? (Integer) key - base : paramTypes.indexOf(key);
+                if (idx >= arr.length || idx < 0) {
+                    throw new UserException(_loc.get(
+                            "gap-query-param",
+                            new Object[] {q.getContext().getQueryString(), key, userParams.size(), userParams}));
+                }
                 Object value = userParams.get(key);
-                validateParameterValue(key, value, (Class)entry.getValue());
+                validateParameterValue(key, value, (Class) entry.getValue());
                 arr[idx] = value;
             }
             return arr;
@@ -475,33 +488,36 @@ public class ExpressionStoreQuery
             int val;
             for (Object param : params) {
                 obj = param;
-                if (!(obj instanceof Number))
+                if (!(obj instanceof Number)) {
                     return 0; // use 0 base when params are mixed types
-
+                }
                 val = ((Number) obj).intValue();
-                if (val == 0)
+                if (val == 0) {
                     return val;
-                if (val < low)
+                }
+                if (val < low) {
                     low = val;
+                }
             }
             return low;
         }
 
-        private static void validateParameterValue(Object key, Object value,
-            Class expected) {
-            if (expected == null)
+        private static void validateParameterValue(Object key, Object value, Class expected) {
+            if (expected == null) {
                 return;
+            }
 
             if (value == null) {
-                if (expected.isPrimitive())
-                    throw new UserException(_loc.get("null-primitive-param",
-                        key, expected));
+                if (expected.isPrimitive()) {
+                    throw new UserException(_loc.get("null-primitive-param", key, expected));
+                }
             } else {
                 Class actual = value.getClass();
                 boolean strict = true;
-                if (!Filters.canConvert(actual, expected, strict))
-                    throw new UserException(_loc.get("param-value-mismatch",
-                        new Object[]{key, expected, value, actual}));
+                if (!Filters.canConvert(actual, expected, strict)) {
+                    throw new UserException(
+                            _loc.get("param-value-mismatch", new Object[] {key, expected, value, actual}));
+                }
             }
         }
 
@@ -513,17 +529,18 @@ public class ExpressionStoreQuery
         @Override
         public final ClassMetaData[] getAccessPathMetaDatas(StoreQuery q) {
             QueryExpressions[] exps = getQueryExpressions();
-            if (exps.length == 1)
+            if (exps.length == 1) {
                 return exps[0].accessPath;
+            }
 
             List<ClassMetaData> metas = null;
-            for (QueryExpressions exp : exps)
-                metas = Filters.addAccessPathMetaDatas(metas,
-                        exp.accessPath);
-            if (metas == null)
+            for (QueryExpressions exp : exps) {
+                metas = Filters.addAccessPathMetaDatas(metas, exp.accessPath);
+            }
+            if (metas == null) {
                 return StoreQuery.EMPTY_METAS;
-            return (ClassMetaData[]) metas.toArray
-                (new ClassMetaData[metas.size()]);
+            }
+            return (ClassMetaData[]) metas.toArray(new ClassMetaData[metas.size()]);
         }
 
         @Override
@@ -535,8 +552,7 @@ public class ExpressionStoreQuery
          * Throws an exception if select or having clauses contain
          * non-aggregate, non-grouped paths.
          */
-        private static class ValidateGroupingExpressionVisitor
-            extends AbstractExpressionVisitor {
+        private static class ValidateGroupingExpressionVisitor extends AbstractExpressionVisitor {
 
             private final QueryContext _ctx;
             private boolean _grouping = false;
@@ -546,21 +562,22 @@ public class ExpressionStoreQuery
             /**
              * Throw proper exception if query does not meet validation.
              */
-            public static void validate(QueryContext ctx,
-                QueryExpressions exps) {
-                if (exps.grouping.length == 0)
+            public static void validate(QueryContext ctx, QueryExpressions exps) {
+                if (exps.grouping.length == 0) {
                     return;
+                }
 
-                ValidateGroupingExpressionVisitor visitor =
-                    new ValidateGroupingExpressionVisitor(ctx);
+                ValidateGroupingExpressionVisitor visitor = new ValidateGroupingExpressionVisitor(ctx);
                 visitor._grouping = true;
-                for (int i = 0; i < exps.grouping.length; i++)
+                for (int i = 0; i < exps.grouping.length; i++) {
                     exps.grouping[i].acceptVisit(visitor);
+                }
                 visitor._grouping = false;
                 if (exps.having != null) {
                     Class cls = exps.having.getClass();
-                    if (cls.getName().endsWith("Expression"))
+                    if (cls.getName().endsWith("Expression")) {
                         cls = cls.getSuperclass();
+                    }
                     Object value2 = null;
                     Method getValue2 = null;
                     try {
@@ -570,13 +587,17 @@ public class ExpressionStoreQuery
                     } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException name) {
                         // skip
                     }
-                    if (value2 != null && value2 instanceof Subquery)
-                        ;  // complex having with subquery, validation is performed by DBMS
-                    else
+                    if (value2 != null
+                            && value2
+                                    instanceof
+                                    Subquery) { // complex having with subquery, validation is performed by DBMS
+                    } else {
                         exps.having.acceptVisit(visitor);
+                    }
                 }
-                for (int i = 0; i < exps.projections.length; i++)
+                for (int i = 0; i < exps.projections.length; i++) {
                     exps.projections[i].acceptVisit(visitor);
+                }
             }
 
             public ValidateGroupingExpressionVisitor(QueryContext ctx) {
@@ -587,25 +608,26 @@ public class ExpressionStoreQuery
             public void enter(Value val) {
                 if (_grouping) {
                     if (val instanceof Path) {
-                        if (_grouped == null)
+                        if (_grouped == null) {
                             _grouped = new HashSet();
+                        }
                         _grouped.add(val);
                     }
                 } else if (_agg == null) {
-                    if (val.isAggregate())
+                    if (val.isAggregate()) {
                         _agg = val;
-                    else if (val instanceof Path
-                        && (_grouped == null || !_grouped.contains(val))) {
-                        throw new UserException(_loc.get("bad-grouping",
-                            _ctx.getCandidateType(), _ctx.getQueryString()));
+                    } else if (val instanceof Path && (_grouped == null || !_grouped.contains(val))) {
+                        throw new UserException(
+                                _loc.get("bad-grouping", _ctx.getCandidateType(), _ctx.getQueryString()));
                     }
                 }
             }
 
             @Override
             public void exit(Value val) {
-                if (val == _agg)
+                if (val == _agg) {
                     _agg = null;
+                }
             }
         }
     }
@@ -613,11 +635,8 @@ public class ExpressionStoreQuery
     /**
      * Runs the expression query in memory.
      */
-    public static class InMemoryExecutor
-        extends AbstractExpressionExecutor
-        implements Executor, Serializable {
+    public static class InMemoryExecutor extends AbstractExpressionExecutor implements Executor, Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         private final ClassMetaData _meta;
         private final boolean _subs;
@@ -625,37 +644,40 @@ public class ExpressionStoreQuery
         private final QueryExpressions[] _exps;
         private final Class[] _projTypes;
 
-        public InMemoryExecutor(ExpressionStoreQuery q,
-            ClassMetaData candidate, boolean subclasses,
-            ExpressionParser parser, Object parsed, InMemoryExpressionFactory factory) {
+        public InMemoryExecutor(
+                ExpressionStoreQuery q,
+                ClassMetaData candidate,
+                boolean subclasses,
+                ExpressionParser parser,
+                Object parsed,
+                InMemoryExpressionFactory factory) {
             _meta = candidate;
             _subs = subclasses;
             _factory = factory;
 
-            _exps = new QueryExpressions[] {
-                parser.eval(parsed, q, _factory, _meta)
-            };
+            _exps = new QueryExpressions[] {parser.eval(parsed, q, _factory, _meta)};
             // set operations require a datastore query; the in-memory
             // executor is built for a single candidate extent and has no
             // multiset semantics
             if (_exps[0].setOperationType != QueryExpressions.SET_OP_NONE) {
-                throw new UnsupportedException(_loc.get("inmem-set-op",
-                    q.getContext().getCandidateType(),
-                    q.getContext().getQueryString()));
+                throw new UnsupportedException(_loc.get(
+                        "inmem-set-op",
+                        q.getContext().getCandidateType(),
+                        q.getContext().getQueryString()));
             }
-            if (_exps[0].projections.length == 0)
+            if (_exps[0].projections.length == 0) {
                 _projTypes = StoreQuery.EMPTY_CLASSES;
-            else {
-                AssertNoVariablesExpressionVisitor novars = new
-                    AssertNoVariablesExpressionVisitor(q.getContext());
+            } else {
+                AssertNoVariablesExpressionVisitor novars = new AssertNoVariablesExpressionVisitor(q.getContext());
                 _projTypes = new Class[_exps[0].projections.length];
                 for (int i = 0; i < _exps[0].projections.length; i++) {
                     _projTypes[i] = _exps[0].projections[i].getType();
                     assertNotContainer(_exps[0].projections[i], q);
                     _exps[0].projections[i].acceptVisit(novars);
                 }
-                for (int i = 0; i < _exps[0].grouping.length; i++)
+                for (int i = 0; i < _exps[0].grouping.length; i++) {
                     _exps[0].grouping[i].acceptVisit(novars);
+                }
             }
         }
 
@@ -665,19 +687,22 @@ public class ExpressionStoreQuery
         }
 
         @Override
-        public ResultObjectProvider executeQuery(StoreQuery q,
-            Object[] params, Range range) {
+        public ResultObjectProvider executeQuery(StoreQuery q, Object[] params, Range range) {
             // execute in memory for candidate collection;
             // also execute in memory for transactional extents
             Collection coll = q.getContext().getCandidateCollection();
             Iterator itr;
-            if (coll != null)
+            if (coll != null) {
                 itr = coll.iterator();
-            else
-                itr = q.getContext().getStoreContext().
-                    extentIterator(_meta.getDescribedType(), _subs,
-                        q.getContext().getFetchConfiguration(),
-                        q.getContext().getIgnoreChanges());
+            } else {
+                itr = q.getContext()
+                        .getStoreContext()
+                        .extentIterator(
+                                _meta.getDescribedType(),
+                                _subs,
+                                q.getContext().getFetchConfiguration(),
+                                q.getContext().getIgnoreChanges());
+            }
 
             // find matching objects
             List results = new ArrayList();
@@ -686,12 +711,11 @@ public class ExpressionStoreQuery
                 Object obj;
                 while (itr.hasNext()) {
                     obj = itr.next();
-                    if (_factory.matches(_exps[0], _meta, _subs, obj, ctx,
-                        params))
+                    if (_factory.matches(_exps[0], _meta, _subs, obj, ctx, params)) {
                         results.add(obj);
+                    }
                 }
-            }
-            finally {
+            } finally {
                 ImplHelper.close(itr);
             }
 
@@ -705,8 +729,9 @@ public class ExpressionStoreQuery
                 itr = results.iterator();
                 while (itr.hasNext()) {
                     c = (Collection) itr.next();
-                    if (_factory.matches(_exps[0], c, ctx, params))
+                    if (_factory.matches(_exps[0], c, ctx, params)) {
                         matches.add(c);
+                    }
                 }
                 results = matches;
             }
@@ -717,38 +742,40 @@ public class ExpressionStoreQuery
             results = _factory.distinct(_exps[0], coll == null, results);
 
             ResultObjectProvider rop = new ListResultObjectProvider(results);
-            if (range.start != 0 || range.end != Long.MAX_VALUE)
-                rop = new RangeResultObjectProvider(rop, range.start,range.end);
+            if (range.start != 0 || range.end != Long.MAX_VALUE) {
+                rop = new RangeResultObjectProvider(rop, range.start, range.end);
+            }
             return rop;
         }
 
         @Override
-        public String[] getDataStoreActions(StoreQuery q, Object[] params,
-            Range range) {
+        public String[] getDataStoreActions(StoreQuery q, Object[] params, Range range) {
             // in memory queries have no datastore actions to perform
             return StoreQuery.EMPTY_STRINGS;
         }
 
         @Override
-        public Object getOrderingValue(StoreQuery q, Object[] params,
-            Object resultObject, int orderIndex) {
+        public Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int orderIndex) {
             // if this is a projection, then we have to order on something
             // we selected
             if (_exps[0].projections.length > 0) {
                 String ordering = _exps[0].orderingClauses[orderIndex];
-                for (int i = 0; i < _exps[0].projectionClauses.length; i++)
-                    if (ordering.equals(_exps[0].projectionClauses[i]))
+                for (int i = 0; i < _exps[0].projectionClauses.length; i++) {
+                    if (ordering.equals(_exps[0].projectionClauses[i])) {
                         return ((Object[]) resultObject)[i];
+                    }
+                }
 
-                throw new InvalidStateException(_loc.get
-                    ("merged-order-with-result", q.getContext().getLanguage(),
-                        q.getContext().getQueryString(), ordering));
+                throw new InvalidStateException(_loc.get(
+                        "merged-order-with-result",
+                        q.getContext().getLanguage(),
+                        q.getContext().getQueryString(),
+                        ordering));
             }
 
             // use the parsed ordering expression to extract the ordering value
             Val val = (Val) _exps[0].ordering[orderIndex];
-            return val.evaluate(resultObject, resultObject, q.getContext().
-                getStoreContext(), params);
+            return val.evaluate(resultObject, resultObject, q.getContext().getStoreContext(), params);
         }
 
         @Override
@@ -759,8 +786,7 @@ public class ExpressionStoreQuery
         /**
          * Throws an exception if a variable is found.
          */
-        private static class AssertNoVariablesExpressionVisitor
-            extends AbstractExpressionVisitor {
+        private static class AssertNoVariablesExpressionVisitor extends AbstractExpressionVisitor {
 
             private final QueryContext _ctx;
 
@@ -770,10 +796,11 @@ public class ExpressionStoreQuery
 
             @Override
             public void enter(Value val) {
-                if (!val.isVariable())
+                if (!val.isVariable()) {
                     return;
-                throw new UnsupportedException(_loc.get("inmem-agg-proj-var",
-                    _ctx.getCandidateType(), _ctx.getQueryString()));
+                }
+                throw new UnsupportedException(
+                        _loc.get("inmem-agg-proj-var", _ctx.getCandidateType(), _ctx.getQueryString()));
             }
         }
     }
@@ -784,11 +811,8 @@ public class ExpressionStoreQuery
      *
      * @author Marc Prud'hommeaux
      */
-    public static class DataStoreExecutor
-        extends AbstractExpressionExecutor
-        implements Executor, Serializable {
+    public static class DataStoreExecutor extends AbstractExpressionExecutor implements Executor, Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         private ClassMetaData _meta;
         private ClassMetaData[] _metas;
@@ -799,27 +823,33 @@ public class ExpressionStoreQuery
         private Class[] _projTypes;
         private Value[] _inMemOrdering;
 
-        public DataStoreExecutor(ExpressionStoreQuery q,
-            ClassMetaData meta, boolean subclasses,
-            ExpressionParser parser, Object parsed) {
+        public DataStoreExecutor(
+                ExpressionStoreQuery q,
+                ClassMetaData meta,
+                boolean subclasses,
+                ExpressionParser parser,
+                Object parsed) {
             _metas = q.getIndependentExpressionCandidates(meta, subclasses);
-            if (_metas.length == 0)
+            if (_metas.length == 0) {
                 throw new UserException(_loc.get("query-unmapped", meta));
+            }
             _meta = meta;
             _subs = subclasses;
             _parser = parser;
 
             _facts = new ExpressionFactory[_metas.length];
-            for (int i = 0; i < _facts.length; i++)
+            for (int i = 0; i < _facts.length; i++) {
                 _facts[i] = q.getExpressionFactory(_metas[i]);
+            }
 
             _exps = new QueryExpressions[_metas.length];
-            for (int i = 0; i < _exps.length; i++)
+            for (int i = 0; i < _exps.length; i++) {
                 _exps[i] = parser.eval(parsed, q, _facts[i], _metas[i]);
+            }
 
-            if (_exps[0].projections.length == 0)
+            if (_exps[0].projections.length == 0) {
                 _projTypes = StoreQuery.EMPTY_CLASSES;
-            else {
+            } else {
                 _projTypes = new Class[_exps[0].projections.length];
                 for (int i = 0; i < _exps[0].projections.length; i++) {
                     assertNotContainer(_exps[0].projections[i], q);
@@ -834,20 +864,19 @@ public class ExpressionStoreQuery
         }
 
         @Override
-        public ResultObjectProvider executeQuery(StoreQuery q,
-            Object[] params, Range range) {
+        public ResultObjectProvider executeQuery(StoreQuery q, Object[] params, Range range) {
             range.lrs &= !isAggregate(q) && !hasGrouping(q);
-            return ((ExpressionStoreQuery) q).executeQuery(this, _meta, _metas,
-                _subs, _facts, _exps, params, range);
+            return ((ExpressionStoreQuery) q).executeQuery(this, _meta, _metas, _subs, _facts, _exps, params, range);
         }
 
         @Override
         public Number executeDelete(StoreQuery q, Object[] params) {
             try {
                 Number num =
-                    ((ExpressionStoreQuery) q).executeDelete(this, _meta, _metas, _subs, _facts, _exps, params);
-                if (num == null)
+                        ((ExpressionStoreQuery) q).executeDelete(this, _meta, _metas, _subs, _facts, _exps, params);
+                if (num == null) {
                     return q.getContext().deleteInMemory(q, this, params);
+                }
                 return num;
             } finally {
                 for (ClassMetaData cmd : getAccessPathMetaDatas(q)) {
@@ -863,9 +892,10 @@ public class ExpressionStoreQuery
         public Number executeUpdate(StoreQuery q, Object[] params) {
             try {
                 Number num =
-                    ((ExpressionStoreQuery) q).executeUpdate(this, _meta, _metas, _subs, _facts, _exps, params);
-                if (num == null)
+                        ((ExpressionStoreQuery) q).executeUpdate(this, _meta, _metas, _subs, _facts, _exps, params);
+                if (num == null) {
                     return q.getContext().updateInMemory(q, this, params);
+                }
                 return num;
             } finally {
                 for (ClassMetaData cmd : getAccessPathMetaDatas(q)) {
@@ -878,48 +908,48 @@ public class ExpressionStoreQuery
         }
 
         @Override
-        public String[] getDataStoreActions(StoreQuery q, Object[] params,
-            Range range) {
-            return ((ExpressionStoreQuery) q).getDataStoreActions(_meta,
-                _metas, _subs, _facts, _exps, params, range);
+        public String[] getDataStoreActions(StoreQuery q, Object[] params, Range range) {
+            return ((ExpressionStoreQuery) q).getDataStoreActions(_meta, _metas, _subs, _facts, _exps, params, range);
         }
 
         @Override
-        public Object getOrderingValue(StoreQuery q, Object[] params,
-            Object resultObject, int orderIndex) {
+        public Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int orderIndex) {
             // if this is a projection, then we have to order on something
             // we selected
             if (_exps[0].projections.length > 0) {
                 String ordering = _exps[0].orderingClauses[orderIndex];
-                for (int i = 0; i < _exps[0].projectionClauses.length; i++)
-                    if (ordering.equals(_exps[0].projectionClauses[i]))
+                for (int i = 0; i < _exps[0].projectionClauses.length; i++) {
+                    if (ordering.equals(_exps[0].projectionClauses[i])) {
                         return ((Object[]) resultObject)[i];
+                    }
+                }
 
-                throw new InvalidStateException(_loc.get
-                    ("merged-order-with-result", q.getContext().getLanguage(),
-                        q.getContext().getQueryString(), ordering));
+                throw new InvalidStateException(_loc.get(
+                        "merged-order-with-result",
+                        q.getContext().getLanguage(),
+                        q.getContext().getQueryString(),
+                        ordering));
             }
 
             // need to parse orderings?
             synchronized (this) {
                 if (_inMemOrdering == null) {
                     ExpressionFactory factory = new InMemoryExpressionFactory();
-                    _inMemOrdering = _parser.eval(_exps[0].orderingClauses,
-                        (ExpressionStoreQuery) q, factory, _meta);
+                    _inMemOrdering = _parser.eval(_exps[0].orderingClauses, (ExpressionStoreQuery) q, factory, _meta);
                 }
-                if (_inMemOrdering == null)
+                if (_inMemOrdering == null) {
                     _inMemOrdering = _exps[0].ordering;
+                }
             }
 
             // use the parsed ordering expression to extract the ordering value
             Val val = (Val) _inMemOrdering[orderIndex];
-            return val.evaluate(resultObject, resultObject,
-                q.getContext().getStoreContext(), params);
+            return val.evaluate(resultObject, resultObject, q.getContext().getStoreContext(), params);
         }
 
         @Override
         public Class[] getProjectionTypes(StoreQuery q) {
             return _projTypes;
-		}
-	}
+        }
+    }
 }

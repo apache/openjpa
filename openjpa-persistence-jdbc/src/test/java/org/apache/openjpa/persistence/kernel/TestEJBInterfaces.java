@@ -45,8 +45,8 @@ public class TestEJBInterfaces extends AbstractTestCase {
 
     @BeforeEach
     void setUp() throws Exception {
-        super.setUp(InterfaceTestImpl1.class, InterfaceTestImpl2.class, InterfaceTestImpl3.class,
-            InterfaceHolder.class);
+        super.setUp(
+                InterfaceTestImpl1.class, InterfaceTestImpl2.class, InterfaceTestImpl3.class, InterfaceHolder.class);
     }
 
     @SuppressWarnings("unchecked")
@@ -114,13 +114,13 @@ public class TestEJBInterfaces extends AbstractTestCase {
         endTx(em);
         endEm(em);
 
-//		em = currentEntityManager();
-//		startTx(em);
-//		hold = (InterfaceHolder)em.find(InterfaceHolder.class, 1);
-//		assertEquals (1, hold.getIntfs ().size ());
-//      assertEquals ("intf-1-set", ((InterfaceTest) hold.getIntfs().iterator().
-//              next()).getStringField());
-//		endTx(em);
-//		endEm(em);
+        //		em = currentEntityManager();
+        //		startTx(em);
+        //		hold = (InterfaceHolder)em.find(InterfaceHolder.class, 1);
+        //		assertEquals (1, hold.getIntfs ().size ());
+        //      assertEquals ("intf-1-set", ((InterfaceTest) hold.getIntfs().iterator().
+        //              next()).getStringField());
+        //		endTx(em);
+        //		endEm(em);
     }
 }

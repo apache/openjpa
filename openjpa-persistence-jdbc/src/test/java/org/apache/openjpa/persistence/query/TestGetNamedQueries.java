@@ -78,8 +78,7 @@ class TestGetNamedQueries extends SingleEMFTestCase {
 
     @Test
     void entityResultType() {
-        Map<String, TypedQueryReference<NamedQueryRefEntity>> refs =
-            emf.getNamedQueries(NamedQueryRefEntity.class);
+        Map<String, TypedQueryReference<NamedQueryRefEntity>> refs = emf.getNamedQueries(NamedQueryRefEntity.class);
         assertTrue(refs.containsKey("NQRef.all"));
         assertTrue(refs.containsKey("NQRef.native"));
         assertFalse(refs.containsKey("NQRef.names"));
@@ -160,7 +159,8 @@ class TestGetNamedQueries extends SingleEMFTestCase {
             assertEquals(1, ((Number) pair[0]).intValue());
             assertEquals("x", pair[1]);
 
-            List<Object> nativePairs = em.createQuery(refs.get("NQRef.nativeUntyped")).getResultList();
+            List<Object> nativePairs =
+                    em.createQuery(refs.get("NQRef.nativeUntyped")).getResultList();
             assertEquals(1, nativePairs.size());
             Object[] nativePair = (Object[]) nativePairs.get(0);
             assertEquals(1, ((Number) nativePair[0]).intValue());
@@ -181,8 +181,8 @@ class TestGetNamedQueries extends SingleEMFTestCase {
 
     @Test
     void hints() {
-        Map<String, Object> hints = emf.getNamedQueries(NamedQueryRefEntity.class)
-            .get("NQRef.all").getHints();
+        Map<String, Object> hints =
+                emf.getNamedQueries(NamedQueryRefEntity.class).get("NQRef.all").getHints();
         assertEquals("2", hints.get("openjpa.FetchPlan.MaxFetchDepth"));
         try {
             hints.put("x", "y");
@@ -203,15 +203,14 @@ class TestGetNamedQueries extends SingleEMFTestCase {
         declared.put("openjpa.FetchPlan.LockTimeout", "1000");
         declared.put("jakarta.persistence.lock.timeout", "2000");
         declared.put("openjpa.FetchPlan.MaxFetchDepth", "2");
-        Map<String, Object> hints = new TypedQueryReferenceImpl<>(
-            "NQRef.all", NamedQueryRefEntity.class, declared).getHints();
+        Map<String, Object> hints =
+                new TypedQueryReferenceImpl<>("NQRef.all", NamedQueryRefEntity.class, declared).getHints();
         assertEquals(new ArrayList<>(declared.keySet()), new ArrayList<>(hints.keySet()));
     }
 
     @Test
     void returnedMapIsACopy() {
-        Map<String, TypedQueryReference<NamedQueryRefEntity>> refs =
-            emf.getNamedQueries(NamedQueryRefEntity.class);
+        Map<String, TypedQueryReference<NamedQueryRefEntity>> refs = emf.getNamedQueries(NamedQueryRefEntity.class);
         refs.clear();
         assertTrue(emf.getNamedQueries(NamedQueryRefEntity.class).containsKey("NQRef.all"));
     }
@@ -267,10 +266,10 @@ class TestGetNamedQueries extends SingleEMFTestCase {
             cquery.select(cquery.from(NamedQueryRefEntity.class));
             emf.addNamedQuery("NQRef.dynCriteria", em.createQuery(cquery));
 
-            Map<String, TypedQueryReference<NamedQueryRefEntity>> refs =
-                emf.getNamedQueries(NamedQueryRefEntity.class);
+            Map<String, TypedQueryReference<NamedQueryRefEntity>> refs = emf.getNamedQueries(NamedQueryRefEntity.class);
             assertTrue(refs.containsKey("NQRef.dynCriteria"), refs.keySet().toString());
-            assertEquals(NamedQueryRefEntity.class, refs.get("NQRef.dynCriteria").getResultType());
+            assertEquals(
+                    NamedQueryRefEntity.class, refs.get("NQRef.dynCriteria").getResultType());
             assertNotNull(em.createQuery(refs.get("NQRef.dynCriteria")).getResultList());
         } finally {
             em.close();
@@ -286,8 +285,9 @@ class TestGetNamedQueries extends SingleEMFTestCase {
         try {
             assertNotNull(em.createNamedQuery("NQRef.all").getResultList());
             assertNotNull(em.createNamedQuery("NQRef.names", String.class).getResultList());
-            assertNotNull(em.createQuery(emf.getNamedQueries(NamedQueryRefEntity.class)
-                .get("NQRef.all")).getResultList());
+            assertNotNull(em.createQuery(
+                            emf.getNamedQueries(NamedQueryRefEntity.class).get("NQRef.all"))
+                    .getResultList());
         } finally {
             em.close();
         }

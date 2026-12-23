@@ -78,98 +78,138 @@ public class TestNestedCorrelatedSubquery extends SingleEMFTestCase {
         Root<NestedSubqueryOwner> tagOwner = tagCount.from(NestedSubqueryOwner.class);
         Join<NestedSubqueryOwner, String> tag = tagOwner.join("tags");
         tagCount.select(cb.countDistinct(tag))
-            .where(cb.equal(tag, "b"), cb.equal(tagOwner.get("id"), subqueryOwner.get("id")));
+                .where(cb.equal(tag, "b"), cb.equal(tagOwner.get("id"), subqueryOwner.get("id")));
         subquery.select(subqueryOwner.get("id"))
-            .where(cb.equal(tagCount, 1L), cb.equal(subqueryOwner.get("id"), owner.get("id")));
+                .where(cb.equal(tagCount, 1L), cb.equal(subqueryOwner.get("id"), owner.get("id")));
         query.select(cb.count(owner)).where(cb.exists(subquery));
         assertEquals(2L, em.createQuery(query).getSingleResult());
     }
 
     @Test
     public void testCountWithElementCollectionSubqueryInSubquery() {
-        assertEquals(2L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE (SELECT COUNT(DISTINCT t) FROM NestedSubqueryOwner n JOIN n.tags t WHERE t = 'b' AND n.id = s.id) = 1"
-            + " AND s.id = e.id)"));
+        assertEquals(
+                2L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE (SELECT COUNT(DISTINCT t) FROM NestedSubqueryOwner n JOIN n.tags t WHERE t = 'b' AND n.id = s.id) = 1"
+                                + " AND s.id = e.id)"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithEnclosingSubquery() {
-        assertEquals(3L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = 'x'))"));
+        assertEquals(
+                3L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = 'x'))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithSubqueryTwoLevelsUp() {
-        assertEquals(3L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT m.id FROM NestedSubqueryOwner m WHERE m.id = s.id"
-            + " AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = 'x')))"));
+        assertEquals(
+                3L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT m.id FROM NestedSubqueryOwner m WHERE m.id = s.id"
+                                + " AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = 'x')))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithRelationOfEnclosingSubquery() {
-        assertEquals(2L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.parent = s.parent AND n.id <> s.id))"));
+        assertEquals(
+                2L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.parent = s.parent AND n.id <> s.id))"));
     }
 
     @Test
     public void testMemberOfElementCollectionOfEnclosingSubquery() {
-        assertEquals(2L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND 'b' MEMBER OF s.tags))"));
+        assertEquals(
+                2L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND 'b' MEMBER OF s.tags))"));
     }
 
     @Test
     public void testMemberOfRelationOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n MEMBER OF s.children AND n.name = 'x'))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n MEMBER OF s.children AND n.name = 'x'))"));
     }
 
     @Test
     public void testKeyOfMapOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT KEY(t) FROM s.attributes t WHERE KEY(t) = 'k1'))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT KEY(t) FROM s.attributes t WHERE KEY(t) = 'k1'))"));
     }
 
     @Test
     public void testValueOfMapOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n, IN(s.attributes) t WHERE n.id = s.id AND VALUE(t) = 'v2'))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n, IN(s.attributes) t WHERE n.id = s.id AND VALUE(t) = 'v2'))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithJoinVariableOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " JOIN s.parent p WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = p.name AND n.id = s.id))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " JOIN s.parent p WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = p.name AND n.id = s.id))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithSecondRootOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s,"
-            + " NestedSubqueryOwner s2 WHERE s.id = e.id AND s2.id = 2"
-            + " AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = s2.name))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s,"
+                                + " NestedSubqueryOwner s2 WHERE s.id = e.id AND s2.id = 2"
+                                + " AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = s.id AND n.name = s2.name))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithSubclassFieldOfEnclosingSubquery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryDetailedOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = s.detail AND n.id = 1))"));
+        assertEquals(
+                1L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryDetailedOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = s.detail AND n.id = 1))"));
     }
 
     @Test
     public void testExistsInSubqueryCorrelatedWithQuery() {
-        assertEquals(3L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
-            + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = e.id AND n.name = 'x'))"));
+        assertEquals(
+                3L,
+                countOf(
+                        "SELECT COUNT(e) FROM NestedSubqueryOwner e WHERE EXISTS (SELECT s.id FROM NestedSubqueryOwner s"
+                                + " WHERE s.id = e.id AND EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = e.id AND n.name = 'x'))"));
     }
 
     @Test
     public void testExistsCorrelatedWithQuery() {
-        assertEquals(3L, countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e"
-            + " WHERE EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = e.id AND n.name = 'x')"));
+        assertEquals(
+                3L,
+                countOf("SELECT COUNT(e) FROM NestedSubqueryOwner e"
+                        + " WHERE EXISTS (SELECT n.id FROM NestedSubqueryOwner n WHERE n.id = e.id AND n.name = 'x')"));
     }
 
     @Test
     public void testExistsCorrelatedWithSuperclassFieldOfQuery() {
-        assertEquals(1L, countOf("SELECT COUNT(e) FROM NestedSubqueryDetailedOwner e WHERE EXISTS"
-            + " (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = e.name AND n.id <> e.id)"));
+        assertEquals(
+                1L,
+                countOf("SELECT COUNT(e) FROM NestedSubqueryDetailedOwner e WHERE EXISTS"
+                        + " (SELECT n.id FROM NestedSubqueryOwner n WHERE n.name = e.name AND n.id <> e.id)"));
     }
 
     private long countOf(String jpql) {

@@ -32,88 +32,77 @@ import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.SqlResultSetMappings;
 import jakarta.persistence.Table;
 
-@SqlResultSetMappings(value={
-	@SqlResultSetMapping(name="SQLSelectsChainedRelation",
-		entities={
-            @EntityResult(entityClass=RecursiveEntityWithCompositeId.class,
-				fields={
-
-                @FieldResult(name="id",                   column="T0_ID"),
-                @FieldResult(name="name",                 column="T0_NAME"),
-                @FieldResult(name="relation.id",          column="T0_REL_ID"),
-                @FieldResult(name="relation.name",        column="T0_REL_NAME"),
-                @FieldResult(name="relation.relation.id", column="T1_REL_ID"),
-                @FieldResult(name="relation.relation.name",
-                        column="T1_REL_NAME"),
-                @FieldResult(name="relation.relation.relation.id",
-                        column="T2_REL_ID"),
-                @FieldResult(name="relation.relation.relation.name",
-                        column="T2_REL_NAME")
-
-				}
-			)
-		}
-	)
-  }
-)
-
+@SqlResultSetMappings(
+        value = {
+            @SqlResultSetMapping(
+                    name = "SQLSelectsChainedRelation",
+                    entities = {
+                        @EntityResult(
+                                entityClass = RecursiveEntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "id", column = "T0_ID"),
+                                    @FieldResult(name = "name", column = "T0_NAME"),
+                                    @FieldResult(name = "relation.id", column = "T0_REL_ID"),
+                                    @FieldResult(name = "relation.name", column = "T0_REL_NAME"),
+                                    @FieldResult(name = "relation.relation.id", column = "T1_REL_ID"),
+                                    @FieldResult(name = "relation.relation.name", column = "T1_REL_NAME"),
+                                    @FieldResult(name = "relation.relation.relation.id", column = "T2_REL_ID"),
+                                    @FieldResult(name = "relation.relation.relation.name", column = "T2_REL_NAME")
+                                })
+                    })
+        })
 @Entity
 @IdClass(CompositeId.class)
-@Table(name="RECURSIVE_ENTITY")
-
+@Table(name = "RECURSIVE_ENTITY")
 public class RecursiveEntityWithCompositeId {
-	private Integer id;   // this must match the field in CompositeId
-	private String  name; // this must match the field in CompositeId
-	private int     value;// a non-primary key field
-	private RecursiveEntityWithCompositeId  relation; // self-related
+    private Integer id; // this must match the field in CompositeId
+    private String name; // this must match the field in CompositeId
+    private int value; // a non-primary key field
+    private RecursiveEntityWithCompositeId relation; // self-related
 
-	public RecursiveEntityWithCompositeId() {
-		super();
-	}
+    public RecursiveEntityWithCompositeId() {
+        super();
+    }
 
-	@Id
-	@Column(name="ID")
-	public Integer getId ()
-	{
-		return id;
-	}
+    @Id
+    @Column(name = "ID")
+    public Integer getId() {
+        return id;
+    }
 
-	@Id
-	@Column(name="NAME")
-	public String getName () {
-		return name;
-	}
+    @Id
+    @Column(name = "NAME")
+    public String getName() {
+        return name;
+    }
 
-	@Column(name="VALUE")
-	public int getValue(){
-	   return value;
-	}
+    @Column(name = "VALUE")
+    public int getValue() {
+        return value;
+    }
 
-	@OneToOne(cascade=CascadeType.ALL)
-	@JoinColumns({
-		@JoinColumn(name="RELATION_ID",   referencedColumnName="ID"),
-		@JoinColumn(name="RELATION_NAME", referencedColumnName="NAME")
-	})
-	public RecursiveEntityWithCompositeId getRelation()
-	{
-		return relation;
-	}
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumns({
+        @JoinColumn(name = "RELATION_ID", referencedColumnName = "ID"),
+        @JoinColumn(name = "RELATION_NAME", referencedColumnName = "NAME")
+    })
+    public RecursiveEntityWithCompositeId getRelation() {
+        return relation;
+    }
 
-	public void setId (Integer id) {
-		this.id = id;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public void setName (String name)
-	{
-		this.name = name;
-	}
-	public void setValue (int value)
-	{
-		this.value = value;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setRelation (RecursiveEntityWithCompositeId relation)
-	{
-		this.relation = relation;
-	}
+    public void setValue(int value) {
+        this.value = value;
+    }
+
+    public void setRelation(RecursiveEntityWithCompositeId relation) {
+        this.relation = relation;
+    }
 }

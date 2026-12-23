@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,11 +59,12 @@ public class Book implements Serializable {
 
     private double price;
 
-    @OneToOne(mappedBy="book",
-              fetch=FetchType.LAZY,
-              cascade=CascadeType.ALL,
-              optional=false,
-              orphanRemoval=true)
+    @OneToOne(
+            mappedBy = "book",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL,
+            optional = false,
+            orphanRemoval = true)
     private Inventory inventory;
 
     /**
@@ -72,14 +72,13 @@ public class Book implements Serializable {
      * A many-to-many <em>eager</em> relation.
      * By default, many-to-many relations are lazily fetched.
      */
-    @ManyToMany(fetch=FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Author> authors;
 
     /**
      * A no-arg constructor is required for JPA Specification.
      */
-    public Book() {
-    }
+    public Book() {}
 
     /**
      * Construct a book with given parameters.
@@ -112,12 +111,14 @@ public class Book implements Serializable {
         return authors;
     }
 
-    public void addAuthor(Author...authors) {
-        if (this.authors == null)
+    public void addAuthor(Author... authors) {
+        if (this.authors == null) {
             this.authors = new ArrayList<>();
+        }
         for (Author a : authors) {
-            if (!this.authors.contains(a))
+            if (!this.authors.contains(a)) {
                 this.authors.add(a);
+            }
         }
     }
 
@@ -146,18 +147,23 @@ public class Book implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Book other = (Book) obj;
         if (ISBN == null) {
-            if (other.ISBN != null)
+            if (other.ISBN != null) {
                 return false;
-        } else if (!ISBN.equals(other.ISBN))
+            }
+        } else if (!ISBN.equals(other.ISBN)) {
             return false;
+        }
         return true;
     }
 }

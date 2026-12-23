@@ -45,11 +45,9 @@ import org.apache.tools.ant.types.EnumeratedAttribute;
  * <li><code>file</code></li>
  * </ul> Of these arguments, only <code>action</code> is required.
  */
-public class SchemaToolTask
-    extends AbstractTask {
+public class SchemaToolTask extends AbstractTask {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (SchemaToolTask.class);
+    private static final Localizer _loc = Localizer.forPackage(SchemaToolTask.class);
 
     protected SchemaTool.Flags flags = new SchemaTool.Flags();
     protected String file = null;
@@ -137,21 +135,19 @@ public class SchemaToolTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws Exception {
-        if (SchemaTool.ACTION_IMPORT.equals(flags.action))
+    protected void executeOn(String[] files) throws Exception {
+        if (SchemaTool.ACTION_IMPORT.equals(flags.action)) {
             assertFiles(files);
+        }
 
         ClassLoader loader = getClassLoader();
         flags.writer = Files.getWriter(file, loader);
-        if (!SchemaTool.run((JDBCConfiguration) getConfiguration(), files,
-            flags, loader))
-            throw new BuildException(_loc.get("bad-conf", "SchemaToolTask")
-                .getMessage());
+        if (!SchemaTool.run((JDBCConfiguration) getConfiguration(), files, flags, loader)) {
+            throw new BuildException(_loc.get("bad-conf", "SchemaToolTask").getMessage());
+        }
     }
 
-    public static class Action
-        extends EnumeratedAttribute {
+    public static class Action extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {
@@ -159,4 +155,3 @@ public class SchemaToolTask
         }
     }
 }
-

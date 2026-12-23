@@ -69,13 +69,19 @@ class TestFactoryMetaDataOfUnenhancedTypes extends AbstractPersistenceTestCase {
     }
 
     private EntityManagerFactory createUnenhancedEMF(Class<?> type) {
-        assertFalse(PersistenceCapable.class.isAssignableFrom(type),
-            type.getName() + " must be left to runtime enhancement");
-        assertFalse(PCRegistry.isRegistered(type),
-            type.getName() + " must not have been prepared by an earlier EntityManager");
-        emf = createEMF(type, DROP_TABLES,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false");
+        assertFalse(
+                PersistenceCapable.class.isAssignableFrom(type),
+                type.getName() + " must be left to runtime enhancement");
+        assertFalse(
+                PCRegistry.isRegistered(type),
+                type.getName() + " must not have been prepared by an earlier EntityManager");
+        emf = createEMF(
+                type,
+                DROP_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false");
         return emf;
     }
 
@@ -84,7 +90,7 @@ class TestFactoryMetaDataOfUnenhancedTypes extends AbstractPersistenceTestCase {
         createUnenhancedEMF(UnenhancedFactoryMetamodelEntity.class);
 
         EntityType<UnenhancedFactoryMetamodelEntity> entity =
-            emf.getMetamodel().entity(UnenhancedFactoryMetamodelEntity.class);
+                emf.getMetamodel().entity(UnenhancedFactoryMetamodelEntity.class);
         assertEquals(String.class, entity.getSingularAttribute("name").getJavaType());
         assertEquals(long.class, entity.getId(long.class).getJavaType());
         Class<?> subclass = runtimeSubclass(UnenhancedFactoryMetamodelEntity.class);
@@ -99,7 +105,8 @@ class TestFactoryMetaDataOfUnenhancedTypes extends AbstractPersistenceTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("one", em.find(UnenhancedFactoryMetamodelEntity.class, 1L).getName());
+            assertEquals(
+                    "one", em.find(UnenhancedFactoryMetamodelEntity.class, 1L).getName());
         }
         // and did not prepare it a second time
         assertSame(subclass, runtimeSubclass(UnenhancedFactoryMetamodelEntity.class));
@@ -152,9 +159,10 @@ class TestFactoryMetaDataOfUnenhancedTypes extends AbstractPersistenceTestCase {
         createUnenhancedEMF(UnenhancedFactoryEntityGraphEntity.class);
 
         Map<String, EntityGraph<? extends UnenhancedFactoryEntityGraphEntity>> graphs =
-            emf.getNamedEntityGraphs(UnenhancedFactoryEntityGraphEntity.class);
-        assertTrue(graphs.containsKey("UnenhancedFactoryEntityGraphEntity.name"),
-            graphs.keySet().toString());
+                emf.getNamedEntityGraphs(UnenhancedFactoryEntityGraphEntity.class);
+        assertTrue(
+                graphs.containsKey("UnenhancedFactoryEntityGraphEntity.name"),
+                graphs.keySet().toString());
     }
 
     @Test

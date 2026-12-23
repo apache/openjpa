@@ -43,8 +43,7 @@ public class SerialOwner {
     @OneToMany(mappedBy = "owner")
     private List<SerialItem> items = new ArrayList<>();
 
-    public SerialOwner() {
-    }
+    public SerialOwner() {}
 
     public SerialOwner(long id, String name, int rank, String city) {
         this.id = id;

@@ -29,8 +29,7 @@ public class Inning {
 
     private int hitsAway;
 
-    public Inning() {
-    }
+    public Inning() {}
 
     public Inning(int num, int hh, int ha) {
         inningNumber = num;
@@ -65,10 +64,10 @@ public class Inning {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Inning) {
-            Inning in = (Inning)obj;
-            return getInningNumber() == in.getInningNumber() &&
-                getHitsHome() == in.getHitsHome() &&
-                getHitsAway() == in.getHitsAway();
+            Inning in = (Inning) obj;
+            return getInningNumber() == in.getInningNumber()
+                    && getHitsHome() == in.getHitsHome()
+                    && getHitsAway() == in.getHitsAway();
         }
         return false;
     }

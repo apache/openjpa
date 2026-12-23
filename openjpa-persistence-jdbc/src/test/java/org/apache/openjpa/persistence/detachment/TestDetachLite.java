@@ -35,9 +35,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestDetachLite extends TestDetach {
-    Object[] props =
-        new Object[] { "openjpa.DetachState", "loaded(LiteAutoDetach=true)", DMCustomer.class,
-            DMCustomerInventory.class, DMItem.class, CLEAR_TABLES };
+    Object[] props = new Object[] {
+        "openjpa.DetachState",
+        "loaded(LiteAutoDetach=true)",
+        DMCustomer.class,
+        DMCustomerInventory.class,
+        DMItem.class,
+        CLEAR_TABLES
+    };
 
     @BeforeEach
     public void setUp() {
@@ -85,7 +90,7 @@ class TestDetachLite extends TestDetach {
                 assertInstanceOf(Proxy.class, afterDetachCal);
 
                 // Make sure that we get rid of the StateManager.
-                assertNull(((Proxy)afterDetachCal).getOwner());
+                assertNull(((Proxy) afterDetachCal).getOwner());
             } finally {
                 if (iem.getTransaction().isActive()) {
                     iem.getTransaction().rollback();
@@ -137,7 +142,6 @@ class TestDetachLite extends TestDetach {
             assertTrue(pc.pcIsDetached());
             pc = (PersistenceCapable) c.getItem();
             assertTrue(pc.pcIsDetached());
-
         }
     }
 }

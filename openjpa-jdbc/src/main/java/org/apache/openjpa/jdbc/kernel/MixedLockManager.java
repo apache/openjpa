@@ -44,8 +44,7 @@ import org.apache.openjpa.util.OptimisticException;
  */
 public class MixedLockManager extends PessimisticLockManager {
 
-    private static final Localizer _loc = Localizer
-        .forPackage(MixedLockManager.class);
+    private static final Localizer _loc = Localizer.forPackage(MixedLockManager.class);
 
     /*
      * (non-Javadoc)
@@ -54,8 +53,7 @@ public class MixedLockManager extends PessimisticLockManager {
      */
     @Override
     public boolean selectForUpdate(Select sel, int lockLevel) {
-        return (lockLevel >= MixedLockLevels.LOCK_PESSIMISTIC_READ)
-            ? super.selectForUpdate(sel, lockLevel) : false;
+        return (lockLevel >= MixedLockLevels.LOCK_PESSIMISTIC_READ) ? super.selectForUpdate(sel, lockLevel) : false;
     }
 
     /*
@@ -65,8 +63,8 @@ public class MixedLockManager extends PessimisticLockManager {
      *               java.lang.Object)
      */
     @Override
-    protected void lockInternal(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata, boolean postLockVersionCheck) {
+    protected void lockInternal(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postLockVersionCheck) {
         if (level >= MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT) {
             setVersionCheckOnReadLock(true);
             setVersionUpdateOnWriteLock(true);
@@ -78,20 +76,19 @@ public class MixedLockManager extends PessimisticLockManager {
         } else if (level >= LockLevels.LOCK_READ) {
             setVersionCheckOnReadLock(true);
             setVersionUpdateOnWriteLock(true);
-            optimisticLockInternal(sm, level, timeout, sdata,
-                postLockVersionCheck);
+            optimisticLockInternal(sm, level, timeout, sdata, postLockVersionCheck);
         }
     }
 
     @Override
-    protected List<SQLBuffer> getLockRows(DBDictionary dict, Object id, ClassMapping mapping,
-            JDBCFetchConfiguration fetch, SQLFactory factory) {
+    protected List<SQLBuffer> getLockRows(
+            DBDictionary dict, Object id, ClassMapping mapping, JDBCFetchConfiguration fetch, SQLFactory factory) {
         List<SQLBuffer> sqls = super.getLockRows(dict, id, mapping, fetch, factory);
         //
-        if(!dict.supportsLockingWithMultipleTables) {
+        if (!dict.supportsLockingWithMultipleTables) {
             // look for columns mapped to secondary tables which need to be locked
             FieldMapping fms[] = mapping.getFieldMappings();
-            for( FieldMapping fm : fms) {
+            for (FieldMapping fm : fms) {
                 DBIdentifier secTableName = fm.getMappingInfo().getTableIdentifier();
                 if (!DBIdentifier.isNull(secTableName)) {
                     // select only the PK columns, since we just want to lock
@@ -106,23 +103,21 @@ public class MixedLockManager extends PessimisticLockManager {
     }
 
     @Override
-    protected void optimisticLockInternal(OpenJPAStateManager sm, int level,
-        int timeout, Object sdata, boolean postLockVersionCheck) {
-        super.optimisticLockInternal(sm, level, timeout, sdata,
-            postLockVersionCheck);
+    protected void optimisticLockInternal(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postLockVersionCheck) {
+        super.optimisticLockInternal(sm, level, timeout, sdata, postLockVersionCheck);
         if (postLockVersionCheck) {
             if (level >= MixedLockLevels.LOCK_PESSIMISTIC_READ) {
                 ClassMapping mapping = (ClassMapping) sm.getMetaData();
                 try {
-                    if (!mapping.getVersion().checkVersion(sm, this.getStore(),
-                        false)) {
-                        throw (new OptimisticException(_loc.get(
-                            "optimistic-violation-lock").getMessage()))
-                            .setFailedObject(sm.getObjectId());
+                    if (!mapping.getVersion().checkVersion(sm, this.getStore(), false)) {
+                        throw (new OptimisticException(
+                                        _loc.get("optimistic-violation-lock").getMessage()))
+                                .setFailedObject(sm.getObjectId());
                     }
                 } catch (SQLException se) {
-                    throw SQLExceptions.getStore(se, sm.getObjectId(),
-                        getStore().getDBDictionary());
+                    throw SQLExceptions.getStore(
+                            se, sm.getObjectId(), getStore().getDBDictionary());
                 }
             }
         }

@@ -31,115 +31,95 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="excluded")
-public class TestAdvAnnot extends AnnotationTestCase
-{
-	public TestAdvAnnot()
-	{
-		super("annotationcactusapp");
-	}
+@AllowFailure(message = "excluded")
+public class TestAdvAnnot extends AnnotationTestCase {
+    public TestAdvAnnot() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {
-		deleteAll(Schedule.class);
-		deleteAll(FlightSchedule.class);
+        deleteAll(Schedule.class);
+        deleteAll(FlightSchedule.class);
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		for(int i = 0; i<5; i++)
-		{
-			Calendar cal = Calendar.getInstance();
-			Date date = new Date(01012006L);
-			Date edate = new Date(10031980L);
-			String name = "AmericaWest"+i;
-			String schedname = "Schedule"+i;
-            FlightSchedule sched = new FlightSchedule(schedname, cal, date,
-                    edate, name);
+        for (int i = 0; i < 5; i++) {
+            Calendar cal = Calendar.getInstance();
+            Date date = new Date(01012006L);
+            Date edate = new Date(10031980L);
+            String name = "AmericaWest" + i;
+            String schedname = "Schedule" + i;
+            FlightSchedule sched = new FlightSchedule(schedname, cal, date, edate, name);
 
-			em.persist(sched);
+            em.persist(sched);
+        }
 
-
-		}
-
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void timeTemporalAnnot()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+    void timeTemporalAnnot() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
 
-        String query = "SELECT d.startDate FROM FlightSchedule d "
-            + "WHERE d.name = :name";
+        String query = "SELECT d.startDate FROM FlightSchedule d " + "WHERE d.name = :name";
 
-		Date obj = (Date) em.createQuery(query)
-		              .setParameter("name", "Schedule3")
-		              .getSingleResult();
+        Date obj =
+                (Date) em.createQuery(query).setParameter("name", "Schedule3").getSingleResult();
 
-		assertNotNull(obj);
+        assertNotNull(obj);
         assertInstanceOf(Date.class, obj);
 
-		endEm(em);
-	}
+        endEm(em);
+    }
 
     @Test
-    void calendarTemporalAnnot()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		String query = "SELECT d FROM FlightSchedule d";
+    void calendarTemporalAnnot() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        String query = "SELECT d FROM FlightSchedule d";
 
-		List list = em.createQuery(query).getResultList();
-		assertNotNull(list);
-		assertEquals(5, list.size());
-		/*
-        String query = "SELECT d.dob FROM FlightSchedule d "
-            + "WHERE d.name = :name";
+        List list = em.createQuery(query).getResultList();
+        assertNotNull(list);
+        assertEquals(5, list.size());
+        /*
+              String query = "SELECT d.dob FROM FlightSchedule d "
+                  + "WHERE d.name = :name";
 
-		List list = em.createQuery(query)
-		              .setParameter("name", "Schedule3")
-		              .getResultList();
+        List list = em.createQuery(query)
+                      .setParameter("name", "Schedule3")
+                      .getResultList();
 
-		assertNotNull(list);
-		assertTrue(list.get(0) instanceof Calendar);*/
+        assertNotNull(list);
+        assertTrue(list.get(0) instanceof Calendar);*/
 
-		endEm(em);
-	}
+        endEm(em);
+    }
 
     @Test
-    void uniqueConstraintAnnot()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void uniqueConstraintAnnot() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-        String query = "Update FlightSchedule f SET f.planeName = :plane "
-            + "WHERE f.name = :sname";
-		int upd = 0;
+        String query = "Update FlightSchedule f SET f.planeName = :plane " + "WHERE f.name = :sname";
+        int upd = 0;
 
-		try
-		{
-			upd = em.createQuery(query)
-            .setParameter("plane", "AmericaWest3")
-            .setParameter("sname", "Schedule2")
-            .executeUpdate();
+        try {
+            upd = em.createQuery(query)
+                    .setParameter("plane", "AmericaWest3")
+                    .setParameter("sname", "Schedule2")
+                    .executeUpdate();
 
-            fail("Violated unique constraint rule...@Unique Constraint"
-                    + " annotation needs to be supported");
-		}
-		catch(Exception e)
-		{
-            //suppose to throw exception based on the unique constraint rule
-		}
+            fail("Violated unique constraint rule...@Unique Constraint" + " annotation needs to be supported");
+        } catch (Exception e) {
+            // suppose to throw exception based on the unique constraint rule
+        }
 
-		assertNotNull(upd);
-		assertEquals(0, upd);
+        assertNotNull(upd);
+        assertEquals(0, upd);
 
-		endTx(em);
-		endEm(em);
-	}
-
-
-
-
+        endTx(em);
+        endEm(em);
+    }
 }

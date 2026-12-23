@@ -37,8 +37,7 @@ public class TypePathTool {
     @Column(name = "ID")
     private long id;
 
-    public TypePathTool() {
-    }
+    public TypePathTool() {}
 
     public TypePathTool(long id) {
         this.id = id;

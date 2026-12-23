@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface EntityB extends RootEntity {
     String getEntityBData();
+
     void setEntityBData(String entityBData);
 }

@@ -28,7 +28,6 @@ import java.util.Objects;
  */
 public class XMLFieldMetaData implements XMLMetaData {
 
-    
     private static final long serialVersionUID = 1L;
     private String _name;
     private String _xmlname = null;
@@ -39,8 +38,7 @@ public class XMLFieldMetaData implements XMLMetaData {
     private int _code = JavaTypes.OBJECT;
     private int _xmltype;
 
-    public XMLFieldMetaData() {
-    }
+    public XMLFieldMetaData() {}
 
     public XMLFieldMetaData(Class type, String name) {
         setType(type);
@@ -55,8 +53,9 @@ public class XMLFieldMetaData implements XMLMetaData {
     @Override
     public void setType(Class type) {
         _type = type;
-        if (type != null)
+        if (type != null) {
             setTypeCode(JavaTypes.getTypeCode(type));
+        }
     }
 
     @Override
@@ -92,8 +91,9 @@ public class XMLFieldMetaData implements XMLMetaData {
     @Override
     public void setXmlnamespace(String name) {
         // avoid JAXB XML bind default name
-        if (!Objects.equals(defaultName, name))
+        if (!Objects.equals(defaultName, name)) {
             _xmlnamespace = name;
+        }
     }
 
     @Override
@@ -132,10 +132,8 @@ public class XMLFieldMetaData implements XMLMetaData {
     }
 
     @Override
-    public void setXmlRootElement(boolean isXmlRootElement) {
-    }
+    public void setXmlRootElement(boolean isXmlRootElement) {}
 
     @Override
-    public void addField(String name, XMLMetaData field) {
-    }
+    public void addField(String name, XMLMetaData field) {}
 }

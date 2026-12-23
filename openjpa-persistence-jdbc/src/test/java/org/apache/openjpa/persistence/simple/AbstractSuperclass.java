@@ -35,4 +35,3 @@ public abstract class AbstractSuperclass {
         this.someProperty = prop;
     }
 }
-

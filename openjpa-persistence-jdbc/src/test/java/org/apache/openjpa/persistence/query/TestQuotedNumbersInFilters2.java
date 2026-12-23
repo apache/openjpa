@@ -74,16 +74,16 @@ class TestQuotedNumbersInFilters2 extends BaseQueryTest {
         assertEquals(1, helper("intField = 3"));
         assertEquals(1, helper("intField = 45"));
 
-//    try {
-//        // test without casting ... some DBs don't like this
-////        assertEquals(1, helper("intField = 15.0"));
-////        assertEquals(1, helper("intField = -8.0"));
-//        assertEquals(1, helper("intField = 3.0"));
-//        assertEquals(1, helper("intField = 45.0"));
-//    } catch (Exception jdoe) {
-//        bug(AbstractTestCase.Platform.HYPERSONIC, 414, jdoe,
-//            "Some databases require explicit casts");
-//    }
+        //    try {
+        //        // test without casting ... some DBs don't like this
+        ////        assertEquals(1, helper("intField = 15.0"));
+        ////        assertEquals(1, helper("intField = -8.0"));
+        //        assertEquals(1, helper("intField = 3.0"));
+        //        assertEquals(1, helper("intField = 45.0"));
+        //    } catch (Exception jdoe) {
+        //        bug(AbstractTestCase.Platform.HYPERSONIC, 414, jdoe,
+        //            "Some databases require explicit casts");
+        //    }
     }
 
     @Test
@@ -150,17 +150,16 @@ class TestQuotedNumbersInFilters2 extends BaseQueryTest {
     private long helper(String filter, boolean shouldFail) {
         OpenJPAEntityManager pm = getEM();
 
-        OpenJPAQuery q =
-            pm.createQuery("SELECT r FROM RuntimeTest1 r WHERE r." + filter);
+        OpenJPAQuery q = pm.createQuery("SELECT r FROM RuntimeTest1 r WHERE r." + filter);
 
         long datastore = getResults(q, shouldFail);
 
         q.setCandidateCollection((Collection) q.getResultList());
         long inmem = getResults(q, shouldFail);
 
-        if (datastore != inmem)
-            fail("datastore query returned " + datastore + " values; " +
-                "inmem query returned " + inmem);
+        if (datastore != inmem) {
+            fail("datastore query returned " + datastore + " values; " + "inmem query returned " + inmem);
+        }
 
         endEm(pm);
         return datastore;
@@ -176,14 +175,13 @@ class TestQuotedNumbersInFilters2 extends BaseQueryTest {
         OpenJPAEntityManager pm = getEmf(props).createEntityManager();
 
         try {
-            OpenJPAQuery q = pm.createQuery(
-                "SELECT r FROM RuntimeTest1 r WHERE r." + filter);
+            OpenJPAQuery q = pm.createQuery("SELECT r FROM RuntimeTest1 r WHERE r." + filter);
 
-            if (!datastore)
+            if (!datastore) {
                 q.setCandidateCollection((Collection) q.getResultList());
+            }
             return getResults(q, false);
-        }
-        finally {
+        } finally {
             endEm(pm);
         }
     }
@@ -198,8 +196,9 @@ class TestQuotedNumbersInFilters2 extends BaseQueryTest {
 
             return ((Number) result).longValue();
         } catch (IllegalArgumentException e) {
-            if (!shouldFail)
+            if (!shouldFail) {
                 throw e;
+            }
             return -1;
         }
     }

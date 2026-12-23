@@ -24,5 +24,4 @@ package org.apache.openjpa.enhance;
  *
  * @since 1.0.0
  */
-public interface DynamicPersistenceCapable {
-}
+public interface DynamicPersistenceCapable {}

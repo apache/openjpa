@@ -38,17 +38,18 @@ public class TestTckMapKeyFixes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            TckMktDept.class,
-            TckMktDept2.class,
-            TckMktDept4.class,
-            TckMktEmp.class,
-            TckMktEmp2.class,
-            TckMktEmp4.class,
-            TckMktEmbEmp.class,
-            TckMkDept.class,
-            TckMkEmp.class,
-            TckMkEmp2.class);
+        setUp(
+                DROP_TABLES,
+                TckMktDept.class,
+                TckMktDept2.class,
+                TckMktDept4.class,
+                TckMktEmp.class,
+                TckMktEmp2.class,
+                TckMktEmp4.class,
+                TckMktEmbEmp.class,
+                TckMkDept.class,
+                TckMkEmp.class,
+                TckMkEmp2.class);
     }
 
     /**

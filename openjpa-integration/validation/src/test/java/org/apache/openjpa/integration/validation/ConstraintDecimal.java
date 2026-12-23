@@ -30,7 +30,6 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 
-
 @Entity(name = "VDECIMAL")
 @Table(name = "DECIMAL_ENTITY")
 public class ConstraintDecimal implements Serializable {
@@ -53,8 +52,7 @@ public class ConstraintDecimal implements Serializable {
     private BigDecimal minZero;
 
     @Basic
-    private BigDecimal maxZero;     // @DecimalMax(value = "0") constraint is on the getter
-
+    private BigDecimal maxZero; // @DecimalMax(value = "0") constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -87,12 +85,10 @@ public class ConstraintDecimal implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintDecimal() {
-    }
+    public ConstraintDecimal() {}
 
     public long getId() {
         return id;

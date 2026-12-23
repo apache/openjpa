@@ -51,12 +51,13 @@ public class EmployeeName3 {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EmployeeName3))
+        if (!(o instanceof EmployeeName3)) {
             return false;
+        }
         EmployeeName3 other = (EmployeeName3) o;
-        if (fName.equals(other.fName) &&
-            lName.equals(other.lName))
+        if (fName.equals(other.fName) && lName.equals(other.lName)) {
             return true;
+        }
         return false;
     }
 

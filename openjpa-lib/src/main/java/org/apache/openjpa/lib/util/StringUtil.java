@@ -19,23 +19,19 @@ package org.apache.openjpa.lib.util;
 import java.util.ArrayList;
 import java.util.List;
 
-
-
 public final class StringUtil {
 
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
+    private static final Byte BYTE_ZERO = (byte) 0;
+    private static final Character CHAR_ZERO = (char) 0;
+    private static final Double DOUBLE_ZERO = 0.0d;
+    private static final Float FLOAT_ZERO = 0.0f;
+    private static final Integer INTEGER_ZERO = 0;
+    private static final Long LONG_ZERO = 0L;
+    private static final Short SHORT_ZERO = (short) 0;
 
-    private static final Byte      BYTE_ZERO    = (byte) 0;
-    private static final Character CHAR_ZERO    = (char) 0;
-    private static final Double    DOUBLE_ZERO  = 0.0d;
-    private static final Float     FLOAT_ZERO   = 0.0f;
-    private static final Integer   INTEGER_ZERO = 0;
-    private static final Long      LONG_ZERO    = 0L;
-    private static final Short     SHORT_ZERO   = (short) 0;
-
-    private StringUtil() {
-    }
+    private StringUtil() {}
 
     /**
      * @return {@code true} if the given string is null or empty.
@@ -97,7 +93,6 @@ public final class StringUtil {
         return !isBlank(cs);
     }
 
-
     /**
      * @param val the string to search in
      * @param charToSearchFor the character to search for
@@ -107,12 +102,10 @@ public final class StringUtil {
         return val != null && val.indexOf(charToSearchFor) > -1;
     }
 
-
     public static boolean equalsIgnoreCase(String str1, String str2) {
         if (str1 == null || str2 == null) {
             return str1 == str2;
-        }
-        else if (str1 == str2) {
+        } else if (str1 == str2) {
             return true;
         }
 
@@ -125,10 +118,10 @@ public final class StringUtil {
      * not treat the given token as a regular expression.
      */
     public static String[] split(String str, String token, int max) {
-        if (str == null || str.length() == 0) {
+        if (str == null || str.isEmpty()) {
             return EMPTY_STRING_ARRAY;
         }
-        if (token == null || token.length() == 0) {
+        if (token == null || token.isEmpty()) {
             throw new IllegalArgumentException("token: [" + token + "]");
         }
 
@@ -148,11 +141,9 @@ public final class StringUtil {
         }
         if (start < len) {
             ret.add(str.substring(start));
-        }
-        else if (start == len) {
+        } else if (start == len) {
             ret.add("");
         }
-
 
         // now take max into account; this isn't the most efficient way
         // of doing things since we split the maximum number of times
@@ -163,8 +154,7 @@ public final class StringUtil {
             while (ret.get(--size).isEmpty()) {
                 ret.remove(size);
             }
-        }
-        else if (max > 0 && ret.size() > max) {
+        } else if (max > 0 && ret.size() > max) {
             // move all splits over max into the last split
             StringBuilder sb = new StringBuilder(256);
             sb.append(ret.get(max - 1));
@@ -194,7 +184,6 @@ public final class StringUtil {
         String[] split = split(str, from, Integer.MAX_VALUE);
         return join(split, to);
     }
-
 
     /**
      * Null-safe {@link String#trim()}
@@ -238,8 +227,6 @@ public final class StringUtil {
         }
         return sb.toString();
     }
-
-
 
     /**
      * Parse the given
@@ -394,7 +381,6 @@ public final class StringUtil {
         return str.substring(str.length() - suffix.length(), strlen).equalsIgnoreCase(suffix);
     }
 
-
     /**
      * <p>Strips any of a set of characters from the end of a String.</p>
      *
@@ -442,16 +428,13 @@ public final class StringUtil {
         return str.substring(0, end);
     }
 
-
-
     private static Character parseCharString(String val) {
-        if (val.length() ==  0) {
+        if (val.isEmpty()) {
             return (char) 0;
         }
-        if (val.length() ==  1) {
+        if (val.length() == 1) {
             return val.charAt(0);
         }
         throw new IllegalArgumentException("'" + val + "' is longer than one character.");
     }
-
 }

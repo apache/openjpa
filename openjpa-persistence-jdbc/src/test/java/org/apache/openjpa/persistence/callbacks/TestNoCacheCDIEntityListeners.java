@@ -22,31 +22,30 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-
 @Cdi(disableDiscovery = true, classes = CDIBean.class)
 public class TestNoCacheCDIEntityListeners extends SingleEMFTestCase {
-	
-	@Inject
-	private CDIBean bean;
+
+    @Inject
+    private CDIBean bean;
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-        		"openjpa.CDISupport", "cdi(mode=listeners,checkCacheability=false)");
+        setUp(CLEAR_TABLES, "openjpa.CDISupport", "cdi(mode=listeners,checkCacheability=false)");
         CDIBean.reset();
     }
-    
+
     @AfterEach
     public void after() {
-    	CDIBean.reset();
+        CDIBean.reset();
     }
 
     @Override
@@ -56,15 +55,15 @@ public class TestNoCacheCDIEntityListeners extends SingleEMFTestCase {
 
     @Test
     void cacheableAndNonCacheableEntityListeners() {
-    	assertNotNull(bean);
-        try (EntityManager em = emf.createEntityManager()){
+        assertNotNull(bean);
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             CDIListenedEntity e1 = new CDIListenedEntity();
-            
+
             em.persist(e0);
             assertEquals(1, CDIBean.getCount());
-            
+
             em.persist(e1);
             assertEquals(2, CDIBean.getCount());
             em.getTransaction().commit();
@@ -75,5 +74,4 @@ public class TestNoCacheCDIEntityListeners extends SingleEMFTestCase {
             assertEquals(e0.getCacheableCDIListenerId(), e1.getCacheableCDIListenerId());
         }
     }
-    
 }

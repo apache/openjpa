@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.TreeSet;
 
-
 /**
  * A specialization of the {@link Properties} map type with the added
  * abilities to read application options from the command line and to
@@ -54,15 +53,16 @@ public class Options extends TypedProperties {
     public static Options EMPTY = new EmptyOptions();
 
     // maps primitive types to the appropriate wrapper class and default value
-    private static Object[][] _primWrappers = new Object[][]{
-        { boolean.class, Boolean.class, Boolean.FALSE },
-        { byte.class, Byte.class, (byte) 0},
-        { char.class, Character.class, (char) 0},
-        { double.class, Double.class, 0D},
-        { float.class, Float.class, 0F},
-        { int.class, Integer.class, 0},
-        { long.class, Long.class, 0L},
-        { short.class, Short.class, (short) 0}, };
+    private static Object[][] _primWrappers = new Object[][] {
+        {boolean.class, Boolean.class, Boolean.FALSE},
+        {byte.class, Byte.class, (byte) 0},
+        {char.class, Character.class, (char) 0},
+        {double.class, Double.class, 0D},
+        {float.class, Float.class, 0F},
+        {int.class, Integer.class, 0},
+        {long.class, Long.class, 0L},
+        {short.class, Short.class, (short) 0},
+    };
 
     private static Localizer _loc = Localizer.forPackage(Options.class);
 
@@ -95,8 +95,9 @@ public class Options extends TypedProperties {
      * flag/value pair list
      */
     public String[] setFromCmdLine(String[] args) {
-        if (args == null || args.length == 0)
+        if (args == null || args.length == 0) {
             return args;
+        }
 
         String key = null;
         String value = null;
@@ -105,23 +106,25 @@ public class Options extends TypedProperties {
             if (i == args.length || args[i].startsWith("-")) {
                 key = trimQuote(key);
                 if (key != null) {
-                    if (!StringUtil.isEmpty(value))
+                    if (!StringUtil.isEmpty(value)) {
                         setProperty(key, trimQuote(value));
-                    else
+                    } else {
                         setProperty(key, "true");
+                    }
                 }
 
-                if (i == args.length)
+                if (i == args.length) {
                     break;
-                else {
+                } else {
                     key = args[i].substring(1);
                     value = null;
                 }
             } else if (key != null) {
                 setProperty(key, trimQuote(args[i]));
                 key = null;
-            } else
+            } else {
                 remainder.add(args[i]);
+            }
         }
 
         return remainder.toArray(new String[remainder.size()]);
@@ -172,8 +175,9 @@ public class Options extends TypedProperties {
         if (defaults != null) {
             for (Map.Entry<Object, Object> objectObjectEntry : defaults.entrySet()) {
                 entry = (Map.Entry) objectObjectEntry;
-                if (!containsKey(entry.getKey()))
+                if (!containsKey(entry.getKey())) {
                     setInto(obj, entry);
+                }
             }
         }
 
@@ -183,8 +187,9 @@ public class Options extends TypedProperties {
         for (Map.Entry<Object, Object> objectObjectEntry : entrySet()) {
             e = (Map.Entry) objectObjectEntry;
             if (!setInto(obj, e)) {
-                if (invalidEntries == null)
+                if (invalidEntries == null) {
                     invalidEntries = new Options();
+                }
                 invalidEntries.put(e.getKey(), e.getValue());
             }
         }
@@ -199,31 +204,36 @@ public class Options extends TypedProperties {
      * <code>false</code> if no method could be found for this property.
      */
     private boolean setInto(Object obj, Map.Entry entry) {
-        if (entry.getKey() == null)
+        if (entry.getKey() == null) {
             return false;
+        }
 
         try {
             // look for matching parameter of object
-            Object[] match = new Object[]{ obj, null };
-            if (!matchOptionToMember(entry.getKey().toString(), match))
+            Object[] match = new Object[] {obj, null};
+            if (!matchOptionToMember(entry.getKey().toString(), match)) {
                 return false;
+            }
 
             Class[] type = getType(match[1]);
             Object[] values = new Object[type.length];
             String[] strValues;
-            if (entry.getValue() == null)
+            if (entry.getValue() == null) {
                 strValues = new String[1];
-            else if (values.length == 1)
-                strValues = new String[]{ entry.getValue().toString() };
-            else
+            } else if (values.length == 1) {
+                strValues = new String[] {entry.getValue().toString()};
+            } else {
                 strValues = StringUtil.split(entry.getValue().toString(), ",", 0);
+            }
 
             // convert the string values into parameter values, if not
             // enough string values repeat last one for rest
-            for (int i = 0; i < strValues.length; i++)
+            for (int i = 0; i < strValues.length; i++) {
                 values[i] = stringToObject(strValues[i].trim(), type[i]);
-            for (int i = strValues.length; i < values.length; i++)
+            }
+            for (int i = strValues.length; i < values.length; i++) {
                 values[i] = getDefaultValue(type[i]);
+            }
 
             // invoke the setter / set the field
             invoke(match[0], match[1], values);
@@ -237,8 +247,9 @@ public class Options extends TypedProperties {
      * Removes leading and trailing single quotes from the given String, if any.
      */
     private static String trimQuote(String val) {
-        if (val != null && val.startsWith("'") && val.endsWith("'"))
+        if (val != null && val.startsWith("'") && val.endsWith("'")) {
             return val.substring(1, val.length() - 1);
+        }
         return val;
     }
 
@@ -258,13 +269,14 @@ public class Options extends TypedProperties {
         for (Method meth : meths) {
             if (meth.getName().startsWith("set")) {
                 params = meth.getParameterTypes();
-                if (params.length == 0)
+                if (params.length == 0) {
                     continue;
-                if (params[0].isArray())
+                }
+                if (params[0].isArray()) {
                     continue;
+                }
 
-                names.add(StringUtil.capitalize(
-                        meth.getName().substring(3)));
+                names.add(StringUtil.capitalize(meth.getName().substring(3)));
             }
         }
 
@@ -290,10 +302,10 @@ public class Options extends TypedProperties {
      * set to the setter method or public field for the
      * property named by the key
      */
-    private static boolean matchOptionToMember(String key, Object[] match)
-        throws Exception {
-        if (StringUtil.isEmpty(key))
+    private static boolean matchOptionToMember(String key, Object[] match) throws Exception {
+        if (StringUtil.isEmpty(key)) {
             return false;
+        }
 
         // unfortunately we can't use bean properties for setters; any
         // setter with more than 1 argument is ignored; calculate setter and getter
@@ -312,24 +324,26 @@ public class Options extends TypedProperties {
         for (Method meth : meths) {
             if (meth.getName().equals(set)) {
                 params = meth.getParameterTypes();
-                if (params.length == 0)
+                if (params.length == 0) {
                     continue;
-                if (params[0].isArray())
+                }
+                if (params[0].isArray()) {
                     continue;
+                }
 
                 // use this method if we haven't found any other setter, if
                 // it has less parameters than any other setter, or if it uses
                 // string parameters
-                if (setMeth == null)
+                if (setMeth == null) {
                     setMeth = meth;
-                else if (params.length < setMeth.getParameterTypes().length)
+                } else if (params.length < setMeth.getParameterTypes().length) {
                     setMeth = meth;
-                else if (params.length == setMeth.getParameterTypes().length
-                        && params[0] == String.class)
+                } else if (params.length == setMeth.getParameterTypes().length && params[0] == String.class) {
                     setMeth = meth;
-            }
-            else if (meth.getName().equals(get))
+                }
+            } else if (meth.getName().equals(get)) {
                 getMeth = meth;
+            }
         }
 
         // if no methods found, check for public field
@@ -339,8 +353,7 @@ public class Options extends TypedProperties {
             Field[] fields = type.getFields();
             String uncapBase = StringUtil.uncapitalize(find[0]);
             for (Field field : fields) {
-                if (field.getName().equals(base)
-                        || field.getName().equals(uncapBase)) {
+                if (field.getName().equals(base) || field.getName().equals(uncapBase)) {
                     setter = field;
                     getter = field;
                     break;
@@ -349,21 +362,23 @@ public class Options extends TypedProperties {
         }
 
         // if no way to access property, give up
-        if (setter == null && getter == null)
+        if (setter == null && getter == null) {
             return false;
+        }
 
         // recurse on inner object with remainder of key?
         if (find.length > 1) {
             Object inner = null;
-            if (getter != null)
+            if (getter != null) {
                 inner = invoke(match[0], getter, null);
+            }
 
             // if no getter or current inner is null, try to create a new
             // inner instance and set it in object
             if (inner == null && setter != null) {
                 Class<?> innerType = getType(setter)[0];
                 inner = J2DoPrivHelper.newInstance(innerType);
-                invoke(match[0], setter, new Object[]{ inner });
+                invoke(match[0], setter, new Object[] {inner});
             }
             match[0] = inner;
             return matchOptionToMember(find[1], match);
@@ -378,20 +393,22 @@ public class Options extends TypedProperties {
      * Return the types of the parameters needed to set the given member.
      */
     private static Class<?>[] getType(Object member) {
-        if (member instanceof Method)
+        if (member instanceof Method) {
             return ((Method) member).getParameterTypes();
-        return new Class[]{ ((Field) member).getType() };
+        }
+        return new Class[] {((Field) member).getType()};
     }
 
     /**
      * Set the given member to the given value(s).
      */
-    private static Object invoke(Object target, Object member, Object[] values)
-        throws Exception {
-        if (member instanceof Method)
+    private static Object invoke(Object target, Object member, Object[] values) throws Exception {
+        if (member instanceof Method) {
             return ((Method) member).invoke(target, values);
-        if (values == null || values.length == 0)
+        }
+        if (values == null || values.length == 0) {
             return ((Field) member).get(target);
+        }
         ((Field) member).set(target, values[0]);
         return null;
     }
@@ -402,24 +419,31 @@ public class Options extends TypedProperties {
      */
     private Object stringToObject(String str, Class<?> type) throws Exception {
         // special case for null and for strings
-        if (str == null || type == String.class)
+        if (str == null || type == String.class) {
             return str;
+        }
 
         // special case for creating Class instances
-        if (type == Class.class)
+        if (type == Class.class) {
             return Class.forName(str, false, getClass().getClassLoader());
+        }
 
         // special case for numeric types that end in .0; strip the decimal
         // places because it can kill int, short, long parsing
-        if (type.isPrimitive() || Number.class.isAssignableFrom(type))
-            if (str.length() > 2 && str.endsWith(".0"))
+        if (type.isPrimitive() || Number.class.isAssignableFrom(type)) {
+            if (str.length() > 2 && str.endsWith(".0")) {
                 str = str.substring(0, str.length() - 2);
+            }
+        }
 
         // for primitives, recurse on wrapper type
-        if (type.isPrimitive())
-            for (Object[] primWrapper : _primWrappers)
-                if (type == primWrapper[0])
+        if (type.isPrimitive()) {
+            for (Object[] primWrapper : _primWrappers) {
+                if (type == primWrapper[0]) {
                     return stringToObject(str, (Class<?>) primWrapper[1]);
+                }
+            }
+        }
 
         // special case for Durations
         if (type == Duration.class) {
@@ -429,10 +453,11 @@ public class Options extends TypedProperties {
         // look for a string constructor
         Exception err = null;
         try {
-            Constructor<?> cons = type.getConstructor(new Class[]{ String.class });
-            if (type == Boolean.class && "t".equalsIgnoreCase(str))
+            Constructor<?> cons = type.getConstructor(new Class[] {String.class});
+            if (type == Boolean.class && "t".equalsIgnoreCase(str)) {
                 str = "true";
-            return cons.newInstance(new Object[]{ str });
+            }
+            return cons.newInstance(new Object[] {str});
         } catch (Exception e) {
             err = new ParseException(_loc.get("conf-no-constructor", str, type), e);
         }
@@ -446,8 +471,9 @@ public class Options extends TypedProperties {
             err = e;
             throw new ParseException(_loc.get("conf-no-type", str, type), e);
         }
-        if (!type.isAssignableFrom(subType))
+        if (!type.isAssignableFrom(subType)) {
             throw err;
+        }
         return J2DoPrivHelper.newInstance(subType);
     }
 
@@ -455,9 +481,11 @@ public class Options extends TypedProperties {
      * Returns the default value for the given parameter type.
      */
     private Object getDefaultValue(Class<?> type) {
-        for (Object[] primWrapper : _primWrappers)
-            if (primWrapper[0] == type)
+        for (Object[] primWrapper : _primWrappers) {
+            if (primWrapper[0] == type) {
                 return primWrapper[2];
+            }
+        }
 
         return null;
     }
@@ -469,10 +497,12 @@ public class Options extends TypedProperties {
      */
     public boolean getBooleanProperty(String key, String key2, boolean def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             val = getProperty(key2);
-        if (val == null)
+        }
+        if (val == null) {
             return def;
+        }
         return "t".equalsIgnoreCase(val) || "true".equalsIgnoreCase(val);
     }
 
@@ -483,8 +513,9 @@ public class Options extends TypedProperties {
      */
     public float getFloatProperty(String key, String key2, float def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             val = getProperty(key2);
+        }
         return (val == null) ? def : Float.parseFloat(val);
     }
 
@@ -495,8 +526,9 @@ public class Options extends TypedProperties {
      */
     public double getDoubleProperty(String key, String key2, double def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             val = getProperty(key2);
+        }
         return (val == null) ? def : Double.parseDouble(val);
     }
 
@@ -507,8 +539,9 @@ public class Options extends TypedProperties {
      */
     public long getLongProperty(String key, String key2, long def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             val = getProperty(key2);
+        }
         return (val == null) ? def : Long.parseLong(val);
     }
 
@@ -519,8 +552,9 @@ public class Options extends TypedProperties {
      */
     public int getIntProperty(String key, String key2, int def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             val = getProperty(key2);
+        }
         return (val == null) ? def : Integer.parseInt(val);
     }
 
@@ -541,12 +575,14 @@ public class Options extends TypedProperties {
      */
     public boolean removeBooleanProperty(String key, String key2, boolean def) {
         String val = removeProperty(key);
-        if (val == null)
+        if (val == null) {
             val = removeProperty(key2);
-        else
+        } else {
             removeProperty(key2);
-        if (val == null)
+        }
+        if (val == null) {
             return def;
+        }
         return "t".equalsIgnoreCase(val) || "true".equalsIgnoreCase(val);
     }
 
@@ -557,10 +593,11 @@ public class Options extends TypedProperties {
      */
     public float removeFloatProperty(String key, String key2, float def) {
         String val = removeProperty(key);
-        if (val == null)
+        if (val == null) {
             val = removeProperty(key2);
-        else
+        } else {
             removeProperty(key2);
+        }
         return (val == null) ? def : Float.parseFloat(val);
     }
 
@@ -571,10 +608,11 @@ public class Options extends TypedProperties {
      */
     public double removeDoubleProperty(String key, String key2, double def) {
         String val = removeProperty(key);
-        if (val == null)
+        if (val == null) {
             val = removeProperty(key2);
-        else
+        } else {
             removeProperty(key2);
+        }
         return (val == null) ? def : Double.parseDouble(val);
     }
 
@@ -585,10 +623,11 @@ public class Options extends TypedProperties {
      */
     public long removeLongProperty(String key, String key2, long def) {
         String val = removeProperty(key);
-        if (val == null)
+        if (val == null) {
             val = removeProperty(key2);
-        else
+        } else {
             removeProperty(key2);
+        }
         return (val == null) ? def : Long.parseLong(val);
     }
 
@@ -599,10 +638,11 @@ public class Options extends TypedProperties {
      */
     public int removeIntProperty(String key, String key2, int def) {
         String val = removeProperty(key);
-        if (val == null)
+        if (val == null) {
             val = removeProperty(key2);
-        else
+        } else {
             removeProperty(key2);
+        }
         return (val == null) ? def : Integer.parseInt(val);
     }
 
@@ -620,7 +660,6 @@ public class Options extends TypedProperties {
      * Immutable empty options.
      */
     private static class EmptyOptions extends Options {
-
 
         private static final long serialVersionUID = 1L;
 

@@ -24,12 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-import org.apache.openjpa.lib.util.Localizer;
-import org.apache.openjpa.meta.FieldMetaData;
-import org.apache.openjpa.meta.ValueMetaData;
-import org.apache.openjpa.persistence.meta.Members;
-import org.apache.openjpa.persistence.meta.MetamodelImpl;
-
 import jakarta.persistence.AttributeNode;
 import jakarta.persistence.Subgraph;
 import jakarta.persistence.metamodel.Attribute;
@@ -37,6 +31,12 @@ import jakarta.persistence.metamodel.Bindable;
 import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.MapAttribute;
 import jakarta.persistence.metamodel.PluralAttribute;
+
+import org.apache.openjpa.lib.util.Localizer;
+import org.apache.openjpa.meta.FieldMetaData;
+import org.apache.openjpa.meta.ValueMetaData;
+import org.apache.openjpa.persistence.meta.Members;
+import org.apache.openjpa.persistence.meta.MetamodelImpl;
 
 /**
  * Implementation of {@link Subgraph}.
@@ -96,7 +96,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.get(attributeName);
         if (node == null) {
-            throw new NoSuchElementException(_loc.get("graph-no-attribute-node", attributeName).getMessage());
+            throw new NoSuchElementException(
+                    _loc.get("graph-no-attribute-node", attributeName).getMessage());
         }
         return (AttributeNode<Y>) node;
     }
@@ -106,7 +107,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     public <Y> AttributeNode<Y> getAttributeNode(Attribute<? super T, Y> attribute) {
         AttributeNodeImpl<?> node = nodes.get(attribute.getName());
         if (node == null) {
-            throw new NoSuchElementException(_loc.get("graph-no-attribute-node", attribute.getName()).getMessage());
+            throw new NoSuchElementException(
+                    _loc.get("graph-no-attribute-node", attribute.getName()).getMessage());
         }
         return (AttributeNode<Y>) node;
     }
@@ -126,7 +128,9 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     @Override
     public void removeAttributeNodes(Attribute.PersistentAttributeType nodeTypes) {
         assertMutable();
-        if (metamodel == null) return;
+        if (metamodel == null) {
+            return;
+        }
         try {
             ManagedType<T> managedType = metamodel.managedType(classType);
             nodes.entrySet().removeIf(entry -> {
@@ -226,7 +230,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     }
 
     @Override
-    public <E> Subgraph<E> addTreatedElementSubgraph(PluralAttribute<? super T, ?, ? super E> attribute, Class<E> type) {
+    public <E> Subgraph<E> addTreatedElementSubgraph(
+            PluralAttribute<? super T, ?, ? super E> attribute, Class<E> type) {
         assertMutable();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attribute.getName(), AttributeNodeImpl::new);
         SubgraphImpl<E> sg = new SubgraphImpl<>(type, metamodel);
@@ -331,15 +336,18 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     // ---- Internal helpers ----
 
     private void validateAttribute(String attributeName) {
-        if (metamodel == null) return;
+        if (metamodel == null) {
+            return;
+        }
         try {
             ManagedType<T> managedType = metamodel.managedType(classType);
             managedType.getAttribute(attributeName);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                "The attribute [" + attributeName
-                + "] is not present in the managed type ["
-                + classType.getName() + "]", e);
+                    "The attribute [" + attributeName
+                            + "] is not present in the managed type ["
+                            + classType.getName() + "]",
+                    e);
         }
     }
 
@@ -386,7 +394,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
 
     private void assertMutable() {
         if (immutable) {
-            throw new IllegalStateException(_loc.get("subgraph-immutable", classType.getName()).getMessage());
+            throw new IllegalStateException(
+                    _loc.get("subgraph-immutable", classType.getName()).getMessage());
         }
     }
 
@@ -399,9 +408,8 @@ public class SubgraphImpl<T> implements Subgraph<T> {
      * @throws IllegalArgumentException if the target type is not a managed type
      */
     static Class<?> managedTargetType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
-        Class<?> type = attribute instanceof Bindable<?> bindable
-            ? bindable.getBindableJavaType()
-            : attribute.getJavaType();
+        Class<?> type =
+                attribute instanceof Bindable<?> bindable ? bindable.getBindableJavaType() : attribute.getJavaType();
         if (attribute instanceof Members.Member<?, ?> member) {
             FieldMetaData fmd = member.fmd;
             ValueMetaData value = attribute instanceof PluralAttribute ? fmd.getElement() : fmd.getValue();
@@ -419,7 +427,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
     static Class<?> managedKeyType(Attribute<?, ?> attribute, MetamodelImpl metamodel) {
         if (!(attribute instanceof MapAttribute<?, ?, ?> map)) {
             throw new IllegalArgumentException(
-                _loc.get("graph-not-map-attribute", attribute.getName()).getMessage());
+                    _loc.get("graph-not-map-attribute", attribute.getName()).getMessage());
         }
         Class<?> type = map.getKeyJavaType();
         if (attribute instanceof Members.Member<?, ?> member) {
@@ -439,8 +447,7 @@ public class SubgraphImpl<T> implements Subgraph<T> {
         return value.getType();
     }
 
-    private static Class<?> requireManagedType(Attribute<?, ?> attribute, Class<?> type,
-        MetamodelImpl metamodel) {
+    private static Class<?> requireManagedType(Attribute<?, ?> attribute, Class<?> type, MetamodelImpl metamodel) {
         if (metamodel == null) {
             return type;
         }
@@ -448,7 +455,9 @@ public class SubgraphImpl<T> implements Subgraph<T> {
             metamodel.managedType(type);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                _loc.get("graph-target-not-managed", type.getName(), attribute.getName()).getMessage(), e);
+                    _loc.get("graph-target-not-managed", type.getName(), attribute.getName())
+                            .getMessage(),
+                    e);
         }
         return type;
     }

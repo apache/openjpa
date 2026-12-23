@@ -21,10 +21,15 @@ package org.apache.openjpa.persistence.jdbc.mapping.bidi;
 import java.util.Collection;
 
 public interface IParent {
-	long getId();
-	void setId(long id);
-	String getName();
-	void setName(String name);
-	Collection<Child> getChildren();
-	void addChild(Child child);
+    long getId();
+
+    void setId(long id);
+
+    String getName();
+
+    void setName(String name);
+
+    Collection<Child> getChildren();
+
+    void addChild(Child child);
 }

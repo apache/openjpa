@@ -34,15 +34,20 @@ public class InverseA {
 
     @Column(length = 35)
     private String stringField;
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int intField;
+
     @Column(name = "oneone")
     private InverseA oneOne;
+
     @Column(name = "oneowner")
     private InverseA oneOneOwner;
+
     @Column(name = "onemany")
     private InverseA oneMany;
+
     private Set manyOne = new HashSet();
     private Set manyMany = new HashSet();
     private Set manyManyOwner = new HashSet();

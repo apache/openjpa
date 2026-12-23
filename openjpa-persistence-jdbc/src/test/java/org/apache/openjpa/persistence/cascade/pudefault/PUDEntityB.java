@@ -33,9 +33,7 @@ public class PUDEntityB {
     @Basic
     private String strData;
 
-    public PUDEntityB() {
-
-    }
+    public PUDEntityB() {}
 
     public int getId() {
         return id;
@@ -57,6 +55,4 @@ public class PUDEntityB {
     public String toString() {
         return "PUDEntityB [id=" + id + ", strData=" + strData + "]";
     }
-
-
 }

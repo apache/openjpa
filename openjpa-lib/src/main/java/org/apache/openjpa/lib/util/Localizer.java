@@ -46,15 +46,13 @@ import java.util.concurrent.CopyOnWriteArraySet;
 public class Localizer {
 
     // static cache of package+loc name to localizer mappings
-    private static final Map<String,Localizer> _localizers = new ConcurrentHashMap<>();
+    private static final Map<String, Localizer> _localizers = new ConcurrentHashMap<>();
 
     // list of resource providers to delegate to when locating resources
     private static final Collection<ResourceBundleProvider> _providers =
-        new CopyOnWriteArraySet<>
-        (Arrays.asList(new ResourceBundleProvider[]{
-            new SimpleResourceBundleProvider(),
-            new StreamResourceBundleProvider(),
-            new ZipResourceBundleProvider(), }));
+            new CopyOnWriteArraySet<>(Arrays.asList(new ResourceBundleProvider[] {
+                new SimpleResourceBundleProvider(), new StreamResourceBundleProvider(), new ZipResourceBundleProvider(),
+            }));
 
     /**
      * Return a Localizer instance that will access the properties file
@@ -77,8 +75,9 @@ public class Localizer {
      * null, the system default will be assumed
      */
     public static Localizer forPackage(Class<?> cls, Locale locale) {
-        if (locale == null)
+        if (locale == null) {
             locale = Locale.getDefault();
+        }
 
         int dot = (cls == null) ? -1 : cls.getName().lastIndexOf('.');
         String pkg;
@@ -95,9 +94,9 @@ public class Localizer {
         // no locking; ok if bundle created multiple times
         // check for cached version
         Localizer loc = (Localizer) _localizers.get(key);
-        if (loc != null)
+        if (loc != null) {
             return loc;
-        else {
+        } else {
             loc = new Localizer(pkg, file, locale, cls == null ? null : cls.getClassLoader());
             _localizers.put(key, loc);
             return loc;
@@ -135,8 +134,7 @@ public class Localizer {
         // no locking; it's ok to create multiple bundles
         if (_bundle == null) {
             // find resource bundle
-            for (Iterator<ResourceBundleProvider> itr = _providers.iterator();
-                itr.hasNext() && _bundle == null; ) {
+            for (Iterator<ResourceBundleProvider> itr = _providers.iterator(); itr.hasNext() && _bundle == null; ) {
                 _bundle = itr.next().findResource(_file, _locale, _loader);
             }
         }
@@ -166,7 +164,7 @@ public class Localizer {
      * @see #get(String)
      */
     public Message get(String key, Object sub) {
-        return get(key, new Object[]{ sub });
+        return get(key, new Object[] {sub});
     }
 
     /**
@@ -178,7 +176,7 @@ public class Localizer {
      * @see #getFatal(String)
      */
     public Message getFatal(String key, Object sub) {
-        return getFatal(key, new Object[]{ sub });
+        return getFatal(key, new Object[] {sub});
     }
 
     /**
@@ -187,7 +185,7 @@ public class Localizer {
      * @see #get(String,Object)
      */
     public Message get(String key, Object sub1, Object sub2) {
-        return get(key, new Object[]{ sub1, sub2 });
+        return get(key, new Object[] {sub1, sub2});
     }
 
     /**
@@ -196,7 +194,7 @@ public class Localizer {
      * @see #getFatal(String,Object)
      */
     public Message getFatal(String key, Object sub1, Object sub2) {
-        return getFatal(key, new Object[]{ sub1, sub2 });
+        return getFatal(key, new Object[] {sub1, sub2});
     }
 
     /**
@@ -205,7 +203,7 @@ public class Localizer {
      * @see #get(String,Object)
      */
     public Message get(String key, Object sub1, Object sub2, Object sub3) {
-        return get(key, new Object[]{ sub1, sub2, sub3 });
+        return get(key, new Object[] {sub1, sub2, sub3});
     }
 
     /**
@@ -245,10 +243,10 @@ public class Localizer {
         private final String _localizedMessage;
         private boolean _localizedMessageFound;
 
-        private Message(String packageName, ResourceBundle bundle, String key,
-            Object[] subs, boolean fatal) {
-            if (bundle == null && fatal)
+        private Message(String packageName, ResourceBundle bundle, String key, Object[] subs, boolean fatal) {
+            if (bundle == null && fatal) {
                 throw new MissingResourceException(key, key, key);
+            }
 
             _pkg = packageName;
             _key = key;
@@ -262,8 +260,9 @@ public class Localizer {
                     localized = bundle.getString(key);
                     _localizedMessageFound = true;
                 } catch (MissingResourceException mre) {
-                    if (fatal)
+                    if (fatal) {
                         throw mre;
+                    }
                     _localizedMessageFound = false;
                 }
                 _localizedMessage = (localized == null) ? key : localized;
@@ -274,13 +273,14 @@ public class Localizer {
          * The localized message.
          */
         public String getMessage() {
-            if (_localizedMessageFound)
+            if (_localizedMessageFound) {
                 return MessageFormat.format(_localizedMessage, _subs);
-            else if (_subs == null || _subs.length == 0)
+            } else if (_subs == null || _subs.length == 0) {
                 return "localized message key: " + _localizedMessage;
-            else
-                return "localized message key: " + _localizedMessage
-                    + "; substitutions: " + Arrays.asList(_subs).toString();
+            } else {
+                return "localized message key: " + _localizedMessage + "; substitutions: "
+                        + Arrays.asList(_subs).toString();
+            }
         }
 
         /**

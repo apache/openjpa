@@ -25,11 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Param
-    extends Val
-    implements Parameter {
+class Param extends Val implements Parameter {
 
-    
     private static final long serialVersionUID = 1L;
     private Object _key = null;
     private Class _type = null;
@@ -69,9 +66,7 @@ class Param
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return getValue(params);
     }
 }
-

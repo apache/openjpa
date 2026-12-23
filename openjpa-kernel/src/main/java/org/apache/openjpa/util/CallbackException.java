@@ -26,10 +26,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @since 0.4.0
  * @author Marc Prud'hommeaux
  */
-public class CallbackException
-    extends UserException {
+public class CallbackException extends UserException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public CallbackException(Message msg) {

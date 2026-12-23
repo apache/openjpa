@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
+import static java.util.Collections.emptyIterator;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -40,6 +42,7 @@ import java.util.Stack;
 import java.util.TreeMap;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
+import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.kernel.EagerFetchModes;
 import org.apache.openjpa.jdbc.kernel.JDBCFetchConfiguration;
 import org.apache.openjpa.jdbc.kernel.JDBCLockManager;
@@ -63,10 +66,7 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.util.ApplicationIds;
 import org.apache.openjpa.util.Id;
-import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.util.InternalException;
-
-import static java.util.Collections.emptyIterator;
 
 /**
  * Standard {@link Select} implementation. Usage note: though this class
@@ -75,8 +75,7 @@ import static java.util.Collections.emptyIterator;
  *
  * @author Abe White
  */
-public class SelectImpl
-    implements Select, PathJoins {
+public class SelectImpl implements Select, PathJoins {
 
     private static final int NONAUTO_DISTINCT = 2 << 0;
     private static final int DISTINCT = 2 << 1;
@@ -101,14 +100,18 @@ public class SelectImpl
     private static final Localizer _loc = Localizer.forPackage(Select.class);
 
     static {
-        for (int i = 0; i < TABLE_ALIASES.length; i++)
+        for (int i = 0; i < TABLE_ALIASES.length; i++) {
             TABLE_ALIASES[i] = "t" + i;
-        for (int i = 0; i < ORDER_ALIASES.length; i++)
+        }
+        for (int i = 0; i < ORDER_ALIASES.length; i++) {
             ORDER_ALIASES[i] = "o" + i;
-        for (int i = 0; i < NULL_IDS.length; i++)
+        }
+        for (int i = 0; i < NULL_IDS.length; i++) {
             NULL_IDS[i] = new NullId();
-        for (int i = 0; i < PLACEHOLDERS.length; i++)
+        }
+        for (int i = 0; i < PLACEHOLDERS.length; i++) {
             PLACEHOLDERS[i] = new Placeholder();
+        }
     }
 
     private final JDBCConfiguration _conf;
@@ -185,6 +188,7 @@ public class SelectImpl
     public ClassMapping getTablePerClassMeta() {
         return _tpcMeta;
     }
+
     @Override
     public void setTablePerClassMeta(ClassMapping meta) {
         _tpcMeta = meta;
@@ -210,15 +214,16 @@ public class SelectImpl
         return _exJoinedTables;
     }
 
-
     /**
      * Helper method to return the proper table alias for the given alias index.
      */
     static String toAlias(int index) {
-        if (index == -1)
+        if (index == -1) {
             return null;
-        if (index < TABLE_ALIASES.length)
+        }
+        if (index < TABLE_ALIASES.length) {
             return TABLE_ALIASES[index];
+        }
         return "t" + index;
     }
 
@@ -227,10 +232,12 @@ public class SelectImpl
      * column index.
      */
     public static String toOrderAlias(int index) {
-        if (index == -1)
+        if (index == -1) {
             return null;
-        if (index < ORDER_ALIASES.length)
+        }
+        if (index < ORDER_ALIASES.length) {
             return ORDER_ALIASES[index];
+        }
         return "o" + index;
     }
 
@@ -294,17 +301,18 @@ public class SelectImpl
 
     @Override
     public void setAutoDistinct(boolean val) {
-        if (val)
+        if (val) {
             _flags &= ~NONAUTO_DISTINCT;
-        else
+        } else {
             _flags |= NONAUTO_DISTINCT;
+        }
     }
 
     @Override
     public boolean isDistinct() {
-        return (_flags & NOT_DISTINCT) == 0 && ((_flags & DISTINCT) != 0
-            || ((_flags & NONAUTO_DISTINCT) == 0
-            && (_flags & IMPLICIT_DISTINCT) != 0));
+        return (_flags & NOT_DISTINCT) == 0
+                && ((_flags & DISTINCT) != 0
+                        || ((_flags & NONAUTO_DISTINCT) == 0 && (_flags & IMPLICIT_DISTINCT) != 0));
     }
 
     @Override
@@ -327,28 +335,31 @@ public class SelectImpl
 
     @Override
     public void setLRS(boolean lrs) {
-        if (lrs)
+        if (lrs) {
             _flags |= LRS;
-        else
+        } else {
             _flags &= ~LRS;
+        }
     }
 
     @Override
     public int getExpectedResultCount() {
         // if the count isn't forced and we have to-many eager joins that could
         // throw the count off, don't pay attention to it
-        if ((_flags & FORCE_COUNT) == 0 && hasEagerJoin(true))
+        if ((_flags & FORCE_COUNT) == 0 && hasEagerJoin(true)) {
             return 0;
+        }
         return _expectedResultCount;
     }
 
     @Override
     public void setExpectedResultCount(int expectedResultCount, boolean force) {
         _expectedResultCount = expectedResultCount;
-        if (force)
+        if (force) {
             _flags |= FORCE_COUNT;
-        else
+        } else {
             _flags &= ~FORCE_COUNT;
+        }
     }
 
     @Override
@@ -373,60 +384,68 @@ public class SelectImpl
 
     @Override
     public boolean hasMultipleSelects() {
-        if (_eager == null)
+        if (_eager == null) {
             return false;
+        }
         Map.Entry entry;
         for (Object o : _eager.entrySet()) {
             entry = (Map.Entry) o;
-            if (entry.getValue() != this)
+            if (entry.getValue() != this) {
                 return true;
+            }
         }
         return false;
     }
 
     @Override
-    public int getCount(JDBCStore store)
-        throws SQLException {
+    public int getCount(JDBCStore store) throws SQLException {
         Connection conn = null;
         PreparedStatement stmnt = null;
         ResultSet rs = null;
         try {
             SQLBuffer sql = toSelectCount();
             conn = store.getNewConnection();
-            stmnt = prepareStatement(conn, sql, null,
-                ResultSet.TYPE_FORWARD_ONLY,
-                ResultSet.CONCUR_READ_ONLY, false);
-            _dict.setQueryTimeout(stmnt,
-                    store.getFetchConfiguration().getQueryTimeout());
+            stmnt = prepareStatement(conn, sql, null, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, false);
+            _dict.setQueryTimeout(stmnt, store.getFetchConfiguration().getQueryTimeout());
             rs = executeQuery(conn, stmnt, sql, false, store);
-            int count =  getCount(rs);
+            int count = getCount(rs);
 
             return _dict.applyRange(this, count);
         } finally {
-            if (rs != null)
-                try { rs.close(); } catch (SQLException se) {}
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se) {}
-            if (conn != null)
-                try { conn.close(); } catch (SQLException se) {}
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException se) {
+                }
+            }
         }
     }
 
     @Override
-    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
-        if (fetch == null)
+    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
+        if (fetch == null) {
             fetch = store.getFetchConfiguration();
-        return execute(store.getContext(), store, fetch,
-            fetch.getReadLockLevel());
+        }
+        return execute(store.getContext(), store, fetch, fetch.getReadLockLevel());
     }
 
     @Override
-    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch,
-        int lockLevel)
-        throws SQLException {
-        if (fetch == null)
+    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch, int lockLevel) throws SQLException {
+        if (fetch == null) {
             fetch = store.getFetchConfiguration();
+        }
         return execute(store.getContext(), store, fetch, lockLevel);
     }
 
@@ -434,38 +453,45 @@ public class SelectImpl
      * Execute this select in the context of the given store manager. The
      * context is passed in separately for profiling purposes.
      */
-    protected Result execute(StoreContext ctx, JDBCStore store,
-        JDBCFetchConfiguration fetch, int lockLevel)
-        throws SQLException {
+    protected Result execute(StoreContext ctx, JDBCStore store, JDBCFetchConfiguration fetch, int lockLevel)
+            throws SQLException {
         boolean forUpdate = false;
         if (!isAggregate() && _grouping == null) {
             JDBCLockManager lm = store.getLockManager();
-            if (lm != null)
+            if (lm != null) {
                 forUpdate = lm.selectForUpdate(this, lockLevel);
+            }
         }
 
         logEagerRelations();
         SQLBuffer sql = toSelect(forUpdate, fetch);
         boolean isLRS = isLRS();
-        int rsType = (isLRS && supportsRandomAccess(forUpdate))
-            ? -1 : ResultSet.TYPE_FORWARD_ONLY;
+        int rsType = (isLRS && supportsRandomAccess(forUpdate)) ? -1 : ResultSet.TYPE_FORWARD_ONLY;
         Connection conn = store.getConnection();
         PreparedStatement stmnt = null;
         ResultSet rs = null;
         try {
-            if (isLRS)
+            if (isLRS) {
                 stmnt = prepareStatement(conn, sql, fetch, rsType, -1, true);
-            else
+            } else {
                 stmnt = prepareStatement(conn, sql, null, rsType, -1, false);
+            }
 
             _dict.setTimeouts(stmnt, fetch, forUpdate);
 
             rs = executeQuery(conn, stmnt, sql, isLRS, store);
         } catch (SQLException se) {
             // clean up statement
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se2) {}
-            try { conn.close(); } catch (SQLException se2) {}
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se2) {
+                }
+            }
+            try {
+                conn.close();
+            } catch (SQLException se2) {
+            }
             throw se;
         }
         return getEagerResult(conn, stmnt, rs, store, fetch, forUpdate, sql);
@@ -475,11 +501,11 @@ public class SelectImpl
      * Execute our eager selects, adding the results under the same keys
      * to the given result.
      */
-    private static void addEagerResults(SelectResult res, SelectImpl sel,
-        JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
-        if (sel._eager == null)
+    private static void addEagerResults(SelectResult res, SelectImpl sel, JDBCStore store, JDBCFetchConfiguration fetch)
+            throws SQLException {
+        if (sel._eager == null) {
             return;
+        }
 
         // execute eager selects
         Map.Entry entry;
@@ -491,11 +517,11 @@ public class SelectImpl
             // simulated batched selects for inner/outer joins; for separate
             // selects, don't pass on lock level, because they're probably
             // for relations and therefore should use default level
-            if (entry.getValue() == sel)
+            if (entry.getValue() == sel) {
                 eres = res;
-            else
-                eres = ((SelectExecutor) entry.getValue()).execute(store,
-                        fetch);
+            } else {
+                eres = ((SelectExecutor) entry.getValue()).execute(store, fetch);
+            }
 
             eager = res.getEagerMap(false);
             if (eager == null) {
@@ -506,26 +532,25 @@ public class SelectImpl
         }
     }
 
-
     /**
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(Connection conn,
-        SQLBuffer sql, JDBCFetchConfiguration fetch, int rsType,
-        int rsConcur, boolean isLRS) throws SQLException {
-        if (fetch == null)
+    protected PreparedStatement prepareStatement(
+            Connection conn, SQLBuffer sql, JDBCFetchConfiguration fetch, int rsType, int rsConcur, boolean isLRS)
+            throws SQLException {
+        if (fetch == null) {
             return sql.prepareStatement(conn, rsType, rsConcur);
-        else
+        } else {
             return sql.prepareStatement(conn, fetch, rsType, -1);
+        }
     }
 
     /**
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    public PreparedStatement prepareStatement(Connection conn,
-        String sql) throws SQLException {
+    public PreparedStatement prepareStatement(Connection conn, String sql) throws SQLException {
         return conn.prepareStatement(sql);
     }
 
@@ -533,8 +558,9 @@ public class SelectImpl
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing query.
      */
-    protected ResultSet executeQuery(Connection conn, PreparedStatement stmnt,
-        SQLBuffer sql, boolean isLRS, JDBCStore store) throws SQLException {
+    protected ResultSet executeQuery(
+            Connection conn, PreparedStatement stmnt, SQLBuffer sql, boolean isLRS, JDBCStore store)
+            throws SQLException {
         return stmnt.executeQuery();
     }
 
@@ -542,9 +568,9 @@ public class SelectImpl
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing query.
      */
-    public ResultSet executeQuery(Connection conn, PreparedStatement stmnt,
-        String sql, JDBCStore store, Object[] params, Column[] cols)
-        throws SQLException {
+    public ResultSet executeQuery(
+            Connection conn, PreparedStatement stmnt, String sql, JDBCStore store, Object[] params, Column[] cols)
+            throws SQLException {
         return stmnt.executeQuery();
     }
 
@@ -561,10 +587,15 @@ public class SelectImpl
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing eager selects.
      */
-    public Result getEagerResult(Connection conn,
-        PreparedStatement stmnt, ResultSet rs, JDBCStore store,
-        JDBCFetchConfiguration fetch, boolean forUpdate, SQLBuffer sql)
-        throws SQLException {
+    public Result getEagerResult(
+            Connection conn,
+            PreparedStatement stmnt,
+            ResultSet rs,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            boolean forUpdate,
+            SQLBuffer sql)
+            throws SQLException {
         SelectResult res = new SelectResult(conn, stmnt, rs, _dict);
         res.setSelect(this);
         res.setStore(store);
@@ -606,26 +637,30 @@ public class SelectImpl
     public void setParent(Select parent, String path) {
         _subPath = path;
 
-        if (parent == _parent)
+        if (parent == _parent) {
             return;
-        if (_parent != null)
+        }
+        if (_parent != null) {
             _parent._subsels.remove(this);
+        }
 
-        //### right now we can't use sql92 joins with subselects, cause
-        //### I can't figure out what to do when the subselect has a join
-        //### with an alias also present in the outer select... you don't want
-        //### the join to appear in the FROM clause of the subselect cause
-        //### then it re-aliases both tables in the scope of the subselect
-        //### and the correlation with the outer select is lost
+        // ### right now we can't use sql92 joins with subselects, cause
+        // ### I can't figure out what to do when the subselect has a join
+        // ### with an alias also present in the outer select... you don't want
+        // ### the join to appear in the FROM clause of the subselect cause
+        // ### then it re-aliases both tables in the scope of the subselect
+        // ### and the correlation with the outer select is lost
         _parent = (SelectImpl) parent;
         if (_parent != null) {
-            if (_parent._subsels == null)
+            if (_parent._subsels == null) {
                 _parent._subsels = new ArrayList(2);
+            }
             _parent._subsels.add(this);
-            if (_parent._joinSyntax == JoinSyntaxes.SYNTAX_SQL92)
+            if (_parent._joinSyntax == JoinSyntaxes.SYNTAX_SQL92) {
                 _joinSyntax = JoinSyntaxes.SYNTAX_TRADITIONAL;
-            else
+            } else {
                 _joinSyntax = _parent._joinSyntax;
+            }
         }
     }
 
@@ -663,29 +698,33 @@ public class SelectImpl
     @Override
     public void setFromSelect(Select sel) {
         _from = (SelectImpl) sel;
-        if (_from != null)
+        if (_from != null) {
             _from._outer = this;
+        }
     }
 
     @Override
     public boolean hasEagerJoin(boolean toMany) {
-        if (toMany)
+        if (toMany) {
             return (_flags & EAGER_TO_MANY) != 0;
+        }
         return (_flags & EAGER_TO_ONE) != 0;
     }
 
     @Override
     public boolean hasJoin(boolean toMany) {
-        if (toMany)
+        if (toMany) {
             return (_flags & TO_MANY) != 0;
+        }
         return _tables != null && _tables.size() > 1;
     }
 
     @Override
     public boolean isSelected(Table table) {
         PathJoins pj = getJoins(null, false);
-        if (_from != null)
+        if (_from != null) {
             return _from.getTableIndex(table, pj, false) != -1;
+        }
         return getTableIndex(table, pj, false) != -1;
     }
 
@@ -730,8 +769,7 @@ public class SelectImpl
     }
 
     @Override
-    public JoinCondition joinCondition(Joins varJoins, Joins joins,
-        Table varTable, boolean joinTable) {
+    public JoinCondition joinCondition(Joins varJoins, Joins joins, Table varTable, boolean joinTable) {
         if (_joinSyntax != JoinSyntaxes.SYNTAX_SQL92) {
             return null;
         }
@@ -746,7 +784,7 @@ public class SelectImpl
         BitSet varAliases = new BitSet();
         BitSet varTableAliases = new BitSet();
         BitSet varTableSources = new BitSet();
-        for (Iterator itr = vpj.joins().iterator(); itr.hasNext();) {
+        for (Iterator itr = vpj.joins().iterator(); itr.hasNext(); ) {
             Join join = (Join) itr.next();
             if (join.isCorrelated() || join.isNotMyJoin()) {
                 return null;
@@ -767,15 +805,13 @@ public class SelectImpl
         // the alias of the variable is the last one of its table on the
         // path, as in a path over a relation of a type to itself
         varTableAliases.andNot(varTableSources);
-        int varAlias = varTableAliases.cardinality() == 1
-            ? varTableAliases.nextSetBit(0) : -1;
+        int varAlias = varTableAliases.cardinality() == 1 ? varTableAliases.nextSetBit(0) : -1;
 
         BitSet aliases = new BitSet();
         if (!addAliases(vpj, aliases) || !addAliases((PathJoins) joins, aliases)) {
             return null;
         }
-        JoinCondition cond = new JoinCondition(aliases, varAliases, varAlias,
-            joinTable);
+        JoinCondition cond = new JoinCondition(aliases, varAliases, varAlias, joinTable);
         if (_joinConds == null) {
             _joinConds = new ArrayList<>();
         }
@@ -791,7 +827,7 @@ public class SelectImpl
         if (pj == null || pj.isEmpty()) {
             return true;
         }
-        for (Iterator itr = pj.joins().iterator(); itr.hasNext();) {
+        for (Iterator itr = pj.joins().iterator(); itr.hasNext(); ) {
             Join join = (Join) itr.next();
             if (join.isCorrelated() || join.isNotMyJoin()) {
                 return false;
@@ -812,17 +848,18 @@ public class SelectImpl
 
     @Override
     public void addJoinClassConditions() {
-        if (_joins == null || _joins.joins() == null)
+        if (_joins == null || _joins.joins() == null) {
             return;
+        }
 
         // join set iterator allows concurrent modification
         Join j;
-        for (Iterator itr = _joins.joins().iterator(); itr.hasNext();) {
+        for (Iterator itr = _joins.joins().iterator(); itr.hasNext(); ) {
             j = (Join) itr.next();
             if (j.getRelationTarget() != null) {
-                j.getRelationTarget().getDiscriminator().addClassConditions
-                    (this, j.getSubclasses() == SUBS_JOINABLE,
-                    j.getRelationJoins());
+                j.getRelationTarget()
+                        .getDiscriminator()
+                        .addClassConditions(this, j.getSubclasses() == SUBS_JOINABLE, j.getRelationJoins());
                 j.setRelation(null, 0, null);
             }
         }
@@ -835,8 +872,9 @@ public class SelectImpl
 
     @Override
     public Iterator getJoinIterator() {
-        if (_joins == null || _joins.isEmpty())
+        if (_joins == null || _joins.isEmpty()) {
             return emptyIterator();
+        }
         return _joins.joins().joinIterator();
     }
 
@@ -894,35 +932,37 @@ public class SelectImpl
         while (itr.hasNext()) {
             Join join = (Join) itr.next();
             if (join != null) {
-                if (join.getTable1() == table)
+                if (join.getTable1() == table) {
                     tableAlias = join.getAlias1();
-                else if (join.getTable2() == table)
+                } else if (join.getTable2() == table) {
                     tableAlias = join.getAlias2();
-                if (tableAlias != null)
-                    return tableAlias + "." +
-                            _dict.toDBName(col.getIdentifier());
+                }
+                if (tableAlias != null) {
+                    return tableAlias + "." + _dict.toDBName(col.getIdentifier());
+                }
             }
         }
-        throw new InternalException("Can not resolve alias for field: " +
-            path.toString() + " mapped to column: " + col.getIdentifier().getName() +
-            " table: "+table.getIdentifier().getName());
+        throw new InternalException("Can not resolve alias for field: " + path.toString()
+                + " mapped to column: " + col.getIdentifier().getName() + " table: "
+                + table.getIdentifier().getName());
     }
 
     /**
      * Return the alias for the given column.
      */
     private String getColumnAlias(String col, Table table, PathJoins pj) {
-        return getTableAlias(table, pj).append(_dict.toDBName(
-            DBIdentifier.newColumn(col))).toString();
+        return getTableAlias(table, pj)
+                .append(_dict.toDBName(DBIdentifier.newColumn(col)))
+                .toString();
     }
 
     private StringBuilder getTableAlias(Table table, PathJoins pj) {
         StringBuilder buf = new StringBuilder();
         if (_from != null) {
             String alias = toAlias(_from.getTableIndex(table, pj, true));
-            if (_dict.requiresAliasForSubselect)
-                return buf.append(FROM_SELECT_ALIAS).append(".").append(alias).
-                    append("_");
+            if (_dict.requiresAliasForSubselect) {
+                return buf.append(FROM_SELECT_ALIAS).append(".").append(alias).append("_");
+            }
             return buf.append(alias).append("_");
         }
         return buf.append(toAlias(getTableIndex(table, pj, true))).append(".");
@@ -935,10 +975,11 @@ public class SelectImpl
 
     @Override
     public void setAggregate(boolean agg) {
-        if (agg)
+        if (agg) {
             _flags |= AGGREGATE;
-        else
+        } else {
             _flags &= ~AGGREGATE;
+        }
     }
 
     @Override
@@ -948,10 +989,11 @@ public class SelectImpl
 
     @Override
     public void setLob(boolean lob) {
-        if (lob)
+        if (lob) {
             _flags |= LOB;
-        else
+        } else {
             _flags &= ~LOB;
+        }
     }
 
     @Override
@@ -966,8 +1008,9 @@ public class SelectImpl
 
     @Override
     public boolean select(SQLBuffer sql, Object id, Joins joins) {
-        if (!isGrouping())
+        if (!isGrouping()) {
             return select((Object) sql, id, joins);
+        }
         groupBy(sql, joins);
         return false;
     }
@@ -981,15 +1024,18 @@ public class SelectImpl
         if (id == null) {
             int idx = _selects.indexOfAlias(sql);
             contains = idx != -1;
-            if (contains)
+            if (contains) {
                 id = _selects.get(idx);
-            else
+            } else {
                 id = nullId();
-        } else
+            }
+        } else {
             contains = _selects.contains(id);
+        }
 
-        if (contains)
+        if (contains) {
             return false;
+        }
         _selects.setAlias(id, sql, false);
         return true;
     }
@@ -998,8 +1044,9 @@ public class SelectImpl
      * Returns a unique id for a SQL string whose given id is null.
      */
     private Object nullId() {
-        if (_nullIds >= NULL_IDS.length)
+        if (_nullIds >= NULL_IDS.length) {
             return new NullId();
+        }
         return NULL_IDS[_nullIds++];
     }
 
@@ -1010,16 +1057,16 @@ public class SelectImpl
 
     @Override
     public boolean select(String sql, Object id, Joins joins) {
-        if (!isGrouping())
+        if (!isGrouping()) {
             return select((Object) sql, id, joins);
+        }
         groupBy(sql, joins);
         return true;
     }
 
     @Override
     public void selectPlaceholder(String sql) {
-        Object holder = (_placeholders >= PLACEHOLDERS.length)
-            ? new Placeholder() : PLACEHOLDERS[_placeholders++];
+        Object holder = (_placeholders >= PLACEHOLDERS.length) ? new Placeholder() : PLACEHOLDERS[_placeholders++];
         select(sql, holder);
     }
 
@@ -1028,8 +1075,7 @@ public class SelectImpl
      * to count from the back of the select list.
      */
     public void insertPlaceholder(String sql, int pos) {
-        Object holder = (_placeholders >= PLACEHOLDERS.length)
-            ? new Placeholder() : PLACEHOLDERS[_placeholders++];
+        Object holder = (_placeholders >= PLACEHOLDERS.length) ? new Placeholder() : PLACEHOLDERS[_placeholders++];
         _selects.insertAlias(pos, holder, sql);
     }
 
@@ -1047,8 +1093,9 @@ public class SelectImpl
 
     @Override
     public boolean select(Column col, Joins joins) {
-        if (!isGrouping())
+        if (!isGrouping()) {
             return select(col, getJoins(joins, true), false);
+        }
         groupBy(col, joins);
         return false;
     }
@@ -1060,17 +1107,20 @@ public class SelectImpl
 
     @Override
     public int select(Column[] cols, Joins joins) {
-        if (cols == null || cols.length == 0)
+        if (cols == null || cols.length == 0) {
             return 0;
+        }
         if (isGrouping()) {
             groupBy(cols, joins);
             return 0;
         }
         PathJoins pj = getJoins(joins, true);
         int seld = 0;
-        for (int i = 0; i < cols.length; i++)
-            if (select(cols[i], pj, false))
+        for (int i = 0; i < cols.length; i++) {
+            if (select(cols[i], pj, false)) {
                 seld |= 2 << i;
+            }
+        }
         return seld;
     }
 
@@ -1084,38 +1134,50 @@ public class SelectImpl
         // we key on the alias
         String alias = getColumnAlias(col, pj);
         Object id;
-        if (pj == null || pj.path() == null)
+        if (pj == null || pj.path() == null) {
             id = col;
-        else
+        } else {
             id = alias;
-        if (_selects.contains(id))
+        }
+        if (_selects.contains(id)) {
             return false;
+        }
 
-        if (col.getType() == Types.BLOB || col.getType() == Types.CLOB)
+        if (col.getType() == Types.BLOB || col.getType() == Types.CLOB) {
             setLob(true);
+        }
         _selects.setAlias(id, alias, ident);
         return true;
     }
 
     @Override
-    public void select(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
+    public void select(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
         select(mapping, subclasses, store, fetch, eager, null);
     }
 
     @Override
-    public void select(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-        Joins joins) {
+    public void select(
+            ClassMapping mapping,
+            int subclasses,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            Joins joins) {
         select(this, mapping, subclasses, store, fetch, eager, joins, false);
     }
 
     /**
      * Select the given mapping.
      */
-    void select(Select wrapper, ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-        Joins joins, boolean ident) {
+    void select(
+            Select wrapper,
+            ClassMapping mapping,
+            int subclasses,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            Joins joins,
+            boolean ident) {
         // note that this is one case where we don't want to use the result
         // of getJoins(); just use the given joins, which will either be clean
         // or the result of previous pre-joins. this way we don't push extra
@@ -1131,26 +1193,30 @@ public class SelectImpl
         PathJoins pj = (PathJoins) joins;
         boolean hasJoins = pj != null && pj.isDirty();
         if (hasJoins) {
-            if (_preJoins == null)
+            if (_preJoins == null) {
                 _preJoins = new Stack();
+            }
             _preJoins.push(pj);
         }
 
         // if they are selecting this mapping with outer joins, then all joins
         // from this mapping should also be outer
         boolean wasOuter = (_flags & OUTER) != 0;
-        if (hasJoins && !wasOuter && pj.isOuter())
+        if (hasJoins && !wasOuter && pj.isOuter()) {
             _flags |= OUTER;
+        }
 
         // delegate to store manager to select in same order it loads result
-        ((JDBCStoreManager) store).select(wrapper, mapping, subclasses, null,
-            null, fetch, eager, ident, (_flags & OUTER) != 0);
+        ((JDBCStoreManager) store)
+                .select(wrapper, mapping, subclasses, null, null, fetch, eager, ident, (_flags & OUTER) != 0);
 
         // reset
-        if (hasJoins)
+        if (hasJoins) {
             _preJoins.pop();
-        if (!wasOuter && (_flags & OUTER) != 0)
+        }
+        if (!wasOuter && (_flags & OUTER) != 0) {
             _flags &= ~OUTER;
+        }
     }
 
     @Override
@@ -1160,8 +1226,9 @@ public class SelectImpl
 
     @Override
     public boolean selectIdentifier(Column col, Joins joins) {
-        if (!isGrouping())
+        if (!isGrouping()) {
             return select(col, getJoins(joins, true), true);
+        }
         groupBy(col, joins);
         return false;
     }
@@ -1173,30 +1240,37 @@ public class SelectImpl
 
     @Override
     public int selectIdentifier(Column[] cols, Joins joins) {
-        if (cols == null || cols.length == 0)
+        if (cols == null || cols.length == 0) {
             return 0;
+        }
         if (isGrouping()) {
             groupBy(cols, joins);
             return 0;
         }
         PathJoins pj = getJoins(joins, true);
         int seld = 0;
-        for (int i = 0; i < cols.length; i++)
-            if (select(cols[i], pj, true))
+        for (int i = 0; i < cols.length; i++) {
+            if (select(cols[i], pj, true)) {
                 seld |= 2 << i;
+            }
+        }
         return seld;
     }
 
     @Override
-    public void selectIdentifier(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
+    public void selectIdentifier(
+            ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
         selectIdentifier(mapping, subclasses, store, fetch, eager, null);
     }
 
     @Override
-    public void selectIdentifier(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-        Joins joins) {
+    public void selectIdentifier(
+            ClassMapping mapping,
+            int subclasses,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            Joins joins) {
         select(this, mapping, subclasses, store, fetch, eager, joins, true);
     }
 
@@ -1213,18 +1287,19 @@ public class SelectImpl
     /**
      * Operate on primary key data. Return a bit mask of selected columns.
      */
-    private int primaryKeyOperation(ClassMapping mapping, boolean sel,
-        Boolean asc, Joins joins, boolean aliasOrder) {
-        if (!sel && asc == null)
+    private int primaryKeyOperation(ClassMapping mapping, boolean sel, Boolean asc, Joins joins, boolean aliasOrder) {
+        if (!sel && asc == null) {
             return 0;
+        }
 
         // if this mapping can't select the full pk values, then join to
         // super and recurse
         ClassMapping sup;
         if (!mapping.isPrimaryKeyObjectId(true)) {
             sup = mapping.getJoinablePCSuperclassMapping();
-            if (joins == null)
+            if (joins == null) {
                 joins = newJoins();
+            }
             joins = mapping.joinSuperclass(joins, false);
             return primaryKeyOperation(sup, sel, asc, joins, aliasOrder);
         }
@@ -1237,31 +1312,38 @@ public class SelectImpl
 
         PathJoins pj = getJoins(joins, false);
         int seld = 0;
-        for (int i = 0; i < cols.length; i++)
-            if (columnOperation(cols[i], sel, asc, pj, aliasOrder))
+        for (int i = 0; i < cols.length; i++) {
+            if (columnOperation(cols[i], sel, asc, pj, aliasOrder)) {
                 seld |= 2 << i;
+            }
+        }
 
         // if this mapping has not been used in the select yet (and therefore
         // is not joined to anything), but has an other-table superclass that
         // has been used, make sure to join to it
         boolean joined = false;
-        for (sup = mapping.getJoinablePCSuperclassMapping(); sup != null;
-            mapping = sup, sup = mapping.getJoinablePCSuperclassMapping()) {
-            if (sup.getTable() == mapping.getTable())
+        for (sup = mapping.getJoinablePCSuperclassMapping();
+                sup != null;
+                mapping = sup, sup = mapping.getJoinablePCSuperclassMapping()) {
+            if (sup.getTable() == mapping.getTable()) {
                 continue;
+            }
 
             if (mapping.getTable() != sup.getTable()
-                && getTableIndex(mapping.getTable(), pj, false) == -1
-                && getTableIndex(sup.getTable(), pj, false) != -1) {
-                if (pj == null)
+                    && getTableIndex(mapping.getTable(), pj, false) == -1
+                    && getTableIndex(sup.getTable(), pj, false) != -1) {
+                if (pj == null) {
                     pj = (PathJoins) newJoins();
+                }
                 pj = (PathJoins) mapping.joinSuperclass(pj, false);
                 joined = true;
-            } else
+            } else {
                 break;
+            }
         }
-        if (joined)
+        if (joined) {
             where(pj);
+        }
 
         return seld;
     }
@@ -1269,18 +1351,19 @@ public class SelectImpl
     /**
      * Perform an operation on a column.
      */
-    private boolean columnOperation(Column col, boolean sel, Boolean asc,
-        PathJoins pj, boolean aliasOrder) {
+    private boolean columnOperation(Column col, boolean sel, Boolean asc, PathJoins pj, boolean aliasOrder) {
         String as = null;
         if (asc != null && (aliasOrder || (_flags & RECORD_ORDERED) != 0)) {
             Object id;
-            if (pj == null || pj.path() == null)
+            if (pj == null || pj.path() == null) {
                 id = col;
-            else
+            } else {
                 id = getColumnAlias(col, pj);
+            }
             if ((_flags & RECORD_ORDERED) != 0) {
-                if (_ordered == null)
+                if (_ordered == null) {
                     _ordered = new ArrayList(5);
+                }
                 _ordered.add(id);
             }
             if (aliasOrder) {
@@ -1301,31 +1384,36 @@ public class SelectImpl
      * Append ordering information to our internal buffer.
      */
     private void appendOrdering(Object orderBy, boolean asc) {
-        if (_ordering == null)
+        if (_ordering == null) {
             _ordering = new SQLBuffer(_dict);
-        else
+        } else {
             _ordering.append(", ");
+        }
 
-        if (orderBy instanceof SQLBuffer)
+        if (orderBy instanceof SQLBuffer) {
             _ordering.append((SQLBuffer) orderBy);
-        else
+        } else {
             _ordering.append((String) orderBy);
-        if (asc)
+        }
+        if (asc) {
             _ordering.append(" ASC");
-        else
+        } else {
             _ordering.append(" DESC");
+        }
     }
 
     public void appendNullsPrecedence(int nullPrecedence) {
-        if (_ordering == null)
+        if (_ordering == null) {
             return;
+        }
         _dict.appendNullsPrecedence(_ordering, nullPrecedence);
     }
 
     @Override
     public void addSetOperatorSQL(int setOpType, SQLBuffer sql) {
-        if (_setOperatorBuf == null)
+        if (_setOperatorBuf == null) {
             _setOperatorBuf = new SQLBuffer(_dict);
+        }
         String keyword;
         switch (setOpType) {
             case QueryExpressions.SET_OP_UNION:
@@ -1359,24 +1447,20 @@ public class SelectImpl
     }
 
     @Override
-    public int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-        boolean sel) {
+    public int orderByPrimaryKey(ClassMapping mapping, boolean asc, boolean sel) {
         return orderByPrimaryKey(mapping, asc, null, sel);
     }
 
     @Override
-    public int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-        Joins joins, boolean sel) {
+    public int orderByPrimaryKey(ClassMapping mapping, boolean asc, Joins joins, boolean sel) {
         return orderByPrimaryKey(mapping, asc, joins, sel, false);
     }
 
     /**
      * Allow unions to set aliases on order columns.
      */
-    public int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-        Joins joins, boolean sel, boolean aliasOrder) {
-        return primaryKeyOperation(mapping, sel,
-            (asc) ? Boolean.TRUE : Boolean.FALSE, joins, aliasOrder);
+    public int orderByPrimaryKey(ClassMapping mapping, boolean asc, Joins joins, boolean sel, boolean aliasOrder) {
+        return primaryKeyOperation(mapping, sel, (asc) ? Boolean.TRUE : Boolean.FALSE, joins, aliasOrder);
     }
 
     @Override
@@ -1392,10 +1476,8 @@ public class SelectImpl
     /**
      * Allow unions to set aliases on order columns.
      */
-    boolean orderBy(Column col, boolean asc, Joins joins, boolean sel,
-        boolean aliasOrder) {
-        return columnOperation(col, sel, (asc) ? Boolean.TRUE : Boolean.FALSE,
-            getJoins(joins, true), aliasOrder);
+    boolean orderBy(Column col, boolean asc, Joins joins, boolean sel, boolean aliasOrder) {
+        return columnOperation(col, sel, (asc) ? Boolean.TRUE : Boolean.FALSE, getJoins(joins, true), aliasOrder);
     }
 
     @Override
@@ -1411,50 +1493,47 @@ public class SelectImpl
     /**
      * Allow unions to set aliases on order columns.
      */
-    int orderBy(Column[] cols, boolean asc, Joins joins, boolean sel,
-        boolean aliasOrder) {
+    int orderBy(Column[] cols, boolean asc, Joins joins, boolean sel, boolean aliasOrder) {
         PathJoins pj = getJoins(joins, true);
         int seld = 0;
-        for (int i = 0; i < cols.length; i++)
-            if (columnOperation(cols[i], sel,
-                (asc) ? Boolean.TRUE : Boolean.FALSE, pj, aliasOrder))
+        for (int i = 0; i < cols.length; i++) {
+            if (columnOperation(cols[i], sel, (asc) ? Boolean.TRUE : Boolean.FALSE, pj, aliasOrder)) {
                 seld |= 2 << i;
+            }
+        }
         return seld;
     }
 
     @Override
-    public boolean orderBy(SQLBuffer sql, boolean asc, boolean sel, Value selAs)
-    {
+    public boolean orderBy(SQLBuffer sql, boolean asc, boolean sel, Value selAs) {
         return orderBy(sql, asc, null, sel, selAs);
     }
 
     @Override
-    public boolean orderBy(SQLBuffer sql, boolean asc, Joins joins,
-        boolean sel, Value selAs) {
+    public boolean orderBy(SQLBuffer sql, boolean asc, Joins joins, boolean sel, Value selAs) {
         return orderBy(sql, asc, joins, sel, false, selAs);
     }
 
     /**
      * Allow unions to set aliases on order columns.
      */
-    boolean orderBy(SQLBuffer sql, boolean asc, Joins joins, boolean sel,
-        boolean aliasOrder, Value selAs) {
+    boolean orderBy(SQLBuffer sql, boolean asc, Joins joins, boolean sel, boolean aliasOrder, Value selAs) {
         return orderBy((Object) sql, asc, joins, sel, aliasOrder, selAs);
     }
 
     /**
      * Order on a SQL buffer or string.
      */
-    private boolean orderBy(Object sql, boolean asc, Joins joins, boolean sel,
-        boolean aliasOrder, Value selAs) {
+    private boolean orderBy(Object sql, boolean asc, Joins joins, boolean sel, boolean aliasOrder, Value selAs) {
         Object order = sql;
         if (aliasOrder) {
             order = toOrderAlias(_orders++);
             _selects.setSelectAs(sql, (String) order);
         }
         if ((_flags & RECORD_ORDERED) != 0) {
-            if (_ordered == null)
+            if (_ordered == null) {
                 _ordered = new ArrayList(5);
+            }
             _ordered.add(selAs == null ? sql : selAs);
         }
 
@@ -1483,8 +1562,7 @@ public class SelectImpl
     /**
      * Allow unions to set aliases on order columns.
      */
-    boolean orderBy(String sql, boolean asc, Joins joins, boolean sel,
-        boolean aliasOrder) {
+    boolean orderBy(String sql, boolean asc, Joins joins, boolean sel, boolean aliasOrder) {
         return orderBy(sql, asc, joins, sel, aliasOrder, null);
     }
 
@@ -1498,9 +1576,9 @@ public class SelectImpl
      * Allow unions to record the select list indexes of items we order by.
      */
     void setRecordOrderedIndexes(boolean record) {
-        if (record)
+        if (record) {
             _flags |= RECORD_ORDERED;
-        else {
+        } else {
             _ordered = null;
             _flags &= ~RECORD_ORDERED;
         }
@@ -1511,8 +1589,9 @@ public class SelectImpl
      * by, or null if none. For use with unions.
      */
     List getOrderedIndexes() {
-        if (_ordered == null)
+        if (_ordered == null) {
             return null;
+        }
         List idxs = new ArrayList(_ordered.size());
         for (Object o : _ordered) {
             idxs.add(_selects.indexOf(o));
@@ -1521,8 +1600,7 @@ public class SelectImpl
     }
 
     @Override
-    public void wherePrimaryKey(Object oid, ClassMapping mapping,
-        JDBCStore store) {
+    public void wherePrimaryKey(Object oid, ClassMapping mapping, JDBCStore store) {
         wherePrimaryKey(oid, mapping, null, store);
     }
 
@@ -1532,27 +1610,25 @@ public class SelectImpl
      * primary key, we will recursively join to its superclass until we find
      * an ancestor that does.
      */
-    private void wherePrimaryKey(Object oid, ClassMapping mapping, Joins joins,
-        JDBCStore store) {
+    private void wherePrimaryKey(Object oid, ClassMapping mapping, Joins joins, JDBCStore store) {
         // if this mapping's identifiers include something other than
         // the pk values, join to super and recurse
         if (!mapping.isPrimaryKeyObjectId(false)) {
             ClassMapping sup = mapping.getJoinablePCSuperclassMapping();
-            if (joins == null)
+            if (joins == null) {
                 joins = newJoins();
+            }
             joins = mapping.joinSuperclass(joins, false);
             wherePrimaryKey(oid, sup, joins, store);
             return;
         }
 
         Column[] cols = mapping.getPrimaryKeyColumns();
-        where(oid, mapping, cols, cols, null, null, getJoins(joins, true),
-            store);
+        where(oid, mapping, cols, cols, null, null, getJoins(joins, true), store);
     }
 
     @Override
-    public void whereForeignKey(ForeignKey fk, Object oid,
-        ClassMapping mapping, JDBCStore store) {
+    public void whereForeignKey(ForeignKey fk, Object oid, ClassMapping mapping, JDBCStore store) {
         whereForeignKey(fk, oid, mapping, null, store);
     }
 
@@ -1562,23 +1638,25 @@ public class SelectImpl
      *
      * @see #wherePrimaryKey
      */
-    private void whereForeignKey(ForeignKey fk, Object oid,
-        ClassMapping mapping, Joins joins, JDBCStore store) {
+    private void whereForeignKey(ForeignKey fk, Object oid, ClassMapping mapping, Joins joins, JDBCStore store) {
         // if this mapping's identifiers include something other than
         // the pk values, or if this foreign key doesn't link to only
         // identifiers, join to table and do a getPrimaryKey
-        if (!mapping.isPrimaryKeyObjectId(false) || !containsAll
-            (mapping.getPrimaryKeyColumns(), fk.getPrimaryKeyColumns())) {
-            if (joins == null)
+        if (!mapping.isPrimaryKeyObjectId(false)
+                || !containsAll(mapping.getPrimaryKeyColumns(), fk.getPrimaryKeyColumns())) {
+            if (joins == null) {
                 joins = newJoins();
+            }
             // traverse to foreign key target mapping
             while (mapping.getTable() != fk.getPrimaryKeyTable()) {
-                if (joins == null)
+                if (joins == null) {
                     joins = newJoins();
+                }
                 joins = mapping.joinSuperclass(joins, false);
                 mapping = mapping.getJoinablePCSuperclassMapping();
-                if (mapping == null)
+                if (mapping == null) {
                     throw new InternalException();
+                }
             }
             joins = joins.join(fk, false, false);
             wherePrimaryKey(oid, mapping, joins, store);
@@ -1589,29 +1667,34 @@ public class SelectImpl
         Column[] toCols = fk.getPrimaryKeyColumns();
         Column[] constCols = fk.getConstantColumns();
         Object[] consts = fk.getConstants();
-        where(oid, mapping, toCols, fromCols, consts, constCols,
-            getJoins(joins, true), store);
+        where(oid, mapping, toCols, fromCols, consts, constCols, getJoins(joins, true), store);
     }
 
     /**
      * Internal method to flush the oid values as where conditions to the
      * given columns.
      */
-    private void where(Object oid, ClassMapping mapping, Column[] toCols,
-        Column[] fromCols, Object[] vals, Column[] constCols, PathJoins pj,
-        JDBCStore store) {
+    private void where(
+            Object oid,
+            ClassMapping mapping,
+            Column[] toCols,
+            Column[] fromCols,
+            Object[] vals,
+            Column[] constCols,
+            PathJoins pj,
+            JDBCStore store) {
         ValueMapping embed = mapping.getEmbeddingMapping();
         if (embed != null) {
-            where(oid, embed.getFieldMapping().getDefiningMapping(),
-                toCols, fromCols, vals, constCols, pj, store);
+            where(oid, embed.getFieldMapping().getDefiningMapping(), toCols, fromCols, vals, constCols, pj, store);
             return;
         }
 
         // only bother to pack pk values into array if app id
         Object[] pks = null;
         boolean relationId = RelationStrategies.isRelationId(fromCols);
-        if (!relationId && mapping.getIdentityType() == ClassMetaData.ID_APPLICATION)
+        if (!relationId && mapping.getIdentityType() == ClassMetaData.ID_APPLICATION) {
             pks = ApplicationIds.toPKValues(oid, mapping);
+        }
 
         SQLBuffer buf = new SQLBuffer(_dict);
         Joinable join;
@@ -1623,31 +1706,34 @@ public class SelectImpl
             } else {
                 // must be app identity; use pk index to get correct pk value
                 join = mapping.assertJoinable(toCols[i]);
-                val = pks[mapping.getField(join.getFieldIndex()).
-                    getPrimaryKeyIndex()];
+                val = pks[mapping.getField(join.getFieldIndex()).getPrimaryKeyIndex()];
                 val = join.getJoinValue(val, toCols[i], store);
             }
 
-            if (count > 0)
+            if (count > 0) {
                 buf.append(" AND ");
+            }
             buf.append(getColumnAlias(fromCols[i], pj));
-            if (val == null)
+            if (val == null) {
                 buf.append(" IS ");
-            else
+            } else {
                 buf.append(" = ");
+            }
             buf.appendValue(val, fromCols[i]);
         }
 
         if (constCols != null && constCols.length > 0) {
             for (int i = 0; i < constCols.length; i++, count++) {
-                if (count > 0)
+                if (count > 0) {
                     buf.append(" AND ");
+                }
                 buf.append(getColumnAlias(constCols[i], pj));
 
-                if (vals[i] == null)
+                if (vals[i] == null) {
                     buf.append(" IS ");
-                else
+                } else {
                     buf.append(" = ");
+                }
                 buf.appendValue(vals[i], constCols[i]);
             }
         }
@@ -1660,24 +1746,27 @@ public class SelectImpl
      * columns in the given potential subset.
      */
     private static boolean containsAll(Column[] set, Column[] sub) {
-        if (sub.length > set.length)
+        if (sub.length > set.length) {
             return false;
+        }
 
         // this is obviously n^2, but the number of columns should be in
         // the 1-2 range, so no biggie
         boolean found = true;
         for (int i = 0; i < sub.length && found; i++) {
             found = false;
-            for (int j = 0; j < set.length && !found; j++)
+            for (int j = 0; j < set.length && !found; j++) {
                 found = sub[i] == set[j];
+            }
         }
         return found;
     }
 
     @Override
     public void where(Joins joins) {
-        if (joins != null)
+        if (joins != null) {
             where((String) null, joins);
+        }
     }
 
     @Override
@@ -1695,13 +1784,15 @@ public class SelectImpl
      */
     private void where(SQLBuffer sql, PathJoins pj) {
         // no need to use joins...
-        if (sql == null || sql.isEmpty())
+        if (sql == null || sql.isEmpty()) {
             return;
+        }
 
-        if (_where == null)
+        if (_where == null) {
             _where = new SQLBuffer(_dict);
-        else if (!_where.isEmpty())
+        } else if (!_where.isEmpty()) {
             _where.append(" AND ");
+        }
         _where.append(sql);
     }
 
@@ -1720,13 +1811,15 @@ public class SelectImpl
      */
     private void where(String sql, PathJoins pj) {
         // no need to use joins...
-        if (StringUtil.isEmpty(sql))
+        if (StringUtil.isEmpty(sql)) {
             return;
+        }
 
-        if (_where == null)
+        if (_where == null) {
             _where = new SQLBuffer(_dict);
-        else if (!_where.isEmpty())
+        } else if (!_where.isEmpty()) {
             _where.append(" AND ");
+        }
         _where.append(sql);
     }
 
@@ -1745,13 +1838,15 @@ public class SelectImpl
      */
     private void having(SQLBuffer sql, PathJoins pj) {
         // no need to use joins...
-        if (sql == null || sql.isEmpty())
+        if (sql == null || sql.isEmpty()) {
             return;
+        }
 
-        if (_having == null)
+        if (_having == null) {
             _having = new SQLBuffer(_dict);
-        else if (!_having.isEmpty())
+        } else if (!_having.isEmpty()) {
             _having.append(" AND ");
+        }
         _having.append(sql);
     }
 
@@ -1770,13 +1865,15 @@ public class SelectImpl
      */
     private void having(String sql, PathJoins pj) {
         // no need to use joins...
-        if (StringUtil.isEmpty(sql))
+        if (StringUtil.isEmpty(sql)) {
             return;
+        }
 
-        if (_having == null)
+        if (_having == null) {
             _having = new SQLBuffer(_dict);
-        else if (!_having.isEmpty())
+        } else if (!_having.isEmpty()) {
             _having.append(" AND ");
+        }
         _having.append(sql);
     }
 
@@ -1853,14 +1950,13 @@ public class SelectImpl
     }
 
     @Override
-    public void groupBy(ClassMapping mapping, int subclasses, JDBCStore store,
-        JDBCFetchConfiguration fetch) {
+    public void groupBy(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch) {
         groupBy(mapping, subclasses, store, fetch, null);
     }
 
     @Override
-    public void groupBy(ClassMapping mapping, int subclasses, JDBCStore store,
-        JDBCFetchConfiguration fetch, Joins joins) {
+    public void groupBy(
+            ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
         // we implement this by putting ourselves into grouping mode, where
         // all select invocations are re-routed to group-by invocations instead.
         // this allows us to utilize the same select APIs of the store manager
@@ -1869,11 +1965,11 @@ public class SelectImpl
         boolean wasGrouping = isGrouping();
         _flags |= GROUPING;
         try {
-            select(mapping, subclasses, store, fetch,
-                EagerFetchModes.EAGER_NONE, joins);
+            select(mapping, subclasses, store, fetch, EagerFetchModes.EAGER_NONE, joins);
         } finally {
-            if (!wasGrouping)
+            if (!wasGrouping) {
                 _flags &= ~GROUPING;
+            }
         }
     }
 
@@ -1893,24 +1989,27 @@ public class SelectImpl
      */
     private PathJoins getJoins(Joins joins, boolean record) {
         PathJoins pj = (PathJoins) joins;
-        boolean pre = (pj == null || !pj.isDirty())
-            && _preJoins != null && !_preJoins.isEmpty();
-        if (pre)
+        boolean pre = (pj == null || !pj.isDirty()) && _preJoins != null && !_preJoins.isEmpty();
+        if (pre) {
             pj = (PathJoins) _preJoins.peek();
+        }
 
-        if (pj == null || !pj.isDirty())
+        if (pj == null || !pj.isDirty()) {
             pj = _joins;
-        else if (!pre) {
-            if ((_flags & OUTER) != 0)
+        } else if (!pre) {
+            if ((_flags & OUTER) != 0) {
                 pj = (PathJoins) outer(pj);
+            }
             if (record) {
                 if (!pj.isEmpty()) {
-                    if (_joins == null)
+                    if (_joins == null) {
                         _joins = new SelectJoins(this);
-                    if (_joins.joins() == null)
+                    }
+                    if (_joins.joins() == null) {
                         _joins.setJoins(new JoinSet(pj.joins()));
-                    else
+                    } else {
                         _joins.joins().addAll(pj.joins());
+                    }
                 }
             }
         }
@@ -1919,8 +2018,9 @@ public class SelectImpl
 
     @Override
     public SelectExecutor whereClone(int sels) {
-        if (sels < 1)
+        if (sels < 1) {
             sels = 1;
+        }
 
         Select[] clones = null;
         SelectImpl sel;
@@ -1935,14 +2035,18 @@ public class SelectImpl
             sel._flags &= ~FORCE_COUNT;
             sel._joinSyntax = _joinSyntax;
             sel._schemaAlias = _schemaAlias;
-            if (_aliases != null)
+            if (_aliases != null) {
                 sel._aliases = new HashMap(_aliases);
-            if (_tables != null)
+            }
+            if (_tables != null) {
                 sel._tables = new TreeMap(_tables);
-            if (_joins != null)
+            }
+            if (_joins != null) {
                 sel._joins = _joins.clone(sel);
-            if (_where != null)
+            }
+            if (_where != null) {
                 sel._where = new SQLBuffer(_where);
+            }
             if (_joinConds != null) {
                 sel._joinConds = new ArrayList<>(_joinConds.size());
                 for (JoinCondition cond : _joinConds) {
@@ -1962,8 +2066,9 @@ public class SelectImpl
                     selSub._parent = sel;
                     selSub._subPath = sub._subPath;
                     sel._subsels.add(selSub);
-                    if (sel._where != null)
+                    if (sel._where != null) {
                         sel._where.replace(sub, selSub);
+                    }
                     if (sel._joinConds != null) {
                         for (JoinCondition cond : sel._joinConds) {
                             if (cond.getSQL() != null) {
@@ -1974,10 +2079,12 @@ public class SelectImpl
                 }
             }
 
-            if (sels == 1)
+            if (sels == 1) {
                 return sel;
-            if (clones == null)
+            }
+            if (clones == null) {
                 clones = new Select[sels];
+            }
             clones[i] = sel;
         }
         return _conf.getSQLFactoryInstance().newUnion(clones);
@@ -1985,8 +2092,9 @@ public class SelectImpl
 
     @Override
     public SelectExecutor fullClone(int sels) {
-        if (sels < 1)
+        if (sels < 1) {
             sels = 1;
+        }
 
         Select[] clones = null;
         SelectImpl sel;
@@ -1995,59 +2103,68 @@ public class SelectImpl
             sel._flags = _flags;
             sel._expectedResultCount = _expectedResultCount;
             sel._selects.addAll(_selects);
-            if (_ordering != null)
+            if (_ordering != null) {
                 sel._ordering = new SQLBuffer(_ordering);
+            }
             sel._orders = _orders;
-            if (_grouping != null)
+            if (_grouping != null) {
                 sel._grouping = new SQLBuffer(_grouping);
-            if (_having != null)
+            }
+            if (_having != null) {
                 sel._having = new SQLBuffer(_having);
+            }
             if (_from != null) {
                 sel._from = (SelectImpl) _from.fullClone(1);
                 sel._from._outer = sel;
             }
 
-            if (sels == 1)
+            if (sels == 1) {
                 return sel;
-            if (clones == null)
+            }
+            if (clones == null) {
                 clones = new Select[sels];
+            }
             clones[i] = sel;
         }
         return _conf.getSQLFactoryInstance().newUnion(clones);
     }
 
     @Override
-    public SelectExecutor eagerClone(FieldMapping key, int eagerType,
-        boolean toMany, int sels) {
-        if (eagerType == EAGER_OUTER
-            && _joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL)
+    public SelectExecutor eagerClone(FieldMapping key, int eagerType, boolean toMany, int sels) {
+        if (eagerType == EAGER_OUTER && _joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL) {
             return null;
-        if (_eagerKeys != null && _eagerKeys.contains(key))
+        }
+        if (_eagerKeys != null && _eagerKeys.contains(key)) {
             return null;
+        }
 
         // global set of eager keys
-        if (_eagerKeys == null)
+        if (_eagerKeys == null) {
             _eagerKeys = new HashSet();
+        }
         _eagerKeys.add(key);
 
         SelectExecutor sel;
         if (eagerType != EAGER_PARALLEL) {
-            if (toMany)
+            if (toMany) {
                 _flags |= EAGER_TO_MANY;
-            else
+            } else {
                 _flags |= EAGER_TO_ONE;
+            }
             sel = this;
-        } else if (sels < 2)
+        } else if (sels < 2) {
             sel = parallelClone();
-        else {
+        } else {
             Select[] clones = new Select[sels];
-            for (int i = 0; i < clones.length; i++)
+            for (int i = 0; i < clones.length; i++) {
                 clones[i] = parallelClone();
+            }
             sel = _conf.getSQLFactoryInstance().newUnion(clones);
         }
 
-        if (_eager == null)
+        if (_eager == null) {
             _eager = new HashMap();
+        }
         _eager.put(toEagerKey(key, getJoins(null, false)), sel);
         return sel;
     }
@@ -2061,8 +2178,7 @@ public class SelectImpl
         sel._eagerKeys = _eagerKeys;
         if (_preJoins != null && !_preJoins.isEmpty()) {
             sel._preJoins = new Stack();
-            sel._preJoins.push(((SelectJoins) _preJoins.peek()).
-                clone(sel));
+            sel._preJoins.push(((SelectJoins) _preJoins.peek()).clone(sel));
         }
         return sel;
     }
@@ -2077,25 +2193,25 @@ public class SelectImpl
     @Override
     public void logEagerRelations() {
         if (_eagerKeys != null) {
-            _conf.getLog(JDBCConfiguration.LOG_DIAG).trace(
-                "Eager relations: "+_eagerKeys);
+            _conf.getLog(JDBCConfiguration.LOG_DIAG).trace("Eager relations: " + _eagerKeys);
         }
     }
 
     @Override
     public SelectExecutor getEager(FieldMapping key) {
-        if (_eager == null || !_eagerKeys.contains(key))
+        if (_eager == null || !_eagerKeys.contains(key)) {
             return null;
-        return (SelectExecutor) _eager.get(toEagerKey(key, getJoins(null,
-            false)));
+        }
+        return (SelectExecutor) _eager.get(toEagerKey(key, getJoins(null, false)));
     }
 
     /**
      * Return the eager key to use for the user-given key.
      */
     private static Object toEagerKey(FieldMapping key, PathJoins pj) {
-        if (pj == null || pj.path() == null)
+        if (pj == null || pj.path() == null) {
             return key;
+        }
         return new Key(pj.path().toString(), key);
     }
 
@@ -2116,16 +2232,18 @@ public class SelectImpl
 
     @Override
     public void append(SQLBuffer buf, Joins joins) {
-        if (joins == null || joins.isEmpty())
+        if (joins == null || joins.isEmpty()) {
             return;
-        if (_joinSyntax == JoinSyntaxes.SYNTAX_SQL92)
+        }
+        if (_joinSyntax == JoinSyntaxes.SYNTAX_SQL92) {
             return;
+        }
 
-        if (!buf.isEmpty())
+        if (!buf.isEmpty()) {
             buf.append(" AND ");
+        }
         Join join = null;
-        for (Iterator itr = ((PathJoins) joins).joins().joinIterator();
-            itr.hasNext();) {
+        for (Iterator itr = ((PathJoins) joins).joins().joinIterator(); itr.hasNext(); ) {
             join = (Join) itr.next();
             switch (_joinSyntax) {
                 case JoinSyntaxes.SYNTAX_TRADITIONAL:
@@ -2138,8 +2256,9 @@ public class SelectImpl
                     throw new InternalException();
             }
 
-            if (itr.hasNext())
+            if (itr.hasNext()) {
                 buf.append(" AND ");
+            }
         }
     }
 
@@ -2157,38 +2276,42 @@ public class SelectImpl
      * Combine the given joins.
      */
     private SelectJoins and(PathJoins j1, PathJoins j2, boolean nullJoins) {
-        if ((j1 == null || j1.isEmpty())
-            && (j2 == null || j2.isEmpty()))
+        if ((j1 == null || j1.isEmpty()) && (j2 == null || j2.isEmpty())) {
             return null;
+        }
 
         SelectJoins sj = new SelectJoins(this);
         if (j1 == null || j1.isEmpty()) {
             if (j2.getSelect() == this) {
-                if (nullJoins)
+                if (nullJoins) {
                     sj.setJoins(j2.joins());
-                else
+                } else {
                     sj.setJoins(new JoinSet(j2.joins()));
+                }
             }
         } else {
             JoinSet set = null;
             if (j1.getSelect() == this) {
-                if (nullJoins)
+                if (nullJoins) {
                     set = j1.joins();
-                else
+                } else {
                     set = new JoinSet(j1.joins());
+                }
 
-                if (j2 != null && !j2.isEmpty()
-                    && j2.getSelect() == this)
+                if (j2 != null && !j2.isEmpty() && j2.getSelect() == this) {
                     set.addAll(j2.joins());
+                }
                 sj.setJoins(set);
             }
         }
 
         // null previous joins; all are combined into this one
-        if (nullJoins && j1 != null)
+        if (nullJoins && j1 != null) {
             j1.nullJoins();
-        if (nullJoins && j2 != null)
+        }
+        if (nullJoins && j2 != null) {
             j2.nullJoins();
+        }
 
         return sj;
     }
@@ -2205,12 +2328,14 @@ public class SelectImpl
         if (j1Empty || j2Empty) {
             if (j1Empty && !j2Empty) {
                 collectOuterJoins(j2);
-                if (!j2.isEmpty())
+                if (!j2.isEmpty()) {
                     _flags |= IMPLICIT_DISTINCT;
+                }
             } else if (j2Empty && !j1Empty) {
                 collectOuterJoins(j1);
-                if (!j1.isEmpty())
+                if (!j1.isEmpty()) {
                     _flags |= IMPLICIT_DISTINCT;
+                }
             }
             return null;
         }
@@ -2236,34 +2361,38 @@ public class SelectImpl
 
             // if one side of the or clause has different joins than the other,
             // then we need to use distinct
-            if (!j1.isEmpty() || !j2.isEmpty())
+            if (!j1.isEmpty() || !j2.isEmpty()) {
                 _flags |= IMPLICIT_DISTINCT;
+            }
         }
         return sj;
     }
 
     @Override
     public Joins outer(Joins joins) {
-        if (_joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL || joins == null)
+        if (_joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL || joins == null) {
             return joins;
+        }
 
         // record that this is an outer join set, even if it's empty
         PathJoins pj = ((PathJoins) joins).setOuter(true);
-        if (pj.isEmpty())
+        if (pj.isEmpty()) {
             return pj;
+        }
 
         Join join;
         Join rec;
         boolean hasJoins = _joins != null && _joins.joins() != null;
-        for (Iterator itr = pj.joins().iterator(); itr.hasNext();) {
+        for (Iterator itr = pj.joins().iterator(); itr.hasNext(); ) {
             join = (Join) itr.next();
             if (join.getType() == Join.TYPE_INNER) {
-                if (!hasJoins)
+                if (!hasJoins) {
                     join.setType(Join.TYPE_OUTER);
-                else {
+                } else {
                     rec = _joins.joins().getRecordedJoin(join);
-                    if (rec == null || rec.getType() == Join.TYPE_OUTER)
+                    if (rec == null || rec.getType() == Join.TYPE_OUTER) {
                         join.setType(Join.TYPE_OUTER);
+                    }
                 }
             }
         }
@@ -2274,12 +2403,13 @@ public class SelectImpl
      * Moves the joins from the given instance into our outer joins set.
      */
     private void collectOuterJoins(PathJoins pj) {
-        if (_joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL || pj == null
-            || pj.isEmpty())
+        if (_joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL || pj == null || pj.isEmpty()) {
             return;
+        }
 
-        if (_joins == null)
+        if (_joins == null) {
             _joins = new SelectJoins(this);
+        }
 
         boolean add = true;
         if (_joins.joins() == null) {
@@ -2288,20 +2418,21 @@ public class SelectImpl
         }
 
         Join join;
-        for (Iterator itr = pj.joins().iterator(); itr.hasNext();) {
+        for (Iterator itr = pj.joins().iterator(); itr.hasNext(); ) {
             join = (Join) itr.next();
             if (join.getType() == Join.TYPE_INNER) {
-                if (join.getForeignKey() != null
-                    && !_dict.canOuterJoin(_joinSyntax, join.getForeignKey())) {
+                if (join.getForeignKey() != null && !_dict.canOuterJoin(_joinSyntax, join.getForeignKey())) {
                     Log log = _conf.getLog(JDBCConfiguration.LOG_JDBC);
-                    if (log.isWarnEnabled())
-                        log.warn(_loc.get("cant-outer-fk",
-                            join.getForeignKey()));
-                } else
+                    if (log.isWarnEnabled()) {
+                        log.warn(_loc.get("cant-outer-fk", join.getForeignKey()));
+                    }
+                } else {
                     join.setType(Join.TYPE_OUTER);
+                }
             }
-            if (add)
+            if (add) {
                 _joins.joins().add(join);
+            }
         }
         pj.nullJoins();
     }
@@ -2312,68 +2443,75 @@ public class SelectImpl
      */
     int getTableIndex(Table table, PathJoins pj, boolean create) {
         // if we have a from select, then there are no table aliases
-        if (_from != null)
+        if (_from != null) {
             return -1;
+        }
 
         Integer i = null;
         Object key = table.getFullIdentifier().getName();
-        if (pj != null && pj.path() != null)
+        if (pj != null && pj.path() != null) {
             key = new Key(pj.getPathStr(), key);
+        }
 
         if (_ctx != null && (_parent != null || _subsels != null || _hasSub)) {
             i = findAliasForQuery(table, pj, key, create);
         }
 
-        if (i != null)
+        if (i != null) {
             return i;
+        }
 
         // check out existing aliases
         i = findAlias(table, key);
 
-        if (i != null)
+        if (i != null) {
             return i;
-        if (!create)
+        }
+        if (!create) {
             return -1;
+        }
 
         // not found; create alias
         i = aliasSize(false, null);
-//        System.out.println("GetTableIndex\t"+
-//                ((_parent != null) ? "Sub" :"") +
-//                " created alias: "+
-//                i.intValue()+ " "+ key);
+        //        System.out.println("GetTableIndex\t"+
+        //                ((_parent != null) ? "Sub" :"") +
+        //                " created alias: "+
+        //                i.intValue()+ " "+ key);
         recordTableAlias(table, key, i);
         return i;
     }
 
-    private Integer findAliasForQuery(Table table, PathJoins pj, Object key,
-        boolean create) {
+    private Integer findAliasForQuery(Table table, PathJoins pj, Object key, boolean create) {
         Integer i = null;
         SelectImpl sel = this;
         String alias = _schemaAlias;
-        if (isPathInThisContext(pj) || table.isAssociation())
+        if (isPathInThisContext(pj) || table.isAssociation()) {
             alias = null;
+        }
 
         // find the context where this alias is defined
-        Context ctx = (alias != null) ?
-            _ctx.findContext(alias) : null;
-        if (ctx != null)
+        Context ctx = (alias != null) ? _ctx.findContext(alias) : null;
+        if (ctx != null) {
             sel = (SelectImpl) ctx.getSelect();
+        }
 
-        if (!create)
-            i = sel.findAlias(table, key);  // find in parent and in myself
-        else
+        if (!create) {
+            i = sel.findAlias(table, key); // find in parent and in myself
+        } else {
             i = sel.getAlias(table, key); // find in myself
+        }
         boolean otherContext = ctx != null && ctx != ctx();
         if (i == null && otherContext) {
             i = sel.getSubqueryRootAlias(table, key, ctx);
         }
-        if (i != null)
+        if (i != null) {
             return i;
+        }
 
         if (create) { // create here
             i = sel.createAlias(table, key);
         } else if (otherContext) { // create in other select
-            i = ((SelectImpl)ctx.getSelect()).createAlias(table, key);
+            i = ((SelectImpl) ctx.getSelect()).createAlias(table, key);
         }
 
         return i;
@@ -2393,32 +2531,32 @@ public class SelectImpl
 
     private boolean isPathInThisContext(PathJoins pj) {
         // currCtx is set from Action, it is reset to null after the PCPath initialization
-        Context currCtx = pj == null ? null : ((PathJoinsImpl)pj).context;
+        Context currCtx = pj == null ? null : ((PathJoinsImpl) pj).context;
 
         // lastCtx is set to currCtx after the SelectJoins.join. pj.lastCtx and pj.path string are
         // the last snapshot of pj. They will be used together for later table alias resolution in
         // the getColumnAlias().
-        Context lastCtx = pj == null ? null : ((PathJoinsImpl)pj).lastContext;
+        Context lastCtx = pj == null ? null : ((PathJoinsImpl) pj).lastContext;
         Context thisCtx = currCtx == null ? lastCtx : currCtx;
         String corrVar = pj == null ? null : pj.getCorrelatedVariable();
 
-        return (pj != null && pj.path() != null &&
-            (corrVar == null || (thisCtx != null && ctx() == thisCtx)));
+        return (pj != null && pj.path() != null && (corrVar == null || (thisCtx != null && ctx() == thisCtx)));
     }
 
     private Integer getAlias(Table table, Object key) {
         Integer alias = null;
-        if (_aliases != null)
+        if (_aliases != null) {
             alias = (Integer) _aliases.get(key);
+        }
         return alias;
     }
 
     private int createAlias(Table table, Object key) {
         Integer i = ctx().nextAlias();
-//        System.out.println("\t"+
-//                ((_parent != null) ? "Sub" :"") +
-//                "Query created alias: "+
-//                i.intValue()+ " "+ key);
+        //        System.out.println("\t"+
+        //                ((_parent != null) ? "Sub" :"") +
+        //                "Query created alias: "+
+        //                i.intValue()+ " "+ key);
         recordTableAlias(table, key, i);
         return i;
     }
@@ -2444,17 +2582,17 @@ public class SelectImpl
      * Record the mapping of the given key to the given alias.
      */
     private void recordTableAlias(Table table, Object key, Integer alias) {
-        if (_aliases == null)
+        if (_aliases == null) {
             _aliases = new HashMap();
+        }
         _aliases.put(key, alias);
 
-        String tableString = _dict.getFullName(table, false) + " "
-            + toAlias(alias);
-        if (_tables == null)
+        String tableString = _dict.getFullName(table, false) + " " + toAlias(alias);
+        if (_tables == null) {
             _tables = new TreeMap();
+        }
         _tables.put(alias, tableString);
     }
-
 
     /**
      * Calculate total number of aliases.
@@ -2466,8 +2604,9 @@ public class SelectImpl
         aliases += (_aliases == null) ? 0 : _aliases.size();
         if (_subsels != null) {
             for (SelectImpl sub : _subsels) {
-                if (sub != fromSub)
+                if (sub != fromSub) {
                     aliases += sub.aliasSize(true, null);
+                }
             }
         }
         return aliases;
@@ -2518,8 +2657,7 @@ public class SelectImpl
     }
 
     @Override
-    public void nullJoins() {
-    }
+    public void nullJoins() {}
 
     @Override
     public boolean isEmpty() {
@@ -2542,95 +2680,96 @@ public class SelectImpl
     }
 
     @Override
-    public Joins joinRelation(String name, ForeignKey fk, ClassMapping target,
-        int subs, boolean inverse, boolean toMany) {
-        return new SelectJoins(this).joinRelation(name, fk, target, subs,
-            inverse, toMany);
+    public Joins joinRelation(
+            String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        return new SelectJoins(this).joinRelation(name, fk, target, subs, inverse, toMany);
     }
 
     @Override
-    public Joins outerJoinRelation(String name, ForeignKey fk,
-        ClassMapping target, int subs, boolean inverse, boolean toMany) {
-        return new SelectJoins(this).outerJoinRelation(name, fk, target, subs,
-            inverse, toMany);
+    public Joins outerJoinRelation(
+            String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        return new SelectJoins(this).outerJoinRelation(name, fk, target, subs, inverse, toMany);
     }
 
     @Override
     public Joins setVariable(String var) {
-        if (var == null)
+        if (var == null) {
             return this;
+        }
         return new SelectJoins(this).setVariable(var);
     }
 
     @Override
     public Joins setSubselect(String alias) {
-        if (alias == null)
+        if (alias == null) {
             return this;
+        }
         return new SelectJoins(this).setSubselect(alias);
     }
 
     /**
      * Represents a SQL string selected with null id.
      */
-    private static class NullId {
-    }
+    private static class NullId {}
 
     /**
      * Represents a placeholder SQL string.
      */
-    private static class Placeholder {
-    }
+    private static class Placeholder {}
 
     public SelectImpl clone(Context ctx) {
         SelectImpl sel = (SelectImpl) _conf.getSQLFactoryInstance().newSelect();
         sel._ctx = ctx;
-        if (_parent != null && _parent.ctx() != null)
-            sel._parent = (SelectImpl)_parent.ctx().getSelect();
+        if (_parent != null && _parent.ctx() != null) {
+            sel._parent = (SelectImpl) _parent.ctx().getSelect();
+        }
         sel._schemaAlias = _schemaAlias;
         sel._flags = _flags;
         return sel;
     }
 
     /**
-         * Key type used for aliases.
-         */
-        private record Key(String _path, Object _key) {
+     * Key type used for aliases.
+     */
+    private record Key(String _path, Object _key) {
 
         @Override
-            public int hashCode() {
-                return ((_path == null) ? 0 : _path.hashCode()) ^ ((_key == null) ? 0 : _key.hashCode());
-            }
-
-            @Override
-            public boolean equals(Object other) {
-                if (other == null)
-                    return false;
-                if (other == this)
-                    return true;
-                if (other.getClass() != getClass())
-                    return false;
-                Key k = (Key) other;
-                if (k._key == null || k._path == null || _key == null || _path == null)
-                    return false;
-                return k._path.equals(_path) && k._key.equals(_key);
-            }
-
-            @Override
-            public String toString() {
-                return _path + "|" + _key;
-            }
-
-            Object getKey() {
-                return _key;
-            }
+        public int hashCode() {
+            return ((_path == null) ? 0 : _path.hashCode()) ^ ((_key == null) ? 0 : _key.hashCode());
         }
+
+        @Override
+        public boolean equals(Object other) {
+            if (other == null) {
+                return false;
+            }
+            if (other == this) {
+                return true;
+            }
+            if (other.getClass() != getClass()) {
+                return false;
+            }
+            Key k = (Key) other;
+            if (k._key == null || k._path == null || _key == null || _path == null) {
+                return false;
+            }
+            return k._path.equals(_path) && k._key.equals(_key);
+        }
+
+        @Override
+        public String toString() {
+            return _path + "|" + _key;
+        }
+
+        Object getKey() {
+            return _key;
+        }
+    }
 
     /**
      * A {@link Result} implementation wrapped around this select.
      */
-    public static class SelectResult
-        extends ResultSetResult
-        implements PathJoins {
+    public static class SelectResult extends ResultSetResult implements PathJoins {
 
         private SelectImpl _sel = null;
         private Map<CachedColumnAliasKey, Object> cachedColumnAlias_ = null;
@@ -2642,8 +2781,7 @@ public class SelectImpl
         /**
          * Constructor.
          */
-        public SelectResult(Connection conn, Statement stmnt, ResultSet rs,
-            DBDictionary dict) {
+        public SelectResult(Connection conn, Statement stmnt, ResultSet rs, DBDictionary dict) {
             super(conn, stmnt, rs, dict);
         }
 
@@ -2666,11 +2804,13 @@ public class SelectImpl
         public Object getEager(FieldMapping key) {
             // don't bother creating key if we know we don't have any
             // eager results
-            if (_sel._eager == null || !_sel._eagerKeys.contains(key))
+            if (_sel._eager == null || !_sel._eagerKeys.contains(key)) {
                 return null;
+            }
             Map map = SelectResult.this.getEagerMap(true);
-            if (map == null)
+            if (map == null) {
                 return null;
+            }
             return map.get(SelectImpl.toEagerKey(key, getJoins(null)));
         }
 
@@ -2685,30 +2825,31 @@ public class SelectImpl
         }
 
         @Override
-        public Object load(ClassMapping mapping, JDBCStore store,
-            JDBCFetchConfiguration fetch, Joins joins)
-            throws SQLException {
-            boolean hasJoins = joins != null
-                && ((PathJoins) joins).path() != null;
+        public Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins)
+                throws SQLException {
+            boolean hasJoins = joins != null && ((PathJoins) joins).path() != null;
             if (hasJoins) {
-                if (_preJoins == null)
+                if (_preJoins == null) {
                     _preJoins = new Stack();
+                }
                 _preJoins.push(joins);
             }
 
             Object obj = super.load(mapping, store, fetch, joins);
 
             // reset
-            if (hasJoins)
+            if (hasJoins) {
                 _preJoins.pop();
+            }
             return obj;
         }
 
         @Override
         public Joins newJoins() {
             PathJoins pre = getPreJoins();
-            if (pre == null || pre.path() == null)
+            if (pre == null || pre.path() == null) {
                 return this;
+            }
 
             PathJoinsImpl pj = new PathJoinsImpl();
             pj.path = new StringBuilder(pre.path().toString());
@@ -2734,48 +2875,46 @@ public class SelectImpl
         }
 
         @Override
-        protected boolean containsAllInternal(Object[] objs, Joins joins)
-            throws SQLException {
+        protected boolean containsAllInternal(Object[] objs, Joins joins) throws SQLException {
             PathJoins pj = getJoins(joins);
             Object obj;
             for (Object o : objs) {
-                if (pj != null && pj.path() != null)
+                if (pj != null && pj.path() != null) {
                     obj = getColumnAlias((Column) o, pj);
-                else
+                } else {
                     obj = o;
-                if (obj == null || !_sel._selects.contains(obj))
+                }
+                if (obj == null || !_sel._selects.contains(obj)) {
                     return false;
+                }
             }
             return true;
         }
 
         @Override
-        public void pushBack()
-            throws SQLException {
+        public void pushBack() throws SQLException {
             _pos = 0;
             super.pushBack();
         }
 
         @Override
-        protected boolean absoluteInternal(int row)
-            throws SQLException {
+        protected boolean absoluteInternal(int row) throws SQLException {
             _pos = 0;
             return super.absoluteInternal(row);
         }
 
         @Override
-        protected boolean nextInternal()
-            throws SQLException {
+        protected boolean nextInternal() throws SQLException {
             _pos = 0;
             return super.nextInternal();
         }
 
         @Override
-        protected int findObject(Object obj, Joins joins)
-            throws SQLException {
+        protected int findObject(Object obj, Joins joins) throws SQLException {
             Object orig = obj;
-            if (_pos == _sel._selects.size())
+            if (_pos == _sel._selects.size()) {
                 _pos = 0;
+            }
 
             // we key directly on objs and join-less cols, or on the alias
             // for cols with joins
@@ -2792,25 +2931,28 @@ public class SelectImpl
                 } else {
                     obj = getColumnAlias(col, pj);
                 }
-                if (obj == null)
-                    throw new SQLException(col.getTable() + ": "
-                        + pj.path() + " (" + _sel._aliases + ")");
+                if (obj == null) {
+                    throw new SQLException(col.getTable() + ": " + pj.path() + " (" + _sel._aliases + ")");
+                }
             }
 
             // we load in the same order we select, more or less...
-            if (_sel._selects.get(_pos).equals(obj))
+            if (_sel._selects.get(_pos).equals(obj)) {
                 return ++_pos;
+            }
 
             // if we're looking for a primary key, try back a couple places,
             // since pks might be selected in a slightly different order than
             // they are loaded back; don't change the marker position
-            if (pk == null)
-                pk = (obj instanceof Column && ((Column) obj).isPrimaryKey())
-                    ? Boolean.TRUE : Boolean.FALSE;
+            if (pk == null) {
+                pk = (obj instanceof Column && ((Column) obj).isPrimaryKey()) ? Boolean.TRUE : Boolean.FALSE;
+            }
             if (pk) {
-                for (int i = _pos - 1; i >= 0 && i >= _pos - 3; i--)
-                    if (_sel._selects.get(i).equals(obj))
+                for (int i = _pos - 1; i >= 0 && i >= _pos - 3; i--) {
+                    if (_sel._selects.get(i).equals(obj)) {
                         return i + 1;
+                    }
+                }
             }
 
             // search forward on the assumption that we might be skipping
@@ -2827,9 +2969,11 @@ public class SelectImpl
             // somewhere prior to the current position; in this case leave the
             // position marker at its current place cause subsequent loads will
             // still probably start from there
-            for (int i = 0; i < _pos; i++)
-                if (_sel._selects.get(i).equals(obj))
+            for (int i = 0; i < _pos; i++) {
+                if (_sel._selects.get(i).equals(obj)) {
                     return i + 1;
+                }
+            }
 
             // somethings's wrong...
             throw new SQLException(obj.toString());
@@ -2840,8 +2984,9 @@ public class SelectImpl
          */
         private PathJoins getJoins(Joins joins) {
             PathJoins pj = (PathJoins) joins;
-            if (pj != null && pj.path() != null)
+            if (pj != null && pj.path() != null) {
                 return pj;
+            }
             return getPreJoins();
         }
 
@@ -2852,10 +2997,12 @@ public class SelectImpl
          * on execution.
          */
         private PathJoins getPreJoins() {
-            if (_preJoins != null && !_preJoins.isEmpty())
+            if (_preJoins != null && !_preJoins.isEmpty()) {
                 return (PathJoins) _preJoins.peek();
-            if (_sel._preJoins != null && !_sel._preJoins.isEmpty())
+            }
+            if (_sel._preJoins != null && !_sel._preJoins.isEmpty()) {
                 return (PathJoins) _sel._preJoins.peek();
+            }
             return null;
         }
 
@@ -2866,12 +3013,13 @@ public class SelectImpl
         String getColumnAlias(Column col, PathJoins pj) {
             String alias;
             if (_sel._from != null) {
-                alias = SelectImpl.toAlias(_sel._from.getTableIndex
-                    (col.getTable(), pj, false));
-                if (alias == null)
+                alias = SelectImpl.toAlias(_sel._from.getTableIndex(col.getTable(), pj, false));
+                if (alias == null) {
                     return null;
-                if (_sel._dict.requiresAliasForSubselect)
+                }
+                if (_sel._dict.requiresAliasForSubselect) {
                     return FROM_SELECT_ALIAS + "." + alias + "_" + col;
+                }
                 return alias + "_" + col;
             }
             alias = SelectImpl.toAlias(_sel.getTableIndex(col.getTable(), pj, false));
@@ -2918,8 +3066,7 @@ public class SelectImpl
         }
 
         @Override
-        public void nullJoins() {
-        }
+        public void nullJoins() {}
 
         @Override
         public boolean isEmpty() {
@@ -2942,30 +3089,30 @@ public class SelectImpl
         }
 
         @Override
-        public Joins joinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
-            return new PathJoinsImpl().joinRelation(name, fk, target, subs,
-                inverse, toMany);
+        public Joins joinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
+            return new PathJoinsImpl().joinRelation(name, fk, target, subs, inverse, toMany);
         }
 
         @Override
-        public Joins outerJoinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
-            return new PathJoinsImpl().outerJoinRelation(name, fk, target, subs,
-                inverse, toMany);
+        public Joins outerJoinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
+            return new PathJoinsImpl().outerJoinRelation(name, fk, target, subs, inverse, toMany);
         }
 
         @Override
         public Joins setVariable(String var) {
-            if (var == null)
+            if (var == null) {
                 return this;
+            }
             return new PathJoinsImpl().setVariable(var);
         }
 
         @Override
         public Joins setSubselect(String alias) {
-            if (alias == null)
+            if (alias == null) {
                 return this;
+            }
             return new PathJoinsImpl().setSubselect(alias);
         }
 
@@ -2985,38 +3132,42 @@ public class SelectImpl
         }
 
         @Override
-        public void moveJoinsToParent() {
-        }
+        public void moveJoinsToParent() {}
 
         private record CachedColumnAliasKey(Column col, PathJoins pjs) {
 
             @Override
-                    public boolean equals(Object obj) {
-                        if (this == obj)
-                            return true;
-                        if (obj == null)
-                            return false;
-                        if (getClass() != obj.getClass())
-                            return false;
-                        CachedColumnAliasKey other = (CachedColumnAliasKey) obj;
-                        if (col == null) {
-                            if (other.col != null)
-                                return false;
-                        } else if (!col.equals(other.col))
-                            return false;
-                        if (pjs == null) {
-                            return other.pjs == null;
-                        } else return pjs.equals(other.pjs);
-                    }
-
+            public boolean equals(Object obj) {
+                if (this == obj) {
+                    return true;
                 }
+                if (obj == null) {
+                    return false;
+                }
+                if (getClass() != obj.getClass()) {
+                    return false;
+                }
+                CachedColumnAliasKey other = (CachedColumnAliasKey) obj;
+                if (col == null) {
+                    if (other.col != null) {
+                        return false;
+                    }
+                } else if (!col.equals(other.col)) {
+                    return false;
+                }
+                if (pjs == null) {
+                    return other.pjs == null;
+                } else {
+                    return pjs.equals(other.pjs);
+                }
+            }
+        }
     }
 
     /**
      * Base joins implementation.
      */
-    private static class PathJoinsImpl
-        implements PathJoins {
+    private static class PathJoinsImpl implements PathJoins {
 
         protected StringBuilder path = null;
         protected String var = null;
@@ -3061,8 +3212,7 @@ public class SelectImpl
         }
 
         @Override
-        public void nullJoins() {
-        }
+        public void nullJoins() {}
 
         @Override
         public Joins setVariable(String var) {
@@ -3089,7 +3239,7 @@ public class SelectImpl
         public Joins setJoinContext(Context context) {
             this.context = context;
             return this;
-         }
+        }
 
         @Override
         public Joins setSubselect(String alias) {
@@ -3124,8 +3274,8 @@ public class SelectImpl
         }
 
         @Override
-        public Joins joinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        public Joins joinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
             append(name);
             append(var);
             var = null;
@@ -3133,8 +3283,8 @@ public class SelectImpl
         }
 
         @Override
-        public Joins outerJoinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        public Joins outerJoinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
             append(name);
             append(var);
             var = null;
@@ -3143,10 +3293,11 @@ public class SelectImpl
 
         protected void append(String str) {
             if (str != null) {
-                if (path == null)
+                if (path == null) {
                     path = new StringBuilder(str);
-                else
+                } else {
                     path.append('.').append(str);
+                }
                 pathStr = null;
             }
         }
@@ -3161,21 +3312,17 @@ public class SelectImpl
 
         @Override
         public String toString() {
-            return "PathJoinsImpl<" + hashCode() + ">: "
-                + path;
+            return "PathJoinsImpl<" + hashCode() + ">: " + path;
         }
 
-    @Override
-    public void moveJoinsToParent() {
+        @Override
+        public void moveJoinsToParent() {}
     }
-}
 
-/**
+    /**
      * Joins implementation.
      */
-    private static class SelectJoins
-        extends PathJoinsImpl
-        implements Cloneable {
+    private static class SelectJoins extends PathJoinsImpl implements Cloneable {
 
         private final SelectImpl _sel;
         private JoinSet _joins = null;
@@ -3214,21 +3361,22 @@ public class SelectImpl
 
         public void setJoins(JoinSet joins) {
             _joins = joins;
-            _outer = joins != null && joins.last() != null
-                && joins.last().getType() == Join.TYPE_OUTER;
+            _outer = joins != null && joins.last() != null && joins.last().getType() == Join.TYPE_OUTER;
         }
 
         @Override
         public int joinCount() {
-            if (_joins == null)
+            if (_joins == null) {
                 return _count;
+            }
             return Math.max(_count, _joins.size());
         }
 
         @Override
         public void nullJoins() {
-            if (_joins != null)
+            if (_joins != null) {
                 _count = Math.max(_count, _joins.size());
+            }
             _joins = null;
         }
 
@@ -3248,34 +3396,30 @@ public class SelectImpl
         }
 
         @Override
-        public Joins entityJoin(Table localTable, Table foreignTable,
-            boolean outer) {
+        public Joins entityJoin(Table localTable, Table foreignTable, boolean outer) {
             // the join to an entity keeps duplicate rows
-            return crossJoin(localTable, foreignTable,
-                outer ? Join.TYPE_OUTER : Join.TYPE_CROSS, true);
+            return crossJoin(localTable, foreignTable, outer ? Join.TYPE_OUTER : Join.TYPE_CROSS, true);
         }
 
         /**
          * Join the given table without a foreign key, with the given join
          * type. An entity join adds the table also without SQL-92 joins.
          */
-        private Joins crossJoin(Table localTable, Table foreignTable,
-            int type, boolean entity) {
-            if (_sel.getJoinSyntax() != JoinSyntaxes.SYNTAX_SQL92
-                || _sel._from != null) {
+        private Joins crossJoin(Table localTable, Table foreignTable, int type, boolean entity) {
+            if (_sel.getJoinSyntax() != JoinSyntaxes.SYNTAX_SQL92 || _sel._from != null) {
                 // don't make any joins, but update the path if a variable
                 // has been set
                 if (this.var != null) {
                     this.append(this.var);
                 } else if (this.path == null && this.correlatedVar != null && _sel._dict.isImplicitJoin()) {
                     String str = this.var;
-                    for(Object o : _sel._parent._aliases.keySet()){
+                    for (Object o : _sel._parent._aliases.keySet()) {
                         if (o instanceof Key k) {
                             if (this.correlatedVar.equals(k._path)) {
                                 str = this.correlatedVar;
                                 break;
                             }
-                        }else if (o.equals(this.correlatedVar)){
+                        } else if (o.equals(this.correlatedVar)) {
                             str = this.correlatedVar;
                             break;
                         }
@@ -3305,16 +3449,16 @@ public class SelectImpl
             context = ctx;
 
             int alias2 = _sel.getTableIndex(foreignTable, this, true);
-            Join j = new Join(localTable, alias1, foreignTable, alias2,
-                null, false);
+            Join j = new Join(localTable, alias1, foreignTable, alias2, null, false);
             j.setType(type);
 
-            if (_joins == null)
+            if (_joins == null) {
                 _joins = new JoinSet();
+            }
             _joins.add(j);
             setCorrelated(j);
             _outer = type == Join.TYPE_OUTER;
-            lastContext =  context;
+            lastContext = context;
             context = null;
             return this;
         }
@@ -3330,19 +3474,25 @@ public class SelectImpl
         }
 
         @Override
-        public Joins joinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        public Joins joinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
             return join(name, fk, target, subs, inverse, toMany, false);
         }
 
         @Override
-        public Joins outerJoinRelation(String name, ForeignKey fk,
-            ClassMapping target, int subs, boolean inverse, boolean toMany) {
+        public Joins outerJoinRelation(
+                String name, ForeignKey fk, ClassMapping target, int subs, boolean inverse, boolean toMany) {
             return join(name, fk, target, subs, inverse, toMany, true);
         }
 
-        private Joins join(String name, ForeignKey fk, ClassMapping target,
-            int subs, boolean inverse, boolean toMany, boolean outer) {
+        private Joins join(
+                String name,
+                ForeignKey fk,
+                ClassMapping target,
+                int subs,
+                boolean inverse,
+                boolean toMany,
+                boolean outer) {
             // don't let the get alias methods see that a var has been set
             // until we get past the local table
             String var = this.var;
@@ -3359,16 +3509,18 @@ public class SelectImpl
             if (createJoin) {
                 boolean createIndex = true;
                 table1 = (inverse) ? fk.getPrimaryKeyTable() : fk.getTable();
-                if (correlatedVar != null)
-                    createIndex = false;  // not to create here
+                if (correlatedVar != null) {
+                    createIndex = false; // not to create here
+                }
                 alias1 = _sel.getTableIndex(table1, this, createIndex);
             }
 
             // update the path with the relation name before getting pk alias
             this.append(name);
             this.append(var);
-            if (var == null)
+            if (var == null) {
                 this.append(correlatedVar);
+            }
             context = ctx;
 
             if (toMany) {
@@ -3379,31 +3531,33 @@ public class SelectImpl
 
             if (createJoin) {
                 boolean createIndex = true;
-                Table table2 = (inverse) ? fk.getTable()
-                    : fk.getPrimaryKeyTable();
+                Table table2 = (inverse) ? fk.getTable() : fk.getPrimaryKeyTable();
                 boolean created = false;
                 int alias2 = -1;
                 if (table2.isAssociation()) {
                     alias2 = _sel.getTableIndex(table2, this, false);
-                    if (alias2 == -1)
+                    if (alias2 == -1) {
                         createIndex = true;
-                    else
+                    } else {
                         created = true;
-                }
-                else if (context == _sel.ctx())
-                   createIndex = true;
-                else if (correlatedVar != null)
+                    }
+                } else if (context == _sel.ctx()) {
+                    createIndex = true;
+                } else if (correlatedVar != null) {
                     createIndex = false;
-                if (!created)
+                }
+                if (!created) {
                     alias2 = _sel.getTableIndex(table2, this, createIndex);
+                }
                 Join j = new Join(table1, alias1, table2, alias2, fk, inverse);
                 j.setType((outer) ? Join.TYPE_OUTER : Join.TYPE_INNER);
 
-                if (_joins == null)
+                if (_joins == null) {
                     _joins = new JoinSet();
-                if (_joins.add(j) && (subs == Select.SUBS_JOINABLE
-                    || subs == Select.SUBS_NONE))
+                }
+                if (_joins.add(j) && (subs == Select.SUBS_JOINABLE || subs == Select.SUBS_NONE)) {
                     j.setRelation(target, subs, clone(_sel));
+                }
 
                 setCorrelated(j);
             }
@@ -3413,12 +3567,13 @@ public class SelectImpl
         }
 
         private void setCorrelated(Join j) {
-            if (_sel._parent == null)
+            if (_sel._parent == null) {
                 return;
+            }
 
             if (_sel._aliases == null) {
                 j.setIsNotMyJoin();
-               return;
+                return;
             }
 
             Object[] aliases = _sel._aliases.values().toArray();
@@ -3427,75 +3582,83 @@ public class SelectImpl
 
             for (Object o : aliases) {
                 int alias = (Integer) o;
-                if (alias == j.getIndex1())
+                if (alias == j.getIndex1()) {
                     found1 = true;
-                if (alias == j.getIndex2())
+                }
+                if (alias == j.getIndex2()) {
                     found2 = true;
+                }
             }
 
             if (found1 && found2) {
-            }
-            else if (!found1 && !found2) {
+            } else if (!found1 && !found2) {
                 j.setIsNotMyJoin();
-            }
-            else {
+            } else {
                 j.setCorrelated();
             }
         }
 
         @Override
         public void moveJoinsToParent() {
-            if (_joins == null)
+            if (_joins == null) {
                 return;
-           Join j = null;
-           List<Join> removed = new ArrayList<>(5);
-           for (Iterator itr = _joins.iterator(); itr.hasNext();) {
-               j = (Join) itr.next();
-               if (j.isNotMyJoin()) {
-                   addJoinsToParent(_sel._parent, j);
-                   removed.add(j);
-               }
-           }
-           for (Join join : removed) {
-               _joins.remove(join);
-           }
+            }
+            Join j = null;
+            List<Join> removed = new ArrayList<>(5);
+            for (Iterator itr = _joins.iterator(); itr.hasNext(); ) {
+                j = (Join) itr.next();
+                if (j.isNotMyJoin()) {
+                    addJoinsToParent(_sel._parent, j);
+                    removed.add(j);
+                }
+            }
+            for (Join join : removed) {
+                _joins.remove(join);
+            }
         }
 
         private void addJoinsToParent(SelectImpl parent, Join join) {
-            if (parent._aliases == null)
+            if (parent._aliases == null) {
                 return;
+            }
             Object[] aliases = parent._aliases.values().toArray();
             boolean found1 = false;
             boolean found2 = false;
 
             for (Object o : aliases) {
                 int alias = (Integer) o;
-                if (alias == join.getIndex1())
+                if (alias == join.getIndex1()) {
                     found1 = true;
-                if (alias == join.getIndex2())
+                }
+                if (alias == join.getIndex2()) {
                     found2 = true;
+                }
             }
 
             if (found1 && found2) {
                 // this is my join, add join
-                if (parent._joins == null)
+                if (parent._joins == null) {
                     parent._joins = new SelectJoins(parent);
+                }
                 SelectJoins p = parent._joins;
-                if (p.joins() == null)
+                if (p.joins() == null) {
                     p.setJoins(new JoinSet());
+                }
                 p.joins().add(join);
-            }
-            else if (parent._parent != null)
+            } else if (parent._parent != null) {
                 addJoinsToParent(parent._parent, join);
+            }
         }
 
         public SelectJoins clone(SelectImpl sel) {
             SelectJoins sj = new SelectJoins(sel);
             sj.var = var;
-            if (path != null)
+            if (path != null) {
                 sj.path = new StringBuilder(path.toString());
-            if (_joins != null && !_joins.isEmpty())
+            }
+            if (_joins != null && !_joins.isEmpty()) {
                 sj._joins = new JoinSet(_joins);
+            }
             sj._outer = _outer;
             return sj;
         }
@@ -3520,8 +3683,7 @@ public class SelectImpl
      * Acts as a list of select ids, with additional methods to manipulate
      * the alias of each selected id.
      */
-    protected static class Selects
-        extends AbstractList {
+    protected static class Selects extends AbstractList {
 
         protected List _ids = null;
         protected List _idents = null;
@@ -3533,25 +3695,29 @@ public class SelectImpl
          * Add all aliases from another instance.
          */
         public void addAll(Selects sels) {
-            if (_ids == null && sels._ids != null)
+            if (_ids == null && sels._ids != null) {
                 _ids = new ArrayList(sels._ids);
-            else if (sels._ids != null)
+            } else if (sels._ids != null) {
                 _ids.addAll(sels._ids);
+            }
 
-            if (_idents == null && sels._idents != null)
+            if (_idents == null && sels._idents != null) {
                 _idents = new ArrayList(sels._idents);
-            else if (sels._idents != null)
+            } else if (sels._idents != null) {
                 _idents.addAll(sels._idents);
+            }
 
-            if (_aliases == null && sels._aliases != null)
+            if (_aliases == null && sels._aliases != null) {
                 _aliases = new HashMap(sels._aliases);
-            else if (sels._aliases != null)
+            } else if (sels._aliases != null) {
                 _aliases.putAll(sels._aliases);
+            }
 
-            if (_selectAs == null && sels._selectAs != null)
+            if (_selectAs == null && sels._selectAs != null) {
                 _selectAs = new HashMap(sels._selectAs);
-            else if (sels._selectAs != null)
+            } else if (sels._selectAs != null) {
                 _selectAs.putAll(sels._selectAs);
+            }
         }
 
         /**
@@ -3571,15 +3737,16 @@ public class SelectImpl
             }
 
             int idx;
-            if (_aliases.put(id, alias) != null)
+            if (_aliases.put(id, alias) != null) {
                 idx = _ids.indexOf(id);
-            else {
+            } else {
                 _ids.add(id);
                 idx = _ids.size() - 1;
 
                 if (ident) {
-                    if (_idents == null)
+                    if (_idents == null) {
                         _idents = new ArrayList(3);
+                    }
                     _idents.add(id);
                 }
             }
@@ -3600,21 +3767,25 @@ public class SelectImpl
          */
         public void insertAlias(int idx, Object id, Object alias) {
             _aliases.put(id, alias);
-            if (idx >= 0)
+            if (idx >= 0) {
                 _ids.add(idx, id);
-            else
+            } else {
                 _ids.add(_ids.size() + idx, id);
+            }
         }
 
         /**
          * Return the index of the given alias.
          */
         public int indexOfAlias(Object alias) {
-            if (_aliases == null)
+            if (_aliases == null) {
                 return -1;
-            for (int i = 0; i < _ids.size(); i++)
-                if (alias.equals(_aliases.get(_ids.get(i))))
+            }
+            for (int i = 0; i < _ids.size(); i++) {
+                if (alias.equals(_aliases.get(_ids.get(i)))) {
                     return i;
+                }
+            }
             return -1;
         }
 
@@ -3623,41 +3794,46 @@ public class SelectImpl
          * AS aliases present.
          */
         public List getAliases(final boolean ident, final boolean inner) {
-            if (_ids == null)
+            if (_ids == null) {
                 return Collections.EMPTY_LIST;
+            }
 
             return new AbstractList() {
                 @Override
                 public int size() {
-                    return (ident && _idents != null) ? _idents.size()
-                        : _ids.size();
+                    return (ident && _idents != null) ? _idents.size() : _ids.size();
                 }
 
                 @Override
                 public Object get(int i) {
-                    Object id = (ident && _idents != null) ? _idents.get(i)
-                        : _ids.get(i);
+                    Object id = (ident && _idents != null) ? _idents.get(i) : _ids.get(i);
                     Object alias = _aliases.get(id);
-                    if (id instanceof Column && ((Column) id).isXML())
-                        alias = alias + _dict.getStringVal;
+                    if (id instanceof Column && ((Column) id).isXML()) {
+                        alias += _dict.getStringVal;
+                    }
 
                     String as = null;
                     if (inner) {
-                        if (alias instanceof String)
+                        if (alias instanceof String) {
                             as = ((String) alias).replace('.', '_');
-                    } else if (_selectAs != null)
+                        }
+                    } else if (_selectAs != null) {
                         as = (String) _selectAs.get(id);
-                    else if (id instanceof Value)
+                    } else if (id instanceof Value) {
                         as = ((Value) id).getAlias();
+                    }
 
                     if (as != null) {
-                        if (ident && _idents != null)
+                        if (ident && _idents != null) {
                             return as;
-                        if (alias instanceof SQLBuffer)
-                            alias = new SQLBuffer((SQLBuffer) alias).
-                                append(" AS ").append(as);
-                        else
+                        }
+                        if (alias instanceof SQLBuffer) {
+                            alias = new SQLBuffer((SQLBuffer) alias)
+                                    .append(" AS ")
+                                    .append(as);
+                        } else {
                             alias = alias + " AS " + as;
+                        }
                     }
                     return alias;
                 }
@@ -3668,8 +3844,9 @@ public class SelectImpl
          * Set that a given id's alias has an AS value.
          */
         public void setSelectAs(Object id, String as) {
-            if (_selectAs == null)
+            if (_selectAs == null) {
                 _selectAs = new HashMap((int) (5 * 1.33 + 1));
+            }
             _selectAs.put(id, as);
         }
 
@@ -3677,11 +3854,12 @@ public class SelectImpl
          * Clear all placeholders and select AS clauses.
          */
         public void clearPlaceholders() {
-            if (_ids == null)
+            if (_ids == null) {
                 return;
+            }
 
             Object id;
-            for (Iterator itr = _ids.iterator(); itr.hasNext();) {
+            for (Iterator itr = _ids.iterator(); itr.hasNext(); ) {
                 id = itr.next();
                 if (id instanceof Placeholder) {
                     itr.remove();
@@ -3697,8 +3875,9 @@ public class SelectImpl
 
         @Override
         public Object get(int i) {
-            if (_ids == null)
+            if (_ids == null) {
                 throw new ArrayIndexOutOfBoundsException();
+            }
             return _ids.get(i);
         }
 
@@ -3718,15 +3897,17 @@ public class SelectImpl
 
     @Override
     public Joins setCorrelatedVariable(String var) {
-        if (var == null)
+        if (var == null) {
             return this;
+        }
         return new SelectJoins(this).setCorrelatedVariable(var);
     }
 
     @Override
     public Joins setJoinContext(Context ctx) {
-        if (ctx == null)
+        if (ctx == null) {
             return this;
+        }
         return new SelectJoins(this).setJoinContext(ctx);
     }
 
@@ -3736,16 +3917,14 @@ public class SelectImpl
     }
 
     @Override
-    public void moveJoinsToParent() {
-    }
+    public void moveJoinsToParent() {}
 }
 
 /**
  * Common joins interface used internally. Cannot be made an inner class
  * because the outer class (Select) has to implement it.
  */
-interface PathJoins
-    extends Joins {
+interface PathJoins extends Joins {
 
     /**
      * Mark this as an outer joins set.
@@ -3785,4 +3964,3 @@ interface PathJoins
 
     String getPathStr();
 }
-

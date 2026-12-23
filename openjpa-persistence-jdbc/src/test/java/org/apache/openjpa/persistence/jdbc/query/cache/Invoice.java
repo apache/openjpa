@@ -24,6 +24,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.OneToMany;
+
 /**
  * @version $Revision$ $Date$
  */
@@ -33,16 +34,16 @@ public class Invoice {
 
     @Id
     private int id;
+
     @Id
     private String brandName;
 
     private double price;
 
-    @OneToMany(cascade={CascadeType.ALL})
+    @OneToMany(cascade = {CascadeType.ALL})
     private List<LineItem> lineItems = new ArrayList<>();
 
-    public Invoice() {
-    }
+    public Invoice() {}
 
     public Invoice(int id, String brandName, double price) {
         this.id = id;

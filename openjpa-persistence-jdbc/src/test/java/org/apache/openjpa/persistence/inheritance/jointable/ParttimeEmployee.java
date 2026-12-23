@@ -31,22 +31,23 @@ import jakarta.persistence.Table;
 
 import org.apache.openjpa.persistence.jdbc.Index;
 
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @Entity
-@Table(name="WParttimeEmployee")
+@Table(name = "WParttimeEmployee")
 public class ParttimeEmployee extends Employee {
-    @Column(name="PTEmpProp1",length=10)
+    @Column(name = "PTEmpProp1", length = 10)
     @Basic
     private String ptEmpProp1;
 
-
-    @ManyToOne(optional=true,cascade={CascadeType.PERSIST,CascadeType.MERGE,CascadeType.REFRESH},fetch=FetchType.LAZY)
-    @JoinColumn(name="Dept_No",referencedColumnName="OID")
+    @ManyToOne(
+            optional = true,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH},
+            fetch = FetchType.LAZY)
+    @JoinColumn(name = "Dept_No", referencedColumnName = "OID")
     @Index
     private Department dept;
 
-    public ParttimeEmployee() {
-    }
+    public ParttimeEmployee() {}
 
     public ParttimeEmployee(String desc) {
         setDescription(desc);
@@ -72,11 +73,10 @@ public class ParttimeEmployee extends Employee {
     public boolean equals(Object other) {
         if (other instanceof ParttimeEmployee) {
             ParttimeEmployee c = (ParttimeEmployee) other;
-            if (c.getOID() == this.getOID() &&
-                c.getDept() == this.getDept())
+            if (c.getOID() == this.getOID() && c.getDept() == this.getDept()) {
                 return true;
+            }
         }
         return false;
     }
 }
-

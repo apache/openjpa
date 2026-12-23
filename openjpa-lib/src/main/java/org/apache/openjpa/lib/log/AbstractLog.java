@@ -75,8 +75,9 @@ public abstract class AbstractLog implements Log {
 
     @Override
     public void trace(Object message, Throwable t) {
-        if (isTraceEnabled())
+        if (isTraceEnabled()) {
             log(TRACE, toString(message), throwableParam(message, t));
+        }
     }
 
     @Override
@@ -86,8 +87,9 @@ public abstract class AbstractLog implements Log {
 
     @Override
     public void info(Object message, Throwable t) {
-        if (isInfoEnabled())
+        if (isInfoEnabled()) {
             log(INFO, toString(message), throwableParam(message, t));
+        }
     }
 
     @Override
@@ -97,8 +99,9 @@ public abstract class AbstractLog implements Log {
 
     @Override
     public void warn(Object message, Throwable t) {
-        if (isWarnEnabled())
+        if (isWarnEnabled()) {
             log(WARN, toString(message), throwableParam(message, t));
+        }
     }
 
     @Override
@@ -108,8 +111,9 @@ public abstract class AbstractLog implements Log {
 
     @Override
     public void error(Object message, Throwable t) {
-        if (isErrorEnabled())
+        if (isErrorEnabled()) {
             log(ERROR, toString(message), throwableParam(message, t));
+        }
     }
 
     @Override
@@ -119,8 +123,9 @@ public abstract class AbstractLog implements Log {
 
     @Override
     public void fatal(Object message, Throwable t) {
-        if (isFatalEnabled())
+        if (isFatalEnabled()) {
             log(FATAL, toString(message), throwableParam(message, t));
+        }
     }
 
     /**
@@ -138,10 +143,12 @@ public abstract class AbstractLog implements Log {
      * If either given instance is a throwable, return it.
      */
     private static Throwable throwableParam(Object message, Throwable t) {
-        if (t != null)
+        if (t != null) {
             return t;
-        if (message instanceof Throwable)
+        }
+        if (message instanceof Throwable) {
             return (Throwable) message;
+        }
 
         return null;
     }

@@ -26,7 +26,7 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.models.company.ILineItem;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="IDC_LineItem")
+@Entity(name = "IDC_LineItem")
 public class LineItem implements ILineItem {
     private static int ids = 1;
 
@@ -48,7 +48,6 @@ public class LineItem implements ILineItem {
     public int getQuantity() {
         return this.quantity;
     }
-
 
     @Override
     public void setProduct(IProduct product) {

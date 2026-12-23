@@ -26,10 +26,8 @@ import java.util.Map;
  *
  * @author Abe White
  */
-class InKeyExpression
-    extends InExpression {
+class InKeyExpression extends InExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

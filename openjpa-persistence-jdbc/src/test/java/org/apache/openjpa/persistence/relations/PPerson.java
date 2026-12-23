@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.relations;
+package org.apache.openjpa.persistence.relations;
 
 import java.util.Collection;
 
@@ -35,7 +35,7 @@ public class PPerson {
 
     private String name;
 
-    @ManyToMany(fetch=FetchType.EAGER, mappedBy="people")
+    @ManyToMany(fetch = FetchType.EAGER, mappedBy = "people")
     private Collection<PPhone> phones;
 
     public int getId() {
@@ -62,6 +62,4 @@ public class PPerson {
     public String toString() {
         return "Person [id=" + id + ", number=" + name + "]";
     }
-
-
 }

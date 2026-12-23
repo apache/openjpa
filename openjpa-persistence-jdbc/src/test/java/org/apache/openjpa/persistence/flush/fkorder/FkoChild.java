@@ -36,8 +36,7 @@ public class FkoChild {
     @JoinColumn(name = "PARENT_ID")
     private FkoParent parent;
 
-    public FkoChild() {
-    }
+    public FkoChild() {}
 
     public FkoChild(String id, FkoParent parent) {
         this.id = id;

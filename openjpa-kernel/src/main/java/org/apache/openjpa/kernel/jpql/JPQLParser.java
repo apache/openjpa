@@ -33,43 +33,41 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Marc Prud'hommeaux
  */
-public class JPQLParser
-    implements ExpressionParser {
+public class JPQLParser implements ExpressionParser {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc =
-        Localizer.forPackage(JPQLParser.class);
+    private static final Localizer _loc = Localizer.forPackage(JPQLParser.class);
     public static final String LANG_JPQL = "jakarta.persistence.JPQL";
 
     @Override
     public Object parse(String ql, ExpressionStoreQuery query) {
-        if (query.getContext().getParameterDeclaration() != null)
+        if (query.getContext().getParameterDeclaration() != null) {
             throw new UserException(_loc.get("param-decs-invalid"));
+        }
 
         try {
-        	return new JPQLExpressionBuilder.ParsedJPQL(ql);
+            return new JPQLExpressionBuilder.ParsedJPQL(ql);
         } catch (ParseException e) {
-        	throw new ParseException(_loc.get("jpql-parse-error",
-        		ql, e.getMessage()).getMessage(), e);
+            throw new ParseException(
+                    _loc.get("jpql-parse-error", ql, e.getMessage()).getMessage(), e);
         }
     }
 
     @Override
     public void populate(Object parsed, ExpressionStoreQuery query) {
-        if (!(parsed instanceof JPQLExpressionBuilder.ParsedJPQL))
-            throw new ClassCastException(parsed == null ? null + ""
-                : parsed.getClass().getName());
+        if (!(parsed instanceof JPQLExpressionBuilder.ParsedJPQL)) {
+            throw new ClassCastException(
+                    parsed == null ? null + "" : parsed.getClass().getName());
+        }
 
         ((JPQLExpressionBuilder.ParsedJPQL) parsed).populate(query);
     }
 
     @Override
-    public QueryExpressions eval(Object parsed, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate) {
+    public QueryExpressions eval(
+            Object parsed, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate) {
         try {
-            return new JPQLExpressionBuilder(factory, query, parsed).
-                getQueryExpressions();
+            return new JPQLExpressionBuilder(factory, query, parsed).getQueryExpressions();
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
@@ -78,8 +76,7 @@ public class JPQLParser
     }
 
     @Override
-    public Value[] eval(String[] vals, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate) {
+    public Value[] eval(String[] vals, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate) {
         return null;
     }
 
@@ -88,4 +85,3 @@ public class JPQLParser
         return JPQLParser.LANG_JPQL;
     }
 }
-

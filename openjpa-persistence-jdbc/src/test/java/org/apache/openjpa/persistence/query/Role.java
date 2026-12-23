@@ -35,6 +35,7 @@ public class Role {
     @GeneratedValue
     @Column(name = "roleid")
     private Integer id;
+
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "lookupid", nullable = false)
     private Lookup lookup;

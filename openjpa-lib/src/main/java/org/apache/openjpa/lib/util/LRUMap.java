@@ -29,15 +29,12 @@ import java.util.Map;
  *
  * @author Abe White
  */
-public class LRUMap extends org.apache.openjpa.lib.util.collections.LRUMap
-    implements SizedMap {
+public class LRUMap extends org.apache.openjpa.lib.util.collections.LRUMap implements SizedMap {
 
-    
     private static final long serialVersionUID = 1L;
     private int _max = -1;
 
-    public LRUMap() {
-    }
+    public LRUMap() {}
 
     public LRUMap(int initCapacity) {
         super(initCapacity);
@@ -58,8 +55,9 @@ public class LRUMap extends org.apache.openjpa.lib.util.collections.LRUMap
 
     @Override
     public void setMaxSize(int max) {
-        if (max < 0)
+        if (max < 0) {
             throw new IllegalArgumentException(String.valueOf(max));
+        }
         _max = max;
 
         Object key;
@@ -70,8 +68,7 @@ public class LRUMap extends org.apache.openjpa.lib.util.collections.LRUMap
     }
 
     @Override
-    public void overflowRemoved(Object key, Object value) {
-    }
+    public void overflowRemoved(Object key, Object value) {}
 
     @Override
     public int maxSize() {
@@ -96,8 +93,7 @@ public class LRUMap extends org.apache.openjpa.lib.util.collections.LRUMap
     }
 
     @Override
-    protected void doReadObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    protected void doReadObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _max = in.readInt();
         super.doReadObject(in);
     }

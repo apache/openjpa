@@ -40,14 +40,11 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-class GetObjectId
-    extends AbstractVal {
+class GetObjectId extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (GetObjectId.class);
+    private static final Localizer _loc = Localizer.forPackage(GetObjectId.class);
 
     protected final PCPath _path;
     private ClassMetaData _meta = null;
@@ -82,8 +79,7 @@ class GetObjectId
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
@@ -93,59 +89,59 @@ class GetObjectId
         // without screwing up the SQL, to just don't let users call it on
         // non-pc fields at all
         ClassMapping cls = _path.getClassMapping(state);
-        if (cls == null || cls.getEmbeddingMapping() != null)
-            throw new UserException(_loc.get("bad-getobjectid",
-                _path.getFieldMapping(state)));
+        if (cls == null || cls.getEmbeddingMapping() != null) {
+            throw new UserException(_loc.get("bad-getobjectid", _path.getFieldMapping(state)));
+        }
         return state;
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
         // if datastore identity, try to convert to a long value
         ClassMapping mapping = _path.getClassMapping(state);
         if (mapping.getIdentityType() == ClassMetaData.ID_DATASTORE) {
-            if (val instanceof Id)
+            if (val instanceof Id) {
                 return ((Id) val).getId();
+            }
             return Filters.convert(val, long.class);
         }
 
         // if unknown identity, can't do much
-        if (mapping.getIdentityType() == ClassMetaData.ID_UNKNOWN)
-            return (val instanceof OpenJPAId) ?
-                ((OpenJPAId) val).getIdObject() : val;
+        if (mapping.getIdentityType() == ClassMetaData.ID_UNKNOWN) {
+            return (val instanceof OpenJPAId) ? ((OpenJPAId) val).getIdObject() : val;
+        }
 
         // application identity; convert to pk values in the same order as
         // the mapping's primary key columns will be returned
         Object[] pks = ApplicationIds.toPKValues(val, mapping);
-        if (pks.length == 1)
+        if (pks.length == 1) {
             return pks[0];
-        if (val == null)
+        }
+        if (val == null) {
             return pks;
-        while (!mapping.isPrimaryKeyObjectId(false))
+        }
+        while (!mapping.isPrimaryKeyObjectId(false)) {
             mapping = mapping.getJoinablePCSuperclassMapping();
+        }
 
         Column[] cols = mapping.getPrimaryKeyColumns();
         Object[] vals = new Object[cols.length];
         Joinable join;
         for (int i = 0; i < cols.length; i++) {
             join = mapping.assertJoinable(cols[i]);
-            vals[i] = pks[mapping.getField(join.getFieldIndex()).
-                getPrimaryKeyIndex()];
+            vals[i] = pks[mapping.getField(join.getFieldIndex()).getPrimaryKeyIndex()];
             vals[i] = join.getJoinValue(vals[i], cols[i], ctx.store);
         }
         return vals;
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         selectColumns(sel, ctx, state, true);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _path.selectColumns(sel, ctx, state, true);
     }
 
@@ -155,20 +151,17 @@ class GetObjectId
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         _path.orderBy(sel, ctx, state, asc);
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return _path.load(ctx, state, res, true);
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         _path.calculateValue(sel, ctx, state, null, null);
     }
 
@@ -178,8 +171,7 @@ class GetObjectId
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         _path.appendTo(sel, ctx, state, sql, index);
     }
 
@@ -190,4 +182,3 @@ class GetObjectId
         visitor.exit(this);
     }
 }
-

@@ -49,40 +49,40 @@ import org.apache.openjpa.meta.FieldMetaData;
  * @since 2.0.0
  */
 public interface MetadataProcessor<T, M> {
-	/**
-	 * Determine the access type of the given type.
-	 *
-	 * @return an integer denoting the type of access. The integer value
-	 * corresponds to {@linkplain ClassMetaData#getAccessType()}.
-	 */
-	int determineTypeAccess(T t);
+    /**
+     * Determine the access type of the given type.
+     *
+     * @return an integer denoting the type of access. The integer value
+     * corresponds to {@linkplain ClassMetaData#getAccessType()}.
+     */
+    int determineTypeAccess(T t);
 
-	/**
-	 * Determine the access type of the given member.
-	 *
-	 * @return an integer denoting the type of access. The integer value
-	 * corresponds to {@linkplain FieldMetaData#getAccessType()}.
-	 */
-	int determineMemberAccess(M m);
+    /**
+     * Determine the access type of the given member.
+     *
+     * @return an integer denoting the type of access. The integer value
+     * corresponds to {@linkplain FieldMetaData#getAccessType()}.
+     */
+    int determineMemberAccess(M m);
 
-	/**
-	 * Get the persistent members of the given type.
-	 *
-	 */
-	Set<M> getPersistentMembers(T t);
+    /**
+     * Get the persistent members of the given type.
+     *
+     */
+    Set<M> getPersistentMembers(T t);
 
-	/**
-	 * Gets the violations, if any.
-	 *
-	 * @return null or empty list if no exceptions.
-	 */
-	List<Exception> validateAccess(T t);
+    /**
+     * Gets the violations, if any.
+     *
+     * @return null or empty list if no exceptions.
+     */
+    List<Exception> validateAccess(T t);
 
-	/**
+    /**
      * Affirms if the members of given type are using both field and property
-	 * based access.
-	 */
-	boolean isMixedAccess(T t);
+     * based access.
+     */
+    boolean isMixedAccess(T t);
 
-	T getPersistentSupertype(T t);
+    T getPersistentSupertype(T t);
 }

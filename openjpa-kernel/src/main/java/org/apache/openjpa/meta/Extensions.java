@@ -32,23 +32,19 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringDistance;
 import org.apache.openjpa.lib.util.StringUtil;
 
-
 /**
  * Vendor extensions. This class is thread safe for reads, but not for
  * mutations.
  *
  * @author Abe White
  */
-public abstract class Extensions
-    implements Serializable {
+public abstract class Extensions implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String OPENJPA = "openjpa";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (Extensions.class);
+    private static final Localizer _loc = Localizer.forPackage(Extensions.class);
 
     private Map _exts = null;
     private Map _embed = null;
@@ -57,16 +53,16 @@ public abstract class Extensions
      * Return true if there are no keys for any vendor.
      */
     public boolean isEmpty() {
-        return (_exts == null || _exts.isEmpty())
-            && (_embed == null || _embed.isEmpty());
+        return (_exts == null || _exts.isEmpty()) && (_embed == null || _embed.isEmpty());
     }
 
     /**
      * Return all vendors who have extension keys at this level.
      */
     public String[] getExtensionVendors() {
-        if (_exts == null || _exts.isEmpty())
+        if (_exts == null || _exts.isEmpty()) {
             return new String[0];
+        }
 
         Set vendors = new TreeSet();
         for (Object o : _exts.keySet()) {
@@ -86,15 +82,17 @@ public abstract class Extensions
      * Return all extension keys for the given vendor.
      */
     public String[] getExtensionKeys(String vendor) {
-        if (_exts == null || _exts.isEmpty())
+        if (_exts == null || _exts.isEmpty()) {
             return new String[0];
+        }
 
         Collection keys = new TreeSet();
         Object key;
         for (Object o : _exts.keySet()) {
             key = o;
-            if (vendor.equals(getVendor(key)))
+            if (vendor.equals(getVendor(key))) {
                 keys.add(getKey(key));
+            }
         }
         return (String[]) keys.toArray(new String[keys.size()]);
     }
@@ -124,8 +122,9 @@ public abstract class Extensions
      * Add a vendor extension to this entity.
      */
     public void addExtension(String vendor, String key, Object value) {
-        if (_exts == null)
+        if (_exts == null) {
             _exts = new HashMap();
+        }
         _exts.put(getHashKey(vendor, key), value);
     }
 
@@ -158,8 +157,9 @@ public abstract class Extensions
      * Get the value of an extension.
      */
     public Object getObjectExtension(String vendor, String key) {
-        if (_exts == null)
+        if (_exts == null) {
             return null;
+        }
         return _exts.get(getHashKey(vendor, key));
     }
 
@@ -233,26 +233,30 @@ public abstract class Extensions
     /**
      * Return the embedded extensions under the given key.
      */
-    public Extensions getEmbeddedExtensions(String vendor, String key,
-        boolean create) {
-        if (_embed == null && !create)
+    public Extensions getEmbeddedExtensions(String vendor, String key, boolean create) {
+        if (_embed == null && !create) {
             return null;
-        if (_embed == null)
+        }
+        if (_embed == null) {
             _embed = new HashMap();
+        }
 
         Object hk = getHashKey(vendor, key);
         Extensions exts = (Extensions) _embed.get(hk);
-        if (exts == null && !create)
+        if (exts == null && !create) {
             return null;
+        }
         if (exts == null) {
             exts = new EmbeddedExtensions(this);
             _embed.put(hk, exts);
 
             // required to recognize embedded extensions without values
-            if (_exts == null)
+            if (_exts == null) {
                 _exts = new HashMap();
-            if (!_exts.containsKey(hk))
+            }
+            if (!_exts.containsKey(hk)) {
                 _exts.put(hk, null);
+            }
         }
         return exts;
     }
@@ -262,8 +266,7 @@ public abstract class Extensions
     }
 
     public boolean removeEmbeddedExtensions(String vendor, String key) {
-        return _embed != null
-            && _embed.remove(getHashKey(vendor, key)) != null;
+        return _embed != null && _embed.remove(getHashKey(vendor, key)) != null;
     }
 
     /**
@@ -271,24 +274,28 @@ public abstract class Extensions
      * given instance.
      */
     protected void copy(Extensions exts) {
-        if (exts.isEmpty())
+        if (exts.isEmpty()) {
             return;
+        }
 
         if (exts._exts != null && !exts._exts.isEmpty()) {
-            if (_exts == null)
+            if (_exts == null) {
                 _exts = new HashMap();
+            }
 
             Map.Entry entry;
             for (Object o : exts._exts.entrySet()) {
                 entry = (Map.Entry) o;
-                if (!_exts.containsKey(entry.getKey()))
+                if (!_exts.containsKey(entry.getKey())) {
                     _exts.put(entry.getKey(), entry.getValue());
+                }
             }
         }
 
         if (exts._embed != null && !exts._embed.isEmpty()) {
-            if (_embed == null)
+            if (_embed == null) {
                 _embed = new HashMap();
+            }
 
             Map.Entry entry;
             Extensions embedded;
@@ -311,13 +318,15 @@ public abstract class Extensions
      * @since 0.3.1.3
      */
     public void validateExtensionKeys() {
-        if (_exts == null || _exts.isEmpty())
+        if (_exts == null || _exts.isEmpty()) {
             return;
+        }
 
         OpenJPAConfiguration conf = getRepository().getConfiguration();
         Log log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
-        if (!log.isWarnEnabled())
+        if (!log.isWarnEnabled()) {
             return;
+        }
 
         Collection validNames = new TreeSet();
         addExtensionKeys(validNames);
@@ -329,40 +338,40 @@ public abstract class Extensions
         // not have to issue warnings for their extensions
         String prefixes = _loc.get("extension-datastore-prefix").getMessage();
         String[] allowedPrefixes = null;
-        if (prefixes != null)
+        if (prefixes != null) {
             allowedPrefixes = StringUtil.split(prefixes, ",", 0);
+        }
 
         Object next;
         String key;
         outer:
         for (Object o : _exts.keySet()) {
             next = o;
-            if (!OPENJPA.equals(getVendor(next)))
+            if (!OPENJPA.equals(getVendor(next))) {
                 continue;
+            }
             key = getKey(next);
-            if (validNames.contains(key))
+            if (validNames.contains(key)) {
                 continue;
+            }
 
             if (allowedPrefixes != null) {
                 for (String allowedPrefix : allowedPrefixes) {
-                    if (key.startsWith(allowedPrefix)
-                            && !validateDataStoreExtensionPrefix
-                            (allowedPrefix))
+                    if (key.startsWith(allowedPrefix) && !validateDataStoreExtensionPrefix(allowedPrefix)) {
                         continue outer;
+                    }
                 }
             }
 
             // try to determine if there are any other names that are
             // similiar to this one, so we can add in a hint
-            String closestName = StringDistance.getClosestLevenshteinDistance
-                    (key, validNames, 0.5f);
+            String closestName = StringDistance.getClosestLevenshteinDistance(key, validNames, 0.5f);
 
-            if (closestName == null)
-                log.warn(_loc.get("unrecognized-extension", this,
-                        key, validNames));
-            else
-                log.warn(_loc.get("unrecognized-extension-hint",
-                        new Object[]{this, key, validNames, closestName}));
+            if (closestName == null) {
+                log.warn(_loc.get("unrecognized-extension", this, key, validNames));
+            } else {
+                log.warn(_loc.get("unrecognized-extension-hint", new Object[] {this, key, validNames, closestName}));
+            }
         }
     }
 
@@ -395,8 +404,9 @@ public abstract class Extensions
      * Create a hash key for the given vendor/key combo.
      */
     private Object getHashKey(String vendor, String key) {
-        if (OPENJPA.equals(vendor))
+        if (OPENJPA.equals(vendor)) {
             return key;
+        }
         return new HashKey(vendor, key);
     }
 
@@ -404,25 +414,21 @@ public abstract class Extensions
      * Extract the vendor from the given hash key.
      */
     private String getVendor(Object hashKey) {
-        return (hashKey instanceof String) ? OPENJPA :
-            ((HashKey) hashKey).vendor;
+        return (hashKey instanceof String) ? OPENJPA : ((HashKey) hashKey).vendor;
     }
 
     /**
      * Extract the key from the given hash key.
      */
     private String getKey(Object hashKey) {
-        return (hashKey instanceof String) ? (String) hashKey
-            : ((HashKey) hashKey).key;
+        return (hashKey instanceof String) ? (String) hashKey : ((HashKey) hashKey).key;
     }
 
     /**
      * Key class.
      */
-    private static class HashKey
-        implements Serializable {
+    private static class HashKey implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public final String vendor;
         public final String key;
@@ -435,30 +441,30 @@ public abstract class Extensions
         @Override
         public int hashCode() {
             int i = 0;
-            if (vendor != null)
+            if (vendor != null) {
                 i = vendor.hashCode();
-            if (key != null)
+            }
+            if (key != null) {
                 i += 17 * key.hashCode();
+            }
             return i;
         }
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
+            }
             HashKey hk = (HashKey) other;
-            return Objects.equals(vendor, hk.vendor)
-                && Objects.equals(key, hk.key);
+            return Objects.equals(vendor, hk.vendor) && Objects.equals(key, hk.key);
         }
     }
 
     /**
      * Embedded extensions implementation.
      */
-    private static class EmbeddedExtensions
-        extends Extensions {
+    private static class EmbeddedExtensions extends Extensions {
 
-        
         private static final long serialVersionUID = 1L;
         private final Extensions _parent;
 
@@ -467,9 +473,8 @@ public abstract class Extensions
         }
 
         @Override
-        public MetaDataRepository getRepository ()
-		{
-			return _parent.getRepository ();
-		}
-	}
+        public MetaDataRepository getRepository() {
+            return _parent.getRepository();
+        }
+    }
 }

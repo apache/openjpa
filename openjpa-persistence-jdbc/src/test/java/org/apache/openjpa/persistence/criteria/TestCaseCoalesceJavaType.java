@@ -63,19 +63,19 @@ class TestCaseCoalesceJavaType extends SingleEMFTestCase {
         Expression<String> name = u.get(CompUser_.name);
         Expression<String> computer = u.get(CompUser_.computerName);
 
-        CriteriaBuilder.Case<String> c = cb.<String> selectCase();
+        CriteriaBuilder.Case<String> c = cb.<String>selectCase();
         assertEquals(Object.class, c.getJavaType());
         c.when(cb.isNull(computer), "none");
         assertEquals(String.class, c.getJavaType());
         c.otherwise(computer);
         assertEquals(String.class, c.getJavaType());
 
-        CriteriaBuilder.SimpleCase<String, String> sc = cb.<String, String> selectCase(name);
+        CriteriaBuilder.SimpleCase<String, String> sc = cb.<String, String>selectCase(name);
         assertEquals(Object.class, sc.getJavaType());
         sc.when("Alice", "x").otherwise(name);
         assertEquals(String.class, sc.getJavaType());
 
-        CriteriaBuilder.Coalesce<String> co = cb.<String> coalesce();
+        CriteriaBuilder.Coalesce<String> co = cb.<String>coalesce();
         assertEquals(Object.class, co.getJavaType());
         co.value(computer).value("z");
         assertEquals(String.class, co.getJavaType());
@@ -98,20 +98,32 @@ class TestCaseCoalesceJavaType extends SingleEMFTestCase {
         Expression<BigDecimal> decA = n.get("decA");
         Expression<Double> doubleA = n.get("doubleA");
 
-        CriteriaBuilder.Case<Number> c = cb.<Number> selectCase().when(cb.gt(intA, 0), intA);
+        CriteriaBuilder.Case<Number> c = cb.<Number>selectCase().when(cb.gt(intA, 0), intA);
         assertEquals(int.class, c.getJavaType());
         c.when(cb.gt(longA, 0), longA);
         assertEquals(Long.class, c.getJavaType());
         c.otherwise(decA);
         assertEquals(BigDecimal.class, c.getJavaType());
 
-        assertEquals(short.class, cb.<Short> selectCase().when(cb.gt(intA, 0), shortA)
-            .otherwise((short) 1).getJavaType());
-        assertEquals(Integer.class, cb.<Number> selectCase().when(cb.gt(intA, 0), shortA)
-            .otherwise(intA).getJavaType());
-        assertEquals(Double.class, cb.<Integer, Number> selectCase(intA).when(1, decA)
-            .otherwise(doubleA).getJavaType());
-        assertEquals(Long.class, cb.<Number> coalesce().value(intA).value(2L).getJavaType());
+        assertEquals(
+                short.class,
+                cb.<Short>selectCase()
+                        .when(cb.gt(intA, 0), shortA)
+                        .otherwise((short) 1)
+                        .getJavaType());
+        assertEquals(
+                Integer.class,
+                cb.<Number>selectCase()
+                        .when(cb.gt(intA, 0), shortA)
+                        .otherwise(intA)
+                        .getJavaType());
+        assertEquals(
+                Double.class,
+                cb.<Integer, Number>selectCase(intA)
+                        .when(1, decA)
+                        .otherwise(doubleA)
+                        .getJavaType());
+        assertEquals(Long.class, cb.<Number>coalesce().value(intA).value(2L).getJavaType());
         assertEquals(Double.class, cb.coalesce(decA, 1.5d).getJavaType());
     }
 
@@ -122,7 +134,9 @@ class TestCaseCoalesceJavaType extends SingleEMFTestCase {
         Expression<Integer> age = u.get(CompUser_.age);
         Expression<Integer> co = cb.coalesce(age, 0);
         assertEquals(int.class, co.getJavaType());
-        assertEquals(int.class, cb.<Integer> selectCase().when(cb.gt(age, 35), 1).otherwise(age).getJavaType());
+        assertEquals(
+                int.class,
+                cb.<Integer>selectCase().when(cb.gt(age, 35), 1).otherwise(age).getJavaType());
 
         q.select(cb.construct(AgeHolder.class, co)).orderBy(cb.asc(age));
         try (EntityManager em = emf.createEntityManager()) {
@@ -140,10 +154,16 @@ class TestCaseCoalesceJavaType extends SingleEMFTestCase {
         Expression<Date> due = t.get("dueUtilDate");
         Expression<Timestamp> stamp = t.get("due");
 
-        assertEquals(Date.class, cb.<Date> coalesce().value(stamp).value(due).getJavaType());
-        assertEquals(Timestamp.class, cb.<Date> coalesce().value(stamp).value((Date) null).getJavaType());
-        assertEquals(Object.class, cb.<Object> selectCase().when(cb.isNull(stamp), "none")
-            .otherwise(stamp).getJavaType());
+        assertEquals(Date.class, cb.<Date>coalesce().value(stamp).value(due).getJavaType());
+        assertEquals(
+                Timestamp.class,
+                cb.<Date>coalesce().value(stamp).value((Date) null).getJavaType());
+        assertEquals(
+                Object.class,
+                cb.<Object>selectCase()
+                        .when(cb.isNull(stamp), "none")
+                        .otherwise(stamp)
+                        .getJavaType());
     }
 
     public static class AgeHolder {

@@ -21,9 +21,9 @@ package org.apache.openjpa.kernel;
 import org.apache.openjpa.enhance.UnenhancedPropertyAccess;
 import org.apache.openjpa.persistence.test.AllowFailure;
 
-@AllowFailure(message="excluded")
+@AllowFailure(message = "excluded")
 public class TestUnenhancedPropertyAccessInstanceBrokerSerialization
-    extends AbstractBrokerSerializationTest<UnenhancedPropertyAccess> {
+        extends AbstractBrokerSerializationTest<UnenhancedPropertyAccess> {
 
     @Override
     protected Class<UnenhancedPropertyAccess> getManagedType() {

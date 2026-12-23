@@ -28,10 +28,13 @@ import jakarta.persistence.Id;
 public class NestedEnumHolder {
 
     public enum NumberType {
-        ONE, PRIME, COMPOSITE;
+        ONE,
+        PRIME,
+        COMPOSITE;
 
         public enum Parity {
-            EVEN, ODD
+            EVEN,
+            ODD
         }
     }
 
@@ -44,8 +47,7 @@ public class NestedEnumHolder {
 
     private NumberType.Parity parity;
 
-    protected NestedEnumHolder() {
-    }
+    protected NestedEnumHolder() {}
 
     public NestedEnumHolder(long id, boolean odd, NumberType numType, NumberType.Parity parity) {
         this.id = id;

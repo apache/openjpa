@@ -42,25 +42,23 @@ import org.junit.jupiter.api.Test;
 class TestNewJavaObjectQuery extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Game.class,
-                DtaSrc.class, DtaSrcField.class,
-                "openjpa.jdbc.DriverDataSource", "dbcp");
+        super.setUp(CLEAR_TABLES, Game.class, DtaSrc.class, DtaSrcField.class, "openjpa.jdbc.DriverDataSource", "dbcp");
     }
 
-//	void createData() throws Exception {
-//		EntityManager em = emf.createEntityManager();
-//		em.getTransaction().begin();
-//        Class[] classes = { Game.class, IndoorGame.class, Scrabble.class,
-//				Chess.class };
-//		for (Class cls : classes) {
-//			for (int i = 1; i <= 4; i++) {
-//				Game p = (Game) cls.newInstance();
-//				p.setName(cls.getSimpleName() + "-" + i);
-//				em.persist(p);
-//			}
-//		}
-//		em.getTransaction().commit();
-//	}
+    //	void createData() throws Exception {
+    //		EntityManager em = emf.createEntityManager();
+    //		em.getTransaction().begin();
+    //        Class[] classes = { Game.class, IndoorGame.class, Scrabble.class,
+    //				Chess.class };
+    //		for (Class cls : classes) {
+    //			for (int i = 1; i <= 4; i++) {
+    //				Game p = (Game) cls.newInstance();
+    //				p.setName(cls.getSimpleName() + "-" + i);
+    //				em.persist(p);
+    //			}
+    //		}
+    //		em.getTransaction().commit();
+    //	}
 
     @Test
     void newJavaObjectQueryResultList() {

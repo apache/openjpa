@@ -25,30 +25,26 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class LikeExpression extends BinaryExpressionPredicate {
-	
+
     private static final long serialVersionUID = 1L;
-    private final Object  _echar;
-	private final boolean _escaped;
+    private final Object _echar;
+    private final boolean _escaped;
 
-	public LikeExpression(Expression e, Expression pattern, Object echar) {
-		super(e, BinaryConditionalOperator.LIKE,
-			BinaryConditionalOperator.LIKE_NOT, pattern);
-		_echar = echar;
-		_escaped = true;
-	}
+    public LikeExpression(Expression e, Expression pattern, Object echar) {
+        super(e, BinaryConditionalOperator.LIKE, BinaryConditionalOperator.LIKE_NOT, pattern);
+        _echar = echar;
+        _escaped = true;
+    }
 
-	public LikeExpression(Expression e, Expression pattern) {
-		super(e, BinaryConditionalOperator.LIKE,
-			BinaryConditionalOperator.LIKE_NOT, pattern);
+    public LikeExpression(Expression e, Expression pattern) {
+        super(e, BinaryConditionalOperator.LIKE, BinaryConditionalOperator.LIKE_NOT, pattern);
 
-		_echar = null;
-		_escaped = false;
-	}
+        _echar = null;
+        _escaped = false;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return super.asExpression(ctx) +
-            (_escaped ? "ESCAPE " + JPQLHelper.toJPQL(ctx, _echar) : EMPTY);
-	}
-
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return super.asExpression(ctx) + (_escaped ? "ESCAPE " + JPQLHelper.toJPQL(ctx, _echar) : EMPTY);
+    }
 }

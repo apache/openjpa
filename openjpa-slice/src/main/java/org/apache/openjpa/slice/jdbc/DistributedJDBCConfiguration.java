@@ -29,11 +29,9 @@ import org.apache.openjpa.slice.Slice;
  * @author Pinaki Poddar
  *
  */
-public interface DistributedJDBCConfiguration extends JDBCConfiguration,
-    DistributedConfiguration {
+public interface DistributedJDBCConfiguration extends JDBCConfiguration, DistributedConfiguration {
     /**
      * Gets the master slice.
      */
     Slice getMasterSlice();
-
 }

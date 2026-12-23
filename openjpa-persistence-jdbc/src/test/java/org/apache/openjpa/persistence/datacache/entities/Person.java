@@ -43,9 +43,7 @@ public class Person {
     @Embedded
     ContactInfo ci;
 
-    public Person() {
-
-    }
+    public Person() {}
 
     public String getFirst() {
         return first;
@@ -82,5 +80,4 @@ public class Person {
     public int getId() {
         return id;
     }
-
 }

@@ -27,69 +27,53 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
-
-//@Entity(name="entity2ExplicitName")
+// @Entity(name="entity2ExplicitName")
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class Entity2 implements Serializable
-{
-	
-	private static final long serialVersionUID = 4723739219953167343L;
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class Entity2 implements Serializable {
 
-	@Id
-	protected long pk;
+    private static final long serialVersionUID = 4723739219953167343L;
 
-	@Basic
-	@Column(length=35)
-	protected String stringField;
+    @Id
+    protected long pk;
 
-	@Basic
-	protected int intField;
+    @Basic
+    @Column(length = 35)
+    protected String stringField;
 
-	public Entity2()
-	{}
+    @Basic
+    protected int intField;
 
+    public Entity2() {}
 
-	public Entity2 (long pk, String stringField, int intField)
-	{
-		this.pk = pk;
-		this.stringField = stringField;
-		this.intField = intField;
-	}
+    public Entity2(long pk, String stringField, int intField) {
+        this.pk = pk;
+        this.stringField = stringField;
+        this.intField = intField;
+    }
 
+    public long getPk() {
+        return pk;
+    }
 
-	public long getPk ()
-	{
-		return pk;
-	}
+    public void setStringField(String val) {
+        stringField = val;
+    }
 
+    public String getStringField() {
+        return stringField;
+    }
 
-	public void setStringField (String val)
-	{
-		stringField = val;
-	}
+    public void setIntField(int val) {
+        intField = val;
+    }
 
+    public int getIntField() {
+        return intField;
+    }
 
-	public String getStringField ()
-	{
-		return stringField;
-	}
-
-	public void setIntField (int val)
-	{
-		intField = val;
-	}
-
-
-	public int getIntField ()
-	{
-		return intField;
-	}
-
-	@Override
-    public String toString()
-	{
-        return("PK: " + pk + " StringField: " + stringField
-                + " IntField: " + intField);
-	}
+    @Override
+    public String toString() {
+        return ("PK: " + pk + " StringField: " + stringField + " IntField: " + intField);
+    }
 }

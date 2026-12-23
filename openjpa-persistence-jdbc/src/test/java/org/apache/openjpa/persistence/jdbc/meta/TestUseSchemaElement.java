@@ -28,10 +28,10 @@ import java.util.Scanner;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
-import org.apache.openjpa.jdbc.sql.DBDictionary;
-import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ReverseMappingTool;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
+import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.lib.util.Files;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactory;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -63,7 +63,7 @@ public class TestUseSchemaElement extends /*TestCase*/ SingleEMFTestCase {
     }
 
     @Override
-    public String getPersistenceUnitName(){
+    public String getPersistenceUnitName() {
         return "rev-mapping-pu";
     }
 
@@ -105,24 +105,20 @@ public class TestUseSchemaElement extends /*TestCase*/ SingleEMFTestCase {
         try {
             inFile = new Scanner(uschantbl);
 
-            while(inFile.hasNextLine())
-            {
+            while (inFile.hasNextLine()) {
                 currentLine = inFile.nextLine();
-                if((currentLine.length()) > 0 && (currentLine.charAt(0) != '@'))
-                {
+                if ((currentLine.length()) > 0 && (currentLine.charAt(0) != '@')) {
                     continue;
                 }
 
-                if(currentLine.contains("Table(schema="))
-                {
+                if (currentLine.contains("Table(schema=")) {
                     fail("Uschantbl.java still contains schema name");
                 }
             }
 
         } catch (FileNotFoundException e) {
             fail("Uschantbl.java not generated in ./target by ReverseMappingTool");
-        }
-        finally {
+        } finally {
             if (inFile != null) {
                 inFile.close();
             }
@@ -135,24 +131,20 @@ public class TestUseSchemaElement extends /*TestCase*/ SingleEMFTestCase {
         File orm = new File("target/orm.xml");
         try {
             inFile = new Scanner(orm);
-            while(inFile.hasNextLine())
-            {
-                if(inFile.nextLine().contains("<table schema="))
-                {
+            while (inFile.hasNextLine()) {
+                if (inFile.nextLine().contains("<table schema=")) {
                     fail("Orm.xml still contains schema name");
                 }
             }
         } catch (FileNotFoundException e) {
             fail("Orm.xml not generated in root directory by ReverseMappingTool");
-        }
-        finally {
+        } finally {
             if (inFile != null) {
                 inFile.close();
             }
         }
         // Delete file to clean up workspace. Also, test will break with
         // org.apache.openjpa.util.UserException if orm.xml exists prior to running
-        //assertTrue(orm.delete());
+        // assertTrue(orm.delete());
     }
-
 }

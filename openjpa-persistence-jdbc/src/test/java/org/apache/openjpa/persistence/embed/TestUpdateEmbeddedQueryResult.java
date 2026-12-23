@@ -38,11 +38,14 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Embed.class,
-            Embed_Embed.class,
-            EntityA_Embed_Embed.class,
-            BaseEntity.class, Address.class, Geocode.class,
-            DROP_TABLES);
+        setUp(
+                Embed.class,
+                Embed_Embed.class,
+                EntityA_Embed_Embed.class,
+                BaseEntity.class,
+                Address.class,
+                Geocode.class,
+                DROP_TABLES);
     }
 
     @Test
@@ -63,8 +66,7 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
 
         em.clear();
         em.getTransaction().begin();
-        String query = "select address from Address address" +
-            " where address.streetAddress = '555 Bailey Ave'";
+        String query = "select address from Address address" + " where address.streetAddress = '555 Bailey Ave'";
         List<Address> list = em.createQuery(query).getResultList();
         Address a1 = list.get(0);
 
@@ -99,13 +101,13 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
         try {
             g2.setLatitude(7.0f);
         } catch (ArgumentException e) {
-            //as expected: update of embeddable field in query result is not allowed.
+            // as expected: update of embeddable field in query result is not allowed.
         }
 
         try {
             em.getTransaction().commit();
         } catch (RollbackException e) {
-            //as expected: update of embeddable field in query result is not allowed.
+            // as expected: update of embeddable field in query result is not allowed.
         }
         em.close();
     }
@@ -160,10 +162,11 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
     @Test
     void bulkUpdateEmbeddedField() {
         EntityManager em = emf.createEntityManager();
-        String update = "UPDATE EntityA_Embed_Embed a set a.embed.embed.intVal1 = ?1," +
-                " a.embed.embed.intVal2 = ?2 where a.id = 10";
+        String update = "UPDATE EntityA_Embed_Embed a set a.embed.embed.intVal1 = ?1,"
+                + " a.embed.embed.intVal2 = ?2 where a.id = 10";
         em.getTransaction().begin();
-        int count = em.createQuery(update).setParameter(1, 100).setParameter(2, 200).executeUpdate();
+        int count =
+                em.createQuery(update).setParameter(1, 100).setParameter(2, 200).executeUpdate();
         em.getTransaction().commit();
         assertEquals(0, count);
 
@@ -171,7 +174,7 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
         update = "UPDATE EntityA_Embed_Embed a set a.embed.embed = ?1";
         Embed embed1 = createEmbed(ID, 10);
         try {
-        int updateCount = em.createQuery(update).setParameter(1, embed1).executeUpdate();
+            int updateCount = em.createQuery(update).setParameter(1, embed1).executeUpdate();
         } catch (ArgumentException e) {
             // as expected: Bulk update of embeddable field is not allowed.
         }
@@ -199,25 +202,25 @@ public class TestUpdateEmbeddedQueryResult extends SingleEMFTestCase {
             assertTrue(rs.size() > 0);
             try {
                 switch (i) {
-                case 0:
-                case 2:
-                    embedembed = (Embed_Embed) rs.get(0);
-                    embedembed.getEmbed().setIntVal1(1111);
-                    embedembed.setEmbed(embed);
-                    break;
-                case 1:
-                    embed = (Embed) rs.get(0);
-                    embed.setIntVal1(1111);
-                    break;
+                    case 0:
+                    case 2:
+                        embedembed = (Embed_Embed) rs.get(0);
+                        embedembed.getEmbed().setIntVal1(1111);
+                        embedembed.setEmbed(embed);
+                        break;
+                    case 1:
+                        embed = (Embed) rs.get(0);
+                        embed.setIntVal1(1111);
+                        break;
                 }
-            } catch(ArgumentException e) {
+            } catch (ArgumentException e) {
                 // as expected:
                 // Update of embedded object returned from query result is not allowed.
             }
         }
         try {
             tran.commit();
-        } catch(RollbackException e) {
+        } catch (RollbackException e) {
             // as expected:
             // Update of embedded object returned from query result is not allowed.
         }

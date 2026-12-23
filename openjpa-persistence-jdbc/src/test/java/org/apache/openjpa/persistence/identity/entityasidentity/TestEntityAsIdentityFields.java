@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
 class TestEntityAsIdentityFields extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp( CLEAR_TABLES,
-                Account.class, AccountGroup.class, Person.class);
+        setUp(CLEAR_TABLES, Account.class, AccountGroup.class, Person.class);
     }
 
     /**

@@ -55,8 +55,7 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
         super.setUp(Applicant.class, Game.class, CLEAR_TABLES);
 
         // Figure out which DB we have and get the proper DB Procedure List
-        OpenJPAEntityManagerFactorySPI ojpaEmf =
-            (OpenJPAEntityManagerFactorySPI) emf;
+        OpenJPAEntityManagerFactorySPI ojpaEmf = (OpenJPAEntityManagerFactorySPI) emf;
         JDBCConfiguration conf = (JDBCConfiguration) ojpaEmf.getConfiguration();
         if (conf.getDBDictionaryInstance() instanceof DerbyDictionary) {
             procedureList = new DerbyProcedureList();
@@ -129,10 +128,9 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 Query query = em.createNativeQuery(sql);
                 query.getSingleResult();
                 em.getTransaction().commit();
-                fail("Expected exception. getSingleResult() with no returns " +
-                		"should fail.");
+                fail("Expected exception. getSingleResult() with no returns " + "should fail.");
             } catch (Exception e) {
-                //Expected exception
+                // Expected exception
                 em.getTransaction().rollback();
             }
             try {
@@ -140,10 +138,9 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 Query query = em.createNativeQuery(sql);
                 query.getResultList();
                 em.getTransaction().commit();
-                fail("Expected exception. getResultList() with no returns " +
-                		"should fail.");
+                fail("Expected exception. getResultList() with no returns " + "should fail.");
             } catch (Exception e) {
-                //Expected exception
+                // Expected exception
                 em.getTransaction().rollback();
             }
 
@@ -155,8 +152,7 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 em.getTransaction().commit();
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             // refresh the data
@@ -204,10 +200,9 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 query.setParameter(2, "x");
                 query.getSingleResult();
                 em.getTransaction().commit();
-                fail("Expected exception. getSingleResult() with no returns " +
-                		"should fail.");
+                fail("Expected exception. getSingleResult() with no returns " + "should fail.");
             } catch (Exception e) {
-                //Expected exception
+                // Expected exception
                 em.getTransaction().rollback();
             }
             try {
@@ -217,10 +212,9 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 query.setParameter(2, "x");
                 query.getResultList();
                 em.getTransaction().commit();
-                fail("Expected exception. getResultList() with no returns " +
-                		"should fail.");
+                fail("Expected exception. getResultList() with no returns " + "should fail.");
             } catch (Exception e) {
-                //Expected exception
+                // Expected exception
                 em.getTransaction().rollback();
             }
 
@@ -234,8 +228,7 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 em.getTransaction().commit();
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             // refresh the data
@@ -253,7 +246,6 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
             em.close();
         }
     }
-
 
     @Test
     void oneReturnNoParamProcedure() {
@@ -274,13 +266,12 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
             try {
                 em.getTransaction().begin();
                 Query query = em.createNativeQuery(sql, Applicant.class);
-                Applicant app = (Applicant)query.getSingleResult();
+                Applicant app = (Applicant) query.getSingleResult();
                 em.getTransaction().commit();
                 assertEquals("Charlie", app.getName());
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             em.getTransaction().begin();
@@ -294,14 +285,13 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 em.getTransaction().commit();
                 assertEquals(2, appList.size());
                 for (Applicant a : appList) {
-                    if (!a.getName().equals("Charlie")
-                        && !a.getName().equals("Snoopy"))
+                    if (!a.getName().equals("Charlie") && !a.getName().equals("Snoopy")) {
                         fail("found invalid applicant " + a.getName());
+                    }
                 }
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             // This one should fail since we are doing select in stead of update
@@ -310,8 +300,7 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 Query query = em.createNativeQuery(sql, Applicant.class);
                 query.executeUpdate();
                 em.getTransaction().commit();
-                fail("Expected exception. executeUpdate() with query procedure "
-                    + "should fail.");
+                fail("Expected exception. executeUpdate() with query procedure " + "should fail.");
             } catch (Exception e) {
                 // Expected exception
                 em.getTransaction().rollback();
@@ -351,13 +340,12 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 Query query = em.createNativeQuery(sql, Applicant.class);
                 query.setParameter(1, "Charlie");
                 query.setParameter(2, "Snoopy");
-                Applicant app = (Applicant)query.getSingleResult();
+                Applicant app = (Applicant) query.getSingleResult();
                 em.getTransaction().commit();
                 assertEquals("Charlie", app.getName());
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             em.getTransaction().begin();
@@ -373,14 +361,13 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 em.getTransaction().commit();
                 assertEquals(2, appList.size());
                 for (Applicant a : appList) {
-                    if (!a.getName().equals("Charlie")
-                        && !a.getName().equals("Snoopy"))
+                    if (!a.getName().equals("Charlie") && !a.getName().equals("Snoopy")) {
                         fail("found invalid applicant " + a.getName());
+                    }
                 }
             } catch (Exception e) {
                 em.getTransaction().rollback();
-                fail("Caught unexpected exception executing stored procedure: "
-                    + e.getMessage());
+                fail("Caught unexpected exception executing stored procedure: " + e.getMessage());
             }
 
             // This one should fail since we are doing select in stead of update
@@ -391,8 +378,7 @@ class TestNativeQueryProcedures extends SingleEMFTestCase {
                 query.setParameter(2, "Snoopy");
                 query.executeUpdate();
                 em.getTransaction().commit();
-                fail("Expected exception. executeUpdate() with query procedure "
-                    + "should fail.");
+                fail("Expected exception. executeUpdate() with query procedure " + "should fail.");
             } catch (Exception e) {
                 // Expected exception
                 em.getTransaction().rollback();

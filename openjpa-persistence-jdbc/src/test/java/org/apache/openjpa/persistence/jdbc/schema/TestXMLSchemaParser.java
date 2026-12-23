@@ -46,15 +46,13 @@ import org.apache.openjpa.jdbc.schema.XMLSchemaParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestXMLSchemaParser extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     protected JDBCConfiguration conf = null;
     private SchemaGroup _group = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         this.conf = new JDBCConfigurationImpl();
         _group = getSchemaGroup();
     }
@@ -63,11 +61,10 @@ public class TestXMLSchemaParser extends org.apache.openjpa.persistence.jdbc.ker
      * Parses the schema group from the schema XML
      * resources in this package.
      */
-    protected SchemaGroup parseSchemaGroup()
-    throws IOException {
+    protected SchemaGroup parseSchemaGroup() throws IOException {
         XMLSchemaParser parser = new SCMSchemaParser(this.conf);
         parser.parse(TestXMLSchemaParser.class, false);
-        parser.parse(TestSchema.class, false);    // will go up to package level
+        parser.parse(TestSchema.class, false); // will go up to package level
         return parser.getSchemaGroup();
     }
 
@@ -75,8 +72,7 @@ public class TestXMLSchemaParser extends org.apache.openjpa.persistence.jdbc.ker
      * Return the schema group to use in testing.  Returns
      * {@link #parseSchemaGroup} by default.
      */
-    protected SchemaGroup getSchemaGroup()
-    throws Exception {
+    protected SchemaGroup getSchemaGroup() throws Exception {
         return parseSchemaGroup();
     }
 
@@ -216,16 +212,14 @@ public class TestXMLSchemaParser extends org.apache.openjpa.persistence.jdbc.ker
     }
 
     public static void main(String[] args) {
-        //main(TestXMLSchemaParser.class);
+        // main(TestXMLSchemaParser.class);
     }
 
-    public static class SCMSchemaParser
-            extends XMLSchemaParser {
+    public static class SCMSchemaParser extends XMLSchemaParser {
 
         public SCMSchemaParser(JDBCConfiguration conf) {
             super(conf);
             setSuffix(".scm");
         }
     }
-
 }

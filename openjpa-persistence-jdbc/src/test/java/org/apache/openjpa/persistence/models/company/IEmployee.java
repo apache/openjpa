@@ -23,14 +23,18 @@ import java.util.Date;
 public interface IEmployee extends IPerson {
 
     void setManager(IFullTimeEmployee manager);
+
     IFullTimeEmployee getManager();
 
     void setCompany(ICompany company);
+
     ICompany getCompany();
 
     void setTitle(String title);
+
     String getTitle();
 
     void setHireDate(Date hireDate);
+
     Date getHireDate();
 }

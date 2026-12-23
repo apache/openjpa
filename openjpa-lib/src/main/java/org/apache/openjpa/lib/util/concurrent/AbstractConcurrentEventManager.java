@@ -37,10 +37,8 @@ import org.apache.openjpa.lib.util.EventManager;
  *
  * @author Abe White
  */
-public abstract class AbstractConcurrentEventManager
-    implements EventManager, Serializable {
+public abstract class AbstractConcurrentEventManager implements EventManager, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Exception[] EMPTY_EXCEPTIONS = new Exception[0];
@@ -74,8 +72,9 @@ public abstract class AbstractConcurrentEventManager
      */
     @Override
     public void addListener(Object listener) {
-        if (listener != null)
+        if (listener != null) {
             _listeners.add(listener);
+        }
     }
 
     /**
@@ -115,33 +114,35 @@ public abstract class AbstractConcurrentEventManager
      */
     @Override
     public Exception[] fireEvent(Object event) {
-        if (_listeners.isEmpty())
+        if (_listeners.isEmpty()) {
             return EMPTY_EXCEPTIONS;
+        }
 
         List exceptions = null;
-        for (Iterator itr = _listeners.iterator(); itr.hasNext();) {
+        for (Iterator itr = _listeners.iterator(); itr.hasNext(); ) {
             try {
                 fireEvent(event, itr.next());
             } catch (Exception e) {
-                if (_failFast)
-                    return new Exception[] { e };
-                if (exceptions == null)
+                if (_failFast) {
+                    return new Exception[] {e};
+                }
+                if (exceptions == null) {
                     exceptions = new LinkedList();
+                }
                 exceptions.add(e);
             }
         }
 
-        if (exceptions == null)
+        if (exceptions == null) {
             return EMPTY_EXCEPTIONS;
-        return (Exception[]) exceptions.toArray
-            (new Exception[exceptions.size()]);
+        }
+        return (Exception[]) exceptions.toArray(new Exception[exceptions.size()]);
     }
 
     /**
      * Implement this method to fire the given event to the given listener.
      */
-    protected abstract void fireEvent(Object event, Object listener)
-        throws Exception;
+    protected abstract void fireEvent(Object event, Object listener) throws Exception;
 
     /**
      * Return a new concurrent container for listeners. Uses a

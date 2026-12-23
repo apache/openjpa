@@ -29,46 +29,41 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue(value = "EQUITY")
 public class EquityAnnuity extends Annuity implements IEquityAnnuity {
 
-	private static final long serialVersionUID = -7227462924769151013L;
+    private static final long serialVersionUID = -7227462924769151013L;
 
-	private String fundNames;
+    private String fundNames;
 
-	private Double indexRate;
+    private Double indexRate;
 
-	@Override
-    @Column(name="FUND_NAMES")
-	public String getFundNames() {
-		return fundNames;
-	}
+    @Override
+    @Column(name = "FUND_NAMES")
+    public String getFundNames() {
+        return fundNames;
+    }
 
-	@Override
+    @Override
     public void setFundNames(String fundNames) {
-		this.fundNames = fundNames;
-	}
+        this.fundNames = fundNames;
+    }
 
-	@Override
-    @Column(name="INDEX_RATE")
-	public Double getIndexRate() {
-		return indexRate;
-	}
+    @Override
+    @Column(name = "INDEX_RATE")
+    public Double getIndexRate() {
+        return indexRate;
+    }
 
     @Override
     public void setIndexRate(Double indexRate) {
         if (indexRate != null) {
             DecimalFormat df = new DecimalFormat("#.##");
-            try
-            {
+            try {
                 // parse back via the DateFormat because countries might use ',' as comma separator
-                this.indexRate= df.parse(df.format(indexRate)).doubleValue();
-            }
-            catch (ParseException e)
-            {
+                this.indexRate = df.parse(df.format(indexRate)).doubleValue();
+            } catch (ParseException e) {
                 throw new RuntimeException(e);
             }
-        }
-        else {
+        } else {
             this.indexRate = null;
         }
     }
-
 }

@@ -50,7 +50,6 @@ import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.util.ObjectNotFoundException;
 
-
 /**
  * A {@link StoreQuery} implementation that caches the OIDs involved in
  * the query, and can determine whether or not the query has been dirtied.
@@ -58,8 +57,7 @@ import org.apache.openjpa.util.ObjectNotFoundException;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public class QueryCacheStoreQuery
-    implements StoreQuery {
+public class QueryCacheStoreQuery implements StoreQuery {
 
     private final StoreQuery _query;
     private final QueryCache _cache;
@@ -111,13 +109,16 @@ public class QueryCacheStoreQuery
      * a transaction.
      */
     private List<Object> checkCache(QueryKey qk, FetchConfiguration loadFc) {
-        if (qk == null)
+        if (qk == null) {
             return null;
+        }
         FetchConfiguration fetch = getContext().getFetchConfiguration();
-        if (!fetch.getQueryCacheEnabled())
+        if (!fetch.getQueryCacheEnabled()) {
             return null;
-        if (fetch.getReadLockLevel() > LockLevels.LOCK_NONE)
+        }
+        if (fetch.getReadLockLevel() > LockLevels.LOCK_NONE) {
             return null;
+        }
 
         // get the cached data
         QueryResult res = _cache.get(qk);
@@ -132,11 +133,10 @@ public class QueryCacheStoreQuery
                 Set<String> classNames = qk.getAcessPathClassNames();
                 List<String> keyList = new ArrayList<>(classNames);
 
-                List<Long> timestamps =
-                    qcache.getAllEntityTimestamp(keyList);
+                List<Long> timestamps = qcache.getAllEntityTimestamp(keyList);
                 long queryTS = res.getTimestamp();
                 if (timestamps != null) {
-                    for (Long ts: timestamps) {
+                    for (Long ts : timestamps) {
                         // if this is true we have to evict the query
                         // from cache
                         if (queryTS <= ts) {
@@ -167,20 +167,20 @@ public class QueryCacheStoreQuery
      * Wrap the result object provider returned by our delegate in a
      * caching provider.
      */
-    private ResultObjectProvider wrapResult(ResultObjectProvider rop,
-        QueryKey key) {
-        if (key == null)
+    private ResultObjectProvider wrapResult(ResultObjectProvider rop, QueryKey key) {
+        if (key == null) {
             return rop;
-        return new CachingResultObjectProvider(rop, getContext().
-            getProjectionAliases().length > 0, key);
+        }
+        return new CachingResultObjectProvider(rop, getContext().getProjectionAliases().length > 0, key);
     }
 
     /**
      * Copy a projection element for caching / returning.
      */
     private static Object copyProjection(Object obj, StoreContext ctx, FetchConfiguration fc) {
-        if (obj == null)
+        if (obj == null) {
             return null;
+        }
         switch (JavaTypes.getTypeCode(obj.getClass())) {
             case JavaTypes.STRING:
             case JavaTypes.BOOLEAN_OBJ:
@@ -200,11 +200,13 @@ public class QueryCacheStoreQuery
             case JavaTypes.LOCALE:
                 return ((Locale) obj).clone();
             default:
-                if (obj instanceof CachedObjectId)
+                if (obj instanceof CachedObjectId) {
                     return fromObjectId(((CachedObjectId) obj).oid, ctx, fc);
+                }
                 Object oid = ctx.getObjectId(obj);
-                if (oid != null)
+                if (oid != null) {
                     return new CachedObjectId(oid);
+                }
                 return obj;
         }
     }
@@ -213,17 +215,18 @@ public class QueryCacheStoreQuery
      * Return the result object based on its cached oid.
      */
     private static Object fromObjectId(Object oid, StoreContext sctx, FetchConfiguration fc) {
-        if (oid == null)
+        if (oid == null) {
             return null;
+        }
 
         Object obj = sctx.find(oid, fc, null, null, 0);
-        if (obj == null)
+        if (obj == null) {
             throw new ObjectNotFoundException(oid);
+        }
         return obj;
     }
 
-    public Object writeReplace()
-        throws ObjectStreamException {
+    public Object writeReplace() throws ObjectStreamException {
         return _query;
     }
 
@@ -297,8 +300,7 @@ public class QueryCacheStoreQuery
     @Override
     public Executor newDataStoreExecutor(ClassMetaData meta, boolean subs) {
         Executor ex = _query.newDataStoreExecutor(meta, subs);
-        return new QueryCacheExecutor(ex, meta, subs,
-                      getContext().getFetchConfiguration());
+        return new QueryCacheExecutor(ex, meta, subs, getContext().getFetchConfiguration());
     }
 
     @Override
@@ -322,24 +324,21 @@ public class QueryCacheStoreQuery
     }
 
     @Override
-    public Object evaluate(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
+    public Object evaluate(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         return _query.evaluate(value, ob, params, sm);
     }
 
     /**
      * Caching executor.
      */
-    private static class QueryCacheExecutor
-        implements Executor {
+    private static class QueryCacheExecutor implements Executor {
 
         private final Executor _ex;
         private final Class<?> _candidate;
         private final boolean _subs;
         private final FetchConfiguration _fc;
 
-        public QueryCacheExecutor(Executor ex, ClassMetaData meta,
-            boolean subs, FetchConfiguration fc) {
+        public QueryCacheExecutor(Executor ex, ClassMetaData meta, boolean subs, FetchConfiguration fc) {
             _ex = ex;
             _candidate = (meta == null) ? null : meta.getDescribedType();
             _subs = subs;
@@ -350,9 +349,8 @@ public class QueryCacheStoreQuery
         public ResultObjectProvider executeQuery(StoreQuery q, Object[] params, Range range) {
             QueryCacheStoreQuery cq = (QueryCacheStoreQuery) q;
             Object parsed = cq.getDelegate().getCompilation();
-            QueryKey key =
-                QueryKey.newInstance(cq.getContext(), _ex.isPacking(q), params, _candidate, _subs, range.start,
-                    range.end, parsed);
+            QueryKey key = QueryKey.newInstance(
+                    cq.getContext(), _ex.isPacking(q), params, _candidate, _subs, range.start, range.end, parsed);
 
             // Create a new FetchConfiguration that will be used to ensure that any JOIN FETCHed fields are loaded
             StoreContext store = q.getContext().getStoreContext();
@@ -361,7 +359,7 @@ public class QueryCacheStoreQuery
             // OPENJPA-2586: If the FetchConfig for this executor contains fields,
             // then add them to the new FetchConfig.
             if (!_fc.getFields().isEmpty()) {
-              cacheFc.addFields(_fc.getFields());
+                cacheFc.addFields(_fc.getFields());
             }
 
             for (QueryExpressions qe : _ex.getQueryExpressions()) {
@@ -382,10 +380,11 @@ public class QueryCacheStoreQuery
             }
 
             ResultObjectProvider rop = _ex.executeQuery(cq.getDelegate(), params, range);
-            if (_fc.getQueryCacheEnabled())
+            if (_fc.getQueryCacheEnabled()) {
                 return cq.wrapResult(rop, key);
-            else
+            } else {
                 return rop;
+            }
         }
 
         @Override
@@ -400,12 +399,14 @@ public class QueryCacheStoreQuery
          * cache remains up-to-date.
          */
         private void clearAccessPath(StoreQuery q) {
-            if (q == null)
+            if (q == null) {
                 return;
+            }
 
             ClassMetaData[] cmd = getAccessPathMetaDatas(q);
-            if (cmd == null || cmd.length == 0)
+            if (cmd == null || cmd.length == 0) {
                 return;
+            }
 
             List<Class<?>> classes = new ArrayList<>(cmd.length);
             for (ClassMetaData metaData : cmd) {
@@ -414,14 +415,14 @@ public class QueryCacheStoreQuery
 
             // evict from the query cache
             QueryCacheStoreQuery cq = (QueryCacheStoreQuery) q;
-            cq.getCache().onTypesChanged(new TypesChangedEvent
-                (q.getContext(), classes));
+            cq.getCache().onTypesChanged(new TypesChangedEvent(q.getContext(), classes));
 
             // evict from the data cache
             for (ClassMetaData classMetaData : cmd) {
-                if (classMetaData.getDataCache() != null && classMetaData.getDataCache().getEvictOnBulkUpdate())
-                    classMetaData.getDataCache().removeAll(
-                            classMetaData.getDescribedType(), true);
+                if (classMetaData.getDataCache() != null
+                        && classMetaData.getDataCache().getEvictOnBulkUpdate()) {
+                    classMetaData.getDataCache().removeAll(classMetaData.getDescribedType(), true);
+                }
             }
         }
 
@@ -444,8 +445,7 @@ public class QueryCacheStoreQuery
         }
 
         @Override
-        public String[] getDataStoreActions(StoreQuery q, Object[] params,
-            Range range) {
+        public String[] getDataStoreActions(StoreQuery q, Object[] params, Range range) {
             return EMPTY_STRINGS;
         }
 
@@ -460,10 +460,8 @@ public class QueryCacheStoreQuery
         }
 
         @Override
-        public Object getOrderingValue(StoreQuery q, Object[] params,
-            Object resultObject, int orderIndex) {
-            return _ex.getOrderingValue(unwrap(q), params, resultObject,
-                orderIndex);
+        public Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int orderIndex) {
+            return _ex.getOrderingValue(unwrap(q), params, resultObject, orderIndex);
         }
 
         @Override
@@ -555,8 +553,7 @@ public class QueryCacheStoreQuery
      * Result list implementation for a cached query result. Public
      * for testing.
      */
-    public static class CachedList extends AbstractList<Object>
-        implements Serializable {
+    public static class CachedList extends AbstractList<Object> implements Serializable {
 
         private final QueryResult _res;
         private final boolean _proj;
@@ -572,15 +569,18 @@ public class QueryCacheStoreQuery
 
         @Override
         public Object get(int idx) {
-            if (!_proj)
+            if (!_proj) {
                 return fromObjectId(_res.get(idx), _sctx, _fc);
+            }
 
             Object[] cached = (Object[]) _res.get(idx);
-            if (cached == null)
+            if (cached == null) {
                 return null;
+            }
             Object[] uncached = new Object[cached.length];
-            for (int i = 0; i < cached.length; i++)
+            for (int i = 0; i < cached.length; i++) {
                 uncached[i] = copyProjection(cached[i], _sctx, _fc);
+            }
             return uncached;
         }
 
@@ -589,8 +589,7 @@ public class QueryCacheStoreQuery
             return _res.size();
         }
 
-        public Object writeReplace()
-            throws ObjectStreamException {
+        public Object writeReplace() throws ObjectStreamException {
             return new ArrayList<>(this);
         }
     }
@@ -601,13 +600,12 @@ public class QueryCacheStoreQuery
      * query cache. Abandons monitoring and registering if one of the classes
      * in the access path is modified while the query results are being loaded.
      */
-    private class CachingResultObjectProvider
-        implements ResultObjectProvider, TypesChangedListener {
+    private class CachingResultObjectProvider implements ResultObjectProvider, TypesChangedListener {
 
         private final ResultObjectProvider _rop;
         private final boolean _proj;
         private final QueryKey _qk;
-        private final TreeMap<Integer,Object> _data = new TreeMap<>();
+        private final TreeMap<Integer, Object> _data = new TreeMap<>();
         private boolean _maintainCache = true;
         private int _pos = -1;
 
@@ -619,8 +617,7 @@ public class QueryCacheStoreQuery
         /**
          * Constructor. Supply delegate result provider and our query key.
          */
-        public CachingResultObjectProvider(ResultObjectProvider rop,
-            boolean proj, QueryKey key) {
+        public CachingResultObjectProvider(ResultObjectProvider rop, boolean proj, QueryKey key) {
             _rop = rop;
             _proj = proj;
             _qk = key;
@@ -631,8 +628,9 @@ public class QueryCacheStoreQuery
          * Stop caching.
          */
         private void abortCaching() {
-            if (!_maintainCache)
+            if (!_maintainCache) {
                 return;
+            }
 
             // this can be called via an event from another thread
             synchronized (this) {
@@ -658,19 +656,21 @@ public class QueryCacheStoreQuery
                         Integer index = _pos;
                         if (!_data.containsKey(index)) {
                             Object cached;
-                            if (obj == null)
+                            if (obj == null) {
                                 cached = null;
-                            else if (!_proj)
+                            } else if (!_proj) {
                                 cached = _sctx.getObjectId(obj);
-                            else {
+                            } else {
                                 Object[] arr = (Object[]) obj;
                                 Object[] cp = new Object[arr.length];
-                                for (int i = 0; i < arr.length; i++)
+                                for (int i = 0; i < arr.length; i++) {
                                     cp[i] = copyProjection(arr[i], _sctx, null);
+                                }
                                 cached = cp;
                             }
-                            if (cached != null)
+                            if (cached != null) {
                                 _data.put(index, cached);
+                            }
                         }
                     }
                     finished = _size == _data.size();
@@ -693,8 +693,7 @@ public class QueryCacheStoreQuery
                         _cache.put(_qk, res);
                         abortCaching();
                     }
-                }
-                finally {
+                } finally {
                     _cache.writeUnlock();
                 }
             }
@@ -706,50 +705,48 @@ public class QueryCacheStoreQuery
         }
 
         @Override
-        public void open()
-            throws Exception {
+        public void open() throws Exception {
             _rop.open();
         }
 
         @Override
-        public Object getResultObject()
-            throws Exception {
+        public Object getResultObject() throws Exception {
             Object obj = _rop.getResultObject();
             checkFinished(obj, true);
             return obj;
         }
 
         @Override
-        public boolean next()
-            throws Exception {
+        public boolean next() throws Exception {
             _pos++;
             boolean next = _rop.next();
             if (!next && _pos == _max + 1) {
                 _size = _pos;
                 checkFinished(null, false);
-            } else if (next && _pos > _max)
+            } else if (next && _pos > _max) {
                 _max = _pos;
+            }
             return next;
         }
 
         @Override
-        public boolean absolute(int pos)
-            throws Exception {
+        public boolean absolute(int pos) throws Exception {
             _pos = pos;
             boolean valid = _rop.absolute(pos);
             if (!valid && _pos == _max + 1) {
                 _size = _pos;
                 checkFinished(null, false);
-            } else if (valid && _pos > _max)
+            } else if (valid && _pos > _max) {
                 _max = _pos;
+            }
             return valid;
         }
 
         @Override
-        public int size()
-            throws Exception {
-            if (_size != Integer.MAX_VALUE)
+        public int size() throws Exception {
+            if (_size != Integer.MAX_VALUE) {
                 return _size;
+            }
             int size = _rop.size();
             _size = size;
             checkFinished(null, false);
@@ -757,15 +754,13 @@ public class QueryCacheStoreQuery
         }
 
         @Override
-        public void reset()
-            throws Exception {
+        public void reset() throws Exception {
             _rop.reset();
             _pos = -1;
         }
 
         @Override
-        public void close()
-            throws Exception {
+        public void close() throws Exception {
             abortCaching();
             _rop.close();
         }
@@ -777,8 +772,9 @@ public class QueryCacheStoreQuery
 
         @Override
         public void onTypesChanged(TypesChangedEvent ev) {
-            if (_qk.changeInvalidatesQuery(ev.getTypes()))
+            if (_qk.changeInvalidatesQuery(ev.getTypes())) {
                 abortCaching();
+            }
         }
     }
 
@@ -787,12 +783,10 @@ public class QueryCacheStoreQuery
      */
     private static class CachedObjectId implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public final Object oid;
 
-        public CachedObjectId (Object oid)
-        {
+        public CachedObjectId(Object oid) {
             this.oid = oid;
         }
     }

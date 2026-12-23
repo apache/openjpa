@@ -29,7 +29,6 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.Query;
 
-
 /**
  * A very simple, stand-alone program that stores a new entity in the
  * database and then performs a query to retrieve it.
@@ -41,8 +40,7 @@ public class Main {
         // Create a new EntityManagerFactory using the System properties.
         // The "relations" name will be used to configure based on the
         // corresponding name in the META-INF/persistence.xml file
-        EntityManagerFactory factory = Persistence.
-            createEntityManagerFactory("relations", System.getProperties());
+        EntityManagerFactory factory = Persistence.createEntityManagerFactory("relations", System.getProperties());
 
         // Create a new EntityManager from the EntityManagerFactory. The
         // EntityManager is the main object in the persistence API, and is
@@ -79,7 +77,7 @@ public class Main {
         Deity cronus = gaea.giveBirth("Cronus", uranus, MALE);
         Deity rhea = gaea.giveBirth("Rhea", uranus, FEMALE);
         Deity coeus = gaea.giveBirth("Coeus", uranus, MALE);
-        Deity phoebe  = gaea.giveBirth("Phoebe", uranus, FEMALE);
+        Deity phoebe = gaea.giveBirth("Phoebe", uranus, FEMALE);
         Deity oceanus = gaea.giveBirth("Oceanus", uranus, MALE);
         Deity tethys = gaea.giveBirth("Tethys", uranus, FEMALE);
 
@@ -144,31 +142,29 @@ public class Main {
             System.out.println(m.getName());
         }
 
-        q = em.createQuery("select x from Deity x "
-            + "where x.father.name = 'Zeus'");
+        q = em.createQuery("select x from Deity x " + "where x.father.name = 'Zeus'");
 
         for (Deity m : (List<Deity>) q.getResultList()) {
             System.out.println("Child of Zeus: " + m.getName());
         }
 
-        q = em.createNamedQuery("siblings").
-            setParameter(1, em.getReference(Deity.class, "Rhea"));
+        q = em.createNamedQuery("siblings").setParameter(1, em.getReference(Deity.class, "Rhea"));
 
-        for (Deity m : (List<Deity>) em.createNamedQuery("siblings").
-            setParameter(1, em.getReference(Deity.class, "Rhea")).
-            getResultList()) {
+        for (Deity m : (List<Deity>) em.createNamedQuery("siblings")
+                .setParameter(1, em.getReference(Deity.class, "Rhea"))
+                .getResultList()) {
             System.out.println("Siblings of Rhea: " + m.getName());
         }
 
-        for (Deity m : (List<Deity>) em.createNamedQuery("half-siblings").
-            setParameter(1, em.getReference(Deity.class, "Apollo")).
-            getResultList()) {
+        for (Deity m : (List<Deity>) em.createNamedQuery("half-siblings")
+                .setParameter(1, em.getReference(Deity.class, "Apollo"))
+                .getResultList()) {
             System.out.println("Half-siblings of Apollo: " + m.getName());
         }
 
-        for (Deity m : (List<Deity>) em.createNamedQuery("cousins").
-            setParameter(1, em.getReference(Deity.class, "Leto")).
-            getResultList()) {
+        for (Deity m : (List<Deity>) em.createNamedQuery("cousins")
+                .setParameter(1, em.getReference(Deity.class, "Leto"))
+                .getResultList()) {
             System.out.println("Cousins of Leto: " + m.getName());
         }
     }

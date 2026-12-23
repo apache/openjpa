@@ -38,8 +38,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Marc Prud'hommeaux
  */
-public class Trim
-    extends AbstractVal {
+public class Trim extends AbstractVal {
 
     private static final long serialVersionUID = 1L;
     private final Val _val;
@@ -64,7 +63,7 @@ public class Trim
         return _trimChar;
     }
 
-    public Boolean getWhere(){
+    public Boolean getWhere() {
         return _where;
     }
 
@@ -84,28 +83,24 @@ public class Trim
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState valueState =  _val.initialize(sel, ctx, 0);
+        ExpState valueState = _val.initialize(sel, ctx, 0);
         ExpState charState = _trimChar.initialize(sel, ctx, 0);
-        return new TrimExpState(sel.and(valueState.joins, charState.joins),
-            valueState, charState);
+        return new TrimExpState(sel.and(valueState.joins, charState.joins), valueState, charState);
     }
 
     /**
      * Expression state.
      */
-    private static class TrimExpState
-        extends ExpState {
+    private static class TrimExpState extends ExpState {
 
         public final ExpState valueState;
         public final ExpState charState;
 
-        public TrimExpState(Joins joins, ExpState valueState,
-            ExpState charState) {
+        public TrimExpState(Joins joins, ExpState valueState, ExpState charState) {
             super(joins);
             this.valueState = valueState;
             this.charState = charState;
@@ -113,14 +108,12 @@ public class Trim
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         TrimExpState tstate = (TrimExpState) state;
         _val.selectColumns(sel, ctx, tstate.valueState, true);
         _trimChar.selectColumns(sel, ctx, tstate.charState, true);
@@ -132,8 +125,7 @@ public class Trim
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -145,15 +137,12 @@ public class Trim
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         TrimExpState tstate = (TrimExpState) state;
         _val.calculateValue(sel, ctx, tstate.valueState, null, null);
         _trimChar.calculateValue(sel, ctx, tstate.charState, null, null);
@@ -172,8 +161,7 @@ public class Trim
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         DBDictionary dict = ctx.store.getDBDictionary();
         String func;
         if (_where == null) {
@@ -190,37 +178,44 @@ public class Trim
 
         int fromPart = func.indexOf("{0}");
         int charPart = func.indexOf("{1}");
-        if (charPart == -1)
+        if (charPart == -1) {
             charPart = func.length();
+        }
         String part1 = func.substring(0, Math.min(fromPart, charPart));
-        String part2 = func.substring(Math.min(fromPart, charPart) + 3,
-            Math.max(fromPart, charPart));
+        String part2 = func.substring(Math.min(fromPart, charPart) + 3, Math.max(fromPart, charPart));
         String part3 = null;
-        if (charPart != func.length())
+        if (charPart != func.length()) {
             part3 = func.substring(Math.max(fromPart, charPart) + 3);
+        }
 
         TrimExpState tstate = (TrimExpState) state;
         sql.append(part1);
-        if (fromPart < charPart)
+        if (fromPart < charPart) {
             _val.appendTo(sel, ctx, tstate.valueState, sql, 0);
-        else
+        } else {
             _trimChar.appendTo(sel, ctx, tstate.charState, sql, 0);
+        }
         sql.append(part2);
 
         if (charPart != func.length()) {
-            if (fromPart > charPart)
+            if (fromPart > charPart) {
                 _val.appendTo(sel, ctx, tstate.valueState, sql, 0);
-            else
+            } else {
                 _trimChar.appendTo(sel, ctx, tstate.charState, sql, 0);
+            }
             sql.append(part3);
         } else {
             // since the trim statement did not specify the token for
             // where to specify the trim char (denoted by "{1}"),
             // we do not have the ability to trim off non-whitespace
             // characters; throw an exception when we attempt to do so
-            if (!(_trimChar instanceof Const) || String.valueOf(((Const)
-                _trimChar).getValue(ctx,tstate.charState)).trim().length() != 0)
+            if (!(_trimChar instanceof Const)
+                    || String.valueOf(((Const) _trimChar).getValue(ctx, tstate.charState))
+                                    .trim()
+                                    .length()
+                            != 0) {
                 dict.assertSupport(false, "TrimNonWhitespaceCharacters");
+            }
         }
     }
 
@@ -237,4 +232,3 @@ public class Trim
         return Val.TRIM_VAL;
     }
 }
-

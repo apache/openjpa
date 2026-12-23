@@ -32,16 +32,20 @@ import org.junit.jupiter.api.Test;
 class TestPUDefaultCascadePersist extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PUDEntityA01.class, PUDEntityA02.class, PUDEntityAE01.class, PUDEntityB.class,
-            AnEmbeddable.class, EmbeddableWithRelationships.class,
-            CLEAR_TABLES);
+        super.setUp(
+                PUDEntityA01.class,
+                PUDEntityA02.class,
+                PUDEntityAE01.class,
+                PUDEntityB.class,
+                AnEmbeddable.class,
+                EmbeddableWithRelationships.class,
+                CLEAR_TABLES);
     }
 
     @Override
     protected String getPersistenceUnitName() {
         return "TestPUDefaultCascadePersist";
     }
-
 
     @AfterEach
     public void tearDown() throws Exception {
@@ -73,7 +77,6 @@ class TestPUDefaultCascadePersist extends SingleEMFTestCase {
             }
             em.close();
         }
-
 
         em = emf.createEntityManager();
 
@@ -204,7 +207,6 @@ class TestPUDefaultCascadePersist extends SingleEMFTestCase {
             }
         }
     }
-
 
     @Test
     void pUDefaultCascadePersistOverM2MWithEmbed() {
@@ -362,7 +364,6 @@ class TestPUDefaultCascadePersist extends SingleEMFTestCase {
         }
     }
 
-
     @Test
     void pUDefaultCascadePersistOverM2MEmbbedRel() {
         EntityManager em = emf.createEntityManager();
@@ -518,6 +519,4 @@ class TestPUDefaultCascadePersist extends SingleEMFTestCase {
             }
         }
     }
-
-
 }

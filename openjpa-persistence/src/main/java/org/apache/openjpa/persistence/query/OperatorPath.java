@@ -27,41 +27,40 @@ import org.apache.openjpa.util.InternalException;
  *
  */
 public class OperatorPath extends AbstractDomainObject {
-    
+
     private static final long serialVersionUID = 1L;
 
     public OperatorPath(AbstractDomainObject operand, PathOperator operator) {
-		super(operand.getOwner(), operand, operator, null);
-	}
+        super(operand.getOwner(), operand, operator, null);
+    }
 
-	@Override
-	public Class getLastSegment() {
-		throw new InternalException();
-	}
+    @Override
+    public Class getLastSegment() {
+        throw new InternalException();
+    }
 
-	@Override
-	public String getAliasHint(AliasContext ctx) {
-		return getParent().getAliasHint(ctx);
-	}
+    @Override
+    public String getAliasHint(AliasContext ctx) {
+        return getParent().getAliasHint(ctx);
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
+    @Override
+    public String asProjection(AliasContext ctx) {
         return getOperator() + "(" + getParent().asProjection(ctx) + ")";
-	}
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
+    @Override
+    public String asExpression(AliasContext ctx) {
         return getOperator() + "(" + getParent().asExpression(ctx) + ")";
-	}
+    }
 
-	@Override
-	public String asJoinable(AliasContext ctx) {
-		throw new UnsupportedOperationException();
-	}
+    @Override
+    public String asJoinable(AliasContext ctx) {
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return getOperator() + "(" + getParent().toString() + ")";
-	}
-
+        return getOperator() + "(" + getParent().toString() + ")";
+    }
 }

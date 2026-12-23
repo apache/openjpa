@@ -26,10 +26,7 @@ import jakarta.persistence.NamedEntityGraphs;
 import jakarta.persistence.Table;
 
 @NamedEntityGraphs({
-    @NamedEntityGraph(attributeNodes = {
-        @NamedAttributeNode("firstName"),
-        @NamedAttributeNode(value = "lastName")
-    })
+    @NamedEntityGraph(attributeNodes = {@NamedAttributeNode("firstName"), @NamedAttributeNode(value = "lastName")})
 })
 @Entity
 @Table(name = "EG_EMPLOYEE2")
@@ -44,12 +41,35 @@ public class EGEmployee2 {
 
     private float salary;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-    public float getSalary() { return salary; }
-    public void setSalary(float salary) { this.salary = salary; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public float getSalary() {
+        return salary;
+    }
+
+    public void setSalary(float salary) {
+        this.salary = salary;
+    }
 }

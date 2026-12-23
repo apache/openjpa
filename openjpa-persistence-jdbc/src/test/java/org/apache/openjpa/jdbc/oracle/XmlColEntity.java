@@ -36,7 +36,8 @@ public class XmlColEntity {
     @Column(name = "VERSION")
     private int version;
 
-    @Lob @Basic
+    @Lob
+    @Basic
     @Column(name = "XMLCOLUMN")
     private String xmlColumn;
 

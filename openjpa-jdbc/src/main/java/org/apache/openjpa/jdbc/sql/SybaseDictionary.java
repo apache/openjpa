@@ -59,11 +59,9 @@ import org.apache.openjpa.util.StoreException;
  *  A good Sybase type reference is can be found <a
  * href="http://www.ispirer.com/doc/sqlways36/sybase/syb_dtypes.html">here</a>.
  */
-public class SybaseDictionary
-    extends AbstractSQLServerDictionary {
+public class SybaseDictionary extends AbstractSQLServerDictionary {
 
-    private static Localizer _loc = Localizer.forPackage
-        (SybaseDictionary.class);
+    private static Localizer _loc = Localizer.forPackage(SybaseDictionary.class);
 
     public static String RIGHT_TRUNCATION_ON_SQL = "set string_rtruncation on";
     public static String NUMERIC_TRUNCATION_OFF_SQL = "set arithabort numeric_truncation off";
@@ -114,36 +112,126 @@ public class SybaseDictionary
         requiresConditionForCrossJoin = true;
 
         // these tables should not be reflected on
-        systemTableSet.addAll(Arrays.asList(new String[]{
-            "IJDBC_FUNCTION_ESCAPES", "JDBC_FUNCTION_ESCAPES",
-            "SPT_IJDBC_CONVERSION", "SPT_IJDBC_MDA", "SPT_IJDBC_TABLE_TYPES",
-            "SPT_JDBC_CONVERSION", "SPT_JDBC_TABLE_TYPES", "SPT_JTEXT",
-            "SPT_LIMIT_TYPES", "SPT_MDA", "SPT_MONITOR", "SPT_VALUES",
+        systemTableSet.addAll(Arrays.asList(new String[] {
+            "IJDBC_FUNCTION_ESCAPES",
+            "JDBC_FUNCTION_ESCAPES",
+            "SPT_IJDBC_CONVERSION",
+            "SPT_IJDBC_MDA",
+            "SPT_IJDBC_TABLE_TYPES",
+            "SPT_JDBC_CONVERSION",
+            "SPT_JDBC_TABLE_TYPES",
+            "SPT_JTEXT",
+            "SPT_LIMIT_TYPES",
+            "SPT_MDA",
+            "SPT_MONITOR",
+            "SPT_VALUES",
             "SYBLICENSESLOG",
         }));
 
         // reserved words specified at:
         // http://manuals.sybase.com/onlinebooks/group-as/asg1250e/refman/@Generic__BookTextView/26603
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "ARITH_OVERFLOW", "BREAK", "BROWSE", "BULK", "CHAR_CONVERT",
-            "CHECKPOINT", "CLUSTERED", "COMPUTE", "CONFIRM", "CONTROLROW",
-            "DATABASE", "DBCC", "DETERMINISTIC", "DISK DISTINCT", "DUMMY",
-            "DUMP", "ENDTRAN", "ERRLVL", "ERRORDATA", "ERROREXIT", "EXCLUSIVE",
-            "EXIT", "EXP_ROW_SIZE", "FILLFACTOR", "FUNC", "FUNCTION",
-            "HOLDLOCK", "IDENTITY_GAP", "IDENTITY_INSERT", "IDENTITY_START",
-            "IF", "INDEX", "INOUT", "INSTALL", "INTERSECT", "JAR", "KILL",
-            "LINENO", "LOAD", "LOCK", "MAX_ROWS_PER_PAGE", "MIRROR",
-            "MIRROREXIT", "MODIFY", "NEW", "NOHOLDLOCK", "NONCLUSTERED",
-            "NUMERIC_TRUNCATION", "OFF", "OFFSETS", "ONCE", "ONLINE", "OUT",
-            "OVER", "PARTITION", "PERM", "PERMANENT", "PLAN", "PRINT", "PROC",
-            "PROCESSEXIT", "PROXY_TABLE", "QUIESCE", "RAISERROR", "READ",
-            "READPAST", "READTEXT", "RECONFIGURE", "REFERENCES REMOVE", "REORG",
-            "REPLACE", "REPLICATION", "RESERVEPAGEGAP", "RETURN", "RETURNS",
-            "ROLE", "ROWCOUNT", "RULE", "SAVE", "SETUSER", "SHARED",
-            "SHUTDOWN", "SOME", "STATISTICS", "STRINGSIZE", "STRIPE",
-            "SYB_IDENTITY", "SYB_RESTREE", "SYB_TERMINATE", "TEMP", "TEXTSIZE",
-            "TRAN", "TRIGGER", "TRUNCATE", "TSEQUAL", "UNPARTITION", "USE",
-            "USER_OPTION", "WAITFOR", "WHILE", "WRITETEXT",
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "ARITH_OVERFLOW",
+            "BREAK",
+            "BROWSE",
+            "BULK",
+            "CHAR_CONVERT",
+            "CHECKPOINT",
+            "CLUSTERED",
+            "COMPUTE",
+            "CONFIRM",
+            "CONTROLROW",
+            "DATABASE",
+            "DBCC",
+            "DETERMINISTIC",
+            "DISK DISTINCT",
+            "DUMMY",
+            "DUMP",
+            "ENDTRAN",
+            "ERRLVL",
+            "ERRORDATA",
+            "ERROREXIT",
+            "EXCLUSIVE",
+            "EXIT",
+            "EXP_ROW_SIZE",
+            "FILLFACTOR",
+            "FUNC",
+            "FUNCTION",
+            "HOLDLOCK",
+            "IDENTITY_GAP",
+            "IDENTITY_INSERT",
+            "IDENTITY_START",
+            "IF",
+            "INDEX",
+            "INOUT",
+            "INSTALL",
+            "INTERSECT",
+            "JAR",
+            "KILL",
+            "LINENO",
+            "LOAD",
+            "LOCK",
+            "MAX_ROWS_PER_PAGE",
+            "MIRROR",
+            "MIRROREXIT",
+            "MODIFY",
+            "NEW",
+            "NOHOLDLOCK",
+            "NONCLUSTERED",
+            "NUMERIC_TRUNCATION",
+            "OFF",
+            "OFFSETS",
+            "ONCE",
+            "ONLINE",
+            "OUT",
+            "OVER",
+            "PARTITION",
+            "PERM",
+            "PERMANENT",
+            "PLAN",
+            "PRINT",
+            "PROC",
+            "PROCESSEXIT",
+            "PROXY_TABLE",
+            "QUIESCE",
+            "RAISERROR",
+            "READ",
+            "READPAST",
+            "READTEXT",
+            "RECONFIGURE",
+            "REFERENCES REMOVE",
+            "REORG",
+            "REPLACE",
+            "REPLICATION",
+            "RESERVEPAGEGAP",
+            "RETURN",
+            "RETURNS",
+            "ROLE",
+            "ROWCOUNT",
+            "RULE",
+            "SAVE",
+            "SETUSER",
+            "SHARED",
+            "SHUTDOWN",
+            "SOME",
+            "STATISTICS",
+            "STRINGSIZE",
+            "STRIPE",
+            "SYB_IDENTITY",
+            "SYB_RESTREE",
+            "SYB_TERMINATE",
+            "TEMP",
+            "TEXTSIZE",
+            "TRAN",
+            "TRIGGER",
+            "TRUNCATE",
+            "TSEQUAL",
+            "UNPARTITION",
+            "USE",
+            "USER_OPTION",
+            "WAITFOR",
+            "WHILE",
+            "WRITETEXT",
         }));
 
         // Sybase does not allow reserved words to be used as column names.
@@ -175,9 +263,7 @@ public class SybaseDictionary
     }
 
     @Override
-    public void setBigInteger(PreparedStatement stmnt, int idx, BigInteger val,
-        Column col)
-        throws SQLException {
+    public void setBigInteger(PreparedStatement stmnt, int idx, BigInteger val, Column col) throws SQLException {
         // setBigDecimal doesn't work here: in one case, a stored value
         // of 7799438514924349440 turns into 7799438514924349400
         // setObject gets around this in the Sybase JDBC drivers
@@ -186,12 +272,12 @@ public class SybaseDictionary
 
     @Override
     public String[] getCreateTableSQL(Table table) {
-        if (!createIdentityColumn)
+        if (!createIdentityColumn) {
             return super.getCreateTableSQL(table);
+        }
 
         StringBuilder buf = new StringBuilder();
-        buf.append("CREATE TABLE ").append(getFullName(table, false)).
-            append(" (");
+        buf.append("CREATE TABLE ").append(getFullName(table, false)).append(" (");
 
         Column[] cols = table.getColumns();
 
@@ -204,10 +290,10 @@ public class SybaseDictionary
             }
 
             // The column may exist if dropping and recreating a table.
-            if(cols[i].getIdentifier().getName().equals(identityColumnName)) {
-                hasIdentity=true;
+            if (cols[i].getIdentifier().getName().equals(identityColumnName)) {
+                hasIdentity = true;
                 // column type may be lost when recreating - reset to NUMERIC
-                if(cols[i].getType() != Types.NUMERIC) { // should check if compatible
+                if (cols[i].getType() != Types.NUMERIC) { // should check if compatible
                     cols[i].setType(Types.NUMERIC);
                 }
             }
@@ -217,20 +303,22 @@ public class SybaseDictionary
         }
 
         // add an identity column if we do not already have one
-        if (!hasIdentity)
-            buf.append(", ").append(identityColumnName).
-                append(" NUMERIC IDENTITY UNIQUE");
+        if (!hasIdentity) {
+            buf.append(", ").append(identityColumnName).append(" NUMERIC IDENTITY UNIQUE");
+        }
 
         PrimaryKey pk = table.getPrimaryKey();
-        if (pk != null)
+        if (pk != null) {
             buf.append(", ").append(getPrimaryKeyConstraintSQL(pk));
+        }
 
         Unique[] unqs = table.getUniques();
         String unqStr;
         for (Unique unq : unqs) {
             unqStr = getUniqueConstraintSQL(unq);
-            if (unqStr != null)
+            if (unqStr != null) {
                 buf.append(", ").append(unqStr);
+            }
         }
 
         for (String check : getCheckConstraintSQL(table)) {
@@ -241,7 +329,7 @@ public class SybaseDictionary
         if (!StringUtil.isEmpty(table.getOptions())) {
             buf.append(" ").append(table.getOptions());
         }
-        return new String[]{ buf.toString() };
+        return new String[] {buf.toString()};
     }
 
     @Override
@@ -253,15 +341,17 @@ public class SybaseDictionary
         // can't add constraints to a column we're adding after table
         // creation, cause some data might already be inserted
         if (!alter) {
-            if (col.getDefaultString() != null && !col.isAutoAssigned())
+            if (col.getDefaultString() != null && !col.isAutoAssigned()) {
                 buf.append(" DEFAULT ").append(col.getDefaultString());
-            if (col.isAutoAssigned())
+            }
+            if (col.isAutoAssigned()) {
                 buf.append(" IDENTITY");
+            }
         }
 
-        if (col.isNotNull())
+        if (col.isNotNull()) {
             buf.append(" NOT NULL");
-        else if (!col.isPrimaryKey()) {
+        } else if (!col.isPrimaryKey()) {
             // sybase forces you to explicitly specify that
             // you will allow NULL values
             buf.append(" NULL");
@@ -274,8 +364,8 @@ public class SybaseDictionary
     public String[] getDropColumnSQL(Column column) {
         // Sybase uses "ALTER TABLE DROP <COLUMN_NAME>" rather than the
         // usual "ALTER TABLE DROP COLUMN <COLUMN_NAME>"
-        return new String[]{ "ALTER TABLE "
-            + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column) };
+        return new String[] {"ALTER TABLE " + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column)
+        };
     }
 
     @Override
@@ -285,9 +375,11 @@ public class SybaseDictionary
         // dynamic schema factory, where getting a column by name creates
         // that column
         Column[] cols = table.getColumns();
-        for (Column col : cols)
-            if (identityColumnName.equalsIgnoreCase(col.getIdentifier().getName()))
+        for (Column col : cols) {
+            if (identityColumnName.equalsIgnoreCase(col.getIdentifier().getName())) {
                 col.ref();
+            }
+        }
     }
 
     @Override
@@ -297,24 +389,22 @@ public class SybaseDictionary
         // warn about jdbc compliant flag
         String url = conf.getConnectionURL();
         if (!StringUtil.isEmpty(url)
-            && url.toLowerCase(Locale.ENGLISH).indexOf("jdbc:sybase:tds") != -1
-            && url.toLowerCase(Locale.ENGLISH).indexOf("be_as_jdbc_compliant_as_possible=")
-            == -1) {
+                && url.toLowerCase(Locale.ENGLISH).indexOf("jdbc:sybase:tds") != -1
+                && url.toLowerCase(Locale.ENGLISH).indexOf("be_as_jdbc_compliant_as_possible=") == -1) {
             log.warn(_loc.get("sybase-compliance", url));
         }
     }
 
     @Override
-    public Connection decorate(Connection conn)
-        throws SQLException {
+    public Connection decorate(Connection conn) throws SQLException {
         conn = super.decorate(conn);
         Connection savedConn = conn;
 
-//        if(ignoreConnectionSetup) {
-//            if(conn instanceof DelegatingConnection) {
-//                conn = ((DelegatingConnection)conn).getInnermostDelegate();
-//            }
-//        }
+        //        if(ignoreConnectionSetup) {
+        //            if(conn instanceof DelegatingConnection) {
+        //                conn = ((DelegatingConnection)conn).getInnermostDelegate();
+        //            }
+        //        }
 
         // In order for Sybase to raise the truncation exception when the
         // string length is greater than the column length for Char, VarChar,
@@ -336,7 +426,6 @@ public class SybaseDictionary
             stmnt.close();
         }
 
-
         return new SybaseConnection(savedConn);
     }
 
@@ -347,8 +436,7 @@ public class SybaseDictionary
     protected String getStringFromResultSet(ResultSet rs, String jdbcName, String sybaseName) throws SQLException {
         try {
             return rs.getString(jdbcName);
-        }
-        catch(SQLException sqle) {
+        } catch (SQLException sqle) {
             // if the generic JDBC identifier isn't found an SQLException will be thrown
             // try the Sybase specific id
             return rs.getString(sybaseName);
@@ -361,8 +449,7 @@ public class SybaseDictionary
     protected boolean getBooleanFromResultSet(ResultSet rs, String jdbcName, String sybaseName) throws SQLException {
         try {
             return rs.getBoolean(jdbcName);
-        }
-        catch(SQLException sqle) {
+        } catch (SQLException sqle) {
             // if the generic JDBC identifier isn't found an SQLException will be thrown
             // try the Sybase specific id
             return rs.getBoolean(sybaseName);
@@ -373,17 +460,16 @@ public class SybaseDictionary
      * Create a new primary key from the information in the schema metadata.
      */
     @Override
-    protected PrimaryKey newPrimaryKey(ResultSet pkMeta)
-        throws SQLException {
+    protected PrimaryKey newPrimaryKey(ResultSet pkMeta) throws SQLException {
         PrimaryKey pk = new PrimaryKey();
-        pk.setSchemaIdentifier(fromDBName(getStringFromResultSet(pkMeta, "TABLE_SCHEM", "table_owner"),
-            DBIdentifierType.SCHEMA));
-        pk.setTableIdentifier(fromDBName(getStringFromResultSet(pkMeta, "TABLE_NAME", "table_name"),
-            DBIdentifierType.TABLE));
-        pk.setColumnIdentifier(fromDBName(getStringFromResultSet(pkMeta, "COLUMN_NAME", "column_name"),
-            DBIdentifierType.COLUMN));
-        pk.setIdentifier(fromDBName(getStringFromResultSet(pkMeta, "PK_NAME", "index_name"),
-            DBIdentifierType.CONSTRAINT));
+        pk.setSchemaIdentifier(
+                fromDBName(getStringFromResultSet(pkMeta, "TABLE_SCHEM", "table_owner"), DBIdentifierType.SCHEMA));
+        pk.setTableIdentifier(
+                fromDBName(getStringFromResultSet(pkMeta, "TABLE_NAME", "table_name"), DBIdentifierType.TABLE));
+        pk.setColumnIdentifier(
+                fromDBName(getStringFromResultSet(pkMeta, "COLUMN_NAME", "column_name"), DBIdentifierType.COLUMN));
+        pk.setIdentifier(
+                fromDBName(getStringFromResultSet(pkMeta, "PK_NAME", "index_name"), DBIdentifierType.CONSTRAINT));
         return pk;
     }
 
@@ -391,17 +477,16 @@ public class SybaseDictionary
      * Create a new index from the information in the index metadata.
      */
     @Override
-    protected Index newIndex(ResultSet idxMeta)
-        throws SQLException {
+    protected Index newIndex(ResultSet idxMeta) throws SQLException {
         Index idx = new Index();
-        idx.setSchemaIdentifier(fromDBName(getStringFromResultSet(idxMeta, "TABLE_SCHEM", "table_owner"),
-            DBIdentifierType.SCHEMA));
-        idx.setTableIdentifier(fromDBName(getStringFromResultSet(idxMeta, "TABLE_NAME", "table_name"),
-            DBIdentifierType.TABLE));
-        idx.setColumnIdentifier(fromDBName(getStringFromResultSet(idxMeta, "COLUMN_NAME", "column_name"),
-            DBIdentifierType.COLUMN));
-        idx.setIdentifier(fromDBName(getStringFromResultSet(idxMeta, "INDEX_NAME", "index_name"),
-            DBIdentifierType.INDEX));
+        idx.setSchemaIdentifier(
+                fromDBName(getStringFromResultSet(idxMeta, "TABLE_SCHEM", "table_owner"), DBIdentifierType.SCHEMA));
+        idx.setTableIdentifier(
+                fromDBName(getStringFromResultSet(idxMeta, "TABLE_NAME", "table_name"), DBIdentifierType.TABLE));
+        idx.setColumnIdentifier(
+                fromDBName(getStringFromResultSet(idxMeta, "COLUMN_NAME", "column_name"), DBIdentifierType.COLUMN));
+        idx.setIdentifier(
+                fromDBName(getStringFromResultSet(idxMeta, "INDEX_NAME", "index_name"), DBIdentifierType.INDEX));
         idx.setUnique(!getBooleanFromResultSet(idxMeta, "NON_UNIQUE", "non_unique"));
         return idx;
     }
@@ -410,7 +495,7 @@ public class SybaseDictionary
     public boolean isFatalException(int subtype, SQLException ex) {
         if (subtype == StoreException.LOCK) {
             SQLException next = ex.getNextException();
-            if("JZ0TO".equals(next.getSQLState())) {
+            if ("JZ0TO".equals(next.getSQLState())) {
                 return false; // query timeout
             }
         }
@@ -422,8 +507,7 @@ public class SybaseDictionary
      * which takes a very long time with the Sybase Connection (and
      * which we frequently invoke).
      */
-    protected static class SybaseConnection
-        extends DelegatingConnection {
+    protected static class SybaseConnection extends DelegatingConnection {
 
         private String _catalog = null;
 
@@ -432,16 +516,15 @@ public class SybaseDictionary
         }
 
         @Override
-        public String getCatalog()
-            throws SQLException {
-            if (_catalog == null)
+        public String getCatalog() throws SQLException {
+            if (_catalog == null) {
                 _catalog = super.getCatalog();
+            }
             return _catalog;
         }
 
         @Override
-        public void setAutoCommit(boolean autocommit)
-            throws SQLException {
+        public void setAutoCommit(boolean autocommit) throws SQLException {
             // the sybase jdbc driver demands that the Connection always
             // be rolled back before autocommit status changes. Failure to
             // do so will yield "SET CHAINED command not allowed within
@@ -451,18 +534,19 @@ public class SybaseDictionary
             } catch (SQLException e) {
                 // failed for some reason: try rolling back and then
                 // setting autocommit again.
-                if (autocommit)
+                if (autocommit) {
                     super.commit();
-                else
+                } else {
                     super.rollback();
+                }
                 super.setAutoCommit(autocommit);
             }
         }
     }
 
     @Override
-    public String getIsNullSQL(String colAlias, int colType)  {
-        switch(colType) {
+    public String getIsNullSQL(String colAlias, int colType) {
+        switch (colType) {
             case Types.BLOB:
             case Types.CLOB:
                 return String.format("datalength(%s) = 0", colAlias);
@@ -472,7 +556,7 @@ public class SybaseDictionary
 
     @Override
     public String getIsNotNullSQL(String colAlias, int colType) {
-        switch(colType) {
+        switch (colType) {
             case Types.BLOB:
             case Types.CLOB:
                 return String.format("datalength(%s) != 0", colAlias);
@@ -486,15 +570,15 @@ public class SybaseDictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("(CHARINDEX(");
         find.appendTo(buf);
         buf.append(", ");
-        if (start != null)
+        if (start != null) {
             substring(buf, str, start, null);
-        else
+        } else {
             str.appendTo(buf);
+        }
         buf.append(")");
         if (start != null) {
             buf.append(" - 1 + ");

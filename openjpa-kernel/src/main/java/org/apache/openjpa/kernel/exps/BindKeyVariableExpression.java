@@ -26,10 +26,8 @@ import java.util.Map;
  *
  * @author Abe White
  */
-class BindKeyVariableExpression
-    extends BindVariableExpression {
+class BindKeyVariableExpression extends BindVariableExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -48,4 +46,3 @@ class BindKeyVariableExpression
         return (map == null) ? null : map.keySet();
     }
 }
-

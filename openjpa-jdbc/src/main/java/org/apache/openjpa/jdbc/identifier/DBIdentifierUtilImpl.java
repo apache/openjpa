@@ -36,21 +36,19 @@ import org.apache.openjpa.lib.identifier.IdentifierUtil;
 import org.apache.openjpa.lib.identifier.IdentifierUtilImpl;
 import org.apache.openjpa.lib.util.StringUtil;
 
-public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdentifierUtil,
-    Configurable {
+public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdentifierUtil, Configurable {
 
     private JDBCConfiguration _conf = null;
 
-    public DBIdentifierUtilImpl() {
-    }
+    public DBIdentifierUtilImpl() {}
 
     public DBIdentifierUtilImpl(IdentifierConfiguration config) {
         super(config);
     }
 
     @Override
-    public DBIdentifier getValidColumnIdentifier(DBIdentifier name, Table table,
-        int maxLen, boolean checkForUniqueness) {
+    public DBIdentifier getValidColumnIdentifier(
+            DBIdentifier name, Table table, int maxLen, boolean checkForUniqueness) {
         if (DBIdentifier.isNull(name)) {
             return name;
         }
@@ -72,10 +70,8 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         maxLen = getMaxLen(rule, name, maxLen);
 
         DBIdentifier sName = makeName(rule, name, table, "F");
-        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(),
-            maxLen, true);
+        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(), maxLen, true);
     }
-
 
     @Override
     public DBIdentifier getValidUniqueIdentifier(DBIdentifier name, Table table, int maxLen) {
@@ -87,8 +83,7 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         maxLen = getMaxLen(rule, name, maxLen);
 
         DBIdentifier sName = makeName(rule, name, table, "U");
-        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(),
-            maxLen, true);
+        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(), maxLen, true);
     }
 
     @Override
@@ -101,8 +96,7 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         maxLen = getMaxLen(rule, name, maxLen);
 
         DBIdentifier sName = makeName(rule, name, table, "I");
-        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(),
-            maxLen, true);
+        return makeIdentifierValid(sName, table.getSchema().getSchemaGroup(), maxLen, true);
     }
 
     @Override
@@ -129,13 +123,11 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
 
         DBIdentifier sName = makeName(rule, name, null);
 
-        return makeIdentifierValid(sName, schema.getSchemaGroup(),
-            maxLen, true);
+        return makeIdentifierValid(sName, schema.getSchemaGroup(), maxLen, true);
     }
 
     @Override
-    public DBIdentifier makeNameValid(String name, NameSet set, int maxLen,
-        int nameType, boolean checkForUniqueness) {
+    public DBIdentifier makeNameValid(String name, NameSet set, int maxLen, int nameType, boolean checkForUniqueness) {
         DBIdentifierType id = DBIdentifierType.DEFAULT;
         switch (nameType) {
             case DBIdentifierUtil.TABLE:
@@ -152,8 +144,7 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
     }
 
     @Override
-    public DBIdentifier makeIdentifierValid(DBIdentifier sname, NameSet set, int maxLen,
-        boolean checkForUniqueness) {
+    public DBIdentifier makeIdentifierValid(DBIdentifier sname, NameSet set, int maxLen, boolean checkForUniqueness) {
         DBIdentifier validName = normalize(sname);
         String rule = sname.getType().name();
 
@@ -165,8 +156,9 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
             nameLen = validName.getName().length();
         }
         if (isReservedWord(rule, validName.getName())) {
-            if (nameLen == maxLen)
+            if (nameLen == maxLen) {
                 validName = DBIdentifier.truncate(validName, 1);
+            }
             validName = DBIdentifier.append(validName, "0");
             nameLen = validName.getName().length();
         }
@@ -177,14 +169,17 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
                 // for table names, we check for the table itself in case the
                 // name set is lazy about schema reflection
                 if (validName.getType() == DBIdentifierType.TABLE) {
-                    if (!((SchemaGroup) set).isKnownTable(QualifiedDBIdentifier.getPath(validName)))
+                    if (!((SchemaGroup) set).isKnownTable(QualifiedDBIdentifier.getPath(validName))) {
                         break;
+                    }
                 } else if (validName.getType() == DBIdentifierType.SEQUENCE) {
-                    if (!((SchemaGroup) set).isKnownSequence(QualifiedDBIdentifier.getPath(validName)))
+                    if (!((SchemaGroup) set).isKnownSequence(QualifiedDBIdentifier.getPath(validName))) {
                         break;
+                    }
                 } else {
-                    if (!set.isNameTaken(validName))
+                    if (!set.isNameTaken(validName)) {
                         break;
+                    }
                 }
 
                 // a single char for the version is probably enough, but might
@@ -192,8 +187,9 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
                 if (version > 1) {
                     validName = DBIdentifier.truncate(validName, chars);
                 }
-                if (version >= Math.pow(10, chars))
+                if (version >= Math.pow(10, chars)) {
                     chars++;
+                }
                 if (nameLen + chars > maxLen) {
                     validName = DBIdentifier.truncate(validName, nameLen + chars - maxLen);
                 }
@@ -205,12 +201,10 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         if (validName.isDelimited()) {
             String delimCase = getIdentifierConfiguration().getDelimitedCase();
             if (delimCase.equals(CASE_LOWER)) {
-                return DBIdentifier.toLower(validName,true);
-            }
-            else if (delimCase.equals(CASE_UPPER)) {
-                return DBIdentifier.toUpper(validName,true);
-            }
-            else {
+                return DBIdentifier.toLower(validName, true);
+            } else if (delimCase.equals(CASE_UPPER)) {
+                return DBIdentifier.toUpper(validName, true);
+            } else {
                 return validName;
             }
         }
@@ -244,13 +238,15 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
             // database metadata, is written as it is
             name = normalize(name);
         }
-        if (getIdentifierConfiguration().getSupportsDelimitedIdentifiers() && delimit
-            && getIdentifierConfiguration().delimitAll() && !name.isDelimited()) {
+        if (getIdentifierConfiguration().getSupportsDelimitedIdentifiers()
+                && delimit
+                && getIdentifierConfiguration().delimitAll()
+                && !name.isDelimited()) {
             return delimit(name, true);
         }
         String rule = name.getType().name();
         if (name instanceof QualifiedDBIdentifier) {
-            QualifiedDBIdentifier path = (QualifiedDBIdentifier)name;
+            QualifiedDBIdentifier path = (QualifiedDBIdentifier) name;
             return convertFull(Normalizer.getNamingConfiguration(), rule, path.getName());
         }
         return convert(Normalizer.getNamingConfiguration(), rule, name.getName());
@@ -284,8 +280,10 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         if (name == null) {
             return null;
         }
-        if (getIdentifierConfiguration().getSupportsDelimitedIdentifiers() && delimit &&
-            getIdentifierConfiguration().delimitAll() && !Normalizer.isDelimited(name)) {
+        if (getIdentifierConfiguration().getSupportsDelimitedIdentifiers()
+                && delimit
+                && getIdentifierConfiguration().delimitAll()
+                && !Normalizer.isDelimited(name)) {
             return delimit(rule, name, true);
         }
         return convert(Normalizer.getNamingConfiguration(), rule, name);
@@ -333,12 +331,12 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         }
 
         boolean delimit = !caseName.equals(name) || getIdentifierConfiguration().delimitAll();
-        return normalize(DBIdentifier.newIdentifier((delimit ? name : caseName), id, false, delimit,
-            !delimCase.equals(CASE_PRESERVE)));
+        return normalize(DBIdentifier.newIdentifier(
+                (delimit ? name : caseName), id, false, delimit, !delimCase.equals(CASE_PRESERVE)));
     }
 
     @Override
-    public DBIdentifier append(DBIdentifierType resultId, DBIdentifier...names) {
+    public DBIdentifier append(DBIdentifierType resultId, DBIdentifier... names) {
         if (names == null || names.length == 0) {
             return DBIdentifier.NULL;
         }
@@ -372,13 +370,11 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         // If this is a compound path, each item must be delimited
         // separately
         if (name instanceof QualifiedDBIdentifier) {
-            QualifiedDBIdentifier path = (QualifiedDBIdentifier)name;
+            QualifiedDBIdentifier path = (QualifiedDBIdentifier) name;
             // Make sure this is a qualified path before delimiting
             // separately
-            if (!((path.getType() == DBIdentifierType.COLUMN &&
-                  path.isUnqualifiedColumn()) ||
-                  (path.getType() != DBIdentifierType.COLUMN &&
-                   path.isUnqualifiedObject()))) {
+            if (!((path.getType() == DBIdentifierType.COLUMN && path.isUnqualifiedColumn())
+                    || (path.getType() != DBIdentifierType.COLUMN && path.isUnqualifiedObject()))) {
                 DBIdentifier[] names = QualifiedDBIdentifier.splitPath(name);
                 for (DBIdentifier dbIdentifier : names) {
                     DBIdentifier sName = dbIdentifier.getUnqualifiedName();
@@ -402,8 +398,11 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         DBIdentifier tname = col.getTableIdentifier();
         DBIdentifier cname = col.getIdentifier();
         int max = maxLen;
-        int extraChars = -max + tname.getName().length() + 1 // <tname> + '_'
-            + cname.getName().length() + 4; // <cname> + '_SEQ'
+        int extraChars = -max
+                + tname.getName().length()
+                + 1 // <tname> + '_'
+                + cname.getName().length()
+                + 4; // <cname> + '_SEQ'
         String tsname = tname.getName();
         if (extraChars > 0) {
             // this assumes that tname is longer than extraChars
@@ -418,19 +417,20 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
      */
     @Override
     public DBIdentifier convertSchemaCase(DBIdentifier name) {
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return DBIdentifier.NULL;
+        }
 
         name = normalize(name);
         DBIdentifier sName = name.clone();
         // Handle delimited string differently. Return unquoted name.
         String delimCase = getIdentifierConfiguration().getDelimitedCase();
-        if (/* getNamingConfiguration().delimitAll() || */ name.isDelimited()) {
+        if (
+        /* getNamingConfiguration().delimitAll() || */ name.isDelimited()) {
             if (CASE_UPPER.equals(delimCase)) {
-                sName = DBIdentifier.toUpper(sName,true);
-            }
-            else if (CASE_LOWER.equals(delimCase)) {
-                sName = DBIdentifier.toLower(sName,true);
+                sName = DBIdentifier.toUpper(sName, true);
+            } else if (CASE_LOWER.equals(delimCase)) {
+                sName = DBIdentifier.toLower(sName, true);
             }
 
             return DBIdentifier.removeDelimiters(sName);
@@ -438,10 +438,12 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         if (!getIdentifierConfiguration().delimitAll()) {
             // Not delimited, use the base schema case expected by the DB
             String schemaCase = getIdentifierConfiguration().getSchemaCase();
-            if (CASE_LOWER.equals(schemaCase))
+            if (CASE_LOWER.equals(schemaCase)) {
                 return DBIdentifier.toLower(sName);
-            if (CASE_PRESERVE.equals(schemaCase))
+            }
+            if (CASE_PRESERVE.equals(schemaCase)) {
                 return sName;
+            }
             return DBIdentifier.toUpper(sName);
         }
         return sName;
@@ -463,7 +465,8 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         }
         // Skip the the first name.  It is the alias (T0, T1, etc.)
         for (int i = 1; i < names.length; i++) {
-            names[i] = toDBName(getIdentifierConfiguration().getDefaultIdentifierRule().toString(), names[i], true);
+            names[i] = toDBName(
+                    getIdentifierConfiguration().getDefaultIdentifierRule().toString(), names[i], true);
         }
         return joinNames(getIdentifierConfiguration().getDefaultIdentifierRule(), names);
     }
@@ -474,9 +477,9 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         int len = Math.min(tableName.length(), 7);
 
         // Combine the names using the normalized configuration.
-        String str = combineNames(Normalizer.getNamingConfiguration(), rule,
-            new String[] { prefix == null ? "" : prefix,
-            shorten(tableName, len), sName.getName() });
+        String str = combineNames(Normalizer.getNamingConfiguration(), rule, new String[] {
+            prefix == null ? "" : prefix, shorten(tableName, len), sName.getName()
+        });
         sName.setName(str);
         return sName;
     }
@@ -497,7 +500,8 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
         }
         // Subtract delimiter length if name is delimited or will be delimited
         if (config.delimitAll() || name.isDelimited()) {
-            maxLen = maxLen - (config.getLeadingDelimiter().length() + config.getTrailingDelimiter().length());
+            maxLen -= (config.getLeadingDelimiter().length()
+                    + config.getTrailingDelimiter().length());
         }
 
         return maxLen;
@@ -527,6 +531,6 @@ public class DBIdentifierUtilImpl extends IdentifierUtilImpl implements DBIdenti
 
     @Override
     public void setConfiguration(Configuration conf) {
-        _conf = (JDBCConfiguration)conf;
+        _conf = (JDBCConfiguration) conf;
     }
 }

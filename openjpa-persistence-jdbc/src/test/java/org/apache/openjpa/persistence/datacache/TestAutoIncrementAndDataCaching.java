@@ -26,21 +26,17 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestAutoIncrementAndDataCaching
-    extends SingleEMFTestCase {
+class TestAutoIncrementAndDataCaching extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(IdentityIdClass.class, CLEAR_TABLES,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        setUp(IdentityIdClass.class, CLEAR_TABLES, "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
     }
 
     @Test
     void simpleDataCacheOperation() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         EntityManager em = emf.createEntityManager();
@@ -53,9 +49,8 @@ class TestAutoIncrementAndDataCaching
     @Test
     void accessIdBeforeCommit() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
         }
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();

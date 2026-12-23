@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Catalina Wei
  */
-public class WhenCondition
-    implements Exp {
+public class WhenCondition implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp;
     private final Val _val;
@@ -65,8 +63,7 @@ public class WhenCondition
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
 
         buf.append(" WHEN ");
@@ -74,12 +71,10 @@ public class WhenCondition
         _exp.appendTo(sel, ctx, bstate.state1, buf);
         buf.append(" THEN ");
         GeneralCaseExpression.appendResult(sel, ctx, bstate.state2, buf, _val);
-
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _exp.selectColumns(sel, ctx, bstate.state1, pks);
         _val.selectColumns(sel, ctx, bstate.state2, pks);
@@ -97,4 +92,3 @@ public class WhenCondition
         return Val.WHENCONDITION_VAL;
     }
 }
-

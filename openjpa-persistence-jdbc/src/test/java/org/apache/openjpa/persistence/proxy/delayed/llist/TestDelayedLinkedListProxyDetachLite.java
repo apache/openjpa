@@ -35,8 +35,7 @@ class TestDelayedLinkedListProxyDetachLite extends TestDelayedLinkedListProxy {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(
-                "openjpa.DetachState", "loaded(LiteAutoDetach=true,detachProxyFields=false)");
+        super.setUp("openjpa.DetachState", "loaded(LiteAutoDetach=true,detachProxyFields=false)");
     }
 
     /*
@@ -70,7 +69,7 @@ class TestDelayedLinkedListProxyDetachLite extends TestDelayedLinkedListProxy {
         // assert there was no select on the employee table
         assertNoneSQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         assertInstanceOf(DelayedLinkedListProxy.class, emps);
-        DelayedLinkedListProxy dep = (DelayedLinkedListProxy)emps;
+        DelayedLinkedListProxy dep = (DelayedLinkedListProxy) emps;
         dep.setDirectAccess(true);
         assertEquals(0, dep.size());
         dep.setDirectAccess(false);
@@ -79,13 +78,13 @@ class TestDelayedLinkedListProxyDetachLite extends TestDelayedLinkedListProxy {
         // occurred that the expected entities are returned.
         resetSQL();
         assertTrue(emps.contains(e));
-        e = getEmployee(emps,0);
+        e = getEmployee(emps, 0);
         assertAnySQLAnyOrder("SELECT .* DC_EMPLOYEE .*");
         resetSQL();
         assertEquals(1, emps.size());
         // Verify the delay load entity is detached
         assertInstanceOf(PersistenceCapable.class, e);
-        PersistenceCapable pc = (PersistenceCapable)e;
+        PersistenceCapable pc = (PersistenceCapable) e;
         // LiteAutoDetach
         assertNull(pc.pcGetStateManager());
         // verify a second SQL was not issued to get the size

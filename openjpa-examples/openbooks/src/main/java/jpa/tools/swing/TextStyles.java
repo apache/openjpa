@@ -27,6 +27,7 @@ import javax.swing.text.StyleContext;
 
 public class TextStyles {
     public static AttributeSet KEYS, VALUES;
+
     static {
         StyleContext ctx = StyleContext.getDefaultStyleContext();
         KEYS = ctx.addAttribute(SimpleAttributeSet.EMPTY, StyleConstants.Foreground, Color.BLUE);
@@ -40,5 +41,4 @@ public class TextStyles {
         VALUES = ctx.addAttribute(VALUES, StyleConstants.FontFamily, "Courier");
         VALUES = ctx.addAttribute(VALUES, StyleConstants.FontSize, 14);
     }
-
 }

@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -40,14 +39,15 @@ import jakarta.persistence.Version;
 @Entity
 public class Customer implements Serializable {
     private static final long serialVersionUID = 1L;
+
     @Id
     @GeneratedValue
     private long id;
+
     private String name;
     private String email;
 
-    public Customer() {
-    }
+    public Customer() {}
 
     public long getId() {
         return id;
@@ -87,5 +87,4 @@ public class Customer implements Serializable {
     public int getVersion() {
         return version;
     }
-
 }

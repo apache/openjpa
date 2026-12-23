@@ -39,8 +39,7 @@ public class UnenhancedProductEntity implements java.io.Serializable {
     private double price;
     private UnenhancedShelfLife shelfLife;
 
-    public UnenhancedProductEntity() {
-    }
+    public UnenhancedProductEntity() {}
 
     @Id
     @Column(name = "ID")

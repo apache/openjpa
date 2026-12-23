@@ -36,10 +36,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  * @author Paulo Cristovão Filho
  * @since 4.2.0
  */
-public class Replace
-    extends AbstractVal {
+public class Replace extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _orig;
     private final Val _subs;
@@ -54,17 +52,17 @@ public class Replace
         _subs = pattern;
         _repl = replacement;
     }
-    
+
     public Val getOriginal() {
-    	return _orig;
+        return _orig;
     }
-    
+
     public Val getPattern() {
-    	return _subs;
+        return _subs;
     }
-    
+
     public Val getReplacement() {
-    	return _repl;
+        return _repl;
     }
 
     @Override
@@ -78,15 +76,14 @@ public class Replace
     }
 
     @SuppressWarnings("rawtypes")
-	@Override
+    @Override
     public Class getType() {
         return String.class;
     }
 
     @SuppressWarnings("rawtypes")
-	@Override
-    public void setImplicitType(Class type) {
-    }
+    @Override
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
@@ -97,14 +94,12 @@ public class Replace
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         ReplaceExpState rstate = (ReplaceExpState) state;
         _orig.selectColumns(sel, ctx, rstate.orig, true);
         _subs.selectColumns(sel, ctx, rstate.subs, true);
@@ -117,8 +112,7 @@ public class Replace
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -130,15 +124,12 @@ public class Replace
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         ReplaceExpState rstate = (ReplaceExpState) state;
         _orig.calculateValue(sel, ctx, rstate.orig, null, null);
         _subs.calculateValue(sel, ctx, rstate.subs, null, null);
@@ -151,9 +142,8 @@ public class Replace
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
-    	ReplaceExpState rstate = (ReplaceExpState) state;
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
+        ReplaceExpState rstate = (ReplaceExpState) state;
         FilterValue str = new FilterValueImpl(sel, ctx, rstate.orig, _orig);
         FilterValue pat = new FilterValueImpl(sel, ctx, rstate.subs, _subs);
         FilterValue repl = new FilterValueImpl(sel, ctx, rstate.repl, _repl);
@@ -173,18 +163,17 @@ public class Replace
     public int getId() {
         return Val.REPLACE_VAL;
     }
-    
+
     private static class ReplaceExpState extends ExpState {
-    	private final ExpState orig;
-    	private final ExpState subs;
-    	private final ExpState repl;
-    	
-    	public ReplaceExpState(Joins joins, ExpState orig, ExpState subs, ExpState repl) {
-    		super(joins);
-    		this.orig = orig;
-    		this.subs = subs;
-    		this.repl = repl;
-    	}
+        private final ExpState orig;
+        private final ExpState subs;
+        private final ExpState repl;
+
+        public ReplaceExpState(Joins joins, ExpState orig, ExpState subs, ExpState repl) {
+            super(joins);
+            this.orig = orig;
+            this.subs = subs;
+            this.repl = repl;
+        }
     }
 }
-

@@ -27,8 +27,7 @@ import org.apache.openjpa.jdbc.schema.Table;
  *
  * @author Abe White
  */
-public class Join
-    implements Cloneable, JoinSyntaxes {
+public class Join implements Cloneable, JoinSyntaxes {
 
     public static final int TYPE_INNER = 0;
     public static final int TYPE_OUTER = 1;
@@ -51,8 +50,7 @@ public class Join
     /**
      * Constructor for inner and outer joins.
      */
-    Join(Table table1, int alias1, Table table2, int alias2, ForeignKey fk,
-        boolean inverse) {
+    Join(Table table1, int alias1, Table table2, int alias2, ForeignKey fk, boolean inverse) {
         _table1 = table1;
         _alias1 = alias1;
         _table2 = table2;
@@ -64,8 +62,7 @@ public class Join
     /**
      * Private default constructor.
      */
-    private Join() {
-    }
+    private Join() {}
 
     public int getType() {
         return _type;
@@ -165,29 +162,31 @@ public class Join
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof Join))
+        }
+        if (!(other instanceof Join)) {
             return false;
+        }
 
         Join j = (Join) other;
-        return (_alias1 == j._alias1 && _alias2 == j._alias2)
-            || (_alias1 == j._alias2 && _alias2 == j._alias1);
+        return (_alias1 == j._alias1 && _alias2 == j._alias2) || (_alias1 == j._alias2 && _alias2 == j._alias1);
     }
 
     @Override
     public String toString() {
         String typeString;
-        if (_type == TYPE_CROSS)
+        if (_type == TYPE_CROSS) {
             typeString = "cross";
-        else if (_type == TYPE_INNER)
+        } else if (_type == TYPE_INNER) {
             typeString = "inner";
-        else
+        } else {
             typeString = "outer";
-        if (_correlated)
+        }
+        if (_correlated) {
             typeString += " &";
-        return "<" + System.identityHashCode(this) + "> t"
-            + _alias1 + "->t" + _alias2 + " (" + typeString + ")";
+        }
+        return "<" + System.identityHashCode(this) + "> t" + _alias1 + "->t" + _alias2 + " (" + typeString + ")";
     }
 
     @Override
@@ -215,4 +214,3 @@ public class Join
         _isNotMyJoin = true;
     }
 }
-

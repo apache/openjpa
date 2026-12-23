@@ -35,8 +35,7 @@ import org.apache.openjpa.meta.FieldMetaData;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public interface FetchConfiguration
-    extends Serializable, Cloneable, LockLevels, LockScopes, QueryFlushModes {
+public interface FetchConfiguration extends Serializable, Cloneable, LockLevels, LockScopes, QueryFlushModes {
 
     /**
      * Constant to revert any setting back to its default value.
@@ -67,7 +66,6 @@ public interface FetchConfiguration
      * @see #requiresFetch
      */
     int FETCH_REF = 2;
-
 
     /**
      * Return the context associated with this configuration;
@@ -398,7 +396,7 @@ public interface FetchConfiguration
      * @param key the hint name
      * @since 0.4.0
      */
-    Object getHint (String key);
+    Object getHint(String key);
 
     /**
      * Get an immutable view of the currently active hints and their values.
@@ -408,17 +406,17 @@ public interface FetchConfiguration
      */
     Map<String, Object> getHints();
 
-	/**
-	 * Affirm if the given hint has been set in this receiver.
-	 *
-	 */
-	boolean isHintSet(String key);
+    /**
+     * Affirm if the given hint has been set in this receiver.
+     *
+     */
+    boolean isHintSet(String key);
 
-	/**
-	 * Affirm if the Fetch Plan currently matches the Persistence Unit's configured default.
-	 *
-	 */
-	boolean isDefaultPUFetchGroupConfigurationOnly();
+    /**
+     * Affirm if the Fetch Plan currently matches the Persistence Unit's configured default.
+     *
+     */
+    boolean isDefaultPUFetchGroupConfigurationOnly();
 
     /**
      * Root classes for recursive operations. This set is not thread safe.
@@ -494,8 +492,7 @@ public interface FetchConfiguration
      * @param fields the attributes this graph contributes to the fetch plan
      * @see #isInDefaultFetchGroup
      */
-    default void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {
-    }
+    default void setFetchGraphConstraint(Class<?> rootType, Set<String> paths, Set<String> fields) {}
 
     /**
      * Return false if we know that the object being fetched with this

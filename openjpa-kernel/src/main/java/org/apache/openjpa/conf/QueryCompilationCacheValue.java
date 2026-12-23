@@ -34,8 +34,7 @@ import org.apache.openjpa.util.CacheMap;
  * @author Abe White
  * @since 0.9.6 (also existed in prior versions of Kodo)
  */
-public class QueryCompilationCacheValue
-    extends PluginValue {
+public class QueryCompilationCacheValue extends PluginValue {
 
     public static final String[] ALIASES = {
         "true", CacheMap.class.getName(),
@@ -51,8 +50,7 @@ public class QueryCompilationCacheValue
     }
 
     @Override
-    public Object newInstance(String clsName, Class type,
-        Configuration conf, boolean fatal) {
+    public Object newInstance(String clsName, Class type, Configuration conf, boolean fatal) {
         // make sure map handles concurrency
         Map map;
 
@@ -68,17 +66,16 @@ public class QueryCompilationCacheValue
             // the ParseException (which is what we wrap the
             // ClassNotFoundException in) and try again, this time using
             // this class' ClassLoader.
-            map = (Map) super.newInstance(clsName,
-                QueryCompilationCacheValue.class, conf, fatal);
+            map = (Map) super.newInstance(clsName, QueryCompilationCacheValue.class, conf, fatal);
         } // the IllegalArgumentException (which is what we wrap the
 
-
-        if (map != null && !(map instanceof Hashtable)
-            && !(map instanceof CacheMap)
-            && !(map instanceof
-                    org.apache.openjpa.lib.util.concurrent.ConcurrentMap)
-            && !(map instanceof java.util.concurrent.ConcurrentMap))
+        if (map != null
+                && !(map instanceof Hashtable)
+                && !(map instanceof CacheMap)
+                && !(map instanceof org.apache.openjpa.lib.util.concurrent.ConcurrentMap)
+                && !(map instanceof java.util.concurrent.ConcurrentMap)) {
             map = Collections.synchronizedMap(map);
+        }
         return map;
-	}
+    }
 }

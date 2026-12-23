@@ -35,11 +35,8 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-public class Param
-    extends Const
-    implements Parameter {
+public class Param extends Const implements Parameter {
 
-    
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(Param.class);
     private final Object _key;
@@ -68,10 +65,10 @@ public class Param
     @Override
     public void setImplicitType(Class type) {
         _type = type;
-        _container = (getMetaData() == null || !ImplHelper.isManagedType(
-            getMetaData().getRepository().getConfiguration(), type))
-            && (Collection.class.isAssignableFrom(type)
-            || Map.class.isAssignableFrom(type));
+        _container = (getMetaData() == null
+                        || !ImplHelper.isManagedType(
+                                getMetaData().getRepository().getConfiguration(), type))
+                && (Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type));
     }
 
     public int getIndex() {
@@ -85,9 +82,12 @@ public class Param
 
     public ClassMapping getValueMetaData(ExpContext ctx) {
         Object[] params = ctx.params;
-        if (params[_idx] != null && params[_idx] instanceof Class)
-            return (ClassMapping) ctx.store.getConfiguration().getMetaDataRepositoryInstance().
-                getMetaData((Class) params[_idx], getClass().getClassLoader(), true);
+        if (params[_idx] != null && params[_idx] instanceof Class) {
+            return (ClassMapping) ctx.store
+                    .getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData((Class) params[_idx], getClass().getClassLoader(), true);
+        }
         return null;
     }
 
@@ -99,8 +99,7 @@ public class Param
     @Override
     public Object getValue(ExpContext ctx, ExpState state) {
         ParamExpState pstate = (ParamExpState) state;
-        return (pstate.discValue != null) ? pstate.discValue :
-            getValue(ctx.params);
+        return (pstate.discValue != null) ? pstate.discValue : getValue(ctx.params);
     }
 
     @Override
@@ -116,8 +115,7 @@ public class Param
     /**
      * Expression state.
      */
-    public static class ParamExpState
-        extends ConstExpState {
+    public static class ParamExpState extends ConstExpState {
 
         public Object sqlValue = null;
         public int otherLength = 1;
@@ -127,8 +125,7 @@ public class Param
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, other, otherState);
         Object val = getValue(ctx.params);
         ParamExpState pstate = (ParamExpState) state;
@@ -136,43 +133,45 @@ public class Param
             pstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState, val);
             pstate.otherLength = other.length(sel, ctx, otherState);
             if (other instanceof Type) {
-                pstate.mapping = ctx.store.getConfiguration().
-                    getMappingRepositoryInstance().getMapping((Class) val,
-                        ctx.store.getContext().getClassLoader(), true);
+                pstate.mapping = ctx.store
+                        .getConfiguration()
+                        .getMappingRepositoryInstance()
+                        .getMapping((Class) val, ctx.store.getContext().getClassLoader(), true);
                 pstate.disc = pstate.mapping.getDiscriminator();
                 pstate.discValue = pstate.disc.getValue() != null ? pstate.disc.getValue() : "1";
             }
         } else if (ImplHelper.isManageable(val)) {
-            ClassMapping mapping = ctx.store.getConfiguration().
-                getMappingRepositoryInstance().getMapping(val.getClass(),
-                ctx.store.getContext().getClassLoader(), true);
-            pstate.sqlValue = mapping.toDataStoreValue(val,
-                mapping.getPrimaryKeyColumns(), ctx.store);
+            ClassMapping mapping = ctx.store
+                    .getConfiguration()
+                    .getMappingRepositoryInstance()
+                    .getMapping(val.getClass(), ctx.store.getContext().getClassLoader(), true);
+            pstate.sqlValue = mapping.toDataStoreValue(val, mapping.getPrimaryKeyColumns(), ctx.store);
             pstate.otherLength = mapping.getPrimaryKeyColumns().length;
-        } else
+        } else {
             pstate.sqlValue = val;
+        }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ParamExpState pstate = (ParamExpState) state;
-        if (pstate.otherLength > 1)
-            sql.appendValue(((Object[]) pstate.sqlValue)[index],
-                pstate.getColumn(index), this);
-        else if (pstate.cols != null)
+        if (pstate.otherLength > 1) {
+            sql.appendValue(((Object[]) pstate.sqlValue)[index], pstate.getColumn(index), this);
+        } else if (pstate.cols != null) {
             sql.appendValue(pstate.sqlValue, pstate.getColumn(index), this);
-        else if (pstate.discValue != null)
+        } else if (pstate.discValue != null) {
             sql.appendValue(pstate.discValue);
-        else
+        } else {
             sql.appendValue(pstate.sqlValue, pstate.getColumn(index), this);
+        }
     }
 
     @Override
     public int length(Select sel, ExpContext ctx, ExpState state) {
         ParamExpState pstate = (ParamExpState) state;
-        if (getMetaData() == null || pstate.cols == null)
+        if (getMetaData() == null || pstate.cols == null) {
             return 1;
+        }
         return pstate.cols.length;
     }
 }

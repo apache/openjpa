@@ -48,8 +48,7 @@ import org.apache.openjpa.lib.util.SizedMap;
  * This class is based heavily on the HashMap class in the Java
  * collections package.
  */
-public class ConcurrentHashMap extends AbstractMap
-    implements ConcurrentMap, SizedMap, Cloneable, Serializable {
+public class ConcurrentHashMap extends AbstractMap implements ConcurrentMap, SizedMap, Cloneable, Serializable {
 
     /**
      * The default initial capacity - MUST be a power of two.
@@ -77,8 +76,9 @@ public class ConcurrentHashMap extends AbstractMap
 
     static {
         Random random = new Random();
-        for (int i = 0; i < RANDOMS.length; i++)
+        for (int i = 0; i < RANDOMS.length; i++) {
             RANDOMS[i] = random.nextDouble();
+        }
     }
 
     /**
@@ -126,19 +126,20 @@ public class ConcurrentHashMap extends AbstractMap
      */
     public ConcurrentHashMap(int initialCapacity, float loadFactor) {
         if (initialCapacity < 0) {
-            throw new IllegalArgumentException("Illegal initial capacity: " +
-                initialCapacity);
+            throw new IllegalArgumentException("Illegal initial capacity: " + initialCapacity);
         }
-        if (initialCapacity > MAXIMUM_CAPACITY)
+        if (initialCapacity > MAXIMUM_CAPACITY) {
             initialCapacity = MAXIMUM_CAPACITY;
+        }
         if (loadFactor <= 0 || loadFactor > 1) {
-            throw new IllegalArgumentException("Illegal load factor: " +
-                loadFactor);
+            throw new IllegalArgumentException("Illegal load factor: " + loadFactor);
         }
 
         // Find a power of 2 >= initialCapacity
         int capacity = 1;
-        while (capacity < initialCapacity) capacity <<= 1;
+        while (capacity < initialCapacity) {
+            capacity <<= 1;
+        }
 
         this.loadFactor = loadFactor;
         threshold = (int) (capacity * loadFactor);
@@ -174,8 +175,7 @@ public class ConcurrentHashMap extends AbstractMap
      * @throws NullPointerException if the specified map is null.
      */
     public ConcurrentHashMap(Map m) {
-        this(Math.max((int) (m.size() / DEFAULT_LOAD_FACTOR) + 1,
-            DEFAULT_INITIAL_CAPACITY), DEFAULT_LOAD_FACTOR);
+        this(Math.max((int) (m.size() / DEFAULT_LOAD_FACTOR) + 1, DEFAULT_INITIAL_CAPACITY), DEFAULT_LOAD_FACTOR);
         putAll(m);
     }
 
@@ -241,8 +241,9 @@ public class ConcurrentHashMap extends AbstractMap
     @Override
     public void setMaxSize(int maxSize) {
         this.maxSize = (maxSize < 0) ? Integer.MAX_VALUE : maxSize;
-        if (this.maxSize != Integer.MAX_VALUE)
+        if (this.maxSize != Integer.MAX_VALUE) {
             removeOverflow(this.maxSize);
+        }
     }
 
     @Override
@@ -251,8 +252,7 @@ public class ConcurrentHashMap extends AbstractMap
     }
 
     @Override
-    public void overflowRemoved(Object key, Object value) {
-    }
+    public void overflowRemoved(Object key, Object value) {}
 
     /**
      * Returns the number of key-value mappings in this map.
@@ -316,7 +316,9 @@ public class ConcurrentHashMap extends AbstractMap
         int hash = hash(k);
         Entry[] tab = table;
         for (Entry e = tab[hash & (tab.length - 1)]; e != null; e = e.next) {
-            if (e.hash == hash && eq(k, e.key)) return e;
+            if (e.hash == hash && eq(k, e.key)) {
+                return e;
+            }
         }
         return null;
     }
@@ -348,10 +350,13 @@ public class ConcurrentHashMap extends AbstractMap
                 }
             }
 
-            if (maxSize != Integer.MAX_VALUE)
+            if (maxSize != Integer.MAX_VALUE) {
                 removeOverflow(maxSize - 1);
+            }
             table[i] = createEntry(hash, k, value, table[i]);
-            if (size++ >= threshold) resize(2 * table.length);
+            if (size++ >= threshold) {
+                resize(2 * table.length);
+            }
         }
         return null;
     }
@@ -362,8 +367,9 @@ public class ConcurrentHashMap extends AbstractMap
     private void removeOverflow(int maxSize) {
         while (size > maxSize) {
             Map.Entry entry = removeRandom();
-            if (entry == null)
+            if (entry == null) {
                 break;
+            }
             overflowRemoved(entry.getKey(), entry.getValue());
         }
     }
@@ -381,10 +387,13 @@ public class ConcurrentHashMap extends AbstractMap
                 }
             }
 
-            if (maxSize != Integer.MAX_VALUE)
+            if (maxSize != Integer.MAX_VALUE) {
                 removeOverflow(maxSize - 1);
+            }
             table[i] = createEntry(hash, k, value, table[i]);
-            if (size++ >= threshold) resize(2 * table.length);
+            if (size++ >= threshold) {
+                resize(2 * table.length);
+            }
         }
         return null;
     }
@@ -402,11 +411,13 @@ public class ConcurrentHashMap extends AbstractMap
         int oldCapacity = oldTable.length;
 
         // check if needed
-        if (size < threshold || oldCapacity > newCapacity) return;
+        if (size < threshold || oldCapacity > newCapacity) {
+            return;
+        }
 
         Entry[] newTable = new Entry[newCapacity];
         int mask = newCapacity - 1;
-        for (int i = oldCapacity; i-- > 0;) {
+        for (int i = oldCapacity; i-- > 0; ) {
             for (Entry e = oldTable[i]; e != null; e = e.next) {
                 Entry clone = (Entry) e.clone();
                 int j = clone.hash & mask;
@@ -430,12 +441,18 @@ public class ConcurrentHashMap extends AbstractMap
     public final synchronized void putAll(Map t) {
         // Expand enough to hold t's elements without resizing.
         int n = t.size();
-        if (n == 0) return;
+        if (n == 0) {
+            return;
+        }
         if (n >= threshold) {
             n = (int) (n / loadFactor + 1);
-            if (n > MAXIMUM_CAPACITY) n = MAXIMUM_CAPACITY;
+            if (n > MAXIMUM_CAPACITY) {
+                n = MAXIMUM_CAPACITY;
+            }
             int capacity = table.length;
-            while (capacity < n) capacity <<= 1;
+            while (capacity < n) {
+                capacity <<= 1;
+            }
             resize(capacity);
         }
 
@@ -472,7 +489,9 @@ public class ConcurrentHashMap extends AbstractMap
             int i = hash & (table.length - 1);
             Entry e = table[i];
 
-            if (e == null) return null;
+            if (e == null) {
+                return null;
+            }
             if (e.hash == hash && eq(k, e.key)) {
                 size--;
                 table[i] = e.next;
@@ -495,7 +514,9 @@ public class ConcurrentHashMap extends AbstractMap
      * Special version of remove for EntrySet.
      */
     private Entry removeMapping(Object o) {
-        if (!(o instanceof Map.Entry)) return null;
+        if (!(o instanceof Map.Entry)) {
+            return null;
+        }
 
         Map.Entry entry = (Map.Entry) o;
         Object k = maskNull(entry.getKey());
@@ -504,7 +525,9 @@ public class ConcurrentHashMap extends AbstractMap
             int i = hash & (table.length - 1);
             Entry e = table[i];
 
-            if (e == null) return null;
+            if (e == null) {
+                return null;
+            }
             if (e.hash == hash && e.equals(entry)) {
                 size--;
                 table[i] = e.next;
@@ -536,21 +559,24 @@ public class ConcurrentHashMap extends AbstractMap
      * Return an arbitrary entry index.
      */
     private int randomEntryIndex() {
-        if (randomEntry == RANDOMS.length)
+        if (randomEntry == RANDOMS.length) {
             randomEntry = 0;
+        }
         return (int) (RANDOMS[randomEntry++] * table.length);
     }
 
     @Override
     public Map.Entry removeRandom() {
-        if (size == 0)
+        if (size == 0) {
             return null;
+        }
 
         synchronized (this) {
             int random = randomEntryIndex();
             int index = findEntry(random, random % 2 == 0, false);
-            if (index == -1)
+            if (index == -1) {
                 return null;
+            }
             Entry rem = table[index];
             table[index] = rem.next;
             size--;
@@ -564,17 +590,19 @@ public class ConcurrentHashMap extends AbstractMap
      */
     private int findEntry(int start, boolean forward, boolean searchedOther) {
         if (forward) {
-            for (int i = start; i < table.length; i++)
-                if (table[i] != null)
+            for (int i = start; i < table.length; i++) {
+                if (table[i] != null) {
                     return i;
-            return (searchedOther || start == 0) ? -1
-                : findEntry(start - 1, false, true);
+                }
+            }
+            return (searchedOther || start == 0) ? -1 : findEntry(start - 1, false, true);
         } else {
-            for (int i = start; i >= 0; i--)
-                if (table[i] != null)
+            for (int i = start; i >= 0; i--) {
+                if (table[i] != null) {
                     return i;
-            return (searchedOther || start == table.length - 1) ? -1
-                : findEntry(start + 1, true, true);
+                }
+            }
+            return (searchedOther || start == table.length - 1) ? -1 : findEntry(start + 1, true, true);
         }
     }
 
@@ -595,12 +623,16 @@ public class ConcurrentHashMap extends AbstractMap
      */
     @Override
     public final boolean containsValue(Object value) {
-        if (value == null) return containsNullValue();
+        if (value == null) {
+            return containsNullValue();
+        }
 
         Entry tab[] = table;
         for (Entry entry : tab) {
             for (Entry e = entry; e != null; e = e.next) {
-                if (value.equals(e.value)) return true;
+                if (value.equals(e.value)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -613,7 +645,9 @@ public class ConcurrentHashMap extends AbstractMap
         Entry tab[] = table;
         for (Entry entry : tab) {
             for (Entry e = entry; e != null; e = e.next) {
-                if (e.value == null) return true;
+                if (e.value == null) {
+                    return true;
+                }
             }
         }
         return false;
@@ -670,23 +704,25 @@ public class ConcurrentHashMap extends AbstractMap
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Map.Entry)) return false;
+            if (!(o instanceof Map.Entry)) {
+                return false;
+            }
             Map.Entry e = (Map.Entry) o;
             Object k1 = getKey();
             Object k2 = e.getKey();
             if (k1 == k2 || (k1 != null && k1.equals(k2))) {
                 Object v1 = getValue();
                 Object v2 = e.getValue();
-                if (v1 == v2 || (v1 != null && v1.equals(v2)))
+                if (v1 == v2 || (v1 != null && v1.equals(v2))) {
                     return true;
+                }
             }
             return false;
         }
 
         @Override
         public int hashCode() {
-            return (key == NULL_KEY ? 0 : key.hashCode()) ^
-                (value == null ? 0 : value.hashCode());
+            return (key == NULL_KEY ? 0 : key.hashCode()) ^ (value == null ? 0 : value.hashCode());
         }
 
         @Override
@@ -750,8 +786,9 @@ public class ConcurrentHashMap extends AbstractMap
 
         @Override
         public Object next() {
-            if (!hasNext())
+            if (!hasNext()) {
                 throw new NoSuchElementException();
+            }
             Entry e = lastReturned = entry;
             entry = e.next;
             return type == KEYS ? e.key : (type == VALUES ? e.value : e);
@@ -759,19 +796,20 @@ public class ConcurrentHashMap extends AbstractMap
 
         @Override
         public void remove() {
-            if (lastReturned == null)
+            if (lastReturned == null) {
                 throw new IllegalStateException();
+            }
             synchronized (ConcurrentHashMap.this) {
                 Entry[] tab = ConcurrentHashMap.this.table;
                 int index = (lastReturned.hash & 0x7FFFFFFF) % tab.length;
 
-                for (Entry e = tab[index], prev = null; e != null;
-                    prev = e, e = e.next) {
+                for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.next) {
                     if (e == lastReturned) {
-                        if (prev == null)
+                        if (prev == null) {
                             tab[index] = e.next;
-                        else
+                        } else {
                             prev.next = e.next;
+                        }
                         size--;
                         lastReturned = null;
                         return;
@@ -901,7 +939,9 @@ public class ConcurrentHashMap extends AbstractMap
 
         @Override
         public boolean contains(Object o) {
-            if (!(o instanceof Map.Entry)) return false;
+            if (!(o instanceof Map.Entry)) {
+                return false;
+            }
             Map.Entry e = (Map.Entry) o;
             Entry candidate = getEntry(e.getKey());
             return candidate != null && candidate.equals(e);
@@ -959,8 +999,7 @@ public class ConcurrentHashMap extends AbstractMap
      * Reconstitute the <tt>ConcurrentHashMap</tt> instance from a stream(i.e.,
      * deserialize it).
      */
-    private void readObject(ObjectInputStream s)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream s) throws IOException, ClassNotFoundException {
         // Read in the threshold, loadfactor, and any hidden stuff
         s.defaultReadObject();
 

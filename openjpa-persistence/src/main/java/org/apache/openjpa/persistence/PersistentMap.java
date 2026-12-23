@@ -35,7 +35,7 @@ import jakarta.persistence.FetchType;
  * @since 0.4.0
  * @published
  */
-@Target({ METHOD, FIELD })
+@Target({METHOD, FIELD})
 @Retention(RUNTIME)
 public @interface PersistentMap {
 

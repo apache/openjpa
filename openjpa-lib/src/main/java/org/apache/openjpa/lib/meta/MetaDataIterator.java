@@ -22,7 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.openjpa.lib.util.Closeable; // also in java.io(in 1.5)
+import org.apache.openjpa.lib.util.Closeable;
 
 /**
  * Iterator over metadata resources.
@@ -55,6 +55,6 @@ public interface MetaDataIterator extends Closeable {
     /**
      * Close the resources used by this iterator.
      */
-    @Override void close();
+    @Override
+    void close();
 }
-

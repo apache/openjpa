@@ -25,17 +25,16 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Transient;
 
-@Entity(name="VCustomer")
+@Entity(name = "VCustomer")
 public class Customer extends Person implements ICustomer, Serializable {
     @Transient
     private static final long serialVersionUID = 1L;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address shippingAddress;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address billingAddress;
-
 
     @Override
     public void setShippingAddress(IAddress shippingAddress) {
@@ -46,7 +45,6 @@ public class Customer extends Person implements ICustomer, Serializable {
     public IAddress getShippingAddress() {
         return this.shippingAddress;
     }
-
 
     @Override
     public void setBillingAddress(IAddress billingAddress) {

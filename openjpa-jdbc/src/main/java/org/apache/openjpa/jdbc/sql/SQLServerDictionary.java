@@ -49,7 +49,6 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.StoreException;
 
-
 /**
  * Dictionary for Microsoft SQL Server.
  */
@@ -59,8 +58,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     public static final String VENDOR_NETDIRECT = "netdirect";
     public static final String VENDOR_JTDS = "jtds";
 
-    private static final Localizer _loc =
-        Localizer.forPackage(SQLServerDictionary.class);
+    private static final Localizer _loc = Localizer.forPackage(SQLServerDictionary.class);
 
     /**
      * The largest precision of a decimal column on SQL Server.
@@ -105,7 +103,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         timeWithZoneTypeName = "TIME";
         timestampWithZoneTypeName = "DATETIMEOFFSET";
 
-        indexPhysicalForeignKeys = true; // MS-SQLServer does not automatically create an index for a foreign key so we will
+        indexPhysicalForeignKeys =
+                true; // MS-SQLServer does not automatically create an index for a foreign key so we will
 
         // SQL Server supports CHAR, so Java char fields are stored as CHAR(1)
         // rather than as their numeric code point. Schemas created by earlier
@@ -121,22 +120,179 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         // (i.e., without surrounding them with double-quotes)
         // generated at 2021-05-02T16:15:30.630 via org.apache.openjpa.reservedwords.ReservedWordsIT
         invalidColumnWordSet.addAll(Arrays.asList(new String[] {
-            "ADD", "ALL", "ALTER", "AND", "ANY", "AS", "ASC", "AUTHORIZATION", "BACKUP", "BEGIN", "BETWEEN", "BREAK", "BROWSE",
-            "BULK", "BY", "CASCADE", "CASE", "CHECK", "CHECKPOINT", "CLOSE", "CLUSTERED", "COALESCE", "COLLATE", "COLUMN",
-            "COMMIT", "COMPUTE", "CONSTRAINT", "CONTAINS", "CONTAINSTABLE", "CONTINUE", "CONVERT", "CREATE", "CROSS", "CURRENT",
-            "CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "CURRENT_USER", "CURSOR", "DATABASE", "DBCC", "DEALLOCATE",
-            "DECLARE", "DEFAULT", "DELETE", "DENY", "DESC", "DISTINCT", "DISTRIBUTED", "DOUBLE", "DROP", "ELSE", "END", "END-EXEC",
-            "ERRLVL", "ESCAPE", "EXCEPT", "EXEC", "EXECUTE", "EXISTS", "EXIT", "EXTERNAL", "FETCH", "FILE", "FILLFACTOR", "FOR",
-            "FOREIGN", "FREETEXT", "FREETEXTTABLE", "FROM", "FULL", "FUNCTION", "GOTO", "GRANT", "GROUP", "HAVING", "HOLDLOCK",
-            "IDENTITY", "IDENTITY_INSERT", "IDENTITYCOL", "IF", "IN", "INDEX", "INNER", "INSERT", "INTERSECT", "INTO", "IS",
-            "JOIN", "KEY", "KILL", "LEFT", "LIKE", "LINENO", "MERGE", "NATIONAL", "NOCHECK", "NONCLUSTERED", "NOT", "NULL",
-            "NULLIF", "OF", "OFF", "OFFSETS", "ON", "OPEN", "OPENDATASOURCE", "OPENQUERY", "OPENROWSET", "OPENXML", "OPTION",
-            "OR", "ORDER", "OUTER", "OVER", "PERCENT", "PLAN", "PRIMARY", "PRINT", "PROC", "PROCEDURE", "PUBLIC", "RAISERROR",
-            "READ", "READTEXT", "RECONFIGURE", "REFERENCES", "REPLICATION", "RESTORE", "RESTRICT", "RETURN", "REVOKE", "RIGHT",
-            "ROLLBACK", "ROWCOUNT", "ROWGUIDCOL", "RULE", "SAVE", "SCHEMA", "SELECT", "SESSION_USER", "SET", "SETUSER", "SHUTDOWN",
-            "SOME", "STATISTICS", "SYSTEM_USER", "TABLE", "TABLESAMPLE", "TEXTSIZE", "THEN", "TO", "TOP", "TRAN", "TRANSACTION",
-            "TRIGGER", "TRUNCATE", "TSEQUAL", "UNION", "UNIQUE", "UPDATE", "UPDATETEXT", "USE", "USER", "VALUES", "VARYING",
-            "VIEW", "WAITFOR", "WHEN", "WHERE", "WHILE", "WITH", "WRITETEXT",
+            "ADD",
+            "ALL",
+            "ALTER",
+            "AND",
+            "ANY",
+            "AS",
+            "ASC",
+            "AUTHORIZATION",
+            "BACKUP",
+            "BEGIN",
+            "BETWEEN",
+            "BREAK",
+            "BROWSE",
+            "BULK",
+            "BY",
+            "CASCADE",
+            "CASE",
+            "CHECK",
+            "CHECKPOINT",
+            "CLOSE",
+            "CLUSTERED",
+            "COALESCE",
+            "COLLATE",
+            "COLUMN",
+            "COMMIT",
+            "COMPUTE",
+            "CONSTRAINT",
+            "CONTAINS",
+            "CONTAINSTABLE",
+            "CONTINUE",
+            "CONVERT",
+            "CREATE",
+            "CROSS",
+            "CURRENT",
+            "CURRENT_DATE",
+            "CURRENT_TIME",
+            "CURRENT_TIMESTAMP",
+            "CURRENT_USER",
+            "CURSOR",
+            "DATABASE",
+            "DBCC",
+            "DEALLOCATE",
+            "DECLARE",
+            "DEFAULT",
+            "DELETE",
+            "DENY",
+            "DESC",
+            "DISTINCT",
+            "DISTRIBUTED",
+            "DOUBLE",
+            "DROP",
+            "ELSE",
+            "END",
+            "END-EXEC",
+            "ERRLVL",
+            "ESCAPE",
+            "EXCEPT",
+            "EXEC",
+            "EXECUTE",
+            "EXISTS",
+            "EXIT",
+            "EXTERNAL",
+            "FETCH",
+            "FILE",
+            "FILLFACTOR",
+            "FOR",
+            "FOREIGN",
+            "FREETEXT",
+            "FREETEXTTABLE",
+            "FROM",
+            "FULL",
+            "FUNCTION",
+            "GOTO",
+            "GRANT",
+            "GROUP",
+            "HAVING",
+            "HOLDLOCK",
+            "IDENTITY",
+            "IDENTITY_INSERT",
+            "IDENTITYCOL",
+            "IF",
+            "IN",
+            "INDEX",
+            "INNER",
+            "INSERT",
+            "INTERSECT",
+            "INTO",
+            "IS",
+            "JOIN",
+            "KEY",
+            "KILL",
+            "LEFT",
+            "LIKE",
+            "LINENO",
+            "MERGE",
+            "NATIONAL",
+            "NOCHECK",
+            "NONCLUSTERED",
+            "NOT",
+            "NULL",
+            "NULLIF",
+            "OF",
+            "OFF",
+            "OFFSETS",
+            "ON",
+            "OPEN",
+            "OPENDATASOURCE",
+            "OPENQUERY",
+            "OPENROWSET",
+            "OPENXML",
+            "OPTION",
+            "OR",
+            "ORDER",
+            "OUTER",
+            "OVER",
+            "PERCENT",
+            "PLAN",
+            "PRIMARY",
+            "PRINT",
+            "PROC",
+            "PROCEDURE",
+            "PUBLIC",
+            "RAISERROR",
+            "READ",
+            "READTEXT",
+            "RECONFIGURE",
+            "REFERENCES",
+            "REPLICATION",
+            "RESTORE",
+            "RESTRICT",
+            "RETURN",
+            "REVOKE",
+            "RIGHT",
+            "ROLLBACK",
+            "ROWCOUNT",
+            "ROWGUIDCOL",
+            "RULE",
+            "SAVE",
+            "SCHEMA",
+            "SELECT",
+            "SESSION_USER",
+            "SET",
+            "SETUSER",
+            "SHUTDOWN",
+            "SOME",
+            "STATISTICS",
+            "SYSTEM_USER",
+            "TABLE",
+            "TABLESAMPLE",
+            "TEXTSIZE",
+            "THEN",
+            "TO",
+            "TOP",
+            "TRAN",
+            "TRANSACTION",
+            "TRIGGER",
+            "TRUNCATE",
+            "TSEQUAL",
+            "UNION",
+            "UNIQUE",
+            "UPDATE",
+            "UPDATETEXT",
+            "USE",
+            "USER",
+            "VALUES",
+            "VARYING",
+            "VIEW",
+            "WAITFOR",
+            "WHEN",
+            "WHERE",
+            "WHILE",
+            "WITH",
+            "WRITETEXT",
         }));
     }
 
@@ -164,7 +320,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
                 datePrecision = MICRO / 10;
             }
             if (meta.getDatabaseMajorVersion() >= 11) {
-                //SQLServer 2012 supports range select
+                // SQLServer 2012 supports range select
                 rangePosition = RANGE_POST_SELECT;
                 supportsSelectStartIndex = true;
                 supportsSelectEndIndex = true;
@@ -183,30 +339,29 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
                         requiresWarnings = false;
                     }
                 } else {
-                    if ("NetDirect JSQLConnect".equals(driverName))
+                    if ("NetDirect JSQLConnect".equals(driverName)) {
                         driverVendor = VENDOR_NETDIRECT;
-                    else if (driverName.startsWith("jTDS"))
+                    } else if (driverName.startsWith("jTDS")) {
                         driverVendor = VENDOR_JTDS;
-                    else if ("SQLServer".equals(driverName)) {
-                        if (url != null &&
-                            url.startsWith("jdbc:microsoft:sqlserver:"))
+                    } else if ("SQLServer".equals(driverName)) {
+                        if (url != null && url.startsWith("jdbc:microsoft:sqlserver:")) {
                             driverVendor = VENDOR_MICROSOFT;
-                        else if (url != null &&
-                            url.startsWith("jdbc:datadirect:sqlserver:"))
+                        } else if (url != null && url.startsWith("jdbc:datadirect:sqlserver:")) {
                             driverVendor = VENDOR_DATADIRECT;
-                        else
+                        } else {
                             driverVendor = VENDOR_OTHER;
+                        }
                     }
                     // old way of determining xml support
                     if (driverName.indexOf(platform) != -1) {
-                        String versionString =
-                            driverName.substring(platform.length() + 1);
-                        if (versionString.indexOf(" ") != -1)
-                            versionString = versionString.substring(0,
-                                versionString.indexOf(" "));
+                        String versionString = driverName.substring(platform.length() + 1);
+                        if (versionString.indexOf(' ') != -1) {
+                            versionString = versionString.substring(0, versionString.indexOf(' '));
+                        }
                         int version = Integer.parseInt(versionString);
-                        if (version >= 2005)
+                        if (version >= 2005) {
                             setSupportsXMLColumn(true);
+                        }
                     }
                 }
             } else {
@@ -225,20 +380,21 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
 
         // warn about not using cursors for pre-2.0 MS driver
         // as connectURL includes selectMethod=direct
-        if (((VENDOR_MICROSOFT.equalsIgnoreCase(driverVendor) &&
-            requiresWarnings) ||
-            VENDOR_DATADIRECT.equalsIgnoreCase(driverVendor)) &&
-            (url.toLowerCase(Locale.ENGLISH).indexOf("selectmethod=cursor") == -1))
+        if (((VENDOR_MICROSOFT.equalsIgnoreCase(driverVendor) && requiresWarnings)
+                        || VENDOR_DATADIRECT.equalsIgnoreCase(driverVendor))
+                && (url.toLowerCase(Locale.ENGLISH).indexOf("selectmethod=cursor") == -1)) {
             log.warn(_loc.get("sqlserver-cursor", url));
+        }
 
         // warn about prepared statement caching if using pre-2.0 MS drivers
         // as connectURL includes responseBuffering=full
         String props = conf.getConnectionFactoryProperties();
-        if ((props != null) &&
-            VENDOR_MICROSOFT.equalsIgnoreCase(driverVendor) &&
-            requiresWarnings &&
-            (props.toLowerCase(Locale.ENGLISH).indexOf("maxcachedstatements=0") == -1))
+        if ((props != null)
+                && VENDOR_MICROSOFT.equalsIgnoreCase(driverVendor)
+                && requiresWarnings
+                && (props.toLowerCase(Locale.ENGLISH).indexOf("maxcachedstatements=0") == -1)) {
             log.warn(_loc.get("sqlserver-cachedstmnts"));
+        }
     }
 
     /**
@@ -251,8 +407,9 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      */
     @Override
     public int getTimestampPrecision(Column col) {
-        if (col != null && col.getPrecision() == 3
-            && "DATETIME".equalsIgnoreCase(col.getTypeIdentifier().getName())) {
+        if (col != null
+                && col.getPrecision() == 3
+                && "DATETIME".equalsIgnoreCase(col.getTypeIdentifier().getName())) {
             return MILLI * 10;
         }
         return super.getTimestampPrecision(col);
@@ -285,8 +442,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      */
     @Override
     protected String getSequencesSQL(String schemaName, String sequenceName) {
-        return getSequencesSQL(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName));
+        return getSequencesSQL(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName));
     }
 
     @Override
@@ -296,7 +452,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         }
         StringBuilder buf = new StringBuilder();
         buf.append("SELECT SCHEMA_NAME(schema_id) AS SEQUENCE_SCHEMA, ")
-            .append("name AS SEQUENCE_NAME FROM sys.sequences");
+                .append("name AS SEQUENCE_NAME FROM sys.sequences");
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(" WHERE SCHEMA_NAME(schema_id) = ?");
         } else {
@@ -321,7 +477,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         }
         if (extField == DateTimeExtractField.SECOND) {
             return "(" + super.getExtractDateTimeFieldFunction(extField) + " + "
-                + extractDateTimeFieldFunction.replace("{0}", "NANOSECOND") + " / 1000000000.0)";
+                    + extractDateTimeFieldFunction.replace("{0}", "NANOSECOND") + " / 1000000000.0)";
         }
         return super.getExtractDateTimeFieldFunction(extField);
     }
@@ -342,7 +498,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
             String typeName = getTypeName(col.getType());
             if ("NUMERIC".equalsIgnoreCase(typeName) || "DECIMAL".equalsIgnoreCase(typeName)) {
                 int scale = col.getDecimalDigits() > 0
-                    ? Math.min(col.getDecimalDigits(), MAX_DECIMAL_SCALE) : UNSIZED_DECIMAL_SCALE;
+                        ? Math.min(col.getDecimalDigits(), MAX_DECIMAL_SCALE)
+                        : UNSIZED_DECIMAL_SCALE;
                 return typeName + "(" + MAX_DECIMAL_PRECISION + ", " + scale + ")";
             }
         }
@@ -350,42 +507,56 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, String columnName, Connection conn)
-        throws SQLException {
-        return getColumns(meta, DBIdentifier.newCatalog(catalog),
-            DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(tableName),
-            DBIdentifier.newColumn(columnName),
-            conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            String catalog,
+            String schemaName,
+            String tableName,
+            String columnName,
+            Connection conn)
+            throws SQLException {
+        return getColumns(
+                meta,
+                DBIdentifier.newCatalog(catalog),
+                DBIdentifier.newSchema(schemaName),
+                DBIdentifier.newTable(tableName),
+                DBIdentifier.newColumn(columnName),
+                conn);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog,
-        DBIdentifier schemaName, DBIdentifier tableName, DBIdentifier columnName, Connection conn)
-        throws SQLException {
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
 
-        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName,
-            columnName, conn);
+        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
 
         // for opta driver, which reports nvarchar as unknown type
         for (int i = 0; cols != null && i < cols.length; i++) {
             String typeName = cols[i].getTypeIdentifier().getName();
-            if (typeName == null)
+            if (typeName == null) {
                 continue;
+            }
 
             typeName = typeName.toUpperCase(Locale.ENGLISH);
-            if ("NVARCHAR".equals(typeName))
+            if ("NVARCHAR".equals(typeName)) {
                 cols[i].setType(Types.VARCHAR);
-            else if ("UNIQUEIDENTIFIER".equals(typeName)) {
-                if (uniqueIdentifierAsVarbinary)
+            } else if ("UNIQUEIDENTIFIER".equals(typeName)) {
+                if (uniqueIdentifierAsVarbinary) {
                     cols[i].setType(Types.VARBINARY);
-                else
+                } else {
                     cols[i].setType(Types.VARCHAR);
-            } else if ("NCHAR".equals(typeName))
+                }
+            } else if ("NCHAR".equals(typeName)) {
                 cols[i].setType(Types.CHAR);
-            else if ("NTEXT".equals(typeName))
+            } else if ("NTEXT".equals(typeName)) {
                 cols[i].setType(Types.CLOB);
+            }
         }
         return cols;
     }
@@ -414,36 +585,50 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         String columnId = "COLUMNPROPERTY(" + tableId + ", " + columnLiteral + ", 'ColumnId')";
         String dropConstraint = "N'ALTER TABLE ' + " + tableLiteral + " + N' DROP CONSTRAINT ' + QUOTENAME(";
         StringBuilder sql = new StringBuilder()
-            .append("DECLARE @sql NVARCHAR(MAX) = N''; ")
-            .append("SELECT @sql = @sql + ").append(dropConstraint).append("f.name) + N'; ' ")
-            .append("FROM sys.foreign_keys f WHERE f.parent_object_id = ").append(tableId)
-            .append(" AND EXISTS (SELECT 1 FROM sys.foreign_key_columns fc ")
-            .append("WHERE fc.constraint_object_id = f.object_id AND fc.parent_column_id = ")
-            .append(columnId).append("); ")
-            .append("SELECT @sql = @sql + CASE WHEN i.is_primary_key = 1 OR i.is_unique_constraint = 1 ")
-            .append("THEN ").append(dropConstraint).append("i.name) ")
-            .append("ELSE N'DROP INDEX ' + QUOTENAME(i.name) + N' ON ' + ").append(tableLiteral)
-            .append(" END + N'; ' FROM sys.indexes i WHERE i.object_id = ").append(tableId)
-            .append(" AND EXISTS (SELECT 1 FROM sys.index_columns ic ")
-            .append("WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.column_id = ")
-            .append(columnId).append("); ")
-            .append("SELECT @sql = @sql + ").append(dropConstraint).append("d.name) + N'; ' ")
-            .append("FROM sys.default_constraints d WHERE d.parent_object_id = ").append(tableId)
-            .append(" AND d.parent_column_id = ").append(columnId).append("; ")
-            .append("BEGIN TRY BEGIN TRANSACTION; EXEC sp_executesql @sql; ");
+                .append("DECLARE @sql NVARCHAR(MAX) = N''; ")
+                .append("SELECT @sql = @sql + ")
+                .append(dropConstraint)
+                .append("f.name) + N'; ' ")
+                .append("FROM sys.foreign_keys f WHERE f.parent_object_id = ")
+                .append(tableId)
+                .append(" AND EXISTS (SELECT 1 FROM sys.foreign_key_columns fc ")
+                .append("WHERE fc.constraint_object_id = f.object_id AND fc.parent_column_id = ")
+                .append(columnId)
+                .append("); ")
+                .append("SELECT @sql = @sql + CASE WHEN i.is_primary_key = 1 OR i.is_unique_constraint = 1 ")
+                .append("THEN ")
+                .append(dropConstraint)
+                .append("i.name) ")
+                .append("ELSE N'DROP INDEX ' + QUOTENAME(i.name) + N' ON ' + ")
+                .append(tableLiteral)
+                .append(" END + N'; ' FROM sys.indexes i WHERE i.object_id = ")
+                .append(tableId)
+                .append(" AND EXISTS (SELECT 1 FROM sys.index_columns ic ")
+                .append("WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.column_id = ")
+                .append(columnId)
+                .append("); ")
+                .append("SELECT @sql = @sql + ")
+                .append(dropConstraint)
+                .append("d.name) + N'; ' ")
+                .append("FROM sys.default_constraints d WHERE d.parent_object_id = ")
+                .append(tableId)
+                .append(" AND d.parent_column_id = ")
+                .append(columnId)
+                .append("; ")
+                .append("BEGIN TRY BEGIN TRANSACTION; EXEC sp_executesql @sql; ");
         for (String s : dropColumn) {
             sql.append(s).append("; ");
         }
         sql.append("COMMIT TRANSACTION; END TRY ")
-            .append("BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH");
-        return new String[]{ sql.toString() };
+                .append("BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH");
+        return new String[] {sql.toString()};
     }
 
     @Override
     protected void appendLength(SQLBuffer buf, int type) {
-        if (type == Types.VARCHAR)
-            buf.append("(").append(Integer.toString(characterColumnSize))
-                .append(")");
+        if (type == Types.VARCHAR) {
+            buf.append("(").append(Integer.toString(characterColumnSize)).append(")");
+        }
     }
 
     /**
@@ -458,15 +643,16 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      * @param rhsxml indicates whether the right operand maps to xml
      */
     @Override
-    public void appendXmlComparison(SQLBuffer buf, String op, FilterValue lhs,
-        FilterValue rhs, boolean lhsxml, boolean rhsxml) {
+    public void appendXmlComparison(
+            SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs, boolean lhsxml, boolean rhsxml) {
         super.appendXmlComparison(buf, op, lhs, rhs, lhsxml, rhsxml);
-        if (lhsxml && rhsxml)
+        if (lhsxml && rhsxml) {
             appendXmlComparison2(buf, op, lhs, rhs);
-        else if (lhsxml)
+        } else if (lhsxml) {
             appendXmlComparison1(buf, op, lhs, rhs);
-        else
+        } else {
             appendXmlComparison1(buf, op, rhs, lhs);
+        }
     }
 
     /**
@@ -477,17 +663,17 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      * @param lhs the left hand side of the comparison (maps to xml column)
      * @param rhs the right hand side of the comparison
      */
-    private void appendXmlComparison1(SQLBuffer buf, String op,
-        FilterValue lhs, FilterValue rhs) {
+    private void appendXmlComparison1(SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs) {
         boolean castrhs = rhs.isConstant();
-        if (castrhs)
+        if (castrhs) {
             appendXmlValue(buf, lhs);
-        else
+        } else {
             appendXmlExist(buf, lhs);
+        }
         buf.append(" ").append(op).append(" ");
-        if (castrhs)
+        if (castrhs) {
             rhs.appendTo(buf);
-        else {
+        } else {
             buf.append("sql:column(\"");
             rhs.appendTo(buf);
             buf.append("\")").append("]') = 1");
@@ -496,7 +682,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
 
     private void appendXmlExist(SQLBuffer buf, FilterValue lhs) {
         buf.append(lhs.getColumnAlias(lhs.getFieldMapping().getColumns()[0]))
-            .append(".exist('").append("/*[");
+                .append(".exist('")
+                .append("/*[");
         lhs.appendTo(buf);
     }
 
@@ -508,8 +695,7 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      * @param lhs the left hand side of the comparison (maps to xml column)
      * @param rhs the right hand side of the comparison (maps to xml column)
      */
-    private void appendXmlComparison2(SQLBuffer buf, String op,
-        FilterValue lhs, FilterValue rhs) {
+    private void appendXmlComparison2(SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs) {
         appendXmlValue(buf, lhs);
         buf.append(" ").append(op).append(" ");
         appendXmlValue(buf, rhs);
@@ -518,13 +704,15 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     private void appendXmlValue(SQLBuffer buf, FilterValue val) {
         Class<?> rc = Filters.wrap(val.getType());
         int type = getJDBCType(JavaTypes.getTypeCode(rc), false);
-        boolean isXmlAttribute = (val.getXmlMapping() == null)
-            ? false : val.getXmlMapping().isXmlAttribute();
+        boolean isXmlAttribute =
+                (val.getXmlMapping() == null) ? false : val.getXmlMapping().isXmlAttribute();
         buf.append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
-            .append(".value(").append("'(/*/");
+                .append(".value(")
+                .append("'(/*/");
         val.appendTo(buf);
-        if (!isXmlAttribute)
+        if (!isXmlAttribute) {
             buf.append("/text()");
+        }
         buf.append(")[1]','").append(getTypeName(type));
         appendLength(buf, type);
         buf.append("')");
@@ -536,8 +724,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
      * referenced by the names they were declared with.
      */
     @Override
-    public StoredProcedure getStoredProcedure(DatabaseMetaData meta, DBIdentifier catalog, DBIdentifier schema,
-                                              String procedure) throws SQLException {
+    public StoredProcedure getStoredProcedure(
+            DatabaseMetaData meta, DBIdentifier catalog, DBIdentifier schema, String procedure) throws SQLException {
         StoredProcedure sp = super.getStoredProcedure(meta, catalog, schema, procedure);
         if (sp == null) {
             return null;
@@ -590,11 +778,12 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     }
 
     @Override
-    public boolean isFatalException(int subtype,  SQLException ex) {
+    public boolean isFatalException(int subtype, SQLException ex) {
         String errorState = ex.getSQLState();
-        if ((subtype == StoreException.LOCK  || subtype == StoreException.QUERY)
-          &&("1222".equals(errorState) || "HY008".equals(errorState) || "HYT00".equals(errorState)))
-         return false;
+        if ((subtype == StoreException.LOCK || subtype == StoreException.QUERY)
+                && ("1222".equals(errorState) || "HY008".equals(errorState) || "HYT00".equals(errorState))) {
+            return false;
+        }
         return super.isFatalException(subtype, ex);
     }
 
@@ -630,7 +819,6 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
         return clob.getCharacterStream();
     }
 
-
     @Override
     public LocalDate getLocalDate(ResultSet rs, int column) throws SQLException {
         return rs.getObject(column, LocalDate.class);
@@ -657,7 +845,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     }
 
     @Override
-    public void setOffsetDateTime(PreparedStatement stmnt, int idx, OffsetDateTime val, Column col) throws SQLException {
+    public void setOffsetDateTime(PreparedStatement stmnt, int idx, OffsetDateTime val, Column col)
+            throws SQLException {
         stmnt.setObject(idx, val);
     }
 
@@ -674,16 +863,14 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     public void setTime(PreparedStatement stmnt, int idx, Time val, Calendar cal, Column col) throws SQLException {
         if (sendTimeAsString) {
             stmnt.setString(idx, val.toString());
-        }
-        else {
+        } else {
             // use Time
             super.setTime(stmnt, idx, val, cal, col);
         }
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("CHARINDEX(");
         find.appendTo(buf);
         buf.append(", ");
@@ -697,14 +884,18 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
 
     @Override
     protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
-        //SQL Server 2012 supports range select
+        // SQL Server 2012 supports range select
         if (this.getMajorVersion() >= 11) {
-            //we need an order by clause....
+            // we need an order by clause....
             if (!buf.getSQL().contains(" ORDER BY ")) {
                 buf.append(" ORDER BY 1 ");
             }
-            buf.append(" OFFSET ").append(Long.toString(start)).append(" ROWS ").
-                    append(" FETCH NEXT ").append(Long.toString(end - start)).append(" ROWS ONLY ");
+            buf.append(" OFFSET ")
+                    .append(Long.toString(start))
+                    .append(" ROWS ")
+                    .append(" FETCH NEXT ")
+                    .append(Long.toString(end - start))
+                    .append(" ROWS ONLY ");
         } else {
             super.appendSelectRange(buf, start, end, subselect);
         }
@@ -723,8 +914,8 @@ public class SQLServerDictionary extends AbstractSQLServerDictionary {
     @Override
     public void appendNullsPrecedence(SQLBuffer ordering, int nullPrecedence) {
         final String nullSort = (nullPrecedence == QueryExpressions.NULLS_FIRST) ? "ASC" : "DESC";
-        emulateNullsPrecedence(ordering, nullPrecedence,
-                expr -> "IIF(" + expr + " IS NULL, 0, 1) " + nullSort + ", " + expr);
+        emulateNullsPrecedence(
+                ordering, nullPrecedence, expr -> "IIF(" + expr + " IS NULL, 0, 1) " + nullSort + ", " + expr);
     }
 
     public String toJDBCEscapedDateTimeLiteral(String escape, int parseType) {

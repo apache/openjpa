@@ -20,7 +20,6 @@ package org.apache.openjpa.lib.rop;
 
 import java.util.Comparator;
 
-
 /**
  * A result object provider that merges multiple result object provider
  * delegates. Support exists for maintaining ordering of the internally held
@@ -54,8 +53,7 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
     /**
      * Constructor. Provide delegates and optional comparator.
      */
-    public MergedResultObjectProvider(ResultObjectProvider[] rops,
-        Comparator comp) {
+    public MergedResultObjectProvider(ResultObjectProvider[] rops, Comparator comp) {
         _rops = rops;
         _comp = comp;
         _status = new byte[rops.length];
@@ -85,8 +83,9 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
 
     @Override
     public int size() throws Exception {
-        if (_size != -1)
+        if (_size != -1) {
             return _size;
+        }
 
         // have to open all to get sizes
         for (int i = 0; i < _status.length; i++) {
@@ -112,9 +111,11 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
 
     @Override
     public void reset() throws Exception {
-        for (int i = 0; i < _rops.length; i++)
-            if (_status[i] != UNOPENED)
+        for (int i = 0; i < _rops.length; i++) {
+            if (_status[i] != UNOPENED) {
                 _rops[i].reset();
+            }
+        }
         clear();
     }
 
@@ -123,34 +124,40 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
         Exception err = null;
         for (int i = 0; i < _rops.length; i++) {
             try {
-                if (_status[i] != UNOPENED)
+                if (_status[i] != UNOPENED) {
                     _rops[i].close();
+                }
             } catch (Exception e) {
-                if (err == null)
+                if (err == null) {
                     err = e;
+                }
             }
         }
 
         clear();
-        if (err != null)
+        if (err != null) {
             throw err;
+        }
     }
 
     private void clear() {
         _cur = null;
         for (int i = 0; i < _rops.length; i++) {
             _status[i] = OPENED;
-            if (_values != null)
+            if (_values != null) {
                 _values[i] = null;
-            if (_orderValues != null)
+            }
+            if (_orderValues != null) {
                 _orderValues[i] = null;
+            }
         }
     }
 
     @Override
     public void handleCheckedException(Exception e) {
-        if (_rops.length == 0)
+        if (_rops.length == 0) {
             throw new RuntimeException(e);
+        }
         _rops[0].handleCheckedException(e);
     }
 
@@ -164,7 +171,7 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
                     // this will only ever be the case if we aren't ordering
                     _rops[i].open();
                     _status[i] = OPENED;
-                    // no break
+                // no break
                 case OPENED:
                     // if this rop has a value, cache it; if we're not ordering,
                     // then that's the value to return
@@ -176,11 +183,11 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
                             hasValue = true;
                             _status[i] = VALUE;
                             _values[i] = _rops[i].getResultObject();
-                            _orderValues[i] = getOrderingValue(_values[i],
-                                i, _rops[i]);
+                            _orderValues[i] = getOrderingValue(_values[i], i, _rops[i]);
                         }
-                    } else
+                    } else {
                         _status[i] = DONE;
+                    }
                     break;
                 case VALUE:
                     // we only use this state when ordering
@@ -191,16 +198,18 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
 
         // if we get to this point without a comparator, it means none
         // of our rops have any more values
-        if (_comp == null || !hasValue)
+        if (_comp == null || !hasValue) {
             return false;
+        }
 
         // for all the rops with values, find the 'least' one according to
         // the comparator
         int least = -1;
         Object orderVal = null;
         for (int i = 0; i < _orderValues.length; i++) {
-            if (_status[i] != VALUE)
+            if (_status[i] != VALUE) {
                 continue;
+            }
             if (least == -1 || _comp.compare(_orderValues[i], orderVal) < 0) {
                 least = i;
                 orderVal = _orderValues[i];
@@ -231,8 +240,7 @@ public class MergedResultObjectProvider implements ResultObjectProvider {
      * given on construction that produced the result value
      * @param rop the result object provider that produced the result value
      */
-    protected Object getOrderingValue(Object val, int idx,
-        ResultObjectProvider rop) {
+    protected Object getOrderingValue(Object val, int idx, ResultObjectProvider rop) {
         return val;
     }
 }

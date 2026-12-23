@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.persistence.EntityManagerFactory;
+
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
@@ -36,8 +38,6 @@ import org.apache.openjpa.persistence.meta.common.apps.ValueStrategyPC;
 import org.apache.openjpa.util.OpenJPAException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.persistence.EntityManagerFactory;
 
 /**
  * <p>Test value and update strategies.  Also tests version fields, which
@@ -62,8 +62,7 @@ public class TestValueStrategies extends AbstractTestCase {
         pc.setName("pc");
         pc.setIgnoreUpdate(10);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         assertEquals(10, pc.getIgnoreUpdate());
@@ -71,7 +70,7 @@ public class TestValueStrategies extends AbstractTestCase {
         Object oid = pm.getObjectId(pc);
         endEm(pm);
 
-        //pm = getPM(false, false);
+        // pm = getPM(false, false);
         pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (ValueStrategyPC) pm.find(ValueStrategyPC.class, oid);
         assertNotNull(pc);
@@ -97,8 +96,7 @@ public class TestValueStrategies extends AbstractTestCase {
         pc.setName("pc");
         pc.setRestrictUpdate(10);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         assertEquals(10, pc.getRestrictUpdate());
@@ -106,7 +104,7 @@ public class TestValueStrategies extends AbstractTestCase {
         Object oid = pm.getObjectId(pc);
         endEm(pm);
 
-        //pm = getPM(false, false);
+        // pm = getPM(false, false);
         pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (ValueStrategyPC) pm.find(ValueStrategyPC.class, oid);
         assertNotNull(pc);
@@ -133,15 +131,14 @@ public class TestValueStrategies extends AbstractTestCase {
         assertNull(pc.getUUIDHex());
         assertNull(pc2.getUUIDHex());
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.setOptimistic(true);
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
         String str = pc.getUUID();
         String hex = pc.getUUIDHex();
-        assertFalse(pm.isStoreActive());    // no flush needed
+        assertFalse(pm.isStoreActive()); // no flush needed
         endTx(pm);
         String str2 = pc2.getUUID();
         String hex2 = pc2.getUUIDHex();
@@ -186,14 +183,13 @@ public class TestValueStrategies extends AbstractTestCase {
         assertEquals(0, pc.getSequence());
         assertEquals(0, pc2.getSequence());
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.setOptimistic(true);
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
         int seq = pc.getSequence();
-        assertFalse(pm.isStoreActive());    // no flush needed
+        assertFalse(pm.isStoreActive()); // no flush needed
         endTx(pm);
         int seq2 = pc2.getSequence();
         Object oid = pm.getObjectId(pc);
@@ -241,13 +237,10 @@ public class TestValueStrategies extends AbstractTestCase {
         ValueStrategyPC pc = new ValueStrategyPC();
         pc.setName("pc");
 
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)
-            pmf.createEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) pmf.createEntityManager();
         startTx(pm);
         pm.persist(pc);
-        ClassMetaData meta = getConfiguration()
-            .getMetaDataRepositoryInstance().
-            getMetaData(pc.getClass(), null, false);
+        ClassMetaData meta = getConfiguration().getMetaDataRepositoryInstance().getMetaData(pc.getClass(), null, false);
         assertNotNull(meta.getVersionField());
         assertEquals("version", meta.getVersionField().getName());
         assertEquals(0, pc.getVersion());
@@ -306,8 +299,7 @@ public class TestValueStrategies extends AbstractTestCase {
         pc.setName("pc");
         pc2.setName("pc2");
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -351,8 +343,9 @@ public class TestValueStrategies extends AbstractTestCase {
             fail("Committed stale version.");
         } catch (OpenJPAException je) {
         }
-        if (isActiveTx(pm))
+        if (isActiveTx(pm)) {
             rollbackTx(pm);
+        }
         endEm(pm);
 
         // modify version field in detached; allow either exception or
@@ -368,8 +361,9 @@ public class TestValueStrategies extends AbstractTestCase {
             assertEquals(3, pc2.getVersion());
         } catch (OpenJPAException je) {
         }
-        if (isActiveTx(pm))
+        if (isActiveTx(pm)) {
             rollbackTx(pm);
+        }
         endEm(pm);
     }
 
@@ -378,8 +372,7 @@ public class TestValueStrategies extends AbstractTestCase {
         ValueStrategyPC pc = new ValueStrategyPC();
         pc.setName("pc");
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -394,11 +387,9 @@ public class TestValueStrategies extends AbstractTestCase {
         assertEquals(2, pc.getVersion());
 
         // concurrent mod
-        OpenJPAEntityManager pm2 =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm2 = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm2);
-        ValueStrategyPC pc2 = (ValueStrategyPC) pm2.find
-            (ValueStrategyPC.class, pm2.getObjectId(pc));
+        ValueStrategyPC pc2 = (ValueStrategyPC) pm2.find(ValueStrategyPC.class, pm2.getObjectId(pc));
         pc2.setName("changed2");
         endTx(pm2);
         assertEquals(3, pc2.getVersion());

@@ -70,12 +70,11 @@ public class TestEJBDeleteUpdateImpl extends AbstractTestCase {
         assertEquals("runt1", ret.getStringField());
         assertNotNull(ret.getSelfOneOne());
 
-        String ejbqlUpdate = "UPDATE RuntimeTest1 x " +
-            "SET x.stringField = :strngfld WHERE x.stringField = :stdfield";
+        String ejbqlUpdate = "UPDATE RuntimeTest1 x " + "SET x.stringField = :strngfld WHERE x.stringField = :stdfield";
         int updatedEntities = em.createQuery(ejbqlUpdate)
-            .setParameter("strngfld", "runner13")
-            .setParameter("stdfield", "runt1")
-            .executeUpdate();
+                .setParameter("strngfld", "runner13")
+                .setParameter("stdfield", "runt1")
+                .executeUpdate();
 
         assertEquals(1, updatedEntities);
 
@@ -100,16 +99,15 @@ public class TestEJBDeleteUpdateImpl extends AbstractTestCase {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbqlUpdate = "UPDATE RuntimeTest1 x " +
-            "SET x.stringField = :strngfld " +
-            "WHERE x.stringField = :field " +
-            "AND x.selfOneOne " +
-            "IS NOT NULL";
+        String ejbqlUpdate = "UPDATE RuntimeTest1 x " + "SET x.stringField = :strngfld "
+                + "WHERE x.stringField = :field "
+                + "AND x.selfOneOne "
+                + "IS NOT NULL";
 
         int upEntities = em.createQuery(ejbqlUpdate)
-            .setParameter("strngfld", "upd")
-            .setParameter("field", "runt1")
-            .executeUpdate();
+                .setParameter("strngfld", "upd")
+                .setParameter("field", "runt1")
+                .executeUpdate();
 
         assertEquals(1, upEntities);
 
@@ -117,7 +115,7 @@ public class TestEJBDeleteUpdateImpl extends AbstractTestCase {
         em.refresh(inst);
 
         assertNotNull(inst);
-//		assertEquals("upd", inst.getStringField());
+        //		assertEquals("upd", inst.getStringField());
 
         endTx(em);
         endEm(em);
@@ -133,11 +131,9 @@ public class TestEJBDeleteUpdateImpl extends AbstractTestCase {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbdelUpdate = "DELETE FROM RuntimeTest1 s " +
-            "WHERE s.stringField = :strngfld";
-        int delEntity = em.createQuery(ejbdelUpdate)
-            .setParameter("strngfld", "runt1")
-            .executeUpdate();
+        String ejbdelUpdate = "DELETE FROM RuntimeTest1 s " + "WHERE s.stringField = :strngfld";
+        int delEntity =
+                em.createQuery(ejbdelUpdate).setParameter("strngfld", "runt1").executeUpdate();
 
         assertEquals(1, delEntity);
 
@@ -160,8 +156,7 @@ public class TestEJBDeleteUpdateImpl extends AbstractTestCase {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbdelUpdate =
-            "DELETE FROM RuntimeTest1 r WHERE r.stringField = ?1";
+        String ejbdelUpdate = "DELETE FROM RuntimeTest1 r WHERE r.stringField = ?1";
         Query query = em.createQuery(ejbdelUpdate);
 
         query.setParameter(1, "runt1");

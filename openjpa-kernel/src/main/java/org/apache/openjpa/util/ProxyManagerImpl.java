@@ -76,25 +76,23 @@ import org.apache.xbean.asm9.MethodVisitor;
 import org.apache.xbean.asm9.Opcodes;
 import org.apache.xbean.asm9.Type;
 
-
 /**
  * Default implementation of the {@link ProxyManager} interface.
  *
  * @author Abe White
  * @author Mark Struberg
  */
-public class ProxyManagerImpl
-    implements ProxyManager {
+public class ProxyManagerImpl implements ProxyManager {
 
     private static final String PROXY_SUFFIX = "$proxy";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ProxyManagerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(ProxyManagerImpl.class);
     public static final Type TYPE_OBJECT = Type.getType(Object.class);
 
     private static long _proxyId = 0L;
     private static final Map _stdCollections = new HashMap();
     private static final Map _stdMaps = new HashMap();
+
     static {
         _stdCollections.put(Collection.class, ArrayList.class);
         _stdCollections.put(Set.class, HashSet.class);
@@ -184,74 +182,77 @@ public class ProxyManagerImpl
      * by this manager.
      */
     public void setUnproxyable(String clsNames) {
-        if (clsNames != null)
+        if (clsNames != null) {
             _unproxyable.addAll(Arrays.asList(StringUtil.split(clsNames, ";", 0)));
+        }
     }
 
     @Override
     public Object copyArray(Object orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
+        }
 
         try {
             int length = Array.getLength(orig);
-            Object array = Array.newInstance(orig.getClass().
-                getComponentType(), length);
+            Object array = Array.newInstance(orig.getClass().getComponentType(), length);
 
             System.arraycopy(orig, 0, array, 0, length);
             return array;
         } catch (Exception e) {
-            throw new UnsupportedException(_loc.get("bad-array",
-                e.getMessage()), e);
+            throw new UnsupportedException(_loc.get("bad-array", e.getMessage()), e);
         }
     }
 
     @Override
     public Collection copyCollection(Collection orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return (Collection) ((Proxy) orig).copy(orig);
+        }
 
         ProxyCollection proxy = getFactoryProxyCollection(orig.getClass());
         return (Collection) proxy.copy(orig);
     }
 
     @Override
-    public Proxy newCollectionProxy(Class type, Class elementType,
-        Comparator compare, boolean autoOff) {
+    public Proxy newCollectionProxy(Class type, Class elementType, Comparator compare, boolean autoOff) {
         type = toProxyableCollectionType(type);
         ProxyCollection proxy = getFactoryProxyCollection(type);
-        return proxy.newInstance((_assertType) ? elementType : null, compare,
-            _trackChanges, autoOff);
+        return proxy.newInstance((_assertType) ? elementType : null, compare, _trackChanges, autoOff);
     }
 
     @Override
     public Map copyMap(Map orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return (Map) ((Proxy) orig).copy(orig);
+        }
 
         ProxyMap proxy = getFactoryProxyMap(orig.getClass());
         return (Map) proxy.copy(orig);
     }
 
     @Override
-    public Proxy newMapProxy(Class type, Class keyType,
-        Class elementType, Comparator compare,boolean autoOff) {
+    public Proxy newMapProxy(Class type, Class keyType, Class elementType, Comparator compare, boolean autoOff) {
         type = toProxyableMapType(type);
         ProxyMap proxy = getFactoryProxyMap(type);
-        return proxy.newInstance((_assertType) ? keyType : null,
-            (_assertType) ? elementType : null, compare, _trackChanges, autoOff);
+        return proxy.newInstance(
+                (_assertType) ? keyType : null, (_assertType) ? elementType : null, compare, _trackChanges, autoOff);
     }
 
     @Override
     public Date copyDate(Date orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return (Date) ((Proxy) orig).copy(orig);
+        }
 
         ProxyDate proxy = getFactoryProxyDate(orig.getClass());
         return (Date) proxy.copy(orig);
@@ -265,10 +266,12 @@ public class ProxyManagerImpl
 
     @Override
     public Calendar copyCalendar(Calendar orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return (Calendar) ((Proxy) orig).copy(orig);
+        }
 
         ProxyCalendar proxy = getFactoryProxyCalendar(orig.getClass());
         return (Calendar) proxy.copy(orig);
@@ -276,57 +279,67 @@ public class ProxyManagerImpl
 
     @Override
     public Proxy newCalendarProxy(Class type, TimeZone zone) {
-        if (type == Calendar.class)
+        if (type == Calendar.class) {
             type = GregorianCalendar.class;
+        }
         ProxyCalendar proxy = getFactoryProxyCalendar(type);
         ProxyCalendar cal = proxy.newInstance();
-        if (zone != null)
+        if (zone != null) {
             ((Calendar) cal).setTimeZone(zone);
+        }
         return cal;
     }
 
     @Override
     public Object copyCustom(Object orig) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return ((Proxy) orig).copy(orig);
-        if (ImplHelper.isManageable(orig))
+        }
+        if (ImplHelper.isManageable(orig)) {
             return null;
-        if (orig instanceof Collection)
+        }
+        if (orig instanceof Collection) {
             return copyCollection((Collection) orig);
-        if (orig instanceof Map)
+        }
+        if (orig instanceof Map) {
             return copyMap((Map) orig);
-        if (orig instanceof Date)
+        }
+        if (orig instanceof Date) {
             return copyDate((Date) orig);
-        if (orig instanceof Calendar)
+        }
+        if (orig instanceof Calendar) {
             return copyCalendar((Calendar) orig);
+        }
         ProxyBean proxy = getFactoryProxyBean(orig);
         return (proxy == null) ? null : proxy.copy(orig);
     }
 
     @Override
     public Proxy newCustomProxy(Object orig, boolean autoOff) {
-        if (orig == null)
+        if (orig == null) {
             return null;
-        if (orig instanceof Proxy)
+        }
+        if (orig instanceof Proxy) {
             return (Proxy) orig;
-        if (ImplHelper.isManageable(orig))
+        }
+        if (ImplHelper.isManageable(orig)) {
             return null;
-        if (!isProxyable(orig.getClass()))
+        }
+        if (!isProxyable(orig.getClass())) {
             return null;
+        }
 
         if (orig instanceof Collection) {
-            Comparator comp = (orig instanceof SortedSet)
-                ? ((SortedSet) orig).comparator() : null;
-            Collection c = (Collection) newCollectionProxy(orig.getClass(),
-                null, comp, autoOff);
+            Comparator comp = (orig instanceof SortedSet) ? ((SortedSet) orig).comparator() : null;
+            Collection c = (Collection) newCollectionProxy(orig.getClass(), null, comp, autoOff);
             c.addAll((Collection) orig);
             return (Proxy) c;
         }
         if (orig instanceof Map) {
-            Comparator comp = (orig instanceof SortedMap)
-                ? ((SortedMap) orig).comparator() : null;
+            Comparator comp = (orig instanceof SortedMap) ? ((SortedMap) orig).comparator() : null;
             Map m = (Map) newMapProxy(orig.getClass(), null, null, comp, autoOff);
             m.putAll((Map) orig);
             return (Proxy) m;
@@ -334,13 +347,13 @@ public class ProxyManagerImpl
         if (orig instanceof Date) {
             Date d = (Date) newDateProxy(orig.getClass());
             d.setTime(((Date) orig).getTime());
-            if (orig instanceof Timestamp)
+            if (orig instanceof Timestamp) {
                 ((Timestamp) d).setNanos(((Timestamp) orig).getNanos());
+            }
             return (Proxy) d;
         }
         if (orig instanceof Calendar) {
-            Calendar c = (Calendar) newCalendarProxy(orig.getClass(),
-                ((Calendar) orig).getTimeZone());
+            Calendar c = (Calendar) newCalendarProxy(orig.getClass(), ((Calendar) orig).getTimeZone());
             c.setTimeInMillis(((Calendar) orig).getTimeInMillis());
             return (Proxy) c;
         }
@@ -353,14 +366,16 @@ public class ProxyManagerImpl
      * Return the concrete type for proxying.
      */
     protected Class toProxyableCollectionType(Class type) {
-        if (type.getName().endsWith(PROXY_SUFFIX))
+        if (type.getName().endsWith(PROXY_SUFFIX)) {
             type = type.getSuperclass();
-        else if (type.isInterface()) {
+        } else if (type.isInterface()) {
             type = toConcreteType(type, _stdCollections);
-            if (type == null)
+            if (type == null) {
                 throw new UnsupportedException(_loc.get("no-proxy-intf", type));
-        } else if (Modifier.isAbstract(type.getModifiers()))
+            }
+        } else if (Modifier.isAbstract(type.getModifiers())) {
             throw new UnsupportedException(_loc.get("no-proxy-abstract", type));
+        }
         return type;
     }
 
@@ -368,14 +383,16 @@ public class ProxyManagerImpl
      * Return the concrete type for proxying.
      */
     protected Class toProxyableMapType(Class type) {
-        if (type.getName().endsWith(PROXY_SUFFIX))
+        if (type.getName().endsWith(PROXY_SUFFIX)) {
             type = type.getSuperclass();
-        else if (type.isInterface()) {
+        } else if (type.isInterface()) {
             type = toConcreteType(type, _stdMaps);
-            if (type == null)
+            if (type == null) {
                 throw new UnsupportedException(_loc.get("no-proxy-intf", type));
-        } else if (Modifier.isAbstract(type.getModifiers()))
+            }
+        } else if (Modifier.isAbstract(type.getModifiers())) {
             throw new UnsupportedException(_loc.get("no-proxy-abstract", type));
+        }
         return type;
     }
 
@@ -384,13 +401,15 @@ public class ProxyManagerImpl
      */
     private static Class toConcreteType(Class intf, Map concretes) {
         Class concrete = (Class) concretes.get(intf);
-        if (concrete != null)
+        if (concrete != null) {
             return concrete;
+        }
         Class[] intfs = intf.getInterfaces();
         for (Class aClass : intfs) {
             concrete = toConcreteType(aClass, concretes);
-            if (concrete != null)
+            if (concrete != null) {
                 return concrete;
+            }
         }
         return null;
     }
@@ -402,11 +421,11 @@ public class ProxyManagerImpl
         // we don't lock here; ok if two proxies get generated for same type
         ProxyMap proxy = (ProxyMap) _proxies.get(type);
         if (proxy == null) {
-            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type,
-                ProxyMap.class);
+            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type, ProxyMap.class);
             Class pcls = loadBuildTimeProxy(type, l);
-            if (pcls == null)
+            if (pcls == null) {
                 pcls = generateAndLoadProxyMap(type, true, l);
+            }
             proxy = (ProxyMap) instantiateProxy(pcls, null, null);
             _proxies.put(type, proxy);
         }
@@ -420,11 +439,11 @@ public class ProxyManagerImpl
         // we don't lock here; ok if two proxies get generated for same type
         ProxyDate proxy = (ProxyDate) _proxies.get(type);
         if (proxy == null) {
-            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type,
-                ProxyDate.class);
+            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type, ProxyDate.class);
             Class pcls = loadBuildTimeProxy(type, l);
-            if (pcls == null)
+            if (pcls == null) {
                 pcls = generateAndLoadProxyDate(type, true, l);
+            }
             proxy = (ProxyDate) instantiateProxy(pcls, null, null);
             _proxies.put(type, proxy);
         }
@@ -438,11 +457,11 @@ public class ProxyManagerImpl
         // we don't lock here; ok if two proxies get generated for same type
         ProxyCalendar proxy = (ProxyCalendar) _proxies.get(type);
         if (proxy == null) {
-            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type,
-                ProxyCalendar.class);
+            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type, ProxyCalendar.class);
             Class pcls = loadBuildTimeProxy(type, l);
-            if (pcls == null)
+            if (pcls == null) {
                 pcls = generateAndLoadProxyCalendar(type, true, l);
+            }
             proxy = (ProxyCalendar) instantiateProxy(pcls, null, null);
             _proxies.put(type, proxy);
         }
@@ -456,25 +475,25 @@ public class ProxyManagerImpl
         // we don't lock here; ok if two proxies get generated for same type
         ProxyCollection proxy = (ProxyCollection) _proxies.get(type);
         if (proxy == null) {
-            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type,
-                    ProxyCollection.class);
+            ClassLoader l = GeneratedClasses.getMostDerivedLoader(type, ProxyCollection.class);
             Class pcls = loadBuildTimeProxy(type, l);
-            if (pcls == null)
+            if (pcls == null) {
                 pcls = generateAndLoadProxyCollection(type, true, l);
+            }
             proxy = (ProxyCollection) instantiateProxy(pcls, null, null);
             _proxies.put(type, proxy);
         }
         return proxy;
     }
 
-
     /**
      * Return the cached factory proxy for the given bean type.
      */
     private ProxyBean getFactoryProxyBean(Object orig) {
         final Class<?> type = orig.getClass();
-        if (isUnproxyable(type))
+        if (isUnproxyable(type)) {
             return null;
+        }
 
         // we don't lock here; ok if two proxies get generated for same type
         ProxyBean proxy = (ProxyBean) _proxies.get(type);
@@ -484,8 +503,9 @@ public class ProxyManagerImpl
             if (pcls == null) {
                 pcls = generateAndLoadProxyBean(type, true, l);
             }
-            if (pcls != null)
-                proxy = (ProxyBean) instantiateProxy(pcls, findCopyConstructor(type), new Object[] { orig });
+            if (pcls != null) {
+                proxy = (ProxyBean) instantiateProxy(pcls, findCopyConstructor(type), new Object[] {orig});
+            }
             if (proxy == null) {
                 _unproxyable.add(type.getName());
             } else {
@@ -499,10 +519,10 @@ public class ProxyManagerImpl
      * Return whether the given type is known to be unproxyable.
      */
     protected boolean isUnproxyable(Class type) {
-        for (; type != null && type != Object.class;
-            type = type.getSuperclass()) {
-            if (_unproxyable.contains(type.getName()))
+        for (; type != null && type != Object.class; type = type.getSuperclass()) {
+            if (_unproxyable.contains(type.getName())) {
                 return true;
+            }
         }
         return false;
     }
@@ -556,13 +576,13 @@ public class ProxyManagerImpl
      */
     private Proxy instantiateProxy(Class cls, Constructor cons, Object[] args) {
         try {
-            if (cons != null)
-                return (Proxy) cls.getConstructor(cons.getParameterTypes()).
-                    newInstance(args);
+            if (cons != null) {
+                return (Proxy) cls.getConstructor(cons.getParameterTypes()).newInstance(args);
+            }
             return (Proxy) J2DoPrivHelper.newInstance(cls);
         } catch (InstantiationException ie) {
-            throw new UnsupportedException(_loc.get("cant-newinstance",
-                cls.getSuperclass().getName()));
+            throw new UnsupportedException(
+                    _loc.get("cant-newinstance", cls.getSuperclass().getName()));
         } catch (Throwable t) {
             throw new GeneralException(cls.getName()).setCause(t);
         }
@@ -574,37 +594,36 @@ public class ProxyManagerImpl
     protected static String getProxyClassName(Class type, boolean runtime) {
         String id = (runtime) ? "$" + nextProxyId() : "";
         return ClassUtil.getPackageName(ProxyManagerImpl.class) + "."
-            + type.getName().replace('.', '$') + id + PROXY_SUFFIX;
+                + type.getName().replace('.', '$') + id + PROXY_SUFFIX;
     }
 
     /**
      * Throw appropriate exception if the given type is final.
      */
     private static void assertNotFinal(Class type) {
-        if (Modifier.isFinal(type.getModifiers()))
+        if (Modifier.isFinal(type.getModifiers())) {
             throw new UnsupportedException(_loc.get("no-proxy-final", type));
+        }
     }
 
-    private static boolean isProxyable(Class<?> cls){
+    private static boolean isProxyable(Class<?> cls) {
         int mod = cls.getModifiers();
-        if(Modifier.isFinal(mod)) {
+        if (Modifier.isFinal(mod)) {
             return false;
         }
 
-        if(Modifier.isProtected(mod) || Modifier.isPublic(mod)) {
+        if (Modifier.isProtected(mod) || Modifier.isPublic(mod)) {
             return true;
         }
 
         // Default scoped class, we can only extend if it is in the same package as the generated proxy. Ideally
         // we'd fix the code gen portion and place proxies in the same pacakge as the types being proxied.
-        if(cls.getPackage().getName().equals("org.apache.openjpa.util")) {
+        if (cls.getPackage().getName().equals("org.apache.openjpa.util")) {
             return true;
         }
 
         return false;
-
     }
-
 
     private Class generateAndLoadProxyDate(Class type, boolean runtime, ClassLoader l) {
         final String proxyClassName = getProxyClassName(type, runtime);
@@ -663,11 +682,16 @@ public class ProxyManagerImpl
         assertNotFinal(type);
         String proxyClassDef = proxyClassName.replace('.', '/');
         String superClassFileNname = Type.getInternalName(type);
-        String[] interfaceNames = new String[]{Type.getInternalName(ProxyDate.class)};
+        String[] interfaceNames = new String[] {Type.getInternalName(ProxyDate.class)};
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, proxyClassDef,
-                null, superClassFileNname, interfaceNames);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                proxyClassDef,
+                null,
+                superClassFileNname,
+                interfaceNames);
 
         ClassWriterTracker ct = new ClassWriterTracker(cw);
         String classFileName = runtime ? type.getName() : proxyClassDef;
@@ -690,11 +714,16 @@ public class ProxyManagerImpl
         assertNotFinal(type);
         String proxyClassDef = proxyClassName.replace('.', '/');
         String superClassFileNname = Type.getInternalName(type);
-        String[] interfaceNames = new String[]{Type.getInternalName(ProxyCalendar.class)};
+        String[] interfaceNames = new String[] {Type.getInternalName(ProxyCalendar.class)};
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, proxyClassDef,
-                null, superClassFileNname, interfaceNames);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                proxyClassDef,
+                null,
+                superClassFileNname,
+                interfaceNames);
 
         ClassWriterTracker ct = new ClassWriterTracker(cw);
         String classFileName = runtime ? type.getName() : proxyClassDef;
@@ -717,11 +746,16 @@ public class ProxyManagerImpl
         assertNotFinal(type);
         String proxyClassDef = proxyClassName.replace('.', '/');
         String superClassFileNname = Type.getInternalName(type);
-        String[] interfaceNames = new String[]{Type.getInternalName(ProxyCollection.class)};
+        String[] interfaceNames = new String[] {Type.getInternalName(ProxyCollection.class)};
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, proxyClassDef,
-                null, superClassFileNname, interfaceNames);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                proxyClassDef,
+                null,
+                superClassFileNname,
+                interfaceNames);
 
         ClassWriterTracker ct = new ClassWriterTracker(cw);
         String classFileName = runtime ? type.getName() : proxyClassDef;
@@ -745,11 +779,16 @@ public class ProxyManagerImpl
         assertNotFinal(type);
         String proxyClassDef = proxyClassName.replace('.', '/');
         String superClassFileNname = Type.getInternalName(type);
-        String[] interfaceNames = new String[]{Type.getInternalName(ProxyMap.class)};
+        String[] interfaceNames = new String[] {Type.getInternalName(ProxyMap.class)};
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, proxyClassDef,
-                null, superClassFileNname, interfaceNames);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                proxyClassDef,
+                null,
+                superClassFileNname,
+                interfaceNames);
 
         ClassWriterTracker ct = new ClassWriterTracker(cw);
         String classFileName = runtime ? type.getName() : proxyClassDef;
@@ -787,17 +826,23 @@ public class ProxyManagerImpl
                     cons = cs[i];
                 }
             }
-            if (cons == null)
+            if (cons == null) {
                 return null;
+            }
         }
 
         String proxyClassDef = proxyClassName.replace('.', '/');
         String superClassFileNname = Type.getInternalName(type);
-        String[] interfaceNames = new String[]{Type.getInternalName(ProxyBean.class)};
+        String[] interfaceNames = new String[] {Type.getInternalName(ProxyBean.class)};
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, proxyClassDef,
-                null, superClassFileNname, interfaceNames);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                proxyClassDef,
+                null,
+                superClassFileNname,
+                interfaceNames);
 
         ClassWriterTracker ct = new ClassWriterTracker(cw);
         String classFileName = runtime ? type.getName() : proxyClassDef;
@@ -818,9 +863,8 @@ public class ProxyManagerImpl
     private void addProxyBeanMethods(ClassWriterTracker ct, String proxyClassDef, Class type, Constructor cons) {
         // bean copy
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "copy",
-                    Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "copy", Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT), null, null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, Type.getInternalName(type));
             mv.visitInsn(Opcodes.DUP);
@@ -830,9 +874,13 @@ public class ProxyManagerImpl
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(params[0]));
             }
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
-            int beanVarPos = params.length+2; // params+DUP
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
+            int beanVarPos = params.length + 2; // params+DUP
 
             if (params.length == 0) {
                 mv.visitVarInsn(Opcodes.ASTORE, beanVarPos);
@@ -847,22 +895,28 @@ public class ProxyManagerImpl
 
         // new instance factory
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "newInstance",
-                    Type.getMethodDescriptor(Type.getType(ProxyBean.class), Type.getType(Object.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "newInstance",
+                    Type.getMethodDescriptor(Type.getType(ProxyBean.class), Type.getType(Object.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, proxyClassDef);
             mv.visitInsn(Opcodes.DUP);
-
 
             Class[] params = cons.getParameterTypes();
             if (params.length == 1) {
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(params[0]));
             }
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, proxyClassDef, "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
-            int beanVarPos = params.length+2; // params+DUP
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    proxyClassDef,
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
+            int beanVarPos = params.length + 2; // params+DUP
 
             if (params.length == 0) {
                 mv.visitVarInsn(Opcodes.ASTORE, beanVarPos);
@@ -873,7 +927,6 @@ public class ProxyManagerImpl
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
             mv.visitEnd();
-
         }
     }
 
@@ -898,26 +951,47 @@ public class ProxyManagerImpl
 
             // copy.setXXX(orig.getXXX());
             mv.visitVarInsn(Opcodes.ALOAD, copyVarPos);
-            mv.visitVarInsn(Opcodes.ALOAD, copyVarPos-1);
+            mv.visitVarInsn(Opcodes.ALOAD, copyVarPos - 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(type));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), getter.getName(),
-                    Type.getMethodDescriptor(getter), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), meth.getName(),
-                    Type.getMethodDescriptor(meth), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    getter.getName(),
+                    Type.getMethodDescriptor(getter),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    meth.getName(),
+                    Type.getMethodDescriptor(meth),
+                    false);
         }
     }
 
     private void addProxyCollectionMethods(ClassWriterTracker ct, String proxyClassDef, Class type) {
         // change tracker
         {
-            ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                    "changeTracker", Type.getDescriptor(CollectionChangeTracker.class), null, null).visitEnd();
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getChangeTracker",
-                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class))
-                    , null, null);
+            ct.getCw()
+                    .visitField(
+                            Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                            "changeTracker",
+                            Type.getDescriptor(CollectionChangeTracker.class),
+                            null,
+                            null)
+                    .visitEnd();
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "getChangeTracker",
+                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitFieldInsn(Opcodes.GETFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(CollectionChangeTracker.class));
+            mv.visitFieldInsn(
+                    Opcodes.GETFIELD,
+                    proxyClassDef,
+                    "changeTracker",
+                    Type.getDescriptor(CollectionChangeTracker.class));
 
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
@@ -930,12 +1004,10 @@ public class ProxyManagerImpl
             if (cons == null && SortedSet.class.isAssignableFrom(type)) {
                 cons = findComparatorConstructor(type);
             }
-            Class[] params = (cons == null) ? new Class[0]
-                    : cons.getParameterTypes();
+            Class[] params = (cons == null) ? new Class[0] : cons.getParameterTypes();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "copy",
-                    Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "copy", Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT), null, null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, Type.getInternalName(type));
             mv.visitInsn(Opcodes.DUP);
@@ -944,23 +1016,34 @@ public class ProxyManagerImpl
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 if (params[0] == Comparator.class) {
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(SortedSet.class));
-                    mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, Type.getInternalName(SortedSet.class), "comparator",
-                            Type.getMethodDescriptor(Type.getType(Comparator.class)), true);
-                }
-                else {
+                    mv.visitMethodInsn(
+                            Opcodes.INVOKEINTERFACE,
+                            Type.getInternalName(SortedSet.class),
+                            "comparator",
+                            Type.getMethodDescriptor(Type.getType(Comparator.class)),
+                            true);
+                } else {
                     // otherwise just pass the parameter
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(params[0]));
                 }
             }
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             if (params.length == 0 || params[0] == Comparator.class) {
                 mv.visitInsn(Opcodes.DUP);
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Collection.class));
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "addAll",
-                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.getType(Collection.class)), false);
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(type),
+                        "addAll",
+                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.getType(Collection.class)),
+                        false);
                 mv.visitInsn(Opcodes.POP);
             }
 
@@ -971,12 +1054,17 @@ public class ProxyManagerImpl
 
         // element type
         {
-            ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                    "elementType", Type.getDescriptor(Class.class), null, null).visitEnd();
+            ct.getCw()
+                    .visitField(
+                            Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                            "elementType",
+                            Type.getDescriptor(Class.class),
+                            null,
+                            null)
+                    .visitEnd();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getElementType",
-                    Type.getMethodDescriptor(Type.getType(Class.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "getElementType", Type.getMethodDescriptor(Type.getType(Class.class)), null, null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitFieldInsn(Opcodes.GETFIELD, proxyClassDef, "elementType", Type.getDescriptor(Class.class));
@@ -984,15 +1072,21 @@ public class ProxyManagerImpl
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
             mv.visitEnd();
-
         }
 
         // new instance factory
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "newInstance",
-                    Type.getMethodDescriptor(Type.getType(ProxyCollection.class),
-                            Type.getType(Class.class), Type.getType(Comparator.class), Type.BOOLEAN_TYPE, Type.BOOLEAN_TYPE)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "newInstance",
+                    Type.getMethodDescriptor(
+                            Type.getType(ProxyCollection.class),
+                            Type.getType(Class.class),
+                            Type.getType(Comparator.class),
+                            Type.BOOLEAN_TYPE,
+                            Type.BOOLEAN_TYPE),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, proxyClassDef);
             mv.visitInsn(Opcodes.DUP);
@@ -1003,8 +1097,12 @@ public class ProxyManagerImpl
                 mv.visitVarInsn(Opcodes.ALOAD, 2);
             }
 
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, proxyClassDef, "<init>",
-                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    proxyClassDef,
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             mv.visitVarInsn(Opcodes.ASTORE, 5);
             mv.visitVarInsn(Opcodes.ALOAD, 5);
@@ -1023,11 +1121,22 @@ public class ProxyManagerImpl
             mv.visitInsn(allowsDuplicates(type) ? Opcodes.ICONST_1 : Opcodes.ICONST_0);
             mv.visitInsn(isOrdered(type) ? Opcodes.ICONST_1 : Opcodes.ICONST_0);
             mv.visitVarInsn(Opcodes.ILOAD, 4);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(CollectionChangeTrackerImpl.class), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Collection.class),
-                                             Type.BOOLEAN_TYPE, Type.BOOLEAN_TYPE, Type.BOOLEAN_TYPE),
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(CollectionChangeTrackerImpl.class),
+                    "<init>",
+                    Type.getMethodDescriptor(
+                            Type.VOID_TYPE,
+                            Type.getType(Collection.class),
+                            Type.BOOLEAN_TYPE,
+                            Type.BOOLEAN_TYPE,
+                            Type.BOOLEAN_TYPE),
                     false);
-            mv.visitFieldInsn(Opcodes.PUTFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(CollectionChangeTracker.class));
+            mv.visitFieldInsn(
+                    Opcodes.PUTFIELD,
+                    proxyClassDef,
+                    "changeTracker",
+                    Type.getDescriptor(CollectionChangeTracker.class));
 
             mv.visitLabel(lNotTrack);
             mv.visitVarInsn(Opcodes.ALOAD, 5);
@@ -1038,18 +1147,27 @@ public class ProxyManagerImpl
         }
     }
 
-
     private void addProxyMapMethods(ClassWriterTracker ct, String proxyClassDef, Class type) {
         // change tracker
         {
-            ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                    "changeTracker", Type.getDescriptor(MapChangeTracker.class), null, null).visitEnd();
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getChangeTracker",
-                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class))
-                    , null, null);
+            ct.getCw()
+                    .visitField(
+                            Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                            "changeTracker",
+                            Type.getDescriptor(MapChangeTracker.class),
+                            null,
+                            null)
+                    .visitEnd();
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "getChangeTracker",
+                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitFieldInsn(Opcodes.GETFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(MapChangeTracker.class));
+            mv.visitFieldInsn(
+                    Opcodes.GETFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(MapChangeTracker.class));
 
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
@@ -1062,12 +1180,10 @@ public class ProxyManagerImpl
             if (cons == null && SortedMap.class.isAssignableFrom(type)) {
                 cons = findComparatorConstructor(type);
             }
-            Class[] params = (cons == null) ? new Class[0]
-                    : cons.getParameterTypes();
+            Class[] params = (cons == null) ? new Class[0] : cons.getParameterTypes();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "copy",
-                    Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "copy", Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT), null, null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, Type.getInternalName(type));
             mv.visitInsn(Opcodes.DUP);
@@ -1076,23 +1192,34 @@ public class ProxyManagerImpl
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 if (params[0] == Comparator.class) {
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(SortedMap.class));
-                    mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, Type.getInternalName(SortedMap.class), "comparator",
-                            Type.getMethodDescriptor(Type.getType(Comparator.class)), true);
-                }
-                else {
+                    mv.visitMethodInsn(
+                            Opcodes.INVOKEINTERFACE,
+                            Type.getInternalName(SortedMap.class),
+                            "comparator",
+                            Type.getMethodDescriptor(Type.getType(Comparator.class)),
+                            true);
+                } else {
                     // otherwise just pass the parameter
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(params[0]));
                 }
             }
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             if (params.length == 0 || params[0] == Comparator.class) {
                 mv.visitInsn(Opcodes.DUP);
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Map.class));
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "putAll",
-                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Map.class)), false);
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(type),
+                        "putAll",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Map.class)),
+                        false);
             }
 
             mv.visitInsn(Opcodes.ARETURN);
@@ -1102,12 +1229,17 @@ public class ProxyManagerImpl
 
         // key type
         {
-            ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                    "keyType", Type.getDescriptor(Class.class), null, null).visitEnd();
+            ct.getCw()
+                    .visitField(
+                            Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                            "keyType",
+                            Type.getDescriptor(Class.class),
+                            null,
+                            null)
+                    .visitEnd();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getKeyType",
-                    Type.getMethodDescriptor(Type.getType(Class.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "getKeyType", Type.getMethodDescriptor(Type.getType(Class.class)), null, null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitFieldInsn(Opcodes.GETFIELD, proxyClassDef, "keyType", Type.getDescriptor(Class.class));
@@ -1119,12 +1251,17 @@ public class ProxyManagerImpl
 
         // value type
         {
-            ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                    "valueType", Type.getDescriptor(Class.class), null, null).visitEnd();
+            ct.getCw()
+                    .visitField(
+                            Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                            "valueType",
+                            Type.getDescriptor(Class.class),
+                            null,
+                            null)
+                    .visitEnd();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getValueType",
-                    Type.getMethodDescriptor(Type.getType(Class.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "getValueType", Type.getMethodDescriptor(Type.getType(Class.class)), null, null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitFieldInsn(Opcodes.GETFIELD, proxyClassDef, "valueType", Type.getDescriptor(Class.class));
@@ -1136,11 +1273,18 @@ public class ProxyManagerImpl
 
         // new instance factory
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "newInstance",
-                    Type.getMethodDescriptor(Type.getType(ProxyMap.class),
-                            Type.getType(Class.class), Type.getType(Class.class), Type.getType(Comparator.class),
-                            Type.BOOLEAN_TYPE, Type.BOOLEAN_TYPE)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "newInstance",
+                    Type.getMethodDescriptor(
+                            Type.getType(ProxyMap.class),
+                            Type.getType(Class.class),
+                            Type.getType(Class.class),
+                            Type.getType(Comparator.class),
+                            Type.BOOLEAN_TYPE,
+                            Type.BOOLEAN_TYPE),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, proxyClassDef);
             mv.visitInsn(Opcodes.DUP);
@@ -1151,8 +1295,12 @@ public class ProxyManagerImpl
                 mv.visitVarInsn(Opcodes.ALOAD, 3);
             }
 
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, proxyClassDef, "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    proxyClassDef,
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             mv.visitVarInsn(Opcodes.ASTORE, 6);
             mv.visitVarInsn(Opcodes.ALOAD, 6);
@@ -1173,10 +1321,14 @@ public class ProxyManagerImpl
             mv.visitVarInsn(Opcodes.ALOAD, 6);
 
             mv.visitVarInsn(Opcodes.ILOAD, 5);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(MapChangeTrackerImpl.class), "<init>",
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(MapChangeTrackerImpl.class),
+                    "<init>",
                     Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Map.class), Type.BOOLEAN_TYPE),
                     false);
-            mv.visitFieldInsn(Opcodes.PUTFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(MapChangeTracker.class));
+            mv.visitFieldInsn(
+                    Opcodes.PUTFIELD, proxyClassDef, "changeTracker", Type.getDescriptor(MapChangeTracker.class));
 
             mv.visitLabel(lNotTrack);
             mv.visitVarInsn(Opcodes.ALOAD, 6);
@@ -1187,9 +1339,8 @@ public class ProxyManagerImpl
         }
     }
 
-
-    private void proxyRecognizedMethods(ClassWriterTracker ct, String proxyClassDef, Class<?> type,
-                                        Class<?> helper, Class<?> proxyType) {
+    private void proxyRecognizedMethods(
+            ClassWriterTracker ct, String proxyClassDef, Class<?> type, Class<?> helper, Class<?> proxyType) {
         Method[] meths = type.getMethods();
 
         for (Method meth : meths) {
@@ -1206,11 +1357,9 @@ public class ProxyManagerImpl
                 match = helper.getMethod(meth.getName(), helperParams);
                 proxyOverrideMethod(ct, meth, match, helperParams);
                 continue;
-            }
-            catch (NoSuchMethodException nsme) {
+            } catch (NoSuchMethodException nsme) {
                 // all fine
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 throw new GeneralException(e);
             }
 
@@ -1219,30 +1368,25 @@ public class ProxyManagerImpl
             Method before = null;
             try {
                 before = helper.getMethod("before" + StringUtil.capitalize(meth.getName()), helperParams);
-            }
-            catch (NoSuchMethodException nsme) {
+            } catch (NoSuchMethodException nsme) {
                 // all fine
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 throw new GeneralException(e);
             }
             Method after = null;
             Class[] afterParams = null;
 
             try {
-                afterParams = toHelperAfterParameters(helperParams,
-                        meth.getReturnType(), (before == null)
-                                ? void.class : before.getReturnType());
-                after = helper.getMethod("after"
-                        + StringUtil.capitalize(meth.getName()), afterParams);
-            }
-            catch (NoSuchMethodException nsme) {
-            }
-            catch (Exception e) {
+                afterParams = toHelperAfterParameters(
+                        helperParams, meth.getReturnType(), (before == null) ? void.class : before.getReturnType());
+                after = helper.getMethod("after" + StringUtil.capitalize(meth.getName()), afterParams);
+            } catch (NoSuchMethodException nsme) {
+            } catch (Exception e) {
                 throw new GeneralException(e);
             }
-            if (before != null || after != null)
+            if (before != null || after != null) {
                 proxyBeforeAfterMethod(ct, type, meth, helperParams, before, after, afterParams);
+            }
         }
     }
 
@@ -1251,21 +1395,28 @@ public class ProxyManagerImpl
      * given helper.
      */
     private void proxyOverrideMethod(ClassWriterTracker ct, Method meth, Method helper, Class[] helperParams) {
-        MethodVisitor mv = ct.visitMethod(meth.getModifiers() & ~Modifier.SYNCHRONIZED, meth.getName(),
-                Type.getMethodDescriptor(meth), null, null);
+        MethodVisitor mv = ct.visitMethod(
+                meth.getModifiers() & ~Modifier.SYNCHRONIZED,
+                meth.getName(),
+                Type.getMethodDescriptor(meth),
+                null,
+                null);
         mv.visitCode();
 
         // push all the method params to the stack
         // we only start at param[1] as param[0] of the helper method is the instance itself
         // and will get loaded with ALOAD_0 (this)
         mv.visitVarInsn(Opcodes.ALOAD, 0);
-        for (int i = 1; i < helperParams.length; i++)
-        {
+        for (int i = 1; i < helperParams.length; i++) {
             mv.visitVarInsn(AsmHelper.getLoadInsn(helperParams[i]), i);
         }
 
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(helper.getDeclaringClass()), helper.getName(),
-                Type.getMethodDescriptor(helper), false);
+        mv.visitMethodInsn(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(helper.getDeclaringClass()),
+                helper.getName(),
+                Type.getMethodDescriptor(helper),
+                false);
 
         mv.visitInsn(AsmHelper.getReturnInsn(meth.getReturnType()));
         mv.visitMaxs(-1, -1);
@@ -1276,15 +1427,26 @@ public class ProxyManagerImpl
      * Proxy the given method with one that overrides it by calling into the
      * given helper.
      */
-    private void proxyBeforeAfterMethod(ClassWriterTracker ct, Class type, Method meth, Class[] helperParams,
-                                        Method before, Method after, Class[] afterParams) {
+    private void proxyBeforeAfterMethod(
+            ClassWriterTracker ct,
+            Class type,
+            Method meth,
+            Class[] helperParams,
+            Method before,
+            Method after,
+            Class[] afterParams) {
 
-        MethodVisitor mv = ct.visitMethod(meth.getModifiers() & ~Modifier.SYNCHRONIZED, meth.getName(),
-                Type.getMethodDescriptor(meth), null, null);
+        MethodVisitor mv = ct.visitMethod(
+                meth.getModifiers() & ~Modifier.SYNCHRONIZED,
+                meth.getName(),
+                Type.getMethodDescriptor(meth),
+                null,
+                null);
         mv.visitCode();
 
         int beforeRetPos = -1;
-        int variableNr = helperParams.length;;
+        int variableNr = helperParams.length;
+        ;
 
         // invoke before
         if (before != null) {
@@ -1292,13 +1454,16 @@ public class ProxyManagerImpl
             // we only start at param[1] as param[0] of the helper method is the instance itself
             // and will get loaded with ALOAD_0 (this)
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            for (int i = 1; i < helperParams.length; i++)
-            {
+            for (int i = 1; i < helperParams.length; i++) {
                 mv.visitVarInsn(AsmHelper.getLoadInsn(helperParams[i]), i);
             }
 
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(before.getDeclaringClass()), before.getName(),
-                    Type.getMethodDescriptor(before), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(before.getDeclaringClass()),
+                    before.getName(),
+                    Type.getMethodDescriptor(before),
+                    false);
 
             if (after != null && before.getReturnType() != void.class) {
                 // this is always a boolean and 1 after the
@@ -1309,12 +1474,15 @@ public class ProxyManagerImpl
 
         // invoke super
         mv.visitVarInsn(Opcodes.ALOAD, 0);
-        for (int i = 1; i < helperParams.length; i++)
-        {
+        for (int i = 1; i < helperParams.length; i++) {
             mv.visitVarInsn(AsmHelper.getLoadInsn(helperParams[i]), i);
         }
-        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), meth.getName(),
-                Type.getMethodDescriptor(meth), false);
+        mv.visitMethodInsn(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(type),
+                meth.getName(),
+                Type.getMethodDescriptor(meth),
+                false);
 
         // invoke after
         if (after != null) {
@@ -1328,19 +1496,22 @@ public class ProxyManagerImpl
             // we only start at param[1] as param[0] of the helper method is the instance itself
             // and will get loaded with ALOAD_0 (this)
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            for (int i = 1; i < helperParams.length; i++)
-            {
+            for (int i = 1; i < helperParams.length; i++) {
                 mv.visitVarInsn(AsmHelper.getLoadInsn(helperParams[i]), i);
             }
 
             if (retPos != -1) {
-                mv.visitVarInsn(AsmHelper.getLoadInsn(meth.getReturnType()),retPos);
+                mv.visitVarInsn(AsmHelper.getLoadInsn(meth.getReturnType()), retPos);
             }
             if (beforeRetPos != -1) {
-                mv.visitVarInsn(AsmHelper.getLoadInsn(before.getReturnType()),beforeRetPos);
+                mv.visitVarInsn(AsmHelper.getLoadInsn(before.getReturnType()), beforeRetPos);
             }
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(after.getDeclaringClass()), after.getName(),
-                    Type.getMethodDescriptor(after), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(after.getDeclaringClass()),
+                    after.getName(),
+                    Type.getMethodDescriptor(after),
+                    false);
         }
 
         mv.visitInsn(AsmHelper.getReturnInsn(meth.getReturnType()));
@@ -1348,20 +1519,26 @@ public class ProxyManagerImpl
         mv.visitEnd();
     }
 
-
     /**
      * add the instance variables to the class to be generated
      */
     private void addInstanceVariables(ClassWriterTracker ct) {
         // variable #1, the state manager
-        ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                "sm", Type.getDescriptor(OpenJPAStateManager.class), null, null).visitEnd();
+        ct.getCw()
+                .visitField(
+                        Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                        "sm",
+                        Type.getDescriptor(OpenJPAStateManager.class),
+                        null,
+                        null)
+                .visitEnd();
 
         // variable #2, the state manager
-        ct.getCw().visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                "field", Type.getDescriptor(int.class), null, null).visitEnd();
+        ct.getCw()
+                .visitField(
+                        Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT, "field", Type.getDescriptor(int.class), null, null)
+                .visitEnd();
     }
-
 
     /**
      * Create pass-through constructors to base type.
@@ -1397,12 +1574,16 @@ public class ProxyManagerImpl
      * the change tracker method is left unimplemented
      * @param proxyClassDef
      */
-    private void addProxyMethods(ClassWriterTracker ct, boolean defaultChangeTracker, String proxyClassDef, Class<?> parentClass) {
+    private void addProxyMethods(
+            ClassWriterTracker ct, boolean defaultChangeTracker, String proxyClassDef, Class<?> parentClass) {
 
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "setOwner",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "setOwner",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
@@ -1418,9 +1599,12 @@ public class ProxyManagerImpl
         }
 
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getOwner",
-                    Type.getMethodDescriptor(Type.getType(OpenJPAStateManager.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "getOwner",
+                    Type.getMethodDescriptor(Type.getType(OpenJPAStateManager.class)),
+                    null,
+                    null);
             mv.visitCode();
 
             mv.visitVarInsn(Opcodes.ALOAD, 0);
@@ -1432,9 +1616,8 @@ public class ProxyManagerImpl
         }
 
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getOwnerField",
-                    Type.getMethodDescriptor(Type.INT_TYPE)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "getOwnerField", Type.getMethodDescriptor(Type.INT_TYPE), null, null);
             mv.visitCode();
 
             mv.visitVarInsn(Opcodes.ALOAD, 0);
@@ -1453,22 +1636,29 @@ public class ProxyManagerImpl
              * was invoked.  So, we are now overriding the clone() method so as to
              * provide a detached proxy object (null out the StateManager).
              */
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "clone",
-                    Type.getMethodDescriptor(TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv =
+                    ct.visitMethod(Modifier.PUBLIC, "clone", Type.getMethodDescriptor(TYPE_OBJECT), null, null);
             mv.visitCode();
 
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(parentClass), "clone",
-                    Type.getMethodDescriptor(TYPE_OBJECT), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(parentClass),
+                    "clone",
+                    Type.getMethodDescriptor(TYPE_OBJECT),
+                    false);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Proxy.class));
             mv.visitVarInsn(Opcodes.ASTORE, 1);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
 
             mv.visitInsn(Opcodes.ACONST_NULL);
             mv.visitInsn(Opcodes.ICONST_0);
-            mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, Type.getInternalName(Proxy.class), "setOwner",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE), true);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(Proxy.class),
+                    "setOwner",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OpenJPAStateManager.class), Type.INT_TYPE),
+                    true);
 
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitInsn(Opcodes.ARETURN);
@@ -1477,9 +1667,12 @@ public class ProxyManagerImpl
         }
 
         if (defaultChangeTracker) {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "getChangeTracker",
-                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "getChangeTracker",
+                    Type.getMethodDescriptor(Type.getType(ChangeTracker.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitInsn(Opcodes.ACONST_NULL);
             mv.visitInsn(Opcodes.ARETURN);
@@ -1502,15 +1695,23 @@ public class ProxyManagerImpl
 
         // add a default constructor that delegates to the millis constructor
         if (!hasDefaultCons) {
-            MethodVisitor mv = ct.visitMethod(Opcodes.ACC_PUBLIC, "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
+            MethodVisitor mv =
+                    ct.visitMethod(Opcodes.ACC_PUBLIC, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(System.class), "currentTimeMillis",
-                    Type.getMethodDescriptor(Type.LONG_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(System.class),
+                    "currentTimeMillis",
+                    Type.getMethodDescriptor(Type.LONG_TYPE),
+                    false);
 
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE),
+                    false);
 
             mv.visitInsn(Opcodes.RETURN);
             mv.visitMaxs(-1, -1);
@@ -1523,17 +1724,14 @@ public class ProxyManagerImpl
             Class[] params;
             if (cons != null) {
                 params = cons.getParameterTypes();
-            }
-            else if (hasMillisCons) {
-                params = new Class[]{long.class};
-            }
-            else {
+            } else if (hasMillisCons) {
+                params = new Class[] {long.class};
+            } else {
                 params = new Class[0];
             }
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "copy",
-                    Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "copy", Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT), null, null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, Type.getInternalName(type));
             mv.visitInsn(Opcodes.DUP);
@@ -1543,36 +1741,57 @@ public class ProxyManagerImpl
                 if (params[0] == long.class) {
                     // call getTime on the given Date if the current type has a long constructor
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(java.util.Date.class));
-                    mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(java.util.Date.class), "getTime",
-                            Type.getMethodDescriptor(Type.LONG_TYPE), false);
-                }
-                else {
+                    mv.visitMethodInsn(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(java.util.Date.class),
+                            "getTime",
+                            Type.getMethodDescriptor(Type.LONG_TYPE),
+                            false);
+                } else {
                     // otherwise just pass the parameter
                     mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(params[0]));
                 }
             }
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             if (params.length == 0) {
                 mv.visitInsn(Opcodes.DUP);
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(java.util.Date.class));
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(java.util.Date.class), "getTime",
-                        Type.getMethodDescriptor(Type.LONG_TYPE), false);
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setTime",
-                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE), false);
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(java.util.Date.class),
+                        "getTime",
+                        Type.getMethodDescriptor(Type.LONG_TYPE),
+                        false);
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(type),
+                        "setTime",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE),
+                        false);
             }
-            if ((params.length == 0 || params[0] == long.class)
-                    && Timestamp.class.isAssignableFrom(type)) {
+            if ((params.length == 0 || params[0] == long.class) && Timestamp.class.isAssignableFrom(type)) {
                 mv.visitInsn(Opcodes.DUP);
                 mv.visitVarInsn(Opcodes.ALOAD, 1);
                 mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Timestamp.class));
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Timestamp.class), "getNanos",
-                        Type.getMethodDescriptor(Type.INT_TYPE), false);
-                mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setNanos",
-                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE), false);
-
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(Timestamp.class),
+                        "getNanos",
+                        Type.getMethodDescriptor(Type.INT_TYPE),
+                        false);
+                mv.visitMethodInsn(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(type),
+                        "setNanos",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
+                        false);
             }
 
             mv.visitInsn(Opcodes.ARETURN);
@@ -1582,14 +1801,17 @@ public class ProxyManagerImpl
 
         {
             // new instance factory
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "newInstance",
-                    Type.getMethodDescriptor(Type.getType(ProxyDate.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "newInstance",
+                    Type.getMethodDescriptor(Type.getType(ProxyDate.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, proxyClassDef);
             mv.visitInsn(Opcodes.DUP);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, proxyClassDef, "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL, proxyClassDef, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), false);
 
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
@@ -1603,60 +1825,103 @@ public class ProxyManagerImpl
             Constructor cons = findCopyConstructor(type);
             Class[] params = (cons == null) ? new Class[0] : cons.getParameterTypes();
 
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "copy",
-                    Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC, "copy", Type.getMethodDescriptor(TYPE_OBJECT, TYPE_OBJECT), null, null);
             mv.visitCode();
 
             mv.visitTypeInsn(Opcodes.NEW, Type.getInternalName(type));
             mv.visitInsn(Opcodes.DUP);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.getParamTypes(params)),
+                    false);
 
             // timeInMillis
             mv.visitInsn(Opcodes.DUP);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Calendar.class));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Calendar.class), "getTimeInMillis",
-                    Type.getMethodDescriptor(Type.LONG_TYPE), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setTimeInMillis",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Calendar.class),
+                    "getTimeInMillis",
+                    Type.getMethodDescriptor(Type.LONG_TYPE),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    "setTimeInMillis",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE),
+                    false);
 
             // lenient
             mv.visitInsn(Opcodes.DUP);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Calendar.class));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Calendar.class), "isLenient",
-                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setLenient",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.BOOLEAN_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Calendar.class),
+                    "isLenient",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    "setLenient",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.BOOLEAN_TYPE),
+                    false);
 
             // firstDayOfWeek
             mv.visitInsn(Opcodes.DUP);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Calendar.class));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Calendar.class), "getFirstDayOfWeek",
-                    Type.getMethodDescriptor(Type.INT_TYPE), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setFirstDayOfWeek",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Calendar.class),
+                    "getFirstDayOfWeek",
+                    Type.getMethodDescriptor(Type.INT_TYPE),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    "setFirstDayOfWeek",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
+                    false);
 
             // minimalDaysInFirstWeek
             mv.visitInsn(Opcodes.DUP);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Calendar.class));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Calendar.class), "getMinimalDaysInFirstWeek",
-                    Type.getMethodDescriptor(Type.INT_TYPE), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setMinimalDaysInFirstWeek",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Calendar.class),
+                    "getMinimalDaysInFirstWeek",
+                    Type.getMethodDescriptor(Type.INT_TYPE),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    "setMinimalDaysInFirstWeek",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
+                    false);
 
             // timeZone
             mv.visitInsn(Opcodes.DUP);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(Calendar.class));
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(Calendar.class), "getTimeZone",
-                    Type.getMethodDescriptor(Type.getType(TimeZone.class)), false);
-            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Type.getInternalName(type), "setTimeZone",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(TimeZone.class)), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Calendar.class),
+                    "getTimeZone",
+                    Type.getMethodDescriptor(Type.getType(TimeZone.class)),
+                    false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(type),
+                    "setTimeZone",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(TimeZone.class)),
+                    false);
 
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
@@ -1665,14 +1930,17 @@ public class ProxyManagerImpl
 
         // newInstance factory
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PUBLIC, "newInstance",
-                    Type.getMethodDescriptor(Type.getType(ProxyCalendar.class))
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PUBLIC,
+                    "newInstance",
+                    Type.getMethodDescriptor(Type.getType(ProxyCalendar.class)),
+                    null,
+                    null);
             mv.visitCode();
             mv.visitTypeInsn(Opcodes.NEW, proxyClassDef);
             mv.visitInsn(Opcodes.DUP);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, proxyClassDef, "<init>",
-                    Type.getMethodDescriptor(Type.VOID_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL, proxyClassDef, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), false);
 
             mv.visitInsn(Opcodes.ARETURN);
             mv.visitMaxs(-1, -1);
@@ -1682,19 +1950,26 @@ public class ProxyManagerImpl
         // proxy the protected computeFields method b/c it is called on
         // mutate, and some setters are final and therefore not proxyable
         {
-            MethodVisitor mv = ct.visitMethod(Modifier.PROTECTED, "computeFields",
-                    Type.getMethodDescriptor(Type.VOID_TYPE)
-                    , null, null);
+            MethodVisitor mv = ct.visitMethod(
+                    Modifier.PROTECTED, "computeFields", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
             mv.visitCode();
 
             mv.visitVarInsn(Opcodes.ALOAD, 0);
             mv.visitInsn(Opcodes.ICONST_1);
-            mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(Proxies.class), "dirty",
-                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Proxy.class), Type.BOOLEAN_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(Proxies.class),
+                    "dirty",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Proxy.class), Type.BOOLEAN_TYPE),
+                    false);
 
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), "computeFields",
-                    Type.getMethodDescriptor(Type.VOID_TYPE), false);
+            mv.visitMethodInsn(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(type),
+                    "computeFields",
+                    Type.getMethodDescriptor(Type.VOID_TYPE),
+                    false);
 
             mv.visitInsn(Opcodes.RETURN);
             mv.visitMaxs(-1, -1);
@@ -1734,41 +2009,48 @@ public class ProxyManagerImpl
         mv.visitCode();
         mv.visitVarInsn(Opcodes.ALOAD, 0);
         mv.visitInsn(Opcodes.ICONST_1);
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(Proxies.class), "dirty",
-                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Proxy.class), Type.BOOLEAN_TYPE), false);
+        mv.visitMethodInsn(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(Proxies.class),
+                "dirty",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Proxy.class), Type.BOOLEAN_TYPE),
+                false);
 
         mv.visitVarInsn(Opcodes.ALOAD, 0);
 
         // push all the method params to the stack
         int stackPos = 1;
         for (int i = 1; i <= params.length; i++) {
-            Class param = params[i-1];
+            Class param = params[i - 1];
             mv.visitVarInsn(AsmHelper.getLoadInsn(param), stackPos);
             stackPos += Type.getType(param).getSize();
         }
 
-        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), meth.getName(),
-                methodDescriptor, false);
+        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, Type.getInternalName(type), meth.getName(), methodDescriptor, false);
 
         mv.visitInsn(AsmHelper.getReturnInsn(ret));
         mv.visitMaxs(-1, -1);
         mv.visitEnd();
     }
 
-
     /**
      * Add a writeReplace implementation that serializes to a non-proxy type
      * unless detached and this is a build-time generated class.
      */
     private void addWriteReplaceMethod(ClassWriterTracker ct, String proxyClassDef, boolean runtime) {
-        MethodVisitor mv = ct.visitMethod(Modifier.PROTECTED, "writeReplace",
-                Type.getMethodDescriptor(TYPE_OBJECT)
-                , null, new String[]{Type.getInternalName(ObjectStreamException.class)});
+        MethodVisitor mv = ct.visitMethod(
+                Modifier.PROTECTED, "writeReplace", Type.getMethodDescriptor(TYPE_OBJECT), null, new String[] {
+                    Type.getInternalName(ObjectStreamException.class)
+                });
         mv.visitCode();
         mv.visitVarInsn(Opcodes.ALOAD, 0);
         mv.visitInsn(runtime ? Opcodes.ICONST_0 : Opcodes.ICONST_1); // !runtime
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(Proxies.class), "writeReplace",
-                Type.getMethodDescriptor(TYPE_OBJECT, Type.getType(Proxy.class), Type.BOOLEAN_TYPE), false);
+        mv.visitMethodInsn(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(Proxies.class),
+                "writeReplace",
+                Type.getMethodDescriptor(TYPE_OBJECT, Type.getType(Proxy.class), Type.BOOLEAN_TYPE),
+                false);
 
         mv.visitInsn(Opcodes.ARETURN);
         mv.visitMaxs(-1, -1);
@@ -1778,8 +2060,7 @@ public class ProxyManagerImpl
     private boolean hasConstructor(Class type, Class<?>... paramTypes) {
         try {
             return type.getDeclaredConstructor(paramTypes) != null;
-        }
-        catch (NoSuchMethodException e) {
+        } catch (NoSuchMethodException e) {
             return false;
         }
     }
@@ -1796,8 +2077,7 @@ public class ProxyManagerImpl
      * ordering.
      */
     protected boolean isOrdered(Class type) {
-        return List.class.isAssignableFrom(type)
-            || "java.util.LinkedHashSet".equals(type.getName());
+        return List.class.isAssignableFrom(type) || "java.util.LinkedHashSet".equals(type.getName());
     }
 
     /**
@@ -1814,22 +2094,26 @@ public class ProxyManagerImpl
      * Return the parameter types to the corresponding helper class "after"
      * method.
      */
-    private static Class[] toHelperAfterParameters(Class[] cls, Class ret,
-        Class beforeRet) {
-        if (ret == void.class && beforeRet == void.class)
+    private static Class[] toHelperAfterParameters(Class[] cls, Class ret, Class beforeRet) {
+        if (ret == void.class && beforeRet == void.class) {
             return cls;
+        }
         int len = cls.length;
-        if (ret != void.class)
+        if (ret != void.class) {
             len++;
-        if (beforeRet != void.class)
+        }
+        if (beforeRet != void.class) {
             len++;
+        }
         Class[] params = new Class[len];
         System.arraycopy(cls, 0, params, 0, cls.length);
         int pos = cls.length;
-        if (ret != void.class)
+        if (ret != void.class) {
             params[pos++] = ret;
-        if (beforeRet != void.class)
+        }
+        if (beforeRet != void.class) {
             params[pos++] = beforeRet;
+        }
         return params;
     }
 
@@ -1838,11 +2122,11 @@ public class ProxyManagerImpl
      */
     protected boolean isSetter(Method meth) {
         return startsWith(meth.getName(), "set")
-            || startsWith(meth.getName(), "add")
-            || startsWith(meth.getName(), "remove")
-            || startsWith(meth.getName(), "insert")
-            || startsWith(meth.getName(), "clear")
-            || startsWith(meth.getName(), "roll"); // used by Calendar
+                || startsWith(meth.getName(), "add")
+                || startsWith(meth.getName(), "remove")
+                || startsWith(meth.getName(), "insert")
+                || startsWith(meth.getName(), "clear")
+                || startsWith(meth.getName(), "roll"); // used by Calendar
     }
 
     /**
@@ -1854,9 +2138,9 @@ public class ProxyManagerImpl
         Method getter;
         try {
             getter = type.getMethod("get" + name, (Class[]) null);
-            if (getter.getReturnType().isAssignableFrom(param)
-                || param.isAssignableFrom(getter.getReturnType()))
+            if (getter.getReturnType().isAssignableFrom(param) || param.isAssignableFrom(getter.getReturnType())) {
                 return getter;
+            }
         } catch (NoSuchMethodException nsme) {
         } catch (Exception e) {
             throw new GeneralException(e);
@@ -1865,9 +2149,9 @@ public class ProxyManagerImpl
         if (param == boolean.class || param == Boolean.class) {
             try {
                 getter = type.getMethod("is" + name, (Class[]) null);
-                if (getter.getReturnType().isAssignableFrom(param)
-                    || param.isAssignableFrom(getter.getReturnType()))
+                if (getter.getReturnType().isAssignableFrom(param) || param.isAssignableFrom(getter.getReturnType())) {
                     return getter;
+                }
             } catch (NoSuchMethodException nsme) {
             } catch (Exception e) {
                 throw new GeneralException(e);
@@ -1881,8 +2165,7 @@ public class ProxyManagerImpl
      */
     private static boolean startsWith(String str, String token) {
         return str.startsWith(token)
-            && (str.length() == token.length()
-            || Character.isUpperCase(str.charAt(token.length())));
+                && (str.length() == token.length() || Character.isUpperCase(str.charAt(token.length())));
     }
 
     /**
@@ -1903,15 +2186,16 @@ public class ProxyManagerImpl
         Class[] params;
         for (Constructor con : cons) {
             params = con.getParameterTypes();
-            if (params.length != 1)
+            if (params.length != 1) {
                 continue;
+            }
 
             // quit immediately on exact match
-            if (params[0] == cls)
+            if (params[0] == cls) {
                 return con;
+            }
 
-            if (params[0].isAssignableFrom(cls) && (matchParam == null
-                    || matchParam.isAssignableFrom(params[0]))) {
+            if (params[0].isAssignableFrom(cls) && (matchParam == null || matchParam.isAssignableFrom(params[0]))) {
                 // track most derived collection constructor
                 match = con;
                 matchParam = params[0];
@@ -1926,7 +2210,7 @@ public class ProxyManagerImpl
      */
     private static Constructor findComparatorConstructor(Class cls) {
         try {
-            return cls.getConstructor(new Class[] { Comparator.class });
+            return cls.getConstructor(new Class[] {Comparator.class});
         } catch (NoSuchMethodException nsme) {
             return null;
         } catch (Exception e) {
@@ -1950,8 +2234,7 @@ public class ProxyManagerImpl
      * current directory.  The proxy manager looks for these classes
      * before generating its own proxies at runtime.
      */
-    public static void main(String[] args)
-        throws ClassNotFoundException, IOException {
+    public static void main(String[] args) throws ClassNotFoundException, IOException {
         File dir = Files.getClassFile(ProxyManagerImpl.class);
         dir = (dir == null) ? new File(System.getProperty("user.dir")) : dir.getParentFile();
 
@@ -1993,15 +2276,16 @@ public class ProxyManagerImpl
         for (Object type : types) {
             cls = Class.forName((String) type);
             try {
-                if (Class.forName(getProxyClassName(cls, false), true,
-                        GeneratedClasses.getMostDerivedLoader(cls, Proxy.class))
-                        != null)
+                if (Class.forName(
+                                getProxyClassName(cls, false),
+                                true,
+                                GeneratedClasses.getMostDerivedLoader(cls, Proxy.class))
+                        != null) {
                     continue;
-            }
-            catch (Throwable t) {
+                }
+            } catch (Throwable t) {
                 // expected if the class hasn't been generated
             }
-
 
             final String proxyClassName = getProxyClassName(cls, false);
 
@@ -2009,17 +2293,13 @@ public class ProxyManagerImpl
 
             if (Date.class.isAssignableFrom(cls)) {
                 bytes = mgr.generateProxyDateBytecode(cls, false, proxyClassName);
-            }
-            else if (Calendar.class.isAssignableFrom(cls)) {
+            } else if (Calendar.class.isAssignableFrom(cls)) {
                 bytes = mgr.generateProxyCalendarBytecode(cls, false, proxyClassName);
-            }
-            else if (Collection.class.isAssignableFrom(cls)) {
+            } else if (Collection.class.isAssignableFrom(cls)) {
                 bytes = mgr.generateProxyCollectionBytecode(cls, false, proxyClassName);
-            }
-            else if (Map.class.isAssignableFrom(cls)) {
+            } else if (Map.class.isAssignableFrom(cls)) {
                 bytes = mgr.generateProxyMapBytecode(cls, false, proxyClassName);
-            }
-            else {
+            } else {
                 bytes = mgr.generateProxyBeanBytecode(cls, false, proxyClassName);
             }
 

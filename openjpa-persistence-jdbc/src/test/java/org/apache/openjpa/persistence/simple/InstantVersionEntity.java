@@ -18,10 +18,11 @@
  */
 package org.apache.openjpa.persistence.simple;
 
+import java.time.Instant;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
-import java.time.Instant;
 
 @Entity
 public class InstantVersionEntity {

@@ -28,12 +28,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S273Comp")
+@Table(name = "S273Comp")
 public class Company {
     @Id
     int id;
 
-    @OneToMany(targetEntity=VicePresident.class , mappedBy="co")
+    @OneToMany(targetEntity = VicePresident.class, mappedBy = "co")
     @MapKeyClass(Division.class)
     Map orgs = new HashMap();
 
@@ -58,6 +58,6 @@ public class Company {
     }
 
     public VicePresident getOrganization(Division d) {
-        return (VicePresident)orgs.get(d);
+        return (VicePresident) orgs.get(d);
     }
 }

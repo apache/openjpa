@@ -35,8 +35,8 @@ public class OneManyLazyChild {
 
     private String name;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="PARENT_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "PARENT_ID")
     private OneManyEagerParent parent;
 
     @Version

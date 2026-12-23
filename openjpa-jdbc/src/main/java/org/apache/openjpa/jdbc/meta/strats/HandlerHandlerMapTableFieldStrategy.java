@@ -49,14 +49,11 @@ import org.apache.openjpa.util.Proxy;
  * @author Abe White
  * @since 0.4.0, 1.1.0
  */
-public class HandlerHandlerMapTableFieldStrategy
-    extends MapTableFieldStrategy {
+public class HandlerHandlerMapTableFieldStrategy extends MapTableFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (HandlerHandlerMapTableFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(HandlerHandlerMapTableFieldStrategy.class);
 
     private Column[] _kcols = null;
     private ColumnIO _kio = null;
@@ -77,46 +74,57 @@ public class HandlerHandlerMapTableFieldStrategy
     }
 
     @Override
-    public void selectKey(Select sel, ClassMapping cls, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
+    public void selectKey(
+            Select sel,
+            ClassMapping cls,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins) {
         sel.select(_kcols, joins);
     }
 
     @Override
-    public void selectValue(Select sel, ClassMapping cls,
-        OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
+    public void selectValue(
+            Select sel,
+            ClassMapping cls,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins) {
         sel.select(_vcols, joins);
     }
 
     @Override
-    public Result[] getResults(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode, Joins[] joins, boolean lrs)
-        throws SQLException {
+    public Result[] getResults(
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eagerMode,
+            Joins[] joins,
+            boolean lrs)
+            throws SQLException {
         Select sel = store.getSQLFactory().newSelect();
         sel.setLRS(lrs);
         sel.select(_kcols);
         sel.select(_vcols);
-        sel.whereForeignKey(field.getJoinForeignKey(), sm.getObjectId(),
-            field.getDefiningMapping(), store);
+        sel.whereForeignKey(field.getJoinForeignKey(), sm.getObjectId(), field.getDefiningMapping(), store);
         Result res = sel.execute(store, fetch);
-        return new Result[]{ res, res };
+        return new Result[] {res, res};
     }
 
     @Override
-    public Object loadKey(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
-        return HandlerStrategies.loadObject(field.getKeyMapping(),
-            sm, store, fetch, res, joins, _kcols, _kload);
+    public Object loadKey(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
+        return HandlerStrategies.loadObject(field.getKeyMapping(), sm, store, fetch, res, joins, _kcols, _kload);
     }
 
     @Override
-    public Object loadValue(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
-        return HandlerStrategies.loadObject(field.getElementMapping(),
-            sm, store, fetch, res, joins, _vcols, _vload);
+    public Object loadValue(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
+        return HandlerStrategies.loadObject(field.getElementMapping(), sm, store, fetch, res, joins, _vcols, _vload);
     }
 
     @Override
@@ -124,11 +132,13 @@ public class HandlerHandlerMapTableFieldStrategy
         super.map(adapt);
 
         ValueMapping key = field.getKeyMapping();
-        if (key.getHandler() == null)
+        if (key.getHandler() == null) {
             throw new MetaDataException(_loc.get("no-handler", key));
+        }
         ValueMapping val = field.getElementMapping();
-        if (val.getHandler() == null)
+        if (val.getHandler() == null) {
             throw new MetaDataException(_loc.get("no-handler", val));
+        }
         assertNotMappedBy();
 
         field.mapJoin(adapt, true);
@@ -138,7 +148,6 @@ public class HandlerHandlerMapTableFieldStrategy
         _vio = new ColumnIO();
         _vcols = HandlerStrategies.map(val, "value", _vio, adapt);
         field.mapPrimaryKey(adapt);
-
     }
 
     /**
@@ -148,8 +157,9 @@ public class HandlerHandlerMapTableFieldStrategy
      * EMP_MAPKEYCOL2. Lazily computed and cached.
      */
     private boolean isSharedEntityTable() {
-        if (_sharedEntityTable != null)
+        if (_sharedEntityTable != null) {
             return _sharedEntityTable;
+        }
         Table collTable = field.getTable();
         if (collTable == null) {
             _sharedEntityTable = false;
@@ -157,8 +167,7 @@ public class HandlerHandlerMapTableFieldStrategy
         }
         ClassMapping[] mappings = field.getMappingRepository().getMappings();
         for (ClassMapping cm : mappings) {
-            if (cm.getTable() != null
-                && cm.getTable().getIdentifier().equals(collTable.getIdentifier())) {
+            if (cm.getTable() != null && cm.getTable().getIdentifier().equals(collTable.getIdentifier())) {
                 _sharedEntityTable = true;
                 return true;
             }
@@ -169,57 +178,52 @@ public class HandlerHandlerMapTableFieldStrategy
 
     @Override
     public void initialize() {
-        _kload = field.getKeyMapping().getHandler().
-            objectValueRequiresLoad(field.getKeyMapping());
-        _vload = field.getElementMapping().getHandler().
-            objectValueRequiresLoad(field.getElementMapping());
+        _kload = field.getKeyMapping().getHandler().objectValueRequiresLoad(field.getKeyMapping());
+        _vload = field.getElementMapping().getHandler().objectValueRequiresLoad(field.getElementMapping());
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         insert(sm, store, rm, (Map) sm.fetchObject(field.getIndex()));
     }
 
-    private void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Map map)
-        throws SQLException {
-        if (map == null || map.isEmpty())
+    private void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Map map) throws SQLException {
+        if (map == null || map.isEmpty()) {
             return;
+        }
         // Skip insert when collection table is shared with an entity table —
         // entity rows already exist and inserting would cause PK conflicts
-        if (isSharedEntityTable())
+        if (isSharedEntityTable()) {
             return;
+        }
 
         Row row = rm.getSecondaryRow(field.getTable(), Row.ACTION_INSERT);
-        row.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(),
-            sm);
+        row.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(), sm);
 
         ValueMapping key = field.getKeyMapping();
         ValueMapping val = field.getElementMapping();
         Map.Entry entry;
         for (Object o : map.entrySet()) {
             entry = (Map.Entry) o;
-            HandlerStrategies.set(key, entry.getKey(), store, row, _kcols,
-                    _kio, true);
-            HandlerStrategies.set(val, entry.getValue(), store, row, _vcols,
-                    _vio, true);
+            HandlerStrategies.set(key, entry.getKey(), store, row, _kcols, _kio, true);
+            HandlerStrategies.set(val, entry.getValue(), store, row, _vcols, _vio, true);
             rm.flushSecondaryRow(row);
         }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         // Skip update when collection table is shared with an entity table
-        if (isSharedEntityTable())
+        if (isSharedEntityTable()) {
             return;
+        }
         Map map = (Map) sm.fetchObject(field.getIndex());
         ChangeTracker ct = null;
         if (map instanceof Proxy) {
             Proxy proxy = (Proxy) map;
-            if (Proxies.isOwner(proxy, sm, field.getIndex()))
+            if (Proxies.isOwner(proxy, sm, field.getIndex())) {
                 ct = proxy.getChangeTracker();
+            }
         }
 
         // if no fine-grained change tracking then just delete and reinsert
@@ -233,12 +237,10 @@ public class HandlerHandlerMapTableFieldStrategy
         ValueMapping key = field.getKeyMapping();
         Collection rem = ct.getRemoved();
         if (!rem.isEmpty()) {
-            Row delRow = rm.getSecondaryRow(field.getTable(),
-                Row.ACTION_DELETE);
+            Row delRow = rm.getSecondaryRow(field.getTable(), Row.ACTION_DELETE);
             delRow.whereForeignKey(field.getJoinForeignKey(), sm);
             for (Object o : rem) {
-                HandlerStrategies.where(key, o, store, delRow,
-                        _kcols);
+                HandlerStrategies.where(key, o, store, delRow, _kcols);
                 rm.flushSecondaryRow(delRow);
             }
         }
@@ -248,17 +250,13 @@ public class HandlerHandlerMapTableFieldStrategy
         Collection add = ct.getAdded();
         Object mkey;
         if (!add.isEmpty()) {
-            Row addRow = rm.getSecondaryRow(field.getTable(),
-                Row.ACTION_INSERT);
-            addRow.setForeignKey(field.getJoinForeignKey(),
-                field.getJoinColumnIO(), sm);
+            Row addRow = rm.getSecondaryRow(field.getTable(), Row.ACTION_INSERT);
+            addRow.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(), sm);
 
             for (Object o : add) {
                 mkey = o;
-                HandlerStrategies.set(key, mkey, store, addRow, _kcols,
-                        _kio, true);
-                HandlerStrategies.set(val, map.get(mkey), store, addRow,
-                        _vcols, _vio, true);
+                HandlerStrategies.set(key, mkey, store, addRow, _kcols, _kio, true);
+                HandlerStrategies.set(val, map.get(mkey), store, addRow, _vcols, _vio, true);
                 rm.flushSecondaryRow(addRow);
             }
         }
@@ -266,55 +264,51 @@ public class HandlerHandlerMapTableFieldStrategy
         // update the changes
         Collection change = ct.getChanged();
         if (!change.isEmpty()) {
-            Row changeRow = rm.getSecondaryRow(field.getTable(),
-                Row.ACTION_UPDATE);
+            Row changeRow = rm.getSecondaryRow(field.getTable(), Row.ACTION_UPDATE);
             changeRow.whereForeignKey(field.getJoinForeignKey(), sm);
 
             for (Object o : change) {
                 mkey = o;
                 HandlerStrategies.where(key, mkey, store, changeRow, _kcols);
-                HandlerStrategies.set(val, map.get(mkey), store, changeRow,
-                        _vcols, _vio, true);
+                HandlerStrategies.set(val, map.get(mkey), store, changeRow, _vcols, _vio, true);
                 rm.flushSecondaryRow(changeRow);
             }
         }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         // Skip delete when collection table is shared with an entity table —
         // deleting would remove entity rows
-        if (isSharedEntityTable())
+        if (isSharedEntityTable()) {
             return;
+        }
         super.delete(sm, store, rm);
     }
 
     @Override
     public Object toDataStoreValue(Object val, JDBCStore store) {
-        return HandlerStrategies.toDataStoreValue(field.getElementMapping(),
-            val, _vcols, store);
+        return HandlerStrategies.toDataStoreValue(field.getElementMapping(), val, _vcols, store);
     }
 
     @Override
     public Object toKeyDataStoreValue(Object val, JDBCStore store) {
-        return HandlerStrategies.toDataStoreValue(field.getKeyMapping(), val,
-            _kcols, store);
+        return HandlerStrategies.toDataStoreValue(field.getKeyMapping(), val, _kcols, store);
     }
 
     @Override
-    public Joins joinRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
-        if (traverse)
+    public Joins joinRelation(Joins joins, boolean forceOuter, boolean traverse) {
+        if (traverse) {
             HandlerStrategies.assertJoinable(field.getElementMapping());
+        }
         return joins;
     }
 
     @Override
-    public Joins joinKeyRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
-        if (traverse)
+    public Joins joinKeyRelation(Joins joins, boolean forceOuter, boolean traverse) {
+        if (traverse) {
             HandlerStrategies.assertJoinable(field.getKeyMapping());
+        }
         return joins;
     }
 }

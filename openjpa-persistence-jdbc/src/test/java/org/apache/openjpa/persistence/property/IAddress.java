@@ -21,21 +21,26 @@ package org.apache.openjpa.persistence.property;
 public interface IAddress {
 
     String getCity();
+
     void setCity(String city);
 
     String getCountry();
+
     void setCountry(String country);
 
     String getLine1();
+
     void setLine1(String line1);
 
     String getLine2();
+
     void setLine2(String line2);
 
     String getState();
+
     void setState(String state);
 
     String getZipCode();
-    void setZipCode(String zipCode);
 
+    void setZipCode(String zipCode);
 }

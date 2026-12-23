@@ -41,19 +41,18 @@ public class Edge {
     @JoinColumn(name = "TARGET_OID")
     private Vertex target;
 
-    protected Edge() {
-    }
+    protected Edge() {}
 
-    Edge( Vertex src ) {
+    Edge(Vertex src) {
         this();
         this.source = src;
     }
 
-    public void setTarget( Vertex node ) {
+    public void setTarget(Vertex node) {
         this.target = node;
     }
 
-	public long getOid() {
-		return oid;
-	}
+    public long getOid() {
+        return oid;
+    }
 }

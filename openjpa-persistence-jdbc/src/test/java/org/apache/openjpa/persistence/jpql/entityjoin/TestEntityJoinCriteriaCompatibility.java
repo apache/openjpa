@@ -40,10 +40,14 @@ class TestEntityJoinCriteriaCompatibility extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EJDepartment.class, EJSpecialDepartment.class, EJLocation.class,
-            EJAddress.class,
-            "openjpa.Compatibility", "JoinClassAsAttribute=true",
-            DROP_TABLES);
+        setUp(
+                EJDepartment.class,
+                EJSpecialDepartment.class,
+                EJLocation.class,
+                EJAddress.class,
+                "openjpa.Compatibility",
+                "JoinClassAsAttribute=true",
+                DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();

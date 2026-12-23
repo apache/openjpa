@@ -29,8 +29,7 @@ import jakarta.persistence.Table;
 @Table(name = "CONV_INHERIT_PLAIN")
 public class ConvertPlainInheritedEntity extends ConvertInheritedBase {
 
-    public ConvertPlainInheritedEntity() {
-    }
+    public ConvertPlainInheritedEntity() {}
 
     public ConvertPlainInheritedEntity(String id, String street) {
         super(id, street);

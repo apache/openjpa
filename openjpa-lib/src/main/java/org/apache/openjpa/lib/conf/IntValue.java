@@ -45,8 +45,9 @@ public class IntValue extends Value {
         assertChangeable();
         int oldValue = this.value;
         this.value = value;
-        if (value != oldValue)
+        if (value != oldValue) {
             valueChanged();
+        }
     }
 
     /**
@@ -64,17 +65,19 @@ public class IntValue extends Value {
 
     @Override
     protected void setInternalString(String val) {
-        if (StringUtil.isEmpty(val))
+        if (StringUtil.isEmpty(val)) {
             set(0);
-        else
+        } else {
             set(Integer.parseInt(val));
+        }
     }
 
     @Override
     protected void setInternalObject(Object obj) {
-        if (obj == null)
+        if (obj == null) {
             set(0);
-        else
+        } else {
             set(((Number) obj).intValue());
+        }
     }
 }

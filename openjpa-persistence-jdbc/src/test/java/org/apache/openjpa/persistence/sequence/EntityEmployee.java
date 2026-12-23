@@ -32,15 +32,16 @@ import jakarta.persistence.Table;
  * @since 2.0.0
  */
 @Entity
-@Table(name="ENTEMPLOYEE")
+@Table(name = "ENTEMPLOYEE")
 public class EntityEmployee implements Serializable {
 
     private static final long serialVersionUID = 2961572787273807912L;
 
     @Id
-    @SequenceGenerator(name="SeqEmployee", sequenceName="test_native_sequence")
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqEmployee")
+    @SequenceGenerator(name = "SeqEmployee", sequenceName = "test_native_sequence")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqEmployee")
     private int id;
+
     private String firstName;
     private String lastName;
     private float salary;
@@ -79,21 +80,19 @@ public class EntityEmployee implements Serializable {
 
     @Override
     public String toString() {
-        return "EntityEmployee: Employee id: " + getId() +
-               " firstName: " + getFirstName() +
-               " lastName: " + getLastName() +
-               " salary: " + getSalary();
+        return "EntityEmployee: Employee id: " + getId() + " firstName: "
+                + getFirstName() + " lastName: "
+                + getLastName() + " salary: "
+                + getSalary();
     }
 
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result
-            + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
+        result = prime * result + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
         result = prime * result + getId();
-        result = prime * result
-            + ((getLastName() == null) ? 0 : getLastName().hashCode());
+        result = prime * result + ((getLastName() == null) ? 0 : getLastName().hashCode());
         result = prime * result + Float.floatToIntBits(getSalary());
         return result;
     }
@@ -117,20 +116,17 @@ public class EntityEmployee implements Serializable {
             if (other.getFirstName() != null) {
                 return false;
             }
-        }
-        else if (!getFirstName().equals(other.getFirstName())) {
+        } else if (!getFirstName().equals(other.getFirstName())) {
             return false;
         }
         if (getLastName() == null) {
             if (other.getLastName() != null) {
                 return false;
             }
-        }
-        else if (!getLastName().equals(other.getLastName())) {
+        } else if (!getLastName().equals(other.getLastName())) {
             return false;
         }
-        if (Float.floatToIntBits(getSalary()) != Float.floatToIntBits(other
-            .getSalary())) {
+        if (Float.floatToIntBits(getSalary()) != Float.floatToIntBits(other.getSalary())) {
             return false;
         }
         return true;

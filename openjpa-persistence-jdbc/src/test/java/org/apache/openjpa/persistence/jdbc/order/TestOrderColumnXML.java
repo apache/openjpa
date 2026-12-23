@@ -50,7 +50,6 @@ import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.jdbc.XMLPersistenceMappingParser;
 import org.apache.openjpa.persistence.jdbc.XMLPersistenceMappingSerializer;
 import org.apache.openjpa.persistence.test.AbstractCachedEMFTestCase;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class TestOrderColumnXML extends AbstractCachedEMFTestCase {
@@ -63,10 +62,8 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
     void orderColumnNullableFalse() {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("BaseNoNullTest",
-            "org/apache/openjpa/persistence/jdbc/order/" +
-            "order-persistence-4.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "BaseNoNullTest", "org/apache/openjpa/persistence/jdbc/order/" + "order-persistence-4.xml");
 
         OpenJPAConfiguration conf = emf1.getConfiguration();
         MetaDataRepository repos = conf.getMetaDataRepositoryInstance();
@@ -76,19 +73,17 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
 
-        validateOrderColumnNullable(emf1, BaseTestEntity2.class,
-            "one2Melems", false);
+        validateOrderColumnNullable(emf1, BaseTestEntity2.class, "one2Melems", false);
 
-        validateOrderColumnNullable(emf1, BaseTestEntity2.class,
-                "collelems", false);
+        validateOrderColumnNullable(emf1, BaseTestEntity2.class, "collelems", false);
 
-        validateOrderColumnNullable(emf1, BaseTestEntity2.class,
-                "m2melems", false);
+        validateOrderColumnNullable(emf1, BaseTestEntity2.class, "m2melems", false);
 
         em.close();
         try {
-            if (emf1 != null)
+            if (emf1 != null) {
                 cleanupEMF(emf1);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             fail(e.getMessage());
@@ -102,23 +97,18 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
     void orderColumnColumnDefinition() {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("ColDefTest",
-            "org/apache/openjpa/persistence/jdbc/order/" +
-            "order-persistence-2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "ColDefTest", "org/apache/openjpa/persistence/jdbc/order/" + "order-persistence-2.xml");
 
         // Create the EM.  This will spark the mapping tool.
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
         //
         // Create a collection using a custom column definition
-        validateOrderColumnDef(emf1, ColDefTestEntity.class,
-            "one2Mcoldef", "INTEGER");
+        validateOrderColumnDef(emf1, ColDefTestEntity.class, "one2Mcoldef", "INTEGER");
 
-        validateOrderColumnDef(emf1, ColDefTestEntity.class,
-            "collcoldef", "INTEGER");
+        validateOrderColumnDef(emf1, ColDefTestEntity.class, "collcoldef", "INTEGER");
 
-        validateOrderColumnDef(emf1, ColDefTestEntity.class,
-            "m2mcoldef", "INTEGER");
+        validateOrderColumnDef(emf1, ColDefTestEntity.class, "m2mcoldef", "INTEGER");
 
         // Add and query some values
         ColDefTestEntity cdent = new ColDefTestEntity();
@@ -127,15 +117,13 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
         ColDefTestElement cdel2 = new ColDefTestElement("Element2");
         ColDefTestElement cdel3 = new ColDefTestElement("Element3");
 
-        List<ColDefTestElement> one2Mcoldef =
-            new ArrayList<>();
+        List<ColDefTestElement> one2Mcoldef = new ArrayList<>();
         one2Mcoldef.add(cdel3);
         one2Mcoldef.add(cdel2);
         one2Mcoldef.add(cdel1);
         cdent.setOne2Mcoldef(one2Mcoldef);
 
-        Set<ColDefTestElement> collcoldef =
-            new LinkedHashSet<>();
+        Set<ColDefTestElement> collcoldef = new LinkedHashSet<>();
         collcoldef.add(cdel1);
         collcoldef.add(cdel2);
         collcoldef.add(cdel3);
@@ -153,8 +141,9 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
 
         em.close();
         try {
-            if (emf1 != null)
+            if (emf1 != null) {
                 cleanupEMF(emf1);
+            }
         } catch (Exception e) {
             fail(e.getMessage());
         }
@@ -167,31 +156,26 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
     void orderColumnTableXML() {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("TableTest",
-            "org/apache/openjpa/persistence/jdbc/order/" +
-            "order-persistence-5.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "TableTest", "org/apache/openjpa/persistence/jdbc/order/" + "order-persistence-5.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
 
-        validateOrderColumnTable(emf1, BaseTestEntity3.class, "one2Melems",
-            "xml_o2m_table", "one2MOrder");
+        validateOrderColumnTable(emf1, BaseTestEntity3.class, "one2Melems", "xml_o2m_table", "one2MOrder");
 
-        validateOrderColumnTable(emf1, BaseTestEntity3.class, "m2melems",
-             "xml_m2m_table", "m2morder");
+        validateOrderColumnTable(emf1, BaseTestEntity3.class, "m2melems", "xml_m2m_table", "m2morder");
 
-        validateOrderColumnTable(emf1, BaseTestEntity3.class, "collelems",
-             "xml_coll_table", "collelems_ORDER");
+        validateOrderColumnTable(emf1, BaseTestEntity3.class, "collelems", "xml_coll_table", "collelems_ORDER");
 
         em.close();
         try {
-            if (emf1 != null)
+            if (emf1 != null) {
                 cleanupEMF(emf1);
+            }
         } catch (Exception e) {
             fail(e.getMessage());
         }
     }
-
 
     /*
      * Validates OrderBy and OrderColumn should not be specified together per
@@ -203,10 +187,8 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
         OpenJPAEntityManagerFactorySPI emf1 = null;
         OpenJPAEntityManagerSPI em = null;
         try {
-            emf1 = (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-                createEntityManagerFactory("ObOcTest",
-                    "org/apache/openjpa/persistence/jdbc/order/" +
-                    "order-persistence-3.xml");
+            emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "ObOcTest", "org/apache/openjpa/persistence/jdbc/order/" + "order-persistence-3.xml");
 
             em = emf1.createEntityManager();
 
@@ -226,26 +208,25 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
         } catch (Exception e) {
             assertException(e, ArgumentException.class);
         } finally {
-            if (em != null)
+            if (em != null) {
                 em.close();
+            }
         }
         try {
-            if (emf1 != null)
+            if (emf1 != null) {
                 cleanupEMF(emf1);
+            }
         } catch (Exception e) {
             fail(e.getMessage());
         }
     }
 
     @Test
-    void orderColumnMetaDataSerialization()
-        throws Exception {
+    void orderColumnMetaDataSerialization() throws Exception {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("BaseTest",
-            "org/apache/openjpa/persistence/jdbc/order/" +
-            "order-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "BaseTest", "org/apache/openjpa/persistence/jdbc/order/" + "order-persistence.xml");
 
         OpenJPAConfiguration conf = emf1.getConfiguration();
         MetaDataRepository repos = conf.newMetaDataRepositoryInstance();
@@ -253,51 +234,46 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
         // Force entity resolution
         repos.getMetaData(BaseTestEntity1.class, null, true);
 
-        XMLPersistenceMappingSerializer ser =
-            new XMLPersistenceMappingSerializer((JDBCConfiguration)conf);
+        XMLPersistenceMappingSerializer ser = new XMLPersistenceMappingSerializer((JDBCConfiguration) conf);
         ser.addAll(repos);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ser.serialize(new OutputStreamWriter(out), MetaDataSerializer.PRETTY);
         byte[] bytes = out.toByteArray();
 
-        XMLPersistenceMappingParser parser =
-            new XMLPersistenceMappingParser((JDBCConfiguration)conf);
-        parser.parse(new InputStreamReader
-            (new ByteArrayInputStream(bytes)), "bytes");
+        XMLPersistenceMappingParser parser = new XMLPersistenceMappingParser((JDBCConfiguration) conf);
+        parser.parse(new InputStreamReader(new ByteArrayInputStream(bytes)), "bytes");
         MetaDataRepository mdr2 = parser.getRepository();
 
-        ClassMetaData _entityMeta2 =
-            mdr2.getMetaData(BaseTestEntity1.class, null, true);
+        ClassMetaData _entityMeta2 = mdr2.getMetaData(BaseTestEntity1.class, null, true);
 
         // Assert metadata is populated correctly
-        FieldMapping fm = (FieldMapping)_entityMeta2.getField("one2Melems");
+        FieldMapping fm = (FieldMapping) _entityMeta2.getField("one2Melems");
         Column oc = fm.getOrderColumn();
         assertNotNull(oc);
         assertEquals("one2MOrder", oc.getName());
 
-        fm = (FieldMapping)_entityMeta2.getField("m2melems");
+        fm = (FieldMapping) _entityMeta2.getField("m2melems");
         oc = fm.getOrderColumn();
         assertNotNull(oc);
         assertEquals("m2morder", oc.getName());
 
-        fm = (FieldMapping)_entityMeta2.getField("collelems");
+        fm = (FieldMapping) _entityMeta2.getField("collelems");
         oc = fm.getOrderColumn();
         assertNotNull(oc);
         assertEquals("collelems_ORDER", oc.getName());
 
         try {
-            if (emf1 != null)
+            if (emf1 != null) {
                 cleanupEMF(emf1);
+            }
         } catch (Exception e) {
             fail(e.getMessage());
         }
     }
 
-    private Column getOrderColumn(OpenJPAEntityManagerFactorySPI emf1,
-        Class clazz, String fieldName) {
+    private Column getOrderColumn(OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName) {
         JDBCConfiguration conf = (JDBCConfiguration) emf1.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(clazz, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(clazz, null, true);
         FieldMapping fm = cls.getFieldMapping(fieldName);
         Column oc = fm.getOrderColumn();
         assertNotNull(oc);
@@ -305,37 +281,34 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
     }
 
     private void validateOrderColumnTable(
-            OpenJPAEntityManagerFactorySPI emf1,
-            Class clazz, String fieldName, String tableName,
-            String columnName) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            // Verify the oc has the correct table name
-            assertTrue(oc.getTableName().equalsIgnoreCase(tableName));
-            // Verify the table exists in the db
-            assertTrue(tableAndColumnExists(emf1, null, tableName, null,
-                columnName));
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, String tableName, String columnName) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        // Verify the oc has the correct table name
+        assertTrue(oc.getTableName().equalsIgnoreCase(tableName));
+        // Verify the table exists in the db
+        assertTrue(tableAndColumnExists(emf1, null, tableName, null, columnName));
     }
 
     private void validateOrderColumnDef(
-            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName,
-            String type) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            assertEquals(type, oc.getTypeName());
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, String type) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        assertEquals(type, oc.getTypeName());
     }
 
     private void validateOrderColumnNullable(
-            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName,
-            boolean nullable) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            assertEquals(nullable, !oc.isNotNull());
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, boolean nullable) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        assertEquals(nullable, !oc.isNotNull());
     }
-
 
     /**
      * Method to verify a table was created for the given name and schema
      */
-    private boolean tableAndColumnExists(OpenJPAEntityManagerFactorySPI emf1,
-            OpenJPAEntityManagerSPI em, String tableName, String schemaName,
+    private boolean tableAndColumnExists(
+            OpenJPAEntityManagerFactorySPI emf1,
+            OpenJPAEntityManagerSPI em,
+            String tableName,
+            String schemaName,
             String columnName) {
         JDBCConfiguration conf = (JDBCConfiguration) emf1.getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
@@ -345,20 +318,19 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
         if (em1 == null) {
             em1 = emf1.createEntityManager();
         }
-        Connection conn = (Connection)em1.getConnection();
+        Connection conn = (Connection) em1.getConnection();
         try {
             DatabaseMetaData dbmd = conn.getMetaData();
             // (meta, catalog, schemaName, tableName, conn)
-            Column[] cols = dict.getColumns(dbmd, null, null,
-                    tableName, columnName, conn);
+            Column[] cols = dict.getColumns(dbmd, null, null, tableName, columnName, conn);
             if (cols != null && cols.length == 1) {
                 Column col = cols[0];
                 String colName = col.getName();
-                if (col.getTableName().equalsIgnoreCase(tableName) &&
-                    (schemaName == null ||
-                    col.getSchemaName().equalsIgnoreCase(schemaName)) &&
-                    colName.equalsIgnoreCase(columnName))
+                if (col.getTableName().equalsIgnoreCase(tableName)
+                        && (schemaName == null || col.getSchemaName().equalsIgnoreCase(schemaName))
+                        && colName.equalsIgnoreCase(columnName)) {
                     return true;
+                }
             }
         } catch (Throwable e) {
             fail("Unable to get column information.");
@@ -373,11 +345,11 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
      * Closes a specific entity manager factory and cleans up
      * associated tables.
      */
-    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1)
-      throws Exception {
+    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1) throws Exception {
 
-        if (emf1 == null)
+        if (emf1 == null) {
             return;
+        }
 
         try {
             clear(emf1);
@@ -385,4 +357,4 @@ class TestOrderColumnXML extends AbstractCachedEMFTestCase {
             closeEMF(emf1);
         }
     }
- }
+}

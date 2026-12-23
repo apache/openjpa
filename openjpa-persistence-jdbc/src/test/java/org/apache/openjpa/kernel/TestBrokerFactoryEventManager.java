@@ -33,11 +33,9 @@ class TestBrokerFactoryEventManager {
     @Test
     void createEvent() {
         OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.cast(
-                Persistence.createEntityManagerFactory("test"));
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test"));
         ListenerImpl listener = new ListenerImpl();
-        emf.getConfiguration().getBrokerFactoryEventManager()
-            .addListener(listener);
+        emf.getConfiguration().getBrokerFactoryEventManager().addListener(listener);
         emf.createEntityManager().close();
         assertTrue(listener.createEventReceived);
         emf.close();
@@ -49,9 +47,9 @@ class TestBrokerFactoryEventManager {
 
         @Override
         public void eventFired(BrokerFactoryEvent event) {
-            if (event.getEventType()
-                == BrokerFactoryEvent.BROKER_FACTORY_CREATED)
+            if (event.getEventType() == BrokerFactoryEvent.BROKER_FACTORY_CREATED) {
                 createEventReceived = true;
+            }
         }
     }
 }

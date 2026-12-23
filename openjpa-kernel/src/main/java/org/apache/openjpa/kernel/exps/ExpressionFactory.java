@@ -178,8 +178,7 @@ public interface ExpressionFactory {
      * @param multi the token that signifies a multi-character match
      * @param escape the escape token that escapes the matching tokens
      */
-    Expression matches(Value str, Value regexp,
-        String single, String multi, String escape);
+    Expression matches(Value str, Value regexp, String single, String multi, String escape);
 
     /**
      * Return whether the string does not match the given pattern.
@@ -190,8 +189,7 @@ public interface ExpressionFactory {
      * @param multi the token that signifies a multi-character match
      * @param escape the escape token that escapes the matching tokens
      */
-    Expression notMatches(Value str, Value regexp, String single,
-        String multi, String escape);
+    Expression notMatches(Value str, Value regexp, String single, String multi, String escape);
 
     /**
      * Return whether the string matches the matching pattern, where the
@@ -204,8 +202,7 @@ public interface ExpressionFactory {
      * @param escape the value of the escape character
      * @since 4.3.0
      */
-    Expression matches(Value str, Value regexp,
-        String single, String multi, Value escape);
+    Expression matches(Value str, Value regexp, String single, String multi, Value escape);
 
     /**
      * Return whether the string does not match the given pattern, where the
@@ -218,8 +215,7 @@ public interface ExpressionFactory {
      * @param escape the value of the escape character
      * @since 4.3.0
      */
-    Expression notMatches(Value str, Value regexp, String single,
-        String multi, Value escape);
+    Expression notMatches(Value str, Value regexp, String single, String multi, Value escape);
 
     /**
      * Return whether the first string starts with the second.
@@ -251,8 +247,7 @@ public interface ExpressionFactory {
      * @param subs whether the query includes subclasses
      * @param alias the alias given to the query candidate class
      */
-    Subquery newSubquery(ClassMetaData candidate, boolean subs,
-        String alias);
+    Subquery newSubquery(ClassMetaData candidate, boolean subs, String alias);
 
     /**
      * Return a value representing a path which will consist
@@ -313,7 +308,7 @@ public interface ExpressionFactory {
      * Return the Date or time part of the given temporal value
      */
     Value getDateTimePart(DateTimeExtractPart part, Value value);
-    
+
     /**
      * Returns the value typecasted as string.
      *
@@ -345,8 +340,7 @@ public interface ExpressionFactory {
     /**
      * Return the value of the given extension.
      */
-    Value newExtension(FilterListener listener, Value target,
-        Value args);
+    Value newExtension(FilterListener listener, Value target, Value args);
 
     /**
      * Return the value of the given function.
@@ -415,7 +409,7 @@ public interface ExpressionFactory {
      * Return a value representing the absolute value of the given one.
      */
     Value abs(Value num);
-    
+
     /**
      * Returns a value representing the ceiling value of the given one.
      */
@@ -475,7 +469,7 @@ public interface ExpressionFactory {
      * the start index is one-based, and the second argument is the length.
      */
     Value substring(Value str, Value args);
-    
+
     /**
      * Returns a value representing the left function on the given target
      * with the given arguments.
@@ -589,35 +583,34 @@ public interface ExpressionFactory {
     /**
      * Return distinct values of the given value. This is typically used
      * within aggregates, for example: max(distinct(path))
-	 *
-	 * @since 0.4.0.0
-	 */
-	Value distinct(Value obj);
+     *
+     * @since 0.4.0.0
+     */
+    Value distinct(Value obj);
 
-	/**
-	 * Return the object id of the given value.
-	 */
-	Value getObjectId(Value val);
+    /**
+     * Return the object id of the given value.
+     */
+    Value getObjectId(Value val);
 
-	/**
-	 * Returns the id of the given value.
-	 *
-	 * @since 4.2.0
-	 */
-	Value getNativeObjectId(Value val);
+    /**
+     * Returns the id of the given value.
+     *
+     * @since 4.2.0
+     */
+    Value getNativeObjectId(Value val);
 
-	/**
-	 * Returns the version of the given value.
-	 *
-	 * @since 4.2.0
-	 */
-	Value version(Value val);
+    /**
+     * Returns the version of the given value.
+     *
+     * @since 4.2.0
+     */
+    Value version(Value val);
 
-	/**
+    /**
      * Return a simple case expression
      */
-    Value simpleCaseExpression(Value caseOperand,
-            Expression[] exp, Value val);
+    Value simpleCaseExpression(Value caseOperand, Expression[] exp, Value val);
 
     /**
      * Return a general case expression
@@ -659,5 +652,4 @@ public interface ExpressionFactory {
      * Return true if the Value is a Type expression and the Type uses joined table strategy.
      */
     boolean isVerticalType(Value val);
-
 }

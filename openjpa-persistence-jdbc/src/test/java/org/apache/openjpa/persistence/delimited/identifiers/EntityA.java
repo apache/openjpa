@@ -38,21 +38,29 @@ import jakarta.persistence.TableGenerator;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="primary entityA", schema="delim id2")
-@SecondaryTable(name="secondary EntityA", schema="delim id2",
-    uniqueConstraints=
-        @UniqueConstraint(name="sec unq",
-            columnNames={"secondary name"}))
+@Table(name = "primary entityA", schema = "delim id2")
+@SecondaryTable(
+        name = "secondary EntityA",
+        schema = "delim id2",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "sec unq",
+                        columnNames = {"secondary name"}))
 public class EntityA {
-    @TableGenerator(name = "id_gen", table = "id gen", schema = "delim id2",
-        pkColumnName = "gen pk", valueColumnName = "gen value")
+    @TableGenerator(
+            name = "id_gen",
+            table = "id gen",
+            schema = "delim id2",
+            pkColumnName = "gen pk",
+            valueColumnName = "gen value")
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "id_gen")
     @Id
     private int id;
-    @Column(name="primary name", columnDefinition="VARCHAR")
+
+    @Column(name = "primary name", columnDefinition = "VARCHAR")
     private String name;
 
-    @Column(name="secondary name", table="secondary EntityA")
+    @Column(name = "secondary name", table = "secondary EntityA")
     private String secName;
 
     @ElementCollection
@@ -61,8 +69,8 @@ public class EntityA {
     private Set<String> collectionSet = new HashSet<>();
 
     @ElementCollection
-    @OrderColumn(name="order col")
-    @CollectionTable(name="delim set", schema="delim id2")
+    @OrderColumn(name = "order col")
+    @CollectionTable(name = "delim set", schema = "delim id2")
     private Set<String> collectionDelimSet = new HashSet<>();
 
     @ElementCollection
@@ -71,15 +79,13 @@ public class EntityA {
     private Map<String, String> collectionMap = new HashMap<>();
 
     @ElementCollection
-    @MapKeyColumn(name="map key", columnDefinition="varchar(20)", table="m ktbl")
-    private Map<String, String> delimCollectionMap =
-        new HashMap<>();
+    @MapKeyColumn(name = "map key", columnDefinition = "varchar(20)", table = "m ktbl")
+    private Map<String, String> delimCollectionMap = new HashMap<>();
 
-    public EntityA(){
-    }
+    public EntityA() {}
 
     public EntityA(int id, String name) {
-        this.name=name;
+        this.name = name;
     }
 
     /**

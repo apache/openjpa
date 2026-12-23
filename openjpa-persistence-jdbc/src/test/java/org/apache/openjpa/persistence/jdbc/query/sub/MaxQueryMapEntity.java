@@ -34,8 +34,7 @@ public class MaxQueryMapEntity {
         this.selectCriteria = selectCriteria;
     }
 
-    public MaxQueryMapEntity() {
-    }
+    public MaxQueryMapEntity() {}
 
     @Id
     private int id;
@@ -79,5 +78,4 @@ public class MaxQueryMapEntity {
     public void setSelectCriteria(String selectCriteria) {
         this.selectCriteria = selectCriteria;
     }
-
 }

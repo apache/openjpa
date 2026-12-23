@@ -73,4 +73,3 @@ class PNonTransNewState extends PCState {
         return "Persistent-Notransactional-New";
     }
 }
-

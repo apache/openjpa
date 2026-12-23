@@ -87,8 +87,8 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
         Join<SerialOwner, SerialItem> i = o.join("items");
         ParameterExpression<String> city = cb.parameter(String.class, "city");
         q.select(i.get("label"))
-            .where(cb.equal(o.get("address").get("city"), city), cb.gt(i.get("price"), 6))
-            .orderBy(cb.desc(i.get("label")));
+                .where(cb.equal(o.get("address").get("city"), city), cb.gt(i.get("price"), 6))
+                .orderBy(cb.desc(i.get("label")));
         List<String> expected = List.of("c1", "a2");
         assertEquals(expected, execute(q, "city", "Berlin"));
 
@@ -105,8 +105,9 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
         CriteriaQuery<SerialOwner> copy = roundtrip(q);
         Root<?> root = copy.getRoots().iterator().next();
         assertSame(emf.getMetamodel().entity(SerialOwner.class), root.getModel());
-        assertSame(emf.getMetamodel().entity(SerialOwner.class).getAttribute("name"),
-            root.get("name").getModel());
+        assertSame(
+                emf.getMetamodel().entity(SerialOwner.class).getAttribute("name"),
+                root.get("name").getModel());
     }
 
     @Test
@@ -124,8 +125,10 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
 
         CriteriaQuery<Tuple> t = cb.createTupleQuery();
         Root<SerialOwner> to = t.from(SerialOwner.class);
-        t.multiselect(to.get("name").alias("n"), cb.upper(to.get("address").get("city")).alias("c"))
-            .orderBy(cb.asc(to.get("name")));
+        t.multiselect(
+                        to.get("name").alias("n"),
+                        cb.upper(to.get("address").get("city")).alias("c"))
+                .orderBy(cb.asc(to.get("name")));
         List<String> rows = new ArrayList<>();
         try (EntityManager em = emf.createEntityManager()) {
             for (Tuple row : em.createQuery(roundtrip(t)).getResultList()) {
@@ -140,12 +143,11 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
         CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
         Root<SerialOwner> o = q.from(SerialOwner.class);
         Join<SerialOwner, SerialItem> i = o.join("items");
-        Expression<Integer> cheap = cb.<Integer>selectCase()
-            .when(cb.lt(i.get("price"), 10), 1)
-            .otherwise(0);
+        Expression<Integer> cheap =
+                cb.<Integer>selectCase().when(cb.lt(i.get("price"), 10), 1).otherwise(0);
         q.multiselect(o.get("name"), cb.count(i), cb.sum(cheap))
-            .groupBy(o.get("name"))
-            .having(cb.gt(cb.count(i), 1L));
+                .groupBy(o.get("name"))
+                .having(cb.gt(cb.count(i), 1L));
         List<Object[]> rows = execute(roundtrip(q));
         assertEquals(1, rows.size());
         assertEquals("Ana", rows.get(0)[0]);
@@ -169,16 +171,18 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
         CriteriaQuery<SerialOwner> q = cb.createQuery(SerialOwner.class);
         Root<SerialOwner> o = q.from(SerialOwner.class);
         o.fetch("items", JoinType.LEFT);
-        q.select(o).distinct(true).where(
-            cb.like(cb.lower(o.get("name")), "%n%"),
-            o.get("rank").in(1, 2, 3),
-            cb.between(o.get("rank"), 1, 3),
-            cb.ge(cb.size(o.<List<SerialItem>>get("items")), 1),
-            cb.equal(cb.substring(cb.trim(o.get("address").get("city")), 1, 1), cb.literal("B")),
-            cb.isNotNull(cb.coalesce(o.get("name"), "x")),
-            cb.gt(cb.locate(o.get("name"), "n"), 0),
-            cb.not(cb.isEmpty(o.<List<SerialItem>>get("items"))),
-            cb.or(cb.isTrue(cb.literal(true)), cb.disjunction()));
+        q.select(o)
+                .distinct(true)
+                .where(
+                        cb.like(cb.lower(o.get("name")), "%n%"),
+                        o.get("rank").in(1, 2, 3),
+                        cb.between(o.get("rank"), 1, 3),
+                        cb.ge(cb.size(o.<List<SerialItem>>get("items")), 1),
+                        cb.equal(cb.substring(cb.trim(o.get("address").get("city")), 1, 1), cb.literal("B")),
+                        cb.isNotNull(cb.coalesce(o.get("name"), "x")),
+                        cb.gt(cb.locate(o.get("name"), "n"), 0),
+                        cb.not(cb.isEmpty(o.<List<SerialItem>>get("items"))),
+                        cb.or(cb.isTrue(cb.literal(true)), cb.disjunction()));
         List<SerialOwner> owners = execute(roundtrip(q));
         assertEquals(1, owners.size());
         assertEquals("Ana", owners.get(0).getName());
@@ -200,7 +204,7 @@ class TestCriteriaSerialization extends SingleEMFTestCase {
         CriteriaUpdate<SerialOwner> u = cb.createCriteriaUpdate(SerialOwner.class);
         Root<SerialOwner> o = u.from(SerialOwner.class);
         u.set(o.<String>get("name"), cb.concat(o.get("name"), "!"))
-            .where(cb.equal(o.get("address").get("city"), cb.parameter(String.class, "city")));
+                .where(cb.equal(o.get("address").get("city"), cb.parameter(String.class, "city")));
         CriteriaUpdate<SerialOwner> copy = roundtrip(u);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();

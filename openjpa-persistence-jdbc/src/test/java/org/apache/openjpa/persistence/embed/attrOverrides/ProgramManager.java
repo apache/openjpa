@@ -27,7 +27,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PGM_ATTROVER")
+@Table(name = "PGM_ATTROVER")
 public class ProgramManager {
     @Id
     int id;
@@ -51,4 +51,3 @@ public class ProgramManager {
         manages.add(e);
     }
 }
-

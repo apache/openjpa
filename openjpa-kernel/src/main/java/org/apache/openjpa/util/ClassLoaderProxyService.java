@@ -28,86 +28,68 @@ import org.apache.openjpa.lib.conf.Configuration;
  * Service to load classes dynamically at runtime.
  * This class got forked from Apache OpenWebBeans
  */
-public class ClassLoaderProxyService
-{
+public class ClassLoaderProxyService {
     private final ProxiesClassLoader loader;
 
-    public ClassLoaderProxyService(Configuration config, final ClassLoader parentLoader)
-    {
+    public ClassLoaderProxyService(Configuration config, final ClassLoader parentLoader) {
         if (parentLoader instanceof ProxiesClassLoader) {
             this.loader = (ProxiesClassLoader) parentLoader;
-        }
-        else {
+        } else {
             this.loader = new ProxiesClassLoader(parentLoader, false);
         }
     }
 
-    protected ClassLoaderProxyService(final ProxiesClassLoader loader)
-    {
+    protected ClassLoaderProxyService(final ProxiesClassLoader loader) {
         this.loader = loader;
     }
 
-    public ClassLoader getProxyClassLoader(final Class<?> forClass)
-    {
+    public ClassLoader getProxyClassLoader(final Class<?> forClass) {
         return loader;
     }
 
-    public <T> Class<T> defineAndLoad(final String name, final byte[] bytecode, final Class<T> proxiedClass)
-    {
-        return (Class<T>) loader.getOrRegister(
-                name, bytecode, proxiedClass.getPackage(), proxiedClass.getProtectionDomain());
+    public <T> Class<T> defineAndLoad(final String name, final byte[] bytecode, final Class<T> proxiedClass) {
+        return (Class<T>)
+                loader.getOrRegister(name, bytecode, proxiedClass.getPackage(), proxiedClass.getProtectionDomain());
     }
 
-    public <T> T newInstance(final Class<? extends T> proxyClass)
-    {
-        try
-        {
+    public <T> T newInstance(final Class<? extends T> proxyClass) {
+        try {
             return proxyClass.getConstructor().newInstance();
-        }
-        catch (final Exception e)
-        {
+        } catch (final Exception e) {
             throw new IllegalStateException("Failed to create a new Proxy instance of " + proxyClass.getName(), e);
         }
     }
 
-
-    private static class ProxiesClassLoader extends ClassLoader
-    {
+    private static class ProxiesClassLoader extends ClassLoader {
         private final boolean skipPackages;
         private final ConcurrentMap<String, Class<?>> classes = new ConcurrentHashMap<>();
 
-        private ProxiesClassLoader(final ClassLoader parentLoader, boolean skipPackages)
-        {
+        private ProxiesClassLoader(final ClassLoader parentLoader, boolean skipPackages) {
             super(parentLoader);
             this.skipPackages = skipPackages;
         }
 
-
         @Override
-        protected Class<?> loadClass(final String name, final boolean resolve) throws ClassNotFoundException
-        {
+        protected Class<?> loadClass(final String name, final boolean resolve) throws ClassNotFoundException {
             final Class<?> clazz = classes.get(name);
-            if (clazz == null)
-            {
+            if (clazz == null) {
                 return getParent().loadClass(name);
             }
             return clazz;
         }
 
-        private Class<?> getOrRegister(final String proxyClassName, final byte[] proxyBytes,
-                                       final Package pck, final ProtectionDomain protectionDomain)
-        {
+        private Class<?> getOrRegister(
+                final String proxyClassName,
+                final byte[] proxyBytes,
+                final Package pck,
+                final ProtectionDomain protectionDomain) {
             final String key = proxyClassName.replace('/', '.');
             Class<?> existing = classes.get(key);
-            if (existing == null)
-            {
-                synchronized (this)
-                {
+            if (existing == null) {
+                synchronized (this) {
                     existing = classes.get(key);
-                    if (existing == null)
-                    {
-                        if (!skipPackages)
-                        {
+                    if (existing == null) {
+                        if (!skipPackages) {
                             definePackageFor(pck, protectionDomain);
                         }
                         existing = super.defineClass(proxyClassName, proxyBytes, 0, proxyBytes.length);
@@ -116,30 +98,24 @@ public class ClassLoaderProxyService
                         classes.put(key, existing);
                     }
                 }
-                try
-                {
+                try {
                     Class.forName(existing.getName(), true, existing.getClassLoader());
-                }
-                catch (ClassNotFoundException e)
-                {
+                } catch (ClassNotFoundException e) {
                     // no-op, not critical, will be done at first instantiation but shouldn't happen anyway
                 }
             }
             return existing;
         }
 
-        private void definePackageFor(final Package model, final ProtectionDomain protectionDomain)
-        {
-            if (model == null)
-            {
+        private void definePackageFor(final Package model, final ProtectionDomain protectionDomain) {
+            if (model == null) {
                 return;
             }
-            if (getPackage(model.getName()) == null)
-            {
-                if (model.isSealed() && protectionDomain != null &&
-                        protectionDomain.getCodeSource() != null &&
-                        protectionDomain.getCodeSource().getLocation() != null)
-                {
+            if (getPackage(model.getName()) == null) {
+                if (model.isSealed()
+                        && protectionDomain != null
+                        && protectionDomain.getCodeSource() != null
+                        && protectionDomain.getCodeSource().getLocation() != null) {
                     definePackage(
                             model.getName(),
                             model.getSpecificationTitle(),
@@ -149,9 +125,7 @@ public class ClassLoaderProxyService
                             model.getImplementationVersion(),
                             model.getImplementationVendor(),
                             protectionDomain.getCodeSource().getLocation());
-                }
-                else
-                {
+                } else {
                     definePackage(
                             model.getName(),
                             model.getSpecificationTitle(),

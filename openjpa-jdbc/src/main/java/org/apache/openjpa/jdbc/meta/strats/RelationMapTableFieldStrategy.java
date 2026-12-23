@@ -47,14 +47,10 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public class RelationMapTableFieldStrategy
-    extends RelationToManyTableFieldStrategy
-    implements LRSMapFieldStrategy {
+public class RelationMapTableFieldStrategy extends RelationToManyTableFieldStrategy implements LRSMapFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationMapTableFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationMapTableFieldStrategy.class);
 
     @Override
     public FieldMapping getFieldMapping() {
@@ -78,8 +74,8 @@ public class RelationMapTableFieldStrategy
 
     @Override
     public Column[] getKeyColumns(ClassMapping cls) {
-        return cls.getFieldMapping(field.getKey().
-            getValueMappedByMetaData().getIndex()).getColumns();
+        return cls.getFieldMapping(field.getKey().getValueMappedByMetaData().getIndex())
+                .getColumns();
     }
 
     @Override
@@ -88,34 +84,40 @@ public class RelationMapTableFieldStrategy
     }
 
     @Override
-    public void selectKey(Select sel, ClassMapping key, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
+    public void selectKey(
+            Select sel,
+            ClassMapping key,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins) {
         ValueMapping vm = field.getKeyMapping();
-        if (vm.isEmbedded())
-            sel.select(key, field.getKeyMapping().getSelectSubclasses(),
-                store, fetch, EagerFetchModes.EAGER_NONE, joins);
-        else
+        if (vm.isEmbedded()) {
+            sel.select(
+                    key, field.getKeyMapping().getSelectSubclasses(), store, fetch, EagerFetchModes.EAGER_NONE, joins);
+        } else {
             throw new InternalException();
+        }
     }
 
     @Override
-    public Object loadKey(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadKey(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         ValueMapping vm = field.getKeyMapping();
-        if (vm.isEmbedded())
-            return vm.getValueMappedByMapping().
-                loadProjection(store, fetch, res, joins);
-        else
+        if (vm.isEmbedded()) {
+            return vm.getValueMappedByMapping().loadProjection(store, fetch, res, joins);
+        } else {
             throw new InternalException();
+        }
     }
 
     @Override
     public Object deriveKey(JDBCStore store, Object value) {
-        OpenJPAStateManager sm = RelationStrategies.getStateManager(value,
-            store.getContext());
-        return (sm == null) ? null : sm.fetchField(field.getKey().
-            getValueMappedByMetaData().getIndex(), false);
+        OpenJPAStateManager sm = RelationStrategies.getStateManager(value, store.getContext());
+        return (sm == null)
+                ? null
+                : sm.fetchField(field.getKey().getValueMappedByMetaData().getIndex(), false);
     }
 
     @Override
@@ -124,41 +126,47 @@ public class RelationMapTableFieldStrategy
     }
 
     @Override
-    public void selectValue(Select sel, ClassMapping val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch,
-        Joins joins) {
-        selectElement(sel, val, store, fetch, EagerFetchModes.EAGER_NONE,
-            joins);
+    public void selectValue(
+            Select sel,
+            ClassMapping val,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins) {
+        selectElement(sel, val, store, fetch, EagerFetchModes.EAGER_NONE, joins);
     }
 
     @Override
-    public Object loadValue(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadValue(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return loadElement(sm, store, fetch, res, joins);
     }
 
     @Override
-    public Result[] getResults(final OpenJPAStateManager sm,
-        final JDBCStore store, final JDBCFetchConfiguration fetch,
-        final int eagerMode, final Joins[] joins, boolean lrs)
-        throws SQLException {
+    public Result[] getResults(
+            final OpenJPAStateManager sm,
+            final JDBCStore store,
+            final JDBCFetchConfiguration fetch,
+            final int eagerMode,
+            final Joins[] joins,
+            boolean lrs)
+            throws SQLException {
         ValueMapping val = field.getElementMapping();
         final ClassMapping[] vals = val.getIndependentTypeMappings();
         Union union = store.getSQLFactory().newUnion(vals.length);
-        if (fetch.getSubclassFetchMode(val.getTypeMapping())
-            != EagerFetchModes.EAGER_JOIN)
+        if (fetch.getSubclassFetchMode(val.getTypeMapping()) != EagerFetchModes.EAGER_JOIN) {
             union.abortUnion();
+        }
         union.setLRS(lrs);
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
-                joins[1] = selectAll(sel, vals[idx], sm, store, fetch,
-                    eagerMode);
+                joins[1] = selectAll(sel, vals[idx], sm, store, fetch, eagerMode);
             }
         });
         Result res = union.execute(store, fetch);
-        return new Result[]{ res, res };
+        return new Result[] {res, res};
     }
 
     @Override
@@ -167,25 +175,25 @@ public class RelationMapTableFieldStrategy
     }
 
     @Override
-    public Joins joinKeyRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinKeyRelation(Joins joins, boolean forceOuter, boolean traverse) {
         ValueMapping key = field.getKeyMapping();
-        if (key.isEmbedded())
+        if (key.isEmbedded()) {
             return joins;
+        }
 
         ClassMapping[] clss = key.getIndependentTypeMappings();
         if (clss.length != 1) {
-            if (traverse)
+            if (traverse) {
                 throw RelationStrategies.unjoinable(key);
+            }
             return joins;
         }
-        if (forceOuter)
-            return joins.outerJoinRelation(field.getName(),
-                key.getForeignKey(clss[0]), clss[0], key.getSelectSubclasses(),
-                false, false);
-        return joins.joinRelation(field.getName(),
-            key.getForeignKey(clss[0]), clss[0], key.getSelectSubclasses(),
-            false, false);
+        if (forceOuter) {
+            return joins.outerJoinRelation(
+                    field.getName(), key.getForeignKey(clss[0]), clss[0], key.getSelectSubclasses(), false, false);
+        }
+        return joins.joinRelation(
+                field.getName(), key.getForeignKey(clss[0]), clss[0], key.getSelectSubclasses(), false, false);
     }
 
     @Override
@@ -200,8 +208,9 @@ public class RelationMapTableFieldStrategy
 
     @Override
     protected void add(JDBCStore store, Object coll, Object obj) {
-        if (obj != null)
+        if (obj != null) {
             ((Map) coll).put(deriveKey(store, obj), obj);
+        }
     }
 
     @Override
@@ -211,10 +220,12 @@ public class RelationMapTableFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.MAP)
+        if (field.getTypeCode() != JavaTypes.MAP) {
             throw new MetaDataException(_loc.get("not-map", field));
-        if (field.getKey().getValueMappedBy() == null)
+        }
+        if (field.getKey().getValueMappedBy() == null) {
             throw new MetaDataException(_loc.get("not-mapped-by-key", field));
+        }
         super.map(adapt);
     }
 

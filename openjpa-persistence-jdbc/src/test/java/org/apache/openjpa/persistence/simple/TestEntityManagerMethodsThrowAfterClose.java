@@ -49,9 +49,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void persistAfterClose() {
         try {
             em.persist(aft);
-            fail("Expected exception not thrown " +
-                    "when calling em.persist " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.persist " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -61,9 +59,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void mergeAfterClose() {
         try {
             em.merge(aft);
-            fail("Expected exception not thrown " +
-                    "when calling em.merge " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.merge " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -73,9 +69,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void removeAfterClose() {
         try {
             em.remove(aft);
-            fail("Expected exception not thrown " +
-                    "when calling em.remove " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.remove " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -85,9 +79,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void findAfterClose() {
         try {
             em.find(AllFieldTypes.class, 1);
-            fail("Expected exception not thrown " +
-                    "when calling em.find " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.find " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -97,9 +89,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void getReferenceAfterClose() {
         try {
             em.getReference(AllFieldTypes.class, 1);
-            fail("Expected exception not thrown " +
-                    "when calling em.getReference " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.getReference " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -109,9 +99,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void flushAfterClose() {
         try {
             em.flush();
-            fail("Expected exception not thrown " +
-                    "when calling em.flush " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.flush " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -121,9 +109,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void setFlushModeAfterClose() {
         try {
             em.setFlushMode(FlushModeType.AUTO);
-            fail("Expected exception not thrown " +
-                    "when calling em.setFlushMode " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.setFlushMode " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -133,9 +119,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void getFlushModeAfterClose() {
         try {
             em.getFlushMode();
-            fail("Expected exception not thrown " +
-                    "when calling em.getFlushMode " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.getFlushMode " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -145,9 +129,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void lockAfterClose() {
         try {
             em.lock(aft, LockModeType.WRITE);
-            fail("Expected exception not thrown " +
-                    "when calling em.lock " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.lock " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -157,9 +139,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void refreshAfterClose() {
         try {
             em.refresh(aft);
-            fail("Expected exception not thrown " +
-                    "when calling em.refresh " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.refresh " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -169,9 +149,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void clearAfterClose() {
         try {
             em.clear();
-            fail("Expected exception not thrown " +
-                    "when calling em.clear " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.clear " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -181,9 +159,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void containsAfterClose() {
         try {
             em.contains(aft);
-            fail("Expected exception not thrown " +
-                    "when calling em.contains " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.contains " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -193,9 +169,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void createQueryAfterClose() {
         try {
             em.createQuery("SELECT Object(aft) FROM AllFieldTypes aft");
-            fail("Expected exception not thrown " +
-                    "when calling em.createQuery " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.createQuery " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -205,9 +179,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void createNamedQueryAfterClose() {
         try {
             em.createNamedQuery("NamedQuery");
-            fail("Expected exception not thrown " +
-                    "when calling em.createNamedQuery " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.createNamedQuery " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -217,9 +189,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void createNativeQueryAfterClose() {
         try {
             em.createNativeQuery("SELECT NOTHINK FROM NOBODYZ");
-            fail("Expected exception not thrown " +
-                    "when calling em.createNativeQuery " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.createNativeQuery " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -228,11 +198,9 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     @Test
     void createNativeQueryWithMappingAfterClose() {
         try {
-            em.createNativeQuery("SELECT NOTHINK FROM NOBODYZ",
-                    AllFieldTypes.class);
-            fail("Expected exception not thrown " +
-                    "when calling em.createNativeQuery " +
-                    "with Mapping after calling em.close");
+            em.createNativeQuery("SELECT NOTHINK FROM NOBODYZ", AllFieldTypes.class);
+            fail("Expected exception not thrown " + "when calling em.createNativeQuery "
+                    + "with Mapping after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -242,9 +210,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void joinTransactionAfterClose() {
         try {
             em.joinTransaction();
-            fail("Expected exception not thrown " +
-                    "when calling em.joinTransaction " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.joinTransaction " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -254,9 +220,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void getDelegateAfterClose() {
         try {
             em.getDelegate();
-            fail("Expected exception not thrown " +
-                    "when calling em.getDelegate " +
-                    "after calling em.close");
+            fail("Expected exception not thrown " + "when calling em.getDelegate " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }
@@ -266,8 +230,7 @@ class TestEntityManagerMethodsThrowAfterClose extends SingleEMTestCase {
     void closeAfterClose() {
         try {
             em.close();
-            fail("Expected exception not thrown when calling em.close " +
-                    "after calling em.close");
+            fail("Expected exception not thrown when calling em.close " + "after calling em.close");
         } catch (IllegalStateException ex) {
             // expected
         }

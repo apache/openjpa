@@ -49,8 +49,6 @@ public class MappedSuper {
 
     @Override
     public String toString() {
-        return "Id=" + id +
-               ";Name=" + name;
+        return "Id=" + id + ";Name=" + name;
     }
-
 }

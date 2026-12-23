@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,7 +39,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.RecursivelyEmbeddedPC;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test various bits of embedded-field functionality.
  * <p/>
@@ -50,32 +48,27 @@ import org.junit.jupiter.api.Test;
  */
 public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
 
-
     private boolean supportsLocking;
     private Object oid;
     private OpenJPAEntityManagerFactory emf;
 
     @BeforeEach
-    public void setUp() throws Exception{
-		super.setUp();
-		emf = (OpenJPAEntityManagerFactory)getEmf(getProps());
-	}
-
-
+    public void setUp() throws Exception {
+        super.setUp();
+        emf = (OpenJPAEntityManagerFactory) getEmf(getProps());
+    }
 
     @Override
     public void setUpTestCase() {
 
         JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI)
-                    OpenJPAPersistence.cast(emf)).getConfiguration();
+                (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf)).getConfiguration();
 
-        supportsLocking =
-            conf.getDBDictionaryInstance().supportsSelectForUpdate;
+        supportsLocking = conf.getDBDictionaryInstance().supportsSelectForUpdate;
 
-       deleteAll(EmbeddedOwnerPC.class);
+        deleteAll(EmbeddedOwnerPC.class);
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         EmbeddedOwnerPC owner = new EmbeddedOwnerPC(10, 20);
         em.persist(owner);
@@ -103,9 +96,9 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
         // do this to ensure that the SELECT DISTINCT gets performed here.
         OpenJPAEntityManager em = emf.createEntityManager();
 
-        //FIXME jthomas commenting this since setOptimistic is not available for
-        //userTx
-        //em.getTransaction().setOptimistic(false);
+        // FIXME jthomas commenting this since setOptimistic is not available for
+        // userTx
+        // em.getTransaction().setOptimistic(false);
         startTx(em);
 
         try {
@@ -118,20 +111,18 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
 
     @Test
     void embeddedFieldsWithLockedParent() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         prepareEMF(em.getEntityManagerFactory());
-        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class,
-                "embedded");
-//FIXME jthomas commenting this since setOptimistic is not available for userTx
-//        pm.currentTransaction().setOptimistic(false);
+        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class, "embedded");
+        // FIXME jthomas commenting this since setOptimistic is not available for userTx
+        //        pm.currentTransaction().setOptimistic(false);
         startTx(em);
         try {
             sql.clear();
             EmbeddedOwnerPC pc = (EmbeddedOwnerPC) em.getObjectId(oid);
             assertEquals(1, sql.size());
 
-            pc.getEmbedded().setStringField
-                (pc.getEmbedded().getStringField() + "bar");
+            pc.getEmbedded().setStringField(pc.getEmbedded().getStringField() + "bar");
             // should not go to the db for another lock; we use <=, since
             // some databases (like HSQL) don't support locking at all
             assertTrue(sql.size() <= 1);
@@ -143,20 +134,18 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
 
     @Test
     void embeddedFieldsWithUnlockedParent() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
-		prepareEMF(em.getEntityManagerFactory());
-        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class,
-                "embedded");
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        prepareEMF(em.getEntityManagerFactory());
+        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class, "embedded");
 
-
-//FIXME jthomas commenting this since setOptimistic is not available for userTx
-//        pm.currentTransaction().setOptimistic(false);
+        // FIXME jthomas commenting this since setOptimistic is not available for userTx
+        //        pm.currentTransaction().setOptimistic(false);
         startTx(em);
 
         try {
 
-            //FIXME jthomas - no equivalent found for LockLevels.LOCK_NONE
-            //((FetchPlan) pm.getFetchPlan()).setReadLockMode(
+            // FIXME jthomas - no equivalent found for LockLevels.LOCK_NONE
+            // ((FetchPlan) pm.getFetchPlan()).setReadLockMode(
             //    LockLevels.LOCK_NONE);
 
             sql.clear();
@@ -193,25 +182,23 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
     @Test
     void complexEmbeddedFieldsWithLockedParent() {
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
-		prepareEMF(em.getEntityManagerFactory());
-		em.getFetchPlan().setMaxFetchDepth(-1);
-        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class,
-                "complexEmbedded");
-        ((FetchPlan) em.getFetchPlan()).addField(RecursivelyEmbeddedPC.class,
-                "embedded");
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        prepareEMF(em.getEntityManagerFactory());
+        em.getFetchPlan().setMaxFetchDepth(-1);
+        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class, "complexEmbedded");
+        ((FetchPlan) em.getFetchPlan()).addField(RecursivelyEmbeddedPC.class, "embedded");
 
-//FIXME jthomas commenting this since setOptimistic is not available for userTx
-//        pm.currentTransaction().setOptimistic(false);
+        // FIXME jthomas commenting this since setOptimistic is not available for userTx
+        //        pm.currentTransaction().setOptimistic(false);
         startTx(em);
         try {
             sql.clear();
             EmbeddedOwnerPC pc = (EmbeddedOwnerPC) em.getObjectId(oid);
             assertEquals(1, sql.size());
 
-            pc.getComplexEmbedded().getEmbedded().setStringField
-                (pc.getComplexEmbedded().getEmbedded().getStringField() +
-                    "bar");
+            pc.getComplexEmbedded()
+                    .getEmbedded()
+                    .setStringField(pc.getComplexEmbedded().getEmbedded().getStringField() + "bar");
             // should not go to the db for another lock.
             assertTrue(sql.size() <= 1);
         } finally {
@@ -225,24 +212,19 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
         // doing this because setting the read lock level
         // does not seem to be disabling FOR UPDATE.
 
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        prepareEMF(em.getEntityManagerFactory());
+        em.getFetchPlan().setMaxFetchDepth(-1);
+        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class, "complexEmbedded");
+        ((FetchPlan) em.getFetchPlan()).addField(RecursivelyEmbeddedPC.class, "embedded");
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
-		prepareEMF(em.getEntityManagerFactory());
-		em.getFetchPlan().setMaxFetchDepth(-1);
-        ((FetchPlan) em.getFetchPlan()).addField(EmbeddedOwnerPC.class,
-                "complexEmbedded");
-        ((FetchPlan) em.getFetchPlan()).addField(RecursivelyEmbeddedPC.class,
-                "embedded");
-
-
-
-//FIXME jthomas commenting this since setOptimistic is not available for userTx
-//        pm.currentTransaction().setOptimistic(false);
+        // FIXME jthomas commenting this since setOptimistic is not available for userTx
+        //        pm.currentTransaction().setOptimistic(false);
         startTx(em);
 
         try {
-            //FIXME jthomas FetchPlan.LOCK_NONE??
-            //((FetchPlan) em.getFetchPlan()).setReadLockLevel
+            // FIXME jthomas FetchPlan.LOCK_NONE??
+            // ((FetchPlan) em.getFetchPlan()).setReadLockLevel
             //    (FetchPlan.LOCK_NONE);
 
             sql.clear();
@@ -284,16 +266,14 @@ public class TestEmbeddedPessimisticLocking extends TestSQLListenerTestCase {
         }
     }
 
-	private Map getProps() {
-		Map props=new HashMap();
-		props.put("openjpa.DataCache", "true");
-		props.put("openjpa.RemoteCommitProvider", "sjvm");
-		props.put("openjpa.FlushBeforeQueries", "true");
-		props.put("javax.jdo.option.IgnoreCache", "false");
-        //propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
-        //CacheTestBroker.class.getName());
-		return props;
-	}
-
-
+    private Map getProps() {
+        Map props = new HashMap();
+        props.put("openjpa.DataCache", "true");
+        props.put("openjpa.RemoteCommitProvider", "sjvm");
+        props.put("openjpa.FlushBeforeQueries", "true");
+        props.put("javax.jdo.option.IgnoreCache", "false");
+        // propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
+        // CacheTestBroker.class.getName());
+        return props;
+    }
 }

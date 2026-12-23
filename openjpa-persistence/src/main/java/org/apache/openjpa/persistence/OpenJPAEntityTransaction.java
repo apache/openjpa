@@ -26,8 +26,7 @@ import jakarta.persistence.EntityTransaction;
  * @since 1.0.0
  * @published
  */
-public interface OpenJPAEntityTransaction
-    extends EntityTransaction {
+public interface OpenJPAEntityTransaction extends EntityTransaction {
 
     /**
      * Issue a commit and then start a new transaction. This is identical to:

@@ -53,16 +53,14 @@ class TypecastAsNumber extends Val {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
 
         Object r = _val.eval(candidate, orig, ctx, params);
         if (r == null) {
-        	return null;
+            return null;
         }
         Class<?> clazz = r.getClass();
         if (_targetType == Integer.class) {

@@ -24,8 +24,7 @@ package org.apache.openjpa.kernel.exps;
  * @author Abe White
  * @since 0.3.2
  */
-public interface Subquery
-    extends Value {
+public interface Subquery extends Value {
 
     /**
      * Return the candidate alias for this subquery.

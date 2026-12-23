@@ -57,6 +57,7 @@ class TestMapJoinQuery extends SingleEMFTestCase {
         private Map<String, MJEmployee> lastNameEmployees;
 
         public MJDepartment() {}
+
         public MJDepartment(int id, String name) {
             this.id = id;
             this.name = name;
@@ -64,17 +65,32 @@ class TestMapJoinQuery extends SingleEMFTestCase {
 
         @Id
         @Column(name = "ID")
-        public int getId() { return id; }
-        public void setId(int id) { this.id = id; }
+        public int getId() {
+            return id;
+        }
+
+        public void setId(int id) {
+            this.id = id;
+        }
 
         @Column(name = "NAME")
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
 
         @OneToMany(mappedBy = "department")
         @MapKey(name = "lastName")
-        public Map<String, MJEmployee> getLastNameEmployees() { return lastNameEmployees; }
-        public void setLastNameEmployees(Map<String, MJEmployee> m) { this.lastNameEmployees = m; }
+        public Map<String, MJEmployee> getLastNameEmployees() {
+            return lastNameEmployees;
+        }
+
+        public void setLastNameEmployees(Map<String, MJEmployee> m) {
+            this.lastNameEmployees = m;
+        }
     }
 
     @Entity
@@ -86,6 +102,7 @@ class TestMapJoinQuery extends SingleEMFTestCase {
         private MJDepartment department;
 
         public MJEmployee() {}
+
         public MJEmployee(int id, String firstName, String lastName) {
             this.id = id;
             this.firstName = firstName;
@@ -94,29 +111,53 @@ class TestMapJoinQuery extends SingleEMFTestCase {
 
         @Id
         @Column(name = "ID")
-        public int getId() { return id; }
-        public void setId(int id) { this.id = id; }
+        public int getId() {
+            return id;
+        }
+
+        public void setId(int id) {
+            this.id = id;
+        }
 
         @Column(name = "FIRSTNAME")
-        public String getFirstName() { return firstName; }
-        public void setFirstName(String f) { this.firstName = f; }
+        public String getFirstName() {
+            return firstName;
+        }
+
+        public void setFirstName(String f) {
+            this.firstName = f;
+        }
 
         @Column(name = "LASTNAME")
-        public String getLastName() { return lastName; }
-        public void setLastName(String l) { this.lastName = l; }
+        public String getLastName() {
+            return lastName;
+        }
+
+        public void setLastName(String l) {
+            this.lastName = l;
+        }
 
         @ManyToOne
         @JoinColumn(name = "FK_DEPT")
-        public MJDepartment getDepartment() { return department; }
-        public void setDepartment(MJDepartment d) { this.department = d; }
+        public MJDepartment getDepartment() {
+            return department;
+        }
+
+        public void setDepartment(MJDepartment d) {
+            this.department = d;
+        }
     }
 
     @BeforeEach
     public void setUp() {
-        setUp(MJDepartment.class, MJEmployee.class,
-            CLEAR_TABLES,
-            "openjpa.Log", "SQL=TRACE",
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                MJDepartment.class,
+                MJEmployee.class,
+                CLEAR_TABLES,
+                "openjpa.Log",
+                "SQL=TRACE",
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -159,8 +200,8 @@ class TestMapJoinQuery extends SingleEMFTestCase {
 
         // JPQL equivalent
         List<?> jpqlResults = em.createQuery(
-            "SELECT d FROM TestMapJoinQuery$MJDepartment d JOIN d.lastNameEmployees e WHERE e.id = 1")
-            .getResultList();
+                        "SELECT d FROM TestMapJoinQuery$MJDepartment d JOIN d.lastNameEmployees e WHERE e.id = 1")
+                .getResultList();
         assertEquals(1, jpqlResults.size(), "JPQL should return 1 result");
 
         // Criteria API with MapJoin
@@ -189,8 +230,7 @@ class TestMapJoinQuery extends SingleEMFTestCase {
         Root<MJDepartment> dept = cq.from(MJDepartment.class);
         MapJoin<MJDepartment, String, MJEmployee> emp = dept.joinMap("lastNameEmployees");
         cq.where(cb.equal(emp.get("id"), "1"));
-        cq.multiselect(dept.get("id"), dept.get("name"),
-            emp.value().<String>get("lastName"));
+        cq.multiselect(dept.get("id"), dept.get("name"), emp.value().<String>get("lastName"));
 
         List<Tuple> results = em.createQuery(cq).getResultList();
         assertEquals(1, results.size(), "Should return 1 result");

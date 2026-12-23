@@ -29,53 +29,52 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="E4_REL")
+@Table(name = "E4_REL")
 public class E {
 
-	@Id
-	@Column(length = 64)
-	private String eId;
+    @Id
+    @Column(length = 64)
+    private String eId;
 
-	private String name;
+    private String name;
 
-	@OneToMany(cascade = CascadeType.ALL, mappedBy = "e")
-	private Set<VCS> vcss = new HashSet<>();
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "e")
+    private Set<VCS> vcss = new HashSet<>();
 
-	@OneToMany(cascade = CascadeType.ALL, mappedBy = "e")
-	private Set<CM> cms = new HashSet<>();
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "e")
+    private Set<CM> cms = new HashSet<>();
 
-	public E() {
-	}
+    public E() {}
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Set<CM> getCms() {
-		return cms;
-	}
+    public Set<CM> getCms() {
+        return cms;
+    }
 
-	public void setCms(Set<CM> cms) {
-		this.cms = cms;
-	}
+    public void setCms(Set<CM> cms) {
+        this.cms = cms;
+    }
 
-	public String getEId() {
-		return eId;
-	}
+    public String getEId() {
+        return eId;
+    }
 
-	public void setEId(String id) {
-		eId = id;
-	}
+    public void setEId(String id) {
+        eId = id;
+    }
 
-	public Set<VCS> getVcss() {
-		return vcss;
-	}
+    public Set<VCS> getVcss() {
+        return vcss;
+    }
 
-	public void setVcss(Set<VCS> vcss) {
-		this.vcss = vcss;
-	}
+    public void setVcss(Set<VCS> vcss) {
+        this.vcss = vcss;
+    }
 }

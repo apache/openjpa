@@ -33,8 +33,8 @@ import org.apache.openjpa.util.UserException;
 /**
  * A JMX-specific instrument for the data cache
  */
-public class DataCacheJMXInstrument extends AbstractDataCacheInstrument implements JMXInstrument,
-    DataCacheJMXInstrumentMBean {
+public class DataCacheJMXInstrument extends AbstractDataCacheInstrument
+        implements JMXInstrument, DataCacheJMXInstrumentMBean {
 
     private static Localizer _loc = Localizer.forPackage(DataCacheJMXInstrument.class);
 
@@ -58,11 +58,11 @@ public class DataCacheJMXInstrument extends AbstractDataCacheInstrument implemen
             opts = Configurations.parseProperties(getOptions());
         }
 
-        String cacheName = opts.getProperty("name",null);
-        OpenJPAConfiguration conf = (OpenJPAConfiguration)getProvider().getConfiguration();
+        String cacheName = opts.getProperty("name", null);
+        OpenJPAConfiguration conf = (OpenJPAConfiguration) getProvider().getConfiguration();
         DataCacheManager dcm = conf.getDataCacheManagerInstance();
         DataCache dc = null;
-        if (cacheName == null || cacheName.trim().length() == 0) {
+        if (cacheName == null || cacheName.trim().isEmpty()) {
             dc = dcm.getSystemDataCache();
         } else {
             dc = dcm.getDataCache(cacheName);

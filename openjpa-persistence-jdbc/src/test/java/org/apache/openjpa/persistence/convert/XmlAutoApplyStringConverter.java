@@ -26,8 +26,7 @@ import jakarta.persistence.Converter;
  * database. Declared auto-apply by a mapping file only.
  */
 @Converter
-public class XmlAutoApplyStringConverter
-        implements AttributeConverter<String, String> {
+public class XmlAutoApplyStringConverter implements AttributeConverter<String, String> {
 
     @Override
     public String convertToDatabaseColumn(String attribute) {

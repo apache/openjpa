@@ -23,13 +23,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="Division_EMB")
+@Table(name = "Division_EMB")
 public class Division {
     @Id
     int id;
 
     String name;
-
 
     public int getId() {
         return id;

@@ -41,11 +41,13 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedNCDepartment.class,
-              UnenhancedNCAssignedDepartment.class,
-              UnenhancedNCEmployee.class,
-              CLEAR_TABLES,
-              "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                UnenhancedNCDepartment.class,
+                UnenhancedNCAssignedDepartment.class,
+                UnenhancedNCEmployee.class,
+                CLEAR_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
     }
 
     /**
@@ -62,14 +64,14 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
             sql.clear();
             try {
                 em.flush();
-                fail("Flush must not accept a transient reference on a "
-                    + "relation without cascade");
+                fail("Flush must not accept a transient reference on a " + "relation without cascade");
             } catch (InvalidStateException ise) {
                 assertNotNull(ise.getFailedObject());
             }
-            assertEquals(0,
-                countSelects("TRNSREF_DEPT"), "No datastore lookup must be done for an instance "
-                + "without an assigned identity: " + sql);
+            assertEquals(
+                    0,
+                    countSelects("TRNSREF_DEPT"),
+                    "No datastore lookup must be done for an instance " + "without an assigned identity: " + sql);
         }
     }
 
@@ -87,16 +89,13 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
             sql.clear();
             try {
                 em.flush();
-                fail("Flush must not accept a transient reference on a "
-                    + "relation without cascade");
+                fail("Flush must not accept a transient reference on a " + "relation without cascade");
             } catch (InvalidStateException ise) {
                 assertNotNull(ise.getFailedObject());
             }
-            assertEquals(1,
-                countSelects("TRNSREF_DEPT"), "The identity must be looked up exactly once: " + sql);
+            assertEquals(1, countSelects("TRNSREF_DEPT"), "The identity must be looked up exactly once: " + sql);
         }
-        assertNull(find(UnenhancedNCEmployee.class, 2L),
-            "The employee must not have been written");
+        assertNull(find(UnenhancedNCEmployee.class, 2L), "The employee must not have been written");
     }
 
     /**
@@ -115,23 +114,21 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             UnenhancedNCEmployee emp = new UnenhancedNCEmployee(5L, "Brown");
-            emp.setAssignedDepartment(
-                new UnenhancedNCAssignedDepartment(null, "Ghost"));
+            emp.setAssignedDepartment(new UnenhancedNCAssignedDepartment(null, "Ghost"));
             em.persist(emp);
             sql.clear();
             try {
                 em.flush();
-                fail("Flush must not accept a transient reference on a "
-                    + "relation without cascade");
+                fail("Flush must not accept a transient reference on a " + "relation without cascade");
             } catch (InvalidStateException ise) {
                 assertNotNull(ise.getFailedObject());
             }
-            assertEquals(0,
-                countSelects("TRNSREF_ADEPT"), "No datastore lookup must be done for an instance "
-                + "without an assigned identity: " + sql);
+            assertEquals(
+                    0,
+                    countSelects("TRNSREF_ADEPT"),
+                    "No datastore lookup must be done for an instance " + "without an assigned identity: " + sql);
         }
-        assertNull(find(UnenhancedNCEmployee.class, 5L),
-            "The employee must not have been written");
+        assertNull(find(UnenhancedNCEmployee.class, 5L), "The employee must not have been written");
     }
 
     /**
@@ -141,8 +138,7 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
      */
     @Test
     void detachedReferenceWithDefaultIdentityIsTolerated() {
-        UnenhancedNCAssignedDepartment dept =
-            new UnenhancedNCAssignedDepartment(0L, "Zero");
+        UnenhancedNCAssignedDepartment dept = new UnenhancedNCAssignedDepartment(0L, "Zero");
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             em.persist(dept);
@@ -161,10 +157,8 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             UnenhancedNCEmployee emp = em.find(UnenhancedNCEmployee.class, 6L);
             assertNotNull(emp);
-            assertNotNull(emp.getAssignedDepartment(),
-                "The detached reference must have been written");
-            assertEquals(Long.valueOf(0L),
-                emp.getAssignedDepartment().getId());
+            assertNotNull(emp.getAssignedDepartment(), "The detached reference must have been written");
+            assertEquals(Long.valueOf(0L), emp.getAssignedDepartment().getId());
         }
     }
 
@@ -194,8 +188,7 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             UnenhancedNCEmployee emp = em.find(UnenhancedNCEmployee.class, 3L);
             assertNotNull(emp);
-            assertNotNull(emp.getDepartment(),
-                "The detached reference must have been written");
+            assertNotNull(emp.getDepartment(), "The detached reference must have been written");
             assertEquals(deptId, emp.getDepartment().getId());
         }
     }
@@ -209,8 +202,9 @@ class TestTransientRefNoCascade extends SQLListenerTestCase {
     private int countSelects(String table) {
         int count = 0;
         for (String statement : sql) {
-            if (statement.startsWith("SELECT") && statement.contains(table))
+            if (statement.startsWith("SELECT") && statement.contains(table)) {
                 count++;
+            }
         }
         return count;
     }

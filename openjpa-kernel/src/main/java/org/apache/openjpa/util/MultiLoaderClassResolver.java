@@ -28,10 +28,9 @@ import org.apache.openjpa.lib.util.MultiClassLoader;
  */
 public class MultiLoaderClassResolver implements ClassResolver {
 
-    final private MultiClassLoader _loader = new MultiClassLoader();
+    private final MultiClassLoader _loader = new MultiClassLoader();
 
-    public MultiLoaderClassResolver() {
-    }
+    public MultiLoaderClassResolver() {}
 
     public MultiLoaderClassResolver(ClassLoader[] loaders) {
         for (ClassLoader loader : loaders) {

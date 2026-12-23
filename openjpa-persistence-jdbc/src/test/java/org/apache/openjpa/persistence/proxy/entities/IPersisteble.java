@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.persistence.proxy.entities;
 
-public interface IPersisteble extends Identifiable {
-
-}
+public interface IPersisteble extends Identifiable {}

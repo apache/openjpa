@@ -32,8 +32,7 @@ public class BulkCompositeId implements Serializable {
 
     private long number;
 
-    public BulkCompositeId() {
-    }
+    public BulkCompositeId() {}
 
     public BulkCompositeId(long region, long number) {
         this.region = region;

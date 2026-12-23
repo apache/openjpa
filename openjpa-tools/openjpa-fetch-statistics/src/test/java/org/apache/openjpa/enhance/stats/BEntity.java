@@ -28,7 +28,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @Access(AccessType.PROPERTY)
 public class BEntity {
 
@@ -60,7 +60,7 @@ public class BEntity {
         return name;
     }
 
-    public String getCustomDesc(){
+    public String getCustomDesc() {
         return desc;
     }
 
@@ -75,12 +75,12 @@ public class BEntity {
         super();
     }
 
-    public void setBool(boolean b){
+    public void setBool(boolean b) {
         bool = b;
     }
 
     @Basic
-    public boolean isBool(){
+    public boolean isBool() {
         return bool;
     }
 }

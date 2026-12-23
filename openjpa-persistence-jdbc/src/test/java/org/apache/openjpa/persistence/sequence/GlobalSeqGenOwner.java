@@ -32,8 +32,11 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "OJPA3174_SG_OWNER")
-@SequenceGenerator(name = GlobalSeqGenOwner.GENERATOR, sequenceName = GlobalSeqGenOwner.SEQUENCE,
-    initialValue = GlobalSeqGenOwner.INITIAL, allocationSize = 1)
+@SequenceGenerator(
+        name = GlobalSeqGenOwner.GENERATOR,
+        sequenceName = GlobalSeqGenOwner.SEQUENCE,
+        initialValue = GlobalSeqGenOwner.INITIAL,
+        allocationSize = 1)
 public class GlobalSeqGenOwner {
 
     public static final String GENERATOR = "OJPA3174SeqGen";

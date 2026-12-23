@@ -20,73 +20,83 @@ package org.apache.openjpa.persistence.merge;
 
 import java.io.Serializable;
 
-
 public class ParentPK implements Serializable {
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  private String key1;
+    private String key1;
 
-  private Integer key2;
+    private Integer key2;
 
-  public ParentPK()  {
-    this.key1 = "00000000000000000000000000000000";
-  }
-
-  public ParentPK(Integer key2)  {
-    this();
-    this.key2 = key2;
-  }
-
-  public String getKey1()  {    return key1;  }
-  public void setKey1(String key1)  {    this.key1 = key1;  }
-  public Integer getKey2()  {    return key2;  }
-  public void setKey2(Integer key2)  {    this.key2 = key2;  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * @see java.lang.Object#hashCode()
-   */
-  @Override
-  public int hashCode()
-  {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((key1 == null) ? 0 : key1.hashCode());
-    result = prime * result + ((key2 == null) ? 0 : key2.hashCode());
-    return result;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * @see java.lang.Object#equals(java.lang.Object)
-   */
-  @Override
-  public boolean equals(Object obj)
-  {
-    if (this == obj)
-      return true;
-    if (obj == null)
-      return false;
-    if (getClass() != obj.getClass())
-      return false;
-    ParentPK other = (ParentPK) obj;
-    if (key1 == null)
-    {
-      if (other.key1 != null)
-        return false;
+    public ParentPK() {
+        this.key1 = "00000000000000000000000000000000";
     }
-    else if (!key1.equals(other.key1))
-      return false;
-    if (key2 == null)
-    {
-      if (other.key2 != null)
-        return false;
-    }
-    else if (!key2.equals(other.key2))
-      return false;
-    return true;
-  }
 
+    public ParentPK(Integer key2) {
+        this();
+        this.key2 = key2;
+    }
+
+    public String getKey1() {
+        return key1;
+    }
+
+    public void setKey1(String key1) {
+        this.key1 = key1;
+    }
+
+    public Integer getKey2() {
+        return key2;
+    }
+
+    public void setKey2(Integer key2) {
+        this.key2 = key2;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @see java.lang.Object#hashCode()
+     */
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((key1 == null) ? 0 : key1.hashCode());
+        result = prime * result + ((key2 == null) ? 0 : key2.hashCode());
+        return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @see java.lang.Object#equals(java.lang.Object)
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        ParentPK other = (ParentPK) obj;
+        if (key1 == null) {
+            if (other.key1 != null) {
+                return false;
+            }
+        } else if (!key1.equals(other.key1)) {
+            return false;
+        }
+        if (key2 == null) {
+            if (other.key2 != null) {
+                return false;
+            }
+        } else if (!key2.equals(other.key2)) {
+            return false;
+        }
+        return true;
+    }
 }

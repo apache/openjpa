@@ -30,15 +30,18 @@ import jakarta.persistence.NamedQuery;
 
 @Entity
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="FieldEmbedEntity.query",
-        query="SELECT fs FROM FieldEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.epa.firstName = :firstName " +
-        "AND fs.epa.lastName = :lastName"),
-    @NamedQuery(name="FieldEmbedEntity.badQuery",
-        query="SELECT fs FROM FieldEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.epa.fName = :firstName " +
-        "AND fs.epa.lName = :lastName") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "FieldEmbedEntity.query",
+            query = "SELECT fs FROM FieldEmbedEntity fs WHERE "
+                    + "fs.id = :id AND fs.name = :name AND fs.epa.firstName = :firstName "
+                    + "AND fs.epa.lastName = :lastName"),
+    @NamedQuery(
+            name = "FieldEmbedEntity.badQuery",
+            query = "SELECT fs FROM FieldEmbedEntity fs WHERE "
+                    + "fs.id = :id AND fs.name = :name AND fs.epa.fName = :firstName "
+                    + "AND fs.epa.lName = :lastName")
+})
 public class FieldEmbedEntity {
 
     @Id
@@ -78,9 +81,8 @@ public class FieldEmbedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof FieldEmbedEntity) {
-            FieldEmbedEntity ps = (FieldEmbedEntity)obj;
-            return epa.equals(ps.getEPA()) && id == ps.getId() &&
-                   name.equals(ps.getName());
+            FieldEmbedEntity ps = (FieldEmbedEntity) obj;
+            return epa.equals(ps.getEPA()) && id == ps.getId() && name.equals(ps.getName());
         }
         return false;
     }

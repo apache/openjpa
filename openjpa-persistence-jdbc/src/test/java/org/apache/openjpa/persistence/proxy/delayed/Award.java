@@ -23,7 +23,7 @@ import java.io.Serializable;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
-public class Award implements Serializable, Comparable<Award>{
+public class Award implements Serializable, Comparable<Award> {
 
     private static final long serialVersionUID = -1110613520812966568L;
 
@@ -49,8 +49,8 @@ public class Award implements Serializable, Comparable<Award>{
 
     @Override
     public int compareTo(Award o) {
-        String nameType = awdName+awdType;
-        String nameType2 = o.getAwdName()+o.getAwdType();
+        String nameType = awdName + awdType;
+        String nameType2 = o.getAwdName() + o.getAwdType();
         return nameType.compareTo(nameType2);
     }
 }

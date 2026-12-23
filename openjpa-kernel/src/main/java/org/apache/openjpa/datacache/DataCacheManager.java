@@ -43,8 +43,7 @@ public interface DataCacheManager {
     /**
      * Initialize the manager, supplying the cache configuration.
      */
-    void initialize(OpenJPAConfiguration conf, ObjectValue dataCache,
-        ObjectValue queryCache);
+    void initialize(OpenJPAConfiguration conf, ObjectValue dataCache, ObjectValue queryCache);
 
     /**
      * Return the system-wide data cache, or null if caching is not enabled.

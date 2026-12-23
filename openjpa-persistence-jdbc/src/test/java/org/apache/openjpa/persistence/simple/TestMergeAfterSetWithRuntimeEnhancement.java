@@ -41,12 +41,17 @@ class TestMergeAfterSetWithRuntimeEnhancement extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedPropertyOrderEntity.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false",
-            "openjpa.Compatibility", "StrictIdentityValues=true",
-            "openjpa.Log", "SQL=TRACE");
+        setUp(
+                DROP_TABLES,
+                UnenhancedPropertyOrderEntity.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                "openjpa.Compatibility",
+                "StrictIdentityValues=true",
+                "openjpa.Log",
+                "SQL=TRACE");
     }
 
     /**
@@ -80,8 +85,7 @@ class TestMergeAfterSetWithRuntimeEnhancement extends SingleEMFTestCase {
         assertEquals(5000.0, found.getTotalPrice(), 0.001, "totalPrice should be 5000.0");
 
         // Also test JPQL query with the field
-        Query q = em.createQuery(
-            "SELECT o FROM UnenhancedPropertyOrderEntity o WHERE o.totalPrice > 4500");
+        Query q = em.createQuery("SELECT o FROM UnenhancedPropertyOrderEntity o WHERE o.totalPrice > 4500");
         List<?> results = q.getResultList();
         assertEquals(1, results.size(), "Should find 1 order with totalPrice > 4500");
 
@@ -130,15 +134,14 @@ class TestMergeAfterSetWithRuntimeEnhancement extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         // This query mirrors queryTest8: NOT totalPrice < 4500
-        List<?> results = em.createQuery(
-            "SELECT o FROM UnenhancedPropertyOrderEntity o WHERE NOT o.totalPrice < 4500")
-            .getResultList();
+        List<?> results = em.createQuery("SELECT o FROM UnenhancedPropertyOrderEntity o WHERE NOT o.totalPrice < 4500")
+                .getResultList();
         assertEquals(1, results.size(), "Should find 1 order with totalPrice >= 4500");
 
         // This mirrors test_ANDconditionTT
         results = em.createQuery(
-            "SELECT o FROM UnenhancedPropertyOrderEntity o WHERE o.customerName = 'Alice' AND o.totalPrice > 500")
-            .getResultList();
+                        "SELECT o FROM UnenhancedPropertyOrderEntity o WHERE o.customerName = 'Alice' AND o.totalPrice > 500")
+                .getResultList();
         assertEquals(1, results.size(), "Should find Alice with totalPrice > 500");
 
         em.getTransaction().commit();

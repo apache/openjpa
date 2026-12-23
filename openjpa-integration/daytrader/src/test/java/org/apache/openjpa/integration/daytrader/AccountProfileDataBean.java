@@ -27,14 +27,26 @@ import jakarta.persistence.Table;
 
 @Entity(name = "accountprofileejb")
 @Table(name = "accountprofileejb")
-@NamedQueries( {
-        @NamedQuery(name = "accountprofileejb.findByAddress", query = "SELECT a FROM accountprofileejb a WHERE a.address = :address"),
-        @NamedQuery(name = "accountprofileejb.findByPasswd", query = "SELECT a FROM accountprofileejb a WHERE a.passwd = :passwd"),
-        @NamedQuery(name = "accountprofileejb.findByUserid", query = "SELECT a FROM accountprofileejb a WHERE a.userID = :userid"),
-        @NamedQuery(name = "accountprofileejb.findByEmail", query = "SELECT a FROM accountprofileejb a WHERE a.email = :email"),
-        @NamedQuery(name = "accountprofileejb.findByCreditcard", query = "SELECT a FROM accountprofileejb a WHERE a.creditCard = :creditcard"),
-        @NamedQuery(name = "accountprofileejb.findByFullname", query = "SELECT a FROM accountprofileejb a WHERE a.fullName = :fullname")
-    })
+@NamedQueries({
+    @NamedQuery(
+            name = "accountprofileejb.findByAddress",
+            query = "SELECT a FROM accountprofileejb a WHERE a.address = :address"),
+    @NamedQuery(
+            name = "accountprofileejb.findByPasswd",
+            query = "SELECT a FROM accountprofileejb a WHERE a.passwd = :passwd"),
+    @NamedQuery(
+            name = "accountprofileejb.findByUserid",
+            query = "SELECT a FROM accountprofileejb a WHERE a.userID = :userid"),
+    @NamedQuery(
+            name = "accountprofileejb.findByEmail",
+            query = "SELECT a FROM accountprofileejb a WHERE a.email = :email"),
+    @NamedQuery(
+            name = "accountprofileejb.findByCreditcard",
+            query = "SELECT a FROM accountprofileejb a WHERE a.creditCard = :creditcard"),
+    @NamedQuery(
+            name = "accountprofileejb.findByFullname",
+            query = "SELECT a FROM accountprofileejb a WHERE a.fullName = :fullname")
+})
 public class AccountProfileDataBean implements java.io.Serializable {
 
     private static final long serialVersionUID = 4243248264186612106L;
@@ -43,38 +55,33 @@ public class AccountProfileDataBean implements java.io.Serializable {
 
     @Id
     @Column(name = "USERID", nullable = false)
-    private String userID;              /* userID */
+    private String userID; /* userID */
 
     @Column(name = "PASSWD")
-    private String passwd;              /* password */
+    private String passwd; /* password */
 
     @Column(name = "FULLNAME")
-    private String fullName;            /* fullName */
+    private String fullName; /* fullName */
 
     @Column(name = "ADDRESS")
-    private String address;             /* address */
+    private String address; /* address */
 
     @Column(name = "EMAIL")
-    private String email;               /* email */
+    private String email; /* email */
 
     @Column(name = "CREDITCARD")
-    private String creditCard;          /* creditCard */
+    private String creditCard; /* creditCard */
 
-    @OneToOne(mappedBy="profile", fetch=FetchType.LAZY)
+    @OneToOne(mappedBy = "profile", fetch = FetchType.LAZY)
     private AccountDataBean account;
 
-//    @Version
-//    private Integer optLock;
+    //    @Version
+    //    private Integer optLock;
 
-    public AccountProfileDataBean() {
-    }
+    public AccountProfileDataBean() {}
 
-    public AccountProfileDataBean(String userID,
-            String password,
-            String fullName,
-            String address,
-            String email,
-            String creditCard) {
+    public AccountProfileDataBean(
+            String userID, String password, String fullName, String address, String email, String creditCard) {
         setUserID(userID);
         setPassword(password);
         setFullName(fullName);
@@ -85,13 +92,13 @@ public class AccountProfileDataBean implements java.io.Serializable {
 
     public static AccountProfileDataBean getRandomInstance() {
         return new AccountProfileDataBean(
-                TradeConfig.rndUserID(),                        // userID
-                TradeConfig.rndUserID(),                        // passwd
-                TradeConfig.rndFullName(),                      // fullname
-                TradeConfig.rndAddress(),                       // address
-                TradeConfig.rndEmail(TradeConfig.rndUserID()),  //email
-                TradeConfig.rndCreditCard()                     // creditCard
-        );
+                TradeConfig.rndUserID(), // userID
+                TradeConfig.rndUserID(), // passwd
+                TradeConfig.rndFullName(), // fullname
+                TradeConfig.rndAddress(), // address
+                TradeConfig.rndEmail(TradeConfig.rndUserID()), // email
+                TradeConfig.rndCreditCard() // creditCard
+                );
     }
 
     @Override
@@ -101,8 +108,7 @@ public class AccountProfileDataBean implements java.io.Serializable {
                 + "\n\t\t   fullName:" + getFullName()
                 + "\n\t\t    address:" + getAddress()
                 + "\n\t\t      email:" + getEmail()
-                + "\n\t\t creditCard:" + getCreditCard()
-                ;
+                + "\n\t\t creditCard:" + getCreditCard();
     }
 
     public String toHTML() {
@@ -111,8 +117,7 @@ public class AccountProfileDataBean implements java.io.Serializable {
                 + "<LI>   fullName:" + getFullName() + "</LI>"
                 + "<LI>    address:" + getAddress() + "</LI>"
                 + "<LI>      email:" + getEmail() + "</LI>"
-                + "<LI> creditCard:" + getCreditCard() + "</LI>"
-                ;
+                + "<LI> creditCard:" + getCreditCard() + "</LI>";
     }
 
     public void print() {
@@ -188,8 +193,10 @@ public class AccountProfileDataBean implements java.io.Serializable {
         if (!(object instanceof AccountProfileDataBean)) {
             return false;
         }
-        AccountProfileDataBean other = (AccountProfileDataBean)object;
-        if (this.userID != other.userID && (this.userID == null || !this.userID.equals(other.userID))) return false;
+        AccountProfileDataBean other = (AccountProfileDataBean) object;
+        if (this.userID != other.userID && (this.userID == null || !this.userID.equals(other.userID))) {
+            return false;
+        }
         return true;
     }
 }

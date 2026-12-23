@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.embed;
+
 import java.io.Serializable;
 
 import jakarta.persistence.CascadeType;
@@ -29,13 +30,12 @@ import jakarta.persistence.OneToOne;
 @Entity
 public class EntityB2 implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
     int id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -65,4 +65,3 @@ public class EntityB2 implements Serializable {
         this.entityA = entityA;
     }
 }
-

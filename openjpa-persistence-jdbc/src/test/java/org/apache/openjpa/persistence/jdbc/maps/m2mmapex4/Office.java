@@ -25,20 +25,20 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEX4Office")
+@Table(name = "MEX4Office")
 public class Office {
     @Id
     int id;
 
     String name;
+
     @Embedded
     Address address;
 
     @ManyToOne
     Division division;
 
-    public Office() {
-    }
+    public Office() {}
 
     public Office(int id) {
         this.id = id;
@@ -78,11 +78,13 @@ public class Office {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Office)) return false;
+        if (!(o instanceof Office)) {
+            return false;
+        }
         Office other = (Office) o;
-        if (name.equals(other.name) &&
-                id == other.id)
+        if (name.equals(other.name) && id == other.id) {
             return true;
+        }
         return false;
     }
 
@@ -90,7 +92,7 @@ public class Office {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

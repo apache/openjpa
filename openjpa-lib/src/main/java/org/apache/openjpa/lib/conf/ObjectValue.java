@@ -20,8 +20,8 @@ package org.apache.openjpa.lib.conf;
 
 import java.util.Objects;
 
-import org.apache.openjpa.lib.util.collections.AbstractReferenceMap.ReferenceStrength;
 import org.apache.openjpa.lib.util.Localizer;
+import org.apache.openjpa.lib.util.collections.AbstractReferenceMap.ReferenceStrength;
 import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashMap;
 
 /**
@@ -31,12 +31,11 @@ import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashMap;
  */
 public class ObjectValue extends Value {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ObjectValue.class);
+    private static final Localizer _loc = Localizer.forPackage(ObjectValue.class);
 
     // cache the types' classloader
     private static ConcurrentReferenceHashMap _classloaderCache =
-        new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.WEAK);
+            new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.WEAK);
 
     private Object _value = null;
 
@@ -65,7 +64,9 @@ public class ObjectValue extends Value {
      * @param derived if true, this value was derived from other properties
      */
     public void set(Object obj, boolean derived) {
-        if (!derived) assertChangeable();
+        if (!derived) {
+            assertChangeable();
+        }
         Object oldValue = _value;
         _value = obj;
         if (!derived && !Objects.equals(oldValue, obj)) {
@@ -85,8 +86,7 @@ public class ObjectValue extends Value {
     /**
      * Instantiate the object as an instance of the given class.
      */
-    public Object instantiate(Class<?> type, Configuration conf, boolean fatal)
-    {
+    public Object instantiate(Class<?> type, Configuration conf, boolean fatal) {
         throw new UnsupportedOperationException();
     }
 
@@ -108,12 +108,11 @@ public class ObjectValue extends Value {
      * Allow subclasses to instantiate additional plugins. This method does
      * not perform configuration.
      */
-    public Object newInstance(String clsName, Class<?> type, Configuration conf,
-            boolean fatal) {
+    public Object newInstance(String clsName, Class<?> type, Configuration conf, boolean fatal) {
         ClassLoader cl = (ClassLoader) _classloaderCache.get(type);
         if (cl == null) {
             cl = type.getClassLoader();
-            if (cl == null) {  // System classloader is returned as null
+            if (cl == null) { // System classloader is returned as null
                 cl = ClassLoader.getSystemClassLoader();
             }
             _classloaderCache.put(type, cl);
@@ -130,8 +129,7 @@ public class ObjectValue extends Value {
      * Implement this method to synchronize internal data with the new
      * object value.
      */
-    protected void objectChanged() {
-    }
+    protected void objectChanged() {}
 
     @Override
     protected String getInternalString() {
@@ -140,11 +138,12 @@ public class ObjectValue extends Value {
 
     @Override
     protected void setInternalString(String str) {
-        if (str == null)
+        if (str == null) {
             set(null);
-        else
-            throw new IllegalArgumentException(_loc.get("cant-set-string",
-                getProperty()).getMessage());
+        } else {
+            throw new IllegalArgumentException(
+                    _loc.get("cant-set-string", getProperty()).getMessage());
+        }
     }
 
     @Override

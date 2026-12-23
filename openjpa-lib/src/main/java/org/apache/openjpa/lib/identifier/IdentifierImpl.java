@@ -26,7 +26,6 @@ import java.util.Locale;
  */
 public class IdentifierImpl implements Identifier, Serializable {
 
-
     private static final long serialVersionUID = 1L;
     private String _name = null;
     private boolean nameDelimited = false;
@@ -81,10 +80,12 @@ public class IdentifierImpl implements Identifier, Serializable {
         if (_name == null && (o == null || o.getName() == null)) {
             return 0;
         }
-        if (_name == null)
+        if (_name == null) {
             return 1;
-        if (o == null || o.getName() == null)
+        }
+        if (o == null || o.getName() == null) {
             return -1;
+        }
         return _name.compareTo(o.getName());
     }
 }

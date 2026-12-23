@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.util;
 
-
 /**
  * {@link OpenJPAId} subclass appropriate for long fields.
  *
@@ -26,7 +25,6 @@ package org.apache.openjpa.util;
  */
 public final class LongId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final long key;
 

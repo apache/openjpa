@@ -43,8 +43,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @see AbstractStoreManager
  */
-public class XMLStoreManager
-    extends AbstractStoreManager {
+public class XMLStoreManager extends AbstractStoreManager {
 
     private XMLConfiguration _conf;
     private XMLStore _store;
@@ -92,26 +91,28 @@ public class XMLStoreManager
      */
     private static void incrementVersion(OpenJPAStateManager sm) {
         long version = 0;
-        if (sm.getVersion() != null)
+        if (sm.getVersion() != null) {
             version = (Long) sm.getVersion() + 1;
+        }
         sm.setNextVersion(version);
     }
 
     @Override
-    public boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object context) {
+    public boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object context) {
         // we may already have looked up the backing ObjectData (see our extent
         // implementation below), and passed it through as the context; if
         // not, then look it up in the store
         ObjectData data;
-        if (context != null)
+        if (context != null) {
             data = (ObjectData) context;
-        else
+        } else {
             data = _store.getData(sm.getMetaData(), sm.getObjectId());
+        }
 
         // no matching record?
-        if (data == null)
+        if (data == null) {
             return false;
+        }
 
         // initialize the state manager with a new instance of the right
         // type and lifecycle state
@@ -125,20 +126,22 @@ public class XMLStoreManager
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object context) {
+    public boolean load(
+            OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object context) {
         // we may already have looked up the backing ObjectData (see our extent
         // implementation below), and passed it through as the context; if
         // not, then look it up in the store
         ObjectData data;
-        if (context != null)
+        if (context != null) {
             data = (ObjectData) context;
-        else
+        } else {
             data = _store.getData(sm.getMetaData(), sm.getObjectId());
+        }
 
         // no matching record?
-        if (data == null)
+        if (data == null) {
             return false;
+        }
 
         // load the data from the ObjectData into the state mgr; note that
         // this store manager doesn't do any locking -- it relies on the
@@ -149,27 +152,31 @@ public class XMLStoreManager
 
     @Override
     public boolean syncVersion(OpenJPAStateManager sm, Object context) {
-        if (sm.getVersion() == null)
+        if (sm.getVersion() == null) {
             return false;
+        }
 
         // we may already have looked up the backing ObjectData (see our extent
         // implementation below), and passed it through as the context; if
         // not, then look it up in the store
         ObjectData data;
-        if (context != null)
+        if (context != null) {
             data = (ObjectData) context;
-        else
+        } else {
             data = _store.getData(sm.getMetaData(), sm.getObjectId());
+        }
 
         // no record?
-        if (data == null)
+        if (data == null) {
             return false;
+        }
 
         // if the version of data held by the state mgr is the same as the
         // version in the datastore, return true, letting the broker know that
         // it doesn't need to load any more data
-        if (sm.getVersion().equals(data.getVersion()))
+        if (sm.getVersion().equals(data.getVersion())) {
             return true;
+        }
 
         // set the version to be up-to-date, and return false letting
         // the broker know that it needs to load up-to-date data
@@ -200,8 +207,12 @@ public class XMLStoreManager
     }
 
     @Override
-    protected Collection flush(Collection<OpenJPAStateManager> pNew, Collection<OpenJPAStateManager> pNewUpdated,
-        Collection<OpenJPAStateManager> pNewFlushedDeleted, Collection<OpenJPAStateManager> pDirty, Collection<OpenJPAStateManager> pDeleted) {
+    protected Collection flush(
+            Collection<OpenJPAStateManager> pNew,
+            Collection<OpenJPAStateManager> pNewUpdated,
+            Collection<OpenJPAStateManager> pNewFlushedDeleted,
+            Collection<OpenJPAStateManager> pDirty,
+            Collection<OpenJPAStateManager> pDeleted) {
         // we don't support incremental flushing, so pNewUpdated and
         // pNewFlushedDeleted should be empty; we ignore them here
 
@@ -217,11 +228,12 @@ public class XMLStoreManager
             // create new object data for instance
             Object oid = sm.getObjectId();
             ObjectData data = _store.getData(sm.getMetaData(), oid);
-            if (data != null)
+            if (data != null) {
                 throw new StoreException("Attempt to insert "
-                        + "new object " + sm.getManagedInstance()
-                        + "with the same oid as an existing instance: " + oid).
-                        setFatal(true);
+                                + "new object " + sm.getManagedInstance()
+                                + "with the same oid as an existing instance: " + oid)
+                        .setFatal(true);
+            }
 
             data = new ObjectData(oid, sm.getMetaData());
             incrementVersion(sm);
@@ -231,14 +243,12 @@ public class XMLStoreManager
 
         // convert updates
         for (OpenJPAStateManager sm : pDirty) {
-            ObjectData data = _store.getData(sm.getMetaData(),
-                    sm.getObjectId());
+            ObjectData data = _store.getData(sm.getMetaData(), sm.getObjectId());
 
             // if data has been deleted or has the wrong version, record
             // opt lock violation
             if (data == null || !data.getVersion().equals(sm.getVersion())) {
-                exceps.add(new OptimisticException
-                        (sm.getManagedInstance()));
+                exceps.add(new OptimisticException(sm.getManagedInstance()));
                 continue;
             }
 
@@ -251,20 +261,19 @@ public class XMLStoreManager
 
         // convert deletes
         for (OpenJPAStateManager sm : pDeleted) {
-            ObjectData data = _store.getData(sm.getMetaData(),
-                    sm.getObjectId());
+            ObjectData data = _store.getData(sm.getMetaData(), sm.getObjectId());
 
             // record delete
-            if (data != null)
+            if (data != null) {
                 _deletes.add(data);
+            }
         }
 
         return exceps;
     }
 
     @Override
-    public ResultObjectProvider executeExtent(ClassMetaData meta,
-        boolean subclasses, FetchConfiguration fetch) {
+    public ResultObjectProvider executeExtent(ClassMetaData meta, boolean subclasses, FetchConfiguration fetch) {
         // ask the store for all ObjectDatas for the given type; this
         // actually gives us all instances of the base class of the type
         ObjectData[] datas = _store.getData(meta);
@@ -276,9 +285,9 @@ public class XMLStoreManager
         for (ObjectData data : datas) {
             // does this instance belong in the extent?
             Class c = data.getMetaData().getDescribedType();
-            if (c != candidate && (!subclasses
-                    || !candidate.isAssignableFrom(c)))
+            if (c != candidate && (!subclasses || !candidate.isAssignableFrom(c))) {
                 continue;
+            }
 
             // look up the pc instance for the data, passing in the data
             // as well so that we can take advantage of the fact that we've
@@ -291,6 +300,7 @@ public class XMLStoreManager
         }
         return new ListResultObjectProvider(pcs);
     }
+
     @Override
     public boolean isCached(List<Object> oids, BitSet edata) {
         // XMLStoreManager does not cache oids.

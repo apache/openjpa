@@ -16,21 +16,18 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.Basic;
 import jakarta.persistence.Entity;
 
 @Entity
-public class Flat2
-    extends Flat1 {
+public class Flat2 extends Flat1 {
 
     @Basic
     protected String basic2;
 
-    public Flat2() {
-    }
+    public Flat2() {}
 
     public Flat2(int pk) {
         super(pk);
@@ -44,4 +41,3 @@ public class Flat2
         return basic2;
     }
 }
-

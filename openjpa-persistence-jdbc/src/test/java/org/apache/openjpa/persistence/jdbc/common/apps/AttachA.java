@@ -27,12 +27,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="JDBC_AttachA")
+@Table(name = "JDBC_AttachA")
 public class AttachA
-    implements Serializable, PreDetachCallback,
-    PostDetachCallback, PreAttachCallback, PostAttachCallback {
+        implements Serializable, PreDetachCallback, PostDetachCallback, PreAttachCallback, PostAttachCallback {
 
-    
     private static final long serialVersionUID = 1L;
     // transient method for testing callbacks
     public transient Object detachSource = null;
@@ -45,8 +43,8 @@ public class AttachA
     private String astr;
     private int aint;
     private double adbl;
-    private String [] stringArray = new String [0];
-    private AttachE [] attachEArray = new AttachE [0];
+    private String[] stringArray = new String[0];
+    private AttachE[] attachEArray = new AttachE[0];
 
     @Override
     public void jdoPreDetach() {
@@ -94,29 +92,27 @@ public class AttachA
         return this.adbl;
     }
 
-    public void setStringArray(String [] stringArray) {
+    public void setStringArray(String[] stringArray) {
         this.stringArray = stringArray;
     }
 
-    public String [] getStringArray() {
+    public String[] getStringArray() {
         return this.stringArray;
     }
 
-    public void setAttachEArray(AttachE [] attachEArray) {
+    public void setAttachEArray(AttachE[] attachEArray) {
         this.attachEArray = attachEArray;
     }
 
-    public AttachE [] getAttachEArray() {
+    public AttachE[] getAttachEArray() {
         return this.attachEArray;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
     }
 }

@@ -187,8 +187,8 @@ class TestEntityManagerAfterClose extends SingleEMFTestCase {
             assertFalse(rollbackOnly, "Transaction should not be marked rollback-only");
         }
         // Transaction should still be active since close() defers until tx completes
-        assertTrue(em.getTransaction().isActive(),
-            "Transaction should still be active after close with deferred close");
+        assertTrue(
+                em.getTransaction().isActive(), "Transaction should still be active after close with deferred close");
         // Clean up: rollback the still-active transaction
         em.getTransaction().rollback();
     }

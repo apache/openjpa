@@ -40,8 +40,7 @@ public class BulkSubqueryLine {
 
     private int quantity;
 
-    public BulkSubqueryLine() {
-    }
+    public BulkSubqueryLine() {}
 
     public BulkSubqueryLine(long orderId, int lineNo, int quantity) {
         this.orderId = orderId;
@@ -74,8 +73,7 @@ public class BulkSubqueryLine {
 
         private int lineNo;
 
-        public LineId() {
-        }
+        public LineId() {}
 
         public LineId(long orderId, int lineNo) {
             this.orderId = orderId;

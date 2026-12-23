@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.inheritance.mappedsuperclass;
 
-
 /**
  * Entity used to test MappedSuperClass which does not have IdClass.
  *
@@ -29,6 +28,4 @@ package org.apache.openjpa.persistence.inheritance.mappedsuperclass;
  * @author Fay Wang
  *
  */
-public class BaseEntity {
-
-}
+public class BaseEntity {}

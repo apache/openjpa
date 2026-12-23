@@ -43,40 +43,39 @@ import org.apache.openjpa.conf.OpenJPAConfiguration;
  *
  */
 public interface DistributedConfiguration extends OpenJPAConfiguration {
-	/**
-	 * Gets the active slice identifiers. This list is determined by the
-	 * configuration properties either by explicit listing in
-	 * <code>openjpa.slice.Names</code> property or by scanning
-	 * <code>openjpa.slice.*.*</code> properties.
-	 * <br>
-	 * The ordering of the slice identifiers is determined when they are
-	 * specified explicitly in <code>openjpa.slice.Names</code> property or
-	 * ordered alphabetically when found by scanning the properties.
-	 * <br>
+    /**
+     * Gets the active slice identifiers. This list is determined by the
+     * configuration properties either by explicit listing in
+     * <code>openjpa.slice.Names</code> property or by scanning
+     * <code>openjpa.slice.*.*</code> properties.
+     * <br>
+     * The ordering of the slice identifiers is determined when they are
+     * specified explicitly in <code>openjpa.slice.Names</code> property or
+     * ordered alphabetically when found by scanning the properties.
+     * <br>
      * This list always returns the identifiers that are <em>active</em>, slices
-	 * that can not be connected to are not included in this list.
-	 */
-	List<String> getActiveSliceNames();
+     * that can not be connected to are not included in this list.
+     */
+    List<String> getActiveSliceNames();
 
-	/**
-	 * Gets the available slice identifiers irrespective of their status.
-	 * @return
-	 */
+    /**
+     * Gets the available slice identifiers irrespective of their status.
+     * @return
+     */
     List<String> getAvailableSliceNames();
 
+    /**
+     * Gets the slices of given status.
+     * @param statuses list of status flags. If null, returns all slices
+     * irrespective of status.
+     */
+    List<Slice> getSlices(Slice.Status... statuses);
 
-	/**
-	 * Gets the slices of given status.
-	 * @param statuses list of status flags. If null, returns all slices
-	 * irrespective of status.
-	 */
-	List<Slice> getSlices(Slice.Status...statuses);
-
-	/**
-	 * Gets the Slice for a given name.
-	 * Exception is raised if the given slice is not configured.
-	 */
-	Slice getSlice(String sliceName);
+    /**
+     * Gets the Slice for a given name.
+     * Exception is raised if the given slice is not configured.
+     */
+    Slice getSlice(String sliceName);
 
     /**
      * Gets the policy that governs how new instances will be distributed across
@@ -131,7 +130,6 @@ public interface DistributedConfiguration extends OpenJPAConfiguration {
      */
     boolean isReplicated(Class<?> type);
 
-
     /**
      * Gets the policy that governs which slices will be targeted for a given query.
      */
@@ -175,5 +173,4 @@ public interface DistributedConfiguration extends OpenJPAConfiguration {
      * be targeted for a given finder.
      */
     void setFinderTargetPolicy(String policy);
-
 }

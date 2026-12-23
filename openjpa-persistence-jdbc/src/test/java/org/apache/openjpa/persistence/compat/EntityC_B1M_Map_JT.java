@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.compat;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -28,7 +27,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="C_B1M_Map_JT")
+@Table(name = "C_B1M_Map_JT")
 public class EntityC_B1M_Map_JT {
 
     @Id
@@ -39,12 +38,9 @@ public class EntityC_B1M_Map_JT {
 
     @ManyToOne
     @JoinTable(
-        name="Bi1M_Map_JT_C",
-        joinColumns=
-            @JoinColumn(name="C_ID", referencedColumnName="ID"),
-        inverseJoinColumns=
-            @JoinColumn(name="B_ID", referencedColumnName="ID")
-    )
+            name = "Bi1M_Map_JT_C",
+            joinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "B_ID", referencedColumnName = "ID"))
     Bi_1ToM_Map_JT bi1mjt;
 
     public long getId() {
@@ -69,15 +65,21 @@ public class EntityC_B1M_Map_JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EntityC_B1M_Map_JT)) return false;
-        EntityC_B1M_Map_JT c = (EntityC_B1M_Map_JT)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
+        if (!(o instanceof EntityC_B1M_Map_JT)) {
+            return false;
+        }
+        EntityC_B1M_Map_JT c = (EntityC_B1M_Map_JT) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
         return true;
     }
 }

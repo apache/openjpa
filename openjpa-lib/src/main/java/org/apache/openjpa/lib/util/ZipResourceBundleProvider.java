@@ -36,26 +36,29 @@ import java.util.zip.ZipInputStream;
 class ZipResourceBundleProvider implements ResourceBundleProvider {
 
     @Override
-    public ResourceBundle findResource(String name, Locale locale,
-        ClassLoader loader) {
+    public ResourceBundle findResource(String name, Locale locale, ClassLoader loader) {
         String rsrc = name.replace('.', '/') + ".properties";
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         InputStream in = loader.getResourceAsStream(rsrc);
-        if (in == null)
+        if (in == null) {
             return null;
+        }
 
         ZipInputStream zip = new ZipInputStream(in);
         try {
             ZipEntry ze;
             while (true) {
                 ze = zip.getNextEntry();
-                if (ze == null)
+                if (ze == null) {
                     break;
+                }
 
-                if (rsrc.equals(ze.getName()))
+                if (rsrc.equals(ze.getName())) {
                     return new PropertyResourceBundle(zip);
+                }
 
                 zip.closeEntry();
             }

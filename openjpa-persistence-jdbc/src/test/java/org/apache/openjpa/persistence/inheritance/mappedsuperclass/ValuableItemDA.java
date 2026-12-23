@@ -34,10 +34,10 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table (name = "CF2VLUITEM")
+@Table(name = "CF2VLUITEM")
 public class ValuableItemDA extends CashBaseEntity {
     @Id
-    @Column(name="C2001COD")
+    @Column(name = "C2001COD")
     private short code;
 
     public void setCode(short code) {

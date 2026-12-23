@@ -57,8 +57,11 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void generalCaseWithLiterals() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END "
-                + "FROM CompUser u ORDER BY u.name", String.class).getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("young", "old"), result);
         }
     }
@@ -66,9 +69,12 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void generalCaseWithLiteralsInWhenClauses() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CASE WHEN u.age > 35 THEN 'old' "
-                + "WHEN u.age > 25 THEN 'middle aged' ELSE 'young' END "
-                + "FROM CompUser u ORDER BY u.name", String.class).getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CASE WHEN u.age > 35 THEN 'old' "
+                                    + "WHEN u.age > 25 THEN 'middle aged' ELSE 'young' END "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("middle aged", "old"), result);
         }
     }
@@ -76,8 +82,11 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void simpleCaseWithLiterals() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CASE u.age WHEN 40 THEN 'forty' ELSE 'other value' END "
-                + "FROM CompUser u ORDER BY u.name", String.class).getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CASE u.age WHEN 40 THEN 'forty' ELSE 'other value' END "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("other value", "forty"), result);
         }
     }
@@ -85,9 +94,11 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void caseComparedWithLiteral() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT u.name FROM CompUser u "
-                + "WHERE CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END = 'old'", String.class)
-                .getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT u.name FROM CompUser u "
+                                    + "WHERE CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END = 'old'",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("Bob"), result);
         }
     }
@@ -95,8 +106,11 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void concatOfCase() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CONCAT(CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END, '!') "
-                + "FROM CompUser u ORDER BY u.name", String.class).getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CONCAT(CASE WHEN u.age > 35 THEN 'old' ELSE 'young' END, '!') "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("young!", "old!"), result);
         }
     }
@@ -108,9 +122,13 @@ class TestCaseStringResult extends SingleEMFTestCase {
             return;
         }
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CASE WHEN u.age > 35 THEN :old ELSE :young END "
-                + "FROM CompUser u ORDER BY u.name", String.class)
-                .setParameter("old", "old").setParameter("young", "young").getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CASE WHEN u.age > 35 THEN :old ELSE :young END "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .setParameter("old", "old")
+                    .setParameter("young", "young")
+                    .getResultList();
             assertEquals(List.of("young", "old"), result);
         }
     }
@@ -118,9 +136,12 @@ class TestCaseStringResult extends SingleEMFTestCase {
     @Test
     void generalCaseWithLiteralAndParameter() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery("SELECT CASE WHEN u.age > 35 THEN 'old' ELSE :young END "
-                + "FROM CompUser u ORDER BY u.name", String.class)
-                .setParameter("young", "young person").getResultList();
+            List<String> result = em.createQuery(
+                            "SELECT CASE WHEN u.age > 35 THEN 'old' ELSE :young END "
+                                    + "FROM CompUser u ORDER BY u.name",
+                            String.class)
+                    .setParameter("young", "young person")
+                    .getResultList();
             assertEquals(List.of("young person", "old"), result);
         }
     }
@@ -129,9 +150,9 @@ class TestCaseStringResult extends SingleEMFTestCase {
     void criteriaCaseWithLiterals() {
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> u = cq.from(CompUser.class);
-        Expression<String> group = cb.<String> selectCase()
-            .when(cb.gt(u.get(CompUser_.age), 35), "old")
-            .otherwise("young");
+        Expression<String> group = cb.<String>selectCase()
+                .when(cb.gt(u.get(CompUser_.age), 35), "old")
+                .otherwise("young");
         cq.select(group);
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
@@ -150,15 +171,17 @@ class TestCaseStringResult extends SingleEMFTestCase {
         Root<CompUser> u = cq.from(CompUser.class);
         ParameterExpression<String> old = cb.parameter(String.class, "old");
         ParameterExpression<String> young = cb.parameter(String.class, "young");
-        Expression<String> group = cb.<String> selectCase()
-            .when(cb.gt(u.get(CompUser_.age), 35), old)
-            .otherwise(young);
+        Expression<String> group = cb.<String>selectCase()
+                .when(cb.gt(u.get(CompUser_.age), 35), old)
+                .otherwise(young);
         cq.select(group);
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery(cq).setParameter("old", "old")
-                .setParameter("young", "young").getResultList();
+            List<String> result = em.createQuery(cq)
+                    .setParameter("old", "old")
+                    .setParameter("young", "young")
+                    .getResultList();
             assertEquals(List.of("young", "old"), result);
         }
     }

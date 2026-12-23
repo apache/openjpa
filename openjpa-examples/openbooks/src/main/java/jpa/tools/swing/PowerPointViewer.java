@@ -48,7 +48,7 @@ import openbook.client.Images;
 public class PowerPointViewer extends JPanel {
     private static final long serialVersionUID = 1L;
     private List<WeakReference<ImageIcon>> _slides = new ArrayList<>();
-    private int _total;      // Total number of slides in the deck.
+    private int _total; // Total number of slides in the deck.
     private String _dir;
     private List<URL> _slideURLs;
     private JButton _prev, _next;
@@ -72,7 +72,7 @@ public class PowerPointViewer extends JPanel {
         super(true);
         _dir = dir.endsWith("/") ? dir : dir + "/";
         _slideURLs = validateSlides(_dir, slides);
-        _total  = _slideURLs.size();
+        _total = _slideURLs.size();
         for (int i = 0; i < _total; i++) {
             _slides.add(null);
         }
@@ -101,28 +101,28 @@ public class PowerPointViewer extends JPanel {
         });
         buttons.add(Box.createHorizontalGlue());
         for (int i = 0; i < _navButtons.length; i++) {
-            if (i == _navButtons.length/2) {
+            if (i == _navButtons.length / 2) {
                 JLabel gotoLabel = new JLabel("Go to ");
-                _goto = new JSpinner(new SpinnerNumberModel(1,1,_total,1));
+                _goto = new JSpinner(new SpinnerNumberModel(1, 1, _total, 1));
                 buttons.add(gotoLabel);
                 buttons.add(_goto);
                 _goto.addChangeListener(new ChangeListener() {
                     @Override
                     public void stateChanged(ChangeEvent e) {
-                        Integer page = (Integer)_goto.getValue();
-                        showPage(page-1);
+                        Integer page = (Integer) _goto.getValue();
+                        showPage(page - 1);
                     }
                 });
             }
             int slideIndex = i + 2;
             _navButtons[i] = new JButton(String.format("%02d", slideIndex));
             buttons.add(_navButtons[i]);
-            _navButtons[i].putClientProperty(SLIDE_INDEX, i+1);
+            _navButtons[i].putClientProperty(SLIDE_INDEX, i + 1);
             _navButtons[i].addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    JButton button = (JButton)e.getSource();
-                    int index = (Integer)button.getClientProperty(SLIDE_INDEX);
+                    JButton button = (JButton) e.getSource();
+                    int index = (Integer) button.getClientProperty(SLIDE_INDEX);
                     showPage(index);
                 }
             });
@@ -137,7 +137,6 @@ public class PowerPointViewer extends JPanel {
             }
         });
         return buttons;
-
     }
 
     /**
@@ -145,22 +144,24 @@ public class PowerPointViewer extends JPanel {
      */
     private void nextPage() {
         int current = getCurrentPageIndex();
-        if (current >= _total-1)
+        if (current >= _total - 1) {
             return;
+        }
         current += 1;
         showPage(current);
     }
 
     private void prevPage() {
         int current = getCurrentPageIndex();
-        if (current <= 0)
+        if (current <= 0) {
             return;
+        }
         current -= 1;
         showPage(current);
     }
 
     int getCurrentPageIndex() {
-        return (Integer)_goto.getValue()-1;
+        return (Integer) _goto.getValue() - 1;
     }
 
     /**
@@ -179,16 +180,17 @@ public class PowerPointViewer extends JPanel {
      * @param current 0-based index of the currently displayed slide.
      */
     private void updateButtons(int index) {
-        _goto.setValue(index+1);
+        _goto.setValue(index + 1);
 
-        int last  = index + _navButtons.length;
-        if (last >= _total)
+        int last = index + _navButtons.length;
+        if (last >= _total) {
             return;
+        }
 
         for (int i = 0; i < _navButtons.length; i++) {
-            int slideIndex = index+i+2;
+            int slideIndex = index + i + 2;
             _navButtons[i].setText(String.format("%02d", slideIndex));
-            _navButtons[i].putClientProperty(SLIDE_INDEX, (index+i+1));
+            _navButtons[i].putClientProperty(SLIDE_INDEX, (index + i + 1));
         }
     }
 
@@ -223,8 +225,9 @@ public class PowerPointViewer extends JPanel {
     }
 
     private URL findResource(String path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
         URL imgURL = Thread.currentThread().getContextClassLoader().getResource(path);
         if (imgURL == null) {
             imgURL = getClass().getResource(path);
@@ -235,5 +238,4 @@ public class PowerPointViewer extends JPanel {
         }
         return imgURL;
     }
-
 }

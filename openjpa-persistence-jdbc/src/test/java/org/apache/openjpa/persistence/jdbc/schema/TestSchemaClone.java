@@ -29,12 +29,10 @@ package org.apache.openjpa.persistence.jdbc.schema;
 
 import org.apache.openjpa.jdbc.schema.SchemaGroup;
 
-
 public class TestSchemaClone extends TestXMLSchemaParser {
 
     @Override
-    protected SchemaGroup getSchemaGroup()
-    throws Exception {
+    protected SchemaGroup getSchemaGroup() throws Exception {
         // parse in the schema group, then clone it, and test against clone
         SchemaGroup group = parseSchemaGroup();
         return (SchemaGroup) group.clone();

@@ -52,8 +52,12 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
     protected boolean isSupported(DBDictionary dict) {
         // Need to skip tests on some databases.
         // See createSchemas() comment at the bottom
-        return !Stream.of(MySQLDictionary.class, MariaDBDictionary.class, OracleDictionary.class,
-                    SQLServerDictionary.class, SybaseDictionary.class)
+        return !Stream.of(
+                        MySQLDictionary.class,
+                        MariaDBDictionary.class,
+                        OracleDictionary.class,
+                        SQLServerDictionary.class,
+                        SybaseDictionary.class)
                 .anyMatch(clazz -> clazz.isInstance(dict));
     }
 
@@ -61,8 +65,15 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
     public void setUp() {
         createSchemas();
 
-        setUp(Dog1.class, Dog2.class, Dog3.class, Dog4.class,
-            DogTable.class, DogTable2.class, DogTable3.class, DogTable4.class);
+        setUp(
+                Dog1.class,
+                Dog2.class,
+                Dog3.class,
+                Dog4.class,
+                DogTable.class,
+                DogTable2.class,
+                DogTable3.class,
+                DogTable4.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -128,22 +139,17 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
             em.remove(Obj);
         }
 
-        Query delschema1 = em.createNativeQuery(
-                "delete from schema1.openjpa_sequence_table");
+        Query delschema1 = em.createNativeQuery("delete from schema1.openjpa_sequence_table");
         delschema1.executeUpdate();
-        Query delschema2 = em.createNativeQuery(
-                "delete from schema2.openjpa_sequence_table");
+        Query delschema2 = em.createNativeQuery("delete from schema2.openjpa_sequence_table");
         delschema2.executeUpdate();
         Query delgentable = em.createNativeQuery("delete from schema1.id_gen1");
         delgentable.executeUpdate();
-        Query delgentable2 = em
-                .createNativeQuery("delete from schema2.id_gen2");
+        Query delgentable2 = em.createNativeQuery("delete from schema2.id_gen2");
         delgentable2.executeUpdate();
-        Query delgentable3 = em
-                .createNativeQuery("delete from schema3g.id_gen3");
+        Query delgentable3 = em.createNativeQuery("delete from schema3g.id_gen3");
         delgentable3.executeUpdate();
-        Query delgentable4 = em
-                .createNativeQuery("delete from schema4g.id_gen4");
+        Query delgentable4 = em.createNativeQuery("delete from schema4g.id_gen4");
         delgentable4.executeUpdate();
 
         em.getTransaction().commit();
@@ -334,11 +340,9 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
             assertTrue(dog1xx.getId2() == 20 || dog1xx.getId2() == 21);
             int j = index + 1;
             assertEquals(dog1xx.getName(), "Dog" + j);
-
         }
 
-        Query qry2 = em
-                .createQuery("select d from DogTable2 d order by d.name");
+        Query qry2 = em.createQuery("select d from DogTable2 d order by d.name");
         List result2 = qry2.getResultList();
 
         for (int index = 0; index < result2.size(); index++) {
@@ -348,8 +352,7 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
             assertEquals(dog2xx.getName(), "Dog" + j);
         }
 
-        Query qry3 = em
-                .createQuery("select d from DogTable3 d order by d.name");
+        Query qry3 = em.createQuery("select d from DogTable3 d order by d.name");
         List result3 = qry3.getResultList();
 
         for (int index = 0; index < result3.size(); index++) {
@@ -359,8 +362,7 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
             assertEquals(dog3xx.getName(), "Dog" + j);
         }
 
-        Query qry4 = em
-                .createQuery("select d from DogTable4 d order by d.name");
+        Query qry4 = em.createQuery("select d from DogTable4 d order by d.name");
         List result4 = qry4.getResultList();
 
         for (int index = 0; index < result4.size(); index++) {
@@ -394,8 +396,7 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
         // the table might have already existed and had some rows.
         Dog3 dog30x = em.find(Dog3.class, kem.getObjectId(dog30));
         Dog3 dog31x = em.find(Dog3.class, kem.getObjectId(dog31));
-        assertTrue((dog30x.getId() + 1 == dog31x.getId()) ||
-            (dog30x.getId() == dog31x.getId() + 1));
+        assertTrue((dog30x.getId() + 1 == dog31x.getId()) || (dog30x.getId() == dog31x.getId() + 1));
         assertEquals("Dog30", dog30x.getName());
 
         // Dog4 is a non-schema dog.
@@ -411,8 +412,7 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
 
         Dog4 dog40x = em.find(Dog4.class, kem.getObjectId(dog40));
         Dog4 dog41x = em.find(Dog4.class, kem.getObjectId(dog41));
-        assertTrue((dog40x.getId() + 1 == dog41x.getId()) ||
-            (dog40x.getId() == dog41x.getId() + 1));
+        assertTrue((dog40x.getId() + 1 == dog41x.getId()) || (dog40x.getId() == dog41x.getId() + 1));
         assertEquals("Dog40", dog40x.getName());
 
         em.close();
@@ -428,15 +428,16 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
         OpenJPAEntityManagerFactorySPI tempEmf = createEMF();
         DBDictionary dict = ((JDBCConfiguration) tempEmf.getConfiguration()).getDBDictionaryInstance();
 
-        if (!(dict instanceof PostgresDictionary || dict instanceof H2Dictionary ||
-            dict instanceof SolidDBDictionary || dict instanceof HSQLDictionary)) {
+        if (!(dict instanceof PostgresDictionary
+                || dict instanceof H2Dictionary
+                || dict instanceof SolidDBDictionary
+                || dict instanceof HSQLDictionary)) {
             closeEMF(tempEmf);
             return;
         }
 
         OpenJPAEntityManagerSPI em = tempEmf.createEntityManager();
-        String[] schemas =
-            { "SCHEMA1", "SCHEMA2", "SCHEMA3", "SCHEMA3G", "SCHEMA4G" };
+        String[] schemas = {"SCHEMA1", "SCHEMA2", "SCHEMA3", "SCHEMA3G", "SCHEMA4G"};
         for (String schema : schemas) {
             try {
                 em.getTransaction().begin();
@@ -450,6 +451,4 @@ class TestMultipleSchemaNames extends SingleEMFTestCase {
         closeEM(em);
         closeEMF(tempEmf);
     }
-
 } // end of TestMultipleSchemaNames
-

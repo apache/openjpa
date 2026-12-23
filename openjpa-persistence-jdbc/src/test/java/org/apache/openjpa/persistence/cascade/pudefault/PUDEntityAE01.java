@@ -120,9 +120,7 @@ public class PUDEntityAE01 {
     @Override
     public String toString() {
         return "PUDEntityAE01 [id=" + id + ", strData=" + strData + ", colM2M="
-            + colM2M + ", colO2M=" + colO2M + ", m2o=" + m2o + ", o2o=" + o2o
-            + ", ane=" + ane + "]";
+                + colM2M + ", colO2M=" + colO2M + ", m2o=" + m2o + ", o2o=" + o2o
+                + ", ane=" + ane + "]";
     }
-
-
 }

@@ -38,19 +38,19 @@ import org.apache.openjpa.persistence.FetchAttribute;
 import org.apache.openjpa.persistence.FetchGroup;
 import org.apache.openjpa.persistence.FetchGroups;
 
-
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-@DiscriminatorColumn(discriminatorType=DiscriminatorType.STRING)
-@FetchGroups(
-    {
-        @FetchGroup(name="nothing", attributes={}),
-        @FetchGroup(name="children", attributes={@FetchAttribute(name="children")})
-    }
-)
+@DiscriminatorColumn(discriminatorType = DiscriminatorType.STRING)
+@FetchGroups({
+    @FetchGroup(
+            name = "nothing",
+            attributes = {}),
+    @FetchGroup(
+            name = "children",
+            attributes = {@FetchAttribute(name = "children")})
+})
 public abstract class InheritanceHierarchyAbstract implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -61,30 +61,26 @@ public abstract class InheritanceHierarchyAbstract implements Serializable {
     @JoinColumn
     private InheritanceHierarchyAbstract parent;
 
-	@OneToMany(mappedBy = "parent", cascade = CascadeType.ALL,
-			fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<InheritanceHierarchyAbstract> children;
-
 
     public long getId() {
         return id;
     }
 
-	public Set<InheritanceHierarchyAbstract> getChildren() {
-		return this.children;
-	}
+    public Set<InheritanceHierarchyAbstract> getChildren() {
+        return this.children;
+    }
 
-	public void setChildren(Set<InheritanceHierarchyAbstract> children) {
-		this.children = children;
-	}
+    public void setChildren(Set<InheritanceHierarchyAbstract> children) {
+        this.children = children;
+    }
 
-	public InheritanceHierarchyAbstract getParent() {
-		return this.parent;
-	}
+    public InheritanceHierarchyAbstract getParent() {
+        return this.parent;
+    }
 
-	public void setParent(InheritanceHierarchyAbstract parent) {
-		this.parent = parent;
-	}
-
+    public void setParent(InheritanceHierarchyAbstract parent) {
+        this.parent = parent;
+    }
 }
-

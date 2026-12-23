@@ -26,6 +26,7 @@ import java.util.List;
 
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.EntityType;
+
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -44,7 +45,7 @@ public class EntityTypeView<T> extends JPanel {
 
     public EntityTypeView(EntityType<T> type) {
         this.type = type;
-        GridLayout layout = new GridLayout(0,1);
+        GridLayout layout = new GridLayout(0, 1);
         setLayout(layout);
         layout.setVgap(vgap);
         layout.setHgap(hgap);
@@ -54,34 +55,31 @@ public class EntityTypeView<T> extends JPanel {
 
         int w = 0;
         int h = 0;
-        List<Attribute<? super T,?>> attrs = MetamodelHelper.getAttributes(type);
-        for (Attribute<? super T,?> attr : attrs) {
+        List<Attribute<? super T, ?>> attrs = MetamodelHelper.getAttributes(type);
+        for (Attribute<? super T, ?> attr : attrs) {
             JComponent c = new AttributeView(attr);
             add(c);
-            w  = Math.max(w, c.getPreferredSize().width);
-            h += c.getPreferredSize().height + 2*vgap;
+            w = Math.max(w, c.getPreferredSize().width);
+            h += c.getPreferredSize().height + 2 * vgap;
         }
-//        setPreferredSize(new Dimension(w,h));
+        //        setPreferredSize(new Dimension(w,h));
     }
 
     public EntityType<T> getEntityType() {
         return type;
     }
 
-
     /**
      * Gets the top left position of the attribute label relative to this entity view.
      */
-    public Point getPosition(Attribute<?,?> attr) {
+    public Point getPosition(Attribute<?, ?> attr) {
         for (Component c : getComponents()) {
             if (c instanceof AttributeView) {
-                if (((AttributeView)c).getAttribute().equals(attr)) {
-                    return new Point(c.getLocation().x, c.getLocation().y + c.getHeight()/2);
+                if (((AttributeView) c).getAttribute().equals(attr)) {
+                    return new Point(c.getLocation().x, c.getLocation().y + c.getHeight() / 2);
                 }
             }
         }
-        return new Point(0,0);
+        return new Point(0, 0);
     }
 }
-
-

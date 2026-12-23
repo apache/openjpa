@@ -29,8 +29,6 @@ public class LessThanExpression extends BinaryExpressionPredicate {
     private static final long serialVersionUID = 1L;
 
     public LessThanExpression(Expression op1, Expression op2) {
-		super(op1, BinaryConditionalOperator.LESS,
-			BinaryConditionalOperator.GREATEREQUAL, op2);
-	}
-
+        super(op1, BinaryConditionalOperator.LESS, BinaryConditionalOperator.GREATEREQUAL, op2);
+    }
 }

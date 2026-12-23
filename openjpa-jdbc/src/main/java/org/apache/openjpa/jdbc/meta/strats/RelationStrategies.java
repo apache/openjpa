@@ -47,8 +47,7 @@ import org.apache.openjpa.util.UserException;
  */
 public class RelationStrategies {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationStrategies.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationStrategies.class);
 
     /**
      * Return an exception indicating that we cannot join to the given relation.
@@ -79,48 +78,46 @@ public class RelationStrategies {
      *
      * @see FieldStrategy#toDataStoreValue
      */
-    public static Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public static Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         ClassMapping rel;
         if (val == null) {
             ClassMapping[] clss = vm.getIndependentTypeMappings();
             rel = (clss.length > 0) ? clss[0] : vm.getTypeMapping();
-        } else if (val.getClass() == vm.getType())
+        } else if (val.getClass() == vm.getType()) {
             rel = vm.getTypeMapping(); // common case
-        else {
-            rel = vm.getMappingRepository().getMapping(val.getClass(),
-                store.getContext().getClassLoader(), true);
+        } else {
+            rel = vm.getMappingRepository()
+                    .getMapping(val.getClass(), store.getContext().getClassLoader(), true);
         }
-        if (!rel.isMapped())
-            throw new UserException(_loc.get("unmapped-datastore-value",
-                rel.getDescribedType()));
+        if (!rel.isMapped()) {
+            throw new UserException(_loc.get("unmapped-datastore-value", rel.getDescribedType()));
+        }
 
         Column[] cols;
-        if (vm.getJoinDirection() == ValueMapping.JOIN_INVERSE)
+        if (vm.getJoinDirection() == ValueMapping.JOIN_INVERSE) {
             cols = rel.getPrimaryKeyColumns();
-        else
+        } else {
             cols = vm.getForeignKey(rel).getPrimaryKeyColumns();
+        }
         return rel.toDataStoreValue(val, cols, store);
     }
 
     /**
      * Map a logical foreign key to an unmapped base class relation.
      */
-    public static void mapRelationToUnmappedPC(ValueMapping vm,
-        String name, boolean adapt) {
-        mapRelationToUnmappedPC(vm, vm.getMappingRepository().getDBDictionary().normalize(
-            DBIdentifier.newColumn(name)), adapt);
+    public static void mapRelationToUnmappedPC(ValueMapping vm, String name, boolean adapt) {
+        mapRelationToUnmappedPC(
+                vm, vm.getMappingRepository().getDBDictionary().normalize(DBIdentifier.newColumn(name)), adapt);
     }
 
-    public static void mapRelationToUnmappedPC(ValueMapping vm,
-        DBIdentifier name, boolean adapt) {
-        if (vm.getTypeMapping().getIdentityType() == ClassMetaData.ID_UNKNOWN)
+    public static void mapRelationToUnmappedPC(ValueMapping vm, DBIdentifier name, boolean adapt) {
+        if (vm.getTypeMapping().getIdentityType() == ClassMetaData.ID_UNKNOWN) {
             throw new MetaDataException(_loc.get("rel-to-unknownid", vm));
+        }
 
         ValueMappingInfo vinfo = vm.getValueInfo();
         Column[] tmplates = newUnmappedPCTemplateColumns(vm, name);
-        vm.setColumns(vinfo.getColumns(vm, name, tmplates,
-            vm.getFieldMapping().getTable(), adapt));
+        vm.setColumns(vinfo.getColumns(vm, name, tmplates, vm.getFieldMapping().getTable(), adapt));
         vm.setColumnIO(vinfo.getColumnIO());
     }
 
@@ -128,28 +125,26 @@ public class RelationStrategies {
      * Create template columns for a logical foreign key to an unmapped base
      * class relation.
      */
-    private static Column[] newUnmappedPCTemplateColumns(ValueMapping vm,
-        DBIdentifier name) {
+    private static Column[] newUnmappedPCTemplateColumns(ValueMapping vm, DBIdentifier name) {
         ClassMapping rel = vm.getTypeMapping();
         if (rel.getIdentityType() == ClassMetaData.ID_DATASTORE) {
             Column col = new Column();
             col.setIdentifier(name);
             col.setJavaType(JavaTypes.LONG);
             col.setRelationId(true);
-            return new Column[]{ col };
+            return new Column[] {col};
         }
 
         FieldMapping[] pks = rel.getPrimaryKeyFieldMappings();
         Column[] cols = new Column[pks.length];
         for (int i = 0; i < pks.length; i++) {
             cols[i] = mapPrimaryKey(vm, pks[i]);
-            if (cols.length == 1)
+            if (cols.length == 1) {
                 cols[i].setIdentifier(name);
-            else if (DBIdentifier.isNull(cols[i].getIdentifier())) {
+            } else if (DBIdentifier.isNull(cols[i].getIdentifier())) {
                 DBIdentifier sName = DBIdentifier.combine(cols[i].getIdentifier(), pks[i].getName());
                 cols[i].setIdentifier(sName);
-            }
-            else {
+            } else {
                 DBIdentifier sName = DBIdentifier.combine(cols[i].getIdentifier(), cols[i].getName());
                 cols[i].setIdentifier(sName);
             }
@@ -167,12 +162,14 @@ public class RelationStrategies {
      */
     private static Column mapPrimaryKey(ValueMapping vm, FieldMapping pk) {
         List cols = pk.getValueInfo().getColumns();
-        if (cols.size() > 1)
+        if (cols.size() > 1) {
             throw new MetaDataException(_loc.get("bad-unmapped-rel", vm, pk));
+        }
 
         Column tmplate = null;
-        if (cols.size() == 1)
+        if (cols.size() == 1) {
             tmplate = (Column) cols.get(0);
+        }
 
         Column col = new Column();
         switch (pk.getTypeCode()) {
@@ -202,8 +199,7 @@ public class RelationStrategies {
                 col.setJavaType(JavaSQLTypes.getDateTypeCode(pk.getType()));
                 break;
             default:
-                throw new MetaDataException(
-                    _loc.get("bad-unmapped-rel", vm, pk));
+                throw new MetaDataException(_loc.get("bad-unmapped-rel", vm, pk));
         }
 
         if (tmplate != null) {
@@ -220,13 +216,14 @@ public class RelationStrategies {
      * Return the state manager for the given instance, using a detached
      * state manager if the instnace is not managed.
      */
-    public static OpenJPAStateManager getStateManager(Object obj,
-        StoreContext ctx) {
-        if (obj == null)
+    public static OpenJPAStateManager getStateManager(Object obj, StoreContext ctx) {
+        if (obj == null) {
             return null;
+        }
         OpenJPAStateManager sm = ctx.getStateManager(obj);
-        if (sm == null) // must be detached
+        if (sm == null) { // must be detached
             return new DetachedValueStateManager(obj, ctx);
+        }
         return sm;
     }
 
@@ -234,11 +231,13 @@ public class RelationStrategies {
      * Affirms if all of the given columns represent a {@linkplain RelationId relationship identifier}.
      */
     public static boolean isRelationId(Column[] cols) {
-        if (cols == null || cols.length == 0)
+        if (cols == null || cols.length == 0) {
             return false;
+        }
         for (Column col : cols) {
-            if (!col.isRelationId())
+            if (!col.isRelationId()) {
                 return false;
+            }
         }
         return true;
     }
@@ -249,5 +248,4 @@ public class RelationStrategies {
     public static boolean isRelationId(ForeignKey fk) {
         return fk != null && isRelationId(fk.getColumns());
     }
-
 }

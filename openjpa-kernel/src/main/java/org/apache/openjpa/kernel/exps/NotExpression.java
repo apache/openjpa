@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class NotExpression
-    extends Exp {
+class NotExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp;
 
@@ -42,14 +40,12 @@ class NotExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return !_exp.evaluate(candidate, orig, ctx, params);
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         return !_exp.evaluate(candidates, ctx, params);
     }
 
@@ -60,4 +56,3 @@ class NotExpression
         visitor.exit(this);
     }
 }
-

@@ -35,24 +35,20 @@ class TestMemberProvider {
     private String field;
 
     @Test
-    void field()
-        throws Exception {
-        MemberProvider b = new MemberProvider(
-            getClass().getDeclaredField("field"));
+    void field() throws Exception {
+        MemberProvider b = new MemberProvider(getClass().getDeclaredField("field"));
         MemberProvider b2 = roundtrip(b);
         assertEquals(b.getMember(), b2.getMember());
     }
 
     @Test
-    void method()
-        throws Exception {
+    void method() throws Exception {
         MemberProvider b = new MemberProvider(getClass().getDeclaredMethod("method"));
         MemberProvider b2 = roundtrip(b);
         assertEquals(b.getMember(), b2.getMember());
     }
 
-    private MemberProvider roundtrip(MemberProvider other)
-        throws IOException, ClassNotFoundException {
+    private MemberProvider roundtrip(MemberProvider other) throws IOException, ClassNotFoundException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         new ObjectOutputStream(out).writeObject(other);
         out.flush();

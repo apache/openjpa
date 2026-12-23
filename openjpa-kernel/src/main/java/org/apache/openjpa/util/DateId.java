@@ -26,9 +26,7 @@ import java.util.Date;
  *
  * @author Marc Prud'hommeaux
  */
-public final class DateId
-    extends OpenJPAId {
-
+public final class DateId extends OpenJPAId {
 
     private static final long serialVersionUID = 1L;
     private final Date key;
@@ -83,4 +81,3 @@ public final class DateId
         return key.equals(((DateId) o).key);
     }
 }
-

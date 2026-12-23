@@ -30,19 +30,20 @@ import jakarta.persistence.Transient;
 
 @Entity
 @Access(AccessType.PROPERTY)
-@NamedQueries( {
-    @NamedQuery(name="PropMixedEntity.query",
-        query="SELECT fs FROM PropMixedEntity fs WHERE " +
-        "fs.idval = :id AND fs.name = :name AND " +
-        "fs.ema.firstName = :firstName " +
-        "AND fs.ema.lastName = :lastName AND " +
-        "fs.ema.mName = :middleName"),
-    @NamedQuery(name="PropMixedEntity.badQuery",
-        query="SELECT fs FROM PropMixedEntity fs WHERE " +
-        "fs.idval = :id AND fs.name = :name AND " +
-        "fs.ema.firstName = :firstName AND " +
-        "fs.ema.lastName = :lastName AND " +
-        "fs.ema.middleName = :middleName") })
+@NamedQueries({
+    @NamedQuery(
+            name = "PropMixedEntity.query",
+            query = "SELECT fs FROM PropMixedEntity fs WHERE " + "fs.idval = :id AND fs.name = :name AND "
+                    + "fs.ema.firstName = :firstName "
+                    + "AND fs.ema.lastName = :lastName AND "
+                    + "fs.ema.mName = :middleName"),
+    @NamedQuery(
+            name = "PropMixedEntity.badQuery",
+            query = "SELECT fs FROM PropMixedEntity fs WHERE " + "fs.idval = :id AND fs.name = :name AND "
+                    + "fs.ema.firstName = :firstName AND "
+                    + "fs.ema.lastName = :lastName AND "
+                    + "fs.ema.middleName = :middleName")
+})
 public class PropMixedEntity {
 
     @Id
@@ -86,13 +87,11 @@ public class PropMixedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof PropMixedEntity) {
-            PropMixedEntity ps = (PropMixedEntity)obj;
+            PropMixedEntity ps = (PropMixedEntity) obj;
             return getEmbedProp().equals(ps.getEmbedProp())
-                && getId() == ps.getId() &&
-                getName().equals(ps.getName());
+                    && getId() == ps.getId()
+                    && getName().equals(ps.getName());
         }
         return false;
     }
-
-
 }

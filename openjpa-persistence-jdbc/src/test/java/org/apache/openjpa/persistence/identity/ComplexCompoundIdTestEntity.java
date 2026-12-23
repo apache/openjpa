@@ -38,21 +38,23 @@ import jakarta.persistence.Table;
 @IdClass(ComplexCompoundIdTestEntityId.class)
 public class ComplexCompoundIdTestEntity {
 
-	@Id
-	@Column(nullable = false)
-	private Long id;
+    @Id
+    @Column(nullable = false)
+    private Long id;
 
     @Id
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH },
-            fetch = FetchType.LAZY, optional = true)
+    @ManyToOne(
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH},
+            fetch = FetchType.LAZY,
+            optional = true)
     @JoinColumn(nullable = true, name = "type_id")
-	private TypeEntity type;
+    private TypeEntity type;
 
-	public Long getId() {
-		return id;
-	}
+    public Long getId() {
+        return id;
+    }
 
-	public TypeEntity getType() {
-		return type;
-	}
+    public TypeEntity getType() {
+        return type;
+    }
 }

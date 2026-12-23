@@ -51,8 +51,7 @@ public class Message {
     @Version
     Integer version;
 
-    public Message() {
-    }
+    public Message() {}
 
     public Message(String msg) {
         message = msg;

@@ -31,8 +31,10 @@ public class CombinedPKEmbeddedEntity implements Serializable {
 
     @Column(name = "keyA", nullable = false)
     private int keyA;
+
     @Column(name = "keyB", nullable = false)
     private int keyB;
+
     @Column(name = "keyC", nullable = false)
     private int keyC;
 
@@ -48,19 +50,25 @@ public class CombinedPKEmbeddedEntity implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         CombinedPKEmbeddedEntity other = (CombinedPKEmbeddedEntity) obj;
-        if (keyA != other.keyA)
+        if (keyA != other.keyA) {
             return false;
-        if (keyB != other.keyB)
+        }
+        if (keyB != other.keyB) {
             return false;
-        if (keyC != other.keyC)
+        }
+        if (keyC != other.keyC) {
             return false;
+        }
         return true;
     }
 
@@ -87,5 +95,4 @@ public class CombinedPKEmbeddedEntity implements Serializable {
     public void setKeyC(int keyC) {
         this.keyC = keyC;
     }
-
 }

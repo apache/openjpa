@@ -47,10 +47,10 @@ import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.ChangeTracker;
-import org.apache.openjpa.util.proxy.DelayedProxy;
 import org.apache.openjpa.util.Id;
 import org.apache.openjpa.util.OpenJPAId;
 import org.apache.openjpa.util.Proxy;
+import org.apache.openjpa.util.proxy.DelayedProxy;
 
 /**
  * Base class for strategies that are stored as a collection, even if
@@ -62,10 +62,8 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public abstract class StoreCollectionFieldStrategy
-    extends ContainerFieldStrategy {
+public abstract class StoreCollectionFieldStrategy extends ContainerFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -80,18 +78,17 @@ public abstract class StoreCollectionFieldStrategy
      * (or null). Elements of the result will be loaded with
      * {@link #loadElement}.
      */
-    protected abstract void selectElement(Select sel, ClassMapping elem,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode,
-        Joins joins);
+    protected abstract void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins);
 
     /**
      * Load an element of the collection. The given state manager might be
      * null if the load is for a projection or for processing eager parallel
      * results.
      */
-    protected abstract Object loadElement(OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException;
+    protected abstract Object loadElement(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException;
 
     /**
      * Join this value's table to the table for the given element mapping
@@ -99,8 +96,7 @@ public abstract class StoreCollectionFieldStrategy
      *
      * @see FieldMapping#joinRelation
      */
-    protected abstract Joins joinElementRelation(Joins joins,
-        ClassMapping elem);
+    protected abstract Joins joinElementRelation(Joins joins, ClassMapping elem);
 
     /**
      * Join to the owning field table for the given element mapping from
@@ -118,8 +114,9 @@ public abstract class StoreCollectionFieldStrategy
      * arrays by default.
      */
     protected Collection toCollection(Object val) {
-        if (field.getTypeCode() == JavaTypes.COLLECTION)
+        if (field.getTypeCode() == JavaTypes.COLLECTION) {
             return (Collection) val;
+        }
         return JavaTypes.toList(val, field.getElement().getType(), false);
     }
 
@@ -140,57 +137,63 @@ public abstract class StoreCollectionFieldStrategy
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
-        if (field.isLRS())
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
+        if (field.isLRS()) {
             return 0;
-        if (type == Select.EAGER_PARALLEL)
+        }
+        if (type == Select.EAGER_PARALLEL) {
             return Math.max(1, getIndependentElementMappings(true).length);
-        if (type != Select.EAGER_INNER && type != Select.EAGER_OUTER)
+        }
+        if (type != Select.EAGER_INNER && type != Select.EAGER_OUTER) {
             return 0;
-        if (getIndependentElementMappings(true).length > 1)
+        }
+        if (getIndependentElementMappings(true).length > 1) {
             return 0;
-        return (type == Select.EAGER_INNER || store.getDBDictionary().
-            canOuterJoin(sel.getJoinSyntax(), getJoinForeignKey
-                (getDefaultElementMapping(false)))) ? 1 : 0;
+        }
+        return (type == Select.EAGER_INNER
+                        || store.getDBDictionary()
+                                .canOuterJoin(sel.getJoinSyntax(), getJoinForeignKey(getDefaultElementMapping(false))))
+                ? 1
+                : 0;
     }
 
     @Override
-    public void selectEagerParallel(SelectExecutor sel,
-        final OpenJPAStateManager sm, final JDBCStore store,
-        final JDBCFetchConfiguration fetch, final int eagerMode) {
-        if (!(sel instanceof Union))
-            selectEager((Select) sel, getDefaultElementMapping(true), sm,
-                store, fetch, eagerMode, true, false);
-        else {
+    public void selectEagerParallel(
+            SelectExecutor sel,
+            final OpenJPAStateManager sm,
+            final JDBCStore store,
+            final JDBCFetchConfiguration fetch,
+            final int eagerMode) {
+        if (!(sel instanceof Union)) {
+            selectEager((Select) sel, getDefaultElementMapping(true), sm, store, fetch, eagerMode, true, false);
+        } else {
             final ClassMapping[] elems = getIndependentElementMappings(true);
             Union union = (Union) sel;
-            if (fetch.getSubclassFetchMode(field.getElementMapping().
-                getTypeMapping()) != EagerFetchModes.EAGER_JOIN)
+            if (fetch.getSubclassFetchMode(field.getElementMapping().getTypeMapping()) != EagerFetchModes.EAGER_JOIN) {
                 union.abortUnion();
+            }
             union.select(new Union.Selector() {
                 @Override
                 public void select(Select sel, int idx) {
-                    selectEager(sel, elems[idx], sm, store, fetch, eagerMode,
-                        true, false);
+                    selectEager(sel, elems[idx], sm, store, fetch, eagerMode, true, false);
                 }
             });
         }
     }
 
     @Override
-    public void selectEagerJoin(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
+    public void selectEagerJoin(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         // we limit further eager fetches to joins, because after this point
         // the select has been modified such that parallel clones may produce
         // invalid sql
         boolean outer = field.getNullValue() != FieldMetaData.NULL_EXCEPTION;
         // force inner join for inner join fetch
-        if (fetch.hasFetchInnerJoin(field.getFullName(false)))
+        if (fetch.hasFetchInnerJoin(field.getFullName(false))) {
             outer = false;
-        selectEager(sel, getDefaultElementMapping(true), sm, store, fetch,
-            EagerFetchModes.EAGER_JOIN, false,
-            outer);
+        }
+        selectEager(sel, getDefaultElementMapping(true), sm, store, fetch, EagerFetchModes.EAGER_JOIN, false, outer);
     }
 
     @Override
@@ -201,33 +204,41 @@ public abstract class StoreCollectionFieldStrategy
     /**
      * Select our data eagerly.
      */
-    private void selectEager(Select sel, ClassMapping elem,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch,
-        int eagerMode, boolean selectOid, boolean outer) {
+    private void selectEager(
+            Select sel,
+            ClassMapping elem,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eagerMode,
+            boolean selectOid,
+            boolean outer) {
         // force distinct if there was a to-many join to avoid dups, but
         // if this is a parallel select don't make distinct based on the
         // eager joins alone if the original wasn't distinct
         if (eagerMode == EagerFetchModes.EAGER_PARALLEL) {
-            if (sel.hasJoin(true))
-                sel.setDistinct(true);
-            else if (!sel.isDistinct())
+            if (sel.hasJoin(true)) {
+                sel.setDistinct(true); // set explicitly so remembered
+            } else if (!sel.isDistinct()) {
                 sel.setDistinct(false); // set explicitly so remembered
+            }
         }
 
         // set a variable name that does not conflict with any in the query;
         // using a variable guarantees that the selected data will use different
         // aliases and joins than any existing WHERE conditions on this field
         // that might otherwise limit the elements of the field that match
-        if (selectOid)
+        if (selectOid) {
             sel.orderByPrimaryKey(field.getDefiningMapping(), true, true);
+        }
         Joins joins = sel.newJoins().setVariable("*");
         joins = join(joins, elem);
 
         // order, ref cols
-        if (field.getOrderColumn() != null || field.getOrders().length > 0
-            || !selectOid) {
-            if (outer)
+        if (field.getOrderColumn() != null || field.getOrders().length > 0 || !selectOid) {
+            if (outer) {
                 joins = sel.outer(joins);
+            }
             if (!selectOid) {
                 Column[] refs = getJoinForeignKey(elem).getColumns();
                 sel.orderBy(refs, true, joins, true);
@@ -237,31 +248,34 @@ public abstract class StoreCollectionFieldStrategy
 
         // select data
         joins = joinElementRelation(joins, elem);
-        if (outer)
+        if (outer) {
             joins = sel.outer(joins);
+        }
         field.orderRelation(sel, elem, joins);
         selectElement(sel, elem, store, fetch, eagerMode, joins);
     }
 
     @Override
-    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object res)
-        throws SQLException {
+    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object res)
+            throws SQLException {
         // process batched results if we haven't already
         Map rels;
-        if (res instanceof Result)
+        if (res instanceof Result) {
             rels = processEagerParallelResult(sm, store, fetch, (Result) res);
-        else
+        } else {
             rels = (Map) res;
+        }
 
         // look up the collection for this oid, and store in instance
         Object coll = rels.remove(sm.getObjectId());
-        if (field.getTypeCode() == JavaTypes.ARRAY)
-            sm.storeObject(field.getIndex(), JavaTypes.toArray
-                ((Collection) coll, field.getElement().getType()));
-        else {
-            if (coll == null)
+        if (field.getTypeCode() == JavaTypes.ARRAY) {
+            sm.storeObject(
+                    field.getIndex(),
+                    JavaTypes.toArray((Collection) coll, field.getElement().getType()));
+        } else {
+            if (coll == null) {
                 coll = sm.newProxy(field.getIndex());
+            }
             sm.storeObject(field.getIndex(), coll);
         }
         return rels;
@@ -270,12 +284,11 @@ public abstract class StoreCollectionFieldStrategy
     /**
      * Process the given batched result.
      */
-    private Map processEagerParallelResult(OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    private Map processEagerParallelResult(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res) throws SQLException {
         // do same joins as for load
-        //### cheat: we know typical result joins only care about the relation
-        //### path; thus we can ignore different mappings
+        // ### cheat: we know typical result joins only care about the relation
+        // ### path; thus we can ignore different mappings
         ClassMapping elem = getDefaultElementMapping(true);
         Joins dataJoins = res.newJoins().setVariable("*");
         dataJoins = join(dataJoins, elem);
@@ -297,25 +310,27 @@ public abstract class StoreCollectionFieldStrategy
             if (nextOid != oid) {
                 // if the old coll was an ordered tracking proxy, set
                 // its seq value to the last order val we read
-                if (seq != 0 && coll instanceof Proxy)
+                if (seq != 0 && coll instanceof Proxy) {
                     ((Proxy) coll).getChangeTracker().setNextSequence(seq);
+                }
 
                 // start a new collection
                 oid = nextOid;
                 seq = 0;
-                if (field.getTypeCode() == JavaTypes.ARRAY)
+                if (field.getTypeCode() == JavaTypes.ARRAY) {
                     coll = new ArrayList();
-                else
+                } else {
                     coll = sm.newProxy(field.getIndex());
+                }
                 rels.put(oid, coll);
             }
 
-            if (field.getOrderColumn() != null)
+            if (field.getOrderColumn() != null) {
                 seq = res.getInt(field.getOrderColumn(), orderJoins) + 1;
+            }
 
             // for inverse relation field
-            setMappedBy(oid.equals(sm.getObjectId()) ?
-                sm.getPersistenceCapable() : oid, res);
+            setMappedBy(oid.equals(sm.getObjectId()) ? sm.getPersistenceCapable() : oid, res);
             Object val = loadElement(null, store, fetch, res, dataJoins);
             add(store, coll, val);
         }
@@ -333,16 +348,16 @@ public abstract class StoreCollectionFieldStrategy
             ClassMetaData decMeta = val.getTypeMetaData();
             // this inverse field does not have corresponding classMapping
             // its value may be a collection/map etc.
-            if (decMeta == null)
+            if (decMeta == null) {
                 return;
+            }
 
             res.setMappedByFieldMapping(mappedByFieldMapping);
             res.setMappedByValue(oid);
         }
     }
 
-    private void setMappedBy(Object oid, OpenJPAStateManager sm, Object coll,
-        Result res) {
+    private void setMappedBy(Object oid, OpenJPAStateManager sm, Object coll, Result res) {
         // for inverseEager field
         FieldMapping mappedByFieldMapping = field.getMappedByMapping();
         PersistenceCapable mappedByValue = null;
@@ -352,31 +367,30 @@ public abstract class StoreCollectionFieldStrategy
             ClassMetaData decMeta = val.getTypeMetaData();
             // this inverse field does not have corresponding classMapping
             // its value may be a collection/map etc.
-            if (decMeta == null)
+            if (decMeta == null) {
                 return;
+            }
 
-            StateManagerImpl owner = ((StateManagerImpl)sm).getObjectIdOwner();
+            StateManagerImpl owner = ((StateManagerImpl) sm).getObjectIdOwner();
             if (oid.equals(owner.getObjectId())) {
                 mappedByValue = owner.getPersistenceCapable();
                 res.setMappedByFieldMapping(mappedByFieldMapping);
                 res.setMappedByValue(mappedByValue);
-            } else if (coll instanceof Collection &&
-                ((Collection) coll).size() > 0) {
+            } else if (coll instanceof Collection && ((Collection) coll).size() > 0) {
                 // Customer (1) <--> Orders(n)
                 // coll contains the values of the toMany field (Orders)
                 // get the StateManager of this toMany value
                 // and find the value of the inverse mappedBy field (Customer)
                 // for this toMacdny field
-                PersistenceCapable pc = (PersistenceCapable)
-                    ((Collection) coll).iterator().next();
-                OpenJPAStateManager sm1 = (OpenJPAStateManager) pc.
-                    pcGetStateManager();
+                PersistenceCapable pc =
+                        (PersistenceCapable) ((Collection) coll).iterator().next();
+                OpenJPAStateManager sm1 = (OpenJPAStateManager) pc.pcGetStateManager();
 
                 ClassMapping clm = ((ClassMapping) sm1.getMetaData());
-                FieldMapping fm = (FieldMapping) clm.getField(
-                    mappedByFieldMapping.getName());
-                if (fm == mappedByFieldMapping)
+                FieldMapping fm = (FieldMapping) clm.getField(mappedByFieldMapping.getName());
+                if (fm == mappedByFieldMapping) {
                     res.setMappedByValue(sm1.fetchObject(fm.getIndex()));
+                }
             } else {
                 res.setMappedByValue(null);
             }
@@ -387,34 +401,32 @@ public abstract class StoreCollectionFieldStrategy
      * Extract the oid value from the given result. If the next oid is the
      * same as the given one, returns the given JVM instance.
      */
-    private Object getNextObjectId(ClassMapping owner, JDBCStore store,
-        Result res, Object oid)
-        throws SQLException {
+    private Object getNextObjectId(ClassMapping owner, JDBCStore store, Result res, Object oid) throws SQLException {
         // if this is a datastore id class we can avoid creating a new oid
         // object for the common case
-        if (oid != null && owner.getIdentityType() == ClassMetaData.ID_DATASTORE
-            && owner.isPrimaryKeyObjectId(true)) {
+        if (oid != null && owner.getIdentityType() == ClassMetaData.ID_DATASTORE && owner.isPrimaryKeyObjectId(true)) {
             long nid = res.getLong(owner.getPrimaryKeyColumns()[0]);
             long id = ((Id) oid).getId();
             return (nid == id) ? oid : store.newDataStoreId(nid, owner, true);
         }
 
         Object noid = owner.getObjectId(store, res, null, true, null);
-        if (noid == null)
+        if (noid == null) {
             return null;
+        }
         return (noid.equals(oid)) ? oid : noid;
     }
 
     @Override
-    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         // initialize field value
         Object coll;
-        if (field.getTypeCode() == JavaTypes.ARRAY)
+        if (field.getTypeCode() == JavaTypes.ARRAY) {
             coll = new ArrayList();
-        else
+        } else {
             coll = sm.newProxy(field.getIndex());
+        }
 
         Joins dataJoins = null;
         Joins refJoins = res.newJoins().setVariable("*");
@@ -430,10 +442,12 @@ public abstract class StoreCollectionFieldStrategy
             if (ref == null) {
                 // if the old coll was an ordered tracking proxy, set
                 // its seq value to the last order val we read
-                if (seq != 0 && coll instanceof Proxy)
+                if (seq != 0 && coll instanceof Proxy) {
                     ((Proxy) coll).getChangeTracker().setNextSequence(seq);
-                if (i != 0)
+                }
+                if (i != 0) {
                     res.pushBack();
+                }
                 break;
             }
 
@@ -444,12 +458,14 @@ public abstract class StoreCollectionFieldStrategy
                 dataJoins = joinRelation(dataJoins, false, false);
             }
 
-            if (field.getOrderColumn() != null)
+            if (field.getOrderColumn() != null) {
                 seq = res.getInt(field.getOrderColumn(), refJoins) + 1;
+            }
             res.setBaseMapping(null);
             Object obj = loadElement(sm, store, fetch, res, dataJoins);
-            if (obj != null)
+            if (obj != null) {
                 add(store, coll, obj);
+            }
             if (!res.next() || res.indexOf() != typeIdx) {
                 res.pushBack();
                 break;
@@ -457,11 +473,13 @@ public abstract class StoreCollectionFieldStrategy
         }
 
         // load the collection into the object
-        if (field.getTypeCode() == JavaTypes.ARRAY)
-            sm.storeObject(field.getIndex(), JavaTypes.toArray
-                ((Collection) coll, field.getElement().getType()));
-        else
+        if (field.getTypeCode() == JavaTypes.ARRAY) {
+            sm.storeObject(
+                    field.getIndex(),
+                    JavaTypes.toArray((Collection) coll, field.getElement().getType()));
+        } else {
             sm.storeObject(field.getIndex(), coll);
+        }
     }
 
     /**
@@ -469,37 +487,38 @@ public abstract class StoreCollectionFieldStrategy
      * extracted result is the same as the current one or the current
      * one is null, returns the extracted result. Else returns null.
      */
-    private Object getNextRef(ClassMapping mapping, JDBCStore store,
-        Result res, Object ref, Joins refJoins)
-        throws SQLException {
-        Column[] cols = getJoinForeignKey(getDefaultElementMapping(false)).
-            getColumns();
+    private Object getNextRef(ClassMapping mapping, JDBCStore store, Result res, Object ref, Joins refJoins)
+            throws SQLException {
+        Column[] cols = getJoinForeignKey(getDefaultElementMapping(false)).getColumns();
         Object val;
         if (cols.length == 1) {
             val = res.getObject(cols[0], null, refJoins);
-            if (val == null || (ref != null && !val.equals(ref)))
+            if (val == null || (ref != null && !val.equals(ref))) {
                 return null;
+            }
             return val;
         }
 
         Object[] refs = (Object[]) ref;
-        if (refs == null)
+        if (refs == null) {
             refs = new Object[cols.length];
+        }
         for (int i = 0; i < cols.length; i++) {
             val = res.getObject(cols[i], null, refJoins);
-            if (val == null)
+            if (val == null) {
                 return null;
-            if (refs[i] != null && !val.equals(refs[i]))
+            }
+            if (refs[i] != null && !val.equals(refs[i])) {
                 return null;
+            }
             refs[i] = val;
         }
         return refs;
     }
 
     @Override
-    public void load(final OpenJPAStateManager sm, final JDBCStore store,
-        final JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public void load(final OpenJPAStateManager sm, final JDBCStore store, final JDBCFetchConfiguration fetch)
+            throws SQLException {
 
         Object coll = null;
         final int fieldIndex = field.getIndex();
@@ -524,19 +543,17 @@ public abstract class StoreCollectionFieldStrategy
                 Select sel = store.getSQLFactory().newSelect();
                 sel.setAggregate(true);
                 StringBuilder sql = new StringBuilder();
-                sql.append("MAX(").
-                    append(sel.getColumnAlias(field.getOrderColumn())).
-                    append(")");
+                sql.append("MAX(")
+                        .append(sel.getColumnAlias(field.getOrderColumn()))
+                        .append(")");
                 sel.select(sql.toString(), field);
                 ClassMapping rel = getDefaultElementMapping(false);
-                sel.whereForeignKey(getJoinForeignKey(rel),
-                    sm.getObjectId(), field.getDefiningMapping(), store);
+                sel.whereForeignKey(getJoinForeignKey(rel), sm.getObjectId(), field.getDefiningMapping(), store);
 
                 Result res = sel.execute(store, fetch);
                 try {
                     res.next();
-                    pcoll.getChangeTracker().setNextSequence
-                        (res.getInt(field) + 1);
+                    pcoll.getChangeTracker().setNextSequence(res.getInt(field) + 1);
                 } finally {
                     res.close();
                 }
@@ -548,14 +565,12 @@ public abstract class StoreCollectionFieldStrategy
         // select data for this sm
         final ClassMapping[] elems = getIndependentElementMappings(true);
         final Joins[] resJoins = new Joins[Math.max(1, elems.length)];
-        Union union = store.getSQLFactory().newUnion
-            (Math.max(1, elems.length));
+        Union union = store.getSQLFactory().newUnion(Math.max(1, elems.length));
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
                 ClassMapping elem = (elems.length == 0) ? null : elems[idx];
-                resJoins[idx] = selectAll(sel, elem, sm, store, fetch,
-                    EagerFetchModes.EAGER_PARALLEL);
+                resJoins[idx] = selectAll(sel, elem, sm, store, fetch, EagerFetchModes.EAGER_PARALLEL);
             }
         });
 
@@ -564,22 +579,23 @@ public abstract class StoreCollectionFieldStrategy
         if (delayed) {
             if (sm.isDetached() || sm.getOwner() == null) {
                 sm.getPersistenceCapable().pcProvideField(fieldIndex);
-                coll =
-                    ((FieldManager)sm.getPersistenceCapable().pcGetStateManager()).fetchObjectField(fieldIndex);
+                coll = ((FieldManager) sm.getPersistenceCapable().pcGetStateManager()).fetchObjectField(fieldIndex);
             } else {
                 coll = sm.fetchObjectField(fieldIndex);
             }
-            if (coll instanceof Proxy)
+            if (coll instanceof Proxy) {
                 ct = ((Proxy) coll).getChangeTracker();
+            }
         } else {
-            if (field.getTypeCode() == JavaTypes.ARRAY)
+            if (field.getTypeCode() == JavaTypes.ARRAY) {
                 coll = new ArrayList();
-            else {
+            } else {
                 if (coll == null) {
                     coll = sm.newProxy(fieldIndex);
                 }
-                if (coll instanceof Proxy)
+                if (coll instanceof Proxy) {
                     ct = ((Proxy) coll).getChangeTracker();
+                }
             }
         }
 
@@ -588,34 +604,41 @@ public abstract class StoreCollectionFieldStrategy
         try {
             int seq = -1;
             while (res.next()) {
-                if (ct != null && field.getOrderColumn() != null)
+                if (ct != null && field.getOrderColumn() != null) {
                     seq = res.getInt(field.getOrderColumn());
+                }
                 setMappedBy(sm.getObjectId(), sm, coll, res);
-               	add(store, coll, loadElement(sm, store, fetch, res,
-           	        resJoins[res.indexOf()]));
+                add(store, coll, loadElement(sm, store, fetch, res, resJoins[res.indexOf()]));
             }
-            if (ct != null && field.getOrderColumn() != null)
+            if (ct != null && field.getOrderColumn() != null) {
                 ct.setNextSequence(seq + 1);
+            }
         } finally {
             res.close();
         }
 
         // if not a delayed collection, set into sm
         if (!delayed) {
-            if (field.getTypeCode() == JavaTypes.ARRAY)
-                sm.storeObject(fieldIndex, JavaTypes.toArray
-                    ((Collection) coll, field.getElement().getType()));
-            else
+            if (field.getTypeCode() == JavaTypes.ARRAY) {
+                sm.storeObject(
+                        fieldIndex,
+                        JavaTypes.toArray((Collection) coll, field.getElement().getType()));
+            } else {
                 sm.storeObject(fieldIndex, coll);
+            }
         }
     }
 
     /**
      * Select data for loading, starting in field table.
      */
-    protected Joins selectAll(Select sel, ClassMapping elem,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch,
-        int eagerMode) {
+    protected Joins selectAll(
+            Select sel,
+            ClassMapping elem,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eagerMode) {
         ForeignKey fk = getJoinForeignKey(elem);
         Object oid = getObjectIdForJoin(fk, sm);
         sel.whereForeignKey(fk, oid, field.getDefiningMapping(), store);
@@ -630,9 +653,8 @@ public abstract class StoreCollectionFieldStrategy
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return loadElement(null, store, fetch, res, joins);
     }
 
@@ -653,10 +675,10 @@ public abstract class StoreCollectionFieldStrategy
 
         FieldMapping owningField = field.getMappedByMapping();
         if (owningField != null && owningField.getHandler() instanceof RelationId) {
-            return ((RelationId)owningField.getHandler()).toRelationDataStoreValue(sm, null);
+            return ((RelationId) owningField.getHandler()).toRelationDataStoreValue(sm, null);
         }
         if (oid instanceof OpenJPAId) {
-            return ((OpenJPAId)oid).getIdObject();
+            return ((OpenJPAId) oid).getIdObject();
         }
         return oid;
     }

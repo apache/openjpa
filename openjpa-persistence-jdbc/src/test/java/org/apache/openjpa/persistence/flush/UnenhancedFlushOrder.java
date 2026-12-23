@@ -37,8 +37,7 @@ public class UnenhancedFlushOrder {
     private double totalPrice;
     private UnenhancedFlushCustomer customer;
 
-    public UnenhancedFlushOrder() {
-    }
+    public UnenhancedFlushOrder() {}
 
     public UnenhancedFlushOrder(String id, double totalPrice) {
         this.id = id;

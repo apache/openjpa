@@ -29,12 +29,19 @@ import org.apache.xbean.asm9.Label;
  */
 public class RedefinedAttribute extends Attribute {
     public static final String ATTR_TYPE = "org/apache/openjpa/Redefined";
+
     public RedefinedAttribute() {
         super(ATTR_TYPE);
     }
 
     @Override
-    protected Attribute read(ClassReader classReader, int offset, int length, char[] charBuffer, int codeAttributeOffset, Label[] labels) {
+    protected Attribute read(
+            ClassReader classReader,
+            int offset,
+            int length,
+            char[] charBuffer,
+            int codeAttributeOffset,
+            Label[] labels) {
         return new RedefinedAttribute();
     }
 

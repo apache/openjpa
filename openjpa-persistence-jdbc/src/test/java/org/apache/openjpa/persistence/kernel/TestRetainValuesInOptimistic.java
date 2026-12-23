@@ -45,8 +45,7 @@ class TestRetainValuesInOptimistic extends BaseKernelTest {
     private Object _oid = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
 
         deleteAll(RuntimeTest1.class);
 
@@ -91,14 +90,14 @@ class TestRetainValuesInOptimistic extends BaseKernelTest {
         assertEquals((retain) ? 1 : 2, pc.getIntField1());
         try {
             endTx(pm);
-            if (retain)
+            if (retain) {
                 fail("Should have caused OL violation");
-        }
-        catch (RuntimeException re) {
-            if (!retain)
+            }
+        } catch (RuntimeException re) {
+            if (!retain) {
                 throw re;
-        }
-        catch (Exception e) {
+            }
+        } catch (Exception e) {
             //
         }
 
@@ -140,11 +139,13 @@ class TestRetainValuesInOptimistic extends BaseKernelTest {
         pc1.setIntField1(4);
         try {
             endTx(pm1);
-            if (retain)
+            if (retain) {
                 fail("Expected opt lock error.");
+            }
         } catch (Exception jove) {
-            if (!retain)
+            if (!retain) {
                 fail("Caught opt lock error.");
+            }
         }
 
         pm1.close();
@@ -163,9 +164,9 @@ class TestRetainValuesInOptimistic extends BaseKernelTest {
         Map props = new HashMap();
         props.put("openjpa.AutoClear", "all");
 
-        if (retain)
+        if (retain) {
             pm = getPM(true, true);
-        else {
+        } else {
             OpenJPAEntityManagerFactory pmf = getEmf(props);
 
             pm = (OpenJPAEntityManager) pmf.createEntityManager();

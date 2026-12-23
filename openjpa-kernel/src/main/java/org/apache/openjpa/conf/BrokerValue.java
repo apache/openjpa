@@ -30,8 +30,7 @@ import org.apache.openjpa.util.InternalException;
  *
  * @since 0.9.7
  */
-public class BrokerValue
-    extends PluginValue {
+public class BrokerValue extends PluginValue {
 
     public static final String KEY = "BrokerImpl";
     public static final String NON_FINALIZING_ALIAS = "non-finalizing";
@@ -51,8 +50,7 @@ public class BrokerValue
     }
 
     @Override
-    public Object newInstance(String clsName, Class type, Configuration conf,
-        boolean fatal) {
+    public Object newInstance(String clsName, Class type, Configuration conf, boolean fatal) {
         getTemplateBroker(clsName, type, conf, fatal);
 
         try {
@@ -63,22 +61,20 @@ public class BrokerValue
     }
 
     public Class<? extends BrokerImpl> getTemplateBrokerType(Configuration c) {
-        return getTemplateBroker(getClassName(), BrokerImpl.class, c, true)
-            .getClass();
+        return getTemplateBroker(getClassName(), BrokerImpl.class, c, true).getClass();
     }
 
-    private BrokerImpl getTemplateBroker(String clsName, Class type,
-        Configuration conf, boolean fatal) {
-        if (clsName == null || !clsName.equals(getClassName()))
-            throw new IllegalArgumentException("clsName != configured value '"
-                + getClassName() + "'");
+    private BrokerImpl getTemplateBroker(String clsName, Class type, Configuration conf, boolean fatal) {
+        if (clsName == null || !clsName.equals(getClassName())) {
+            throw new IllegalArgumentException("clsName != configured value '" + getClassName() + "'");
+        }
 
         // This is not synchronized. If there are concurrent invocations
         // while _templateBroker is null, we'll just end up with extra
         // template brokers, which will get safely garbage collected.
-        if (_templateBroker == null)
-            _templateBroker = (BrokerImpl) super.newInstance(clsName, type,
-                conf, fatal);
+        if (_templateBroker == null) {
+            _templateBroker = (BrokerImpl) super.newInstance(clsName, type, conf, fatal);
+        }
         return _templateBroker;
     }
 }

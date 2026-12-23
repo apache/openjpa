@@ -42,11 +42,9 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public abstract class AbstractMetaDataDefaults
-    implements MetaDataDefaults {
+public abstract class AbstractMetaDataDefaults implements MetaDataDefaults {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractMetaDataDefaults.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractMetaDataDefaults.class);
 
     private int _access = AccessCode.FIELD;
     private int _identity = ClassMetaData.ID_UNKNOWN;
@@ -116,10 +114,11 @@ public abstract class AbstractMetaDataDefaults
     }
 
     public void setCallbackMode(int mode, boolean on) {
-        if (on)
+        if (on) {
             _callback |= mode;
-        else
+        } else {
             _callback &= ~mode;
+        }
     }
 
     @Override
@@ -161,16 +160,19 @@ public abstract class AbstractMetaDataDefaults
 
     @Override
     public void populate(ClassMetaData meta, int access, boolean ignoreTransient) {
-        if (meta.getDescribedType() == Object.class)
+        if (meta.getDescribedType() == Object.class) {
             return;
+        }
         meta.setAccessType(access);
 
         Log log = meta.getRepository().getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("gen-meta", meta));
+        }
         if (!_pcRegistry || !populateFromPCRegistry(meta)) {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("meta-reflect"));
+            }
             populateFromReflection(meta, ignoreTransient);
         }
     }
@@ -180,14 +182,15 @@ public abstract class AbstractMetaDataDefaults
      */
     private boolean populateFromPCRegistry(ClassMetaData meta) {
         Class<?> cls = meta.getDescribedType();
-        if (!PCRegistry.isRegistered(cls))
+        if (!PCRegistry.isRegistered(cls)) {
             return false;
+        }
         try {
             String[] fieldNames = PCRegistry.getFieldNames(cls);
             Class<?>[] fieldTypes = PCRegistry.getFieldTypes(cls);
             Member member;
             FieldMetaData fmd;
-            for (int i = 0; i < fieldNames.length; i ++) {
+            for (int i = 0; i < fieldNames.length; i++) {
                 String property = fieldNames[i];
                 member = getMemberByProperty(meta, property, AccessCode.UNKNOWN, true);
                 if (member == null) { // transient or indeterminable access
@@ -201,8 +204,9 @@ public abstract class AbstractMetaDataDefaults
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
-            if (e instanceof PrivilegedActionException)
+            if (e instanceof PrivilegedActionException) {
                 e = ((PrivilegedActionException) e).getException();
+            }
             throw new UserException(e);
         }
     }
@@ -226,12 +230,14 @@ public abstract class AbstractMetaDataDefaults
         FieldMetaData fmd;
         for (Member member : members) {
             name = getFieldName(member);
-            if (name == null || isReservedFieldName(name))
+            if (name == null || isReservedFieldName(name)) {
                 continue;
+            }
 
             def = isDefaultPersistent(meta, member, name, ignoreTransient);
-            if (!def && _ignore)
+            if (!def && _ignore) {
                 continue;
+            }
 
             // passed the tests; persistent type -- we construct with
             // Object.class because setting backing member will set proper
@@ -246,9 +252,7 @@ public abstract class AbstractMetaDataDefaults
         }
     }
 
-    protected void populate(FieldMetaData fmd) {
-
-    }
+    protected void populate(FieldMetaData fmd) {}
 
     /**
      * Return the list of fields in <code>meta</code> that use field access,
@@ -304,11 +308,9 @@ public abstract class AbstractMetaDataDefaults
         String name = method.getName();
         if (isNormalGetter(method)) {
             name = name.substring("get".length());
-        }
-        else if (isBooleanGetter(method)) {
+        } else if (isBooleanGetter(method)) {
             name = name.substring("is".length());
-        }
-        else {
+        } else {
             return null;
         }
 
@@ -333,8 +335,8 @@ public abstract class AbstractMetaDataDefaults
      *
      * @param name the field name from {@link #getFieldName}
      */
-    protected abstract boolean isDefaultPersistent(ClassMetaData meta,
-        Member member, String name, boolean ignoreTransient);
+    protected abstract boolean isDefaultPersistent(
+            ClassMetaData meta, Member member, String name, boolean ignoreTransient);
 
     /**
      * Gets the backing member of the given field. If the field has not been
@@ -347,12 +349,13 @@ public abstract class AbstractMetaDataDefaults
      */
     @Override
     public Member getBackingMember(FieldMetaData fmd) {
-        if (fmd == null)
+        if (fmd == null) {
             return null;
-        if (fmd.getBackingMember() != null)
+        }
+        if (fmd.getBackingMember() != null) {
             return fmd.getBackingMember();
-        return getMemberByProperty(fmd.getDeclaringMetaData(), fmd.getName(),
-            fmd.getAccessType(), true);
+        }
+        return getMemberByProperty(fmd.getDeclaringMetaData(), fmd.getName(), fmd.getAccessType(), true);
     }
 
     @Override
@@ -367,8 +370,8 @@ public abstract class AbstractMetaDataDefaults
     protected static boolean isUserDefined(Class<?> cls) {
         return cls != null
                 && !cls.getName().startsWith("java.")
-                && !cls.getName().startsWith ("javax.")
-                && !cls.getName().startsWith ("jakarta.");
+                && !cls.getName().startsWith("javax.")
+                && !cls.getName().startsWith("jakarta.");
     }
 
     /**
@@ -379,8 +382,8 @@ public abstract class AbstractMetaDataDefaults
     public static boolean isNormalGetter(Method method) {
         String methodName = method.getName();
         return startsWith(methodName, "get")
-            && method.getParameterTypes().length == 0
-            && method.getReturnType() != void.class;
+                && method.getParameterTypes().length == 0
+                && method.getReturnType() != void.class;
     }
 
     /**
@@ -402,8 +405,8 @@ public abstract class AbstractMetaDataDefaults
     public static boolean isBooleanGetter(Method method) {
         String methodName = method.getName();
         return startsWith(methodName, "is")
-            && method.getParameterTypes().length == 0
-            && isBoolean(method.getReturnType());
+                && method.getParameterTypes().length == 0
+                && isBoolean(method.getReturnType());
     }
 
     /**
@@ -414,15 +417,15 @@ public abstract class AbstractMetaDataDefaults
      * <code> public T isXXX()</code> where T is boolean or Boolean.<br>
      */
     public static boolean isGetter(Method method, boolean includePrivate) {
-        if (method == null)
+        if (method == null) {
             return false;
+        }
         int mods = method.getModifiers();
-        if (!(Modifier.isPublic(mods)
-              || Modifier.isProtected(mods)
-              || (Modifier.isPrivate(mods) && includePrivate))
-         || Modifier.isNative(mods)
-         || Modifier.isStatic(mods))
+        if (!(Modifier.isPublic(mods) || Modifier.isProtected(mods) || (Modifier.isPrivate(mods) && includePrivate))
+                || Modifier.isNative(mods)
+                || Modifier.isStatic(mods)) {
             return false;
+        }
         return isNormalGetter(method) || isBooleanGetter(method);
     }
 
@@ -430,8 +433,7 @@ public abstract class AbstractMetaDataDefaults
      * Affirms if the given full string starts with the given head.
      */
     public static boolean startsWith(String full, String head) {
-        return full != null && head != null && full.startsWith(head)
-            && full.length() > head.length();
+        return full != null && head != null && full.startsWith(head) && full.length() > head.length();
     }
 
     public static boolean isBoolean(Class<?> cls) {
@@ -440,9 +442,9 @@ public abstract class AbstractMetaDataDefaults
 
     public static List<String> toNames(List<? extends Member> members) {
         List<String> result = new ArrayList<>();
-        for (Member m : members)
+        for (Member m : members) {
             result.add(m.getName());
+        }
         return result;
     }
-
 }

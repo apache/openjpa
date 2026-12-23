@@ -38,11 +38,15 @@ class TestStoredProcedureXmlOverride extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported",
-              "openjpa.DynamicEnhancementAgent", "false",
-              "openjpa.MetaDataFactory",
-              "Resources=org/apache/openjpa/jdbc/procedure/sp-orm.xml",
-              EntityWithStoredProcedure.class, EntityWithStoredProcedure.Mapping2.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/jdbc/procedure/sp-orm.xml",
+                EntityWithStoredProcedure.class,
+                EntityWithStoredProcedure.Mapping2.class);
     }
 
     /**
@@ -53,9 +57,8 @@ class TestStoredProcedureXmlOverride extends SingleEMFTestCase {
     @Test
     void namedStoredProcedureQueryXmlOverride() {
         QueryMetaData meta = emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getQueryMetaData(null, "EntityWithStoredProcedure.simple",
-                null, true);
+                .getMetaDataRepositoryInstance()
+                .getQueryMetaData(null, "EntityWithStoredProcedure.simple", null, true);
         assertNotNull(meta, "Query metadata should exist");
         assertInstanceOf(MultiQueryMetaData.class, meta, "Should be MultiQueryMetaData");
         MultiQueryMetaData mqm = (MultiQueryMetaData) meta;
@@ -70,24 +73,18 @@ class TestStoredProcedureXmlOverride extends SingleEMFTestCase {
      */
     @Test
     void constructorResultXmlParsing() {
-        MappingRepository repos = (MappingRepository) emf.getConfiguration()
-            .getMetaDataRepositoryInstance();
-        QueryResultMapping mapping = repos.getQueryResultMapping(
-            null, "constructorMapping", null, true);
+        MappingRepository repos = (MappingRepository) emf.getConfiguration().getMetaDataRepositoryInstance();
+        QueryResultMapping mapping = repos.getQueryResultMapping(null, "constructorMapping", null, true);
         assertNotNull(mapping, "Constructor result mapping should exist");
-        QueryResultMapping.ConstructorResultInfo[] constructors =
-            mapping.getConstructorResults();
+        QueryResultMapping.ConstructorResultInfo[] constructors = mapping.getConstructorResults();
         assertNotNull(constructors, "Should have constructor results");
-        assertEquals(1,
-            constructors.length, "Should have exactly one constructor result");
-        assertEquals(EntityWithStoredProcedure.class,
-            constructors[0].getTargetClass(),
-            "Target class should be EntityWithStoredProcedure");
-        assertEquals(2,
-            constructors[0].getColumns().size(), "Should have 2 columns");
-        assertEquals("ID",
-            constructors[0].getColumns().get(0).getName(), "First column should be ID");
-        assertEquals("NAME",
-            constructors[0].getColumns().get(1).getName(), "Second column should be NAME");
+        assertEquals(1, constructors.length, "Should have exactly one constructor result");
+        assertEquals(
+                EntityWithStoredProcedure.class,
+                constructors[0].getTargetClass(),
+                "Target class should be EntityWithStoredProcedure");
+        assertEquals(2, constructors[0].getColumns().size(), "Should have 2 columns");
+        assertEquals("ID", constructors[0].getColumns().get(0).getName(), "First column should be ID");
+        assertEquals("NAME", constructors[0].getColumns().get(1).getName(), "Second column should be NAME");
     }
 }

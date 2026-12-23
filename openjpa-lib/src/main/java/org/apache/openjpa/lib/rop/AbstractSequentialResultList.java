@@ -25,7 +25,6 @@ import java.util.Iterator;
 import java.util.ListIterator;
 import java.util.Objects;
 
-
 /**
  * Abstract base class for sequential result lists. Unlike the
  * {@link AbstractSequentialList}, this class doesn't rely on the
@@ -35,7 +34,6 @@ import java.util.Objects;
  */
 public abstract class AbstractSequentialResultList extends AbstractResultList {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -46,18 +44,22 @@ public abstract class AbstractSequentialResultList extends AbstractResultList {
     @Override
     public boolean contains(Object o) {
         assertOpen();
-        for (Iterator itr = itr(0); itr.hasNext();)
-            if (Objects.equals(o, itr.next()))
+        for (Iterator itr = itr(0); itr.hasNext(); ) {
+            if (Objects.equals(o, itr.next())) {
                 return true;
+            }
+        }
         return false;
     }
 
     @Override
     public boolean containsAll(Collection c) {
         assertOpen();
-        for (Object o : c)
-            if (!contains(o))
+        for (Object o : c) {
+            if (!contains(o)) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -71,9 +73,11 @@ public abstract class AbstractSequentialResultList extends AbstractResultList {
     public int indexOf(Object o) {
         assertOpen();
         int index = 0;
-        for (Iterator itr = itr(0); itr.hasNext(); index++)
-            if (Objects.equals(o, itr.next()))
+        for (Iterator itr = itr(0); itr.hasNext(); index++) {
+            if (Objects.equals(o, itr.next())) {
                 return index;
+            }
+        }
         return -1;
     }
 
@@ -82,9 +86,11 @@ public abstract class AbstractSequentialResultList extends AbstractResultList {
         assertOpen();
         int index = -1;
         int i = 0;
-        for (Iterator itr = itr(0); itr.hasNext(); i++)
-            if (Objects.equals(o, itr.next()))
+        for (Iterator itr = itr(0); itr.hasNext(); i++) {
+            if (Objects.equals(o, itr.next())) {
                 index = i;
+            }
+        }
         return index;
     }
 
@@ -113,8 +119,9 @@ public abstract class AbstractSequentialResultList extends AbstractResultList {
     public Object[] toArray() {
         assertOpen();
         ArrayList list = new ArrayList();
-        for (Iterator itr = itr(0); itr.hasNext();)
+        for (Iterator itr = itr(0); itr.hasNext(); ) {
             list.add(itr.next());
+        }
         return list.toArray();
     }
 
@@ -122,8 +129,9 @@ public abstract class AbstractSequentialResultList extends AbstractResultList {
     public Object[] toArray(Object[] a) {
         assertOpen();
         ArrayList list = new ArrayList();
-        for (Iterator itr = itr(0); itr.hasNext();)
+        for (Iterator itr = itr(0); itr.hasNext(); ) {
             list.add(itr.next());
+        }
         return list.toArray(a);
     }
 }

@@ -24,14 +24,13 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class Bicycle {
 
-    @Column(name="bike_brand")
+    @Column(name = "bike_brand")
     private String brand;
 
-    @Column(name="bike_model")
+    @Column(name = "bike_model")
     private String model;
 
-    public Bicycle() {
-    }
+    public Bicycle() {}
 
     public Bicycle(String brand, String model) {
         this.brand = brand;
@@ -57,9 +56,8 @@ public class Bicycle {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Bicycle) {
-            Bicycle bike = (Bicycle)obj;
-            return getBrand().equals(bike.getBrand()) &&
-              getModel().equals(bike.getModel());
+            Bicycle bike = (Bicycle) obj;
+            return getBrand().equals(bike.getBrand()) && getModel().equals(bike.getModel());
         }
         return false;
     }

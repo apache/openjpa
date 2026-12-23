@@ -27,7 +27,8 @@ import jakarta.persistence.Version;
 @Entity
 public class BaseClass3 {
 
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private int id;
 
     @Version
@@ -62,9 +63,6 @@ public class BaseClass3 {
 
     @Override
     public String toString() {
-        return "Id=" + id +
-               ";Version=" + version +
-               ";Name=" + name;
+        return "Id=" + id + ";Version=" + version + ";Name=" + name;
     }
-
 }

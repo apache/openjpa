@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.persistence.EntityManager;
@@ -32,9 +31,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* when there is a metadata exception during the flushing for a batch job, the AbstractUpdateManager
-*  should capture the exception and skip the flushing of the failed object.
-*/
+ * when there is a metadata exception during the flushing for a batch job, the AbstractUpdateManager
+ *  should capture the exception and skip the flushing of the failed object.
+ */
 class TestBatchFlushWithMetadataException extends SQLListenerTestCase {
 
     @BeforeEach
@@ -43,14 +42,14 @@ class TestBatchFlushWithMetadataException extends SQLListenerTestCase {
     }
 
     @Test
-    void create(){
+    void create() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tx = em.getTransaction();
 
         tx.begin();
         EntityWithFailedExternalizer item1 = new EntityWithFailedExternalizer(1001, "MyName1", "description1");
         EntityWithFailedExternalizer item2 = new EntityWithFailedExternalizer(1002, "MyName2", "description2");
-        item1.getExt().throwEx=true;
+        item1.getExt().throwEx = true;
         EntityWithFailedExternalizer item3 = new EntityWithFailedExternalizer(1003, "MyName3", "description3");
 
         em.persist(item1);
@@ -60,12 +59,12 @@ class TestBatchFlushWithMetadataException extends SQLListenerTestCase {
         em.close();
     }
 
-    private void commitAndValidate(EntityTransaction tx){
+    private void commitAndValidate(EntityTransaction tx) {
         try {
             resetSQL();
             tx.commit();
             fail("RollbackException should have been thrown from the externalizer");
-        }catch (RollbackException rollBackException) {
+        } catch (RollbackException rollBackException) {
             Throwable[] throwables = rollBackException.getNestedThrowables();
             assertInstanceOf(PersistenceException.class, throwables[0]);
             PersistenceException persistentException = (PersistenceException) throwables[0];

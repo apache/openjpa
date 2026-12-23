@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,16 +29,14 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-
-
 @Entity
 @Table(name = "NONSTD_ENTITY3")
 public class NonstandardMappingEntity3 {
     @Id
     private long id;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="EmbedVal3s")
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "EmbedVal3s")
     private List<EmbedValue3> embedVal3s = new ArrayList<>();
 
     @Embedded

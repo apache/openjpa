@@ -50,22 +50,32 @@ public class DependentId2 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof DependentId2)) return false;
-        DependentId2 d = (DependentId2)o;
-        if (!empPK.equals(d.getEmpPK())) return false;
-        if (name != null && !name.equals(d.getName())) return false;
-        if (name == null && d.getName() != null) return false;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof DependentId2)) {
+            return false;
+        }
+        DependentId2 d = (DependentId2) o;
+        if (!empPK.equals(d.getEmpPK())) {
+            return false;
+        }
+        if (name != null && !name.equals(d.getName())) {
+            return false;
+        }
+        if (name == null && d.getName() != null) {
+            return false;
+        }
         return true;
     }
 
     @Override
     public int hashCode() {
         int ret = 0;
-        if (empPK != null)
+        if (empPK != null) {
             ret = ret * 31 + empPK.hashCode();
+        }
         ret = ret * 31 + name.hashCode();
         return ret;
     }
-
 }

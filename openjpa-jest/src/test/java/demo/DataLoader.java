@@ -31,22 +31,21 @@ import jakarta.persistence.EntityManager;
  *
  */
 public class DataLoader {
-	
-	private static final Logger logger = Logger.getLogger(DataLoader.class.getCanonicalName());
-	
+
+    private static final Logger logger = Logger.getLogger(DataLoader.class.getCanonicalName());
+
     // Hand-tuned data for Testing
     @SuppressWarnings("deprecation")
     public static Object[][] ACTOR_DATA = {
-        new Object[] {"m1", "Robert", "Redford",  Actor.Gender.Male, new Date(50, 1, 12)},
-        new Object[] {"m2", "Robert", "De Niro",  Actor.Gender.Male, new Date(40, 4, 14)},
-        new Object[] {"m3", "Al",     "Pacino",   Actor.Gender.Male, new Date(50, 1, 12)},
-        new Object[] {"m4", "Jack",   "Nichelson",Actor.Gender.Male, new Date(40, 4, 14)},
-        new Object[] {"m5", "Clint",  "Eastwood", Actor.Gender.Male, new Date(50, 1, 12)},
-
-        new Object[] {"f1", "Meryl",   "Streep",    Actor.Gender.Female, new Date(40, 4, 14)},
-        new Object[] {"f2", "Fay",     "Dunaway",   Actor.Gender.Female, new Date(50, 1, 12)},
-        new Object[] {"f3", "Jodie",   "Foster",    Actor.Gender.Female, new Date(40, 4, 14)},
-        new Object[] {"f4", "Diane",   "Keaton",    Actor.Gender.Female, new Date(50, 1, 12)},
+        new Object[] {"m1", "Robert", "Redford", Actor.Gender.Male, new Date(50, 1, 12)},
+        new Object[] {"m2", "Robert", "De Niro", Actor.Gender.Male, new Date(40, 4, 14)},
+        new Object[] {"m3", "Al", "Pacino", Actor.Gender.Male, new Date(50, 1, 12)},
+        new Object[] {"m4", "Jack", "Nichelson", Actor.Gender.Male, new Date(40, 4, 14)},
+        new Object[] {"m5", "Clint", "Eastwood", Actor.Gender.Male, new Date(50, 1, 12)},
+        new Object[] {"f1", "Meryl", "Streep", Actor.Gender.Female, new Date(40, 4, 14)},
+        new Object[] {"f2", "Fay", "Dunaway", Actor.Gender.Female, new Date(50, 1, 12)},
+        new Object[] {"f3", "Jodie", "Foster", Actor.Gender.Female, new Date(40, 4, 14)},
+        new Object[] {"f4", "Diane", "Keaton", Actor.Gender.Female, new Date(50, 1, 12)},
         new Object[] {"f5", "Catherine", "Hepburn", Actor.Gender.Female, new Date(40, 4, 14)},
     };
 
@@ -59,17 +58,17 @@ public class DataLoader {
     };
 
     public static int[][] MOVIE_ACTORS = {
-        new int[] {3,6},
-        new int[] {1,7},
+        new int[] {3, 6},
+        new int[] {1, 7},
         new int[] {4},
-        new int[] {2,3,8},
+        new int[] {2, 3, 8},
         new int[] {0}
     };
 
     public static int[][] PARTNERS = {
-        new int[] {3,6},
-        new int[] {1,7},
-        new int[] {3,8},
+        new int[] {3, 6},
+        new int[] {1, 7},
+        new int[] {3, 8},
     };
 
     public void populate(EntityManager em) throws Exception {
@@ -78,7 +77,6 @@ public class DataLoader {
             logger.fine("Found " + count + " Movie records in the database");
             return;
         }
-
 
         Actor[] actors = createActors();
         Movie[] movies = createMovies();
@@ -98,7 +96,7 @@ public class DataLoader {
         Actor[] actors = new Actor[ACTOR_DATA.length];
         for (int i = 0; i < ACTOR_DATA.length; i++) {
             Object[] a = ACTOR_DATA[i];
-            actors[i] = new Actor((String)a[0], (String)a[1], (String)a[2], (Actor.Gender)a[3], (Date)a[4]);
+            actors[i] = new Actor((String) a[0], (String) a[1], (String) a[2], (Actor.Gender) a[3], (Date) a[4]);
         }
         return actors;
     }
@@ -107,7 +105,7 @@ public class DataLoader {
         Movie[] movies = new Movie[MOVIE_DATA.length];
         for (int i = 0; i < MOVIE_DATA.length; i++) {
             Object[] m = MOVIE_DATA[i];
-            movies[i] = new Movie((String)m[0], (String)m[1], (Integer)m[2]);
+            movies[i] = new Movie((String) m[0], (String) m[1], (Integer) m[2]);
         }
         return movies;
     }
@@ -132,5 +130,4 @@ public class DataLoader {
             a2.setPartner(a1);
         }
     }
-
 }

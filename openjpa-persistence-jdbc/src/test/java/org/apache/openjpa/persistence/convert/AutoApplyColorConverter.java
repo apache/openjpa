@@ -26,8 +26,7 @@ import jakarta.persistence.Converter;
  * prefix "C_".
  */
 @Converter(autoApply = true)
-public class AutoApplyColorConverter
-        implements AttributeConverter<ConvertColor, String> {
+public class AutoApplyColorConverter implements AttributeConverter<ConvertColor, String> {
 
     @Override
     public String convertToDatabaseColumn(ConvertColor attribute) {

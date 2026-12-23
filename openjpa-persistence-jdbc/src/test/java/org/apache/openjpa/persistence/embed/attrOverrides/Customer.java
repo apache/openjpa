@@ -27,44 +27,42 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CUS_ATTROVER")
+@Table(name = "CUS_ATTROVER")
 public class Customer {
-    @Id protected Integer id;
+    @Id
+    protected Integer id;
 
     protected String name;
 
     @AttributeOverrides({
-        @AttributeOverride(name="state",
-        		column=@Column(name="ADDR_STATE")),
-        @AttributeOverride(name="zipcode.zip",
-        		column=@Column(name="ADDR_ZIP")),
-        @AttributeOverride(name="zipcode.plusFour",
-                column=@Column(name="ADDR_PLUSFOUR"))})
+        @AttributeOverride(name = "state", column = @Column(name = "ADDR_STATE")),
+        @AttributeOverride(name = "zipcode.zip", column = @Column(name = "ADDR_ZIP")),
+        @AttributeOverride(name = "zipcode.plusFour", column = @Column(name = "ADDR_PLUSFOUR"))
+    })
     @Embedded
     protected Address address;
 
     public Integer getId() {
-    	return id;
+        return id;
     }
 
     public void setId(Integer id) {
-    	this.id = id;
+        this.id = id;
     }
 
     public String getName() {
-    	return name;
+        return name;
     }
 
     public void setName(String name) {
-    	this.name = name;
+        this.name = name;
     }
 
     public Address getAddress() {
-    	return address;
+        return address;
     }
 
     public void setAddress(Address address) {
-    	this.address = address;
+        this.address = address;
     }
 }
-

@@ -80,11 +80,14 @@ class TestResultClsAnnotation extends SQLListenerTestCase {
     private Query getQuery(EntityManager em) {
         DBDictionary dict = getDBDictionary();
         Query query = null;
-        if (dict.getLeadingDelimiter().equals("\"") && dict.getTrailingDelimiter().equals("\"")) {
+        if (dict.getLeadingDelimiter().equals("\"")
+                && dict.getTrailingDelimiter().equals("\"")) {
             query = em.createNamedQuery("ResultClsQueryDoubleQuotes");
-        } else if (dict.getLeadingDelimiter().equals("`") && dict.getTrailingDelimiter().equals("`")) {
+        } else if (dict.getLeadingDelimiter().equals("`")
+                && dict.getTrailingDelimiter().equals("`")) {
             query = em.createNamedQuery("ResultClsQueryBackTicks");
-        } else if (dict.getLeadingDelimiter().equals("[") && dict.getTrailingDelimiter().equals("]")) {
+        } else if (dict.getLeadingDelimiter().equals("[")
+                && dict.getTrailingDelimiter().equals("]")) {
             query = em.createNamedQuery("ResultClsQueryBrackets");
         } else {
             query = em.createNamedQuery("ResultClsQueryDefault");

@@ -93,7 +93,7 @@ public class ColumnIO implements Serializable {
      */
     public boolean isAnyInsertable(ForeignKey fk, boolean nullValue) {
         return isAny(fk, _unInsertable, _unNullInsertable, nullValue)
-            && (!nullValue || fk.isLogical() || isNullable(fk));
+                && (!nullValue || fk.isLogical() || isNullable(fk));
     }
 
     /**
@@ -115,7 +115,7 @@ public class ColumnIO implements Serializable {
      */
     public boolean isAllInsertable(ForeignKey fk, boolean nullValue) {
         return isAll(fk, _unInsertable, _unNullInsertable, nullValue)
-            && (!nullValue || fk.isLogical() || isNullable(fk));
+                && (!nullValue || fk.isLogical() || isNullable(fk));
     }
 
     /**
@@ -166,8 +166,7 @@ public class ColumnIO implements Serializable {
      * Return true if any columns for the given key are updatable.
      */
     public boolean isAnyUpdatable(ForeignKey fk, boolean nullValue) {
-        return isAny(fk, _unUpdatable, _unNullUpdatable, nullValue)
-            && (!nullValue || fk.isLogical() || isNullable(fk));
+        return isAny(fk, _unUpdatable, _unNullUpdatable, nullValue) && (!nullValue || fk.isLogical() || isNullable(fk));
     }
 
     /**
@@ -188,8 +187,7 @@ public class ColumnIO implements Serializable {
      * Return true if all columns for the given key are updatable.
      */
     public boolean isAllUpdatable(ForeignKey fk, boolean nullValue) {
-        return isAll(fk, _unUpdatable, _unNullUpdatable, nullValue)
-            && (!nullValue || fk.isLogical() || isNullable(fk));
+        return isAll(fk, _unUpdatable, _unNullUpdatable, nullValue) && (!nullValue || fk.isLogical() || isNullable(fk));
     }
 
     /**
@@ -210,17 +208,14 @@ public class ColumnIO implements Serializable {
     /**
      * Whether the column at the given index has the given property.
      */
-    private boolean is(int col, int property, int nullProperty,
-        boolean nullValue) {
-        return (property & (2 << col)) == 0
-            && (!nullValue || (nullProperty & (2 << col)) == 0);
+    private boolean is(int col, int property, int nullProperty, boolean nullValue) {
+        return (property & (2 << col)) == 0 && (!nullValue || (nullProperty & (2 << col)) == 0);
     }
 
     /**
      * Whether the column has the given property.
      */
-    private boolean is(Column col, int property, int nullProperty,
-        boolean nullValue) {
+    private boolean is(Column col, int property, int nullProperty, boolean nullValue) {
         return col != null && is(0, property, nullProperty, nullValue);
     }
 
@@ -228,76 +223,77 @@ public class ColumnIO implements Serializable {
      * Whether any column up to but excluding the given index has the given
      * property.
      */
-    private boolean isAny(int col, int property, int nullProperty,
-        boolean nullValue) {
-        if (col == 0)
+    private boolean isAny(int col, int property, int nullProperty, boolean nullValue) {
+        if (col == 0) {
             return false;
-        if (property == 0)
+        }
+        if (property == 0) {
             return true;
-        for (int i = 0; i < col; i++)
-            if (is(i, property, nullProperty, nullValue))
+        }
+        for (int i = 0; i < col; i++) {
+            if (is(i, property, nullProperty, nullValue)) {
                 return true;
+            }
+        }
         return false;
     }
 
     /**
      * Whether any columns have the given property.
      */
-    private boolean isAny(Column[] cols, int property, int nullProperty,
-        boolean nullValue) {
+    private boolean isAny(Column[] cols, int property, int nullProperty, boolean nullValue) {
         return isAny(cols.length, property, nullProperty, nullValue);
     }
 
     /**
      * Whether any columns for the given key have the property.
      */
-    private boolean isAny(ForeignKey fk, int property, int nullProperty,
-        boolean nullValue) {
-        return fk != null && isAny(fk.getColumns().length
-            + fk.getConstantColumns().length, property, nullProperty,
-            nullValue);
+    private boolean isAny(ForeignKey fk, int property, int nullProperty, boolean nullValue) {
+        return fk != null
+                && isAny(fk.getColumns().length + fk.getConstantColumns().length, property, nullProperty, nullValue);
     }
 
     /**
      * Whether all columns up to but excluding the given index have the given
      * property.
      */
-    private boolean isAll(int col, int property, int nullProperty,
-        boolean nullValue) {
-        if (col == 0)
+    private boolean isAll(int col, int property, int nullProperty, boolean nullValue) {
+        if (col == 0) {
             return false;
-        if (property == 0)
+        }
+        if (property == 0) {
             return true;
-        for (int i = 0; i < col; i++)
-            if (!is(i, property, nullProperty, nullValue))
+        }
+        for (int i = 0; i < col; i++) {
+            if (!is(i, property, nullProperty, nullValue)) {
                 return false;
+            }
+        }
         return true;
     }
 
     /**
      * Whether all columns have the given property.
      */
-    private boolean isAll(Column[] cols, int property, int nullProperty,
-        boolean nullValue) {
+    private boolean isAll(Column[] cols, int property, int nullProperty, boolean nullValue) {
         return isAll(cols.length, property, nullProperty, nullValue);
     }
 
     /**
      * Whether all columns for the key have the given property.
      */
-    private boolean isAll(ForeignKey fk, int property, int nullProperty,
-        boolean nullValue) {
-        return fk != null && isAll(fk.getColumns().length
-            + fk.getConstantColumns().length, property, nullProperty,
-            nullValue);
+    private boolean isAll(ForeignKey fk, int property, int nullProperty, boolean nullValue) {
+        return fk != null
+                && isAll(fk.getColumns().length + fk.getConstantColumns().length, property, nullProperty, nullValue);
     }
 
     /**
      * Set the given property.
      */
     private int set(int col, boolean is, int property) {
-        if (is)
+        if (is) {
             return property & ~(2 << col);
+        }
         return property | (2 << col);
     }
 
@@ -306,9 +302,11 @@ public class ColumnIO implements Serializable {
      */
     private boolean isNullable(ForeignKey fk) {
         Column[] cols = fk.getColumns();
-        for (Column col : cols)
-            if (col.isNotNull() || col.isPrimaryKey())
+        for (Column col : cols) {
+            if (col.isNotNull() || col.isPrimaryKey()) {
                 return false;
+            }
+        }
         return true;
     }
 }

@@ -41,25 +41,24 @@ import org.apache.openjpa.persistence.jdbc.KeyColumn;
 @DiscriminatorValue("query2")
 public class QueryTest2 extends QueryTest1 {
 
-    @OneToOne(cascade = { CascadeType.ALL })
+    @OneToOne(cascade = {CascadeType.ALL})
     private QueryTest2 oneToOne = null;
 
     @PersistentCollection
     private List<String> stringCollection = null;
 
-    @OneToMany(cascade = { CascadeType.ALL })
+    @OneToMany(cascade = {CascadeType.ALL})
     private List<QueryTest2> oneToMany = null;
 
     @PersistentMap
     @KeyColumn(name = "SMAP")
     private Map<String, String> stringMap = null;
 
-    @OneToMany(cascade = { CascadeType.ALL })
+    @OneToMany(cascade = {CascadeType.ALL})
     @KeyColumn(name = "QT2")
     private Map<String, QueryTest2> stringToManyMap = null;
 
-    public QueryTest2() {
-    }
+    public QueryTest2() {}
 
     public QueryTest2(int id) {
         super(id);

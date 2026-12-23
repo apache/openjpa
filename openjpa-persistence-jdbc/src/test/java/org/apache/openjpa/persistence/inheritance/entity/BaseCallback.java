@@ -29,10 +29,10 @@ import jakarta.persistence.PostPersist;
  * the default access type.
  */
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class BaseCallback extends XMLCallback {
 
-    public transient static int postPersistCount = 0;
+    public static transient int postPersistCount = 0;
 
     @PostPersist
     public void basePostPersist() {

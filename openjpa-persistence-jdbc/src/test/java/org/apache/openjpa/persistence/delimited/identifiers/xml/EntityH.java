@@ -33,9 +33,9 @@ public class EntityH {
 
     private EntityI2 eI2;
 
-    Map<EntityI3,EntityI4> map = new HashMap<>();
+    Map<EntityI3, EntityI4> map = new HashMap<>();
 
-    Map<EntityI4,EntityI3> map2 = new HashMap<>();
+    Map<EntityI4, EntityI3> map2 = new HashMap<>();
 
     public EntityH() {}
 
@@ -148,5 +148,4 @@ public class EntityH {
     public void addMap2Values(EntityI4 key, EntityI3 value) {
         map2.put(key, value);
     }
-
 }

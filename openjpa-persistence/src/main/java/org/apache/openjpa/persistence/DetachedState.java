@@ -32,7 +32,7 @@ import java.lang.annotation.Target;
  * @since 0.4.0
  * @published
  */
-@Target({ TYPE, FIELD })
+@Target({TYPE, FIELD})
 @Retention(RUNTIME)
 public @interface DetachedState {
 

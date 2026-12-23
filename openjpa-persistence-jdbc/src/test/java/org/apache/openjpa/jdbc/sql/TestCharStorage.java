@@ -83,19 +83,23 @@ class TestCharStorage extends AbstractPersistenceTestCase {
         assertDefault(dict);
         if (dict.storeCharsAsNumbers) {
             closeEMF(emf);
-            emf = createEMF(CharStorageBase.class, CharStoragePrecreatedEntity.class,
-                DICT_PROP, withStoreCharsAsNumbers(System.getProperty(DICT_PROP), false));
+            emf = createEMF(
+                    CharStorageBase.class,
+                    CharStoragePrecreatedEntity.class,
+                    DICT_PROP,
+                    withStoreCharsAsNumbers(System.getProperty(DICT_PROP), false));
             assertFalse(dictionary(emf).storeCharsAsNumbers);
         }
         try {
-            try (Connection conn = connection(emf); Statement stmt = conn.createStatement()) {
+            try (Connection conn = connection(emf);
+                    Statement stmt = conn.createStatement()) {
                 try {
                     stmt.execute("DROP TABLE CHARSTORAGE_PRE");
                 } catch (SQLException e) {
                     // table did not exist
                 }
                 stmt.execute("CREATE TABLE CHARSTORAGE_PRE (ID INTEGER NOT NULL, CHARDATA CHAR(1), "
-                    + "CHARACTERDATA CHAR(1), PRIMARY KEY (ID))");
+                        + "CHARACTERDATA CHAR(1), PRIMARY KEY (ID))");
             }
             populate(emf, CharStoragePrecreatedEntity.class);
             assertStoredValue(emf, "CHARSTORAGE_PRE", false);
@@ -111,8 +115,12 @@ class TestCharStorage extends AbstractPersistenceTestCase {
      */
     @Test
     void explicitStoreCharsAsNumbers() throws Exception {
-        OpenJPAEntityManagerFactorySPI emf = createEMF(CharStorageBase.class, CharStorageNumericEntity.class, DROP_TABLES,
-            DICT_PROP, withStoreCharsAsNumbers(System.getProperty(DICT_PROP), true));
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                CharStorageBase.class,
+                CharStorageNumericEntity.class,
+                DROP_TABLES,
+                DICT_PROP,
+                withStoreCharsAsNumbers(System.getProperty(DICT_PROP), true));
         try {
             DBDictionary dict = dictionary(emf);
             assertTrue(dict.storeCharsAsNumbers);
@@ -131,9 +139,12 @@ class TestCharStorage extends AbstractPersistenceTestCase {
      * Derby, SQL Server, H2, MySQL, MariaDB and Oracle store chars as CHAR unless configured otherwise.
      */
     private static void assertDefault(DBDictionary dict) {
-        if (dict instanceof DerbyDictionary || dict instanceof SQLServerDictionary
-            || dict instanceof H2Dictionary || dict instanceof MySQLDictionary
-            || dict instanceof MariaDBDictionary || dict instanceof OracleDictionary) {
+        if (dict instanceof DerbyDictionary
+                || dict instanceof SQLServerDictionary
+                || dict instanceof H2Dictionary
+                || dict instanceof MySQLDictionary
+                || dict instanceof MariaDBDictionary
+                || dict instanceof OracleDictionary) {
             assertFalse(dict.storeCharsAsNumbers, dict.platform + " must store chars as CHAR by default");
         }
     }
@@ -159,7 +170,7 @@ class TestCharStorage extends AbstractPersistenceTestCase {
     }
 
     private static <T extends CharStorageBase> void populate(OpenJPAEntityManagerFactorySPI emf, Class<T> type)
-        throws Exception {
+            throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             em.createQuery("DELETE FROM " + type.getSimpleName() + " e").executeUpdate();
@@ -177,8 +188,8 @@ class TestCharStorage extends AbstractPersistenceTestCase {
         }
     }
 
-    private static <T extends CharStorageBase> void assertRoundTripAndQueries(OpenJPAEntityManagerFactorySPI emf,
-        Class<T> type) {
+    private static <T extends CharStorageBase> void assertRoundTripAndQueries(
+            OpenJPAEntityManagerFactorySPI emf, Class<T> type) {
         String entity = type.getSimpleName();
         try (EntityManager em = emf.createEntityManager()) {
             T first = em.find(type, 1);
@@ -189,21 +200,24 @@ class TestCharStorage extends AbstractPersistenceTestCase {
             assertNull(second.getCharacterData());
 
             List<T> byParam = em.createQuery("SELECT e FROM " + entity + " e WHERE e.charData = :c", type)
-                .setParameter("c", 'a').getResultList();
+                    .setParameter("c", 'a')
+                    .getResultList();
             assertIds(byParam, 1);
             byParam = em.createQuery("SELECT e FROM " + entity + " e WHERE e.characterData = :c", type)
-                .setParameter("c", Character.valueOf('b')).getResultList();
+                    .setParameter("c", Character.valueOf('b'))
+                    .getResultList();
             assertIds(byParam, 1);
 
             List<T> byLiteral = em.createQuery("SELECT e FROM " + entity + " e WHERE e.charData = '*'", type)
-                .getResultList();
+                    .getResultList();
             assertIds(byLiteral, 2);
             byLiteral = em.createQuery("SELECT e FROM " + entity + " e WHERE e.characterData = 'b'", type)
-                .getResultList();
+                    .getResultList();
             assertIds(byLiteral, 1);
 
-            List<Character> selected = em.createQuery("SELECT e.charData FROM " + entity
-                + " e WHERE e.id = 1", Character.class).getResultList();
+            List<Character> selected = em.createQuery(
+                            "SELECT e.charData FROM " + entity + " e WHERE e.id = 1", Character.class)
+                    .getResultList();
             assertEquals(1, selected.size());
             assertEquals(Character.valueOf('a'), selected.get(0));
         }
@@ -226,8 +240,8 @@ class TestCharStorage extends AbstractPersistenceTestCase {
      * Characters outside of ASCII take more than one byte in a UTF-8 database. A generated column holds them
      * all the same, which on Oracle needs a CHAR(1 CHAR) rather than a byte sized CHAR(1) column.
      */
-    private static <T extends CharStorageBase> void assertNonAsciiRoundTrip(OpenJPAEntityManagerFactorySPI emf,
-        Class<T> type) throws Exception {
+    private static <T extends CharStorageBase> void assertNonAsciiRoundTrip(
+            OpenJPAEntityManagerFactorySPI emf, Class<T> type) throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             T entity = type.getDeclaredConstructor().newInstance();
@@ -241,8 +255,10 @@ class TestCharStorage extends AbstractPersistenceTestCase {
             T entity = em.find(type, 3);
             assertEquals('\u00e9', entity.getCharData());
             assertEquals(Character.valueOf('\u20ac'), entity.getCharacterData());
-            List<T> byParam = em.createQuery("SELECT e FROM " + type.getSimpleName() + " e WHERE e.characterData = :c", type)
-                .setParameter("c", Character.valueOf('\u20ac')).getResultList();
+            List<T> byParam = em.createQuery(
+                            "SELECT e FROM " + type.getSimpleName() + " e WHERE e.characterData = :c", type)
+                    .setParameter("c", Character.valueOf('\u20ac'))
+                    .getResultList();
             assertIds(byParam, 3);
         }
     }
@@ -253,9 +269,10 @@ class TestCharStorage extends AbstractPersistenceTestCase {
     }
 
     private static void assertStoredValue(OpenJPAEntityManagerFactorySPI emf, String table, boolean numeric)
-        throws SQLException {
-        try (Connection conn = connection(emf); Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery("SELECT CHARDATA, CHARACTERDATA FROM " + table + " WHERE ID = 1")) {
+            throws SQLException {
+        try (Connection conn = connection(emf);
+                Statement stmt = conn.createStatement();
+                ResultSet rs = stmt.executeQuery("SELECT CHARDATA, CHARACTERDATA FROM " + table + " WHERE ID = 1")) {
             assertTrue(rs.next());
             if (numeric) {
                 assertEquals('a', rs.getInt(1));
@@ -267,18 +284,20 @@ class TestCharStorage extends AbstractPersistenceTestCase {
         }
     }
 
-    private static void assertColumnType(OpenJPAEntityManagerFactorySPI emf, DBDictionary dict, String table,
-        String column, int expected) throws SQLException {
+    private static void assertColumnType(
+            OpenJPAEntityManagerFactorySPI emf, DBDictionary dict, String table, String column, int expected)
+            throws SQLException {
         try (Connection conn = connection(emf)) {
             DatabaseMetaData meta = conn.getMetaData();
             boolean found = false;
-            for (String name : new String[] { table, table.toLowerCase() }) {
+            for (String name : new String[] {table, table.toLowerCase()}) {
                 try (ResultSet rs = meta.getColumns(null, null, name, null)) {
                     while (rs.next()) {
                         if (column.equalsIgnoreCase(rs.getString("COLUMN_NAME"))) {
                             int actual = rs.getInt("DATA_TYPE");
-                            if (dict instanceof OracleDictionary && expected == Types.INTEGER
-                                && (actual == Types.NUMERIC || actual == Types.DECIMAL)) {
+                            if (dict instanceof OracleDictionary
+                                    && expected == Types.INTEGER
+                                    && (actual == Types.NUMERIC || actual == Types.DECIMAL)) {
                                 // Oracle has no INTEGER type, integer columns are reported as NUMBER
                                 actual = Types.INTEGER;
                             }

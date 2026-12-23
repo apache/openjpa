@@ -29,137 +29,128 @@ import org.junit.jupiter.api.Test;
 
 class TestEJBColumnIOMappings extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(ColumnIOPC.class);
-	}
+    void setUp() {
+        deleteAll(ColumnIOPC.class);
+    }
 
     @Test
-    void ignoreInsert()
-	{
-		ColumnIOPC pc = new ColumnIOPC (2);
-		pc.setName ("pc");
-		pc.setIgnoreInsert (10);
+    void ignoreInsert() {
+        ColumnIOPC pc = new ColumnIOPC(2);
+        pc.setName("pc");
+        pc.setIgnoreInsert(10);
 
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		pm.persist(pc);
-		assertEquals (10, pc.getIgnoreInsert ());
-		endTx(pm);
-
-		startTx(pm);
-		assertEquals (10, pc.getIgnoreInsert ());
-		int oid = pc.getId();
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        pm.persist(pc);
+        assertEquals(10, pc.getIgnoreInsert());
         endTx(pm);
-		endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, oid);
-		assertNotNull (pc);
-		assertEquals (10, pc.getIgnoreInsert ());
-		pc.setIgnoreInsert (10);
-		endTx(pm);
-		startTx(pm);
-		assertEquals (10, pc.getIgnoreInsert ());
-		endTx(pm);
-		endEm(pm);
+        startTx(pm);
+        assertEquals(10, pc.getIgnoreInsert());
+        int oid = pc.getId();
+        endTx(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, oid);
-		assertNotNull (pc);
-		assertEquals (10, pc.getIgnoreInsert ());
-		endTx(pm);
-		endEm(pm);
-	}
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, oid);
+        assertNotNull(pc);
+        assertEquals(10, pc.getIgnoreInsert());
+        pc.setIgnoreInsert(10);
+        endTx(pm);
+        startTx(pm);
+        assertEquals(10, pc.getIgnoreInsert());
+        endTx(pm);
+        endEm(pm);
 
-    @Test
-    void ignoreUpdate()
-	{
-		ColumnIOPC pc = new ColumnIOPC (3);
-		pc.setName ("pc");
-		pc.setIgnoreUpdate (10);
-
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		pm.persist(pc);
-		assertEquals (10, pc.getIgnoreUpdate ());
-		endTx(pm);
-
-		Object oid = pc.getId();
-		endEm(pm);
-
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, oid);
-		assertNotNull (pc);
-		assertEquals (10, pc.getIgnoreUpdate ());
-		endTx(pm);
-
-		startTx(pm);
-		pc.setIgnoreUpdate (100);
-		assertEquals (100, pc.getIgnoreUpdate ());
-		endTx(pm);
-		endEm(pm);
-
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, oid);
-		assertNotNull (pc);
-		assertEquals (10, pc.getIgnoreUpdate ());
-		endTx(pm);
-		endEm(pm);
-	}
-
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, oid);
+        assertNotNull(pc);
+        assertEquals(10, pc.getIgnoreInsert());
+        endTx(pm);
+        endEm(pm);
+    }
 
     @Test
-    void primitiveMappedToFieldOfForeignKey()
-	{
+    void ignoreUpdate() {
+        ColumnIOPC pc = new ColumnIOPC(3);
+        pc.setName("pc");
+        pc.setIgnoreUpdate(10);
+
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        pm.persist(pc);
+        assertEquals(10, pc.getIgnoreUpdate());
+        endTx(pm);
+
+        Object oid = pc.getId();
+        endEm(pm);
+
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, oid);
+        assertNotNull(pc);
+        assertEquals(10, pc.getIgnoreUpdate());
+        endTx(pm);
+
+        startTx(pm);
+        pc.setIgnoreUpdate(100);
+        assertEquals(100, pc.getIgnoreUpdate());
+        endTx(pm);
+        endEm(pm);
+
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, oid);
+        assertNotNull(pc);
+        assertEquals(10, pc.getIgnoreUpdate());
+        endTx(pm);
+        endEm(pm);
+    }
+
+    @Test
+    void primitiveMappedToFieldOfForeignKey() {
         // have to make rel persistent before setting ident field b/c not
-		// insertable
-		ColumnIOPC rel = new ColumnIOPC (1);
-		rel.setName ("rel");
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		pm.persist(rel);
-		endTx(pm);
+        // insertable
+        ColumnIOPC rel = new ColumnIOPC(1);
+        rel.setName("rel");
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        pm.persist(rel);
+        endTx(pm);
 
-		startTx(pm);
-		ColumnIOPC pc = new ColumnIOPC (2);
-		pc.setName ("pc");
-		rel = pm.find(ColumnIOPC.class, 1);
-		pc.setRel (rel);
-		rel.setIdent (10);
-		pm.persist(pc);
-		endTx(pm);
+        startTx(pm);
+        ColumnIOPC pc = new ColumnIOPC(2);
+        pc.setName("pc");
+        rel = pm.find(ColumnIOPC.class, 1);
+        pc.setRel(rel);
+        rel.setIdent(10);
+        pm.persist(pc);
+        endTx(pm);
 
-		endEm(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, 2);
-		assertNotNull (pc);
-		assertEquals (0, pc.getIdent ());
-		assertNotNull (pc.getRel ());
-		assertEquals ("rel", pc.getRel ().getName ());
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, 2);
+        assertNotNull(pc);
+        assertEquals(0, pc.getIdent());
+        assertNotNull(pc.getRel());
+        assertEquals("rel", pc.getRel().getName());
 
-		pc.setIdent (50);
-		pc.setRel (new ColumnIOPC (3));
-		endTx(pm);
-		endEm(pm);
+        pc.setIdent(50);
+        pc.setRel(new ColumnIOPC(3));
+        endTx(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ColumnIOPC.class, 2);
-		assertNotNull (pc);
-		assertEquals (50, pc.getIdent());
-		assertNotNull (pc.getRel());
-		endTx(pm);
-		endEm(pm);
-	}
-
-
-
-
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ColumnIOPC.class, 2);
+        assertNotNull(pc);
+        assertEquals(50, pc.getIdent());
+        assertNotNull(pc.getRel());
+        endTx(pm);
+        endEm(pm);
+    }
 }

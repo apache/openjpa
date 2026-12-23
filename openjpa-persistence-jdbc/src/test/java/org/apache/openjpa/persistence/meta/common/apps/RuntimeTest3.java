@@ -21,15 +21,12 @@ package org.apache.openjpa.persistence.meta.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class RuntimeTest3
-    extends RuntimeTest2 {
+public class RuntimeTest3 extends RuntimeTest2 {
 
-    
     private static final long serialVersionUID = 1L;
     private int intField3;
 
-    public RuntimeTest3() {
-    }
+    public RuntimeTest3() {}
 
     public RuntimeTest3(String str, int i) {
         super(str, i);

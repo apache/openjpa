@@ -38,13 +38,13 @@ public class MultipleSameTypedEmbedded {
     private String name;
 
     @Embedded
-    @AttributeOverride(name="name", column=@Column(name="E1_NAME"))
-    @AssociationOverride(name="rel", joinColumns=@JoinColumn(name="E1_REL"))
+    @AttributeOverride(name = "name", column = @Column(name = "E1_NAME"))
+    @AssociationOverride(name = "rel", joinColumns = @JoinColumn(name = "E1_REL"))
     private EmbeddableWithRelation embed1;
 
     @Embedded
-    @AttributeOverride(name="name", column=@Column(name="E2_NAME"))
-    @AssociationOverride(name="rel", joinColumns=@JoinColumn(name="E2_REL"))
+    @AttributeOverride(name = "name", column = @Column(name = "E2_NAME"))
+    @AssociationOverride(name = "rel", joinColumns = @JoinColumn(name = "E2_REL"))
     private EmbeddableWithRelation embed2;
 
     @Version

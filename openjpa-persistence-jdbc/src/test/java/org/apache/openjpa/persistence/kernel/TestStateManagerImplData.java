@@ -26,8 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -158,10 +156,11 @@ public class TestStateManagerImplData extends BaseKernelTest {
             pc = pm.find(ModRuntimeTest1.class, oid);
             sm = getStateManager(pc, pm);
             assertNotNull(sm);
-            if (pm.getOptimistic())
+            if (pm.getOptimistic()) {
                 assertEquals(value, sm.getImplData(key));
-            else
+            } else {
                 assertNull(sm.getImplData(key));
+            }
             endTx(pm);
             endEm(pm);
         } finally {
@@ -181,9 +180,9 @@ public class TestStateManagerImplData extends BaseKernelTest {
             // test in transaction; re-lookup pc to be sure it enters the trans
             startTx(pm);
             pc = pm.find(ModRuntimeTest1.class, oid);
-            if (pm.getOptimistic())
+            if (pm.getOptimistic()) {
                 assertEquals(value, sm.getImplData(key));
-            else {
+            } else {
                 assertNull(sm.getImplData(key));
                 sm.setImplData(key, value);
             }

@@ -30,4 +30,3 @@ public interface AIntf {
 
     void setName(String name);
 }
-

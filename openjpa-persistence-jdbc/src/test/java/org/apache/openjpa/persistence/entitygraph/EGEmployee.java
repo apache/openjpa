@@ -39,14 +39,43 @@ public class EGEmployee {
     @ManyToOne
     private EGDepartment department;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-    public float getSalary() { return salary; }
-    public void setSalary(float salary) { this.salary = salary; }
-    public EGDepartment getDepartment() { return department; }
-    public void setDepartment(EGDepartment department) { this.department = department; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public float getSalary() {
+        return salary;
+    }
+
+    public void setSalary(float salary) {
+        this.salary = salary;
+    }
+
+    public EGDepartment getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(EGDepartment department) {
+        this.department = department;
+    }
 }

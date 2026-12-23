@@ -28,8 +28,7 @@ import org.apache.openjpa.kernel.exps.AggregateListener;
  *
  * @author Abe White
  */
-public interface JDBCAggregateListener
-    extends AggregateListener {
+public interface JDBCAggregateListener extends AggregateListener {
 
     /**
      * Append the SQL for this aggregate.
@@ -40,6 +39,5 @@ public interface JDBCAggregateListener
      * @param mapping the class mapping for the query's candidate class
      * @param store the store that owns the query
      */
-    void appendTo(SQLBuffer buf, FilterValue[] args,
-        ClassMapping mapping, JDBCStore store);
+    void appendTo(SQLBuffer buf, FilterValue[] args, ClassMapping mapping, JDBCStore store);
 }

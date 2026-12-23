@@ -56,18 +56,13 @@ class TestSequenceGenerator extends SingleEMFTestCase {
     private boolean enabled = true;
 
     @BeforeEach
-    public void setUp()
-        throws Exception {
-        setUp(NativeSequenceEntity.class,
-            NativeORMSequenceEntity.class,
-            CLEAR_TABLES);
+    public void setUp() throws Exception {
+        setUp(NativeSequenceEntity.class, NativeORMSequenceEntity.class, CLEAR_TABLES);
 
         // disable testcase for dictionaries which do not have a native sequence
         // query.
         try {
-            enabled =
-                ((JDBCConfiguration) emf.getConfiguration())
-                    .getDBDictionaryInstance().nextSequenceQuery != null;
+            enabled = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().nextSequenceQuery != null;
         } catch (Throwable t) {
             enabled = false;
         }
@@ -95,8 +90,7 @@ class TestSequenceGenerator extends SingleEMFTestCase {
             em.refresh(nse);
             // Validate the id is >= the initial value
             // Assert the sequence was created in the DB
-            assertTrue(sequenceExists(em, NativeSequenceEntity.SCHEMA_NAME,
-                NativeSequenceEntity.SEQ_NAME));
+            assertTrue(sequenceExists(em, NativeSequenceEntity.SCHEMA_NAME, NativeSequenceEntity.SEQ_NAME));
             // Assert the id is >= the initial value
             assertTrue(nse.getId() >= 10);
             em.close();
@@ -119,8 +113,7 @@ class TestSequenceGenerator extends SingleEMFTestCase {
             em.getTransaction().commit();
             em.refresh(nse);
             // Assert the sequence was created in the DB
-            assertTrue(sequenceExists(em, NativeORMSequenceEntity.SCHEMA_NAME,
-                NativeORMSequenceEntity.SEQ_NAME));
+            assertTrue(sequenceExists(em, NativeORMSequenceEntity.SCHEMA_NAME, NativeORMSequenceEntity.SEQ_NAME));
             // Assert the id is >= the initial value
             assertTrue(nse.getId() >= 2000);
             em.close();
@@ -131,19 +124,19 @@ class TestSequenceGenerator extends SingleEMFTestCase {
      * Method to verify a sequence was created for the given schema and
      * sequence name.
      */
-    private boolean sequenceExists(OpenJPAEntityManagerSPI em, String schema,
-        String sequence) {
+    private boolean sequenceExists(OpenJPAEntityManagerSPI em, String schema, String sequence) {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
-        Connection conn = (Connection)em.getConnection();
+        Connection conn = (Connection) em.getConnection();
         try {
             DatabaseMetaData dbmd = conn.getMetaData();
-            Sequence[] seqs = dict.getSequences(dbmd, conn.getCatalog(), schema,
-                    sequence, conn);
-            if (seqs != null && seqs.length == 1 &&
-                    seqs[0].getName().equalsIgnoreCase(sequence) &&
-                    seqs[0].getSchemaName().equalsIgnoreCase(schema))
+            Sequence[] seqs = dict.getSequences(dbmd, conn.getCatalog(), schema, sequence, conn);
+            if (seqs != null
+                    && seqs.length == 1
+                    && seqs[0].getName().equalsIgnoreCase(sequence)
+                    && seqs[0].getSchemaName().equalsIgnoreCase(schema)) {
                 return true;
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }

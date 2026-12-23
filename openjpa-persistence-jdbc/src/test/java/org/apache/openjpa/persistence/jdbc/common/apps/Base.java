@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class Base
-    implements Comparable {
+public class Base implements Comparable {
 
     private int baseField;
 
@@ -36,10 +35,12 @@ public class Base
 
     @Override
     public int compareTo(Object other) {
-        if (other == this)
+        if (other == this) {
             return 0;
-        if (other == null)
+        }
+        if (other == null) {
             return 1;
+        }
         return baseField - ((Base) other).baseField;
     }
 }

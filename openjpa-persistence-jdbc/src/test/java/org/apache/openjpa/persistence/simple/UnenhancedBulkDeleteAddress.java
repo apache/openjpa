@@ -30,8 +30,7 @@ public class UnenhancedBulkDeleteAddress {
 
     private int zip;
 
-    public UnenhancedBulkDeleteAddress() {
-    }
+    public UnenhancedBulkDeleteAddress() {}
 
     public UnenhancedBulkDeleteAddress(String city, int zip) {
         this.city = city;

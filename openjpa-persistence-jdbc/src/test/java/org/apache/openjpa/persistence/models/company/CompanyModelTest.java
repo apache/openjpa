@@ -46,11 +46,10 @@ import org.opentest4j.AssertionFailedError;
  *
  * @author  Marc Prud'hommeaux
  */
-public abstract class CompanyModelTest
-    extends SingleEMTestCase {
+public abstract class CompanyModelTest extends SingleEMTestCase {
 
-    private static Map<Class,Class> factoryClasses;
-    private Map<Class,Class> impls;
+    private static Map<Class, Class> factoryClasses;
+    private Map<Class, Class> impls;
 
     @BeforeEach
     public void setUp() {
@@ -98,11 +97,11 @@ public abstract class CompanyModelTest
     @Test
     void basicQueries() throws Exception {
         for (Class c : impls.values()) {
-            for (PropertyDescriptor pd :
-                Introspector.getBeanInfo(c).getPropertyDescriptors()) {
+            for (PropertyDescriptor pd : Introspector.getBeanInfo(c).getPropertyDescriptors()) {
 
-                if (pd.getWriteMethod() == null) // ignore read-only
+                if (pd.getWriteMethod() == null) { // ignore read-only
                     continue;
+                }
 
                 Set<String> queries = new TreeSet<>();
                 getBasicQueries(queries, pd, "x.");
@@ -121,26 +120,30 @@ public abstract class CompanyModelTest
         }
     }
 
-    void getBasicQueries(Set<String> queries, PropertyDescriptor pd,
-        String prefix) throws Exception {
+    void getBasicQueries(Set<String> queries, PropertyDescriptor pd, String prefix) throws Exception {
 
         // max level of field traversal: 3
         // ### if (prefix.split("\\.").length > 3)
-        if (prefix.split("\\.").length > 2)
+        if (prefix.split("\\.").length > 2) {
             return;
+        }
 
         Class type = pd.getPropertyType();
 
         String name = prefix + pd.getName();
 
-        if (!queries.add(name + " is not null"))
+        if (!queries.add(name + " is not null")) {
             return;
+        }
 
         queries.add(name + " is null");
 
-        if (type.isAssignableFrom(Number.class) || type == int.class ||
-            type == double.class || type == float.class ||
-            type == long.class || type == short.class) {
+        if (type.isAssignableFrom(Number.class)
+                || type == int.class
+                || type == double.class
+                || type == float.class
+                || type == long.class
+                || type == short.class) {
             queries.add(name + " = 0");
             queries.add(name + " <> 0");
             queries.add(name + " > 0");
@@ -174,15 +177,16 @@ public abstract class CompanyModelTest
 
         // relation is an entity ... add all the relations
         if (impls.containsKey(type) || impls.containsValue(type)) {
-            for (PropertyDescriptor desc :
-                Introspector.getBeanInfo(type).getPropertyDescriptors()) {
+            for (PropertyDescriptor desc : Introspector.getBeanInfo(type).getPropertyDescriptors()) {
 
-                if (desc.getWriteMethod() == null) // ignore read-only
+                if (desc.getWriteMethod() == null) { // ignore read-only
                     continue;
+                }
 
                 // prevent recursion
-                if (name.endsWith("." + desc.getName() + "."))
+                if (name.endsWith("." + desc.getName() + ".")) {
                     continue;
+                }
 
                 getBasicQueries(queries, desc, name + ".");
             }
@@ -201,8 +205,7 @@ public abstract class CompanyModelTest
             factoryClasses = impls;
             try {
                 final List<Exception> exceptions = new LinkedList<>();
-                XMLDecoder decoder = new XMLDecoder(CompanyModelTest.class.
-                    getResourceAsStream("companies.xml"));
+                XMLDecoder decoder = new XMLDecoder(CompanyModelTest.class.getResourceAsStream("companies.xml"));
                 decoder.setExceptionListener(new ExceptionListener() {
                     @Override
                     public void exceptionThrown(Exception e) {
@@ -249,41 +252,28 @@ public abstract class CompanyModelTest
         assertEquals(3, queryCount(impl(IFullTimeEmployee.class)));
         assertEquals(4, queryCount(impl(ICustomer.class)));
 
-        assertEquals(3, queryCount(impl(IAddress.class),
-            "where x.state = 'CA'"));
+        assertEquals(3, queryCount(impl(IAddress.class), "where x.state = 'CA'"));
 
-        assertEquals(1, queryCount(impl(ICompany.class),
-            "where size(x.employees) = 4"));
-        assertEquals(1, queryCount(impl(ICompany.class),
-            "where size(x.employees) = 0"));
+        assertEquals(1, queryCount(impl(ICompany.class), "where size(x.employees) = 4"));
+        assertEquals(1, queryCount(impl(ICompany.class), "where size(x.employees) = 0"));
 
-        assertEquals(2, queryCount(impl(ICustomer.class),
-            "where size(x.orders) = 1"));
+        assertEquals(2, queryCount(impl(ICustomer.class), "where size(x.orders) = 1"));
 
-        assertEquals(1, queryCount(impl(IProductOrder.class),
-            "where x.shippedDate is null"));
-        assertEquals(1, queryCount(impl(IProductOrder.class),
-            "where x.shippedDate is not null"));
+        assertEquals(1, queryCount(impl(IProductOrder.class), "where x.shippedDate is null"));
+        assertEquals(1, queryCount(impl(IProductOrder.class), "where x.shippedDate is not null"));
 
-        assertEquals(1, queryCount(impl(IEmployee.class),
-            "where x.manager is null"));
-        assertEquals(2, queryCount(impl(IEmployee.class),
-            "where x.manager.manager is null"));
-        assertEquals(1, queryCount(impl(IEmployee.class),
-            "where x.manager.manager.manager is null"));
+        assertEquals(1, queryCount(impl(IEmployee.class), "where x.manager is null"));
+        assertEquals(2, queryCount(impl(IEmployee.class), "where x.manager.manager is null"));
+        assertEquals(1, queryCount(impl(IEmployee.class), "where x.manager.manager.manager is null"));
 
-        assertEquals(2, queryCount(impl(IPerson.class),
-            "where x.firstName like ?1 and x.lastName like ?1", "M%"));
-        assertEquals(1, queryCount(impl(IPerson.class),
-            "where x.homeAddress.state = 'CA'"));
+        assertEquals(2, queryCount(impl(IPerson.class), "where x.firstName like ?1 and x.lastName like ?1", "M%"));
+        assertEquals(1, queryCount(impl(IPerson.class), "where x.homeAddress.state = 'CA'"));
     }
 
     /**
      * Factory method that is called from the serialized XML.
      */
-    public static Object create(Class intf)
-        throws InstantiationException, IllegalAccessException {
+    public static Object create(Class intf) throws InstantiationException, IllegalAccessException {
         return factoryClasses.get(intf).newInstance();
     }
 }
-

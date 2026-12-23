@@ -24,10 +24,10 @@ public class BlacklistClassResolver {
     private static final String MATCH_ANY = "*";
 
     public static final BlacklistClassResolver DEFAULT = new BlacklistClassResolver(
-        toArray(System.getProperty(
-            "openjpa.serialization.class.blacklist",
-            "org.codehaus.groovy.runtime.,org.apache.commons.collections4.functors.,org.apache.xalan")),
-        toArray(System.getProperty("openjpa.serialization.class.whitelist")));
+            toArray(System.getProperty(
+                    "openjpa.serialization.class.blacklist",
+                    "org.codehaus.groovy.runtime.,org.apache.commons.collections4.functors.,org.apache.xalan")),
+            toArray(System.getProperty("openjpa.serialization.class.whitelist")));
 
     private final boolean allWhite;
     private final boolean allBlack;
@@ -58,10 +58,10 @@ public class BlacklistClassResolver {
 
     private static String[] toArray(final String property) {
         return property == null
-            ? new String[] {}
-            : Stream.of(property.split(" *, *"))
-                .filter(item -> item != null && !item.isEmpty())
-                .toArray(String[]::new);
+                ? new String[] {}
+                : Stream.of(property.split(" *, *"))
+                        .filter(item -> item != null && !item.isEmpty())
+                        .toArray(String[]::new);
     }
 
     private static boolean contains(final String[] list, String name) {

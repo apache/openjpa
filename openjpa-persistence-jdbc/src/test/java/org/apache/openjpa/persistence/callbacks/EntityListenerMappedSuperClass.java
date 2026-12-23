@@ -24,6 +24,4 @@ import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
 @EntityListeners({ListenerImpl.class})
-public abstract class EntityListenerMappedSuperClass {
-
-}
+public abstract class EntityListenerMappedSuperClass {}

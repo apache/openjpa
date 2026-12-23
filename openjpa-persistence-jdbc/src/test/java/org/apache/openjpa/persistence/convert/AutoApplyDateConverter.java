@@ -27,8 +27,7 @@ import jakarta.persistence.Converter;
  * Auto-apply converter that stores a {@link Date} as its milliseconds.
  */
 @Converter(autoApply = true)
-public class AutoApplyDateConverter
-        implements AttributeConverter<Date, Long> {
+public class AutoApplyDateConverter implements AttributeConverter<Date, Long> {
 
     @Override
     public Long convertToDatabaseColumn(Date attribute) {

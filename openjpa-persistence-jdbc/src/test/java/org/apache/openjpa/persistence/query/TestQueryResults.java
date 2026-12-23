@@ -49,8 +49,7 @@ class TestQueryResults extends BaseQueryTest {
     void setUp() {
         deleteAll(RuntimeTest1.class);
 
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         em.persist(new RuntimeTest1("TestQueryResults1", 10));
         em.persist(new RuntimeTest1("TestQueryResults3", 10));
@@ -69,49 +68,46 @@ class TestQueryResults extends BaseQueryTest {
      */
     @Test
     void queryIteratorsReturnFalseForClosedQuery() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         OpenJPAQuery q = em.createQuery("SELECT o FROM RuntimeTest1 o");
         List c = q.getResultList();
         Iterator i = c.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         q.closeAll();
         endTx(em);
         endEm(em);
 
         // With ArrayList-backed results, iterators remain valid after
         // query close — this is correct JPA 3.2 behavior.
-        assertTrue(i.hasNext(), "ArrayList iterator should still have elements "
-            + "after query close");
+        assertTrue(i.hasNext(), "ArrayList iterator should still have elements " + "after query close");
     }
 
     @Test
     void queryIteratorsThrowExceptionForClosedQuery() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         OpenJPAQuery q = em.createQuery("SELECT o FROM RuntimeTest1 o");
         List c = q.getResultList();
         Iterator i = c.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         q.closeAll();
         endTx(em);
         endEm(em);
 
         // With ArrayList-backed results, next() still works after close.
-        assertNotNull(i.next(), "Iterator.next() should succeed on ArrayList "
-            + "snapshot after query close");
+        assertNotNull(i.next(), "Iterator.next() should succeed on ArrayList " + "snapshot after query close");
     }
 
     @Test
     void lazyQueryIteratorsReturnFalseForClosedem() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         String query = "SELECT o FROM RuntimeTest1 o";
@@ -120,21 +116,20 @@ class TestQueryResults extends BaseQueryTest {
         List c = q.getResultList();
 
         Iterator i = c.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         endTx(em);
         endEm(em);
 
         // With ArrayList-backed results (JPA 3.2), the iterator remains
         // valid even after the EM is closed since data is fully materialized.
-        assertTrue(i.hasNext(), "ArrayList iterator should still have elements "
-            + "after EM close");
+        assertTrue(i.hasNext(), "ArrayList iterator should still have elements " + "after EM close");
     }
 
     @Test
     void eagerQueryIteratorsWorkForClosedem() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         String query = "SELECT o FROM RuntimeTest1 o";
@@ -144,28 +139,29 @@ class TestQueryResults extends BaseQueryTest {
         List c = q.getResultList();
 
         Iterator i = c.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         endTx(em);
         endEm(em);
 
-        if (!i.hasNext())
+        if (!i.hasNext()) {
             fail("Eager result iterator obtained from Query should return "
-                + "true for hasNext() after em has been closed");
+                    + "true for hasNext() after em has been closed");
+        }
     }
 
     @Test
     void queryResultIsList() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         String query = "SELECT o FROM RuntimeTest1 o";
 
         Collection c = (Collection) em.createQuery(query).getResultList();
-        if (!(c instanceof List))
-            fail("Collection (" + c.getClass() + ") should have "
-                + "been a List instance");
+        if (!(c instanceof List)) {
+            fail("Collection (" + c.getClass() + ") should have " + "been a List instance");
+        }
 
         endTx(em);
         endEm(em);
@@ -173,8 +169,7 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void queryResultSizeIsCorrect() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         em.persist(new RuntimeTest2("TestQueryResults1", 10));
@@ -184,8 +179,7 @@ class TestQueryResults extends BaseQueryTest {
         em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        String query = "SELECT r FROM RuntimeTest2 r WHERE r.stringField = "
-            + "\'TestQueryResults1\'";
+        String query = "SELECT r FROM RuntimeTest2 r WHERE r.stringField = " + "\'TestQueryResults1\'";
         List c = em.createQuery(query).getResultList();
 
         assertEquals(1, c.size());
@@ -195,19 +189,19 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void extentIteratorsReturnFalseForClosedExtent() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         Extent extent = em.createExtent(RuntimeTest1.class, true);
 
         Iterator i = extent.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         extent.closeAll();
 
-        if (i.hasNext())
-            fail("Iterator obtained from Extent should return false "
-                + "for hasNext() after Extent has been closed");
+        if (i.hasNext()) {
+            fail("Iterator obtained from Extent should return false " + "for hasNext() after Extent has been closed");
+        }
 
         endTx(em);
         endEm(em);
@@ -215,21 +209,20 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void extentIteratorsThrowExceptionForClosedExtent() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         Extent extent = em.createExtent(RuntimeTest1.class, true);
 
         Iterator i = extent.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         extent.closeAll();
 
         try {
             i.next();
-            fail("Iterator.next() should have thrown Exception "
-                + "after Extent.closeAll() was called");
+            fail("Iterator.next() should have thrown Exception " + "after Extent.closeAll() was called");
         } catch (Exception e) {
             // this is a *good* thing.
         }
@@ -240,41 +233,37 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void extentIteratorsReturnFalseForClosedem() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         Extent extent = em.createExtent(RuntimeTest1.class, true);
         Iterator i = extent.iterator();
-        if (!(i.hasNext()))
+        if (!(i.hasNext())) {
             fail("Iterator should have had next()");
+        }
         endTx(em);
         endEm(em);
 
-        if (i.hasNext())
-            fail("Iterator obtained from Extent should return false "
-                + "for hasNext() after em has been closed");
+        if (i.hasNext()) {
+            fail("Iterator obtained from Extent should return false " + "for hasNext() after em has been closed");
+        }
     }
 
     @Test
     void uniqueReturnsSingleResult() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        String query = "SELECT DISTINCT r FROM RuntimeTest1 r WHERE "
-            + "r.stringField = \'TestQueryResults1\'";
+        String query = "SELECT DISTINCT r FROM RuntimeTest1 r WHERE " + "r.stringField = \'TestQueryResults1\'";
         Object obj = em.createQuery(query).getSingleResult();
 
         assertInstanceOf(RuntimeTest1.class, obj);
 
-        query = "SELECT DISTINCT r FROM RuntimeTest1 r WHERE r.stringField = "
-            + "\'xxxx\'";
+        query = "SELECT DISTINCT r FROM RuntimeTest1 r WHERE r.stringField = " + "\'xxxx\'";
         OpenJPAQuery q = em.createQuery(query);
         try {
             Object l = q.getSingleResult();
-            fail("Expected NoResultException since there is no RuntimeTest1 "
-                 + "instance with stringfield=xxxx");
+            fail("Expected NoResultException since there is no RuntimeTest1 " + "instance with stringfield=xxxx");
         } catch (NoResultException e) {
             // good
         }
@@ -286,8 +275,7 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void uniqueThrowsExceptionIfMultipleResults() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         String query = "SELECT DISTINCT r FROM RuntimeTest1 r";
         OpenJPAQuery q = em.createQuery(query);
@@ -295,8 +283,7 @@ class TestQueryResults extends BaseQueryTest {
         try {
             Object l = q.getSingleResult();
             fail("Unique query matched multiple results.");
-        }
-        catch (Exception jue) {
+        } catch (Exception jue) {
         }
         q.closeAll();
         endTx(em);
@@ -305,8 +292,7 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void impossibleRangeReturnsEmptyList() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         String query = "SELECT r FROM RuntimeTest1 r";
         OpenJPAQuery q = em.createQuery(query);
@@ -324,17 +310,16 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void impossibleUniqueRangeReturnsNull() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery("SELECT DISTINCT r FROM RuntimeTest1 r "
-            + "WHERE r.stringField = \'TestQueryResults1\'");
+        OpenJPAQuery q = em.createQuery(
+                "SELECT DISTINCT r FROM RuntimeTest1 r " + "WHERE r.stringField = \'TestQueryResults1\'");
         q.setFirstResult(2);
         q.setMaxResults(0);
         assertTrue(
-            q.getResultList().isEmpty(),
-            "resultlist is not null its size is: " + q.getResultList().size());
+                q.getResultList().isEmpty(),
+                "resultlist is not null its size is: " + q.getResultList().size());
         q.closeAll();
         endTx(em);
         endEm(em);
@@ -342,12 +327,11 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void singleResultUniqueRange() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery("SELECT DISTINCT r FROM RuntimeTest1 r "
-            + "WHERE r.stringField = \'TestQueryResults1\'");
+        OpenJPAQuery q = em.createQuery(
+                "SELECT DISTINCT r FROM RuntimeTest1 r " + "WHERE r.stringField = \'TestQueryResults1\'");
         q.setFirstResult(1);
         q.setMaxResults(1000000);
 
@@ -359,59 +343,54 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void multiResultUniqueRange() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT DISTINCT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT DISTINCT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setFirstResult(1);
         q.setMaxResults(2);
 
-        assertEquals("TestQueryResults2",
-            ((RuntimeTest1) q.getResultList().get(0)).getStringField());
+        assertEquals("TestQueryResults2", ((RuntimeTest1) q.getResultList().get(0)).getStringField());
         q.closeAll();
         endTx(em);
         endEm(em);
     }
 
     /* This test is being commented because it was supposed to be a converted
-     * test complementing the original JDO test which uses the setUnique()
-     * method available in JDO Query. OpenJPAQuery does not have such a method
-     * and hence this test does not make sense.
-      @Test void uniqueThrowsExceptionIfNonUniqueRange()
-     {
-         OpenJPAEntityManager em =
-             (OpenJPAEntityManager) currentEntityManager();
-         startTx(em);
+    * test complementing the original JDO test which uses the setUnique()
+    * method available in JDO Query. OpenJPAQuery does not have such a method
+    * and hence this test does not make sense.
+     @Test void uniqueThrowsExceptionIfNonUniqueRange()
+    {
+        OpenJPAEntityManager em =
+            (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-         OpenJPAQuery q = em.createQuery(
-            "SELECT DISTINCT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
-         q.setFirstResult(1);
-         q.setMaxResults(3);
+        OpenJPAQuery q = em.createQuery(
+           "SELECT DISTINCT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        q.setFirstResult(1);
+        q.setMaxResults(3);
 
-         try
-         {
-             q.getResultList();
-             fail("Unique allowed non-unique range.");
-         }
-         catch (Exception jue)
-         {
-         }
-         q.closeAll();
-         endTx(em);
-         endEm(em);
-     }
-     */
+        try
+        {
+            q.getResultList();
+            fail("Unique allowed non-unique range.");
+        }
+        catch (Exception jue)
+        {
+        }
+        q.closeAll();
+        endTx(em);
+        endEm(em);
+    }
+    */
     @Test
     void fullRange() {
         try {
-            OpenJPAEntityManager em =
-                (OpenJPAEntityManager) currentEntityManager();
+            OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
             startTx(em);
 
-            OpenJPAQuery q = em.createQuery(
-                "SELECT r FROM RuntimeTest1 ORDER BY r.stringField ASC");
+            OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 ORDER BY r.stringField ASC");
             q.setSubclasses(false);
             q.setFirstResult(0);
             Long l = Long.MAX_VALUE;
@@ -419,54 +398,48 @@ class TestQueryResults extends BaseQueryTest {
 
             List res = (List) q.getResultList();
             assertEquals(3, res.size());
-            for (int i = 0; i < res.size(); i++)
-                assertEquals("TestQueryResults" + (i * 2 + 1),
-                    ((RuntimeTest1) res.get(i)).getStringField());
+            for (int i = 0; i < res.size(); i++) {
+                assertEquals("TestQueryResults" + (i * 2 + 1), ((RuntimeTest1) res.get(i)).getStringField());
+            }
             q.closeAll();
             endTx(em);
             endEm(em);
-        }
-        catch (Exception uoe) {
-            //FIXME:AFAM -- Figure out JPA Equivalence of createExtent(class,
-            //false) ie how to restrict the query result to the base entity and
-            //not the subclasses
+        } catch (Exception uoe) {
+            // FIXME:AFAM -- Figure out JPA Equivalence of createExtent(class,
+            // false) ie how to restrict the query result to the base entity and
+            // not the subclasses
         }
     }
 
     @Test
     void fullRangeSubs() {
         try {
-            OpenJPAEntityManager em =
-                (OpenJPAEntityManager) currentEntityManager();
+            OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
             startTx(em);
 
-            OpenJPAQuery q = em.createQuery(
-                "SELECT r FROM RuntimeTest1 ORDER BY r.stringField ASC");
+            OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 ORDER BY r.stringField ASC");
             q.setFirstResult(0);
             Long l = Long.MAX_VALUE;
             q.setMaxResults(l.intValue());
 
             List res = (List) q.getResultList();
             assertEquals(6, res.size());
-            for (int i = 0; i < res.size(); i++)
-                assertEquals("TestQueryResults" + (i + 1),
-                    ((RuntimeTest1) res.get(i)).getStringField());
+            for (int i = 0; i < res.size(); i++) {
+                assertEquals("TestQueryResults" + (i + 1), ((RuntimeTest1) res.get(i)).getStringField());
+            }
             q.closeAll();
             endTx(em);
             endEm(em);
-        }
-        catch (Exception uoe) {
+        } catch (Exception uoe) {
         }
     }
 
     @Test
     void beginRange() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setSubclasses(false);
         for (int i = 0; i < 4; i++) {
             q.setFirstResult(i);
@@ -477,12 +450,12 @@ class TestQueryResults extends BaseQueryTest {
             int idx = 0;
 
             // try both random acess and iteration
-            for (int j = 0; j < res.size(); j++)
-                assertEquals("TestQueryResults" + (j * 2 + 1 + i * 2),
-                    (((RuntimeTest1) res.get(j)).getStringField()));
-            for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-                assertEquals("TestQueryResults" + (idx * 2 + 1 + i * 2),
-                    ((RuntimeTest1) itr.next()).getStringField());
+            for (int j = 0; j < res.size(); j++) {
+                assertEquals("TestQueryResults" + (j * 2 + 1 + i * 2), (((RuntimeTest1) res.get(j)).getStringField()));
+            }
+            for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+                assertEquals("TestQueryResults" + (idx * 2 + 1 + i * 2), ((RuntimeTest1) itr.next()).getStringField());
+            }
         }
         q.closeAll();
         endTx(em);
@@ -491,12 +464,10 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void beginRangeSubs() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
 
         for (int i = 0; i < 7; i++) {
             q.setFirstResult(i);
@@ -508,12 +479,12 @@ class TestQueryResults extends BaseQueryTest {
             int idx = 0;
 
             // try both random acess and iteration
-            for (int j = 0; j < res.size(); j++)
-                assertEquals("TestQueryResults" + (j + 1 + i),
-                    ((RuntimeTest1) res.get(j)).getStringField());
-            for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-                assertEquals("TestQueryResults" + (idx + 1 + i),
-                    ((RuntimeTest1) itr.next()).getStringField());
+            for (int j = 0; j < res.size(); j++) {
+                assertEquals("TestQueryResults" + (j + 1 + i), ((RuntimeTest1) res.get(j)).getStringField());
+            }
+            for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+                assertEquals("TestQueryResults" + (idx + 1 + i), ((RuntimeTest1) itr.next()).getStringField());
+            }
         }
         q.closeAll();
         endTx(em);
@@ -522,12 +493,10 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void endRange() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setSubclasses(false);
 
         for (int i = 0; i < 4; i++) {
@@ -539,12 +508,12 @@ class TestQueryResults extends BaseQueryTest {
             int idx = 0;
 
             // try both random acess and iteration
-            for (int j = 0; j < res.size(); j++)
-                assertEquals("TestQueryResults" + (j * 2 + 1),
-                    ((RuntimeTest1) res.get(j)).getStringField());
-            for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-                assertEquals("TestQueryResults" + (idx * 2 + 1),
-                    ((RuntimeTest1) itr.next()).getStringField());
+            for (int j = 0; j < res.size(); j++) {
+                assertEquals("TestQueryResults" + (j * 2 + 1), ((RuntimeTest1) res.get(j)).getStringField());
+            }
+            for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+                assertEquals("TestQueryResults" + (idx * 2 + 1), ((RuntimeTest1) itr.next()).getStringField());
+            }
         }
         q.closeAll();
         endTx(em);
@@ -553,12 +522,10 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void endRangeSubs() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
 
         for (int i = 0; i < 7; i++) {
             q.setFirstResult(0);
@@ -568,12 +535,12 @@ class TestQueryResults extends BaseQueryTest {
             int idx = 0;
 
             // try both random acess and iteration
-            for (int j = 0; j < res.size(); j++)
-                assertEquals("TestQueryResults" + (j + 1),
-                    ((RuntimeTest1) res.get(j)).getStringField());
-            for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-                assertEquals("TestQueryResults" + (idx + 1),
-                    ((RuntimeTest1) itr.next()).getStringField());
+            for (int j = 0; j < res.size(); j++) {
+                assertEquals("TestQueryResults" + (j + 1), ((RuntimeTest1) res.get(j)).getStringField());
+            }
+            for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+                assertEquals("TestQueryResults" + (idx + 1), ((RuntimeTest1) itr.next()).getStringField());
+            }
         }
         q.closeAll();
         endTx(em);
@@ -582,25 +549,23 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void midRange() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setSubclasses(false);
 
         q.setFirstResult(1);
         q.setMaxResults(3);
         List res = (List) q.getResultList();
         assertEquals(2, res.size());
-        for (int i = 0; i < res.size(); i++)
-            assertEquals("TestQueryResults" + (i * 2 + 1 + 2),
-                ((RuntimeTest1) res.get(i)).getStringField());
+        for (int i = 0; i < res.size(); i++) {
+            assertEquals("TestQueryResults" + (i * 2 + 1 + 2), ((RuntimeTest1) res.get(i)).getStringField());
+        }
         int idx = 0;
-        for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-            assertEquals("TestQueryResults" + (idx * 2 + 1 + 2),
-                ((RuntimeTest1) itr.next()).getStringField());
+        for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+            assertEquals("TestQueryResults" + (idx * 2 + 1 + 2), ((RuntimeTest1) itr.next()).getStringField());
+        }
         q.closeAll();
         endTx(em);
         endEm(em);
@@ -608,24 +573,22 @@ class TestQueryResults extends BaseQueryTest {
 
     @Test
     void midRangeSubs() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setFirstResult(1);
         q.setMaxResults(3);
 
         List res = (List) q.getResultList();
         assertEquals(3, res.size());
-        for (int i = 0; i < res.size(); i++)
-            assertEquals("TestQueryResults" + (i + 1 + 1),
-                ((RuntimeTest1) res.get(i)).getStringField());
+        for (int i = 0; i < res.size(); i++) {
+            assertEquals("TestQueryResults" + (i + 1 + 1), ((RuntimeTest1) res.get(i)).getStringField());
+        }
         int idx = 0;
-        for (Iterator itr = res.iterator(); itr.hasNext(); idx++)
-            assertEquals("TestQueryResults" + (idx + 1 + 1),
-                ((RuntimeTest1) itr.next()).getStringField());
+        for (Iterator itr = res.iterator(); itr.hasNext(); idx++) {
+            assertEquals("TestQueryResults" + (idx + 1 + 1), ((RuntimeTest1) itr.next()).getStringField());
+        }
         q.closeAll();
         endTx(em);
         endEm(em);
@@ -635,12 +598,10 @@ class TestQueryResults extends BaseQueryTest {
     void pessimisticOrderedRange() {
         // test to make sure whatever machinations we do to get a range doesn't
         // interfere with FOR UPDATE
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
-        OpenJPAQuery q = em.createQuery(
-            "SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT r FROM RuntimeTest1 r ORDER BY r.stringField ASC");
         q.setSubclasses(false);
         q.setFirstResult(0);
         q.setMaxResults(2);
@@ -649,13 +610,10 @@ class TestQueryResults extends BaseQueryTest {
 
         List res = (List) q.getResultList();
         assertEquals(2, res.size());
-        assertEquals("TestQueryResults1",
-            ((RuntimeTest1) res.get(0)).getStringField());
-        assertEquals("TestQueryResults3",
-            ((RuntimeTest1) res.get(1)).getStringField());
+        assertEquals("TestQueryResults1", ((RuntimeTest1) res.get(0)).getStringField());
+        assertEquals("TestQueryResults3", ((RuntimeTest1) res.get(1)).getStringField());
         q.closeAll();
         endTx(em);
         endEm(em);
     }
 }
-

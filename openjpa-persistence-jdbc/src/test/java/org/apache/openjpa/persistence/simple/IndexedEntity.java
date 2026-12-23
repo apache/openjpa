@@ -27,10 +27,12 @@ import jakarta.persistence.Table;
  * Entity with @Index using ASC/DESC sort directions in columnList.
  */
 @Entity
-@Table(name = "INDEXED_ENTITY", indexes = {
-    @Index(name = "IDX_VAL_DESC", columnList = "svalue DESC"),
-    @Index(name = "IDX_MULTI", columnList = "svalue ASC, svalue2 DESC")
-})
+@Table(
+        name = "INDEXED_ENTITY",
+        indexes = {
+            @Index(name = "IDX_VAL_DESC", columnList = "svalue DESC"),
+            @Index(name = "IDX_MULTI", columnList = "svalue ASC, svalue2 DESC")
+        })
 public class IndexedEntity {
 
     @Id

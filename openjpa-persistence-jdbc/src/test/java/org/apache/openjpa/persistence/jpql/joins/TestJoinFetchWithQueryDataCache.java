@@ -33,7 +33,6 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
 
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -45,11 +44,22 @@ class TestJoinFetchWithQueryDataCache extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, Employee.class, Department.class, "openjpa.QueryCompilationCache", "all",
-            "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm", "openjpa.QueryCache", "true"
-            // This is a hack to work around using em.detach(...) w/ a 1.0 p.xml
-            , "openjpa.Compatibility", "CopyOnDetach=false"
-            );
+        super.setUp(
+                DROP_TABLES,
+                Employee.class,
+                Department.class,
+                "openjpa.QueryCompilationCache",
+                "all",
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.QueryCache",
+                "true"
+                // This is a hack to work around using em.detach(...) w/ a 1.0 p.xml
+                ,
+                "openjpa.Compatibility",
+                "CopyOnDetach=false");
 
         em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -81,7 +91,8 @@ class TestJoinFetchWithQueryDataCache extends SQLListenerTestCase {
     @Test
     void jpqlNoFetch() {
         EntityManager em = emf.createEntityManager();
-        List<Department> ds = em.createQuery("SELECT DISTINCT d FROM Department d WHERE d.deptno = 10").getResultList();
+        List<Department> ds = em.createQuery("SELECT DISTINCT d FROM Department d WHERE d.deptno = 10")
+                .getResultList();
         em.clear();
         assertEquals(1, ds.size());
         for (Department x : ds) {
@@ -95,8 +106,8 @@ class TestJoinFetchWithQueryDataCache extends SQLListenerTestCase {
     @Test
     void jpqlOneFetch() {
         EntityManager em = emf.createEntityManager();
-        List<Department> ds =
-            em.createQuery("SELECT DISTINCT d FROM Department d LEFT JOIN FETCH d.employee2s " + "WHERE d.deptno = 10")
+        List<Department> ds = em.createQuery(
+                        "SELECT DISTINCT d FROM Department d LEFT JOIN FETCH d.employee2s " + "WHERE d.deptno = 10")
                 .getResultList();
         em.clear();
         assertEquals(1, ds.size());
@@ -112,10 +123,9 @@ class TestJoinFetchWithQueryDataCache extends SQLListenerTestCase {
     @Test
     void jpqlTwoFetch() {
         EntityManager em = emf.createEntityManager();
-        List<Department> ds =
-            em.createQuery(
-                "SELECT DISTINCT d FROM Department d LEFT JOIN FETCH d.employees " + "LEFT JOIN FETCH d.employee2s "
-                    + "WHERE d.deptno = 10").getResultList();
+        List<Department> ds = em.createQuery("SELECT DISTINCT d FROM Department d LEFT JOIN FETCH d.employees "
+                        + "LEFT JOIN FETCH d.employee2s " + "WHERE d.deptno = 10")
+                .getResultList();
         em.clear();
         assertEquals(1, ds.size());
         for (Department x : ds) {

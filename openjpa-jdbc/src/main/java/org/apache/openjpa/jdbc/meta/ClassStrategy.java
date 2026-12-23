@@ -35,8 +35,7 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
  * @author Abe White
  * @since 0.4.0
  */
-public interface ClassStrategy
-    extends Strategy {
+public interface ClassStrategy extends Strategy {
 
     /**
      * Set the class mapping using this strategy. This will be called before
@@ -75,16 +74,16 @@ public interface ClassStrategy
      * the given <code>base</code> mapping.
      * The given state manager may be null if selecting multiple instances.
      */
-    boolean supportsEagerSelect(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch);
+    boolean supportsEagerSelect(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch);
 
     /**
      * Implement this method to customize obtaining a result containing all
      * instances of this class. Return null for standard loading.
      */
-    ResultObjectProvider customLoad(JDBCStore store, boolean subclasses,
-        JDBCFetchConfiguration fetch, long startIdx, long endIdx)
-        throws SQLException;
+    ResultObjectProvider customLoad(
+            JDBCStore store, boolean subclasses, JDBCFetchConfiguration fetch, long startIdx, long endIdx)
+            throws SQLException;
 
     /**
      * Implement this method to load the state of a given object, without
@@ -100,16 +99,14 @@ public interface ClassStrategy
      * subclasses); initialization looks like this: <code>
      * sm.initialize (pcClass, state)</code>
      */
-    boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        PCState state, JDBCFetchConfiguration fetch)
-        throws SQLException, ClassNotFoundException;
+    boolean customLoad(OpenJPAStateManager sm, JDBCStore store, PCState state, JDBCFetchConfiguration fetch)
+            throws SQLException, ClassNotFoundException;
 
     /**
      * Implement this method to customize loading from a {@link Result}
      * into an instance. Return true if this mapping handles the
      * load; false if normal loading should proceed after calling this method.
      */
-    boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result result)
-        throws SQLException;
+    boolean customLoad(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result result)
+            throws SQLException;
 }

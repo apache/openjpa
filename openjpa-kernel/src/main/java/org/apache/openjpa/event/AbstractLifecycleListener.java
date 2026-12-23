@@ -25,14 +25,12 @@ package org.apache.openjpa.event;
  * @author Steve Kim
  * @author Abe White
  */
-public abstract class AbstractLifecycleListener
-    implements LifecycleListener {
+public abstract class AbstractLifecycleListener implements LifecycleListener {
 
     /**
      * Should be implemented to handle the specific lifecycle event.
      */
-    protected void eventOccurred(LifecycleEvent event) {
-    }
+    protected void eventOccurred(LifecycleEvent event) {}
 
     @Override
     public void beforePersist(LifecycleEvent event) {

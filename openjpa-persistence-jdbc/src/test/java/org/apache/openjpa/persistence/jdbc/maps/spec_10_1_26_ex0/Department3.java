@@ -29,16 +29,15 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T6D3")
+@Table(name = "T6D3")
 public class Department3 {
 
     @Id
     int deptId;
 
-    @OneToMany(mappedBy="department", fetch=FetchType.EAGER)
-    @MapKey(name="name")
-    Map<EmployeeName3, Employee3> emps =
-        new HashMap<>();
+    @OneToMany(mappedBy = "department", fetch = FetchType.EAGER)
+    @MapKey(name = "name")
+    Map<EmployeeName3, Employee3> emps = new HashMap<>();
 
     public int getDeptId() {
         return deptId;

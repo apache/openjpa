@@ -41,8 +41,7 @@ class TestNoCascadeOneToManyMerge extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(SimpleA.class, SimpleRef.class, SimpleB.class, SimpleC.class,
-                CLEAR_TABLES);
+        setUp(SimpleA.class, SimpleRef.class, SimpleB.class, SimpleC.class, CLEAR_TABLES);
         createEntities();
     }
 
@@ -89,8 +88,8 @@ class TestNoCascadeOneToManyMerge extends SingleEMFTestCase {
         b.addC(c);
 
         em.getTransaction().begin();
-        a = em.merge (a);
-        em.getTransaction().commit ();
+        a = em.merge(a);
+        em.getTransaction().commit();
         em.close();
 
         assertEquals(2, a.getBs().size());
@@ -107,7 +106,7 @@ class TestNoCascadeOneToManyMerge extends SingleEMFTestCase {
         SimpleA a = em.find(SimpleA.class, a_id);
         assertNotNull(a);
         assertEquals(1, a.getBs().size());
-        em.close(); //detach a
+        em.close(); // detach a
 
         SimpleB b = new SimpleB();
         b.setName("b2");

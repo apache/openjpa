@@ -50,7 +50,7 @@ class CompoundSelections {
      */
     static <X> FillStrategy<X> getFillStrategy(Selection<X> s) {
         if (s instanceof CompoundSelectionImpl) {
-            return ((CompoundSelectionImpl<X>)s).getFillStrategy();
+            return ((CompoundSelectionImpl<X>) s).getFillStrategy();
         } else {
             return new FillStrategy.Assign<>();
         }
@@ -63,10 +63,10 @@ class CompoundSelections {
     private abstract static class CompoundSelectionImpl<X> extends SelectionImpl<X> implements CompoundSelection<X> {
         private final List<Selection<?>> _args;
 
-        public CompoundSelectionImpl(Class<X> cls, Selection<?>...args) {
+        public CompoundSelectionImpl(Class<X> cls, Selection<?>... args) {
             super(cls);
-//            assertNoCompoundSelection(args);
-            _args = args == null ? (List<Selection<?>>)Collections.EMPTY_LIST : Arrays.asList(args);
+            //            assertNoCompoundSelection(args);
+            _args = args == null ? (List<Selection<?>>) Collections.EMPTY_LIST : Arrays.asList(args);
         }
 
         @Override
@@ -85,9 +85,10 @@ class CompoundSelections {
             return Expressions.returnCopy(_args);
         }
 
-        void assertNoCompoundSelection(Selection<?>...args) {
-            if (args == null)
+        void assertNoCompoundSelection(Selection<?>... args) {
+            if (args == null) {
                 return;
+            }
             for (Selection<?> s : args) {
                 if (s.isCompoundSelection() && !(s.getClass() == NewInstance.class)) {
                     throw new IllegalArgumentException("compound selection " + s + " can not be nested in " + this);
@@ -115,9 +116,10 @@ class CompoundSelections {
         public StringBuilder asValue(AliasContext q) {
             StringBuilder buffer = new StringBuilder();
             for (int i = 0; i < _args.size(); i++) {
-                buffer.append((((CriteriaExpression)_args.get(i)).asValue(q)));
-                if (i+1 != _args.size())
+                buffer.append((((CriteriaExpression) _args.get(i)).asValue(q)));
+                if (i + 1 != _args.size()) {
                     buffer.append(", ");
+                }
             }
             return buffer;
         }
@@ -126,9 +128,10 @@ class CompoundSelections {
         public StringBuilder asProjection(AliasContext q) {
             StringBuilder buffer = new StringBuilder();
             for (int i = 0; i < _args.size(); i++) {
-                buffer.append((((CriteriaExpression)_args.get(i)).asProjection(q)));
-                if (i+1 != _args.size())
+                buffer.append((((CriteriaExpression) _args.get(i)).asProjection(q)));
+                if (i + 1 != _args.size()) {
                     buffer.append(", ");
+                }
             }
             return buffer;
         }
@@ -160,6 +163,7 @@ class CompoundSelections {
      */
     static class NewInstance<X> extends CompoundSelectionImpl<X> {
         private transient FillStrategy.NewInstance<X> strategy;
+
         public NewInstance(Class<X> cls, Selection<?>... selections) {
             super(cls, selections);
             strategy = new FillStrategy.NewInstance<>(findConstructor(cls, selections));
@@ -167,8 +171,8 @@ class CompoundSelections {
 
         private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
             in.defaultReadObject();
-            strategy = new FillStrategy.NewInstance<>(findConstructor(getJavaType(),
-                getCompoundSelectionItems().toArray(new Selection<?>[0])));
+            strategy = new FillStrategy.NewInstance<>(
+                    findConstructor(getJavaType(), getCompoundSelectionItems().toArray(new Selection<?>[0])));
         }
 
         @Override
@@ -186,15 +190,19 @@ class CompoundSelections {
             try {
                 return cls.getConstructor(types);
             } catch (NoSuchMethodException e) {
-                throw new IllegalArgumentException(_loc.get("select-no-ctor", cls,
-                    types == null ? "[]" : Arrays.toString(types)).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get("select-no-ctor", cls, types == null ? "[]" : Arrays.toString(types))
+                                .getMessage());
             }
         }
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return new StringBuilder("NEW ").append(getJavaType().getName()).append("(")
-               .append(super.asValue(q)).append(")");
+            return new StringBuilder("NEW ")
+                    .append(getJavaType().getName())
+                    .append("(")
+                    .append(super.asValue(q))
+                    .append(")");
         }
     }
 
@@ -232,20 +240,20 @@ class CompoundSelections {
             FillStrategy<?> strategy = null;
             if (jakarta.persistence.Tuple.class.isAssignableFrom(resultClass)) {
                 TupleFactory factory = new TupleFactory(terms.toArray(new TupleElement[terms.size()]));
-                strategy = new FillStrategy.Factory<>(factory,  TupleImpl.PUT);
-           } else if (resultClass == Object.class) {
-               if (terms.size() > 1) {
-                   resultClass = Object[].class;
-                   strategy = new FillStrategy.Array<>(Object[].class);
-               } else {
-                   strategy = new FillStrategy.Assign();
-               }
-           } else {
-               strategy = resultClass.isArray()
+                strategy = new FillStrategy.Factory<>(factory, TupleImpl.PUT);
+            } else if (resultClass == Object.class) {
+                if (terms.size() > 1) {
+                    resultClass = Object[].class;
+                    strategy = new FillStrategy.Array<>(Object[].class);
+                } else {
+                    strategy = new FillStrategy.Assign();
+                }
+            } else {
+                strategy = resultClass.isArray()
                         ? new FillStrategy.Array(resultClass)
                         : new FillStrategy.NewInstance(resultClass);
-           }
-            return (FillStrategy<T>)strategy;
+            }
+            return (FillStrategy<T>) strategy;
         }
     }
 }

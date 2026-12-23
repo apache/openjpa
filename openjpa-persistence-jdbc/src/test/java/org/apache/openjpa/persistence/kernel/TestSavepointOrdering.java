@@ -72,17 +72,17 @@ public class TestSavepointOrdering extends BaseKernelTest {
 
     public void doCleanUpTest(boolean commit) {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName());
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName());
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
         startTx(pm);
         pm.setSavepoint("test");
         pm.setSavepoint("test2");
-        if (commit)
+        if (commit) {
             endTx(pm);
-        else
+        } else {
             rollbackTx(pm);
+        }
         assertFlags("test", RELEASED, USER | ROLLBACK);
         assertFlags("test2", RELEASED, USER | ROLLBACK);
         endEm(pm);
@@ -100,8 +100,7 @@ public class TestSavepointOrdering extends BaseKernelTest {
 
     private void doOrderingTest(boolean rollback) {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName());
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName());
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
         startTx(pm);
@@ -111,10 +110,11 @@ public class TestSavepointOrdering extends BaseKernelTest {
         pm.setSavepoint("test2");
         pm.setSavepoint("after");
         pm.setSavepoint("after2");
-        if (rollback)
+        if (rollback) {
             pm.rollbackToSavepoint("test2");
-        else
+        } else {
             pm.releaseSavepoint("test2");
+        }
 
         assertFlags("before", 0, RELEASED | ROLLBACK);
         assertFlags("before2", 0, RELEASED | ROLLBACK);
@@ -122,23 +122,26 @@ public class TestSavepointOrdering extends BaseKernelTest {
         assertFlags("after", RELEASED, USER);
         assertFlags("after2", RELEASED, USER);
 
-        if (rollback)
+        if (rollback) {
             assertFlags("test2", ROLLBACK, 0);
-        else
+        } else {
             assertFlags("test2", RELEASED | USER, 0);
+        }
 
         pm.setSavepoint("after3");
-        if (rollback)
+        if (rollback) {
             pm.rollbackToSavepoint("test");
-        else
+        } else {
             pm.releaseSavepoint("test");
+        }
 
         assertFlags("before", 0, RELEASED | ROLLBACK);
         assertFlags("before2", 0, RELEASED | ROLLBACK);
-        if (rollback)
+        if (rollback) {
             assertFlags("test", ROLLBACK, 0);
-        else
+        } else {
             assertFlags("test", RELEASED | USER, 0);
+        }
         assertFlags("after3", RELEASED, USER);
         rollbackTx(pm);
         endEm(pm);
@@ -147,8 +150,7 @@ public class TestSavepointOrdering extends BaseKernelTest {
     @Test
     void disallowFlush() {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName() + "(AllowFlush=false)");
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName() + "(AllowFlush=false)");
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
         startTx(pm);
@@ -166,8 +168,7 @@ public class TestSavepointOrdering extends BaseKernelTest {
     @Test
     void disallowFlush2() {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName() + "(AllowFlush=false)");
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName() + "(AllowFlush=false)");
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
@@ -186,17 +187,18 @@ public class TestSavepointOrdering extends BaseKernelTest {
     @Test
     void allowFlush() {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName() + "(AllowFlush=true)");
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName() + "(AllowFlush=true)");
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         startTx(pm);
         pm.persist(new RuntimeTest1());
         pm.setSavepoint("a");
-        Assertions.assertDoesNotThrow(() -> {
-            pm.flush();
-        }, "allows flush.");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    pm.flush();
+                },
+                "allows flush.");
         rollbackTx(pm);
         endEm(pm);
     }
@@ -204,17 +206,18 @@ public class TestSavepointOrdering extends BaseKernelTest {
     @Test
     void allowFlush2() {
         Map<String, String> props = new HashMap<>();
-        props.put("openjpa.SavepointManager",
-            TrackingSavepointManager.class.getName() + "(AllowFlush=true)");
+        props.put("openjpa.SavepointManager", TrackingSavepointManager.class.getName() + "(AllowFlush=true)");
         OpenJPAEntityManagerFactory pmf = getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         startTx(pm);
         pm.persist(new RuntimeTest1());
         pm.flush();
-        Assertions.assertDoesNotThrow(() -> {
-            pm.setSavepoint("a");
-        }, "allows flush.");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    pm.setSavepoint("a");
+                },
+                "allows flush.");
         rollbackTx(pm);
         endEm(pm);
     }
@@ -245,7 +248,6 @@ public class TestSavepointOrdering extends BaseKernelTest {
 
     private static class TrackingSavepoint extends OpenJPASavepoint {
 
-
         private static final long serialVersionUID = 1L;
         int flags = 0;
 
@@ -255,20 +257,23 @@ public class TestSavepointOrdering extends BaseKernelTest {
 
         @Override
         public Collection rollback(Collection previous) {
-            if ((flags & (ROLLBACK | RELEASED)) != 0)
+            if ((flags & (ROLLBACK | RELEASED)) != 0) {
                 fail("already used");
+            }
             flags |= ROLLBACK;
             return super.rollback(previous);
         }
 
         @Override
         public void release(boolean user) {
-            if ((flags & (ROLLBACK | RELEASED)) != 0)
+            if ((flags & (ROLLBACK | RELEASED)) != 0) {
                 fail("already used");
+            }
             flags |= RELEASED;
             if (user) {
-                if ((flags & USER) != 0)
+                if ((flags & USER) != 0) {
                     fail("already released");
+                }
                 flags |= USER;
             }
 

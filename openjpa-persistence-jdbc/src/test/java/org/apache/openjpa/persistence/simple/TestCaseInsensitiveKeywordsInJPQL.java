@@ -52,13 +52,11 @@ class TestCaseInsensitiveKeywordsInJPQL extends SingleEMFTestCase {
 
         em.flush();
 
-        Query q = em.createQuery(
-            "select count(o) from AllFieldTypes o where o.booleanField = TrUe");
+        Query q = em.createQuery("select count(o) from AllFieldTypes o where o.booleanField = TrUe");
         Number n = (Number) q.getSingleResult();
         assertEquals(1, n.intValue());
 
-        q = em.createQuery("select count(o) from AllFieldTypes o "
-            + "where o.booleanField = falSe");
+        q = em.createQuery("select count(o) from AllFieldTypes o " + "where o.booleanField = falSe");
         n = (Number) q.getSingleResult();
         assertEquals(1, n.intValue());
 

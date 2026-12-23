@@ -31,8 +31,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  * events and callbacks.
  *
  */
-public class ValidatingLifecycleEventManager extends LifecycleEventManager
-    implements Configurable {
+public class ValidatingLifecycleEventManager extends LifecycleEventManager implements Configurable {
 
     private static final long serialVersionUID = 1L;
     private OpenJPAConfiguration _conf = null;
@@ -52,7 +51,7 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
      */
     @Override
     public void endConfiguration() {
-        _validator = (Validator)_conf.getValidatorInstance();
+        _validator = (Validator) _conf.getValidatorInstance();
     }
 
     /* (non-Javadoc)
@@ -62,7 +61,7 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
     @Override
     public void setConfiguration(Configuration conf) {
         if (conf instanceof OpenJPAConfiguration) {
-            _conf = (OpenJPAConfiguration)conf;
+            _conf = (OpenJPAConfiguration) conf;
         }
     }
 
@@ -70,16 +69,14 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
      * @see org.apache.openjpa.lib.conf.Configurable#startConfiguration()
      */
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public boolean hasUpdateListeners(Object source, ClassMetaData meta) {
         if (_validator == null) {
             return super.hasUpdateListeners(source, meta);
         }
-        return _validator.validating(source, LifecycleEvent.BEFORE_UPDATE) ||
-            super.hasUpdateListeners(source, meta);
+        return _validator.validating(source, LifecycleEvent.BEFORE_UPDATE) || super.hasUpdateListeners(source, meta);
     }
 
     @Override
@@ -87,8 +84,7 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
         if (_validator == null) {
             return super.hasPersistListeners(source, meta);
         }
-        return _validator.validating(source, LifecycleEvent.BEFORE_PERSIST) ||
-            super.hasPersistListeners(source, meta);
+        return _validator.validating(source, LifecycleEvent.BEFORE_PERSIST) || super.hasPersistListeners(source, meta);
     }
 
     @Override
@@ -96,28 +92,26 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
         if (_validator == null) {
             return super.hasDeleteListeners(source, meta);
         }
-        return _validator.validating(source, LifecycleEvent.BEFORE_DELETE) ||
-            super.hasDeleteListeners(source, meta);
+        return _validator.validating(source, LifecycleEvent.BEFORE_DELETE) || super.hasDeleteListeners(source, meta);
     }
 
     @Override
-    public Exception[] fireEvent(Object source,
-        ClassMetaData meta, int type) {
+    public Exception[] fireEvent(Object source, ClassMetaData meta, int type) {
 
         return fireEvent(source, null, meta, type);
     }
 
     @Override
-    public Exception[] fireEvent(Object source, Object related,
-        ClassMetaData meta, int type) {
+    public Exception[] fireEvent(Object source, Object related, ClassMetaData meta, int type) {
 
         // Fire all pre-validation events and handlers.
         Exception[] evx = super.fireEvent(source, related, meta, type);
 
         // If there are exceptions and the event manager is marked fail fast
         // do not validate
-        if (evx != null && evx.length > 0 && isFailFast())
+        if (evx != null && evx.length > 0 && isFailFast()) {
             return evx;
+        }
 
         // If a validator is provided and the source object should be validated,
         // validate it and return any exceptions
@@ -127,13 +121,12 @@ public class ValidatingLifecycleEventManager extends LifecycleEventManager
                 if (evx == null || evx.length == 0) {
                     evx = new Exception[1];
                     evx[0] = vex;
-                }
-                else {
+                } else {
                     // resize the exception array and add the validation
                     // exception
-                    Exception[] vevx = new Exception[evx.length +1];
+                    Exception[] vevx = new Exception[evx.length + 1];
                     System.arraycopy(vevx, 0, evx, 0, evx.length);
-                    vevx[evx.length+1] = vex;
+                    vevx[evx.length + 1] = vex;
                     evx = vevx;
                 }
             }

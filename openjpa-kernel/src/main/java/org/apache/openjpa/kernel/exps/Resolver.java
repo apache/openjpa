@@ -50,7 +50,7 @@ public interface Resolver {
     /**
      * Return the OpenJPA configuration.
      */
-    OpenJPAConfiguration getConfiguration ();
+    OpenJPAConfiguration getConfiguration();
 
     /**
      * The {@link QueryContext} for which this resolver was created

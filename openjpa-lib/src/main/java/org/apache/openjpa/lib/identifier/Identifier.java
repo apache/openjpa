@@ -24,6 +24,8 @@ package org.apache.openjpa.lib.identifier;
 public interface Identifier extends Comparable<Identifier>, Cloneable {
 
     String getName();
+
     void setName(String name);
+
     int length();
 }

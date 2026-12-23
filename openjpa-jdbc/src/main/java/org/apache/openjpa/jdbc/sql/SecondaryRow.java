@@ -33,8 +33,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public class SecondaryRow
-    extends RowImpl {
+public class SecondaryRow extends RowImpl {
 
     private OpenJPAStateManager[] _fks = null;
     private ColumnIO[] _fkIO = null;
@@ -53,37 +52,33 @@ public class SecondaryRow
     }
 
     @Override
-    public void setForeignKey(ForeignKey fk, OpenJPAStateManager sm)
-        throws SQLException {
+    public void setForeignKey(ForeignKey fk, OpenJPAStateManager sm) throws SQLException {
         setForeignKey(fk, null, sm);
     }
 
     @Override
-    public void setForeignKey(ForeignKey fk, ColumnIO io,
-        OpenJPAStateManager sm)
-        throws SQLException {
+    public void setForeignKey(ForeignKey fk, ColumnIO io, OpenJPAStateManager sm) throws SQLException {
         if (!delayForeignKey(fk, sm)) {
             super.setForeignKey(fk, io, sm);
             return;
         }
 
         // force valid
-        if (canSetAny(io, fk.getColumns().length
-            + fk.getConstantColumns().length, false))
+        if (canSetAny(io, fk.getColumns().length + fk.getConstantColumns().length, false)) {
             setValid(true);
+        }
 
         // record foreig key for delayed flush
-        if (_fks == null)
+        if (_fks == null) {
             _fks = new OpenJPAStateManager[getTable().getForeignKeys().length];
+        }
         _fks[fk.getIndex()] = sm;
 
-        if (_fkIO != null)
+        if (_fkIO != null) {
             _fkIO[fk.getIndex()] = io;
-        else if (io != null
-            && ((getAction() == ACTION_INSERT
-            && !io.isAllInsertable(fk, false))
-            || (getAction() != ACTION_INSERT
-            && !io.isAllUpdatable(fk, false)))) {
+        } else if (io != null
+                && ((getAction() == ACTION_INSERT && !io.isAllInsertable(fk, false))
+                        || (getAction() != ACTION_INSERT && !io.isAllUpdatable(fk, false)))) {
             _fkIO = new ColumnIO[_fks.length];
             _fkIO[fk.getIndex()] = io;
         }
@@ -95,18 +90,18 @@ public class SecondaryRow
      * its values.
      */
     private boolean delayForeignKey(ForeignKey fk, OpenJPAStateManager sm) {
-        return fk.isPrimaryKeyAutoAssigned() && getAction() != ACTION_DELETE
-            && sm != null && sm.isNew() && !sm.isFlushed();
+        return fk.isPrimaryKeyAutoAssigned()
+                && getAction() != ACTION_DELETE
+                && sm != null
+                && sm.isNew()
+                && !sm.isFlushed();
     }
 
     @Override
-    public void setRelationId(Column col, OpenJPAStateManager sm,
-        RelationId rel)
-        throws SQLException {
-        if (sm == null || sm.getObjectId() != null || !sm.isNew()
-            || sm.isFlushed() || !isPrimaryKeyAutoAssigned(sm))
+    public void setRelationId(Column col, OpenJPAStateManager sm, RelationId rel) throws SQLException {
+        if (sm == null || sm.getObjectId() != null || !sm.isNew() || sm.isFlushed() || !isPrimaryKeyAutoAssigned(sm)) {
             super.setRelationId(col, sm, rel);
-        else {
+        } else {
             if (_rels == null) {
                 Column[] cols = getTable().getRelationIdColumns();
                 _rels = new OpenJPAStateManager[cols.length];
@@ -124,9 +119,11 @@ public class SecondaryRow
      */
     private int getRelationIdIndex(Column col) {
         Column[] cols = getTable().getRelationIdColumns();
-        for (int i = 0; i < cols.length; i++)
-            if (cols[i] == col)
+        for (int i = 0; i < cols.length; i++) {
+            if (cols[i] == col) {
                 return i;
+            }
+        }
         return -1;
     }
 
@@ -136,12 +133,15 @@ public class SecondaryRow
      */
     private static boolean isPrimaryKeyAutoAssigned(OpenJPAStateManager sm) {
         ClassMapping cls = (ClassMapping) sm.getMetaData();
-        while (cls.getJoinablePCSuperclassMapping() != null)
+        while (cls.getJoinablePCSuperclassMapping() != null) {
             cls = cls.getJoinablePCSuperclassMapping();
+        }
         Column[] cols = cls.getPrimaryKeyColumns();
-        for (Column col : cols)
-            if (col.isAutoAssigned())
+        for (Column col : cols) {
+            if (col.isAutoAssigned()) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -160,12 +160,13 @@ public class SecondaryRow
             }
             if (_rels != null) {
                 Column[] cols = getTable().getRelationIdColumns();
-                for (int i = 0; i < _rels.length; i++)
-                    if (_rels[i] != null)
+                for (int i = 0; i < _rels.length; i++) {
+                    if (_rels[i] != null) {
                         super.setRelationId(cols[i], _rels[i], _callbacks[i]);
+                    }
+                }
             }
-        }
-        catch (SQLException se) {
+        } catch (SQLException se) {
             throw SQLExceptions.getStore(se, dict);
         }
         return super.generateSQL(dict);
@@ -179,17 +180,19 @@ public class SecondaryRow
     @Override
     public void copyInto(RowImpl row, boolean whereOnly) {
         super.copyInto(row, whereOnly);
-        if (_fks == null || whereOnly || row.getAction() == ACTION_DELETE
-            || !(row instanceof SecondaryRow))
+        if (_fks == null || whereOnly || row.getAction() == ACTION_DELETE || !(row instanceof SecondaryRow)) {
             return;
+        }
 
         SecondaryRow srow = (SecondaryRow) row;
-        if (srow._fks == null)
+        if (srow._fks == null) {
             srow._fks = new OpenJPAStateManager[_fks.length];
+        }
         System.arraycopy(_fks, 0, srow._fks, 0, _fks.length);
         if (_fkIO != null) {
-            if (srow._fkIO == null)
+            if (srow._fkIO == null) {
                 srow._fkIO = new ColumnIO[_fkIO.length];
+            }
             System.arraycopy(_fkIO, 0, srow._fkIO, 0, _fkIO.length);
         }
     }

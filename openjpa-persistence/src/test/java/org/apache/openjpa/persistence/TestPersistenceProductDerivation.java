@@ -41,13 +41,12 @@ import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
 import org.apache.openjpa.lib.conf.ConfigurationProvider;
 import org.apache.openjpa.lib.encryption.EncryptionProvider;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestPersistenceProductDerivation {
-	private static final Logger logger = Logger.getLogger(TestPersistenceProductDerivation.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestPersistenceProductDerivation.class.getCanonicalName());
     private File sourceFile;
     private File targetFile;
 
@@ -60,26 +59,25 @@ class TestPersistenceProductDerivation {
 
         // openjpa-persistence/target/test-classes/resources/second-persistence/META-INF/persistence.xml
         sourceFile = new File(currentDir + File.separator
-            + "target" + File.separator + "test-classes"
-            + File.separator  + "second-persistence" + File.separator
-            + "META-INF" + File.separator + "persistence.xml");
+                + "target" + File.separator + "test-classes"
+                + File.separator + "second-persistence" + File.separator
+                + "META-INF" + File.separator + "persistence.xml");
 
         // openjpa-persistence/target/test-classes/
         //   TestPersistenceProductDerivation_generated_(time_stamp).jar
-        targetFile = new File(currentDir + File.separator + "target" +
-            File.separator + "test-classes" + File.separator +
-            "TestPersistenceProductDerivation_generated_" +
-            System.currentTimeMillis() + ".jar");
+        targetFile = new File(currentDir + File.separator + "target" + File.separator
+                + "test-classes" + File.separator + "TestPersistenceProductDerivation_generated_"
+                + System.currentTimeMillis()
+                + ".jar");
 
         targetFile.deleteOnExit();
-        buildJar(sourceFile,targetFile);
+        buildJar(sourceFile, targetFile);
 
         // Hold a reference to the current classloader so we can cleanup
         // when we're done.
         originalLoader = Thread.currentThread().getContextClassLoader();
-        tempLoader = new TempUrlLoader(new URL[]{targetFile.toURI().toURL()}
-            ,originalLoader);
-        
+        tempLoader = new TempUrlLoader(new URL[] {targetFile.toURI().toURL()}, originalLoader);
+
         Thread.currentThread().setContextClassLoader(tempLoader);
     }
 
@@ -93,8 +91,8 @@ class TestPersistenceProductDerivation {
         // sometime in the future this problem will be fixed. For now it doesn't
         // really matter since we generate a new file every time.
         boolean deleted = targetFile.delete();
-        
-        if(!deleted){
+
+        if (!deleted) {
             logger.warning("The file " + targetFile + " wasn't deleted.");
         }
     }
@@ -108,8 +106,7 @@ class TestPersistenceProductDerivation {
     @Test
     void getAnchorsInResource() throws Exception {
 
-        List<String> expectedPUs = Arrays.asList(
-            new String[]{"pu_1","pu_2","pu_3"});
+        List<String> expectedPUs = Arrays.asList(new String[] {"pu_1", "pu_2", "pu_3"});
 
         PersistenceProductDerivation ppd = new PersistenceProductDerivation();
         List<String> actual = ppd.getAnchorsInResource("META-INF/persistence.xml");
@@ -127,9 +124,8 @@ class TestPersistenceProductDerivation {
         String encryptedPassword = "encrypted_password";
         ClassLoader loader = null;
 
-        ConfigurationProvider provider = ppd.load(
-                PersistenceProductDerivation.RSRC_DEFAULT,
-                "encryption_plugin_pu", loader);
+        ConfigurationProvider provider =
+                ppd.load(PersistenceProductDerivation.RSRC_DEFAULT, "encryption_plugin_pu", loader);
         provider.setInto(conf);
         EncryptionProvider ep = conf.getEncryptionProvider();
         assertNotNull(ep);
@@ -139,8 +135,7 @@ class TestPersistenceProductDerivation {
         conf.setConnectionPassword(encryptedPassword);
         // Validate that when we get the ConnectionPassword from configuration
         // that it is decrypted
-        assertEquals(TestEncryptionProvider.decryptedPassword, conf
-                .getConnectionPassword());
+        assertEquals(TestEncryptionProvider.decryptedPassword, conf.getConnectionPassword());
         // Validate that the EncryptionProvider is called with the 'encrypted'
         // password
         assertEquals(encryptedPassword, tep.getEncryptedPassword());
@@ -152,9 +147,8 @@ class TestPersistenceProductDerivation {
         OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
         ClassLoader loader = null;
 
-        ConfigurationProvider provider = ppd.load(
-                PersistenceProductDerivation.RSRC_DEFAULT,
-                "encryption_plugin_default_pu", loader);
+        ConfigurationProvider provider =
+                ppd.load(PersistenceProductDerivation.RSRC_DEFAULT, "encryption_plugin_default_pu", loader);
         provider.setInto(conf);
 
         assertNull(conf.getEncryptionProvider());
@@ -212,44 +206,43 @@ class TestPersistenceProductDerivation {
     @Test
     void excludeUnlistedClasses() throws Exception {
         PersistenceProductDerivation.ConfigurationParser cp =
-            new PersistenceProductDerivation.ConfigurationParser(new HashMap());
+                new PersistenceProductDerivation.ConfigurationParser(new HashMap());
 
-    List<URL> urls = getResourceURL("META-INF/persistence-2_0.xml");
-    assertNotNull(urls);
-    assertEquals(1, urls.size());
-    cp.parse(urls.get(0));
+        List<URL> urls = getResourceURL("META-INF/persistence-2_0.xml");
+        assertNotNull(urls);
+        assertEquals(1, urls.size());
+        cp.parse(urls.get(0));
 
-    List<PersistenceUnitInfoImpl> units = cp.getResults();
+        List<PersistenceUnitInfoImpl> units = cp.getResults();
 
-    int vfyCount = 0;
-    for (PersistenceUnitInfoImpl ppui : units) {
-        // Verify case where exclude-unlisted-classes was not specified
-        if ("exclude_not_specified".equals(ppui.getPersistenceUnitName())) {
-            vfyCount++;
-            assertTrue(ppui.excludeUnlistedClasses());
+        int vfyCount = 0;
+        for (PersistenceUnitInfoImpl ppui : units) {
+            // Verify case where exclude-unlisted-classes was not specified
+            if ("exclude_not_specified".equals(ppui.getPersistenceUnitName())) {
+                vfyCount++;
+                assertTrue(ppui.excludeUnlistedClasses());
+            }
+            // Verify case where exclude-unlisted-classes was specified, but
+            // is the default ie <exclude-unlisted-classes/>
+            if ("exclude_default".equals(ppui.getPersistenceUnitName())) {
+                vfyCount++;
+                assertTrue(ppui.excludeUnlistedClasses());
+            }
+            // Verify case where exclude-unlisted-classes was specified as
+            // true <exclude-unlisted-classes>true</exclude-unlisted-classes>
+            if ("exclude_true".equals(ppui.getPersistenceUnitName())) {
+                vfyCount++;
+                assertTrue(ppui.excludeUnlistedClasses());
+            }
+            // Verify case where exclude-unlisted-classes was specified as
+            // false <exclude-unlisted-classes>false</exclude-unlisted-classes>
+            if ("exclude_false".equals(ppui.getPersistenceUnitName())) {
+                vfyCount++;
+                assertFalse(ppui.excludeUnlistedClasses());
+            }
         }
-        // Verify case where exclude-unlisted-classes was specified, but
-        // is the default ie <exclude-unlisted-classes/>
-        if ("exclude_default".equals(ppui.getPersistenceUnitName())) {
-            vfyCount++;
-            assertTrue(ppui.excludeUnlistedClasses());
-        }
-        // Verify case where exclude-unlisted-classes was specified as
-        // true <exclude-unlisted-classes>true</exclude-unlisted-classes>
-        if ("exclude_true".equals(ppui.getPersistenceUnitName())) {
-            vfyCount++;
-            assertTrue(ppui.excludeUnlistedClasses());
-        }
-        // Verify case where exclude-unlisted-classes was specified as
-        // false <exclude-unlisted-classes>false</exclude-unlisted-classes>
-        if ("exclude_false".equals(ppui.getPersistenceUnitName())) {
-            vfyCount++;
-            assertFalse(ppui.excludeUnlistedClasses());
-        }
-    }
-    // Make sure all pu's were validated
-    assertEquals(4, vfyCount);
-
+        // Make sure all pu's were validated
+        assertEquals(4, vfyCount);
     }
 
     /*
@@ -259,7 +252,7 @@ class TestPersistenceProductDerivation {
     @Test
     void extensionElementsOfOtherNamespaceIgnored() throws Exception {
         PersistenceProductDerivation.ConfigurationParser cp =
-            new PersistenceProductDerivation.ConfigurationParser(new HashMap());
+                new PersistenceProductDerivation.ConfigurationParser(new HashMap());
 
         List<URL> urls = getResourceURL("META-INF/persistence-3_2-extension.xml");
         assertNotNull(urls);
@@ -272,42 +265,40 @@ class TestPersistenceProductDerivation {
         assertEquals("extension_elements", pui.getPersistenceUnitName());
         assertEquals(Collections.singletonList("com.example.jpa.Listed"), pui.getManagedClassNames());
         assertTrue(pui.excludeUnlistedClasses());
-        assertEquals(Collections.singletonList("com.example.jpa.StandardQualifier"),
-            pui.getQualifierAnnotationNames());
+        assertEquals(Collections.singletonList("com.example.jpa.StandardQualifier"), pui.getQualifierAnnotationNames());
         assertEquals("com.example.jpa.StandardScope", pui.getScopeAnnotationName());
         assertTrue(pui.getMappingFileNames().isEmpty());
         assertFalse(pui.getProperties().containsKey("extension.key"));
     }
 
-    private static List<URL> getResourceURL(String rsrc)
-        throws IOException {
-	    Enumeration<URL> urls = null;
-	    ClassLoader cl = TestPersistenceProductDerivation.class.getClassLoader();
-	    urls = cl.getResources(rsrc);
-	    if (!urls.hasMoreElements()) {
-	        if (!rsrc.startsWith("META-INF"))
-	          urls = cl.getResources("META-INF/" + rsrc);
-	        if (!urls.hasMoreElements())
-	            return null;
-	    }
-    	return Collections.list(urls);
-	}
+    private static List<URL> getResourceURL(String rsrc) throws IOException {
+        Enumeration<URL> urls = null;
+        ClassLoader cl = TestPersistenceProductDerivation.class.getClassLoader();
+        urls = cl.getResources(rsrc);
+        if (!urls.hasMoreElements()) {
+            if (!rsrc.startsWith("META-INF")) {
+                urls = cl.getResources("META-INF/" + rsrc);
+            }
+            if (!urls.hasMoreElements()) {
+                return null;
+            }
+        }
+        return Collections.list(urls);
+    }
 
     private void buildJar(File sourceFile, File targetFile) throws Exception {
 
-        JarOutputStream out = new JarOutputStream(
-            new BufferedOutputStream(new FileOutputStream(targetFile)));
+        JarOutputStream out = new JarOutputStream(new BufferedOutputStream(new FileOutputStream(targetFile)));
 
-        BufferedInputStream in =
-            new BufferedInputStream(new FileInputStream(sourceFile));
+        BufferedInputStream in = new BufferedInputStream(new FileInputStream(sourceFile));
 
         out.putNextEntry(new JarEntry("META-INF/"));
         out.putNextEntry(new JarEntry("META-INF/persistence.xml"));
-        //write the xml to the jar
+        // write the xml to the jar
         byte[] buf = new byte[1024];
         int i;
         while ((i = in.read(buf)) != -1) {
-          out.write(buf, 0, i);
+            out.write(buf, 0, i);
         }
 
         out.close();
@@ -316,7 +307,7 @@ class TestPersistenceProductDerivation {
 
     class TempUrlLoader extends URLClassLoader {
         public TempUrlLoader(URL[] urls, ClassLoader parent) {
-            super(urls,parent);
+            super(urls, parent);
         }
     }
 

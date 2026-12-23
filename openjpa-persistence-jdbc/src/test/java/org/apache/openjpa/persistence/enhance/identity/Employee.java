@@ -25,9 +25,8 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="EMP_MBI")
+@Table(name = "EMP_MBI")
 @IdClass(EmpId.class)
 public class Employee {
     @Id
@@ -68,13 +67,17 @@ public class Employee {
     public boolean equals(Object o) {
         Employee e = (Employee) o;
         PhoneNumber p = e.getPhoneNumber();
-        if (p.getPhNumber() != phoneNumber.getPhNumber())
+        if (p.getPhNumber() != phoneNumber.getPhNumber()) {
             return false;
+        }
 
         return true;
     }
 
-    public enum EmpType { A1, A2, A3, A4 }
-
-
+    public enum EmpType {
+        A1,
+        A2,
+        A3,
+        A4
+    }
 }

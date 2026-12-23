@@ -37,451 +37,462 @@ import org.apache.openjpa.lib.util.Localizer;
  * @author Pinaki Poddar
  *
  */
-public class QueryDefinitionImpl extends ExpressionImpl
-    implements QueryDefinition, Expression  {
-	
+public class QueryDefinitionImpl extends ExpressionImpl implements QueryDefinition, Expression {
+
     private static final long serialVersionUID = 1L;
     private final QueryBuilderImpl _builder;
-	private List<AbstractDomainObject> _domains;
-	private List<PathExpression> _groupBys;
-	private List<OrderableItem> _orderBys;
-	private List<SelectItem>  _projections;
-	private boolean  _distinct;
-	private Predicate _where;
-	private Predicate _having;
+    private List<AbstractDomainObject> _domains;
+    private List<PathExpression> _groupBys;
+    private List<OrderableItem> _orderBys;
+    private List<SelectItem> _projections;
+    private boolean _distinct;
+    private Predicate _where;
+    private Predicate _having;
 
-	private static enum Visit {PROJECTION, EXPRESSION, JOINABLE}
+    private enum Visit {
+        PROJECTION,
+        EXPRESSION,
+        JOINABLE
+    }
 
-    protected static Localizer _loc =
-		Localizer.forPackage(QueryDefinitionImpl.class);
+    protected static Localizer _loc = Localizer.forPackage(QueryDefinitionImpl.class);
 
-	/**
-	 *
-	 * @param builder
-	 */
-	protected QueryDefinitionImpl(QueryBuilderImpl builder) {
-		_builder = builder;
-	}
+    /**
+     *
+     * @param builder
+     */
+    protected QueryDefinitionImpl(QueryBuilderImpl builder) {
+        _builder = builder;
+    }
 
-	/**
-	 * Root domain object has no parent, no path but a non-null Class.
-	 */
-	@Override
+    /**
+     * Root domain object has no parent, no path but a non-null Class.
+     */
+    @Override
     public DomainObject addRoot(Class cls) {
-		RootPath root = new RootPath(this, cls);
-		addDomain(root);
-		return root;
-	}
+        RootPath root = new RootPath(this, cls);
+        addDomain(root);
+        return root;
+    }
 
-	@Override
+    @Override
     public DomainObject addSubqueryRoot(PathExpression path) {
-		AbstractPath impl = (AbstractPath)path;
-		LinkedList<AbstractPath> paths = impl.split();
-		QueryDefinitionImpl owner = impl.getOwner();
-		int i = 0;
-		while (i < paths.size() && owner.hasDomain(paths.get(i))) {
-			i++;
-		}
+        AbstractPath impl = (AbstractPath) path;
+        LinkedList<AbstractPath> paths = impl.split();
+        QueryDefinitionImpl owner = impl.getOwner();
+        int i = 0;
+        while (i < paths.size() && owner.hasDomain(paths.get(i))) {
+            i++;
+        }
 
-		AbstractPath next = paths.get(i);
-		DomainObject newRoot = new NavigationPath(this,
-                next.getParent(), next.getLastSegment().toString());
-		addDomain((AbstractDomainObject)newRoot);
-		i++;
-		for (; i < paths.size(); i++) {
-			next = paths.get(i);
+        AbstractPath next = paths.get(i);
+        DomainObject newRoot =
+                new NavigationPath(this, next.getParent(), next.getLastSegment().toString());
+        addDomain((AbstractDomainObject) newRoot);
+        i++;
+        for (; i < paths.size(); i++) {
+            next = paths.get(i);
             newRoot = newRoot.join(next.getLastSegment().toString());
-		}
-		return newRoot;
-	}
+        }
+        return newRoot;
+    }
 
-	boolean hasDomain(PathExpression path) {
-		return _domains != null && _domains.contains(path);
-	}
+    boolean hasDomain(PathExpression path) {
+        return _domains != null && _domains.contains(path);
+    }
 
-	protected <T extends AbstractDomainObject> T addDomain(T path) {
-		if (_domains == null)
-			_domains = new ArrayList<>();
-		_domains.add(path);
-		return path;
-	}
+    protected <T extends AbstractDomainObject> T addDomain(T path) {
+        if (_domains == null) {
+            _domains = new ArrayList<>();
+        }
+        _domains.add(path);
+        return path;
+    }
 
-	@Override
+    @Override
     public Subquery all() {
-		return new AllExpression(this);
-	}
+        return new AllExpression(this);
+    }
 
-	@Override
+    @Override
     public Subquery any() {
-		return new AnyExpression(this);
-	}
+        return new AnyExpression(this);
+    }
 
-	@Override
+    @Override
     public Expression coalesce(Expression... exp) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression coalesce(String... exp) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression coalesce(Date... exp) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression coalesce(Calendar... exp) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression currentDate() {
-		return new CurrentTimeExpression(Date.class);
-	}
+        return new CurrentTimeExpression(Date.class);
+    }
 
-	@Override
+    @Override
     public Expression currentTime() {
-		return new CurrentTimeExpression(Time.class);
-	}
+        return new CurrentTimeExpression(Time.class);
+    }
 
-	@Override
+    @Override
     public Expression currentTimestamp() {
-		return new CurrentTimeExpression(Timestamp.class);
-	}
+        return new CurrentTimeExpression(Timestamp.class);
+    }
 
-	@Override
+    @Override
     public Predicate exists() {
-		return new ExistsExpression(this);
-	}
+        return new ExistsExpression(this);
+    }
 
-	@Override
+    @Override
     public CaseExpression generalCase() {
-		return new CaseExpressionImpl();
-	}
+        return new CaseExpressionImpl();
+    }
 
-	@Override
+    @Override
     public QueryDefinition groupBy(PathExpression... pathExprs) {
-		if (_groupBys == null) {
-			_groupBys = new ArrayList<>();
-		} else {
-			_groupBys.clear();
-		}
-		for (PathExpression e : pathExprs)
-			_groupBys.add(e);
-		return this;
-	}
+        if (_groupBys == null) {
+            _groupBys = new ArrayList<>();
+        } else {
+            _groupBys.clear();
+        }
+        for (PathExpression e : pathExprs) {
+            _groupBys.add(e);
+        }
+        return this;
+    }
 
-	@Override
+    @Override
     public QueryDefinition groupBy(List<PathExpression> pathExprList) {
-		if (_groupBys == null) {
-			_groupBys = new ArrayList<>();
-		} else {
-			_groupBys.clear();
-		}
-		for (PathExpression e : pathExprList)
-			_groupBys.add(e);
-		return this;
-	}
+        if (_groupBys == null) {
+            _groupBys = new ArrayList<>();
+        } else {
+            _groupBys.clear();
+        }
+        for (PathExpression e : pathExprList) {
+            _groupBys.add(e);
+        }
+        return this;
+    }
 
-	@Override
+    @Override
     public QueryDefinition having(Predicate predicate) {
-		_having = predicate;
-		return this;
-	}
+        _having = predicate;
+        return this;
+    }
 
-	@Override
+    @Override
     public Expression literal(String s) {
-		return new LiteralExpression(s);
-	}
+        return new LiteralExpression(s);
+    }
 
-	@Override
+    @Override
     public Expression literal(Number n) {
-		return new LiteralExpression(n);
-	}
+        return new LiteralExpression(n);
+    }
 
-	@Override
+    @Override
     public Expression literal(boolean b) {
-		return new LiteralExpression(b);
-	}
+        return new LiteralExpression(b);
+    }
 
-	@Override
+    @Override
     public Expression literal(Calendar c) {
-		return new LiteralExpression(c);
-	}
+        return new LiteralExpression(c);
+    }
 
-	@Override
+    @Override
     public Expression literal(Date d) {
-		return new LiteralExpression(d);
-	}
+        return new LiteralExpression(d);
+    }
 
-	@Override
+    @Override
     public Expression literal(char c) {
-		return new LiteralExpression(c);
-	}
+        return new LiteralExpression(c);
+    }
 
-	@Override
+    @Override
     public Expression literal(Class cls) {
-		return new LiteralExpression(cls);
-	}
+        return new LiteralExpression(cls);
+    }
 
-	@Override
+    @Override
     public Expression literal(Enum<?> e) {
-		return new LiteralExpression(e);
-	}
+        return new LiteralExpression(e);
+    }
 
-	@Override
+    @Override
     public Expression nullLiteral() {
-		return new LiteralExpression(null);
-	}
+        return new LiteralExpression(null);
+    }
 
-	@Override
+    @Override
     public SelectItem newInstance(Class cls, SelectItem... args) {
-		return new NewInstance(cls, args);
-	}
+        return new NewInstance(cls, args);
+    }
 
-	@Override
+    @Override
     public Expression nullif(Expression exp1, Expression exp2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(Number arg1, Number arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(String arg1, String arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(Date arg1, Date arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(Calendar arg1, Calendar arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(Class arg1, Class arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Expression nullif(Enum<?> arg1, Enum<?> arg2) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public QueryDefinition orderBy(OrderByItem... orderByItems) {
-		if (_orderBys == null)
-			_orderBys = new ArrayList<>();
-		else
-			_orderBys.clear();
-		for (OrderByItem i : orderByItems) {
-			if (i instanceof OrderableItem)
-				_orderBys.add((OrderableItem)i);
-			else
-                _orderBys.add(new OrderableItem((ExpressionImpl)i));
-		}
-		return this;
-	}
+        if (_orderBys == null) {
+            _orderBys = new ArrayList<>();
+        } else {
+            _orderBys.clear();
+        }
+        for (OrderByItem i : orderByItems) {
+            if (i instanceof OrderableItem) {
+                _orderBys.add((OrderableItem) i);
+            } else {
+                _orderBys.add(new OrderableItem((ExpressionImpl) i));
+            }
+        }
+        return this;
+    }
 
-	@Override
+    @Override
     public QueryDefinition orderBy(List<OrderByItem> orderByItemList) {
-		if (_orderBys == null)
-			_orderBys = new ArrayList<>();
-		else
-			_orderBys.clear();
-		for (OrderByItem i : orderByItemList) {
-			if (i instanceof OrderableItem)
-				_orderBys.add((OrderableItem)i);
-			else
-                _orderBys.add(new OrderableItem((ExpressionImpl)i, null));
-		}
-		return this;
-	}
+        if (_orderBys == null) {
+            _orderBys = new ArrayList<>();
+        } else {
+            _orderBys.clear();
+        }
+        for (OrderByItem i : orderByItemList) {
+            if (i instanceof OrderableItem) {
+                _orderBys.add((OrderableItem) i);
+            } else {
+                _orderBys.add(new OrderableItem((ExpressionImpl) i, null));
+            }
+        }
+        return this;
+    }
 
-	@Override
+    @Override
     public Expression param(String name) {
-		return new ParameterExpression(name);
-	}
+        return new ParameterExpression(name);
+    }
 
-	@Override
+    @Override
     public Predicate predicate(boolean b) {
-		return null;
-	}
+        return null;
+    }
 
-	@Override
+    @Override
     public QueryDefinition select(SelectItem... items) {
         return select(items == null ? null : Arrays.asList(items), false);
-	}
+    }
 
-	@Override
+    @Override
     public QueryDefinition select(List<SelectItem> items) {
-		return select(items, false);
-	}
+        return select(items, false);
+    }
 
-	@Override
+    @Override
     public QueryDefinition selectDistinct(SelectItem... items) {
         return select(items == null ? null : Arrays.asList(items), true);
-	}
+    }
 
-	@Override
+    @Override
     public QueryDefinition selectDistinct(List<SelectItem> items) {
-		return select(items, true);
-	}
+        return select(items, true);
+    }
 
     private QueryDefinition select(List<SelectItem> items, boolean isDistinct) {
-		if (_projections == null) {
-			_projections = new ArrayList<>();
-		} else {
-			_projections.clear();
-		}
-		_distinct = isDistinct;
-		for (SelectItem item : items)
-			_projections.add(item);
-		return this;
-	}
+        if (_projections == null) {
+            _projections = new ArrayList<>();
+        } else {
+            _projections.clear();
+        }
+        _distinct = isDistinct;
+        for (SelectItem item : items) {
+            _projections.add(item);
+        }
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Expression caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Number caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(String caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Date caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Calendar caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Class caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public CaseExpression simpleCase(Enum<?> caseOperand) {
-		return new CaseExpressionImpl(caseOperand);
-	}
+        return new CaseExpressionImpl(caseOperand);
+    }
 
-	@Override
+    @Override
     public Subquery some() {
-		return new SomeExpression(this);
-	}
+        return new SomeExpression(this);
+    }
 
-	@Override
+    @Override
     public QueryDefinition where(Predicate predicate) {
-		_where = predicate;
-		return this;
-	}
+        _where = predicate;
+        return this;
+    }
 
-	private List<SelectItem> getProjections() {
-		if (_projections == null) {
+    private List<SelectItem> getProjections() {
+        if (_projections == null) {
             List<SelectItem> defaultProjection = new ArrayList<>();
-			defaultProjection.add(_domains.get(0));
-			return defaultProjection;
-		}
-		return _projections;
-	}
+            defaultProjection.add(_domains.get(0));
+            return defaultProjection;
+        }
+        return _projections;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		ctx.push(this);
-		StringBuilder buffer = new StringBuilder();
-		registerDomains(ctx);
-		String select = _distinct ? "SELECT DISTINCT " : "SELECT ";
+    @Override
+    public String asExpression(AliasContext ctx) {
+        ctx.push(this);
+        StringBuilder buffer = new StringBuilder();
+        registerDomains(ctx);
+        String select = _distinct ? "SELECT DISTINCT " : "SELECT ";
         fillBuffer(select, buffer, ctx, getProjections(), Visit.PROJECTION);
-		fillBuffer(" FROM ", buffer, ctx, _domains, Visit.JOINABLE);
-		fillBuffer(" WHERE ", buffer, ctx, _where);
+        fillBuffer(" FROM ", buffer, ctx, _domains, Visit.JOINABLE);
+        fillBuffer(" WHERE ", buffer, ctx, _where);
         fillBuffer(" GROUP BY ", buffer, ctx, _groupBys, Visit.EXPRESSION);
-		fillBuffer(" HAVING ", buffer, ctx, _having);
+        fillBuffer(" HAVING ", buffer, ctx, _having);
         fillBuffer(" ORDER BY ", buffer, ctx, _orderBys, Visit.EXPRESSION);
 
-		return buffer.toString();
-	}
+        return buffer.toString();
+    }
 
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
-		return asExpression(ctx);
-	}
+        return asExpression(ctx);
+    }
 
-    public void fillBuffer(String header, StringBuilder buffer, AliasContext ctx,
-		List list, Visit visit) {
-		if (list == null || list.isEmpty())
-			return;
-		buffer.append(header);
-		for (int i = 0; i < list.size(); i++) {
-			Visitable v = (Visitable)list.get(i);
-			switch(visit) {
-			case PROJECTION : buffer.append(v.asProjection(ctx))
-                       .append(i != list.size()-1 ? ", " : " ");
-				break;
-			case EXPRESSION : buffer.append(v.asExpression(ctx))
-                        .append(i != list.size()-1 ? ", " : " ");
-				break;
-            case JOINABLE   : buffer.append(i > 0 && v instanceof RootPath ?
-                        ", " : " ").append(v.asJoinable(ctx));
-				break;
-			}
-		}
-	}
+    public void fillBuffer(String header, StringBuilder buffer, AliasContext ctx, List list, Visit visit) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        buffer.append(header);
+        for (int i = 0; i < list.size(); i++) {
+            Visitable v = (Visitable) list.get(i);
+            switch (visit) {
+                case PROJECTION:
+                    buffer.append(v.asProjection(ctx)).append(i != list.size() - 1 ? ", " : " ");
+                    break;
+                case EXPRESSION:
+                    buffer.append(v.asExpression(ctx)).append(i != list.size() - 1 ? ", " : " ");
+                    break;
+                case JOINABLE:
+                    buffer.append(i > 0 && v instanceof RootPath ? ", " : " ").append(v.asJoinable(ctx));
+                    break;
+            }
+        }
+    }
 
-    public void fillBuffer(String header, StringBuilder buffer, AliasContext ctx,
-			Predicate p) {
-		if (p == null)
-			return;
-		Visitable v = (Visitable)p;
-		buffer.append(header);
-		buffer.append(v.asExpression(ctx));
-	}
+    public void fillBuffer(String header, StringBuilder buffer, AliasContext ctx, Predicate p) {
+        if (p == null) {
+            return;
+        }
+        Visitable v = (Visitable) p;
+        buffer.append(header);
+        buffer.append(v.asExpression(ctx));
+    }
 
-	/**
+    /**
      * Registers each domain with an alias. Also set alias for order by items
-	 * that are projected.
-	 */
-	private void registerDomains(AliasContext ctx) {
-		if (_domains != null) {
-			Collections.sort(_domains, new DomainSorter());
-			for (AbstractDomainObject domain : _domains) {
-				ctx.setAlias(domain);
-			}
-		}
-		if (_orderBys != null) {
-			for (OrderableItem o : _orderBys) {
-				ExpressionImpl e = o.getExpression();
-                if (_projections != null && _projections.contains(e))
-					ctx.setAlias(e);
-			}
-		}
-	}
+     * that are projected.
+     */
+    private void registerDomains(AliasContext ctx) {
+        if (_domains != null) {
+            Collections.sort(_domains, new DomainSorter());
+            for (AbstractDomainObject domain : _domains) {
+                ctx.setAlias(domain);
+            }
+        }
+        if (_orderBys != null) {
+            for (OrderableItem o : _orderBys) {
+                ExpressionImpl e = o.getExpression();
+                if (_projections != null && _projections.contains(e)) {
+                    ctx.setAlias(e);
+                }
+            }
+        }
+    }
 
-	static class DomainSorter implements Comparator<AbstractDomainObject> {
-		static List<Class> _order = Arrays.asList(new Class[] {
-                RootPath.class, NavigationPath.class, OperatorPath.class,
-				JoinPath.class, FetchPath.class, } );
+    static class DomainSorter implements Comparator<AbstractDomainObject> {
+        static List<Class> _order = Arrays.asList(new Class[] {
+            RootPath.class, NavigationPath.class, OperatorPath.class, JoinPath.class, FetchPath.class,
+        });
 
         @Override
         public int compare(AbstractDomainObject a, AbstractDomainObject b) {
             return _order.indexOf(a.getClass()) - _order.indexOf(b.getClass());
-		}
-	}
+        }
+    }
 }

@@ -26,8 +26,7 @@ import java.util.StringTokenizer;
  *
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
-public abstract class AppIdSubA
-    extends AppIdSuper {
+public abstract class AppIdSubA extends AppIdSuper {
 
     private int pka;
     private String stringFieldA;
@@ -48,10 +47,8 @@ public abstract class AppIdSubA
         return this.stringFieldA;
     }
 
-    public static abstract class ID
-        extends AppIdSuper.ID {
+    public abstract static class ID extends AppIdSuper.ID {
 
-        
         private static final long serialVersionUID = 1L;
         public int pka;
 
@@ -71,8 +68,7 @@ public abstract class AppIdSubA
 
         @Override
         public boolean equals(Object other) {
-            return super.equals(other)
-                && ((ID) other).pka == pka;
+            return super.equals(other) && ((ID) other).pka == pka;
         }
 
         @Override

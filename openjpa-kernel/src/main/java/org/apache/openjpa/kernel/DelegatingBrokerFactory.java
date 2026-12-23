@@ -38,9 +38,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @since 0.4.0
  * @author Abe White
  */
-public class DelegatingBrokerFactory
-    implements BrokerFactory {
-
+public class DelegatingBrokerFactory implements BrokerFactory {
 
     private static final long serialVersionUID = 1L;
     private final BrokerFactory _factory;
@@ -57,13 +55,13 @@ public class DelegatingBrokerFactory
     /**
      * Constructor; supply delegate and exception translator.
      */
-    public DelegatingBrokerFactory(BrokerFactory factory,
-        RuntimeExceptionTranslator trans) {
+    public DelegatingBrokerFactory(BrokerFactory factory, RuntimeExceptionTranslator trans) {
         _factory = factory;
-        if (factory instanceof DelegatingBrokerFactory)
+        if (factory instanceof DelegatingBrokerFactory) {
             _del = (DelegatingBrokerFactory) factory;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -88,10 +86,12 @@ public class DelegatingBrokerFactory
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingBrokerFactory)
+        }
+        if (other instanceof DelegatingBrokerFactory) {
             other = ((DelegatingBrokerFactory) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -112,7 +112,7 @@ public class DelegatingBrokerFactory
     }
 
     @Override
-    public Map<String,Object> getProperties() {
+    public Map<String, Object> getProperties() {
         try {
             return _factory.getProperties();
         } catch (RuntimeException re) {
@@ -157,16 +157,21 @@ public class DelegatingBrokerFactory
     }
 
     @Override
-    public Broker newBroker(String user, String pass, boolean managed,
-        int connRetainMode, boolean findExisting) {
+    public Broker newBroker(String user, String pass, boolean managed, int connRetainMode, boolean findExisting) {
         return newBroker(user, pass, managed, connRetainMode, findExisting, "", "");
     }
+
     @Override
-    public Broker newBroker(String user, String pass, boolean managed,
-        int connRetainMode, boolean findExisting, String cfName, String cf2Name) {
+    public Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cfName,
+            String cf2Name) {
         try {
-            return _factory.newBroker(user, pass, managed, connRetainMode,
-                findExisting, cfName, cf2Name);
+            return _factory.newBroker(user, pass, managed, connRetainMode, findExisting, cfName, cf2Name);
         } catch (RuntimeException re) {
             throw translate(re);
         }

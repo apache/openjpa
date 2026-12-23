@@ -34,8 +34,15 @@ public class LongVersionEntity implements Serializable {
     @Version
     protected Long version;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public Long getVersion() { return version; }
-}
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+}

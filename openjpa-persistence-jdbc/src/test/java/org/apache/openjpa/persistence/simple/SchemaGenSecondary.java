@@ -32,11 +32,9 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "SCHEMAGENSIMPLE")
 @SecondaryTable(
-    name = "SCHEMAGENSIMPLE_SECOND",
-    pkJoinColumns = @PrimaryKeyJoinColumn(name = "SECONDARY_ID"),
-    foreignKey = @ForeignKey(
-        name = "MYCONSTRAINT",
-        value = ConstraintMode.CONSTRAINT))
+        name = "SCHEMAGENSIMPLE_SECOND",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "SECONDARY_ID"),
+        foreignKey = @ForeignKey(name = "MYCONSTRAINT", value = ConstraintMode.CONSTRAINT))
 public class SchemaGenSecondary implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -49,6 +47,11 @@ public class SchemaGenSecondary implements java.io.Serializable {
         this.simpleId = id;
     }
 
-    public int getSimpleId() { return simpleId; }
-    public void setSimpleId(int id) { this.simpleId = id; }
+    public int getSimpleId() {
+        return simpleId;
+    }
+
+    public void setSimpleId(int id) {
+        this.simpleId = id;
+    }
 }

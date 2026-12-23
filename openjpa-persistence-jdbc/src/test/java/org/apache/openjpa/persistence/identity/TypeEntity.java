@@ -31,10 +31,10 @@ import jakarta.persistence.Table;
 @Table(name = "test_type")
 public class TypeEntity {
 
-	@Id
-	private Long id;
+    @Id
+    private Long id;
 
-	private String code;
+    private String code;
 
-	// ...
+    // ...
 }

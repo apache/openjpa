@@ -51,13 +51,13 @@ import org.apache.openjpa.util.InternalException;
 public class PreparedSQLStoreQuery extends SQLStoreQuery {
     private static final long serialVersionUID = 1L;
     private PreparedQueryImpl _cached;
+
     public PreparedSQLStoreQuery(JDBCStore store) {
         super(store);
     }
 
     @Override
-    public Executor newDataStoreExecutor(ClassMetaData meta,
-        boolean subclasses) {
+    public Executor newDataStoreExecutor(ClassMetaData meta, boolean subclasses) {
         return new PreparedSQLExecutor(this, meta);
     }
 
@@ -66,7 +66,7 @@ public class PreparedSQLStoreQuery extends SQLStoreQuery {
         if (!(query instanceof PreparedQueryImpl)) {
             throw new InternalException(query.getClass() + " not recognized");
         }
-        _cached = (PreparedQueryImpl)query;
+        _cached = (PreparedQueryImpl) query;
         return true;
     }
 
@@ -107,7 +107,8 @@ public class PreparedSQLStoreQuery extends SQLStoreQuery {
 
             SQLBuffer buf = new SQLBuffer(dict).append(pq.getTargetQuery());
             Connection conn = store.getConnection();
-            JDBCFetchConfiguration fetch = (JDBCFetchConfiguration)q.getContext().getFetchConfiguration();
+            JDBCFetchConfiguration fetch =
+                    (JDBCFetchConfiguration) q.getContext().getFetchConfiguration();
 
             ResultObjectProvider rop;
             PreparedStatement stmnt = null;
@@ -127,25 +128,32 @@ public class PreparedSQLStoreQuery extends SQLStoreQuery {
 
                 if (getQueryExpressions()[0].projections.length > 0) {
                     ExpContext ctx = new ExpContext(store, params, fetch);
-                    QueryExpressionsState state = (QueryExpressionsState)getQueryExpressions()[0].state;
-                    rop = new PreparedProjectionResultObjectProvider(cachedSelect, getQueryExpressions(),
-                            new QueryExpressionsState[]{state}, ctx, res);
+                    QueryExpressionsState state = (QueryExpressionsState) getQueryExpressions()[0].state;
+                    rop = new PreparedProjectionResultObjectProvider(
+                            cachedSelect, getQueryExpressions(), new QueryExpressionsState[] {state}, ctx, res);
                 } else if (q.getContext().getCandidateType() != null) {
-                    rop = new PreparedResultObjectProvider(cachedSelect,
-                        (ClassMapping) _meta, store, fetch, res);
+                    rop = new PreparedResultObjectProvider(cachedSelect, (ClassMapping) _meta, store, fetch, res);
                 } else {
-                    rop = new SQLProjectionResultObjectProvider(store, fetch,
-                        (ResultSetResult)res, q.getContext().getResultType());
+                    rop = new SQLProjectionResultObjectProvider(
+                            store, fetch, (ResultSetResult) res, q.getContext().getResultType());
                 }
             } catch (SQLException se) {
-                if (stmnt != null)
-                    try { stmnt.close(); } catch (SQLException se2) {}
-                try { conn.close(); } catch (SQLException se2) {}
+                if (stmnt != null) {
+                    try {
+                        stmnt.close();
+                    } catch (SQLException se2) {
+                    }
+                }
+                try {
+                    conn.close();
+                } catch (SQLException se2) {
+                }
                 throw SQLExceptions.getStore(se, dict);
             }
 
-            if (range.start != 0 || range.end != Long.MAX_VALUE)
-                rop = new RangeResultObjectProvider(rop, range.start,range.end);
+            if (range.start != 0 || range.end != Long.MAX_VALUE) {
+                rop = new RangeResultObjectProvider(rop, range.start, range.end);
+            }
             return rop;
         }
 
@@ -161,8 +169,8 @@ public class PreparedSQLStoreQuery extends SQLStoreQuery {
         public synchronized Object[] toParameterArray(StoreQuery q, Map userParams) {
             Object[] array = new Object[userParams.size()];
 
-            Set<Map.Entry<Object,Object>> userSet = userParams.entrySet();
-            for (Map.Entry<Object,Object> userEntry : userSet) {
+            Set<Map.Entry<Object, Object>> userSet = userParams.entrySet();
+            for (Map.Entry<Object, Object> userEntry : userSet) {
                 int idx = (Integer) userEntry.getKey();
                 array[idx] = userEntry.getValue();
             }

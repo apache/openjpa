@@ -20,8 +20,7 @@ package org.apache.openjpa.persistence.proxy.entities;
 
 public interface IFixedAnnuity extends IAnnuity {
 
-	Double getRate();
+    Double getRate();
 
-	void setRate(Double rate);
-
+    void setRate(Double rate);
 }

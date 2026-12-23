@@ -21,7 +21,6 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-
 /**
  *	<p>Persistent type used in testing.</p>
  *
@@ -29,18 +28,14 @@ import jakarta.persistence.Entity;
  */
 @Entity
 @DiscriminatorValue("helppc4")
-public class HelperPC4 extends HelperPC3
-{
-	private int intField;
+public class HelperPC4 extends HelperPC3 {
+    private int intField;
 
-	public int getIntField ()
-	{
-		return this.intField;
-	}
+    public int getIntField() {
+        return this.intField;
+    }
 
-
-	public void setIntField (int intField)
-	{
-		this.intField = intField;
-	}
+    public void setIntField(int intField) {
+        this.intField = intField;
+    }
 }

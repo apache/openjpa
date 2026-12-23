@@ -29,8 +29,7 @@ public class BulkDeleteCompositeId implements Serializable {
     private long tenant;
     private long number;
 
-    public BulkDeleteCompositeId() {
-    }
+    public BulkDeleteCompositeId() {}
 
     public BulkDeleteCompositeId(long tenant, long number) {
         this.tenant = tenant;
@@ -55,10 +54,12 @@ public class BulkDeleteCompositeId implements Serializable {
 
     @Override
     public boolean equals(Object other) {
-        if (this == other)
+        if (this == other) {
             return true;
-        if (!(other instanceof BulkDeleteCompositeId))
+        }
+        if (!(other instanceof BulkDeleteCompositeId)) {
             return false;
+        }
         BulkDeleteCompositeId o = (BulkDeleteCompositeId) other;
         return tenant == o.tenant && number == o.number;
     }

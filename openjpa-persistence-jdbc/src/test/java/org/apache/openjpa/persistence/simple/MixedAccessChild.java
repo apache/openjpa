@@ -32,8 +32,7 @@ import jakarta.persistence.Table;
 public class MixedAccessChild extends MixedAccessBase {
     private float salary;
 
-    public MixedAccessChild() {
-    }
+    public MixedAccessChild() {}
 
     @Column(name = "SALARY")
     public float getSalary() {

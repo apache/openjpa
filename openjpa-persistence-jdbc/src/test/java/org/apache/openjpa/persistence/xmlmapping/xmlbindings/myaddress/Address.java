@@ -25,7 +25,6 @@
 // Generated on: 2006.10.04 at 03:08:16 PM PDT
 //
 
-
 package org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress;
 
 import java.util.ArrayList;
@@ -64,20 +63,19 @@ import jakarta.xml.bind.annotation.XmlType;
  * a <CODE>set</CODE> method for the street property. Otherwise
  * the proxying mechanism will not work - see OPENJPA-834.
  */
-
 @XmlRootElement
 @XmlAccessorType(XmlAccessType.FIELD)
-@XmlType(name = "Address", propOrder = {
-    "name",
-    "street",
-    "city"
-})
+@XmlType(
+        name = "Address",
+        propOrder = {"name", "street", "city"})
 public class Address {
 
     @XmlElement(name = "name")
     protected String name;
+
     @XmlElement(name = "street")
     protected List<String> street;
+
     @XmlElement(name = "city")
     protected String city;
 
@@ -168,9 +166,10 @@ public class Address {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append(this.name);
-        for (int i=0; i< this.getStreet().size(); i++)
-               sb.append("\n         "+this.getStreet().get(i));
-        sb.append("\n         "+this.getCity());
+        for (int i = 0; i < this.getStreet().size(); i++) {
+            sb.append("\n         " + this.getStreet().get(i));
+        }
+        sb.append("\n         " + this.getCity());
         return sb.toString();
     }
 }

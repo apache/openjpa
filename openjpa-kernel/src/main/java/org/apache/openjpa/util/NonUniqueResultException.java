@@ -27,10 +27,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @since 0.9.7
  * @author Marc Prud'hommeaux
  */
-public class NonUniqueResultException
-    extends InvalidStateException {
+public class NonUniqueResultException extends InvalidStateException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public NonUniqueResultException(Message msg) {
@@ -47,4 +45,3 @@ public class NonUniqueResultException
         return NON_UNIQUE_RESULT;
     }
 }
-

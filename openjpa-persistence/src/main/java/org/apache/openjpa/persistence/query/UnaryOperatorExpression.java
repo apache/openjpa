@@ -19,37 +19,37 @@
 package org.apache.openjpa.persistence.query;
 
 class UnaryOperatorExpression extends ExpressionImpl implements Aggregate {
-	
+
     private static final long serialVersionUID = 1L;
     protected final Expression _e;
-	protected final UnaryFunctionalOperator   _op;
+    protected final UnaryFunctionalOperator _op;
 
     public UnaryOperatorExpression(Expression e, UnaryFunctionalOperator op) {
-		_e = e;
-		_op = op;
-	}
+        _e = e;
+        _op = op;
+    }
 
-	public Expression getOperand() {
-		return _e;
-	}
+    public Expression getOperand() {
+        return _e;
+    }
 
-	public UnaryFunctionalOperator getOperator() {
-		return _op;
-	}
+    public UnaryFunctionalOperator getOperator() {
+        return _op;
+    }
 
-	@Override
+    @Override
     public Expression distinct() {
-		return new DistinctExpression(this);
-	}
+        return new DistinctExpression(this);
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		return _op + "(" + ((Visitable)_e).asExpression(ctx) + ")";
-	}
+        return _op + "(" + ((Visitable) _e).asExpression(ctx) + ")";
+    }
 
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
-		return _op + "(" + ((Visitable)_e).asProjection(ctx) + ")" +
-		    (ctx.hasAlias(this) ? " " + ctx.getAlias(this) : "");
-	}
+        return _op + "(" + ((Visitable) _e).asProjection(ctx) + ")"
+                + (ctx.hasAlias(this) ? " " + ctx.getAlias(this) : "");
+    }
 }

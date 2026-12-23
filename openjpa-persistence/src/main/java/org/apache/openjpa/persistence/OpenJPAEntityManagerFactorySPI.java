@@ -22,8 +22,7 @@ import java.util.Map;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 
-public interface OpenJPAEntityManagerFactorySPI
-    extends OpenJPAEntityManagerFactory {
+public interface OpenJPAEntityManagerFactorySPI extends OpenJPAEntityManagerFactory {
 
     /**
      * Register a listener for lifecycle-related events on the specified
@@ -34,14 +33,16 @@ public interface OpenJPAEntityManagerFactorySPI
      *
      * @since 0.3.3
      */
-    @Override void addLifecycleListener(Object listener, Class... classes);
+    @Override
+    void addLifecycleListener(Object listener, Class... classes);
 
     /**
      * Remove a listener for lifecycle-related events.
      *
      * @since 0.3.3
      */
-    @Override void removeLifecycleListener (Object listener);
+    @Override
+    void removeLifecycleListener(Object listener);
 
     /**
      * Register a listener for transaction-related events on the specified
@@ -51,21 +52,26 @@ public interface OpenJPAEntityManagerFactorySPI
      *
      * @since 1.0.0
      */
-    @Override void addTransactionListener(Object listener);
+    @Override
+    void addTransactionListener(Object listener);
 
     /**
      * Remove a listener for transaction-related events.
      *
      * @since 1.0.0
      */
-    @Override void removeTransactionListener (Object listener);
+    @Override
+    void removeTransactionListener(Object listener);
 
     /**
      * Return the configuration for this factory.
      */
-    @Override OpenJPAConfiguration getConfiguration();
+    @Override
+    OpenJPAConfiguration getConfiguration();
 
-    @Override OpenJPAEntityManagerSPI createEntityManager();
+    @Override
+    OpenJPAEntityManagerSPI createEntityManager();
 
-    @Override OpenJPAEntityManagerSPI createEntityManager(Map props);
+    @Override
+    OpenJPAEntityManagerSPI createEntityManager(Map props);
 }

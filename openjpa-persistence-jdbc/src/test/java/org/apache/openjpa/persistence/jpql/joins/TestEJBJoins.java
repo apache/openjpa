@@ -81,12 +81,9 @@ public class TestEJBJoins extends AbstractTestCase {
     @Test
     void innerJoin() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT distinct o.name from Student o JOIN " +
-            "o.course d WHERE d.name" +
-            "='Math 4'";
+        String query = "SELECT distinct o.name from Student o JOIN " + "o.course d WHERE d.name" + "='Math 4'";
 
-        List ls = (List) em.createQuery(query)
-            .getResultList();
+        List ls = (List) em.createQuery(query).getResultList();
 
         assertNotNull(ls);
 
@@ -99,11 +96,9 @@ public class TestEJBJoins extends AbstractTestCase {
     @Test
     void outerJoin() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT distinct s.name FROM Student " +
-            "s LEFT JOIN s.department d";
+        String query = "SELECT distinct s.name FROM Student " + "s LEFT JOIN s.department d";
 
-        List ls = (List) em.createQuery(query)
-            .getResultList();
+        List ls = (List) em.createQuery(query).getResultList();
 
         assertNotNull(ls);
         assertEquals(4, ls.size());
@@ -127,17 +122,13 @@ public class TestEJBJoins extends AbstractTestCase {
     @Test
     void fetchJoin2() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT s " +
-            "FROM Student s " +
-            "JOIN FETCH s.name d";
+        String query = "SELECT s " + "FROM Student s " + "JOIN FETCH s.name d";
 
         try {
             List ls = em.createQuery(query).getResultList();
-            fail("Not permitted to specify an id variable for entities ref." +
-                    " by the right side of fetch join");
-        }
-        catch (Exception e) {
-            //suppose to throw an exception..should not pass
+            fail("Not permitted to specify an id variable for entities ref." + " by the right side of fetch join");
+        } catch (Exception e) {
+            // suppose to throw an exception..should not pass
         }
 
         endEm(em);
@@ -147,8 +138,8 @@ public class TestEJBJoins extends AbstractTestCase {
     void leftOuterJoin() {
         EntityManager em = currentEntityManager();
 
-        String ljoin = "SELECT DISTINCT s.name FROM Student s " +
-                "LEFT OUTER JOIN s.department d WHERE d.name = 'CompSci2'";
+        String ljoin =
+                "SELECT DISTINCT s.name FROM Student s " + "LEFT OUTER JOIN s.department d WHERE d.name = 'CompSci2'";
 
         List ls = em.createQuery(ljoin).getResultList();
 
@@ -165,11 +156,9 @@ public class TestEJBJoins extends AbstractTestCase {
     void innerJoinFetch() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT s FROM Student " +
-            "s JOIN FETCH s.department";
+        String query = "SELECT s FROM Student " + "s JOIN FETCH s.department";
 
-        List ls = (List) em.createQuery(query)
-            .getResultList();
+        List ls = (List) em.createQuery(query).getResultList();
 
         assertNotNull(ls);
         assertEquals(2, ls.size());
@@ -181,11 +170,9 @@ public class TestEJBJoins extends AbstractTestCase {
     void leftJoinFetch() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT s FROM Student " +
-            "s LEFT JOIN FETCH s.department";
+        String query = "SELECT s FROM Student " + "s LEFT JOIN FETCH s.department";
 
-        List ls = (List) em.createQuery(query)
-            .getResultList();
+        List ls = (List) em.createQuery(query).getResultList();
 
         assertNotNull(ls);
         assertEquals(4, ls.size());

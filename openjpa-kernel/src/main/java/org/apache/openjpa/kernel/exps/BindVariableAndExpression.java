@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class BindVariableAndExpression
-    extends AndExpression {
+class BindVariableAndExpression extends AndExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -45,8 +43,7 @@ class BindVariableAndExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         // execute the tree for every element in the variable's collection;
         // the variable is aliased to the current element before each
         // iteration so that variable paths within the tree can
@@ -54,29 +51,30 @@ class BindVariableAndExpression
         // value of the collection
 
         // if the collection is empty it cannot contain any variable
-        BindVariableExpression bind = (BindVariableExpression)
-            getExpression1();
-        Collection vals = bind.getVariableValues(candidate, orig, ctx,
-            params);
-        if (vals == null || vals.isEmpty())
+        BindVariableExpression bind = (BindVariableExpression) getExpression1();
+        Collection vals = bind.getVariableValues(candidate, orig, ctx, params);
+        if (vals == null || vals.isEmpty()) {
             return false;
+        }
 
         // the subtree is true if true for any variable in the collection
         BoundVariable var = bind.getVariable();
         for (Object val : vals) {
-            if (!var.setValue(val))
+            if (!var.setValue(val)) {
                 continue;
-            if (getExpression2().evaluate(candidate, orig, ctx, params))
+            }
+            if (getExpression2().evaluate(candidate, orig, ctx, params)) {
                 return true;
+            }
         }
         return false;
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
-        if (candidates == null || candidates.isEmpty())
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
+        if (candidates == null || candidates.isEmpty()) {
             return false;
+        }
         Object obj = candidates.iterator().next();
         return eval(obj, obj, ctx, params);
     }

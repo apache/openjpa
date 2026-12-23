@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import java.util.HashSet;
 import java.util.Set;
 
-public class MultiC
-    extends MultiB {
+public class MultiC extends MultiB {
 
     private String cString0;
     private String cString1;

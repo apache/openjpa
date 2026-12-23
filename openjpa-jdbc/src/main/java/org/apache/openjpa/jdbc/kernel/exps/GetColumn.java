@@ -37,16 +37,13 @@ import org.apache.openjpa.util.UserException;
  * </code>
  *
  */
-public class GetColumn
-    implements JDBCFilterListener {
+public class GetColumn implements JDBCFilterListener {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String TAG = "getColumn";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (GetColumn.class);
+    private static final Localizer _loc = Localizer.forPackage(GetColumn.class);
 
     @Override
     public String getTag() {
@@ -64,18 +61,19 @@ public class GetColumn
     }
 
     @Override
-    public Object evaluate(Object target, Class targetClass, Object[] args,
-        Class[] argClasses, Object candidate, StoreContext ctx) {
+    public Object evaluate(
+            Object target, Class targetClass, Object[] args, Class[] argClasses, Object candidate, StoreContext ctx) {
         throw new UnsupportedException(_loc.get("no-in-mem", TAG));
     }
 
     @Override
-    public void appendTo(SQLBuffer buf, FilterValue target,
-        FilterValue[] args, ClassMapping type, JDBCStore store) {
-        if (!args[0].isConstant())
+    public void appendTo(SQLBuffer buf, FilterValue target, FilterValue[] args, ClassMapping type, JDBCStore store) {
+        if (!args[0].isConstant()) {
             throw new UserException(_loc.get("const-only", TAG));
-        if (!target.isPath())
+        }
+        if (!target.isPath()) {
             throw new UserException(_loc.get("path-only", TAG));
+        }
 
         // alias the column using the target's context, so that the
         // correct relation path to the target is used

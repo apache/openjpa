@@ -54,12 +54,10 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
     public void setUp() {
         setUp(BidiParent.class, BidiChild.class);
 
-
         // If using an Oracle DB, use sql92 syntax in order to get a correct
         // comparison of SQL.  This may not work on Oracle JDBC drivers
         // prior to 10.x
-        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         if (dict instanceof OracleDictionary) {
             dict.setJoinSyntax("sql92");
         }
@@ -85,10 +83,11 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
                 em.persist(oneManyChild);
             }
 
-            if (i == 1)
+            if (i == 1) {
                 id1 = parent.getId();
-            else
+            } else {
                 id2 = parent.getId();
+            }
         }
 
         em.getTransaction().commit();
@@ -108,10 +107,10 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         assertEquals("parent1", parent.getName());
         assertEquals(3, parent.getOneToManyChildren().size());
         for (int i = 0; i < 3; i++) {
-            assertEquals("oneToManyChild1::" + (i + 1),
-                parent.getOneToManyChildren().get(i).getName());
-            assertEquals(parent,
-                parent.getOneToManyChildren().get(i).getOneToManyParent());
+            assertEquals(
+                    "oneToManyChild1::" + (i + 1),
+                    parent.getOneToManyChildren().get(i).getName());
+            assertEquals(parent, parent.getOneToManyChildren().get(i).getOneToManyParent());
         }
         assertEquals(1, sql.size());
         em.close();
@@ -140,8 +139,7 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o "
-            + "ORDER BY o.name ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o " + "ORDER BY o.name ASC");
         q.getFetchPlan().addField(BidiParent.class, "oneToManyChildren");
         q.getFetchPlan().addField(BidiChild.class, "oneToManyParent");
         List<BidiParent> res = (List<BidiParent>) q.getResultList();
@@ -154,10 +152,11 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
             assertEquals("parent" + (i + 1), res.get(i).getName());
             assertEquals(3, res.get(i).getOneToManyChildren().size());
             for (int j = 0; j < 3; j++) {
-                assertEquals("oneToManyChild" + (i + 1) + "::" + (j + 1),
-                    res.get(i).getOneToManyChildren().get(j).getName());
-                assertEquals(res.get(i), res.get(i).getOneToManyChildren().
-                    get(j).getOneToManyParent());
+                assertEquals(
+                        "oneToManyChild" + (i + 1) + "::" + (j + 1),
+                        res.get(i).getOneToManyChildren().get(j).getName());
+                assertEquals(
+                        res.get(i), res.get(i).getOneToManyChildren().get(j).getOneToManyParent());
             }
         }
         assertEquals(2, sql.size());
@@ -169,8 +168,7 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o "
-            + "ORDER BY o.name ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o " + "ORDER BY o.name ASC");
         q.getFetchPlan().addField(BidiParent.class, "oneToOneChild");
         q.getFetchPlan().addField(BidiChild.class, "oneToOneParent");
         List<BidiParent> res = (List<BidiParent>) q.getResultList();
@@ -182,10 +180,9 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         for (int i = 0; i < res.size(); i++) {
             assertEquals("parent" + (i + 1), res.get(i).getName());
             assertNotNull(res.get(i).getOneToOneChild());
-            assertEquals("oneToOneChild" + (i + 1),
-                res.get(i).getOneToOneChild().getName());
-            assertEquals(res.get(i),
-                res.get(i).getOneToOneChild().getOneToOneParent());
+            assertEquals(
+                    "oneToOneChild" + (i + 1), res.get(i).getOneToOneChild().getName());
+            assertEquals(res.get(i), res.get(i).getOneToOneChild().getOneToOneParent());
         }
         assertEquals(1, sql.size());
         em.close();
@@ -196,8 +193,7 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o "
-            + "ORDER BY o.name ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o " + "ORDER BY o.name ASC");
         q.getFetchPlan().addField(BidiParent.class, "oneToOneChild");
         q.getFetchPlan().addField(BidiChild.class, "oneToManyParent");
         List<BidiParent> res = (List<BidiParent>) q.getResultList();
@@ -209,8 +205,8 @@ class TestEagerBidiSQL extends SQLListenerTestCase {
         for (int i = 0; i < res.size(); i++) {
             assertEquals("parent" + (i + 1), res.get(i).getName());
             assertNotNull(res.get(i).getOneToOneChild());
-            assertEquals("oneToOneChild" + (i + 1),
-                res.get(i).getOneToOneChild().getName());
+            assertEquals(
+                    "oneToOneChild" + (i + 1), res.get(i).getOneToOneChild().getName());
             assertNull(res.get(i).getOneToOneChild().getOneToManyParent());
         }
         assertEquals(1, sql.size());

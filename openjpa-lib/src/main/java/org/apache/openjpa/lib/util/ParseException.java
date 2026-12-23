@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.lib.util;
 
-
 /**
  * Exception type for parse errors.
  *
@@ -27,11 +26,9 @@ package org.apache.openjpa.lib.util;
  */
 public class ParseException extends RuntimeException {
 
-    
     private static final long serialVersionUID = 1L;
 
-    public ParseException() {
-    }
+    public ParseException() {}
 
     public ParseException(String msg) {
         super(msg);

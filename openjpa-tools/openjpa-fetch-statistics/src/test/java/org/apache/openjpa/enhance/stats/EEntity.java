@@ -21,10 +21,10 @@ package org.apache.openjpa.enhance.stats;
 
 import jakarta.persistence.Embeddable;
 
-
 @Embeddable
 public class EEntity {
     String extraDesc;
+
     public String getExtraDesc() {
         return extraDesc;
     }
@@ -35,10 +35,8 @@ public class EEntity {
 
     String code;
 
-    public EEntity (String desc, String code) {
+    public EEntity(String desc, String code) {
         this.extraDesc = desc;
         this.code = code;
     }
-
-
 }

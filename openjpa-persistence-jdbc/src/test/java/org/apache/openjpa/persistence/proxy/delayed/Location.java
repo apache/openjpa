@@ -26,16 +26,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="DC_LOCATION")
+@Table(name = "DC_LOCATION")
 public class Location implements Serializable, Comparable<Location> {
 
     private static final long serialVersionUID = -8396529344135184546L;
 
     @Id
     @GeneratedValue
-    @Column(name="LOC_ID")
+    @Column(name = "LOC_ID")
     private int id;
 
     private String address;

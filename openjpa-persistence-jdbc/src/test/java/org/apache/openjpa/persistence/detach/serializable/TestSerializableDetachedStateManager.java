@@ -29,8 +29,12 @@ import org.junit.jupiter.api.Test;
 class TestSerializableDetachedStateManager extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, SerializableDetachedStateManager.class, DROP_TABLES, "openjpa.DetachState",
-            "fgs(DetachedStateField=true)");
+        setUp(
+                CLEAR_TABLES,
+                SerializableDetachedStateManager.class,
+                DROP_TABLES,
+                "openjpa.DetachState",
+                "fgs(DetachedStateField=true)");
     }
 
     @Test

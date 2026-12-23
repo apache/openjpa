@@ -78,8 +78,7 @@ class TestIndex extends SingleEMFTestCase {
         JPQLIndexEntityClasses(Class<?> clazz) {
             this.clazz = clazz;
             fullEntityName = clazz.getName();
-            entityName = fullEntityName.substring(getEntityClassName()
-                .lastIndexOf('.') + 1);
+            entityName = fullEntityName.substring(getEntityClassName().lastIndexOf('.') + 1);
         }
 
         public Class<?> getEntityClass() {
@@ -97,8 +96,9 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private static final String[] Element_Names = { "A_Element", "B_Element",
-        "C_Element", "D_Element", "E_Element", "F_Element", };
+    private static final String[] Element_Names = {
+        "A_Element", "B_Element", "C_Element", "D_Element", "E_Element", "F_Element",
+    };
 
     @Override
     protected String getPersistenceUnitName() {
@@ -108,29 +108,33 @@ class TestIndex extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, TreeNode.class,
-            OrderedElementEntity.class, UnorderedNameEntity.class,
-            OrderedOneToManyEntity.class, OrderedManyToManyEntity.class,
-            OrderedNameEntity.class);
-            // XMLOrderedOneToManyEntity.class, XMLOrderedManyToManyEntity.class,
-            // XMLOrderedElementEntity.class, XMLUnorderedNameEntity.class,
-            // XMLOrderedNameEntity.class);
+        super.setUp(
+                CLEAR_TABLES,
+                TreeNode.class,
+                OrderedElementEntity.class,
+                UnorderedNameEntity.class,
+                OrderedOneToManyEntity.class,
+                OrderedManyToManyEntity.class,
+                OrderedNameEntity.class);
+        // XMLOrderedOneToManyEntity.class, XMLOrderedManyToManyEntity.class,
+        // XMLOrderedElementEntity.class, XMLUnorderedNameEntity.class,
+        // XMLOrderedNameEntity.class);
 
-        log =  emf.getConfiguration().getLog("test");
+        log = emf.getConfiguration().getLog("test");
     }
 
     // original testcase by Catalina
     @Test
     void o2mTreeQueryIndex() {
-        int[] fanOuts = {2,3,4};
+        int[] fanOuts = {2, 3, 4};
         createTreeNodeEntities(fanOuts);
         EntityManager em = emf.createEntityManager();
-        String query = "SELECT index(c) from TreeNode t, in (t.childern) c" +
-            " WHERE index(c) = 2";
+        String query = "SELECT index(c) from TreeNode t, in (t.childern) c" + " WHERE index(c) = 2";
 
         List<Object> rs = em.createQuery(query).getResultList();
-        for (Object t: rs)
+        for (Object t : rs) {
             assertEquals(2, Integer.parseInt(t.toString()));
+        }
 
         em.close();
     }
@@ -194,19 +198,19 @@ class TestIndex extends SingleEMFTestCase {
      */
     private void assertArrayEquals(int[] a, int[] b) {
         assertEquals(a.length, b.length);
-        for (int i = 0; i<a.length; i++)
+        for (int i = 0; i < a.length; i++) {
             assertEquals(a[i], b[i]);
+        }
     }
 
-    private <C,E> void createEntities(JPQLIndexEntityClasses entityType, Class<E> elementClass)
-    {
+    private <C, E> void createEntities(JPQLIndexEntityClasses entityType, Class<E> elementClass) {
         if (IOrderedEntity.class.isAssignableFrom(entityType.getEntityClass())) {
             if (INameEntity.class.isAssignableFrom(elementClass)) {
                 log.trace("** Test INameEntity modifications on IOrderedEntity.");
-                createO2MEntities(entityType, (Class<INameEntity>)elementClass);
+                createO2MEntities(entityType, (Class<INameEntity>) elementClass);
             } else if (IColumnEntity.class.isAssignableFrom(elementClass)) {
                 log.trace("** Test IColumnEntity modifications on IOrderedEntity.");
-                createM2MEntities(entityType, (Class<IColumnEntity>)elementClass);
+                createM2MEntities(entityType, (Class<IColumnEntity>) elementClass);
             } else {
                 fail("createEntities(IOrderedEntity) - Unexpected elementClass=" + elementClass.getSimpleName());
             }
@@ -222,20 +226,18 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private void createO2MEntities(JPQLIndexEntityClasses entityType, Class<INameEntity> elementClass)
-    {
+    private void createO2MEntities(JPQLIndexEntityClasses entityType, Class<INameEntity> elementClass) {
         EntityManager em = null;
 
         try {
-            Class<IOrderedEntity> entityClass =
-                (Class<IOrderedEntity>)Class.forName(entityType.getEntityClassName());
+            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
-            String elementClassName = elementClass.getName().substring(
-                elementClass.getName().lastIndexOf('.') + 1);
+            String elementClassName =
+                    elementClass.getName().substring(elementClass.getName().lastIndexOf('.') + 1);
             Integer entityId = 1;
 
             // create the entity
-            IOrderedEntity newEntity = (IOrderedEntity)constructNewEntityObject(entityType);
+            IOrderedEntity newEntity = (IOrderedEntity) constructNewEntityObject(entityType);
             newEntity.setId(entityId);
 
             // create the elements to add
@@ -248,10 +250,9 @@ class TestIndex extends SingleEMFTestCase {
             // add the entities
             em = emf.createEntityManager();
             em.getTransaction().begin();
-            for (INameEntity newElement : newElements)
-            {
+            for (INameEntity newElement : newElements) {
                 em.persist(newElement);
-                newEntity.addEntity((INameEntity)newElement);
+                newEntity.addEntity((INameEntity) newElement);
             }
             em.persist(newEntity);
             em.getTransaction().commit();
@@ -261,8 +262,10 @@ class TestIndex extends SingleEMFTestCase {
             IOrderedEntity findEntity = em.find(entityClass, entityId);
             assertNotNull(findEntity, "Found entity just created");
             assertEquals(entityId.intValue(), findEntity.getId(), "Verify entity id = " + entityId);
-            assertEquals(entityClass.getName(), findEntity.getClass().getName(),
-                "Verify entity name = " + entityClass.getName());
+            assertEquals(
+                    entityClass.getName(),
+                    findEntity.getClass().getName(),
+                    "Verify entity name = " + entityClass.getName());
 
         } catch (Throwable t) {
             log.error(t);
@@ -278,16 +281,14 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private void createM2MEntities(JPQLIndexEntityClasses entityType, Class<IColumnEntity> elementClass)
-    {
+    private void createM2MEntities(JPQLIndexEntityClasses entityType, Class<IColumnEntity> elementClass) {
         EntityManager em = null;
 
         try {
-            Class<IOrderedEntity> entityClass =
-                (Class<IOrderedEntity>)Class.forName(entityType.getEntityClassName());
+            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
-            String elementClassName = elementClass.getName().substring(
-                elementClass.getName().lastIndexOf('.') + 1);
+            String elementClassName =
+                    elementClass.getName().substring(elementClass.getName().lastIndexOf('.') + 1);
 
             // create the EM and transaction
             em = emf.createEntityManager();
@@ -295,8 +296,8 @@ class TestIndex extends SingleEMFTestCase {
 
             // create and persist the entities
             List<IOrderedEntity> newEntities = new ArrayList<>();
-            for (int i=0; i<3; i++) {
-                IOrderedEntity newEntity = (IOrderedEntity)constructNewEntityObject(entityType);
+            for (int i = 0; i < 3; i++) {
+                IOrderedEntity newEntity = (IOrderedEntity) constructNewEntityObject(entityType);
                 newEntity.setId(i);
                 em.persist(newEntity);
                 newEntities.add(newEntity);
@@ -323,12 +324,14 @@ class TestIndex extends SingleEMFTestCase {
             em.clear();
 
             // verify the entities were stored
-            for (int i=0; i<Element_Names.length; i++) {
+            for (int i = 0; i < Element_Names.length; i++) {
                 IOrderedEntity findEntity = em.find(entityClass, i);
                 assertNotNull(findEntity, "Found entity just created");
                 assertEquals(i, findEntity.getId(), "Verify entity id = " + i);
-                assertEquals(entityClass.getName(), findEntity.getClass().getName(),
-                    "Verify entity name = " + entityClass.getName());
+                assertEquals(
+                        entityClass.getName(),
+                        findEntity.getClass().getName(),
+                        "Verify entity name = " + entityClass.getName());
             }
         } catch (Throwable t) {
             log.error(t);
@@ -344,17 +347,16 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private void createOrderedElements(JPQLIndexEntityClasses entityType)
-    {
+    private void createOrderedElements(JPQLIndexEntityClasses entityType) {
         EntityManager em = null;
 
         try {
             Class<IOrderedElements> entityClass =
-                (Class<IOrderedElements>)Class.forName(entityType.getEntityClassName());
+                    (Class<IOrderedElements>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
             Integer entityId = 1;
 
-            IOrderedElements newEntity = (IOrderedElements)constructNewEntityObject(entityType);
+            IOrderedElements newEntity = (IOrderedElements) constructNewEntityObject(entityType);
             newEntity.setId(entityId);
             List<String> namesList = new ArrayList<>();
             for (String element_name : Element_Names) {
@@ -373,8 +375,10 @@ class TestIndex extends SingleEMFTestCase {
             IOrderedElements findEntity = em.find(entityClass, entityId);
             assertNotNull(findEntity, "Found entity just created");
             assertEquals(entityId.intValue(), findEntity.getId(), "Verify entity id = " + entityId);
-            assertEquals(entityClass.getName(), findEntity.getClass().getName(),
-                "Verify entity name = " + entityClass.getName());
+            assertEquals(
+                    entityClass.getName(),
+                    findEntity.getClass().getName(),
+                    "Verify entity name = " + entityClass.getName());
 
         } catch (Throwable t) {
             log.error(t);
@@ -390,15 +394,14 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private <C,E> void verifyEntities(JPQLIndexEntityClasses entityType, Class<E> elementClass)
-    {
+    private <C, E> void verifyEntities(JPQLIndexEntityClasses entityType, Class<E> elementClass) {
         if (IOrderedEntity.class.isAssignableFrom(entityType.getEntityClass())) {
             if (INameEntity.class.isAssignableFrom(elementClass)) {
                 log.trace("** Verify INameEntity modifications on IOrderedEntity.");
-                verifyO2MEntities(entityType, (Class<INameEntity>)elementClass);
+                verifyO2MEntities(entityType, (Class<INameEntity>) elementClass);
             } else if (IColumnEntity.class.isAssignableFrom(elementClass)) {
                 log.trace("** Verify IColumnEntity modifications on IOrderedEntity.");
-                verifyM2MEntities(entityType, (Class<IColumnEntity>)elementClass);
+                verifyM2MEntities(entityType, (Class<IColumnEntity>) elementClass);
             } else {
                 fail("verifyEntities(IOrderedEntity) - Unexpected elementClass=" + elementClass.getSimpleName());
             }
@@ -414,37 +417,38 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private <E> void verifyO2MEntities(JPQLIndexEntityClasses entityType, Class<INameEntity> elementClass)
-    {
+    private <E> void verifyO2MEntities(JPQLIndexEntityClasses entityType, Class<INameEntity> elementClass) {
         EntityManager em = null;
 
         try {
-            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>)Class.forName(entityType.getEntityClassName());
+            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
             entityClassName = entityClassName.substring(entityClassName.lastIndexOf('.') + 1);
 
             if (log.isTraceEnabled()) {
                 log.trace("Query " + entityClassName + " and verify 'entities' collection has "
-                    + Element_Names.length + " elements in this order: "
-                    + Arrays.toString(Element_Names));
+                        + Element_Names.length + " elements in this order: "
+                        + Arrays.toString(Element_Names));
             }
 
             em = emf.createEntityManager();
             em.clear();
             int idx = 0;
             for (String expectedEntityName : Element_Names) {
-                Query q = em.createQuery("select w from " + entityClassName
-                    + " o join o.entities w where index(w) = " + idx);
-                List<E> res = (List<E>)q.getResultList();
+                Query q = em.createQuery(
+                        "select w from " + entityClassName + " o join o.entities w where index(w) = " + idx);
+                List<E> res = (List<E>) q.getResultList();
                 assertEquals(1, res.size(), "  Verify query returns 1 element for index " + idx);
                 if (res.size() == 1) {
                     Object oo = res.get(0);
-                    assertEquals(elementClass.getName(), oo.getClass().getName(),
-                        "  Verify element type is " + elementClass.getName());
+                    assertEquals(
+                            elementClass.getName(),
+                            oo.getClass().getName(),
+                            "  Verify element type is " + elementClass.getName());
                     try {
                         String name = (String) elementClass.getMethod("getName").invoke(oo);
-                        assertEquals(expectedEntityName, name, "  Verify element value is '"
-                            + expectedEntityName + "'");
+                        assertEquals(
+                                expectedEntityName, name, "  Verify element value is '" + expectedEntityName + "'");
                     } catch (Exception e) {
                         log.error("  Caught unexpected exception:" + e.getMessage());
                         throw new RuntimeException(e);
@@ -463,12 +467,11 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private <E> void verifyM2MEntities(JPQLIndexEntityClasses entityType, Class<IColumnEntity> elementClass)
-    {
+    private <E> void verifyM2MEntities(JPQLIndexEntityClasses entityType, Class<IColumnEntity> elementClass) {
         EntityManager em = null;
 
         try {
-            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>)Class.forName(entityType.getEntityClassName());
+            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
             entityClassName = entityClassName.substring(entityClassName.lastIndexOf('.') + 1);
             String elementClassName = entityType.getEntityName();
@@ -476,42 +479,49 @@ class TestIndex extends SingleEMFTestCase {
 
             if (log.isTraceEnabled()) {
                 log.trace("Query " + entityClassName + " and verify 'entities' collection has "
-                    + Element_Names.length + " elements in this order: "
-                    + Arrays.toString(Element_Names));
+                        + Element_Names.length + " elements in this order: "
+                        + Arrays.toString(Element_Names));
             }
 
             em = emf.createEntityManager();
             em.clear();
             int idx = 0, idx2 = 0;
             for (String expectedEntityName : Element_Names) {
-                Query q = em.createQuery("select w from " + entityClassName
-                    + " o join o.entities w where index(w) = " + idx);
-                List<E> res = (List<E>)q.getResultList();
+                Query q = em.createQuery(
+                        "select w from " + entityClassName + " o join o.entities w where index(w) = " + idx);
+                List<E> res = (List<E>) q.getResultList();
                 assertEquals(1, res.size(), "  Verify query returns 1 element for index " + idx);
                 if (res.size() == 1) {
                     Object oo = res.get(0);
-                    assertEquals(elementClass.getName(), oo.getClass().getName(),
-                        "  Verify element type is " + elementClass.getName());
+                    assertEquals(
+                            elementClass.getName(),
+                            oo.getClass().getName(),
+                            "  Verify element type is " + elementClass.getName());
                     try {
                         String name = (String) elementClass.getMethod("getName").invoke(oo);
-                        assertEquals(expectedEntityName, name, "  Verify element value is '"
-                            + expectedEntityName + "'");
+                        assertEquals(
+                                expectedEntityName, name, "  Verify element value is '" + expectedEntityName + "'");
 
                         if (log.isTraceEnabled()) {
                             log.trace("Query " + elementClassName + " and verify 'entities' collection content");
                         }
-                        Query q2 = em.createQuery("select w from " + elementClassName
-                            + " o join o.entities w where index(w) = " + idx2);
-                        List<E> res2 = (List<E>)q.getResultList();
+                        Query q2 = em.createQuery(
+                                "select w from " + elementClassName + " o join o.entities w where index(w) = " + idx2);
+                        List<E> res2 = (List<E>) q.getResultList();
                         assertEquals(1, res2.size(), "  Verify query returns 1 entity for index " + idx2);
                         if (res2.size() == 1) {
                             Object oo2 = res2.get(0);
-                            assertEquals(entityClass.getName(), oo2.getClass().getName(),
-                                "  Verify entity type is " + entityClass.getName());
+                            assertEquals(
+                                    entityClass.getName(),
+                                    oo2.getClass().getName(),
+                                    "  Verify entity type is " + entityClass.getName());
                             try {
-                                String name2 = (String) entityClass.getMethod("getName").invoke(oo2);
-                                assertEquals(expectedEntityName, name, "  Verify entity value is '"
-                                    + expectedEntityName + "'");
+                                String name2 = (String)
+                                        entityClass.getMethod("getName").invoke(oo2);
+                                assertEquals(
+                                        expectedEntityName,
+                                        name,
+                                        "  Verify entity value is '" + expectedEntityName + "'");
                             } catch (Exception e) {
                                 log.error("  Caught unexpected exception:" + e.getMessage());
                                 throw new RuntimeException(e);
@@ -535,38 +545,36 @@ class TestIndex extends SingleEMFTestCase {
         }
     }
 
-    private <E> void verifyOrderedElements(JPQLIndexEntityClasses entityType)
-    {
+    private <E> void verifyOrderedElements(JPQLIndexEntityClasses entityType) {
         EntityManager em = null;
 
         try {
-            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>)Class.forName(entityType.getEntityClassName());
+            Class<IOrderedEntity> entityClass = (Class<IOrderedEntity>) Class.forName(entityType.getEntityClassName());
             String entityClassName = entityType.getEntityName();
             entityClassName = entityClassName.substring(entityClassName.lastIndexOf('.') + 1);
 
             if (log.isTraceEnabled()) {
                 log.trace("Query " + entityClassName + " and verify 'elements' collection has "
-                    + Element_Names.length + " elements in this order: "
-                    + Arrays.toString(Element_Names));
+                        + Element_Names.length + " elements in this order: "
+                        + Arrays.toString(Element_Names));
             }
 
             em = emf.createEntityManager();
             em.clear();
             int idx = 0;
             for (String expectedEntityName : Element_Names) {
-                Query q = em.createQuery("select w from " + entityClassName
-                    + " o join o.elements w where index(w) = " + idx);
-                List<E> res = (List<E>)q.getResultList();
+                Query q = em.createQuery(
+                        "select w from " + entityClassName + " o join o.elements w where index(w) = " + idx);
+                List<E> res = (List<E>) q.getResultList();
                 assertEquals(1, res.size(), "  Verify query returns 1 element for index " + idx);
                 if (res.size() == 1) {
                     Object oo = res.get(0);
-                    assertEquals(String.class.getName(), oo.getClass().getName(),
-                        "  Verify element type is String");
+                    assertEquals(String.class.getName(), oo.getClass().getName(), "  Verify element type is String");
                     String name;
                     try {
                         name = (String) oo.toString();
-                        assertEquals(expectedEntityName, name, "  Verify element value is '"
-                            + expectedEntityName + "'");
+                        assertEquals(
+                                expectedEntityName, name, "  Verify element value is '" + expectedEntityName + "'");
                     } catch (Exception e) {
                         log.error("  Caught unexpected exception:" + e.getMessage());
                         throw new RuntimeException(e);
@@ -584,5 +592,4 @@ class TestIndex extends SingleEMFTestCase {
             }
         }
     }
-
 }

@@ -33,35 +33,33 @@ public class GeneratedValues {
     @GeneratedValue
     private long field;
 
-//    @GeneratedValue(strategy= GenerationType.SEQUENCE,
-//        generator="org.apache.openjpa.persistence.generationtype.CustomSeq")
-//    private int customSeqField;
+    //    @GeneratedValue(strategy= GenerationType.SEQUENCE,
+    //        generator="org.apache.openjpa.persistence.generationtype.CustomSeq")
+    //    private int customSeqField;
 
-    @GeneratedValue(strategy= GenerationType.SEQUENCE,
-        generator="GeneratedValues.SequenceGeneratorCustomSeq")
-    @SequenceGenerator(name="GeneratedValues.SequenceGeneratorCustomSeq",
-        sequenceName=
-            "org.apache.openjpa.persistence.generationtype.CustomSeq()")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GeneratedValues.SequenceGeneratorCustomSeq")
+    @SequenceGenerator(
+            name = "GeneratedValues.SequenceGeneratorCustomSeq",
+            sequenceName = "org.apache.openjpa.persistence.generationtype.CustomSeq()")
     private int customSeqWithIndirectionField;
 
-    @GeneratedValue(generator="uuid-hex")
+    @GeneratedValue(generator = "uuid-hex")
     private String uuidhex;
 
-    @GeneratedValue(generator="uuid-string")
+    @GeneratedValue(generator = "uuid-string")
     private String uuidstring;
 
-    @GeneratedValue(generator="uuid-type4-hex")
+    @GeneratedValue(generator = "uuid-type4-hex")
     private String uuidT4hex;
 
-    @GeneratedValue(generator="uuid-type4-string")
+    @GeneratedValue(generator = "uuid-type4-string")
     private String uuidT4string;
 
     public GeneratedValues() {
         super();
     }
 
-    public GeneratedValues(int id, long field, String uh, String us,
-        String ut4h, String ut4s) {
+    public GeneratedValues(int id, long field, String uh, String us, String ut4h, String ut4s) {
         super();
         this.id = id;
         this.field = field;
@@ -87,9 +85,9 @@ public class GeneratedValues {
         this.field = field;
     }
 
-//    public int getCustomSeqField() {
-//        return customSeqField;
-//    }
+    //    public int getCustomSeqField() {
+    //        return customSeqField;
+    //    }
 
     public int getCustomSeqWithIndirectionField() {
         return customSeqWithIndirectionField;

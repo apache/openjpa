@@ -39,9 +39,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
-public class TestJPQL2Queries
-    extends AbstractTestCase {
+@AllowFailure(message = "surefire excluded")
+public class TestJPQL2Queries extends AbstractTestCase {
 
     public TestJPQL2Queries() {
         super("datacachecactusapp");
@@ -61,9 +60,9 @@ public class TestJPQL2Queries
         _factory = JPAFacadeHelper.toBrokerFactory(emf);
         Broker broker = _factory.newBroker();
         broker.begin();
-        for (int i = 0; i < 50; i++)
-            broker.persist(new CacheObjectAChild1("", "JPQL2Queries", i),
-                null);
+        for (int i = 0; i < 50; i++) {
+            broker.persist(new CacheObjectAChild1("", "JPQL2Queries", i), null);
+        }
         broker.commit();
         broker.close();
 
@@ -71,8 +70,7 @@ public class TestJPQL2Queries
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         try {
             _factory.close();
             _factory = null;
@@ -99,8 +97,8 @@ public class TestJPQL2Queries
 
     private void rangeTestHelper(final int start, final int end) {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setRange(start, end);
 
         // should not yet be in the cache
@@ -116,16 +114,14 @@ public class TestJPQL2Queries
         broker.close();
 
         broker = _factory.newBroker();
-        q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setRange(start, end);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
         c = (Collection) q.execute();
         assertEquals(end - start, c.size());
 
         // now check if a smaller range is in cache
-        q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setRange(start, end - 1);
         CacheTestHelper.assertInCache(this, q, Boolean.FALSE);
         c = (Collection) q.execute();
@@ -136,8 +132,8 @@ public class TestJPQL2Queries
     @Test
     void resultClassIsCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setResultType(Object.class);
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);

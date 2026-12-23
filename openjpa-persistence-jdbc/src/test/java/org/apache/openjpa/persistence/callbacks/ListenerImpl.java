@@ -55,6 +55,7 @@ public class ListenerImpl {
     public void postLoad(int someotherValue, String dummyParameter) {
         // do nothing. This just breaks the other method ... ;)
     }
+
     public void postLoad(int someotherValue) {
         // do nothing. This just breaks the other method ... ;)
     }

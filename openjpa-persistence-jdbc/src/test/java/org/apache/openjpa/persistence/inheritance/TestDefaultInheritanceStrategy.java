@@ -67,26 +67,42 @@ import org.junit.jupiter.api.Test;
  * is defined.
  *
  * OpenJPA JIRA: {@link http://issues.apache.org/jira/browse/OPENJPA-670}
-
+ *
  * @author Jeremy Bauer
  *
  */
-class TestDefaultInheritanceStrategy
-    extends SingleEMFTestCase {
+class TestDefaultInheritanceStrategy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(BaseClass.class, SubclassA.class, SubclassB.class,
-            SubclassC.class, MappedSuper.class, SubclassD.class,
-            BaseClass2.class, MidClass.class, SubclassE.class,
-            ManagedIface.class, ImplClassA.class,
-            ManagedIface2.class, BaseClass3.class, SubclassF.class,
-            BaseClass4.class, SubclassG.class,
-            BaseClass5.class, MidClass2.class, SubclassH.class,
-            AbstractClass.class, SubclassI.class, SubclassJ.class,
-            BaseClass6.class, SubclassK.class,
-            "openjpa.jdbc.FinderCache", "true",
-            CLEAR_TABLES);
+        setUp(
+                BaseClass.class,
+                SubclassA.class,
+                SubclassB.class,
+                SubclassC.class,
+                MappedSuper.class,
+                SubclassD.class,
+                BaseClass2.class,
+                MidClass.class,
+                SubclassE.class,
+                ManagedIface.class,
+                ImplClassA.class,
+                ManagedIface2.class,
+                BaseClass3.class,
+                SubclassF.class,
+                BaseClass4.class,
+                SubclassG.class,
+                BaseClass5.class,
+                MidClass2.class,
+                SubclassH.class,
+                AbstractClass.class,
+                SubclassI.class,
+                SubclassJ.class,
+                BaseClass6.class,
+                SubclassK.class,
+                "openjpa.jdbc.FinderCache",
+                "true",
+                CLEAR_TABLES);
     }
 
     private Class[] classArray(Class... classes) {
@@ -141,14 +157,11 @@ class TestDefaultInheritanceStrategy
 
         verifyDtypeColumnEntriesAndMapping(em, "BaseClass", 4, BaseClass.class);
 
-        verifyInheritanceQueryResult(em, "SubclassA",
-            classArray(SubclassA.class), 0, 1);
+        verifyInheritanceQueryResult(em, "SubclassA", classArray(SubclassA.class), 0, 1);
 
-        verifyInheritanceQueryResult(em, "SubclassB",
-            classArray(SubclassB.class), 2);
+        verifyInheritanceQueryResult(em, "SubclassB", classArray(SubclassB.class), 2);
 
-        verifyInheritanceQueryResult(em, "BaseClass",
-            classArray(BaseClass.class), 0, 1, 2, 3);
+        verifyInheritanceQueryResult(em, "BaseClass", classArray(BaseClass.class), 0, 1, 2, 3);
 
         em.close();
     }
@@ -179,7 +192,7 @@ class TestDefaultInheritanceStrategy
 
         em.clear();
 
-        SubclassD sd2 =em.find(SubclassD.class, 2020);
+        SubclassD sd2 = em.find(SubclassD.class, 2020);
         assertEquals(2020, sd2.getId());
 
         // The subclasses should not contain a discriminator column
@@ -188,11 +201,9 @@ class TestDefaultInheritanceStrategy
 
         // Query the subclass entities.  Make sure the counts are correct and
         // the result is castable to the mapped sc.
-        verifyInheritanceQueryResult(em, "SubclassC",
-                classArray(SubclassC.class, MappedSuper.class), 1010);
+        verifyInheritanceQueryResult(em, "SubclassC", classArray(SubclassC.class, MappedSuper.class), 1010);
 
-        verifyInheritanceQueryResult(em, "SubclassD",
-                classArray(SubclassD.class, MappedSuper.class), 2020);
+        verifyInheritanceQueryResult(em, "SubclassD", classArray(SubclassD.class, MappedSuper.class), 2020);
 
         em.close();
     }
@@ -231,21 +242,26 @@ class TestDefaultInheritanceStrategy
         em.clear();
         String query = "select a from BaseClass2 a where TYPE(a) = MidClass";
         List rs = em.createQuery(query).getResultList();
-        for (Object value : rs) assertInstanceOf(MidClass.class, value);
+        for (Object value : rs) {
+            assertInstanceOf(MidClass.class, value);
+        }
 
         query = "select a from BaseClass2 a where TYPE(a) = SubclassE";
         rs = em.createQuery(query).getResultList();
-        for (Object o : rs) assertInstanceOf(SubclassE.class, o);
+        for (Object o : rs) {
+            assertInstanceOf(SubclassE.class, o);
+        }
 
         query = "select a from BaseClass2 a where TYPE(a) = BaseClass2";
         rs = em.createQuery(query).getResultList();
-        for (Object r : rs) assertInstanceOf(BaseClass2.class, r);
+        for (Object r : rs) {
+            assertInstanceOf(BaseClass2.class, r);
+        }
 
         em.clear();
 
         // Verify that baseclass2 contains a discriminator column
-        verifyDtypeColumnEntriesAndMapping(em, "BaseClass2", 3,
-                BaseClass2.class);
+        verifyDtypeColumnEntriesAndMapping(em, "BaseClass2", 3, BaseClass2.class);
 
         // Verify that the subclass tables do not contain a discriminator column
         verifyNoDypeColumn(em, "MidClass");
@@ -253,15 +269,11 @@ class TestDefaultInheritanceStrategy
 
         // Query the subclass tables.  Make sure the counts are correct and
         // the result is castable to the mapped sc.
-        verifyInheritanceQueryResult(em, "SubclassE",
-                classArray(SubclassE.class, MidClass.class, BaseClass2.class),
-                0);
+        verifyInheritanceQueryResult(em, "SubclassE", classArray(SubclassE.class, MidClass.class, BaseClass2.class), 0);
 
-        verifyInheritanceQueryResult(em, "MidClass",
-                classArray(MidClass.class), 0, 1);
+        verifyInheritanceQueryResult(em, "MidClass", classArray(MidClass.class), 0, 1);
 
-        verifyInheritanceQueryResult(em, "BaseClass2",
-                classArray(BaseClass2.class), 0, 1, 2);
+        verifyInheritanceQueryResult(em, "BaseClass2", classArray(BaseClass2.class), 0, 1, 2);
 
         em.close();
     }
@@ -297,14 +309,11 @@ class TestDefaultInheritanceStrategy
 
         // Query the subclass tables.  Make sure the counts are correct and
         // the result is castable to the entity and interface types.
-        verifyInheritanceQueryResult(em, "ImplClassA",
-                classArray(ImplClassA.class, ManagedIface.class), ica.getId());
+        verifyInheritanceQueryResult(em, "ImplClassA", classArray(ImplClassA.class, ManagedIface.class), ica.getId());
 
         // Query the interface2 table.  Make sure the count is correct and
         // the result is castable to the interface type.
-        verifyInheritanceQueryResult(em, "ManagedIface",
-                classArray(ManagedIface.class), mif.getId(),
-                ica.getId());
+        verifyInheritanceQueryResult(em, "ManagedIface", classArray(ManagedIface.class), mif.getId(), ica.getId());
 
         em.close();
     }
@@ -344,26 +353,20 @@ class TestDefaultInheritanceStrategy
         verifyNoDypeColumn(em, "SubclassF");
 
         // Verify that the base class does contain a discriminator column
-        verifyDtypeColumnEntriesAndMapping(em, "BaseClass3", 2,
-            BaseClass3.class);
+        verifyDtypeColumnEntriesAndMapping(em, "BaseClass3", 2, BaseClass3.class);
 
         // Query the subclass table.  Make sure the counts are correct and
         // the result is castable to the entity and interface types.
-        verifyInheritanceQueryResult(em, "SubclassF",
-            classArray(SubclassF.class, ManagedIface2.class, BaseClass3.class),
-            scf.getId());
+        verifyInheritanceQueryResult(
+                em, "SubclassF", classArray(SubclassF.class, ManagedIface2.class, BaseClass3.class), scf.getId());
 
         // Query the base class table.  Make sure the counts are correct and
         // the result is castable to the entity and interface types.
-        verifyInheritanceQueryResult(em, "BaseClass3",
-            classArray(BaseClass3.class),
-            scf.getId(), bc3.getId());
+        verifyInheritanceQueryResult(em, "BaseClass3", classArray(BaseClass3.class), scf.getId(), bc3.getId());
 
         // Query the interface2 table.  Make sure the count is correct and
         // the result is castable to the interface type.
-        verifyInheritanceQueryResult(em, "ManagedIface2",
-                classArray(ManagedIface2.class),
-                scf.getId(), mif2.getId());
+        verifyInheritanceQueryResult(em, "ManagedIface2", classArray(ManagedIface2.class), scf.getId(), mif2.getId());
         em.close();
     }
 
@@ -392,8 +395,7 @@ class TestDefaultInheritanceStrategy
 
         em.clear();
 
-        verifyDtypeColumnEntriesAndMapping(em, "BaseClass4", 2,
-            BaseClass4.class);
+        verifyDtypeColumnEntriesAndMapping(em, "BaseClass4", 2, BaseClass4.class);
 
         // Verify that the subclass table does not contain a discriminator
         // column
@@ -402,11 +404,9 @@ class TestDefaultInheritanceStrategy
         // Run queries for each type. They should return only those values
         // which match their respective types.  This will not work for single
         // table inheritance unless a discriminator column is defined.
-        verifyInheritanceQueryResult(em, "SubclassG",
-            classArray(SubclassG.class, BaseClass4.class), 0);
+        verifyInheritanceQueryResult(em, "SubclassG", classArray(SubclassG.class, BaseClass4.class), 0);
 
-        verifyInheritanceQueryResult(em, "BaseClass4",
-                classArray(BaseClass4.class), 0, 1);
+        verifyInheritanceQueryResult(em, "BaseClass4", classArray(BaseClass4.class), 0, 1);
 
         em.close();
     }
@@ -450,8 +450,7 @@ class TestDefaultInheritanceStrategy
 
         em.clear();
 
-        verifyDtypeColumnEntriesAndMapping(em, "BaseClass5", 3,
-                BaseClass5.class);
+        verifyDtypeColumnEntriesAndMapping(em, "BaseClass5", 3, BaseClass5.class);
 
         // Verify that the midclass table does not contain a discriminator
         // column
@@ -464,17 +463,12 @@ class TestDefaultInheritanceStrategy
         // Run queries for each type. They should return only those values
         // which match their respective types.  This will not work for single
         // table inheritance unless a discriminator column is defined.
-        verifyInheritanceQueryResult(em, "SubclassH",
-            classArray(SubclassH.class, MidClass2.class, BaseClass5.class),
-            1);
+        verifyInheritanceQueryResult(
+                em, "SubclassH", classArray(SubclassH.class, MidClass2.class, BaseClass5.class), 1);
 
-        verifyInheritanceQueryResult(em, "MidClass2",
-                classArray(MidClass2.class, BaseClass5.class),
-                1, 3);
+        verifyInheritanceQueryResult(em, "MidClass2", classArray(MidClass2.class, BaseClass5.class), 1, 3);
 
-        verifyInheritanceQueryResult(em, "BaseClass5",
-                classArray(BaseClass5.class),
-                1, 2, 3);
+        verifyInheritanceQueryResult(em, "BaseClass5", classArray(BaseClass5.class), 1, 2, 3);
 
         em.clear();
 
@@ -529,8 +523,7 @@ class TestDefaultInheritanceStrategy
 
         em.clear();
 
-        verifyDtypeColumnEntriesAndMapping(em, "AbstractClass", 2,
-                AbstractClass.class);
+        verifyDtypeColumnEntriesAndMapping(em, "AbstractClass", 2, AbstractClass.class);
 
         // Verify that the midclass table does not contain a discriminator
         // column
@@ -543,14 +536,11 @@ class TestDefaultInheritanceStrategy
         // Run queries for each type. They should return only those values
         // which match their respective types.  This will not work for single
         // table inheritance unless a discriminator column is defined.
-        verifyInheritanceQueryResult(em, "AbstractClass",
-            classArray(AbstractClass.class), 1, 2);
+        verifyInheritanceQueryResult(em, "AbstractClass", classArray(AbstractClass.class), 1, 2);
 
-        verifyInheritanceQueryResult(em, "SubclassI",
-                classArray(AbstractClass.class, SubclassI.class), 1);
+        verifyInheritanceQueryResult(em, "SubclassI", classArray(AbstractClass.class, SubclassI.class), 1);
 
-        verifyInheritanceQueryResult(em, "SubclassJ",
-                classArray(AbstractClass.class, SubclassJ.class), 2);
+        verifyInheritanceQueryResult(em, "SubclassJ", classArray(AbstractClass.class, SubclassJ.class), 2);
 
         em.close();
     }
@@ -582,8 +572,7 @@ class TestDefaultInheritanceStrategy
 
         em.clear();
 
-        verifyDtypeColumnEntriesAndMapping(em, "BaseClass6", 2,
-                BaseClass6.class);
+        verifyDtypeColumnEntriesAndMapping(em, "BaseClass6", 2, BaseClass6.class);
 
         // Verify that the subclass table does not contain a discriminator
         // column
@@ -592,12 +581,10 @@ class TestDefaultInheritanceStrategy
         // Run queries for each type. They should return only those values
         // which match their respective types.  This will not work for single
         // table inheritance unless a discriminator column is defined.
-        verifyInheritanceQueryResult(em, "BaseClass6",
-            classArray(BaseClass6.class), 1, 3);
+        verifyInheritanceQueryResult(em, "BaseClass6", classArray(BaseClass6.class), 1, 3);
 
-        verifyInheritanceQueryResult(em, "SubclassK",
-                classArray(BaseClass6.class, MidClass3.class, SubclassK.class),
-                1);
+        verifyInheritanceQueryResult(
+                em, "SubclassK", classArray(BaseClass6.class, MidClass3.class, SubclassK.class), 1);
 
         em.close();
     }
@@ -649,21 +636,22 @@ class TestDefaultInheritanceStrategy
      * @param entries  Expected column entry count
      * @param baseClass Class mapping to verify
      */
-    private void verifyDtypeColumnEntriesAndMapping(EntityManager em,
-        String table, int entries, Class baseClass) {
-        Assertions.assertDoesNotThrow(() -> {
-            Query qry = em.createNativeQuery("SELECT DTYPE FROM " + table);
-            List vals = qry.getResultList();
-            assertEquals(vals.size(), entries, "Query should have returned " + entries + " values");
-        }, "Exception querying DTYPE column: ");
+    private void verifyDtypeColumnEntriesAndMapping(EntityManager em, String table, int entries, Class baseClass) {
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    Query qry = em.createNativeQuery("SELECT DTYPE FROM " + table);
+                    List vals = qry.getResultList();
+                    assertEquals(vals.size(), entries, "Query should have returned " + entries + " values");
+                },
+                "Exception querying DTYPE column: ");
 
         // Check the discriminator column of the class mapping.
         ClassMapping cm = getMapping(baseClass);
         Discriminator d = cm.getDiscriminator();
         Column[] cols = d.getColumns();
-        assertTrue((cols != null && cols.length == 1 &&
-            cols[0].getName().equals("DTYPE")),
-            "Discriminator should use DTYPE column");
+        assertTrue(
+                (cols != null && cols.length == 1 && cols[0].getName().equals("DTYPE")),
+                "Discriminator should use DTYPE column");
     }
 
     /**
@@ -675,10 +663,8 @@ class TestDefaultInheritanceStrategy
         try {
             Query qry = em.createNativeQuery("SELECT DTYPE FROM " + table);
             qry.getResultList();
-            fail("Expected exception.  DTYPE column should not exist on " +
-                table);
-        }
-        catch (Exception e) {
+            fail("Expected exception.  DTYPE column should not exist on " + table);
+        } catch (Exception e) {
             // Expected exception
         }
     }
@@ -693,9 +679,8 @@ class TestDefaultInheritanceStrategy
      * @param entityType entity class
      * @param expectedValues variable list of expected integral id values.
      */
-    private void verifyInheritanceQueryResult(EntityManager em, String entity,
-        Class[] types, int... expectedValues) {
-    	String jpql = "SELECT e FROM " + entity + " e";
+    private void verifyInheritanceQueryResult(EntityManager em, String entity, Class[] types, int... expectedValues) {
+        String jpql = "SELECT e FROM " + entity + " e";
         Query qry = em.createQuery(jpql);
         List col = qry.getResultList();
         assertEquals(col.size(), expectedValues.length, "Query should return " + expectedValues.length + " entities");
@@ -704,13 +689,17 @@ class TestDefaultInheritanceStrategy
             // If a list of supers or interfaces is provided, make sure
             // the returned type is an instance of those types
             if (types != null) {
-                for (Class type : types) assertTrue(type.isInstance(ent));
+                for (Class type : types) {
+                    assertTrue(type.isInstance(ent));
+                }
             }
             AtomicInteger id = new AtomicInteger(-1);
-            Assertions.assertDoesNotThrow(() -> {
-                Method mth = ent.getClass().getMethod("getId", (Class[]) null);
-                id.set((Integer) mth.invoke(ent, (Object[]) null));
-            }, "Caught unexepcted exception getting entity id: ");
+            Assertions.assertDoesNotThrow(
+                    () -> {
+                        Method mth = ent.getClass().getMethod("getId", (Class[]) null);
+                        id.set((Integer) mth.invoke(ent, (Object[]) null));
+                    },
+                    "Caught unexepcted exception getting entity id: ");
             for (int expectedValue : expectedValues) {
                 if (expectedValue == id.get()) {
                     count++;
@@ -720,8 +709,7 @@ class TestDefaultInheritanceStrategy
         assertEquals(count, expectedValues.length, "Returned unexpected entities " + col + " for " + jpql);
     }
 
-    private void verifyInheritanceFinderResult(EntityManager em,
-        Class entityType, int... ids) {
+    private void verifyInheritanceFinderResult(EntityManager em, Class entityType, int... ids) {
         for (int j = 0; j < 2; j++) {
             em.clear();
             for (int id : ids) {
@@ -730,5 +718,4 @@ class TestDefaultInheritanceStrategy
             }
         }
     }
-
 }

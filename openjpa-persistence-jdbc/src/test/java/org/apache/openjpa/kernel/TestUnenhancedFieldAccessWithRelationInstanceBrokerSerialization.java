@@ -22,10 +22,9 @@ import org.apache.openjpa.enhance.UnenhancedFieldAccess;
 import org.apache.openjpa.enhance.UnenhancedFieldAccessSubclass;
 import org.apache.openjpa.persistence.test.AllowFailure;
 
-@AllowFailure(message="excluded")
+@AllowFailure(message = "excluded")
 public class TestUnenhancedFieldAccessWithRelationInstanceBrokerSerialization
-    extends AbstractUnenhancedRelationBrokerSerializationTest
-        <UnenhancedFieldAccessSubclass> {
+        extends AbstractUnenhancedRelationBrokerSerializationTest<UnenhancedFieldAccessSubclass> {
 
     @Override
     protected Class getSecondaryType() {

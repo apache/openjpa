@@ -20,6 +20,4 @@ package org.apache.openjpa.persistence.models.company.fetchlazy;
 
 import org.apache.openjpa.persistence.models.company.CompanyModelTest;
 
-public class TestLazyCompanyModel extends CompanyModelTest {
-}
-
+public class TestLazyCompanyModel extends CompanyModelTest {}

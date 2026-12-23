@@ -60,7 +60,6 @@ class TestMySQLDictionary {
         assertEquals(Integer.MIN_VALUE, db.getBatchFetchSize(1));
     }
 
-
     /**
      * <P>
      * Ensure that <code>SQLBuffer.prepareStatement</code> calls
@@ -82,8 +81,7 @@ class TestMySQLDictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(mockConnection).prepareStatement(with(any(String.class)));
                 will(returnValue(mockStatement));
@@ -155,8 +153,9 @@ class TestMySQLDictionary {
     @Test
     void extractSecondKeepsFraction() {
         DBDictionary dict = new MySQLDictionary();
-        assertEquals("(EXTRACT(SECOND FROM {1}) + EXTRACT(MICROSECOND FROM {1}) / 1000000.0)",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
+        assertEquals(
+                "(EXTRACT(SECOND FROM {1}) + EXTRACT(MICROSECOND FROM {1}) / 1000000.0)",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
     }
 
     /**
@@ -240,7 +239,8 @@ class TestMySQLDictionary {
         DBDictionary dict = new MySQLDictionary();
         assertEquals("DATE '2020-01-02'", dict.toJDBCEscapedDateTimeLiteral("{d '2020-01-02'}", Literal.TYPE_DATE));
         assertEquals("TIME '03:04:05'", dict.toJDBCEscapedDateTimeLiteral("{t '03:04:05'}", Literal.TYPE_TIME));
-        assertEquals("TIMESTAMP '2020-01-02 03:04:05.123456'",
+        assertEquals(
+                "TIMESTAMP '2020-01-02 03:04:05.123456'",
                 dict.toJDBCEscapedDateTimeLiteral("{ts '2020-01-02 03:04:05.123456'}", Literal.TYPE_TIMESTAMP));
     }
 
@@ -322,8 +322,7 @@ class TestMySQLDictionary {
      * Stands in for Connector/J's <code>ReplicationConnection</code>; the
      * driver is not on the test class path.
      */
-    public interface FakeReplicationConnection extends Connection {
-    }
+    public interface FakeReplicationConnection extends Connection {}
 
     /**
      * A dictionary that looks for the stand-in instead of Connector/J's
@@ -332,7 +331,7 @@ class TestMySQLDictionary {
     private static class ReplicationTestDictionary extends MySQLDictionary {
         @Override
         protected String[] getReplicationConnectionTypeNames() {
-            return new String[] { FakeReplicationConnection.class.getName() };
+            return new String[] {FakeReplicationConnection.class.getName()};
         }
     }
 
@@ -342,7 +341,7 @@ class TestMySQLDictionary {
     private static class NoDriverDictionary extends MySQLDictionary {
         @Override
         protected String[] getReplicationConnectionTypeNames() {
-            return new String[] { "org.apache.openjpa.jdbc.sql.NoSuchReplicationConnection" };
+            return new String[] {"org.apache.openjpa.jdbc.sql.NoSuchReplicationConnection"};
         }
     }
 
@@ -360,13 +359,15 @@ class TestMySQLDictionary {
      * A pool's wrapper, which delegates <code>isWrapperFor</code>.
      */
     private static Connection poolWrapper(Connection conn) {
-        return (Connection) Proxy.newProxyInstance(TestMySQLDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class }, (proxy, method, args) -> {
-                if ("isWrapperFor".equals(method.getName())) {
-                    return ((Class<?>) args[0]).isInstance(conn) || conn.isWrapperFor((Class<?>) args[0]);
-                }
-                return method.invoke(conn, args);
-            });
+        return (Connection) Proxy.newProxyInstance(
+                TestMySQLDictionary.class.getClassLoader(),
+                new Class<?>[] {Connection.class},
+                (proxy, method, args) -> {
+                    if ("isWrapperFor".equals(method.getName())) {
+                        return ((Class<?>) args[0]).isInstance(conn) || conn.isWrapperFor((Class<?>) args[0]);
+                    }
+                    return method.invoke(conn, args);
+                });
     }
 
     /**
@@ -380,26 +381,26 @@ class TestMySQLDictionary {
         System.arraycopy(interfaces, 0, types, 1, interfaces.length);
         AtomicBoolean readOnly = new AtomicBoolean();
         AtomicBoolean autoCommit = new AtomicBoolean(true);
-        return (Connection) Proxy.newProxyInstance(TestMySQLDictionary.class.getClassLoader(), types,
-            (proxy, method, args) -> {
-                return switch (method.getName()) {
-                    case "setReadOnly" -> {
-                        readOnly.set((Boolean) args[0]);
-                        yield null;
-                    }
-                    case "isReadOnly" -> readOnly.get();
-                    case "setAutoCommit" -> {
-                        autoCommit.set((Boolean) args[0]);
-                        yield null;
-                    }
-                    case "getAutoCommit" -> autoCommit.get();
-                    case "isWrapperFor" -> ((Class<?>) args[0]).isInstance(proxy);
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    case "toString" -> "connection";
-                    default -> throw new UnsupportedOperationException(method.getName());
-                };
-            });
+        return (Connection) Proxy.newProxyInstance(
+                TestMySQLDictionary.class.getClassLoader(), types, (proxy, method, args) -> {
+                    return switch (method.getName()) {
+                        case "setReadOnly" -> {
+                            readOnly.set((Boolean) args[0]);
+                            yield null;
+                        }
+                        case "isReadOnly" -> readOnly.get();
+                        case "setAutoCommit" -> {
+                            autoCommit.set((Boolean) args[0]);
+                            yield null;
+                        }
+                        case "getAutoCommit" -> autoCommit.get();
+                        case "isWrapperFor" -> ((Class<?>) args[0]).isInstance(proxy);
+                        case "hashCode" -> System.identityHashCode(proxy);
+                        case "equals" -> proxy == args[0];
+                        case "toString" -> "connection";
+                        default -> throw new UnsupportedOperationException(method.getName());
+                    };
+                });
     }
 
     /**
@@ -421,7 +422,7 @@ class TestMySQLDictionary {
 
     @Test
     void fractionalSecondTemporalTypesFrom57() throws Exception {
-        for (int[] version : new int[][] { { 5, 7 }, { 8, 0 }, { 8, 4 } }) {
+        for (int[] version : new int[][] {{5, 7}, {8, 0}, {8, 4}}) {
             String name = version[0] + "." + version[1];
             MySQLDictionary dict = newConfiguredDictionary();
             dict.connectedConfiguration(connection(version[0], version[1], name + ".0", 8));
@@ -492,37 +493,38 @@ class TestMySQLDictionary {
         return connection(4, major, minor, productVersion, driverMajor);
     }
 
-    private static Connection connection(int jdbcMajor, int major, int minor, String productVersion,
-        int driverMajor) {
+    private static Connection connection(int jdbcMajor, int major, int minor, String productVersion, int driverMajor) {
         DatabaseMetaData metaData = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestMySQLDictionary.class.getClassLoader(), new Class<?>[] { DatabaseMetaData.class },
-            (proxy, method, args) -> switch (method.getName()) {
-                case "getDatabaseProductName" -> "MySQL";
-                case "getDatabaseProductVersion" -> productVersion;
-                case "getDatabaseMajorVersion" -> major;
-                case "getDatabaseMinorVersion" -> minor;
-                case "getJDBCMajorVersion" -> jdbcMajor;
-                case "getJDBCMinorVersion" -> 0;
-                case "getDriverMajorVersion" -> driverMajor;
-                case "getDriverMinorVersion" -> 0;
-                case "getDriverName" -> "MySQL Connector/J";
-                case "getDriverVersion" -> driverMajor + ".0.0";
-                case "getIdentifierQuoteString" -> "`";
-                case "getURL" -> "jdbc:mysql://localhost/test";
-                case "toString" -> "metaData";
-                case "hashCode" -> System.identityHashCode(proxy);
-                case "equals" -> proxy == args[0];
-                default -> defaultValue(method.getReturnType());
-            });
-        return (Connection) Proxy.newProxyInstance(TestMySQLDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class },
-            (proxy, method, args) -> switch (method.getName()) {
-                case "getMetaData" -> metaData;
-                case "toString" -> "connection";
-                case "hashCode" -> System.identityHashCode(proxy);
-                case "equals" -> proxy == args[0];
-                default -> defaultValue(method.getReturnType());
-            });
+                TestMySQLDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getDatabaseProductName" -> "MySQL";
+                    case "getDatabaseProductVersion" -> productVersion;
+                    case "getDatabaseMajorVersion" -> major;
+                    case "getDatabaseMinorVersion" -> minor;
+                    case "getJDBCMajorVersion" -> jdbcMajor;
+                    case "getJDBCMinorVersion" -> 0;
+                    case "getDriverMajorVersion" -> driverMajor;
+                    case "getDriverMinorVersion" -> 0;
+                    case "getDriverName" -> "MySQL Connector/J";
+                    case "getDriverVersion" -> driverMajor + ".0.0";
+                    case "getIdentifierQuoteString" -> "`";
+                    case "getURL" -> "jdbc:mysql://localhost/test";
+                    case "toString" -> "metaData";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> defaultValue(method.getReturnType());
+                });
+        return (Connection) Proxy.newProxyInstance(
+                TestMySQLDictionary.class.getClassLoader(),
+                new Class<?>[] {Connection.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getMetaData" -> metaData;
+                    case "toString" -> "connection";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> defaultValue(method.getReturnType());
+                });
     }
 
     private static Object defaultValue(Class<?> type) {

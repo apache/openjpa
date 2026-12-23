@@ -29,11 +29,15 @@ import org.junit.jupiter.api.Test;
 class TestNoPUDefaultCascadePersist extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PUDEntityA01.class, PUDEntityA02.class, PUDEntityAE01.class, PUDEntityB.class,
-            AnEmbeddable.class, EmbeddableWithRelationships.class,
-            CLEAR_TABLES);
+        super.setUp(
+                PUDEntityA01.class,
+                PUDEntityA02.class,
+                PUDEntityAE01.class,
+                PUDEntityB.class,
+                AnEmbeddable.class,
+                EmbeddableWithRelationships.class,
+                CLEAR_TABLES);
     }
-
 
     @Test
     void pUDefaultCascadePersistOverM2M() {

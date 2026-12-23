@@ -134,8 +134,9 @@ public class ParameterTemplate {
     public ParameterTemplate append(Reader reader) throws IOException {
         BufferedReader buf = new BufferedReader(reader);
         String line;
-        while ((line = buf.readLine()) != null)
+        while ((line = buf.readLine()) != null) {
             _buf.append(line).append(SEP);
+        }
         return this;
     }
 
@@ -195,8 +196,9 @@ public class ParameterTemplate {
      */
     @Override
     public String toString() {
-        if (_buf.length() == 0 || _params.isEmpty())
+        if (_buf.length() == 0 || _params.isEmpty()) {
             return _buf.toString();
+        }
 
         StringBuilder copy = new StringBuilder();
         StringBuilder param = null;
@@ -207,15 +209,17 @@ public class ParameterTemplate {
                 copy.deleteCharAt(copy.length() - 1);
                 param = new StringBuilder();
             } else if (ch == '}' && param != null) {
-                if (_params.containsKey(param.toString()))
+                if (_params.containsKey(param.toString())) {
                     copy.append(_params.get(param.toString()));
-                else
+                } else {
                     copy.append(System.getProperty(param.toString()));
+                }
                 param = null;
-            } else if (param != null)
+            } else if (param != null) {
                 param.append(ch);
-            else
+            } else {
                 copy.append(ch);
+            }
 
             last = ch;
         }

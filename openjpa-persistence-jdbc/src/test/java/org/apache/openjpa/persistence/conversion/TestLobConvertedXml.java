@@ -50,8 +50,8 @@ class TestLobConvertedXml extends SingleEMFTestCase {
 
     private int columnType(String field) {
         ClassMapping cm = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance()
-            .getMapping(XmlLobConvertedEntity.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(XmlLobConvertedEntity.class, null, true);
         FieldMapping fm = (FieldMapping) cm.getField(field);
         assertEquals(1, fm.getColumns().length);
         return fm.getColumns()[0].getType();

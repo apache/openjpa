@@ -32,15 +32,33 @@ public class DID2bDependentId implements Serializable {
     DID2bEmployeeId empPK;
 
     public DID2bDependentId() {}
-    public DID2bDependentId(String n, DID2bEmployeeId e) { name = n; empPK = e; }
-    public String getName() { return name; }
-    public void setName(String n) { name = n; }
-    public DID2bEmployeeId getEmpPK() { return empPK; }
-    public void setEmpPK(DID2bEmployeeId e) { empPK = e; }
+
+    public DID2bDependentId(String n, DID2bEmployeeId e) {
+        name = n;
+        empPK = e;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String n) {
+        name = n;
+    }
+
+    public DID2bEmployeeId getEmpPK() {
+        return empPK;
+    }
+
+    public void setEmpPK(DID2bEmployeeId e) {
+        empPK = e;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof DID2bDependentId)) return false;
+        if (!(o instanceof DID2bDependentId)) {
+            return false;
+        }
         DID2bDependentId x = (DID2bDependentId) o;
         return eq(name, x.name) && eq(empPK, x.empPK);
     }

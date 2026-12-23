@@ -26,8 +26,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
-
-
 @Entity
 public class Bi_1ToM_JT {
 
@@ -37,7 +35,7 @@ public class Bi_1ToM_JT {
 
     private String name;
 
-    @OneToMany(mappedBy="bi1mjt", fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "bi1mjt", fetch = FetchType.EAGER)
     private List<EntityC_B1MJT> entityCs = null;
 
     public long getId() {
@@ -67,13 +65,20 @@ public class Bi_1ToM_JT {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Bi_1ToM_JT)) return false;
-        Bi_1ToM_JT b = (Bi_1ToM_JT)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Bi_1ToM_JT)) {
+            return false;
+        }
+        Bi_1ToM_JT b = (Bi_1ToM_JT) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         if (b.entityCs.size() == 1) {
-            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName()))
+            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName())) {
                 return false;
+            }
         }
         return true;
     }

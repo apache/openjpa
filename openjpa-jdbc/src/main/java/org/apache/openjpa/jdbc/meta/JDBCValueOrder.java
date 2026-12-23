@@ -69,10 +69,10 @@ class JDBCValueOrder implements JDBCOrder {
 
     @Override
     public void order(Select sel, ClassMapping elem, Joins joins) {
-        if (elem != null)
+        if (elem != null) {
             sel.orderBy(elem.getPrimaryKeyColumns(), _asc, joins, false);
-        else
-            sel.orderBy(_fm.getElementMapping().getColumns(), _asc,
-                joins, false);
+        } else {
+            sel.orderBy(_fm.getElementMapping().getColumns(), _asc, joins, false);
+        }
     }
 }

@@ -44,45 +44,40 @@ import org.junit.jupiter.api.Test;
 public class TestUniqueConstraintWithXMLDescriptor extends SQLListenerTestCase {
     @Override
     public void setUp(Object... props) {
-		super.setUp(DROP_TABLES, UniqueA.class, UniqueB.class);
-	}
+        super.setUp(DROP_TABLES, UniqueA.class, UniqueB.class);
+    }
 
-	@Override
+    @Override
     protected String getPersistenceUnitName() {
-		return "test-unique-constraint";
-	}
+        return "test-unique-constraint";
+    }
 
     @Test
     void mapping() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		em.getTransaction().commit();
-		em.close();
-		// The above should trigger schema definition
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.getTransaction().commit();
+        em.close();
+        // The above should trigger schema definition
 
-		List<String> sqls = super.sql;
-		assertFalse(sqls.isEmpty(), "No SQL DDL registered");
+        List<String> sqls = super.sql;
+        assertFalse(sqls.isEmpty(), "No SQL DDL registered");
 
-		// Following verification techniques is fragile as databases DDL
-		// syntax vary greatly on UNIQUE CONSTRAINT
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A_XML",
-				"UNIQUE .*\\(f1x, f2x\\)",
-				"UNIQUE .*\\(f3x, f4x\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B_XML",
-				"UNIQUE .*\\(f1x, f2x\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_SECONDARY_XML",
-				"UNIQUE .*\\(sf1x\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_GENERATOR_XML",
-				"UNIQUE .*\\(GEN1_XML, GEN2_XML\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_JOINTABLE_XML",
-				"UNIQUE .*\\(FK_A_XML, FK_B_XML\\)");
-	}
+        // Following verification techniques is fragile as databases DDL
+        // syntax vary greatly on UNIQUE CONSTRAINT
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A_XML", "UNIQUE .*\\(f1x, f2x\\)", "UNIQUE .*\\(f3x, f4x\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B_XML", "UNIQUE .*\\(f1x, f2x\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_SECONDARY_XML", "UNIQUE .*\\(sf1x\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_GENERATOR_XML", "UNIQUE .*\\(GEN1_XML, GEN2_XML\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_JOINTABLE_XML", "UNIQUE .*\\(FK_A_XML, FK_B_XML\\)");
+    }
 
-	void assertSQLFragnments(List<String> list, String... keys) {
-		if (SQLSniffer.matches(list, keys))
-			return;
-		fail("None of the following " + sql.size() + " SQL \r\n" +
-				toString(sql) + "\r\n contains all keys \r\n"
-				+ toString(Arrays.asList(keys)));
-	}
+    void assertSQLFragnments(List<String> list, String... keys) {
+        if (SQLSniffer.matches(list, keys)) {
+            return;
+        }
+        fail("None of the following " + sql.size() + " SQL \r\n" + toString(sql)
+                + "\r\n contains all keys \r\n"
+                + toString(Arrays.asList(keys)));
+    }
 }

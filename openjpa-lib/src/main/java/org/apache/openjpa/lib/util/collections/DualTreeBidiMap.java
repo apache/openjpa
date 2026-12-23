@@ -48,8 +48,7 @@ import java.util.TreeMap;
  * @param <V> the type of the values in this map
  * @since 3.0
  */
-public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
-        implements SortedBidiMap<K, V>, Serializable {
+public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V> implements SortedBidiMap<K, V>, Serializable {
 
     /** Ensure serialization compatibility */
     private static final long serialVersionUID = 721969328361809L;
@@ -101,8 +100,8 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
      * @param reverseMap  the reverse direction map
      * @param inverseBidiMap  the inverse BidiMap
      */
-    protected DualTreeBidiMap(final Map<K, V> normalMap, final Map<V, K> reverseMap,
-                              final BidiMap<V, K> inverseBidiMap) {
+    protected DualTreeBidiMap(
+            final Map<K, V> normalMap, final Map<V, K> reverseMap, final BidiMap<V, K> inverseBidiMap) {
         super(normalMap, reverseMap, inverseBidiMap);
         this.comparator = ((SortedMap<K, V>) normalMap).comparator();
         this.valueComparator = ((SortedMap<V, K>) reverseMap).comparator();
@@ -117,12 +116,12 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
      * @return new bidi map
      */
     @Override
-    protected DualTreeBidiMap<V, K> createBidiMap(final Map<V, K> normalMap, final Map<K, V> reverseMap,
-                                                  final BidiMap<K, V> inverseMap) {
+    protected DualTreeBidiMap<V, K> createBidiMap(
+            final Map<V, K> normalMap, final Map<K, V> reverseMap, final BidiMap<K, V> inverseMap) {
         return new DualTreeBidiMap<>(normalMap, reverseMap, inverseMap);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public Comparator<? super K> comparator() {
@@ -177,7 +176,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         return hm.lastKey();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Obtains an ordered map iterator.
      * <p>
@@ -199,7 +198,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         return inverseBidiMap();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public SortedMap<K, V> headMap(final K toKey) {
@@ -224,7 +223,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         return (SortedBidiMap<V, K>) super.inverseBidiMap();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Internal sorted map view.
      */
@@ -250,7 +249,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         @Override
         public void clear() {
             // override as default implementation uses reverseMap
-            for (final Iterator<K> it = keySet().iterator(); it.hasNext();) {
+            for (final Iterator<K> it = keySet().iterator(); it.hasNext(); ) {
                 it.next();
                 it.remove();
             }
@@ -287,7 +286,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Inner class MapIterator.
      */
@@ -365,8 +364,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
                 throw new IllegalStateException(
                         "Iterator setValue() can only be called after next() and before remove()");
             }
-            if (parent.reverseMap.containsKey(value) &&
-                parent.reverseMap.get(value) != last.getKey()) {
+            if (parent.reverseMap.containsKey(value) && parent.reverseMap.get(value) != last.getKey()) {
                 throw new IllegalArgumentException(
                         "Cannot use setValue() when the object being set is already in the map");
             }
@@ -393,7 +391,7 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
     }
 
     // Serialization
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     private void writeObject(final ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();
         out.writeObject(normalMap);
@@ -407,5 +405,4 @@ public class DualTreeBidiMap<K, V> extends AbstractDualBidiMap<K, V>
         final Map<K, V> map = (Map<K, V>) in.readObject();
         putAll(map);
     }
-
 }

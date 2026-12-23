@@ -29,14 +29,16 @@ import org.apache.openjpa.meta.SequenceMetaData;
  *
  * @author Abe White
  */
-public class SeqValue
-    extends PluginValue {
+public class SeqValue extends PluginValue {
 
-    private static final String[] ALIASES = new String[]{
-        SequenceMetaData.IMPL_TIME, TimeSeededSeq.class.getName(),
-        SequenceMetaData.IMPL_NATIVE, TimeSeededSeq.class.getName(),
+    private static final String[] ALIASES = new String[] {
+        SequenceMetaData.IMPL_TIME,
+        TimeSeededSeq.class.getName(),
+        SequenceMetaData.IMPL_NATIVE,
+        TimeSeededSeq.class.getName(),
         // deprecated aliases
-        "sjvm", TimeSeededSeq.class.getName(),
+        "sjvm",
+        TimeSeededSeq.class.getName(),
     };
 
     public SeqValue(String prop) {

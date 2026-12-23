@@ -34,7 +34,7 @@ import java.lang.annotation.Target;
  * @since 0.4.0
  * @published
  */
-@Target({ METHOD, FIELD })
+@Target({METHOD, FIELD})
 @Retention(RUNTIME)
 public @interface ExternalValues {
 

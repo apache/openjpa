@@ -28,7 +28,7 @@ import jakarta.persistence.Id;
  */
 @Entity
 public class TransactionalClassPC {
-	@Id
+    @Id
     private int intField;
 
     public int getIntField() {

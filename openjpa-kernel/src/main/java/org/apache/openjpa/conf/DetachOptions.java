@@ -25,8 +25,7 @@ import org.apache.openjpa.kernel.DetachState;
  *
  * @author Abe White
  */
-public abstract class DetachOptions
-    implements DetachState {
+public abstract class DetachOptions implements DetachState {
 
     private boolean _field = true;
     private boolean _transient = true;
@@ -53,8 +52,9 @@ public abstract class DetachOptions
      */
     public void setDetachedStateField(boolean val) {
         _field = val;
-        if (!val)
+        if (!val) {
             _manager = false;
+        }
     }
 
     /**
@@ -62,8 +62,9 @@ public abstract class DetachOptions
      * "true", "false", or "transient".
      */
     public void setDetachedStateField(String val) {
-        if (val == null)
+        if (val == null) {
             return;
+        }
         if ("transient".equals(val)) {
             setDetachedStateField(true);
             _transient = true;
@@ -73,8 +74,9 @@ public abstract class DetachOptions
         } else if ("false".equals(val)) {
             setDetachedStateField(false);
             _transient = false;
-        } else
+        } else {
             throw new IllegalArgumentException("DetachedStateField=" + val);
+        }
     }
 
     /**
@@ -155,7 +157,7 @@ public abstract class DetachOptions
      */
     public boolean getDetachProxyFields() {
         // This property can only be set to false when using lite auto detach.
-        if(!_liteAutoDetach){
+        if (!_liteAutoDetach) {
             return true;
         }
         return _detachProxyFields;
@@ -164,8 +166,7 @@ public abstract class DetachOptions
     /**
      * Detach loaded state.
      */
-    public static class Loaded
-        extends DetachOptions {
+    public static class Loaded extends DetachOptions {
 
         @Override
         public int getDetachState() {
@@ -176,8 +177,7 @@ public abstract class DetachOptions
     /**
      * Public to allow reflection.
      */
-    public static class FetchGroups
-        extends DetachOptions {
+    public static class FetchGroups extends DetachOptions {
 
         @Override
         public int getDetachState() {
@@ -188,12 +188,11 @@ public abstract class DetachOptions
     /**
      * Public to allow reflection.
      */
-    public static class All
-        extends DetachOptions {
+    public static class All extends DetachOptions {
 
         @Override
         public int getDetachState() {
             return DETACH_ALL;
-		}
-	}
+        }
+    }
 }

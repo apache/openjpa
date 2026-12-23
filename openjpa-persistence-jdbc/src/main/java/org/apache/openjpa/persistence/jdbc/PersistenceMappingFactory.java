@@ -33,49 +33,46 @@ import org.apache.openjpa.persistence.XMLPersistenceMetaDataSerializer;
  * @author Abe White
  * @since 0.4.0
  */
-public class PersistenceMappingFactory
-    extends PersistenceMetaDataFactory {
+public class PersistenceMappingFactory extends PersistenceMetaDataFactory {
 
     @Override
     protected AnnotationPersistenceMetaDataParser newAnnotationParser() {
         AnnotationPersistenceMappingParser parser =
-            new AnnotationPersistenceMappingParser((JDBCConfiguration)
-                repos.getConfiguration());
+                new AnnotationPersistenceMappingParser((JDBCConfiguration) repos.getConfiguration());
         // strict mode means we're using a separate mapping parser, so if
         // we're adapting parse metadata hints
-        if (strict)
-            parser.setMappingOverride(((MappingRepository) repos).
-                getStrategyInstaller().isAdapting());
+        if (strict) {
+            parser.setMappingOverride(
+                    ((MappingRepository) repos).getStrategyInstaller().isAdapting());
+        }
         return parser;
     }
 
     @Override
-    protected AnnotationPersistenceMetaDataSerializer newAnnotationSerializer()
-    {
+    protected AnnotationPersistenceMetaDataSerializer newAnnotationSerializer() {
         AnnotationPersistenceMappingSerializer ser =
-            new AnnotationPersistenceMappingSerializer((JDBCConfiguration)
-            repos.getConfiguration());
+                new AnnotationPersistenceMappingSerializer((JDBCConfiguration) repos.getConfiguration());
         ser.setSyncMappingInfo(true);
         return ser;
     }
 
     @Override
     protected XMLPersistenceMetaDataParser newXMLParser(boolean loading) {
-        XMLPersistenceMappingParser parser = new XMLPersistenceMappingParser
-            ((JDBCConfiguration) repos.getConfiguration());
+        XMLPersistenceMappingParser parser =
+                new XMLPersistenceMappingParser((JDBCConfiguration) repos.getConfiguration());
         // strict mode means we're using a separate mapping parser, so if
         // we're adapting parse metadata hints
-        if (strict && loading)
-            parser.setMappingOverride(((MappingRepository) repos).
-                getStrategyInstaller().isAdapting());
+        if (strict && loading) {
+            parser.setMappingOverride(
+                    ((MappingRepository) repos).getStrategyInstaller().isAdapting());
+        }
         return parser;
     }
 
     @Override
     protected XMLPersistenceMetaDataSerializer newXMLSerializer() {
         XMLPersistenceMappingSerializer ser =
-            new XMLPersistenceMappingSerializer((JDBCConfiguration)
-            repos.getConfiguration());
+                new XMLPersistenceMappingSerializer((JDBCConfiguration) repos.getConfiguration());
         ser.setSyncMappingInfo(true);
         return ser;
     }

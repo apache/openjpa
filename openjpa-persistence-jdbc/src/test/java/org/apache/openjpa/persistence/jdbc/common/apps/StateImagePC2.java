@@ -23,8 +23,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
  *
  * @author Abe White
  */
-public class StateImagePC2
-    extends StateImagePC {
+public class StateImagePC2 extends StateImagePC {
 
     private String stringField;
 

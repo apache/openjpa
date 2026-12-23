@@ -25,7 +25,6 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.Query;
 
-
 /**
  * A very simple, stand-alone program that stores a new entity in the
  * database and then performs a query to retrieve it.
@@ -37,8 +36,7 @@ public class Main {
         // Create a new EntityManagerFactory using the System properties.
         // The "hellojpa" name will be used to configure based on the
         // corresponding name in the META-INF/persistence.xml file
-        EntityManagerFactory factory = Persistence.
-            createEntityManagerFactory("hellojpa", System.getProperties());
+        EntityManagerFactory factory = Persistence.createEntityManagerFactory("hellojpa", System.getProperties());
 
         // Create a new EntityManager from the EntityManagerFactory. The
         // EntityManager is the main object in the persistence API, and is
@@ -69,8 +67,7 @@ public class Main {
         // Go through each of the entities and print out each of their
         // messages, as well as the date on which it was created
         for (Message m : (List<Message>) q.getResultList()) {
-            System.out.println(m.getMessage()
-                + " (created on: " + m.getCreated() + ")");
+            System.out.println(m.getMessage() + " (created on: " + m.getCreated() + ")");
         }
 
         // Again, it is always good to clean up after ourselves
@@ -78,4 +75,3 @@ public class Main {
         factory.close();
     }
 }
-

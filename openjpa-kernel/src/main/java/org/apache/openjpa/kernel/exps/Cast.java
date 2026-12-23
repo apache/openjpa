@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Cast
-    extends Val {
+class Cast extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Class _cast;
@@ -51,21 +49,19 @@ class Cast
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return Filters.convert(_val.eval(candidate, orig, ctx, params), _cast);
     }
 
     @Override
-    protected Collection eval(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Collection eval(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         Collection res = _val.eval(candidates, orig, ctx, params);
-        if (res == null || res.isEmpty())
+        if (res == null || res.isEmpty()) {
             return res;
+        }
 
         Collection casts = new ArrayList(res.size());
         for (Object re : res) {

@@ -56,8 +56,9 @@ class TestGetProperty {
                 tests.add(test);
             }
 
-            for (Thread test : tests)
+            for (Thread test : tests) {
                 test.join();
+            }
         } catch (Exception e) {
             e.printStackTrace();
             fail(e.getMessage());

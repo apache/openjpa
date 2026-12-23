@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class StringUtilTest {
 
-	private static final Logger logger = Logger.getLogger(StringUtilTest.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(StringUtilTest.class.getCanonicalName());
 
     @Test
     void stringSplit() {
@@ -52,7 +52,7 @@ class StringUtilTest {
         String[] jsplit = val.split("%");
         String[] ssplit = StringUtil.split(val, "%", Integer.MAX_VALUE);
         assertEquals(4, ssplit.length);
-        assertArrayEquals(new String[]{"a", "B", "C", ""}, ssplit);
+        assertArrayEquals(new String[] {"a", "B", "C", ""}, ssplit);
     }
 
     @Test
@@ -61,7 +61,7 @@ class StringUtilTest {
         String[] jsplit = val.split("-.-");
         String[] ssplit = StringUtil.split(val, "-.-", Integer.MAX_VALUE);
         assertEquals(4, ssplit.length);
-        assertArrayEquals(new String[]{"a", "B", "C", ""}, ssplit);
+        assertArrayEquals(new String[] {"a", "B", "C", ""}, ssplit);
     }
 
     @Test
@@ -90,13 +90,12 @@ class StringUtilTest {
 
     private static Stream<Arguments> stringEndsWithData() {
         return Stream.of(
-            Arguments.of(null, "bla", false),
-            Arguments.of("bla", null, false),
-            Arguments.of(null, null, true),
-            Arguments.of("I have a cAt", "Cat", true),
-            Arguments.of("at", "Cat", false),
-            Arguments.of("at", "", true)
-        );
+                Arguments.of(null, "bla", false),
+                Arguments.of("bla", null, false),
+                Arguments.of(null, null, true),
+                Arguments.of("I have a cAt", "Cat", true),
+                Arguments.of("at", "Cat", false),
+                Arguments.of("at", "", true));
     }
 
     @ParameterizedTest(name = "#{index} endsWithIgnoreCase(\"{0}\", \"{1}\") = {2}")
@@ -105,18 +104,15 @@ class StringUtilTest {
         assertEquals(expected, StringUtil.endsWithIgnoreCase(str, suffix));
     }
 
-
     @Test
     void stringParse() {
 
         try {
             StringUtil.parse(null, null);
             fail("NullPointerException expected");
-        }
-        catch (NullPointerException npe) {
+        } catch (NullPointerException npe) {
             // all fine
         }
-
 
         // test null representation for primitives
         assertEquals(0, (int) StringUtil.parse(null, byte.class));
@@ -132,8 +128,7 @@ class StringUtilTest {
         try {
             StringUtil.parse(null, void.class);
             fail("IllegalStateException expected");
-        }
-        catch (IllegalStateException ise) {
+        } catch (IllegalStateException ise) {
             // all fine
         }
 
@@ -148,8 +143,7 @@ class StringUtilTest {
         try {
             StringUtil.parse(null, char[].class);
             fail("IllegalArgumentException expected");
-        }
-        catch (IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             // all fine
         }
 
@@ -180,29 +174,26 @@ class StringUtilTest {
         try {
             StringUtil.parse(null, StringUtilTest.class);
             fail("IllegalArgumentException expected");
-        }
-        catch (IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             // all fine
         }
-
     }
 
     @Test
     void stringJoin() {
-        assertEquals("AAA,BBB,CCC", StringUtil.join(new String[]{"AAA", "BBB", "CCC"}, ","));
-        assertEquals("AAA", StringUtil.join(new String[]{"AAA"}, ","));
-        assertEquals("AAAnullBBBnullCCC", StringUtil.join(new String[]{"AAA", "BBB", "CCC"}, null));
-        assertEquals("", StringUtil.join(new String[]{}, ","));
+        assertEquals("AAA,BBB,CCC", StringUtil.join(new String[] {"AAA", "BBB", "CCC"}, ","));
+        assertEquals("AAA", StringUtil.join(new String[] {"AAA"}, ","));
+        assertEquals("AAAnullBBBnullCCC", StringUtil.join(new String[] {"AAA", "BBB", "CCC"}, null));
+        assertEquals("", StringUtil.join(new String[] {}, ","));
         assertNull(StringUtil.join(null, null));
         assertNull(StringUtil.join(null, ","));
-
     }
 
     @Test
     @Disabled("only needed for manual performance tests")
     void stringSplitPerformanceTest() {
-        String val = "  asdfsfsfsfafasdf  basdfasf cs d efdfdfdfdfdfdfdf ghai asdf " +
-                "asdflkj  lökajdf lkölkasdflk jklö adfk \n adslsfl \t adsfsfd";
+        String val = "  asdfsfsfsfafasdf  basdfasf cs d efdfdfdfdfdfdfdf ghai asdf "
+                + "asdflkj  lökajdf lkölkasdflk jklö adfk \n adslsfl \t adsfsfd";
 
         long start = System.nanoTime();
         for (int i = 1; i < 10000000; i++) {
@@ -220,8 +211,8 @@ class StringUtilTest {
 
         long start = System.nanoTime();
         for (int i = 1; i < 10000000; i++) {
-            //X Strings.replace(val, "fnx", "weirdo function");
-            //X val.replace("fnx", "weirdo function");
+            // X Strings.replace(val, "fnx", "weirdo function");
+            // X val.replace("fnx", "weirdo function");
             StringUtil.replace(val, "fnx", "weirdo function");
         }
 
@@ -235,7 +226,7 @@ class StringUtilTest {
         String[] vals = {"A", "BDS", "DSD", "XYZ", "HOHOHO", "AND", "SOMETHING", "ELSE"};
         long start = System.nanoTime();
         for (int i = 1; i < 10000000; i++) {
-            //X Strings.join(vals, "-.-");
+            // X Strings.join(vals, "-.-");
             StringUtil.join(vals, "-.-");
         }
 

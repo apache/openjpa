@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.logging.Logger;
 
@@ -30,39 +29,39 @@ import jakarta.persistence.PrePersist;
 @ExcludeSuperclassListeners
 @EntityListeners(LongNameValidator.class)
 public class ContractEmployee extends Employee {
-	private static final Logger logger = Logger.getLogger(ContractEmployee.class.getCanonicalName());
-	private int dailyRate;
-	private int term;
+    private static final Logger logger = Logger.getLogger(ContractEmployee.class.getCanonicalName());
+    private int dailyRate;
+    private int term;
 
-	public ContractEmployee(){}
+    public ContractEmployee() {}
 
-	public ContractEmployee(int id, String name, int dRate, int term)
-	{
-		super(id, name);
-		this.dailyRate = dRate;
-		this.term = term;
-	}
+    public ContractEmployee(int id, String name, int dRate, int term) {
+        super(id, name);
+        this.dailyRate = dRate;
+        this.term = term;
+    }
 
-	@PrePersist
-	public void verifyTerm()
-	{
+    @PrePersist
+    public void verifyTerm() {
         logger.finest("VerifyTerm of ContractEmployee running on" + this);
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("contractemployee");
-	}
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("contractemployee");
+    }
 
+    public int getDailyRate() {
+        return dailyRate;
+    }
 
-	public int getDailyRate() {
-		return dailyRate;
-	}
-	public void setDailyRate(int dailyRate) {
-		this.dailyRate = dailyRate;
-	}
-	public int getTerm() {
-		return term;
-	}
-	public void setTerm(int term) {
-		this.term = term;
-	}
+    public void setDailyRate(int dailyRate) {
+        this.dailyRate = dailyRate;
+    }
+
+    public int getTerm() {
+        return term;
+    }
+
+    public void setTerm(int term) {
+        this.term = term;
+    }
 }

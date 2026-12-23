@@ -38,8 +38,7 @@ import org.apache.openjpa.util.StoreException;
 /**
  * Dictionary for Apache Derby (formerly Cloudscape).
  */
-public class DerbyDictionary
-    extends AbstractDB2Dictionary {
+public class DerbyDictionary extends AbstractDB2Dictionary {
 
     /**
      * The ISO-8601 week of {1}. Derby has neither a week function nor a day number, and
@@ -60,14 +59,14 @@ public class DerbyDictionary
 
     static {
         String leapYear = "CASE WHEN MOD(YEAR({1}), 4) = 0 AND (MOD(YEAR({1}), 100) <> 0"
-            + " OR MOD(YEAR({1}), 400) = 0) THEN 1 ELSE 0 END";
+                + " OR MOD(YEAR({1}), 400) = 0) THEN 1 ELSE 0 END";
         String jan1 = "(YEAR({1}) - 1 + (YEAR({1}) - 1) / 4 - (YEAR({1}) - 1) / 100 + (YEAR({1}) - 1) / 400)";
         String prevJan1 = "(YEAR({1}) - 2 + (YEAR({1}) - 2) / 4 - (YEAR({1}) - 2) / 100 + (YEAR({1}) - 2) / 400)";
-        String dayOfYear = "((275 * MONTH({1})) / 9 - (2 - (" + leapYear + ")) * ((MONTH({1}) + 9) / 12)"
-            + " + DAY({1}) - 30)";
+        String dayOfYear =
+                "((275 * MONTH({1})) / 9 - (2 - (" + leapYear + ")) * ((MONTH({1}) + 9) / 12)" + " + DAY({1}) - 30)";
         String thursday = "(7 * ((" + jan1 + " + " + dayOfYear + " - 1) / 7) + 3 - " + jan1 + ")";
         ISO_WEEK_FUNCTION = "COALESCE(NULLIF((MOD(" + thursday + ", 365 + (" + leapYear + ")) + 371) / 7 - 52, 0),"
-            + " CASE WHEN MOD(" + jan1 + ", 7) = 4 OR MOD(" + prevJan1 + ", 7) = 3 THEN 53 ELSE 52 END)";
+                + " CASE WHEN MOD(" + jan1 + ", 7) = 4 OR MOD(" + prevJan1 + ", 7) = 3 THEN 53 ELSE 52 END)";
     }
 
     /**
@@ -85,7 +84,7 @@ public class DerbyDictionary
         toLowerCaseFunction = "LOWER(CAST({0} AS VARCHAR(" + varcharCastLength + ")))";
 
         // Derby name length restriction has been relaxed
-        //http://www.archivum.info/derby-dev@db.apache.org/2004-12/msg00270.html
+        // http://www.archivum.info/derby-dev@db.apache.org/2004-12/msg00270.html
         maxConstraintNameLength = 128;
         maxIndexNameLength = 128;
         maxColumnNameLength = 128;
@@ -117,18 +116,38 @@ public class DerbyDictionary
 
         // Derby does still not support 'WITH TIMEZONE' from the SQL92 standard
 
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
-            "BIGINT", "INTEGER", "TEXT"
-        }));
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "BOOLEAN", "CALL", "ENDEXEC", "EXPLAIN", "FUNCTION",
-            "GET_CURRENT_CONNECTION", "INOUT", "LONGINT", "LTRIM", "NONE",
-            "NVARCHAR", "OFF", "OUT", "RTRIM", "SUBSTR", "XML", "XMLEXISTS",
-            "XMLPARSE", "XMLSERIALIZE",
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {"BIGINT", "INTEGER", "TEXT"}));
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "BOOLEAN",
+            "CALL",
+            "ENDEXEC",
+            "EXPLAIN",
+            "FUNCTION",
+            "GET_CURRENT_CONNECTION",
+            "INOUT",
+            "LONGINT",
+            "LTRIM",
+            "NONE",
+            "NVARCHAR",
+            "OFF",
+            "OUT",
+            "RTRIM",
+            "SUBSTR",
+            "XML",
+            "XMLEXISTS",
+            "XMLPARSE",
+            "XMLSERIALIZE",
             // reserved by Derby, which rejects them as unquoted table, sequence,
             // index, constraint and schema names
-            "BIGINT", "CURRENT_ROLE", "CURSORS", "DEFINER", "DETERMINISTIC",
-            "GETCURRENTCONNECTION", "INVOKER", "WINDOW", "XMLQUERY",
+            "BIGINT",
+            "CURRENT_ROLE",
+            "CURSORS",
+            "DEFINER",
+            "DETERMINISTIC",
+            "GETCURRENTCONNECTION",
+            "INVOKER",
+            "WINDOW",
+            "XMLQUERY",
         }));
 
         // words Derby rejects as unquoted table names; checked with Derby 10.16 against
@@ -138,26 +157,224 @@ public class DerbyDictionary
         // sequence names as well
         // generated at 2021-05-02T14:07:25.218 via org.apache.openjpa.reservedwords.ReservedWordsIT
         invalidTableWordSet.addAll(Arrays.asList(new String[] {
-            "ADD", "ALL", "ALLOCATE", "ALTER", "AND", "ANY", "ARE", "AS", "ASC", "ASSERTION", "AT", "AUTHORIZATION", "AVG",
-            "BEGIN", "BETWEEN", "BIGINT", "BIT", "BOOLEAN", "BOTH", "BY", "CALL", "CASCADE", "CASCADED", "CASE", "CAST", "CHAR",
-            "CHARACTER", "CHARACTER_LENGTH", "CHECK", "CLOSE", "COLLATE", "COLLATION", "COLUMN", "COMMIT", "CONNECT", "CONNECTION",
-            "CONSTRAINT", "CONSTRAINTS", "CONTINUE", "CONVERT", "CORRESPONDING", "CREATE", "CROSS", "CURRENT", "CURRENT_DATE",
-            "CURRENT_ROLE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "CURRENT_USER", "CURSOR", "DEALLOCATE", "DEC", "DECIMAL",
-            "DECLARE", "DEFAULT", "DEFERRABLE", "DEFERRED", "DEFINER", "DELETE", "DESC", "DESCRIBE", "DETERMINISTIC", "DIAGNOSTICS",
-            "DISCONNECT", "DISTINCT", "DOUBLE", "DROP", "ELSE", "END", "END-EXEC", "ESCAPE", "EXCEPT", "EXCEPTION", "EXEC",
-            "EXECUTE", "EXISTS", "EXPLAIN", "EXTERNAL", "FALSE", "FETCH", "FIRST", "FLOAT", "FOR", "FOREIGN", "FOUND", "FROM",
-            "FULL", "FUNCTION", "GET", "GETCURRENTCONNECTION", "GLOBAL", "GO", "GOTO", "GRANT", "GROUP", "HAVING", "HOUR",
-            "IDENTITY", "IMMEDIATE", "IN", "INDICATOR", "INITIALLY", "INNER", "INOUT", "INPUT", "INSENSITIVE", "INSERT", "INT",
-            "INTEGER", "INTERSECT", "INTO", "INVOKER", "IS", "ISOLATION", "JOIN", "KEY", "LAST", "LEADING", "LEFT", "LIKE",
-            "LOWER", "LTRIM", "MATCH", "MAX", "MIN", "MINUTE", "NATIONAL", "NATURAL", "NCHAR", "NEXT", "NO", "NONE", "NOT",
-            "NULL", "NULLIF", "NUMERIC", "NVARCHAR", "OF", "ON", "ONLY", "OPEN", "OPTION", "OR", "ORDER", "OUT", "OUTER", "OUTPUT",
-            "OVERLAPS", "PAD", "PARTIAL", "PREPARE", "PRESERVE", "PRIMARY", "PRIOR", "PRIVILEGES", "PROCEDURE", "PUBLIC", "READ",
-            "REAL", "REFERENCES", "RELATIVE", "RESTRICT", "REVOKE", "RIGHT", "ROLLBACK", "ROWS", "RTRIM", "SCHEMA", "SCROLL",
-            "SECOND", "SELECT", "SESSION_USER", "SET", "SMALLINT", "SOME", "SPACE", "SQL", "SQLCODE", "SQLERROR", "SQLSTATE",
-            "SUBSTR", "SUBSTRING", "SUM", "SYSTEM_USER", "TABLE", "TEMPORARY", "TIMEZONE_HOUR", "TIMEZONE_MINUTE", "TO", "TRAILING",
-            "TRANSACTION", "TRANSLATE", "TRANSLATION", "TRIM", "TRUE", "UNION", "UNIQUE", "UNKNOWN", "UPDATE", "UPPER", "USER",
-            "USING", "VALUES", "VARCHAR", "VARYING", "VIEW", "WHENEVER", "WHERE", "WINDOW", "WITH", "WORK", "WRITE", "XML",
-            "XMLEXISTS", "XMLPARSE", "XMLQUERY", "XMLSERIALIZE", "YEAR",
+            "ADD",
+            "ALL",
+            "ALLOCATE",
+            "ALTER",
+            "AND",
+            "ANY",
+            "ARE",
+            "AS",
+            "ASC",
+            "ASSERTION",
+            "AT",
+            "AUTHORIZATION",
+            "AVG",
+            "BEGIN",
+            "BETWEEN",
+            "BIGINT",
+            "BIT",
+            "BOOLEAN",
+            "BOTH",
+            "BY",
+            "CALL",
+            "CASCADE",
+            "CASCADED",
+            "CASE",
+            "CAST",
+            "CHAR",
+            "CHARACTER",
+            "CHARACTER_LENGTH",
+            "CHECK",
+            "CLOSE",
+            "COLLATE",
+            "COLLATION",
+            "COLUMN",
+            "COMMIT",
+            "CONNECT",
+            "CONNECTION",
+            "CONSTRAINT",
+            "CONSTRAINTS",
+            "CONTINUE",
+            "CONVERT",
+            "CORRESPONDING",
+            "CREATE",
+            "CROSS",
+            "CURRENT",
+            "CURRENT_DATE",
+            "CURRENT_ROLE",
+            "CURRENT_TIME",
+            "CURRENT_TIMESTAMP",
+            "CURRENT_USER",
+            "CURSOR",
+            "DEALLOCATE",
+            "DEC",
+            "DECIMAL",
+            "DECLARE",
+            "DEFAULT",
+            "DEFERRABLE",
+            "DEFERRED",
+            "DEFINER",
+            "DELETE",
+            "DESC",
+            "DESCRIBE",
+            "DETERMINISTIC",
+            "DIAGNOSTICS",
+            "DISCONNECT",
+            "DISTINCT",
+            "DOUBLE",
+            "DROP",
+            "ELSE",
+            "END",
+            "END-EXEC",
+            "ESCAPE",
+            "EXCEPT",
+            "EXCEPTION",
+            "EXEC",
+            "EXECUTE",
+            "EXISTS",
+            "EXPLAIN",
+            "EXTERNAL",
+            "FALSE",
+            "FETCH",
+            "FIRST",
+            "FLOAT",
+            "FOR",
+            "FOREIGN",
+            "FOUND",
+            "FROM",
+            "FULL",
+            "FUNCTION",
+            "GET",
+            "GETCURRENTCONNECTION",
+            "GLOBAL",
+            "GO",
+            "GOTO",
+            "GRANT",
+            "GROUP",
+            "HAVING",
+            "HOUR",
+            "IDENTITY",
+            "IMMEDIATE",
+            "IN",
+            "INDICATOR",
+            "INITIALLY",
+            "INNER",
+            "INOUT",
+            "INPUT",
+            "INSENSITIVE",
+            "INSERT",
+            "INT",
+            "INTEGER",
+            "INTERSECT",
+            "INTO",
+            "INVOKER",
+            "IS",
+            "ISOLATION",
+            "JOIN",
+            "KEY",
+            "LAST",
+            "LEADING",
+            "LEFT",
+            "LIKE",
+            "LOWER",
+            "LTRIM",
+            "MATCH",
+            "MAX",
+            "MIN",
+            "MINUTE",
+            "NATIONAL",
+            "NATURAL",
+            "NCHAR",
+            "NEXT",
+            "NO",
+            "NONE",
+            "NOT",
+            "NULL",
+            "NULLIF",
+            "NUMERIC",
+            "NVARCHAR",
+            "OF",
+            "ON",
+            "ONLY",
+            "OPEN",
+            "OPTION",
+            "OR",
+            "ORDER",
+            "OUT",
+            "OUTER",
+            "OUTPUT",
+            "OVERLAPS",
+            "PAD",
+            "PARTIAL",
+            "PREPARE",
+            "PRESERVE",
+            "PRIMARY",
+            "PRIOR",
+            "PRIVILEGES",
+            "PROCEDURE",
+            "PUBLIC",
+            "READ",
+            "REAL",
+            "REFERENCES",
+            "RELATIVE",
+            "RESTRICT",
+            "REVOKE",
+            "RIGHT",
+            "ROLLBACK",
+            "ROWS",
+            "RTRIM",
+            "SCHEMA",
+            "SCROLL",
+            "SECOND",
+            "SELECT",
+            "SESSION_USER",
+            "SET",
+            "SMALLINT",
+            "SOME",
+            "SPACE",
+            "SQL",
+            "SQLCODE",
+            "SQLERROR",
+            "SQLSTATE",
+            "SUBSTR",
+            "SUBSTRING",
+            "SUM",
+            "SYSTEM_USER",
+            "TABLE",
+            "TEMPORARY",
+            "TIMEZONE_HOUR",
+            "TIMEZONE_MINUTE",
+            "TO",
+            "TRAILING",
+            "TRANSACTION",
+            "TRANSLATE",
+            "TRANSLATION",
+            "TRIM",
+            "TRUE",
+            "UNION",
+            "UNIQUE",
+            "UNKNOWN",
+            "UPDATE",
+            "UPPER",
+            "USER",
+            "USING",
+            "VALUES",
+            "VARCHAR",
+            "VARYING",
+            "VIEW",
+            "WHENEVER",
+            "WHERE",
+            "WINDOW",
+            "WITH",
+            "WORK",
+            "WRITE",
+            "XML",
+            "XMLEXISTS",
+            "XMLPARSE",
+            "XMLQUERY",
+            "XMLSERIALIZE",
+            "YEAR",
             // end generated.
             // reserved by Derby, but missing from the word list the generated part was tested with
             "CURSORS",
@@ -195,7 +412,7 @@ public class DerbyDictionary
         super.connectedConfiguration(conn);
         if (versionEqualOrLaterThan(10, 5)) {
             supportsSelectStartIndex = true;
-            supportsSelectEndIndex   = true;
+            supportsSelectEndIndex = true;
         }
 
         // Derby 10.6 introduced sequence objects (CREATE SEQUENCE and
@@ -239,15 +456,14 @@ public class DerbyDictionary
      * Derby resolves an unqualified name.
      */
     @Override
-    public Long getSequenceIncrement(Connection conn, Sequence seq)
-        throws SQLException {
+    public Long getSequenceIncrement(Connection conn, Sequence seq) throws SQLException {
         if (nextSequenceQuery == null) {
             return null;
         }
         boolean hasSchema = useSchemaName && !DBIdentifier.isNull(seq.getSchemaIdentifier());
         String sql = "SELECT S.INCREMENT FROM SYS.SYSSEQUENCES S, SYS.SYSSCHEMAS SC "
-            + "WHERE S.SCHEMAID = SC.SCHEMAID AND S.SEQUENCENAME = ? AND SC.SCHEMANAME = "
-            + (hasSchema ? "?" : "CURRENT SCHEMA");
+                + "WHERE S.SCHEMAID = SC.SCHEMAID AND S.SEQUENCENAME = ? AND SC.SCHEMANAME = "
+                + (hasSchema ? "?" : "CURRENT SCHEMA");
         try (PreparedStatement stmnt = conn.prepareStatement(sql)) {
             stmnt.setString(1, toCatalogName(seq.getIdentifier()));
             if (hasSchema) {
@@ -267,8 +483,11 @@ public class DerbyDictionary
         String name = toDBName(id);
         String lead = getLeadingDelimiter();
         String trail = getTrailingDelimiter();
-        if (lead != null && trail != null && name.length() >= lead.length() + trail.length()
-            && name.startsWith(lead) && name.endsWith(trail)) {
+        if (lead != null
+                && trail != null
+                && name.length() >= lead.length() + trail.length()
+                && name.startsWith(lead)
+                && name.endsWith(trail)) {
             return name.substring(lead.length(), name.length() - trail.length());
         }
         return name.toUpperCase(Locale.ROOT);
@@ -280,7 +499,7 @@ public class DerbyDictionary
      */
     @Override
     public String[] getDropSequenceSQL(Sequence seq) {
-        return new String[]{ "DROP SEQUENCE " + getFullName(seq) + " RESTRICT" };
+        return new String[] {"DROP SEQUENCE " + getFullName(seq) + " RESTRICT"};
     }
 
     /**
@@ -291,8 +510,7 @@ public class DerbyDictionary
      */
     @Override
     protected String getSequencesSQL(String schemaName, String sequenceName) {
-        return getSequencesSQL(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName));
+        return getSequencesSQL(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName));
     }
 
     @Override
@@ -302,9 +520,9 @@ public class DerbyDictionary
         }
         StringBuilder buf = new StringBuilder();
         buf.append("SELECT SC.SCHEMANAME AS SEQUENCE_SCHEMA, ")
-            .append("S.SEQUENCENAME AS SEQUENCE_NAME ")
-            .append("FROM SYS.SYSSEQUENCES S, SYS.SYSSCHEMAS SC ")
-            .append("WHERE S.SCHEMAID = SC.SCHEMAID AND SC.SCHEMANAME <> 'SYS'");
+                .append("S.SEQUENCENAME AS SEQUENCE_NAME ")
+                .append("FROM SYS.SYSSEQUENCES S, SYS.SYSSCHEMAS SC ")
+                .append("WHERE S.SCHEMAID = SC.SCHEMAID AND SC.SCHEMANAME <> 'SYS'");
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(" AND SC.SCHEMANAME = ?");
         } else {
@@ -338,11 +556,13 @@ public class DerbyDictionary
     @Override
     protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
         // do not generate FETCH FIRST clause for subselect
-        if (subselect)
+        if (subselect) {
             return;
+        }
         if (supportsSelectStartIndex && supportsSelectEndIndex) {
-            if (isUsingOffset(start))
+            if (isUsingOffset(start)) {
                 buf.append(" OFFSET ").append(Long.toString(start)).append(" ROWS ");
+            }
             if (isUsingLimit(end)) {
                 long rowCount = end - start;
                 buf.append(" FETCH NEXT ").append(Long.toString(rowCount)).append(" ROWS ONLY");
@@ -424,7 +644,9 @@ public class DerbyDictionary
         if (val.isConstant()) {
             buf.append("CAST(");
             val.appendTo(buf);
-            buf.append(" AS VARCHAR(").append(Integer.toString(varcharCastLength)).append("))");
+            buf.append(" AS VARCHAR(")
+                    .append(Integer.toString(varcharCastLength))
+                    .append("))");
         } else {
             val.appendTo(buf);
         }
@@ -448,19 +670,20 @@ public class DerbyDictionary
     public void closeDataSource(DataSource dataSource) {
         super.closeDataSource(dataSource);
 
-        if (!shutdownOnClose)
+        if (!shutdownOnClose) {
             return;
+        }
 
         // as well as closing the DataSource, we also need to
         // shut down the instance if we are using an embedded database, which
         // can only be done by connecting to the same URL with the
         // ";shutdown=true" string appended to the end
         // see: http://db.apache.org/derby/docs/dev/devguide/tdevdvlp40464.html
-        if (conf != null && conf.getConnectionDriverName() != null &&
-            conf.getConnectionDriverName().indexOf("EmbeddedDriver") != -1) {
+        if (conf != null
+                && conf.getConnectionDriverName() != null
+                && conf.getConnectionDriverName().indexOf("EmbeddedDriver") != -1) {
             try {
-                DriverManager.getConnection(conf.getConnectionURL()
-                    + ";shutdown=true");
+                DriverManager.getConnection(conf.getConnectionURL() + ";shutdown=true");
             } catch (SQLException e) {
                 // we actually expect a SQLException to be thrown here:
                 // Derby strangely uses that as a mechanism to report
@@ -472,8 +695,7 @@ public class DerbyDictionary
     @Override
     public boolean isFatalException(int subtype, SQLException ex) {
         int errorCode = ex.getErrorCode();
-        if ((subtype == StoreException.LOCK ||
-             subtype == StoreException.QUERY) && errorCode <= 30000) {
+        if ((subtype == StoreException.LOCK || subtype == StoreException.QUERY) && errorCode <= 30000) {
             return false;
         }
         return super.isFatalException(subtype, ex);
@@ -489,14 +711,14 @@ public class DerbyDictionary
      * @param count
      * @return
      */
-
     @Override
     public int applyRange(Select select, int count) {
         long start = select.getStartIndex();
         long end = select.getEndIndex();
         if (supportsSelectStartIndex) {
-            if (start > 0)
+            if (start > 0) {
                 count -= start;
+            }
             if (end != Long.MAX_VALUE) {
                 long size = end - start;
                 count = (int) Math.min(count, size);

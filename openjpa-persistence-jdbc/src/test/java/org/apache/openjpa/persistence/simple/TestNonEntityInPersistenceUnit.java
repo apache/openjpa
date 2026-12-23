@@ -28,6 +28,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.metamodel.Metamodel;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,12 +49,11 @@ class TestNonEntityInPersistenceUnit {
     @BeforeEach
     void setUp() throws Exception {
         Map<String, Object> props = Map.of(
-            "openjpa.jdbc.SynchronizeMappings", "buildSchema",
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false",
-            "openjpa.MetaDataFactory", "jpa(Types="
-                + AllFieldTypes.class.getName() + ";"
-                + NotAnEntity.class.getName() + ")");
+                "openjpa.jdbc.SynchronizeMappings", "buildSchema",
+                "openjpa.RuntimeUnenhancedClasses", "supported",
+                "openjpa.DynamicEnhancementAgent", "false",
+                "openjpa.MetaDataFactory",
+                        "jpa(Types=" + AllFieldTypes.class.getName() + ";" + NotAnEntity.class.getName() + ")");
         emf = Persistence.createEntityManagerFactory("test", props);
     }
 
@@ -74,8 +74,8 @@ class TestNonEntityInPersistenceUnit {
             Metamodel metamodel = emf.getMetamodel();
             assertNotNull(metamodel, "Metamodel should not be null");
         } catch (Exception e) {
-            fail("getMetamodel() should not throw when non-entity classes "
-                + "are in the persistence unit: " + e.getMessage());
+            fail("getMetamodel() should not throw when non-entity classes " + "are in the persistence unit: "
+                    + e.getMessage());
         }
     }
 
@@ -89,8 +89,8 @@ class TestNonEntityInPersistenceUnit {
             CriteriaBuilder cb = emf.getCriteriaBuilder();
             assertNotNull(cb, "CriteriaBuilder should not be null");
         } catch (Exception e) {
-            fail("getCriteriaBuilder() should not throw when non-entity "
-                + "classes are in the persistence unit: " + e.getMessage());
+            fail("getCriteriaBuilder() should not throw when non-entity " + "classes are in the persistence unit: "
+                    + e.getMessage());
         }
     }
 
@@ -114,8 +114,8 @@ class TestNonEntityInPersistenceUnit {
                 em.getTransaction().rollback();
             }
             fail("Persisting a real entity should work even with "
-                + "non-entity classes in the persistence unit: "
-                + e.getMessage());
+                    + "non-entity classes in the persistence unit: "
+                    + e.getMessage());
         } finally {
             em.close();
         }

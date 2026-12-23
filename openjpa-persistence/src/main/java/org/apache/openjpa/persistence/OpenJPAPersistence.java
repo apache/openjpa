@@ -21,12 +21,13 @@ package org.apache.openjpa.persistence;
 import java.util.Collection;
 import java.util.Map;
 
-import javax.naming.Context;
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Query;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
 
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.kernel.Bootstrap;
@@ -50,8 +51,7 @@ public class OpenJPAPersistence {
      */
     private static final String EMF_VIA_JNDI_ENABLED = "emf_via_jndi_enabled";
 
-    private static final Localizer _loc =
-        Localizer.forPackage(OpenJPAPersistence.class);
+    private static final Localizer _loc = Localizer.forPackage(OpenJPAPersistence.class);
 
     /**
      * Return the OpenJPA facade to the given entity manager factory.
@@ -64,8 +64,9 @@ public class OpenJPAPersistence {
      * Return the OpenJPA facade to the given entity manager.
      */
     public static OpenJPAEntityManager cast(EntityManager em) {
-        if (em instanceof OpenJPAEntityManager)
+        if (em instanceof OpenJPAEntityManager) {
             return (OpenJPAEntityManager) em;
+        }
         return (OpenJPAEntityManager) em.getDelegate();
     }
 
@@ -92,11 +93,9 @@ public class OpenJPAPersistence {
      * overrides.
      */
     public static OpenJPAEntityManagerFactory getEntityManagerFactory(Map map) {
-        ConfigurationProvider cp = new PersistenceProductDerivation.
-            ConfigurationProviderImpl(map);
+        ConfigurationProvider cp = new PersistenceProductDerivation.ConfigurationProviderImpl(map);
         try {
-            return JPAFacadeHelper.toEntityManagerFactory(
-                Bootstrap.getBrokerFactory(cp, null));
+            return JPAFacadeHelper.toEntityManagerFactory(Bootstrap.getBrokerFactory(cp, null));
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
@@ -112,8 +111,7 @@ public class OpenJPAPersistence {
      * uses the spec-defined <code>META-INF/persistence.xml</code> resource.
      *  This method only resolves {@link OpenJPAEntityManagerFactory} instances.
      */
-    public static OpenJPAEntityManagerFactory createEntityManagerFactory
-        (String name, String resource) {
+    public static OpenJPAEntityManagerFactory createEntityManagerFactory(String name, String resource) {
         return createEntityManagerFactory(name, resource, null);
     }
 
@@ -129,10 +127,9 @@ public class OpenJPAPersistence {
      * <code>META-INF/persistence.xml</code> resource.
      *  This method only resolves {@link OpenJPAEntityManagerFactory} instances.
      */
-    public static OpenJPAEntityManagerFactory createEntityManagerFactory
-        (String name, String resource, Map map) {
-        return (OpenJPAEntityManagerFactory) new PersistenceProviderImpl().
-            createEntityManagerFactory(name, resource, map);
+    public static OpenJPAEntityManagerFactory createEntityManagerFactory(String name, String resource, Map map) {
+        return (OpenJPAEntityManagerFactory)
+                new PersistenceProviderImpl().createEntityManagerFactory(name, resource, map);
     }
 
     /**
@@ -141,24 +138,24 @@ public class OpenJPAPersistence {
      * <code>context</code> is <code>null</code>,
      * <code>new InitialContext()</code> will be used.
      */
-    public static OpenJPAEntityManagerFactory createEntityManagerFactory
-        (String jndiLocation, Context context) {
+    public static OpenJPAEntityManagerFactory createEntityManagerFactory(String jndiLocation, Context context) {
         if (!"true".equalsIgnoreCase(System.getProperty(EMF_VIA_JNDI_ENABLED))) {
             throw new UserException(_loc.get("jndi-disabled-exception", EMF_VIA_JNDI_ENABLED));
         }
 
-        if (jndiLocation == null)
+        if (jndiLocation == null) {
             throw new NullPointerException("jndiLocation == null");
+        }
 
         try {
-            if (context == null)
+            if (context == null) {
                 context = new InitialContext();
+            }
 
             Object o = context.lookup(jndiLocation);
             return (OpenJPAEntityManagerFactory) o;
         } catch (NamingException ne) {
-            throw new ArgumentException(_loc.get("naming-exception",
-                jndiLocation), new Throwable[]{ ne }, null, true);
+            throw new ArgumentException(_loc.get("naming-exception", jndiLocation), new Throwable[] {ne}, null, true);
         }
     }
 
@@ -172,11 +169,10 @@ public class OpenJPAPersistence {
     public static OpenJPAEntityManager getEntityManager(Object o) {
         try {
             if (ImplHelper.isManageable(o)) {
-                PersistenceCapable pc = ImplHelper.toPersistenceCapable(o,
-                        null);
-                if (pc != null)
-                    return JPAFacadeHelper.toEntityManager(
-                        (Broker) pc.pcGetGenericContext());
+                PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
+                if (pc != null) {
+                    return JPAFacadeHelper.toEntityManager((Broker) pc.pcGetGenericContext());
+                }
             }
             return null;
         } catch (Exception e) {
@@ -202,8 +198,7 @@ public class OpenJPAPersistence {
      */
     public static boolean isManagedType(EntityManager em, Class cls) {
         try {
-            return ImplHelper.isManagedType(
-                JPAFacadeHelper.toBroker(em).getConfiguration(), cls);
+            return ImplHelper.isManagedType(JPAFacadeHelper.toBroker(em).getConfiguration(), cls);
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
@@ -214,24 +209,21 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static final String EM_KEY =
-        "org.apache.openjpa.persistence.EntityManager";
+    public static final String EM_KEY = "org.apache.openjpa.persistence.EntityManager";
 
     /**
      * @deprecated use {@link JPAFacadeHelper} instead. This method pierces
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static final String EMF_KEY =
-        "org.apache.openjpa.persistence.EntityManagerFactory";
+    public static final String EMF_KEY = "org.apache.openjpa.persistence.EntityManagerFactory";
 
     /**
      * @deprecated use {@link JPAFacadeHelper} instead. This method pierces
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static OpenJPAEntityManagerFactory toEntityManagerFactory(
-        org.apache.openjpa.kernel.BrokerFactory factory) {
+    public static OpenJPAEntityManagerFactory toEntityManagerFactory(org.apache.openjpa.kernel.BrokerFactory factory) {
         return JPAFacadeHelper.toEntityManagerFactory(factory);
     }
 
@@ -240,8 +232,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static org.apache.openjpa.kernel.BrokerFactory toBrokerFactory(
-        EntityManagerFactory factory) {
+    public static org.apache.openjpa.kernel.BrokerFactory toBrokerFactory(EntityManagerFactory factory) {
         return JPAFacadeHelper.toBrokerFactory(factory);
     }
 
@@ -250,8 +241,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static OpenJPAEntityManager toEntityManager(
-        org.apache.openjpa.kernel.Broker broker) {
+    public static OpenJPAEntityManager toEntityManager(org.apache.openjpa.kernel.Broker broker) {
         return JPAFacadeHelper.toEntityManager(broker);
     }
 
@@ -278,8 +268,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static org.apache.openjpa.meta.ClassMetaData getMetaData(
-        EntityManager em, Class cls) {
+    public static org.apache.openjpa.meta.ClassMetaData getMetaData(EntityManager em, Class cls) {
         return JPAFacadeHelper.getMetaData(em, cls);
     }
 
@@ -288,8 +277,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static org.apache.openjpa.meta.ClassMetaData getMetaData(
-        EntityManagerFactory factory, Class cls) {
+    public static org.apache.openjpa.meta.ClassMetaData getMetaData(EntityManagerFactory factory, Class cls) {
         return JPAFacadeHelper.getMetaData(factory, cls);
     }
 
@@ -307,8 +295,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static Object toOpenJPAObjectId(
-        org.apache.openjpa.meta.ClassMetaData meta, Object oid) {
+    public static Object toOpenJPAObjectId(org.apache.openjpa.meta.ClassMetaData meta, Object oid) {
         return JPAFacadeHelper.toOpenJPAObjectId(meta, oid);
     }
 
@@ -317,8 +304,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static Object[] toOpenJPAObjectIds(
-        org.apache.openjpa.meta.ClassMetaData meta, Object... oids) {
+    public static Object[] toOpenJPAObjectIds(org.apache.openjpa.meta.ClassMetaData meta, Object... oids) {
         return JPAFacadeHelper.toOpenJPAObjectIds(meta, oids);
     }
 
@@ -327,8 +313,7 @@ public class OpenJPAPersistence {
      * the published-API boundary, as does the JPAFacadeHelper utilization.
      */
     @Deprecated
-    public static Collection toOpenJPAObjectIds(
-        org.apache.openjpa.meta.ClassMetaData meta, Collection oids) {
+    public static Collection toOpenJPAObjectIds(org.apache.openjpa.meta.ClassMetaData meta, Collection oids) {
         return JPAFacadeHelper.toOpenJPAObjectIds(meta, oids);
     }
 

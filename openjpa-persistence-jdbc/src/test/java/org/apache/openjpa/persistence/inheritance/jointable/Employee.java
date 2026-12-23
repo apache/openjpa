@@ -25,23 +25,21 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="WEmployee")
-@Inheritance(strategy=InheritanceType.JOINED)
+@Table(name = "WEmployee")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Employee extends Person {
 
     @Basic
     private String description;
 
-    public Employee() {
+    public Employee() {}
+
+    public void setDescription(String description) {
+        this.description = description;
+        super.setName("Name " + description);
     }
 
-	public void setDescription(String description) {
-		this.description = description;
-        super.setName("Name "+description);
-	}
-
-	public String getDescription() {
-		return description;
-	}
+    public String getDescription() {
+        return description;
+    }
 }
-

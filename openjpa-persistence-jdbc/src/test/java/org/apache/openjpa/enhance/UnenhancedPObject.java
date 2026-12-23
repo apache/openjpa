@@ -20,6 +20,4 @@ package org.apache.openjpa.enhance;
 import jakarta.persistence.Entity;
 
 @Entity
-public class UnenhancedPObject {
-
-}
+public class UnenhancedPObject {}

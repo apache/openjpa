@@ -45,8 +45,7 @@ public class UnenhancedMBEmployee implements java.io.Serializable {
 
     private UnenhancedMBDepartment department;
 
-    public UnenhancedMBEmployee() {
-    }
+    public UnenhancedMBEmployee() {}
 
     public UnenhancedMBEmployee(int id, String firstName, String lastName) {
         this.id = id;

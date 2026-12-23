@@ -42,13 +42,11 @@ public class TestMany2ManyMapEx4 extends SQLListenerTestCase {
     public int numPhoneNumbers = numEmployees + 1;
     public int numEmployeesPerPhoneNumber = 2;
     public int numPhoneNumbersPerEmployee = 2;
-    public Map<Integer, PhoneNumber> phones =
-        new HashMap<>();
+    public Map<Integer, PhoneNumber> phones = new HashMap<>();
     public List<String> namedQueries = new ArrayList<>();
 
     public Map<Integer, Employee> empMap = new HashMap<>();
-    public Map<Integer, PhoneNumber> phoneMap =
-        new HashMap<>();
+    public Map<Integer, PhoneNumber> phoneMap = new HashMap<>();
 
     public int empId = 1;
     public int phoneId = 1;
@@ -61,13 +59,7 @@ public class TestMany2ManyMapEx4 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            Division.class,
-            Employee.class,
-            PhoneNumber.class,
-            Office.class,
-            Address.class
-        );
+        super.setUp(CLEAR_TABLES, Division.class, Employee.class, PhoneNumber.class, Office.class, Address.class);
         createObj();
         rsAllPhones = getAll(PhoneNumber.class);
         rsAllEmps = getAll(Employee.class);
@@ -84,67 +76,68 @@ public class TestMany2ManyMapEx4 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == PhoneNumber.class)
+        if (clz == PhoneNumber.class) {
             qi.setCandidateCollection(rsAllPhones);
-        else if (clz == Employee.class)
+        } else if (clz == Employee.class) {
             qi.setCandidateCollection(rsAllEmps);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
         // a collection valued path thru KEY in FROM clause
-        String query = "select o.address.city from PhoneNumber p, " +
-            " in (p.emps) e, in(KEY(e).offices) o order by o.address.city";
+        String query = "select o.address.city from PhoneNumber p, "
+                + " in (p.emps) e, in(KEY(e).offices) o order by o.address.city";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         List rs = q.getResultList();
 
         // a path thru KEY nagivation apprear in ORDER BY
-        query = "select o.address.city as city from PhoneNumber p, " +
-            " in (p.emps) e, in(KEY(e).offices) o order by city";
+        query = "select o.address.city as city from PhoneNumber p, "
+                + " in (p.emps) e, in(KEY(e).offices) o order by city";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
 
         // a path thru KEY nagivation apprear in WHERE clause
-        query = "select o.address.city as city from PhoneNumber p, " +
-            " in (p.emps) e, in(KEY(e).offices) o " +
-            " where o.address.city like '%1' order by p.number, e.empId";
+        query = "select o.address.city as city from PhoneNumber p, " + " in (p.emps) e, in(KEY(e).offices) o "
+                + " where o.address.city like '%1' order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
 
-        query = "select KEY(e) from PhoneNumber p, " +
-            " in (p.emps) e order by p.number, e.empId";
+        query = "select KEY(e) from PhoneNumber p, " + " in (p.emps) e order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
         Division d = (Division) rs.get(0);
 
-        query = "select KEY(p) from Employee e, " +
-            " in (e.phones) p order by p.number, e.empId";
+        query = "select KEY(p) from Employee e, " + " in (e.phones) p order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
         String k = (String) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from PhoneNumber p, " +
-            " in (p.emps) e order by p.number, e.empId";
+        query = "select ENTRY(e) from PhoneNumber p, " + " in (p.emps) e order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
@@ -206,10 +199,7 @@ public class TestMany2ManyMapEx4 extends SQLListenerTestCase {
         d.setName("d" + id);
         for (int i = 0; i < numOfficesPerDivision; i++) {
             Office office = new Office(officeId++);
-            Address address = new Address("street"+i,
-                    "city"+i,
-                    "state"+i,
-                    "zip"+i);
+            Address address = new Address("street" + i, "city" + i, "state" + i, "zip" + i);
             office.setAddress(address);
             em.persist(office);
             d.addOffice(office);
@@ -276,28 +266,27 @@ public class TestMany2ManyMapEx4 extends SQLListenerTestCase {
         checkEmpMap(es0, es);
     }
 
-    public void checkPhoneMap(Map<String, PhoneNumber> es0,
-        Map<String, PhoneNumber> es) throws Exception {
+    public void checkPhoneMap(Map<String, PhoneNumber> es0, Map<String, PhoneNumber> es) throws Exception {
         Collection<Map.Entry<String, PhoneNumber>> entrySets0 = es0.entrySet();
         for (Map.Entry<String, PhoneNumber> entry0 : entrySets0) {
             String key0 = entry0.getKey();
             PhoneNumber p0 = entry0.getValue();
             PhoneNumber p = es.get(key0);
-            if (!p0.equals(p))
+            if (!p0.equals(p)) {
                 throw new Exception("Assertion Failure");
-
+            }
         }
     }
 
-    public void checkEmpMap(Map<Division, Employee> es0,
-        Map<Division, Employee> es) throws Exception {
+    public void checkEmpMap(Map<Division, Employee> es0, Map<Division, Employee> es) throws Exception {
         Collection<Map.Entry<Division, Employee>> entrySets0 = es0.entrySet();
         for (Map.Entry<Division, Employee> entry0 : entrySets0) {
             Division key0 = entry0.getKey();
             Employee e0 = entry0.getValue();
             Employee e = es.get(key0);
-            if (!e0.equals(e))
+            if (!e0.equals(e)) {
                 throw new Exception("Assertion failure");
+            }
         }
     }
 }

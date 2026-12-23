@@ -40,8 +40,7 @@ public class PersistManyToOneA implements java.io.Serializable {
     @Basic
     protected int value;
 
-    public PersistManyToOneA() {
-    }
+    public PersistManyToOneA() {}
 
     public PersistManyToOneA(String id, String name, int value) {
         this.id = id;

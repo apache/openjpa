@@ -28,43 +28,42 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestJoinedInheritanceHierarchy
-    extends SingleEMFTestCase {
+class TestJoinedInheritanceHierarchy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-    	super.setUp(CLEAR_TABLES, InheritanceHierarchyConcrete.class,
-    			InheritanceHierarchyAbstract.class);
+        super.setUp(CLEAR_TABLES, InheritanceHierarchyConcrete.class, InheritanceHierarchyAbstract.class);
     }
 
     @Test
     void inverseRelationNotNull() {
 
-    	InheritanceHierarchyConcrete parent = new InheritanceHierarchyConcrete();
-    	InheritanceHierarchyConcrete child = new InheritanceHierarchyConcrete();
+        InheritanceHierarchyConcrete parent = new InheritanceHierarchyConcrete();
+        InheritanceHierarchyConcrete child = new InheritanceHierarchyConcrete();
 
-    	parent.setValue(42);
-    	child.setValue(21);
+        parent.setValue(42);
+        child.setValue(21);
 
-    	Set<InheritanceHierarchyAbstract> children = new HashSet<>();
-    	children.add(child);
-    	parent.setChildren(children);
-    	child.setParent(parent);
+        Set<InheritanceHierarchyAbstract> children = new HashSet<>();
+        children.add(child);
+        parent.setChildren(children);
+        child.setParent(parent);
 
-    	OpenJPAEntityManager em = emf.createEntityManager();
-    	em.getTransaction().begin();
-    	em.persist(parent);
-    	em.getTransaction().commit();
-    	em.close();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.persist(parent);
+        em.getTransaction().commit();
+        em.close();
 
-    	em = emf.createEntityManager();
-    	parent = (InheritanceHierarchyConcrete)em.createQuery(
-    			"SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + parent.getId()
-    			).getResultList().get(0);
-    	em.close();
+        em = emf.createEntityManager();
+        parent = (InheritanceHierarchyConcrete)
+                em.createQuery("SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + parent.getId())
+                        .getResultList()
+                        .get(0);
+        em.close();
 
-    	for(InheritanceHierarchyAbstract childNode : parent.getChildren()) {
-    		assertNotNull(childNode.getParent(), "Parent should not be null");
-    	}
+        for (InheritanceHierarchyAbstract childNode : parent.getChildren()) {
+            assertNotNull(childNode.getParent(), "Parent should not be null");
+        }
     }
 }

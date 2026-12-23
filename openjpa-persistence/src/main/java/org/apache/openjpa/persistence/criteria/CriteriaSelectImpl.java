@@ -43,10 +43,7 @@ public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
     private final CriteriaSelect<?> right;
     private final Class<T> resultClass;
 
-    CriteriaSelectImpl(int setOperationType,
-                       CriteriaSelect<?> left,
-                       CriteriaSelect<?> right,
-                       Class<T> resultClass) {
+    CriteriaSelectImpl(int setOperationType, CriteriaSelect<?> left, CriteriaSelect<?> right, Class<T> resultClass) {
         this.setOperationType = setOperationType;
         this.left = left;
         this.right = right;
@@ -72,12 +69,8 @@ public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
     QueryExpressions getQueryExpressions(ExpressionFactory factory) {
         QueryExpressions exps = new QueryExpressions();
         exps.setOperationType = setOperationType;
-        exps.setOperands = new QueryExpressions[]{
-            evalOperand(left, factory),
-            evalOperand(right, factory)
-        };
-        exps.operation =
-            org.apache.openjpa.kernel.QueryOperations.OP_SELECT;
+        exps.setOperands = new QueryExpressions[] {evalOperand(left, factory), evalOperand(right, factory)};
+        exps.operation = org.apache.openjpa.kernel.QueryOperations.OP_SELECT;
 
         exps.useResultOfFirstSetOperand();
 
@@ -87,14 +80,11 @@ public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
         return exps;
     }
 
-    private QueryExpressions evalOperand(CriteriaSelect<?> operand,
-                                         ExpressionFactory factory) {
+    private QueryExpressions evalOperand(CriteriaSelect<?> operand, ExpressionFactory factory) {
         if (operand instanceof CriteriaSelectImpl) {
-            return ((CriteriaSelectImpl<?>) operand)
-                .getQueryExpressions(factory);
+            return ((CriteriaSelectImpl<?>) operand).getQueryExpressions(factory);
         }
-        return ((CriteriaQueryImpl<?>) operand)
-            .getQueryExpressions(factory);
+        return ((CriteriaQueryImpl<?>) operand).getQueryExpressions(factory);
     }
 
     /**
@@ -122,17 +112,14 @@ public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
         return params;
     }
 
-    private void collectParameters(CriteriaSelect<?> operand,
-                                   OrderedMap<Object, Class<?>> params) {
+    private void collectParameters(CriteriaSelect<?> operand, OrderedMap<Object, Class<?>> params) {
         if (operand instanceof CriteriaSelectImpl) {
-            OrderedMap<Object, Class<?>> sub =
-                ((CriteriaSelectImpl<?>) operand).collectParameters();
+            OrderedMap<Object, Class<?>> sub = ((CriteriaSelectImpl<?>) operand).collectParameters();
             for (Object key : sub.keySet()) {
                 params.put(key, sub.get(key));
             }
         } else {
-            OrderedMap<Object, Class<?>> sub =
-                ((CriteriaQueryImpl<?>) operand).getParameterTypes();
+            OrderedMap<Object, Class<?>> sub = ((CriteriaQueryImpl<?>) operand).getParameterTypes();
             for (Object key : sub.keySet()) {
                 params.put(key, sub.get(key));
             }
@@ -146,15 +133,11 @@ public class CriteriaSelectImpl<T> implements CriteriaSelect<T>, Serializable {
         return result;
     }
 
-    private void collectParameterExpressions(
-            CriteriaSelect<?> operand,
-            Set<ParameterExpression<?>> result) {
+    private void collectParameterExpressions(CriteriaSelect<?> operand, Set<ParameterExpression<?>> result) {
         if (operand instanceof CriteriaSelectImpl) {
-            result.addAll(
-                ((CriteriaSelectImpl<?>) operand).getParameters());
+            result.addAll(((CriteriaSelectImpl<?>) operand).getParameters());
         } else {
-            result.addAll(
-                ((CriteriaQueryImpl<?>) operand).getParameters());
+            result.addAll(((CriteriaQueryImpl<?>) operand).getParameters());
         }
     }
 

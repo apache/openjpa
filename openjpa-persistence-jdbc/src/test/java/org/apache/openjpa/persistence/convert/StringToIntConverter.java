@@ -26,18 +26,21 @@ import jakarta.persistence.Converter;
  * Converts by parsing/formatting the string as an integer.
  */
 @Converter
-public class StringToIntConverter
-        implements AttributeConverter<String, Integer> {
+public class StringToIntConverter implements AttributeConverter<String, Integer> {
 
     @Override
     public Integer convertToDatabaseColumn(String attribute) {
-        if (attribute == null) return null;
+        if (attribute == null) {
+            return null;
+        }
         return Integer.parseInt(attribute);
     }
 
     @Override
     public String convertToEntityAttribute(Integer dbData) {
-        if (dbData == null) return null;
+        if (dbData == null) {
+            return null;
+        }
         return dbData.toString();
     }
 }

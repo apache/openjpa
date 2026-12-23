@@ -25,10 +25,9 @@ import jakarta.persistence.Entity;
 @Entity
 public class UMLClass extends UMLType implements Serializable {
 
+    private static final long serialVersionUID = 1L;
 
-	private static final long serialVersionUID = 1L;
-
-	public UMLClass() {
-		super();
-	}
+    public UMLClass() {
+        super();
+    }
 }

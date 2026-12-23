@@ -45,14 +45,12 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, BulkRangeOrder.class, BulkRangeRushOrder.class,
-            BulkRangeLine.class);
+        setUp(CLEAR_TABLES, BulkRangeOrder.class, BulkRangeRushOrder.class, BulkRangeLine.class);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             for (int i = 1; i <= 4; i++) {
-                BulkRangeOrder order = (i <= 2) ? new BulkRangeOrder(i, "NEW")
-                    : new BulkRangeRushOrder(i, "NEW");
+                BulkRangeOrder order = (i <= 2) ? new BulkRangeOrder(i, "NEW") : new BulkRangeRushOrder(i, "NEW");
                 em.persist(order);
                 em.persist(new BulkRangeLine(2 * i - 1, order, i));
                 em.persist(new BulkRangeLine(2 * i, order, i));
@@ -66,24 +64,26 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
     void deleteLinesAndOrdersByRange() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            int lines = em.createQuery("DELETE FROM BulkRangeLine l"
-                + " WHERE l.order.id BETWEEN :from AND :to")
-                .setParameter("from", 2L)
-                .setParameter("to", 3L)
-                .executeUpdate();
-            int orders = em.createQuery("DELETE FROM BulkRangeOrder o"
-                + " WHERE o.id BETWEEN :from AND :to")
-                .setParameter("from", 2L)
-                .setParameter("to", 3L)
-                .executeUpdate();
+            int lines = em.createQuery("DELETE FROM BulkRangeLine l" + " WHERE l.order.id BETWEEN :from AND :to")
+                    .setParameter("from", 2L)
+                    .setParameter("to", 3L)
+                    .executeUpdate();
+            int orders = em.createQuery("DELETE FROM BulkRangeOrder o" + " WHERE o.id BETWEEN :from AND :to")
+                    .setParameter("from", 2L)
+                    .setParameter("to", 3L)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(4, lines, "deleted lines");
             assertEquals(2, orders, "deleted orders");
         }
-        assertDirect(bulkStatement("DELETE", "BRG_LINE"), "ORDER_ID",
-            "DELETE FROM BRG_LINE t0 WHERE (t0.ORDER_ID >= ? AND t0.ORDER_ID <= ?)");
-        assertDirect(bulkStatement("DELETE", "BRG_ORDER"), "ID",
-            "DELETE FROM BRG_ORDER t0 WHERE (t0.ID >= ? AND t0.ID <= ?)");
+        assertDirect(
+                bulkStatement("DELETE", "BRG_LINE"),
+                "ORDER_ID",
+                "DELETE FROM BRG_LINE t0 WHERE (t0.ORDER_ID >= ? AND t0.ORDER_ID <= ?)");
+        assertDirect(
+                bulkStatement("DELETE", "BRG_ORDER"),
+                "ID",
+                "DELETE FROM BRG_ORDER t0 WHERE (t0.ID >= ? AND t0.ID <= ?)");
         assertEquals("1,2,7,8", ids("BulkRangeLine"), "remaining lines");
         assertEquals("1,4", ids("BulkRangeOrder"), "remaining orders");
     }
@@ -92,26 +92,25 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
     void updateOrdersByRange() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            int count = em.createQuery("UPDATE BulkRangeOrder o"
-                + " SET o.status = :status WHERE o.id BETWEEN :from AND :to")
-                .setParameter("status", "SHIPPED")
-                .setParameter("from", 2L)
-                .setParameter("to", 3L)
-                .executeUpdate();
+            int count = em.createQuery(
+                            "UPDATE BulkRangeOrder o" + " SET o.status = :status WHERE o.id BETWEEN :from AND :to")
+                    .setParameter("status", "SHIPPED")
+                    .setParameter("from", 2L)
+                    .setParameter("to", 3L)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(2, count, "updated orders");
         }
-        assertDirect(bulkStatement("UPDATE", "BRG_ORDER"), "STATUS",
-            "UPDATE BRG_ORDER t0 SET STATUS = ?, VERSION = VERSION + 1"
-            + " WHERE (t0.ID >= ? AND t0.ID <= ?)");
+        assertDirect(
+                bulkStatement("UPDATE", "BRG_ORDER"),
+                "STATUS",
+                "UPDATE BRG_ORDER t0 SET STATUS = ?, VERSION = VERSION + 1" + " WHERE (t0.ID >= ? AND t0.ID <= ?)");
         try (EntityManager em = emf.createEntityManager()) {
             for (long id = 1; id <= 4; id++) {
                 BulkRangeOrder order = em.find(BulkRangeOrder.class, id);
                 boolean changed = id == 2 || id == 3;
-                assertEquals(changed ? "SHIPPED" : "NEW", order.getStatus(),
-                    "status of order " + id);
-                assertEquals(changed ? 2 : 1, order.getVersion(),
-                    "version of order " + id);
+                assertEquals(changed ? "SHIPPED" : "NEW", order.getStatus(), "status of order " + id);
+                assertEquals(changed ? 2 : 1, order.getVersion(), "version of order " + id);
             }
         }
     }
@@ -121,10 +120,10 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = em.createQuery("UPDATE BulkRangeOrder o"
-                + " SET o.status = CONCAT(o.status, '-1')"
-                + " WHERE o.status = 'NEW' AND o.id > :id")
-                .setParameter("id", 2L)
-                .executeUpdate();
+                            + " SET o.status = CONCAT(o.status, '-1')"
+                            + " WHERE o.status = 'NEW' AND o.id > :id")
+                    .setParameter("id", 2L)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(2, count, "updated orders");
         }
@@ -132,16 +131,15 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         String statement = bulkStatement("UPDATE", "BRG_ORDER");
         assertDirect(statement, "STATUS", null);
         if (isTargetAliasDictionary()) {
-            assertTrue(statement.startsWith("UPDATE BRG_ORDER t0 SET STATUS = ")
-                && statement.contains(", VERSION = VERSION + 1 WHERE (t0.STATUS = ")
-                && statement.endsWith(" AND t0.ID > ?)"),
-                "single table bulk statement: " + statement);
+            assertTrue(
+                    statement.startsWith("UPDATE BRG_ORDER t0 SET STATUS = ")
+                            && statement.contains(", VERSION = VERSION + 1 WHERE (t0.STATUS = ")
+                            && statement.endsWith(" AND t0.ID > ?)"),
+                    "single table bulk statement: " + statement);
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("NEW", em.find(BulkRangeOrder.class, 2L).getStatus(),
-                "status of order 2");
-            assertEquals("NEW-1", em.find(BulkRangeOrder.class, 3L).getStatus(),
-                "status of order 3");
+            assertEquals("NEW", em.find(BulkRangeOrder.class, 2L).getStatus(), "status of order 2");
+            assertEquals("NEW-1", em.find(BulkRangeOrder.class, 3L).getStatus(), "status of order 3");
         }
     }
 
@@ -153,17 +151,17 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
     void deleteSubclassByRange() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            int count = em.createQuery("DELETE FROM BulkRangeRushOrder o"
-                + " WHERE o.id BETWEEN :from AND :to")
-                .setParameter("from", 1L)
-                .setParameter("to", 3L)
-                .executeUpdate();
+            int count = em.createQuery("DELETE FROM BulkRangeRushOrder o" + " WHERE o.id BETWEEN :from AND :to")
+                    .setParameter("from", 1L)
+                    .setParameter("to", 3L)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(1, count, "deleted orders");
         }
-        assertDirect(bulkStatement("DELETE", "BRG_ORDER"), "ORDER_TYPE",
-            "DELETE FROM BRG_ORDER t0 WHERE (t0.ID >= ? AND t0.ID <= ?)"
-            + " AND t0.ORDER_TYPE = ?");
+        assertDirect(
+                bulkStatement("DELETE", "BRG_ORDER"),
+                "ORDER_TYPE",
+                "DELETE FROM BRG_ORDER t0 WHERE (t0.ID >= ? AND t0.ID <= ?)" + " AND t0.ORDER_TYPE = ?");
         assertEquals("1,2,4", ids("BulkRangeOrder"), "remaining orders");
     }
 
@@ -175,12 +173,11 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
     void deleteLinesByOrderStatus() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("UPDATE BulkRangeOrder o SET o.status = 'OLD'"
-                + " WHERE o.id = 2").executeUpdate();
-            int count = em.createQuery("DELETE FROM BulkRangeLine l"
-                + " WHERE l.order.status = :status")
-                .setParameter("status", "OLD")
-                .executeUpdate();
+            em.createQuery("UPDATE BulkRangeOrder o SET o.status = 'OLD'" + " WHERE o.id = 2")
+                    .executeUpdate();
+            int count = em.createQuery("DELETE FROM BulkRangeLine l" + " WHERE l.order.status = :status")
+                    .setParameter("status", "OLD")
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(2, count, "deleted lines");
         }
@@ -197,10 +194,10 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = em.createQuery("DELETE FROM BulkRangeLine l"
-                + " WHERE l.order.status = :status AND l.quantity >"
-                + " (SELECT MIN(m.quantity) FROM BulkRangeLine m)")
-                .setParameter("status", "NEW")
-                .executeUpdate();
+                            + " WHERE l.order.status = :status AND l.quantity >"
+                            + " (SELECT MIN(m.quantity) FROM BulkRangeLine m)")
+                    .setParameter("status", "NEW")
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(6, count, "deleted lines");
         }
@@ -226,10 +223,10 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = em.createQuery("DELETE FROM BulkRangeLine l"
-                + " WHERE l.order.status = :status AND l.quantity > :quantity")
-                .setParameter("status", "NEW")
-                .setParameter("quantity", 2)
-                .executeUpdate();
+                            + " WHERE l.order.status = :status AND l.quantity > :quantity")
+                    .setParameter("status", "NEW")
+                    .setParameter("quantity", 2)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(4, count, "deleted lines");
         } finally {
@@ -237,8 +234,9 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
             dict.allowsTargetAliasInBulkClause = targetAlias;
         }
         String statement = bulkStatement("DELETE", "BRG_LINE");
-        assertTrue(statement.startsWith("DELETE t0 FROM BRG_LINE t0 "),
-            "delete target is not only the table of the lines: " + statement);
+        assertTrue(
+                statement.startsWith("DELETE t0 FROM BRG_LINE t0 "),
+                "delete target is not only the table of the lines: " + statement);
         assertEquals("1,2,3,4", ids("BulkRangeLine"), "remaining lines");
         assertEquals("1,2,3,4", ids("BulkRangeOrder"), "remaining orders");
     }
@@ -258,18 +256,19 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = em.createQuery("DELETE FROM BulkRangeLine l"
-                + " WHERE l.order.status = :status AND l.quantity < :quantity")
-                .setParameter("status", "NEW")
-                .setParameter("quantity", 3)
-                .executeUpdate();
+                            + " WHERE l.order.status = :status AND l.quantity < :quantity")
+                    .setParameter("status", "NEW")
+                    .setParameter("quantity", 3)
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(4, count, "deleted lines");
         } finally {
             dict.allowsAliasInBulkClause = alias;
         }
         String statement = bulkStatement("DELETE", "BRG_LINE");
-        assertTrue(statement.startsWith("DELETE BRG_LINE FROM BRG_LINE WHERE "),
-            "delete target is not only the table of the lines: " + statement);
+        assertTrue(
+                statement.startsWith("DELETE BRG_LINE FROM BRG_LINE WHERE "),
+                "delete target is not only the table of the lines: " + statement);
         assertEquals("5,6,7,8", ids("BulkRangeLine"), "remaining lines");
         assertEquals("1,2,3,4", ids("BulkRangeOrder"), "remaining orders");
     }
@@ -282,12 +281,12 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         DBDictionary dict = getDBDictionary();
         String statement = bulkStatement("DELETE", "BRG_LINE");
         if (!dict.allowsAliasInBulkClause) {
-            assertTrue(statement.contains("SELECT"),
-                "delete with a join is not done with a subquery");
+            assertTrue(statement.contains("SELECT"), "delete with a join is not done with a subquery");
         }
         if (dict.requiresTargetForDelete) {
-            assertTrue(statement.startsWith("DELETE t0 FROM BRG_LINE t0 "),
-                "delete target is not only the table of the lines: " + statement);
+            assertTrue(
+                    statement.startsWith("DELETE t0 FROM BRG_LINE t0 "),
+                    "delete target is not only the table of the lines: " + statement);
         }
     }
 
@@ -301,15 +300,12 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
         assertTrue(statement.contains(column), statement + " does not read " + column);
         DBDictionary dict = getDBDictionary();
         if (isTargetAliasDictionary()) {
-            assertFalse(statement.contains("SELECT"),
-                "single table bulk statement has a subquery: " + statement);
+            assertFalse(statement.contains("SELECT"), "single table bulk statement has a subquery: " + statement);
             if (targetAliasStatement != null) {
                 assertEquals(targetAliasStatement, statement, "single table bulk statement");
             }
-        } else if (dict.supportsSubselect && (dict.allowsAliasInBulkClause
-            || dict.allowsTargetAliasInBulkClause)) {
-            assertFalse(statement.contains("SELECT"),
-                "single table bulk statement has a subquery: " + statement);
+        } else if (dict.supportsSubselect && (dict.allowsAliasInBulkClause || dict.allowsTargetAliasInBulkClause)) {
+            assertFalse(statement.contains("SELECT"), "single table bulk statement has a subquery: " + statement);
         }
     }
 
@@ -331,8 +327,8 @@ class TestBulkSingleTableRange extends SQLListenerTestCase {
 
     private String ids(String entity) {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Long> ids = em.createQuery("SELECT e.id FROM " + entity
-                + " e ORDER BY e.id", Long.class).getResultList();
+            List<Long> ids = em.createQuery("SELECT e.id FROM " + entity + " e ORDER BY e.id", Long.class)
+                    .getResultList();
             StringJoiner joiner = new StringJoiner(",");
             for (Long id : ids) {
                 joiner.add(String.valueOf(id));

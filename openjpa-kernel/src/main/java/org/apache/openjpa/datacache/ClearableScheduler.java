@@ -37,7 +37,6 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Cron-style clearable eviction. Understands schedules based on cron format:
  * <li><code>minute hour mday month wday</code></li>
@@ -52,7 +51,7 @@ public class ClearableScheduler implements Runnable {
 
     private static final Localizer _loc = Localizer.forPackage(ClearableScheduler.class);
 
-    private Map<Clearable,Schedule> _clearables = new ConcurrentHashMap<>();
+    private Map<Clearable, Schedule> _clearables = new ConcurrentHashMap<>();
     private boolean _stop = false;
     private int _interval = 1;
     private Log _log;
@@ -92,17 +91,20 @@ public class ClearableScheduler implements Runnable {
      * if not started.
      */
     public synchronized void scheduleEviction(Clearable clearable, String times) {
-        if (times == null)
+        if (times == null) {
             return;
+        }
 
         Schedule schedule = new Schedule(times);
         _clearables.put(clearable, schedule);
         _stop = false;
         if (_thread == null) {
-            _thread = J2DoPrivHelper.newDeamonThread(this, _loc.get("scheduler-name").getMessage());
+            _thread = J2DoPrivHelper.newDeamonThread(
+                    this, _loc.get("scheduler-name").getMessage());
             _thread.start();
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("scheduler-start", _thread.getName()));
+            }
         }
     }
 
@@ -111,14 +113,16 @@ public class ClearableScheduler implements Runnable {
      */
     public synchronized void removeFromSchedule(Clearable clearable) {
         _clearables.remove(clearable);
-        if (_clearables.size() == 0)
+        if (_clearables.size() == 0) {
             stop();
+        }
     }
 
     @Override
     public void run() {
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("scheduler-interval", _interval + ""));
+        }
 
         Date lastRun = new Date();
         DateFormat fom = new SimpleDateFormat("E HH:mm:ss");
@@ -127,26 +131,27 @@ public class ClearableScheduler implements Runnable {
                 Thread.sleep(_interval * 60 * 1000);
 
                 Date now = new Date();
-                for(Entry<Clearable, Schedule> entry : _clearables.entrySet()){
+                for (Entry<Clearable, Schedule> entry : _clearables.entrySet()) {
                     Clearable clearable = entry.getKey();
                     Schedule schedule = entry.getValue();
                     if (schedule.matches(lastRun, now)) {
-                        if (_log.isTraceEnabled())
+                        if (_log.isTraceEnabled()) {
                             _log.trace(_loc.get("scheduler-clear", clearable, fom.format(now)));
+                        }
                         evict(clearable);
                     }
                 }
                 lastRun = now;
             } catch (Exception e) {
-                throw new InvalidStateException(_loc.get("scheduler-fail"), e).
-                    setFatal(true);
+                throw new InvalidStateException(_loc.get("scheduler-fail"), e).setFatal(true);
             }
         }
 
         _log.info(_loc.get("scheduler-stop"));
         synchronized (this) {
-            if (isStopped())
+            if (isStopped()) {
                 _thread = null; // be sure to deref the thread so it can restart
+            }
         }
     }
 
@@ -161,11 +166,7 @@ public class ClearableScheduler implements Runnable {
 
         static final int[] WILDCARD = new int[0];
         static final int[] UNITS = {
-            Calendar.MONTH,
-            Calendar.DAY_OF_MONTH,
-            Calendar.DAY_OF_WEEK,
-            Calendar.HOUR_OF_DAY,
-            Calendar.MINUTE
+            Calendar.MONTH, Calendar.DAY_OF_MONTH, Calendar.DAY_OF_WEEK, Calendar.HOUR_OF_DAY, Calendar.MINUTE
         };
         final int[] month;
         final int[] dayOfMonth;
@@ -180,18 +181,18 @@ public class ClearableScheduler implements Runnable {
                 int interval = Integer.parseInt(date.substring(1));
                 int currMin = cal.get(Calendar.MINUTE);
 
-                tmin = new int[60/interval];
-                for(int i = 0; i<tmin.length;i++){
+                tmin = new int[60 / interval];
+                for (int i = 0; i < tmin.length; i++) {
                     int temp;
-                    if(i==0){
-                        temp=currMin+interval;
-                    }else{
-                        temp=tmin[i-1]+interval;
+                    if (i == 0) {
+                        temp = currMin + interval;
+                    } else {
+                        temp = tmin[i - 1] + interval;
                     }
-                    if(temp >= 60 ){
+                    if (temp >= 60) {
                         temp -= 60;
                     }
-                    tmin[i]=temp;
+                    tmin[i] = temp;
                 }
                 Arrays.sort(tmin);
 
@@ -200,11 +201,12 @@ public class ClearableScheduler implements Runnable {
                 dayOfMonth = WILDCARD;
                 month = WILDCARD;
                 dayOfWeek = WILDCARD;
-            }else{
+            } else {
 
                 StringTokenizer token = new StringTokenizer(date, " \t");
-                if (token.countTokens() != 5)
+                if (token.countTokens() != 5) {
                     throw new UserException(_loc.get("bad-count", date)).setFatal(true);
+                }
                 try {
                     min = parse(token.nextToken(), 0, 60);
                     hour = parse(token.nextToken(), 0, 24);
@@ -218,21 +220,21 @@ public class ClearableScheduler implements Runnable {
         }
 
         private int[] parse(String token, int min, int max) {
-            if ("*".equals(token.trim()))
+            if ("*".equals(token.trim())) {
                 return WILDCARD;
+            }
             String[] tokens = StringUtil.split(token, ",", 0);
-            int [] times = new int[tokens.length];
+            int[] times = new int[tokens.length];
             for (int i = 0; i < tokens.length; i++) {
                 try {
                     times[i] = Integer.parseInt(tokens[i]);
                 } catch (Throwable t) {
-                    throw new UserException(_loc.get("not-number", token)).
-                        setFatal(true);
+                    throw new UserException(_loc.get("not-number", token)).setFatal(true);
                 }
-                if (times[i] < min || times[i] >= max)
-                    throw new UserException(_loc.get("not-range", token,
-                        String.valueOf(min), String.valueOf(max))).
-                        setFatal(true);
+                if (times[i] < min || times[i] >= max) {
+                    throw new UserException(_loc.get("not-range", token, String.valueOf(min), String.valueOf(max)))
+                            .setFatal(true);
+                }
             }
             return times;
         }
@@ -243,27 +245,25 @@ public class ClearableScheduler implements Runnable {
             time.set(Calendar.SECOND, 0);
             time.set(Calendar.MILLISECOND, 0);
 
-            int[][] all =
-                new int[][]{ month, dayOfMonth, dayOfWeek, hour, min };
+            int[][] all = new int[][] {month, dayOfMonth, dayOfWeek, hour, min};
             return matches(last, now, time, all, 0);
         }
 
-        private boolean matches(Date last, Date now, Calendar time,
-            int[][] times, int depth) {
+        private boolean matches(Date last, Date now, Calendar time, int[][] times, int depth) {
             if (depth == UNITS.length) {
                 Date compare = time.getTime();
-                return compare.compareTo(last) >= 0 &&
-                    compare.compareTo(now) < 0;
+                return compare.compareTo(last) >= 0 && compare.compareTo(now) < 0;
             }
 
             if (times[depth] != WILDCARD) {
                 for (int i = 0; i < times[depth].length; i++) {
                     time.set(UNITS[depth], times[depth][i]);
-                    if (matches(last, now, time, times, depth + 1))
+                    if (matches(last, now, time, times, depth + 1)) {
                         return true;
+                    }
                 }
             }
             return matches(last, now, time, times, depth + 1);
-		}
-	}
+        }
+    }
 }

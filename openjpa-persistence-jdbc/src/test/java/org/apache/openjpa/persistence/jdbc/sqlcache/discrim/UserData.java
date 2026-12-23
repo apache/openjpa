@@ -66,23 +66,30 @@ public class UserData implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         UserData other = (UserData) obj;
         if (extValue == null) {
-            if (other.extValue != null)
+            if (other.extValue != null) {
                 return false;
-        } else if (!extValue.equals(other.extValue))
+            }
+        } else if (!extValue.equals(other.extValue)) {
             return false;
+        }
         if (pk == null) {
-            if (other.pk != null)
+            if (other.pk != null) {
                 return false;
-        } else if (!pk.equals(other.pk))
+            }
+        } else if (!pk.equals(other.pk)) {
             return false;
+        }
         return true;
     }
 }

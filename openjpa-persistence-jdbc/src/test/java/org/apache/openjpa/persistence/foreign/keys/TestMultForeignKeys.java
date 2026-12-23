@@ -37,10 +37,7 @@ import org.junit.jupiter.api.Test;
 class TestMultForeignKeys extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(SimpleEntity.class,
-            ContainsMultSimpleEntity.class,
-            TopLevel.class,
-            DROP_TABLES);
+        setUp(SimpleEntity.class, ContainsMultSimpleEntity.class, TopLevel.class, DROP_TABLES);
         assertNotNull(emf);
 
         create();
@@ -55,7 +52,7 @@ class TestMultForeignKeys extends SQLListenerTestCase {
         assertNotNull(tl);
 
         ArrayList<ContainsMultSimpleEntity> contMultSEColl =
-                (ArrayList<ContainsMultSimpleEntity>)tl.getContMultSEColl();
+                (ArrayList<ContainsMultSimpleEntity>) tl.getContMultSEColl();
         assertNotNull(contMultSEColl);
         assertEquals(1, contMultSEColl.size());
 
@@ -115,5 +112,4 @@ class TestMultForeignKeys extends SQLListenerTestCase {
         em.getTransaction().commit();
         em.close();
     }
-
 }

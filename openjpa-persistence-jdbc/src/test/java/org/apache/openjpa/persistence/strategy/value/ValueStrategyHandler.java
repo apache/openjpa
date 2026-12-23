@@ -31,25 +31,24 @@ public class ValueStrategyHandler extends AbstractValueHandler {
 
     private static final ValueStrategyHandler _instance = new ValueStrategyHandler();
 
-    public static ValueStrategyHandler getInstance(){
+    public static ValueStrategyHandler getInstance() {
         return _instance;
     }
 
     @Override
-    public Column[] map(ValueMapping arg0, String name, ColumnIO arg2,
-                        boolean arg3) {
+    public Column[] map(ValueMapping arg0, String name, ColumnIO arg2, boolean arg3) {
 
         Column col = new Column();
         col.setName(name);
         col.setJavaType(JavaTypes.STRING);
 
-        return new Column[]{col};
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store){
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
 
-        if(val == null){
+        if (val == null) {
             return null;
         }
 
@@ -57,12 +56,11 @@ public class ValueStrategyHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Object toObjectValue(ValueMapping vm, Object val){
-        if(val == null){
+    public Object toObjectValue(ValueMapping vm, Object val) {
+        if (val == null) {
             return null;
         }
 
         return val.toString();
     }
-
 }

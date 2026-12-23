@@ -48,7 +48,7 @@ public class TestLogFactory extends SingleEMFTestCase {
     @Override
     public void tearDown() throws Exception {
         super.tearDown();
-        if(systemPropLog != null) {
+        if (systemPropLog != null) {
             System.setProperty("openjpa.Log", systemPropLog);
         }
     }
@@ -78,4 +78,3 @@ public class TestLogFactory extends SingleEMFTestCase {
         return "openjpa-integration-slf4j";
     }
 }
-

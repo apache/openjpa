@@ -38,8 +38,7 @@ import org.junit.jupiter.api.Test;
  * This test verifies that select IN statements with
  * arrays and Collections are fine.
  */
-class OpenJPA2018Test extends SingleEMTestCase
-{
+class OpenJPA2018Test extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -62,7 +61,7 @@ class OpenJPA2018Test extends SingleEMTestCase
 
             TypedQuery<User2018> query = em.createQuery(criteria);
             for (ParameterExpression parameter : criteria.getParameters()) {
-                query.setParameter(parameter, new Long[] { user.id, 123456789L });
+                query.setParameter(parameter, new Long[] {user.id, 123456789L});
             }
 
             List<User2018> result = query.getResultList();
@@ -80,9 +79,9 @@ class OpenJPA2018Test extends SingleEMTestCase
             em.persist(user);
             em.flush();
 
-            TypedQuery<User2018> query = em.createQuery("select u from User2018 as u where u.id in (:userIds)",
-                                                        User2018.class);
-            query.setParameter("userIds", new Long[] { user.id, 123456789L });
+            TypedQuery<User2018> query =
+                    em.createQuery("select u from User2018 as u where u.id in (:userIds)", User2018.class);
+            query.setParameter("userIds", new Long[] {user.id, 123456789L});
 
             List<User2018> result = query.getResultList();
             assertFalse(result.isEmpty());
@@ -125,8 +124,8 @@ class OpenJPA2018Test extends SingleEMTestCase
             em.persist(user);
             em.flush();
 
-            TypedQuery<User2018> query = em.createQuery("select u from User2018 as u where u.id in (:userIds)",
-                    User2018.class);
+            TypedQuery<User2018> query =
+                    em.createQuery("select u from User2018 as u where u.id in (:userIds)", User2018.class);
             query.setParameter("userIds", Arrays.asList(user.id, 123456789L));
 
             List<User2018> result = query.getResultList();
@@ -135,7 +134,6 @@ class OpenJPA2018Test extends SingleEMTestCase
             em.getTransaction().commit();
         }
     }
-
 
     @Test
     void id() {
@@ -162,5 +160,4 @@ class OpenJPA2018Test extends SingleEMTestCase
             em.getTransaction().commit();
         }
     }
-
 }

@@ -85,8 +85,7 @@ public class TestEJBClauses extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         String query = "SELECT o.name FROM Student o";
 
-        List result = em.createQuery(query)
-            .getResultList();
+        List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
         assertEquals(4, result.size());
@@ -98,8 +97,7 @@ public class TestEJBClauses extends AbstractTestCase {
     void fromClause2() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT NEW apps.ArtCourse(e.name)" +
-            "FROM Student e";
+        String query = "SELECT NEW apps.ArtCourse(e.name)" + "FROM Student e";
 
         List result = em.createQuery(query).getResultList();
 
@@ -112,12 +110,10 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void fromClause3() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT o.name " +
-            "FROM Student o, Course c " +
-            "WHERE o.course IS NULL AND o.department IS NULL";
+        String query =
+                "SELECT o.name " + "FROM Student o, Course c " + "WHERE o.course IS NULL AND o.department IS NULL";
 
-        List ls = (List) em.createQuery(query)
-            .getResultList();
+        List ls = (List) em.createQuery(query).getResultList();
         String uno = (String) ls.get(0);
 
         assertNotNull(ls);
@@ -130,9 +126,8 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void whereClause1() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT distinct s.name " +
-            "FROM Student s, Course d " +
-            "WHERE d.courseId >= 4 AND s.department IS NOT NULL";
+        String query = "SELECT distinct s.name " + "FROM Student s, Course d "
+                + "WHERE d.courseId >= 4 AND s.department IS NOT NULL";
 
         List ls = em.createQuery(query).getResultList();
 
@@ -145,10 +140,9 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void whereClause2() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT distinct s.name " +
-            "FROM Student s " +
-            "WHERE" +
-            " Exists(SELECT c FROM s.course c WHERE c.name LIKE 'Math%')";
+        String query = "SELECT distinct s.name " + "FROM Student s "
+                + "WHERE"
+                + " Exists(SELECT c FROM s.course c WHERE c.name LIKE 'Math%')";
 
         List ls = em.createQuery(query).getResultList();
 
@@ -163,8 +157,8 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void clauseRangeVar() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT DISTINCT s FROM Student s, Student s2 " +
-            "WHERE s.name = 'John' AND s2.name = 'Jonathan'";
+        String query =
+                "SELECT DISTINCT s FROM Student s, Student s2 " + "WHERE s.name = 'John' AND s2.name = 'Jonathan'";
 
         List ls = em.createQuery(query).getResultList();
 
@@ -180,9 +174,7 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void clausePathExpr() {
         EntityManager em = currentEntityManager();
-        String failure = "SELECT DISTINCT s " +
-            "FROM Student s WHERE" +
-            " s.department.name = 'CompSci1'";
+        String failure = "SELECT DISTINCT s " + "FROM Student s WHERE" + " s.department.name = 'CompSci1'";
         // Changes related to OPENJPA-485 allows this query to pass.
         // The query is not kosher as it does navigate through a
         // collection-valued-path-expression (s.department.name) where
@@ -196,8 +188,7 @@ public class TestEJBClauses extends AbstractTestCase {
     @Test
     void clausePathExpr2() {
         EntityManager em = currentEntityManager();
-        String success =
-            "SELECT DISTINCT d.name FROM Student AS s, IN(s.department) d ";
+        String success = "SELECT DISTINCT d.name FROM Student AS s, IN(s.department) d ";
 
         List ls2 = em.createQuery(success).getResultList();
 
@@ -211,10 +202,8 @@ public class TestEJBClauses extends AbstractTestCase {
     void collMemberDecl() {
         EntityManager em = currentEntityManager();
 
-        String colldec = "SELECT DISTINCT s.name " +
-            "FROM Student s," +
-            " IN(s.department) d" +
-            " WHERE d.name = 'CompSci2'";
+        String colldec =
+                "SELECT DISTINCT s.name " + "FROM Student s," + " IN(s.department) d" + " WHERE d.name = 'CompSci2'";
 
         List ls = em.createQuery(colldec).getResultList();
 

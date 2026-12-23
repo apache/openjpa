@@ -44,6 +44,7 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.ParameterExpression;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -53,7 +54,6 @@ import org.junit.jupiter.api.Test;
  * org.apache.openjpa.persistence.jpql.functions.
  *
  */
-
 class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
@@ -67,13 +67,11 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void between() {
-        String jpql = "SELECT o.name FROM CompUser o "
-                    + "WHERE o.age BETWEEN 19 AND 40 AND o.computerName = 'PC'";
+        String jpql = "SELECT o.name FROM CompUser o " + "WHERE o.age BETWEEN 19 AND 40 AND o.computerName = 'PC'";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
-        cq.where(cb.and(cb.between(o.get(CompUser_.age), 19, 40),
-                cb.equal(o.get(CompUser_.computerName), "PC")));
+        cq.where(cb.and(cb.between(o.get(CompUser_.age), 19, 40), cb.equal(o.get(CompUser_.computerName), "PC")));
         cq.select(o.get(CompUser_.name));
 
         assertEquivalence(cq, jpql);
@@ -85,8 +83,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
-        cq.where(cb.and(cb.between(o.get(CompUser_.age), 19, 40).not(),
-                cb.equal(o.get(CompUser_.computerName), "PC")));
+        cq.where(cb.and(cb.between(o.get(CompUser_.age), 19, 40).not(), cb.equal(o.get(CompUser_.computerName), "PC")));
         cq.select(o.get(CompUser_.name));
 
         assertEquivalence(cq, jpql);
@@ -110,8 +107,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
-        cq.where(cb.in(o.get(CompUser_.age)).value(29).value(40).value(10)
-            .not());
+        cq.where(cb.in(o.get(CompUser_.age)).value(29).value(40).value(10).not());
         cq.select(o.get(CompUser_.name));
 
         assertEquivalence(cq, jpql);
@@ -120,14 +116,13 @@ class TestTypeSafeCondExpression extends CriteriaTest {
     @Test
     void like1() {
         String jpql = "SELECT o.computerName FROM CompUser o "
-                 + "WHERE o.name LIKE 'Sha%' AND o.computerName NOT IN ('PC','Laptop')";
+                + "WHERE o.name LIKE 'Sha%' AND o.computerName NOT IN ('PC','Laptop')";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
         cq.where(cb.and(
-                    cb.like(o.get(CompUser_.name),"Sha%"),
-                    cb.in(o.get(CompUser_.computerName)).value("PC").value("Laptop").not()
-                ));
+                cb.like(o.get(CompUser_.name), "Sha%"),
+                cb.in(o.get(CompUser_.computerName)).value("PC").value("Laptop").not()));
 
         cq.select(o.get(CompUser_.computerName));
 
@@ -137,14 +132,13 @@ class TestTypeSafeCondExpression extends CriteriaTest {
     @Test
     void like2() {
         String jpql = "SELECT o.computerName FROM CompUser o "
-            + "WHERE o.name LIKE 'Sha%o_' AND o.computerName NOT IN ('UNIX','DOS')";
+                + "WHERE o.name LIKE 'Sha%o_' AND o.computerName NOT IN ('UNIX','DOS')";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
         cq.where(cb.and(
-                    cb.like(o.get(CompUser_.name),"Sha%o_"),
-                    cb.in(o.get(CompUser_.computerName)).value("UNIX").value("DOS").not()
-                ));
+                cb.like(o.get(CompUser_.name), "Sha%o_"),
+                cb.in(o.get(CompUser_.computerName)).value("UNIX").value("DOS").not()));
         cq.select(o.get(CompUser_.computerName));
 
         assertEquivalence(cq, jpql);
@@ -156,7 +150,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> o = cq.from(CompUser.class);
-        cq.where(cb.like(o.get(CompUser_.name),"_J%"));
+        cq.where(cb.like(o.get(CompUser_.name), "_J%"));
         cq.select(o.get(CompUser_.name));
 
         assertEquivalence(cq, jpql);
@@ -172,23 +166,24 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         cq.where(cb.like(c.get(CompUser_.name), param, '|'));
         cq.select(c.get(CompUser_.name));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("name", "%|_%");
-            }
-        }, cq, query);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("name", "%|_%");
+                    }
+                },
+                cq,
+                query);
     }
 
     @Test
     void nullExpression() {
-        String query = "SELECT o.name FROM CompUser o "
-                     + "WHERE o.age IS NOT NULL AND o.computerName = 'PC'";
+        String query = "SELECT o.name FROM CompUser o " + "WHERE o.age IS NOT NULL AND o.computerName = 'PC'";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> c = cq.from(CompUser.class);
-        cq.where(cb.and(cb.notEqual(c.get(CompUser_.age), null),
-                cb.equal(c.get(CompUser_.computerName), "PC")));
+        cq.where(cb.and(cb.notEqual(c.get(CompUser_.age), null), cb.equal(c.get(CompUser_.computerName), "PC")));
         cq.select(c.get(CompUser_.name));
 
         assertEquivalence(cq, query);
@@ -196,13 +191,11 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void nullExpr2UsingCriteria() {
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.address.country IS NULL";
+        String query = "SELECT o.name FROM CompUser o WHERE o.address.country IS NULL";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> c = cq.from(CompUser.class);
-        cq.where(cb.equal(c.get(CompUser_.address).get(Address_.country),
-            null));
+        cq.where(cb.equal(c.get(CompUser_.address).get(Address_.country), null));
         cq.select(c.get(CompUser_.name));
 
         assertEquivalence(cq, query);
@@ -221,36 +214,32 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void constructorExprUsingCriteria() {
-        String query = "SELECT NEW org.apache.openjpa.persistence.criteria.MaleUser(" +
-            "c.name, c.computerName, c.address, c.age, c.userid)" +
-            " FROM CompUser c WHERE c.name = 'Seetha'";
+        String query = "SELECT NEW org.apache.openjpa.persistence.criteria.MaleUser("
+                + "c.name, c.computerName, c.address, c.age, c.userid)"
+                + " FROM CompUser c WHERE c.name = 'Seetha'";
 
         CriteriaQuery<MaleUser> cq = cb.createQuery(MaleUser.class);
         Root<CompUser> c = cq.from(CompUser.class);
         cq.where(cb.equal(c.get(CompUser_.name), "Seetha"));
-        cq.select(cb.construct(MaleUser.class, c.get(CompUser_.name),
-            c.get(CompUser_.computerName), c.get(CompUser_.address),
-            c.get(CompUser_.age), c.get(CompUser_.userid)));
+        cq.select(cb.construct(
+                MaleUser.class,
+                c.get(CompUser_.name),
+                c.get(CompUser_.computerName),
+                c.get(CompUser_.address),
+                c.get(CompUser_.age),
+                c.get(CompUser_.userid)));
 
         assertEquivalence(cq, query);
-   }
+    }
 
     @Test
     void concatSubStringFunc1() {
-        String query = "select " +
-            "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) " +
-            "From CompUser e WHERE e.name='Seetha'";
+        String query = "select " + "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) "
+                + "From CompUser e WHERE e.name='Seetha'";
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> e = cq.from(CompUser.class);
-        cq.select(
-            cb.concat("Ablahum",
-                cb.substring(
-                    e.get(CompUser_.name),
-                    cb.locate(e.get(CompUser_.name), "e"),
-                    cb.literal(4)
-                 )
-             )
-        );
+        cq.select(cb.concat(
+                "Ablahum", cb.substring(e.get(CompUser_.name), cb.locate(e.get(CompUser_.name), "e"), cb.literal(4))));
         cq.where(cb.equal(e.get(CompUser_.name), "Seetha"));
 
         assertEquivalence(cq, query);
@@ -258,30 +247,32 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void concatSubStringFunc2() {
-        String query = "select e.address From CompUser e where " +
-            "e.name = 'Seetha' AND e.computerName = " +
-            "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) ";
+        String query = "select e.address From CompUser e where " + "e.name = 'Seetha' AND e.computerName = "
+                + "CONCAT('Ablahum', SUBSTRING(e.name, LOCATE('e', e.name), 4)) ";
         CriteriaQuery<Address> cq = cb.createQuery(Address.class);
         Root<CompUser> e = cq.from(CompUser.class);
         cq.select(e.get(CompUser_.address));
-        cq.where(cb.and(cb.equal(e.get(CompUser_.name), "Seetha"),
-                cb.equal(e.get(CompUser_.computerName),
-                cb.concat("Ablahum",
-                    cb.substring(e.get(CompUser_.name),
-                    cb.locate(e.get(CompUser_.name), "e"), cb.literal(4))))));
+        cq.where(cb.and(
+                cb.equal(e.get(CompUser_.name), "Seetha"),
+                cb.equal(
+                        e.get(CompUser_.computerName),
+                        cb.concat(
+                                "Ablahum",
+                                cb.substring(
+                                        e.get(CompUser_.name),
+                                        cb.locate(e.get(CompUser_.name), "e"),
+                                        cb.literal(4))))));
 
         assertEquivalence(cq, query);
     }
 
     @Test
     void concatSubStringFunc3() {
-        String query = "select " +
-            "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) " +
-            "From CompUser e WHERE e.name='Ablahumeeth'";
+        String query = "select " + "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) "
+                + "From CompUser e WHERE e.name='Ablahumeeth'";
         CriteriaQuery<?> cq = cb.createQuery();
         Root<CompUser> e = cq.from(CompUser.class);
-        cq.multiselect(cb.concat("XYZ", cb.substring(e.get(CompUser_.name),
-                 cb.locate(e.get(CompUser_.name), "e"))));
+        cq.multiselect(cb.concat("XYZ", cb.substring(e.get(CompUser_.name), cb.locate(e.get(CompUser_.name), "e"))));
         cq.where(cb.equal(e.get(CompUser_.name), "Ablahumeeth"));
 
         assertEquivalence(cq, query);
@@ -289,24 +280,23 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void concatSubStringFunc4() {
-        String query = "select e.age from CompUser e where " +
-            "e.name = 'Seetha' AND e.computerName = " +
-            "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) ";
+        String query = "select e.age from CompUser e where " + "e.name = 'Seetha' AND e.computerName = "
+                + "CONCAT('XYZ', SUBSTRING(e.name, LOCATE('e', e.name))) ";
         CriteriaQuery<?> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.multiselect(e.get(CompUser_.age));
-        q.where(cb.and(cb.equal(e.get(CompUser_.name), "Seetha"),
-                cb.equal(e.get(CompUser_.computerName),
-                cb.concat("XYZ", cb.substring(e.get(CompUser_.name),
-                cb.locate(e.get(CompUser_.name), "e"))))));
+        q.where(cb.and(
+                cb.equal(e.get(CompUser_.name), "Seetha"),
+                cb.equal(
+                        e.get(CompUser_.computerName),
+                        cb.concat("XYZ", cb.substring(e.get(CompUser_.name), cb.locate(e.get(CompUser_.name), "e"))))));
 
         assertEquivalence(q, query);
     }
 
     @Test
     void concatFunc() {
-        String query = "select " +
-            "CONCAT('', '') From CompUser e WHERE e.name='Seetha'";
+        String query = "select " + "CONCAT('', '') From CompUser e WHERE e.name='Seetha'";
         CriteriaQuery<?> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.multiselect(cb.concat("", cb.literal("")));
@@ -317,8 +307,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void trimFunc1() {
-        String query = "select Trim(e.computerName) From CompUser e " +
-        		"WHERE e.name='Shannon '";
+        String query = "select Trim(e.computerName) From CompUser e " + "WHERE e.name='Shannon '";
         CriteriaQuery<?> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.multiselect(cb.trim(e.get(CompUser_.computerName)));
@@ -329,8 +318,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void trimFunc2() {
-        String query = "select e.computerName From CompUser e where " +
-            "Trim(e.name) = 'Shannon '";
+        String query = "select e.computerName From CompUser e where " + "Trim(e.name) = 'Shannon '";
         CriteriaQuery<?> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.where(cb.equal(cb.trim(e.get(CompUser_.name)), "Shannon"));
@@ -341,8 +329,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void lowerFunc1() {
-        String query = "select LOWER(e.name) From CompUser e WHERE " +
-        		"e.computerName='UNIX'";
+        String query = "select LOWER(e.name) From CompUser e WHERE " + "e.computerName='UNIX'";
         CriteriaQuery<?> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.multiselect(cb.lower(e.get(CompUser_.name)));
@@ -364,8 +351,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void upperFunc1() {
-        String query = "select UPPER(e.name) From CompUser e WHERE " +
-                       "e.computerName='PC'";
+        String query = "select UPPER(e.name) From CompUser e WHERE " + "e.computerName='PC'";
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<CompUser> e = q.from(CompUser.class);
         q.select(cb.upper(e.get(CompUser_.name)));
@@ -376,8 +362,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void upperFunc2() {
-        String query = "select e.age from CompUser e where " +
-            "UPPER(e.name)='UGO'";
+        String query = "select e.age from CompUser e where " + "UPPER(e.name)='UGO'";
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<CompUser> e = q.from(CompUser.class);
         q.where(cb.equal(cb.upper(e.get(CompUser_.name)), "UGO"));
@@ -388,13 +373,11 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void lengthFunc() {
-        String query = "SELECT o.name FROM CompUser o " +
-            "WHERE LENGTH(o.address.country) = 3";
+        String query = "SELECT o.name FROM CompUser o " + "WHERE LENGTH(o.address.country) = 3";
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<CompUser> e = q.from(CompUser.class);
-        q.where(cb.equal(cb.length(e.get(CompUser_.address).
-            get(Address_.country)), 3));
+        q.where(cb.equal(cb.length(e.get(CompUser_.address).get(Address_.country)), 3));
         q.select(e.get(CompUser_.name));
 
         assertEquivalence(q, query);
@@ -476,7 +459,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void avgAggregFunc() {
-        //To be Tested: AVG, COUNT, MAX, MIN, SUM
+        // To be Tested: AVG, COUNT, MAX, MIN, SUM
         String query = "SELECT AVG(e.age) FROM CompUser e";
 
         CriteriaQuery<Double> q = cb.createQuery(Double.class);
@@ -542,13 +525,16 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         cq.where(e.type().in(param1, param2));
         cq.orderBy(cb.asc(e.get(CompUser_.name)));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("a", MaleUser.class);
-                q.setParameter("b", FemaleUser.class);
-            }
-        }, cq, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("a", MaleUser.class);
+                        q.setParameter("b", FemaleUser.class);
+                    }
+                },
+                cq,
+                jpql);
     }
 
     @Test
@@ -563,12 +549,15 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         q.multiselect(e.type());
         q.where(cb.equal(e.type(), param1).not());
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("t", MaleUser.class);
-            }
-        }, q, query);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("t", MaleUser.class);
+                    }
+                },
+                q,
+                query);
     }
 
     @Test
@@ -609,17 +598,14 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void typeExpression6() {
-        String query = "SELECT e FROM CompUser e where TYPE(e) not in " +
-            "(MaleUser, FemaleUser)";
+        String query = "SELECT e FROM CompUser e where TYPE(e) not in " + "(MaleUser, FemaleUser)";
 
         CriteriaQuery<CompUser> cq = cb.createQuery(CompUser.class);
         Root<CompUser> e = cq.from(CompUser.class);
-        cq.where(cb.in(e.type()).value(MaleUser.class).value(FemaleUser.class)
-                .not());
+        cq.where(cb.in(e.type()).value(MaleUser.class).value(FemaleUser.class).not());
 
         assertEquivalence(cq, query);
     }
-
 
     @Test
     void typeExpression7() {
@@ -644,26 +630,25 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
     @Test
     void typeExpression9() {
-        String query = "SELECT "
-                + " CASE TYPE(e) WHEN FemaleUser THEN 'Female' "
-                + " ELSE 'Male' END FROM CompUser e";
+        String query = "SELECT " + " CASE TYPE(e) WHEN FemaleUser THEN 'Female' " + " ELSE 'Male' END FROM CompUser e";
         CriteriaQuery<Object> q = cb.createQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        q.select(cb.selectCase(e.type())
-                    .when(FemaleUser.class, "Female")
-                    .otherwise("Male"));
+        q.select(cb.selectCase(e.type()).when(FemaleUser.class, "Female").otherwise("Male"));
 
         assertEquivalence(q, query);
     }
 
     @Test
     void coalesceExpressions() {
-         String query = "SELECT e.name, COALESCE (e.address.country, 'Unknown') FROM CompUser e ORDER BY e.name DESC";
+        String query = "SELECT e.name, COALESCE (e.address.country, 'Unknown') FROM CompUser e ORDER BY e.name DESC";
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        q.multiselect(e.get(CompUser_.name),
-                      cb.coalesce().value(e.get(CompUser_.address).get(Address_.country)).value("Unknown"));
+        q.multiselect(
+                e.get(CompUser_.name),
+                cb.coalesce()
+                        .value(e.get(CompUser_.address).get(Address_.country))
+                        .value("Unknown"));
         q.orderBy(cb.desc(e.get(CompUser_.name)));
 
         assertEquivalence(q, query);
@@ -675,8 +660,7 @@ class TestTypeSafeCondExpression extends CriteriaTest {
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        q.multiselect(e.get(CompUser_.name),
-                cb.nullif(e.get(CompUser_.address).get(Address_.country), "USA"));
+        q.multiselect(e.get(CompUser_.name), cb.nullif(e.get(CompUser_.address).get(Address_.country), "USA"));
         q.orderBy(cb.desc(e.get(CompUser_.name)));
 
         assertEquivalence(q, query);
@@ -692,11 +676,10 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
         Expression<Integer> cage = cb.sum(e.get(CompUser_.age), 1);
-        Expression d2 = cb.selectCase(
-                e.get(CompUser_.address).get(Address_.country)).when("USA",
-                "us").otherwise("non-us");
-        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(
-                Address_.country));
+        Expression d2 = cb.selectCase(e.get(CompUser_.address).get(Address_.country))
+                .when("USA", "us")
+                .otherwise("non-us");
+        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(Address_.country));
 
         assertEquivalence(q, query);
     }
@@ -711,12 +694,10 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
         Expression cage = cb.sum(e.get(CompUser_.age), 1);
-        Expression d2 = cb.selectCase(
-                e.get(CompUser_.address).get(Address_.country)).when("USA",
-                "United-States").otherwise(
-                e.get(CompUser_.address).get(Address_.country));
-        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(
-                Address_.country));
+        Expression d2 = cb.selectCase(e.get(CompUser_.address).get(Address_.country))
+                .when("USA", "United-States")
+                .otherwise(e.get(CompUser_.address).get(Address_.country));
+        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(Address_.country));
 
         assertEquivalence(q, query);
     }
@@ -730,9 +711,9 @@ class TestTypeSafeCondExpression extends CriteriaTest {
                 + " ORDER BY e.name DESC";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        q.multiselect(e.get(CompUser_.name),
-            cb.selectCase(e.type()).when(FemaleUser.class, "Female")
-            .otherwise("Male"));
+        q.multiselect(
+                e.get(CompUser_.name),
+                cb.selectCase(e.type()).when(FemaleUser.class, "Female").otherwise("Male"));
         q.where(cb.like(e.get(CompUser_.name), "S%"));
         q.orderBy(cb.desc(e.get(CompUser_.name)));
 
@@ -746,11 +727,10 @@ class TestTypeSafeCondExpression extends CriteriaTest {
                 + " e.address.country FROM CompUser e";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        Expression b = cb.selectCase(
-                e.get(CompUser_.address).get(Address_.country)).when("USA",
-                true).otherwise(false);
-        q.multiselect(e.get(CompUser_.name), b, e.get(CompUser_.address).get(
-                Address_.country));
+        Expression b = cb.selectCase(e.get(CompUser_.address).get(Address_.country))
+                .when("USA", true)
+                .otherwise(false);
+        q.multiselect(e.get(CompUser_.name), b, e.get(CompUser_.address).get(Address_.country));
 
         assertEquivalence(q, query);
     }
@@ -763,11 +743,10 @@ class TestTypeSafeCondExpression extends CriteriaTest {
                 + " END FROM CompUser e";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        Expression cage = cb.selectCase().when(cb.gt(e.get(CompUser_.age), 30),
-                cb.diff(e.get(CompUser_.age), 1)).when(
-                cb.lt(e.get(CompUser_.age), 15),
-                cb.sum(e.get(CompUser_.age), 1)).otherwise(
-                cb.sum(e.get(CompUser_.age), 0));
+        Expression cage = cb.selectCase()
+                .when(cb.gt(e.get(CompUser_.age), 30), cb.diff(e.get(CompUser_.age), 1))
+                .when(cb.lt(e.get(CompUser_.age), 15), cb.sum(e.get(CompUser_.age), 1))
+                .otherwise(cb.sum(e.get(CompUser_.age), 0));
         q.multiselect(e.get(CompUser_.name), e.get(CompUser_.age), cage);
 
         assertEquivalence(q, query);
@@ -784,14 +763,10 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
         Expression d2 = cb.selectCase()
-                .when(
-                        cb.equal(
-                                e.get(CompUser_.address).get(Address_.country),
-                                "USA"), "United-States").otherwise(
-                        "Non United-States");
+                .when(cb.equal(e.get(CompUser_.address).get(Address_.country), "USA"), "United-States")
+                .otherwise("Non United-States");
         Expression cage = cb.sum(e.get(CompUser_.age), 1);
-        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(
-                Address_.country));
+        q.multiselect(e.get(CompUser_.name), cage, d2, e.get(CompUser_.address).get(Address_.country));
 
         assertEquivalence(q, query);
     }
@@ -799,23 +774,24 @@ class TestTypeSafeCondExpression extends CriteriaTest {
     @Test
     void generalCaseExpression3() {
         String query = " select e.name, "
-            + "CASE WHEN e.age = 11 THEN "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.POOR"
-            + " WHEN e.age = 35 THEN "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.GOOD"
-            + " ELSE "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.EXCELLENT"
-            + " END FROM CompUser e ORDER BY e.age";
+                + "CASE WHEN e.age = 11 THEN "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.POOR"
+                + " WHEN e.age = 35 THEN "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.GOOD"
+                + " ELSE "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.EXCELLENT"
+                + " END FROM CompUser e ORDER BY e.age";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
-        q.multiselect(e.get(CompUser_.name), cb.selectCase().when(
-                cb.equal(e.get(CompUser_.age), 11), CompUser.CreditRating.POOR)
-                .when(cb.equal(e.get(CompUser_.age), 35),
-                        CompUser.CreditRating.GOOD).otherwise(
-                        CompUser.CreditRating.EXCELLENT));
+        q.multiselect(
+                e.get(CompUser_.name),
+                cb.selectCase()
+                        .when(cb.equal(e.get(CompUser_.age), 11), CompUser.CreditRating.POOR)
+                        .when(cb.equal(e.get(CompUser_.age), 35), CompUser.CreditRating.GOOD)
+                        .otherwise(CompUser.CreditRating.EXCELLENT));
 
         q.orderBy(cb.asc(e.get(CompUser_.age)));
 
@@ -828,19 +804,19 @@ class TestTypeSafeCondExpression extends CriteriaTest {
     @Test
     void generalCaseExpression4() {
         String query = "select e.name, e.creditRating from CompUser e "
-            + "where e.creditRating = "
-            + "(select "
-            + "CASE WHEN e1.age = 11 THEN "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.POOR"
-            + " WHEN e1.age = 35 THEN "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.GOOD"
-            + " ELSE "
-            + "org.apache.openjpa.persistence.criteria.CompUser$"
-            + "CreditRating.EXCELLENT"
-            + " END from CompUser e1"
-            + " where e.userid = e1.userid) ORDER BY e.age";
+                + "where e.creditRating = "
+                + "(select "
+                + "CASE WHEN e1.age = 11 THEN "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.POOR"
+                + " WHEN e1.age = 35 THEN "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.GOOD"
+                + " ELSE "
+                + "org.apache.openjpa.persistence.criteria.CompUser$"
+                + "CreditRating.EXCELLENT"
+                + " END from CompUser e1"
+                + " where e.userid = e1.userid) ORDER BY e.age";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> e = q.from(CompUser.class);
         q.multiselect(e.get(CompUser_.name), e.get(CompUser_.creditRating));
@@ -849,12 +825,12 @@ class TestTypeSafeCondExpression extends CriteriaTest {
         Root<CompUser> e1 = sq.from(CompUser.class);
         sq.where(cb.equal(e.get(CompUser_.userid), e1.get(CompUser_.userid)));
 
-        q.where(cb.equal(e.get(CompUser_.creditRating),
-           sq.select(
-                cb.selectCase()
-                  .when(cb.equal(e1.get(CompUser_.age), 11), CompUser.CreditRating.POOR)
-                  .when(cb.equal(e1.get(CompUser_.age), 35), CompUser.CreditRating.GOOD)
-                  .otherwise(CompUser.CreditRating.EXCELLENT))));
+        q.where(cb.equal(
+                e.get(CompUser_.creditRating),
+                sq.select(cb.selectCase()
+                        .when(cb.equal(e1.get(CompUser_.age), 11), CompUser.CreditRating.POOR)
+                        .when(cb.equal(e1.get(CompUser_.age), 35), CompUser.CreditRating.GOOD)
+                        .otherwise(CompUser.CreditRating.EXCELLENT))));
 
         q.orderBy(cb.asc(e.get(CompUser_.age)));
 

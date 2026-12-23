@@ -44,8 +44,7 @@ public class CascadeMx1BCascadePersist implements java.io.Serializable {
     @JoinColumn(name = "FK_FOR_A")
     protected CascadeMx1A a1;
 
-    public CascadeMx1BCascadePersist() {
-    }
+    public CascadeMx1BCascadePersist() {}
 
     public CascadeMx1BCascadePersist(String id, String name, int value) {
         this.id = id;
@@ -69,8 +68,9 @@ public class CascadeMx1BCascadePersist implements java.io.Serializable {
     }
 
     public CascadeMx1A getA1Info() {
-        if (getA1() != null)
+        if (getA1() != null) {
             return getA1();
+        }
         return null;
     }
 

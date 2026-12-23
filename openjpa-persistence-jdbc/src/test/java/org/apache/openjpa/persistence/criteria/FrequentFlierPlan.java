@@ -27,6 +27,7 @@ public class FrequentFlierPlan {
     @Id
     @GeneratedValue
     private String id;
-	private String name;
-	private int annualMiles;
+
+    private String name;
+    private int annualMiles;
 }

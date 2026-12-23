@@ -39,7 +39,7 @@ class TestEntityManagerClear extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(AllFieldTypes.class, Item.class,CLEAR_TABLES);
+        setUp(AllFieldTypes.class, Item.class, CLEAR_TABLES);
     }
 
     @Test
@@ -65,7 +65,6 @@ class TestEntityManagerClear extends SingleEMTestCase {
 
         assertFalse(em.contains(testObject1), "testObject1 found in pc");
         assertFalse(em.contains(testObject2), "testObject2 found in pc");
-
     }
 
     @Test
@@ -92,14 +91,18 @@ class TestEntityManagerClear extends SingleEMTestCase {
         begin();
 
         // Attempt retrieve of Object1 from previous PC (should exist)
-        assertEquals(1, query("select x from AllFieldTypes x "
-            + "where x.stringField = 'my test object1'").
-                getResultList().size());
+        assertEquals(
+                1,
+                query("select x from AllFieldTypes x " + "where x.stringField = 'my test object1'")
+                        .getResultList()
+                        .size());
 
         // Attempt retrieve of Object2 from previous PC (should not exist)
-        assertEquals(0, query("select x from AllFieldTypes x "
-            + "where x.stringField = 'my test object2'").
-                getResultList().size());
+        assertEquals(
+                0,
+                query("select x from AllFieldTypes x " + "where x.stringField = 'my test object2'")
+                        .getResultList()
+                        .size());
 
         // Rollback the transaction and close everything
         rollback();
@@ -114,22 +117,26 @@ class TestEntityManagerClear extends SingleEMTestCase {
         AllFieldTypes testObject1 = new AllFieldTypes();
         testObject1.setStringField("my test object1");
         persist(testObject1);
-        //Object1 is not flushed to DB but only detached by clear().
+        // Object1 is not flushed to DB but only detached by clear().
         em.clear();
 
-        assertEquals(0, query("select x from AllFieldTypes x "
-                + "where x.stringField = 'my test object1'").
-                    getResultList().size());
+        assertEquals(
+                0,
+                query("select x from AllFieldTypes x " + "where x.stringField = 'my test object1'")
+                        .getResultList()
+                        .size());
         em.merge(testObject1);
         commit();
 
-        //Start a new transaction
+        // Start a new transaction
         begin();
 
         // Expect Object1 is persisted after merge and commit.
-        assertEquals(1, query("select x from AllFieldTypes x "
-            + "where x.stringField = 'my test object1'").
-                getResultList().size());
+        assertEquals(
+                1,
+                query("select x from AllFieldTypes x " + "where x.stringField = 'my test object1'")
+                        .getResultList()
+                        .size());
 
         // Rollback the transaction and close everything
         rollback();
@@ -150,21 +157,25 @@ class TestEntityManagerClear extends SingleEMTestCase {
         begin();
         Item i2 = em.find(Item.class, id);
         i2.setItemName("fancy cup");
-        //Updated item is not flushed to DB but only detached by clear().
+        // Updated item is not flushed to DB but only detached by clear().
         em.clear();
-        assertEquals(0, query("select x from Item x "
-                + "where x.itemName = 'fancy cup'").
-                    getResultList().size());
+        assertEquals(
+                0,
+                query("select x from Item x " + "where x.itemName = 'fancy cup'")
+                        .getResultList()
+                        .size());
         em.merge(i2);
         commit();
 
-        //Start a new transaction
+        // Start a new transaction
         begin();
 
-        //should be changed by previous commit
-        assertEquals(1, query("select x from Item x "
-            + "where x.itemName = 'fancy cup'").
-                getResultList().size());
+        // should be changed by previous commit
+        assertEquals(
+                1,
+                query("select x from Item x " + "where x.itemName = 'fancy cup'")
+                        .getResultList()
+                        .size());
 
         // Rollback the transaction and close everything
         rollback();
@@ -192,22 +203,26 @@ class TestEntityManagerClear extends SingleEMTestCase {
         begin();
         Item i2 = em.find(Item.class, id);
         i2.setItemName("fancy cup");
-        //Updated item is not flushed to DB but only detached by clear().
+        // Updated item is not flushed to DB but only detached by clear().
         em.clear();
-        assertEquals(0, query("select x from Item x "
-                + "where x.itemName = 'fancy cup'").
-                    getResultList().size());
+        assertEquals(
+                0,
+                query("select x from Item x " + "where x.itemName = 'fancy cup'")
+                        .getResultList()
+                        .size());
         i2.setItemPrice(new BigDecimal(120.00));
         em.merge(i2);
         commit();
 
-        //Start a new transaction
+        // Start a new transaction
         begin();
 
-        //should be changed by previous commit
-        assertEquals(1, query("select x from Item x "
-            + "where x.itemName = 'fancy cup' and x.itemPrice = 120.00").
-                getResultList().size());
+        // should be changed by previous commit
+        assertEquals(
+                1,
+                query("select x from Item x " + "where x.itemName = 'fancy cup' and x.itemPrice = 120.00")
+                        .getResultList()
+                        .size());
 
         // Rollback the transaction and close everything
         rollback();
@@ -231,22 +246,26 @@ class TestEntityManagerClear extends SingleEMTestCase {
         i2.setItemName("fancy cup");
         em.flush();
         em.clear();
-        //it is updated because it is flushed before clear();
-        assertEquals(1, query("select x from Item x "
-                + "where x.itemName = 'fancy cup'").
-                    getResultList().size());
+        // it is updated because it is flushed before clear();
+        assertEquals(
+                1,
+                query("select x from Item x " + "where x.itemName = 'fancy cup'")
+                        .getResultList()
+                        .size());
         i2.setItemPrice(new BigDecimal(120.00));
         i2.setItemName("red cup");
         em.merge(i2);
         commit();
 
-        //Start a new transaction
+        // Start a new transaction
         begin();
 
-        //should be changed by previous commit
-        assertEquals(1, query("select x from Item x "
-            + "where x.itemName = 'red cup' and x.itemPrice = 120.00").
-                getResultList().size());
+        // should be changed by previous commit
+        assertEquals(
+                1,
+                query("select x from Item x " + "where x.itemName = 'red cup' and x.itemPrice = 120.00")
+                        .getResultList()
+                        .size());
 
         // Rollback the transaction and close everything
         rollback();

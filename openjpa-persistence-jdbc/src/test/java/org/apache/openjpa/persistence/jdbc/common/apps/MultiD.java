@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class MultiD
-    extends MultiB {
+public class MultiD extends MultiB {
 
     private String dString0;
     private String dString1;

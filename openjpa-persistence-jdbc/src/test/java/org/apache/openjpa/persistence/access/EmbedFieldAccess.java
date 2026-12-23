@@ -48,9 +48,8 @@ public class EmbedFieldAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedFieldAccess) {
-            EmbedFieldAccess ps = (EmbedFieldAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName());
+            EmbedFieldAccess ps = (EmbedFieldAccess) obj;
+            return getFirstName().equals(ps.getFirstName()) && getLastName().equals(ps.getLastName());
         }
         return false;
     }

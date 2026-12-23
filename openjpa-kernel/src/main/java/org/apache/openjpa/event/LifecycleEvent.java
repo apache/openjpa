@@ -28,10 +28,8 @@ import java.util.EventObject;
  * @author Abe White
  * @since 0.3.3
  */
-public class LifecycleEvent
-    extends EventObject {
+public class LifecycleEvent extends EventObject {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -152,7 +150,7 @@ public class LifecycleEvent
     /**
      * Convenience array of all event types.
      */
-    public static final int[] ALL_EVENTS = new int[]{
+    public static final int[] ALL_EVENTS = new int[] {
         BEFORE_PERSIST,
         AFTER_PERSIST,
         AFTER_PERSIST_PERFORMED,
@@ -212,9 +210,8 @@ public class LifecycleEvent
 
     /**
      * Return the related object.
-	 */
-	public Object getRelated ()
-	{
-		return _related;
-	}
+     */
+    public Object getRelated() {
+        return _related;
+    }
 }

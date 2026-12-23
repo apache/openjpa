@@ -21,52 +21,51 @@ package org.apache.openjpa.persistence.embed;
 import java.io.Serializable;
 
 public class FeatureIdXml implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
     private String oid;
 
-	public String getOid() {
-		return oid;
-	}
+    public String getOid() {
+        return oid;
+    }
 
-	public void setOid(String oid) {
-		this.oid = oid;
-	}
+    public void setOid(String oid) {
+        this.oid = oid;
+    }
 
-	private int index;
+    private int index;
 
-	public int getIndex() {
-		return index;
-	}
+    public int getIndex() {
+        return index;
+    }
 
-	public void setIndex(int feanum) {
-		this.index = feanum;
-	}
+    public void setIndex(int feanum) {
+        this.index = feanum;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object other) {
-		if (this == other)
-			return true;
-		if (other instanceof FeatureIdXml) {
-			FeatureIdXml castOther = (FeatureIdXml) other;
-			return getIndex() == castOther.getIndex()
-					&& getOid().equals(castOther.getOid());
-		}
-		return false;
-	}
+        if (this == other) {
+            return true;
+        }
+        if (other instanceof FeatureIdXml) {
+            FeatureIdXml castOther = (FeatureIdXml) other;
+            return getIndex() == castOther.getIndex() && getOid().equals(castOther.getOid());
+        }
+        return false;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		return getIndex() + getOid().hashCode();
-	}
+        return getIndex() + getOid().hashCode();
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return getOid() + "#" + getIndex();
-	}
+        return getOid() + "#" + getIndex();
+    }
 
-	public FeatureIdXml() {
-	}
+    public FeatureIdXml() {}
 
     public FeatureIdXml(int idx, String oid) {
         index = idx;

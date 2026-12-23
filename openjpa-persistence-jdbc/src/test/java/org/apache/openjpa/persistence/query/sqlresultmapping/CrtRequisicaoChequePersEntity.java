@@ -26,12 +26,20 @@ import jakarta.persistence.SqlResultSetMapping;
 
 @jakarta.persistence.Table(name = "CRT_REQUISICAO_CHEQUE_PERS")
 @Entity
-@SqlResultSetMapping(name = "MyResultMapping", entities = {
-    @EntityResult(entityClass = CrtRequisicaoChequePersEntity.class, fields = {
-        @FieldResult(name = "crtOperacaoByOperacaoRecepcaoServCent.id",
-                column = "opRecepcaoServCentraisId"),
-        @FieldResult(name = "crtOperacaoByOperacaoRecepcaoServCent.dataHora",
-                column = "opRecepcaoServCentraisDataHora") }) })
+@SqlResultSetMapping(
+        name = "MyResultMapping",
+        entities = {
+            @EntityResult(
+                    entityClass = CrtRequisicaoChequePersEntity.class,
+                    fields = {
+                        @FieldResult(
+                                name = "crtOperacaoByOperacaoRecepcaoServCent.id",
+                                column = "opRecepcaoServCentraisId"),
+                        @FieldResult(
+                                name = "crtOperacaoByOperacaoRecepcaoServCent.dataHora",
+                                column = "opRecepcaoServCentraisDataHora")
+                    })
+        })
 public class CrtRequisicaoChequePersEntity extends CrtRequisicaoEntity {
 
     @ManyToOne
@@ -43,9 +51,8 @@ public class CrtRequisicaoChequePersEntity extends CrtRequisicaoEntity {
     }
 
     public void setCrtOperacaoByOperacaoRecepcaoServCent(
-        final CrtOperacaoEntity crtOperacaoByOperacaoRecepcaoServCent) {
-        this.crtOperacaoByOperacaoRecepcaoServCent =
-            crtOperacaoByOperacaoRecepcaoServCent;
+            final CrtOperacaoEntity crtOperacaoByOperacaoRecepcaoServCent) {
+        this.crtOperacaoByOperacaoRecepcaoServCent = crtOperacaoByOperacaoRecepcaoServCent;
     }
 
     @ManyToOne
@@ -56,8 +63,7 @@ public class CrtRequisicaoChequePersEntity extends CrtRequisicaoEntity {
         return this.crtOperacaoByOperacaoRequisicao;
     }
 
-    public void setCrtOperacaoByOperacaoRequisicao(
-        final CrtOperacaoEntity crtOperacaoByOperacaoRequisicao) {
+    public void setCrtOperacaoByOperacaoRequisicao(final CrtOperacaoEntity crtOperacaoByOperacaoRequisicao) {
         this.crtOperacaoByOperacaoRequisicao = crtOperacaoByOperacaoRequisicao;
     }
 }

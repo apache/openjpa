@@ -28,62 +28,69 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestJoinedInheritanceHierarchyWithCache
-    extends SingleEMFTestCase {
+class TestJoinedInheritanceHierarchyWithCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-    	super.setUp(CLEAR_TABLES, InheritanceHierarchyConcrete.class,
-    			InheritanceHierarchyAbstract.class, FlushDataCacheObject.class,
-    			"openjpa.DataCache", "true(CacheSize=1, SoftReferenceSize=0)",
-    			"openjpa.RemoteCommitProvider", "sjvm");
+        super.setUp(
+                CLEAR_TABLES,
+                InheritanceHierarchyConcrete.class,
+                InheritanceHierarchyAbstract.class,
+                FlushDataCacheObject.class,
+                "openjpa.DataCache",
+                "true(CacheSize=1, SoftReferenceSize=0)",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
     }
 
     @Test
     void cacheSqlGeneration() throws Exception {
 
-		InheritanceHierarchyConcrete parent = new InheritanceHierarchyConcrete();
-		InheritanceHierarchyConcrete child = new InheritanceHierarchyConcrete();
-		parent.setValue(42);
-		child.setValue(21);
-		Set<InheritanceHierarchyAbstract> children = new HashSet<>();
-		children.add(child);
-		parent.setChildren(children);
-		child.setParent(parent);
+        InheritanceHierarchyConcrete parent = new InheritanceHierarchyConcrete();
+        InheritanceHierarchyConcrete child = new InheritanceHierarchyConcrete();
+        parent.setValue(42);
+        child.setValue(21);
+        Set<InheritanceHierarchyAbstract> children = new HashSet<>();
+        children.add(child);
+        parent.setChildren(children);
+        child.setParent(parent);
 
+        OpenJPAEntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.persist(parent);
+        em.getTransaction().commit();
+        em.close();
 
-    	OpenJPAEntityManager em = emf.createEntityManager();
-    	em.getTransaction().begin();
-		em.persist(parent);
-    	em.getTransaction().commit();
-    	em.close();
+        long id = parent.getId();
 
-    	long id = parent.getId();
+        em = emf.createEntityManager();
+        em.getFetchPlan()
+                .removeFetchGroup(FetchGroup.NAME_DEFAULT)
+                .addFetchGroup("children")
+                .addFetchGroup("value");
+        em.createQuery("SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id)
+                .getResultList()
+                .get(0);
+        em.close();
 
-    	em = emf.createEntityManager();
-    	em.getFetchPlan().removeFetchGroup(FetchGroup.NAME_DEFAULT)
-			.addFetchGroup("children").addFetchGroup("value");
-    	em.createQuery(
-    			"SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id
-    			).getResultList().get(0);
-    	em.close();
+        em = emf.createEntityManager();
+        em.getFetchPlan()
+                .removeFetchGroup(FetchGroup.NAME_DEFAULT)
+                .addFetchGroup("nothing")
+                .addFetchGroup("value");
+        em.createQuery("SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id)
+                .getResultList()
+                .get(0);
+        em.close();
 
-    	em = emf.createEntityManager();
-    	em.getFetchPlan().removeFetchGroup(FetchGroup.NAME_DEFAULT)
-    		.addFetchGroup("nothing").addFetchGroup("value");
-    	em.createQuery(
-    			"SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id
-    			).getResultList().get(0);
-    	em.close();
-
-    	em = emf.createEntityManager();
-    	em.getFetchPlan().removeFetchGroup(FetchGroup.NAME_DEFAULT)
-			.addFetchGroup("children").addFetchGroup("value");
-    	em.createQuery(
-    			"SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id
-    			).getResultList().get(0);
-    	em.close();
-
+        em = emf.createEntityManager();
+        em.getFetchPlan()
+                .removeFetchGroup(FetchGroup.NAME_DEFAULT)
+                .addFetchGroup("children")
+                .addFetchGroup("value");
+        em.createQuery("SELECT p FROM InheritanceHierarchyConcrete p WHERE p.id=" + id)
+                .getResultList()
+                .get(0);
+        em.close();
     }
 }
-

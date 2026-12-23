@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.inheritance;
 import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
-public class NoGenMappedSuperclassL2
-    extends NoGenMappedSuperclassBase {
+public class NoGenMappedSuperclassL2 extends NoGenMappedSuperclassBase {
 
     private int l2data;
 
@@ -34,4 +33,3 @@ public class NoGenMappedSuperclassL2
         l2data = data;
     }
 }
-

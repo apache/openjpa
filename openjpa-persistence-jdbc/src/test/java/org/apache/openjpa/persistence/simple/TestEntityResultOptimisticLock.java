@@ -40,8 +40,12 @@ class TestEntityResultOptimisticLock extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, NativeQueryResultEntity.class, NativeQueryVersionedEntity.class,
-            "openjpa.Compatibility", "ApplyEntityResultOptimisticLock=" + isOptimisticLockApplied());
+        setUp(
+                CLEAR_TABLES,
+                NativeQueryResultEntity.class,
+                NativeQueryVersionedEntity.class,
+                "openjpa.Compatibility",
+                "ApplyEntityResultOptimisticLock=" + isOptimisticLockApplied());
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();

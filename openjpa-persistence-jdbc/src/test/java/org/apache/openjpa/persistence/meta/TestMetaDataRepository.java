@@ -39,11 +39,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestMetaDataRepository extends AbstractPersistenceTestCase {
-	private final String PU_NAME = "mdr-pu";
+    private final String PU_NAME = "mdr-pu";
 
     @BeforeEach
-    void setUp() throws Exception {
-	}
+    void setUp() throws Exception {}
 
     /**
      * This method ensures that some of the basic MetaData is properly
@@ -51,32 +50,30 @@ class TestMetaDataRepository extends AbstractPersistenceTestCase {
      */
     @Test
     void preloadBasic() {
-		OpenJPAEntityManagerFactorySPI emf = null;
-		try {
-			emf = createNamedEMF(PU_NAME, "openjpa.MetaDataRepository",
-					"Preload=true");
-			MetaDataRepository mdr = emf.getConfiguration()
-					.getMetaDataRepositoryInstance();
+        OpenJPAEntityManagerFactorySPI emf = null;
+        try {
+            emf = createNamedEMF(PU_NAME, "openjpa.MetaDataRepository", "Preload=true");
+            MetaDataRepository mdr = emf.getConfiguration().getMetaDataRepositoryInstance();
 
-			// Check that there is cached metadata in the repo
-			ClassMetaData metadata = mdr.getCachedMetaData(MdrTestEntity.class);
-			assertNotNull(metadata);
+            // Check that there is cached metadata in the repo
+            ClassMetaData metadata = mdr.getCachedMetaData(MdrTestEntity.class);
+            assertNotNull(metadata);
 
-			// Make sure that there is an alias registered
-			// int numEntities =
-			// mdr.getPersistentTypeNames(false,
-			// AccessController.doPrivileged(J2DoPrivHelper.getContextClassLoaderAction())).size();
-			Collection<String> aliases = mdr.getAliasNames();
-			assertTrue(aliases.contains("MdrTestEntity"));
+            // Make sure that there is an alias registered
+            // int numEntities =
+            // mdr.getPersistentTypeNames(false,
+            // AccessController.doPrivileged(J2DoPrivHelper.getContextClassLoaderAction())).size();
+            Collection<String> aliases = mdr.getAliasNames();
+            assertTrue(aliases.contains("MdrTestEntity"));
 
-			// assertTrue(aliases.size() == numEntities);
+            // assertTrue(aliases.size() == numEntities);
 
-			QueryMetaData query = mdr.getCachedQueryMetaData("query");
-			assertNotNull(query);
-		} finally {
-			closeEMF(emf);
-		}
-	}
+            QueryMetaData query = mdr.getCachedQueryMetaData("query");
+            assertNotNull(query);
+        } finally {
+            closeEMF(emf);
+        }
+    }
 
     @Test
     void preloadCleanUp() {
@@ -85,22 +82,27 @@ class TestMetaDataRepository extends AbstractPersistenceTestCase {
         MetaDataRepository repo = emf.getConfiguration().getMetaDataRepositoryInstance();
         emf.createEntityManager();
         closeEMF(emf);
-        assertFalse(PCRegistry
-            .removeRegisterClassListener(repo), "The PCRegistry should no longer reference the MetaDataRepository.");
+        assertFalse(
+                PCRegistry.removeRegisterClassListener(repo),
+                "The PCRegistry should no longer reference the MetaDataRepository.");
     }
 
     @Test
     void xmlMappingPreload() {
         OpenJPAEntityManagerFactorySPI emf = null;
         try {
-            emf =
-                createNamedEMF("test", "openjpa.MetaDataRepository", "Preload=true", Customer.class,
-                    Customer.CustomerKey.class, Order.class, EAddress.class);
+            emf = createNamedEMF(
+                    "test",
+                    "openjpa.MetaDataRepository",
+                    "Preload=true",
+                    Customer.class,
+                    Customer.CustomerKey.class,
+                    Order.class,
+                    EAddress.class);
             MetaDataRepository mdr = emf.getConfiguration().getMetaDataRepositoryInstance();
 
             assertNotNull(mdr.getCachedXMLMetaData(Address.class));
             assertNull(mdr.getCachedXMLMetaData(Order.class));
-
 
         } finally {
             closeEMF(emf);

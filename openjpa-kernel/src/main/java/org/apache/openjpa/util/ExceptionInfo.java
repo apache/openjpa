@@ -35,7 +35,6 @@ public interface ExceptionInfo {
     int WRAPPED = 5;
     int UNAVAILABLE = 6;
 
-
     /**
      * Exception message.
      *
@@ -83,4 +82,3 @@ public interface ExceptionInfo {
      */
     Object getFailedObject();
 }
-

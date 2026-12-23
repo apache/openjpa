@@ -20,7 +20,8 @@ package org.apache.openjpa.persistence.proxy.entities;
 
 import java.io.Serializable;
 
-public interface Configrable<K, V> extends Serializable{
-	Parameterizable<K, V> getConfiguration();
-	void setConfiguration(Parameterizable<K, V> config);
+public interface Configrable<K, V> extends Serializable {
+    Parameterizable<K, V> getConfiguration();
+
+    void setConfiguration(Parameterizable<K, V> config);
 }

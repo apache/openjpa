@@ -37,10 +37,12 @@ public class XMLMixedFieldSub extends XMLMixedMappedSuper {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLMixedFieldSub) {
-            XMLMixedFieldSub ps = (XMLMixedFieldSub)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            XMLMixedFieldSub ps = (XMLMixedFieldSub) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;
@@ -53,5 +55,4 @@ public class XMLMixedFieldSub extends XMLMixedMappedSuper {
     public String getMyFieldProp() {
         return myField;
     }
-
 }

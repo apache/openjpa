@@ -45,8 +45,7 @@ public class SubjectGroup {
     @JoinTable(name = "CPK_GROUP_TOPICS")
     private Map<Subject, Topic> topics = new HashMap<>();
 
-    public SubjectGroup() {
-    }
+    public SubjectGroup() {}
 
     public Integer getId() {
         return id;

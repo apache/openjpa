@@ -37,10 +37,8 @@ import org.apache.openjpa.lib.xml.Commentable;
  *
  * @author Steve Kim
  */
-public class QueryMetaData
-    implements MetaDataModes, SourceTracker, Commentable, Serializable {
+public class QueryMetaData implements MetaDataModes, SourceTracker, Commentable, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private static final String[] EMPTY_KEYS = new String[0];
     private static final Object[] EMPTY_VALS = new Object[0];
@@ -66,7 +64,7 @@ public class QueryMetaData
     private int _colNum;
     private String _srcName;
     private final boolean _convertPositionalParametersToNamed;
-    private OrderedMap<Object,Class<?>> _paramTypes;
+    private OrderedMap<Object, Class<?>> _paramTypes;
 
     // JPA 3.2 addNamedQuery properties
     private int _maxResults = -1; // -1 means not set
@@ -215,8 +213,7 @@ public class QueryMetaData
      * Query hints.
      */
     public String[] getHintKeys() {
-        return (_hintKeys == null) ? EMPTY_KEYS
-            : (String[]) _hintKeys.toArray(new String[_hintKeys.size()]);
+        return (_hintKeys == null) ? EMPTY_KEYS : (String[]) _hintKeys.toArray(new String[_hintKeys.size()]);
     }
 
     /**
@@ -253,16 +250,21 @@ public class QueryMetaData
      * instantiation, and hints are not transferred.
      */
     public void setInto(Query query) {
-        if (_candidate != null)
+        if (_candidate != null) {
             query.setCandidateType(_candidate, true);
-        if (!StringUtil.isEmpty(_query))
+        }
+        if (!StringUtil.isEmpty(_query)) {
             query.setQuery(_query);
-        if (_res != null)
+        }
+        if (_res != null) {
             query.setResultType(_res);
-        if (_readOnly != null)
+        }
+        if (_readOnly != null) {
             query.setReadOnly(_readOnly);
-        if (_resultSetMappingName != null)
+        }
+        if (_resultSetMappingName != null) {
             query.setResultMapping(null, _resultSetMappingName);
+        }
     }
 
     /**
@@ -381,8 +383,8 @@ public class QueryMetaData
 
     @Override
     public String getResourceName() {
-        return (_class == null) ? _name : _class.getName () + ":" + _name;
-	}
+        return (_class == null) ? _name : _class.getName() + ":" + _name;
+    }
 
     @Override
     public int getLineNumber() {

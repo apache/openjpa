@@ -44,16 +44,13 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class VerticalClassStrategy
-    extends AbstractClassStrategy {
+public class VerticalClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "vertical";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (VerticalClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(VerticalClassStrategy.class);
 
     private Boolean _fkOid = null;
 
@@ -65,8 +62,9 @@ public class VerticalClassStrategy
     @Override
     public void map(boolean adapt) {
         ClassMapping sup = cls.getMappedPCSuperclassMapping();
-        if (sup == null)
+        if (sup == null) {
             throw new MetaDataException(_loc.get("not-sub", cls));
+        }
 
         ClassMappingInfo info = cls.getMappingInfo();
         info.assertNoIndex(cls, false);
@@ -86,9 +84,9 @@ public class VerticalClassStrategy
         PrimaryKey pk = table.getPrimaryKey();
         if (pk == null) {
             DBIdentifier pkname = DBIdentifier.NULL;
-            if (adapt)
-                pkname = cls.getMappingRepository().getMappingDefaults().
-                    getPrimaryKeyIdentifier(cls, table);
+            if (adapt) {
+                pkname = cls.getMappingRepository().getMappingDefaults().getPrimaryKeyIdentifier(cls, table);
+            }
             pk = table.addPrimaryKey(pkname);
             pk.setLogical(!adapt);
             pk.setColumns(pkCols);
@@ -99,8 +97,9 @@ public class VerticalClassStrategy
         Column[] cols;
         for (Column pkCol : pkCols) {
             // may have already registered a multi-column joinable
-            if (cls.getJoinable(pkCol) != null)
+            if (cls.getJoinable(pkCol) != null) {
                 continue;
+            }
 
             // create joinable that delegates all methods to the superclass'
             // joinable, but changes the columns as appropriate using
@@ -122,16 +121,14 @@ public class VerticalClassStrategy
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_INSERT, sm, true);
         row.setPrimaryKey(cls.getColumnIO(), sm);
         row.setForeignKey(cls.getJoinForeignKey(), cls.getColumnIO(), sm);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_UPDATE, sm, false);
         if (row != null) {
             row.wherePrimaryKey(sm);
@@ -140,8 +137,7 @@ public class VerticalClassStrategy
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getRow(cls.getTable(), Row.ACTION_DELETE, sm, true);
         row.wherePrimaryKey(sm);
         row.whereForeignKey(cls.getJoinForeignKey(), sm);
@@ -154,15 +150,15 @@ public class VerticalClassStrategy
 
     @Override
     public Joins joinSuperclass(Joins joins, boolean toThis) {
-        if (toThis)
+        if (toThis) {
             return joins.outerJoin(cls.getJoinForeignKey(), true, false);
+        }
         return joins.join(cls.getJoinForeignKey(), false, false);
     }
 
     @Override
-    public boolean supportsEagerSelect(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
-        return store.getDBDictionary().canOuterJoin(sel.getJoinSyntax(),
-            cls.getJoinForeignKey());
+    public boolean supportsEagerSelect(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
+        return store.getDBDictionary().canOuterJoin(sel.getJoinSyntax(), cls.getJoinForeignKey());
     }
 }

@@ -126,7 +126,6 @@ public interface QueryContext {
      */
     boolean isDistinct();
 
-
     /**
      * Scope of a mapping from the result data to its object representation.
      */
@@ -192,7 +191,7 @@ public interface QueryContext {
      * map will iterate in the order that the parameters were declared or,
      * if they're implicit, used.
      */
-    OrderedMap<Object,Class<?>> getOrderedParameterTypes();
+    OrderedMap<Object, Class<?>> getOrderedParameterTypes();
 
     /**
      * Return a map of parameter name to type for this query. The returned
@@ -273,15 +272,13 @@ public interface QueryContext {
      * Helper method to delete the objects found by executing a query on
      * the given executor.
      */
-    Number deleteInMemory(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params);
+    Number deleteInMemory(StoreQuery q, StoreQuery.Executor ex, Object[] params);
 
     /**
      * Helper method to update the objects found by executing a query on
      * the given executor.
      */
-    Number updateInMemory(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params);
+    Number updateInMemory(StoreQuery q, StoreQuery.Executor ex, Object[] params);
 
     /**
      * Helper method to instantiate the class with the given name, taking
@@ -293,7 +290,7 @@ public interface QueryContext {
     /**
      * Synchronize on the query's internal lock.
      */
-    void lock ();
+    void lock();
 
     /**
      * Unlock the query's internal lock.

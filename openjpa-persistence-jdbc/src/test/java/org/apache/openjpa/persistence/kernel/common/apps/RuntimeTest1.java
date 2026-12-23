@@ -72,20 +72,21 @@ public class RuntimeTest1 implements Serializable {
     public String transString;
 
     // relations
-    //@Transient
-    @OneToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    // @Transient
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private RuntimeTest1 selfOneOne;
 
-    @OneToMany(mappedBy = "selfOneOne",
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToMany(
+            mappedBy = "selfOneOne",
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private Set<RuntimeTest1> selfOneMany = new HashSet<>();
 
     @Version
     private int version;
 
-    public RuntimeTest1() {
-    }
+    public RuntimeTest1() {}
 
     public RuntimeTest1(int key) {
         this.intField = key;

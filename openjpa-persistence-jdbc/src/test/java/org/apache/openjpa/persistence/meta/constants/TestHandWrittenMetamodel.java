@@ -45,8 +45,9 @@ class TestHandWrittenMetamodel extends SingleEMFTestCase {
         assertEquals("title", MetamodelBook_.title.getName());
         assertEquals("MetamodelBook.all", MetamodelBook_.QUERY_METAMODEL_BOOK_ALL);
         assertEquals("MetamodelBook.all", MetamodelBook_._MetamodelBook_all_.getName());
-        assertSame(emf.getNamedEntityGraphs(MetamodelBook.class).get("MetamodelBook.graph"),
-            MetamodelBook_._MetamodelBook_graph);
+        assertSame(
+                emf.getNamedEntityGraphs(MetamodelBook.class).get("MetamodelBook.graph"),
+                MetamodelBook_._MetamodelBook_graph);
     }
 
     @Test

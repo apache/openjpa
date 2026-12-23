@@ -30,8 +30,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Marc Prud'hommeaux
  */
-public interface ExpressionParser
-    extends Serializable {
+public interface ExpressionParser extends Serializable {
 
     /**
      * Return a string key describing the language that this instance parses.
@@ -52,12 +51,11 @@ public interface ExpressionParser
     /**
      * Parse the given query string.
      */
-    QueryExpressions eval(Object parsed, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate);
+    QueryExpressions eval(
+            Object parsed, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate);
 
     /**
      * Parse the given value clauses.
      */
-    Value[] eval(String[] vals, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate);
+    Value[] eval(String[] vals, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate);
 }

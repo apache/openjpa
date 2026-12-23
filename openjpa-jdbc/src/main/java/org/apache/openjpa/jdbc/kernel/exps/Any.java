@@ -23,10 +23,8 @@ package org.apache.openjpa.jdbc.kernel.exps;
  *
  * @author Marc Prud'hommeaux
  */
-class Any
-    extends UnaryOp {
+class Any extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     public Any(Val val) {
@@ -38,4 +36,3 @@ class Any
         return "ANY";
     }
 }
-

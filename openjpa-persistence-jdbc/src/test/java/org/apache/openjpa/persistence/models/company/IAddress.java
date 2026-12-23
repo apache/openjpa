@@ -21,17 +21,22 @@ package org.apache.openjpa.persistence.models.company;
 public interface IAddress {
 
     void setStreetAddress(String streetAddress);
+
     String getStreetAddress();
 
     void setCity(String city);
+
     String getCity();
 
     void setState(String state);
+
     String getState();
 
     void setPostalCode(String postalCode);
+
     String getPostalCode();
 
     void setPhoneNumber(String phoneNumber);
+
     String getPhoneNumber();
 }

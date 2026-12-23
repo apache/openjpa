@@ -26,6 +26,4 @@ import org.apache.openjpa.instrumentation.QueryCacheInstrument;
  * Note: Simple MBeans require an MBean interface matching the supplied
  * implementation class.
  */
-public interface QueryCacheJMXInstrumentMBean extends QueryCacheInstrument {
-
-}
+public interface QueryCacheJMXInstrumentMBean extends QueryCacheInstrument {}

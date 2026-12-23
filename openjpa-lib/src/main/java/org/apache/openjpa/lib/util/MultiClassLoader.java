@@ -86,8 +86,9 @@ public class MultiClassLoader extends ClassLoader {
         Iterator<ClassLoader> itr = _loaders.iterator();
         for (int i = 0; i < loaders.length; i++) {
             loader = itr.next();
-            if (loader == THREAD_LOADER)
+            if (loader == THREAD_LOADER) {
                 loader = Thread.currentThread().getContextClassLoader();
+            }
             loaders[i] = loader;
         }
         return loaders;
@@ -98,8 +99,9 @@ public class MultiClassLoader extends ClassLoader {
      */
     public ClassLoader getClassLoader(int index) {
         ClassLoader loader = (ClassLoader) _loaders.get(index);
-        if (loader == THREAD_LOADER)
+        if (loader == THREAD_LOADER) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         return loader;
     }
 
@@ -109,8 +111,9 @@ public class MultiClassLoader extends ClassLoader {
      * @return true if the loader was added, false if already in the list
      */
     public boolean addClassLoader(ClassLoader loader) {
-        if (_loaders.contains(loader))
+        if (_loaders.contains(loader)) {
             return false;
+        }
         return _loaders.add(loader);
     }
 
@@ -120,8 +123,9 @@ public class MultiClassLoader extends ClassLoader {
      * @return true if the loader was added, false if already in the list
      */
     public boolean addClassLoader(int index, ClassLoader loader) {
-        if (_loaders.contains(loader))
+        if (_loaders.contains(loader)) {
             return false;
+        }
         _loaders.add(index, loader);
         return true;
     }
@@ -141,8 +145,9 @@ public class MultiClassLoader extends ClassLoader {
      * @return true if any loaders were added, false if all already in list
      */
     public boolean addClassLoaders(int index, MultiClassLoader multi) {
-        if (multi == null)
+        if (multi == null) {
             return false;
+        }
 
         // use iterator so that the thread loader is not resolved
         boolean added = false;
@@ -161,8 +166,9 @@ public class MultiClassLoader extends ClassLoader {
      * @return true if any loaders were added, false if all already in list
      */
     public boolean addClassLoaders(MultiClassLoader multi) {
-        if (multi == null)
+        if (multi == null) {
             return false;
+        }
 
         // use iterator so that the thread loader is not resolved
         boolean added = false;
@@ -207,12 +213,12 @@ public class MultiClassLoader extends ClassLoader {
         ClassLoader loader;
         for (ClassLoader classLoader : _loaders) {
             loader = classLoader;
-            if (loader == THREAD_LOADER)
+            if (loader == THREAD_LOADER) {
                 loader = Thread.currentThread().getContextClassLoader();
+            }
             try {
                 return Class.forName(name, false, loader);
-            }
-            catch (Throwable t) {
+            } catch (Throwable t) {
             }
         }
         throw new ClassNotFoundException(name);
@@ -224,15 +230,18 @@ public class MultiClassLoader extends ClassLoader {
         URL rsrc;
         for (ClassLoader classLoader : _loaders) {
             loader = classLoader;
-            if (loader == THREAD_LOADER)
+            if (loader == THREAD_LOADER) {
                 loader = Thread.currentThread().getContextClassLoader();
+            }
 
-            if (loader == null) // skip
+            if (loader == null) { // skip
                 continue;
+            }
 
             rsrc = loader.getResource(name);
-            if (rsrc != null)
+            if (rsrc != null) {
                 return rsrc;
+            }
         }
         return null;
     }
@@ -245,17 +254,20 @@ public class MultiClassLoader extends ClassLoader {
         Vector<URL> all = new Vector<>();
         for (ClassLoader classLoader : _loaders) {
             loader = classLoader;
-            if (loader == THREAD_LOADER)
+            if (loader == THREAD_LOADER) {
                 loader = Thread.currentThread().getContextClassLoader();
+            }
 
-            if (loader == null) // skip
+            if (loader == null) { // skip
                 continue;
+            }
 
             rsrcs = loader.getResources(name);
             while (rsrcs.hasMoreElements()) {
                 rsrc = rsrcs.nextElement();
-                if (!all.contains(rsrc))
+                if (!all.contains(rsrc)) {
                     all.addElement(rsrc);
+                }
             }
         }
         return all.elements();
@@ -263,10 +275,12 @@ public class MultiClassLoader extends ClassLoader {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof MultiClassLoader))
+        }
+        if (!(other instanceof MultiClassLoader)) {
             return false;
+        }
         return ((MultiClassLoader) other)._loaders.equals(_loaders);
     }
 

@@ -18,10 +18,9 @@
  */
 package org.apache.openjpa.persistence.meta.common.apps;
 
-
 import java.util.UUID;
-import jakarta.persistence.Convert;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 
 import org.apache.openjpa.persistence.Externalizer;
@@ -40,13 +39,14 @@ public class ExternalValues {
     private double doubleToByte;
     private char charToInt;
     private String stringToLong;
+
     @Persistent
     @Externalizer("toString")
     @Factory("UUID.fromString")
-    private UUID    uuid;
+    private UUID uuid;
 
     @Convert(converter = UuidAttributeConverter.class)
-    private UUID    uuid2;
+    private UUID uuid2;
 
     public boolean getBooleanToShort() {
         return booleanToShort;
@@ -135,5 +135,4 @@ public class ExternalValues {
     public void setUuid2(UUID uuid2) {
         this.uuid2 = uuid2;
     }
-
 }

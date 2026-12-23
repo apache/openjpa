@@ -26,8 +26,7 @@ import jakarta.persistence.Id;
 @Entity
 public class ToManyEager {
 
-    public ToManyEager() {
-    }
+    public ToManyEager() {}
 
     public ToManyEager(String n) {
         setName(n);

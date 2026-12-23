@@ -41,8 +41,7 @@ public class MkeDepartment implements java.io.Serializable {
     private String name;
     private Map<MapKeyEnum, MkeEmployee> lastNameEmployees;
 
-    public MkeDepartment() {
-    }
+    public MkeDepartment() {}
 
     public MkeDepartment(int id, String name) {
         this.id = id;

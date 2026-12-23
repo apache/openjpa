@@ -23,8 +23,7 @@ import jakarta.persistence.Entity;
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 
 @Entity
-public class MapElementPC
-    implements MapElementIntf {
+public class MapElementPC implements MapElementIntf {
 
     private String elementData = AbstractTestCase.randomString();
 

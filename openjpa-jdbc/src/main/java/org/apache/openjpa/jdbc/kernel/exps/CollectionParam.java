@@ -37,14 +37,11 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Catalina Wei
  */
-public class CollectionParam
-    extends Const
-    implements Parameter {
-    
+public class CollectionParam extends Const implements Parameter {
+
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage(
-        CollectionParam.class);
+    private static final Localizer _loc = Localizer.forPackage(CollectionParam.class);
 
     private final Object _key;
     private Class _type = null;
@@ -80,10 +77,10 @@ public class CollectionParam
     @Override
     public void setImplicitType(Class type) {
         _type = type;
-        _container = (getMetaData() == null || !ImplHelper.isManagedType(
-            getMetaData().getRepository().getConfiguration(), type))
-            && (Collection.class.isAssignableFrom(type)
-            || Map.class.isAssignableFrom(type));
+        _container = (getMetaData() == null
+                        || !ImplHelper.isManagedType(
+                                getMetaData().getRepository().getConfiguration(), type))
+                && (Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type));
     }
 
     public int getIndex() {
@@ -103,10 +100,11 @@ public class CollectionParam
     @Override
     public Object getValue(ExpContext ctx, ExpState state) {
         ParamExpState pstate = (ParamExpState) state;
-        if (pstate.discValue[0] != null)
+        if (pstate.discValue[0] != null) {
             return Arrays.asList(pstate.discValue);
-        else
+        } else {
             return getValue(ctx.params);
+        }
     }
 
     @Override
@@ -122,8 +120,7 @@ public class CollectionParam
     /**
      * Expression state.
      */
-    public static class ParamExpState
-        extends ConstExpState {
+    public static class ParamExpState extends ConstExpState {
 
         public int size = 0;
         public Object[] sqlValue = null;
@@ -133,8 +130,9 @@ public class CollectionParam
         public Object discValue[] = null;
 
         ParamExpState(Object params) {
-            if (params instanceof Collection)
+            if (params instanceof Collection) {
                 size = ((Collection) params).size();
+            }
             sqlValue = new Object[size];
             otherLength = new int[size];
             mapping = new ClassMapping[size];
@@ -151,63 +149,61 @@ public class CollectionParam
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, other, otherState);
         ParamExpState pstate = (ParamExpState) state;
         Object value = getValue(ctx.params);
 
-        if (!(value instanceof Collection))
-            throw new IllegalArgumentException(_loc.get(
-                "not-collection-parm", _key).toString());
+        if (!(value instanceof Collection)) {
+            throw new IllegalArgumentException(
+                    _loc.get("not-collection-parm", _key).toString());
+        }
 
-        if (((Collection) value).isEmpty())
-            throw new IllegalArgumentException(_loc.get(
-                "empty-collection-parm", _key).toString());
+        if (((Collection) value).isEmpty()) {
+            throw new IllegalArgumentException(
+                    _loc.get("empty-collection-parm", _key).toString());
+        }
 
         Iterator itr = ((Collection) value).iterator();
         for (int i = 0; i < pstate.size && itr.hasNext(); i++) {
             Object val = itr.next();
             if (other != null && !_container) {
-                pstate.sqlValue[i] = other.toDataStoreValue(sel, ctx,
-                    otherState, val);
+                pstate.sqlValue[i] = other.toDataStoreValue(sel, ctx, otherState, val);
                 pstate.otherLength[i] = other.length(sel, ctx, otherState);
                 if (other instanceof Type) {
-                    pstate.mapping[i] = ctx.store.getConfiguration().
-                    getMappingRepositoryInstance().getMapping((Class) val,
-                        ctx.store.getContext().getClassLoader(), true);
+                    pstate.mapping[i] = ctx.store
+                            .getConfiguration()
+                            .getMappingRepositoryInstance()
+                            .getMapping((Class) val, ctx.store.getContext().getClassLoader(), true);
                     pstate.disc[i] = pstate.mapping[i].getDiscriminator();
-                    pstate.discValue[i] = pstate.disc[i] != null ?
-                        pstate.disc[i].getValue() : null;
+                    pstate.discValue[i] = pstate.disc[i] != null ? pstate.disc[i].getValue() : null;
                 }
             } else if (ImplHelper.isManageable(val)) {
-                ClassMapping mapping = ctx.store.getConfiguration().
-                getMappingRepositoryInstance().getMapping(val.getClass(),
-                    ctx.store.getContext().getClassLoader(), true);
-                pstate.sqlValue[i] = mapping.toDataStoreValue(val,
-                    mapping.getPrimaryKeyColumns(), ctx.store);
+                ClassMapping mapping = ctx.store
+                        .getConfiguration()
+                        .getMappingRepositoryInstance()
+                        .getMapping(val.getClass(), ctx.store.getContext().getClassLoader(), true);
+                pstate.sqlValue[i] = mapping.toDataStoreValue(val, mapping.getPrimaryKeyColumns(), ctx.store);
                 pstate.otherLength[i] = mapping.getPrimaryKeyColumns().length;
-            } else
+            } else {
                 pstate.sqlValue[i] = val;
+            }
         }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ParamExpState pstate = (ParamExpState) state;
         for (int i = 0; i < pstate.size; i++) {
-            if (pstate.otherLength[i] > 1)
-                sql.appendValue(((Object[]) pstate.sqlValue[i])[index],
-                        pstate.getColumn(index), this);
-            else if (pstate.cols != null)
-                sql.appendValue(pstate.sqlValue[i], pstate.getColumn(index),
-                        this);
-            else if (pstate.discValue[i] != null)
+            if (pstate.otherLength[i] > 1) {
+                sql.appendValue(((Object[]) pstate.sqlValue[i])[index], pstate.getColumn(index), this);
+            } else if (pstate.cols != null) {
+                sql.appendValue(pstate.sqlValue[i], pstate.getColumn(index), this);
+            } else if (pstate.discValue[i] != null) {
                 sql.appendValue(pstate.discValue[i]);
-            else
-                sql.appendValue(pstate.sqlValue[i], pstate.getColumn(index),
-                        this);
+            } else {
+                sql.appendValue(pstate.sqlValue[i], pstate.getColumn(index), this);
+            }
         }
     }
 }

@@ -61,8 +61,7 @@ class TestDependentFields2 extends BaseKernelTest {
         root.getList().add(new DependentFieldsPC());
         root.getMap().put("key", new DependentFieldsPC());
         root.setDependentRelation(new DependentFieldsPC());
-        root.getDependentRelation().setDependentRelation
-            (new DependentFieldsPC());
+        root.getDependentRelation().setDependentRelation(new DependentFieldsPC());
         root.getDependentList().add(new DependentFieldsPC());
         root.getDependentMap().put("key", new DependentFieldsPC());
 
@@ -70,8 +69,7 @@ class TestDependentFields2 extends BaseKernelTest {
         root.getDependentList().add(repeat);
         root.getDependentMap().put("repeat", repeat);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(root);
         endTx(pm);
@@ -80,8 +78,7 @@ class TestDependentFields2 extends BaseKernelTest {
         assertNotNull(_root);
         _rel = pm.getObjectId(root.getRelation());
         _depRel = pm.getObjectId(root.getDependentRelation());
-        _deep = pm.getObjectId(root.getDependentRelation().
-            getDependentRelation());
+        _deep = pm.getObjectId(root.getDependentRelation().getDependentRelation());
         _coll = pm.getObjectId(root.getList().iterator().next());
         Iterator itr = root.getDependentList().iterator();
         _depColl = pm.getObjectId(itr.next());
@@ -164,8 +161,9 @@ class TestDependentFields2 extends BaseKernelTest {
                 // pcl: test both depColl and repeat, since they might
                 // have been out of order above.
                 Object o = root.getDependentMap().get("repeat");
-                if (o != repeat)
+                if (o != repeat) {
                     fail("dependent map does not contain 'repeat'");
+                }
             }
             pm.remove(root);
 
@@ -203,8 +201,9 @@ class TestDependentFields2 extends BaseKernelTest {
             }
         }
 
-        if (action == PRESTORE)
+        if (action == PRESTORE) {
             endTx(pm);
+        }
         endEm(pm);
     }
 
@@ -237,8 +236,7 @@ class TestDependentFields2 extends BaseKernelTest {
     }
 
     private void nullDeletesDependent(int action) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DependentFieldsPC pc;
         DependentFieldsPC depRel;
         while (true) {
@@ -285,8 +283,7 @@ class TestDependentFields2 extends BaseKernelTest {
     }
 
     private void removeDeletesDependent(int action) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DependentFieldsPC pc;
         DependentFieldsPC depColl;
         DependentFieldsPC depMap;
@@ -298,14 +295,12 @@ class TestDependentFields2 extends BaseKernelTest {
             list = pc.getDependentList();
             assertEquals(2, list.size(), "list size =! 2");
             depColl = (DependentFieldsPC) list.remove(0);
-            assertEquals(_depColl, pm.getObjectId(depColl),
-                "_depColl is not pm.getObjectId(depColl)");
+            assertEquals(_depColl, pm.getObjectId(depColl), "_depColl is not pm.getObjectId(depColl)");
 
             map = pc.getDependentMap();
             assertEquals(2, map.size(), "map size =! 2");
             depMap = (DependentFieldsPC) map.remove("key");
-            assertEquals(_depMap, pm.getObjectId(depMap),
-                "_depMap is not pm.getObjectId(depMap)");
+            assertEquals(_depMap, pm.getObjectId(depMap), "_depMap is not pm.getObjectId(depMap)");
 
             if (action == ROLLBACK) {
                 rollbackTx(pm);
@@ -325,14 +320,13 @@ class TestDependentFields2 extends BaseKernelTest {
             endTx(pm);
         }
 
-//        assertTrue("depcoll is persistence", !pm.isPersistent(depColl));
+        //        assertTrue("depcoll is persistence", !pm.isPersistent(depColl));
         assertNull(pm.find(DependentFieldsPC.class, _depColl));
 
-//        assertTrue("depMap is persistence", !pm.isPersistent(depMap));
+        //        assertTrue("depMap is persistence", !pm.isPersistent(depMap));
         assertNull(pm.find(DependentFieldsPC.class, _depMap));
 
-        assertNotNull(pm.find(DependentFieldsPC.class, _repeat),
-            "repeat is null");
+        assertNotNull(pm.find(DependentFieldsPC.class, _repeat), "repeat is null");
         endEm(pm);
     }
 
@@ -352,8 +346,7 @@ class TestDependentFields2 extends BaseKernelTest {
     }
 
     private void moveDependentInContainer(int action) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DependentFieldsPC pc;
         DependentFieldsPC depColl;
         DependentFieldsPC depMap;
@@ -418,16 +411,16 @@ class TestDependentFields2 extends BaseKernelTest {
     }
 
     private void refedDependentNotDeleted(int action) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DependentFieldsPC pc;
         DependentFieldsPC newPC = null;
         DependentFieldsPC depRel;
         while (true) {
             startTx(pm);
             pc = (DependentFieldsPC) pm.find(DependentFieldsPC.class, _root);
-            if (newPC == null)
+            if (newPC == null) {
                 newPC = new DependentFieldsPC();
+            }
             depRel = pc.getDependentRelation();
             newPC.setDependentRelation(depRel);
             pc.setDependentRelation(null);
@@ -471,8 +464,7 @@ class TestDependentFields2 extends BaseKernelTest {
     }
 
     private void nullSharedDependent(int action) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DependentFieldsPC pc;
         DependentFieldsPC repeat;
         List list;
@@ -490,10 +482,11 @@ class TestDependentFields2 extends BaseKernelTest {
             assertEquals(2, map.size());
             assertEquals(repeat, (DependentFieldsPC) map.remove("repeat"));
 
-            if (action == PRESTORE)
+            if (action == PRESTORE) {
                 pm.preFlush();
-            else
+            } else {
                 pm.flush();
+            }
             assertTrue(pm.isRemoved(repeat));
 
             // now after deleting on flush, assigning to another field and
@@ -538,27 +531,28 @@ class TestDependentFields2 extends BaseKernelTest {
             if (mapped) {
                 owner.getDependentMappedList().add(child);
                 child.setOwner(owner);
-            } else
+            } else {
                 owner.getDependentInverseKeyList().add(child);
+            }
         }
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(owner);
         endTx(pm);
         Object oid = pm.getObjectId(owner);
-        assertEquals(3,
-            ((Extent) pm.createExtent(DependentFieldsPC.class, true))
-                .list().size());
+        assertEquals(
+                3,
+                ((Extent) pm.createExtent(DependentFieldsPC.class, true)).list().size());
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
         owner = (DependentFieldsPC) pm.find(DependentFieldsPC.class, oid);
-        if (mapped)
+        if (mapped) {
             assertEquals(2, owner.getDependentMappedList().size());
-        else
+        } else {
             assertEquals(2, owner.getDependentInverseKeyList().size());
+        }
         DependentFieldsPC detached = (DependentFieldsPC) pm.detachCopy(owner);
         endEm(pm);
 
@@ -573,22 +567,24 @@ class TestDependentFields2 extends BaseKernelTest {
         pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         owner = (DependentFieldsPC) pm.merge(detached);
-        if (mapped)
+        if (mapped) {
             assertEquals(0, owner.getDependentMappedList().size());
-        else
+        } else {
             assertEquals(0, owner.getDependentInverseKeyList().size());
+        }
         endTx(pm);
-        assertEquals(1,
-            ((Extent) pm.createExtent(DependentFieldsPC.class, true)).
-                list().size());
+        assertEquals(
+                1,
+                ((Extent) pm.createExtent(DependentFieldsPC.class, true)).list().size());
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
         owner = (DependentFieldsPC) pm.find(DependentFieldsPC.class, oid);
-        if (mapped)
+        if (mapped) {
             assertEquals(0, owner.getDependentMappedList().size());
-        else
+        } else {
             assertEquals(0, owner.getDependentInverseKeyList().size());
+        }
         endEm(pm);
     }
 }

@@ -38,9 +38,7 @@ class TestUnenhancedCalendarId extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedCalendarIdPropertyEntity.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(DROP_TABLES, UnenhancedCalendarIdPropertyEntity.class, "openjpa.RuntimeUnenhancedClasses", "supported");
     }
 
     @Test
@@ -62,15 +60,13 @@ class TestUnenhancedCalendarId extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        UnenhancedCalendarIdPropertyEntity entity =
-            new UnenhancedCalendarIdPropertyEntity(now, "test");
+        UnenhancedCalendarIdPropertyEntity entity = new UnenhancedCalendarIdPropertyEntity(now, "test");
         em.persist(entity);
         em.getTransaction().commit();
 
         em.clear();
 
-        UnenhancedCalendarIdPropertyEntity found =
-            em.find(UnenhancedCalendarIdPropertyEntity.class, now);
+        UnenhancedCalendarIdPropertyEntity found = em.find(UnenhancedCalendarIdPropertyEntity.class, now);
         assertNotNull(found, "Entity should be found by Calendar id");
         assertEquals("test", found.getStringVersion());
 

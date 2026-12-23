@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestBlobColumnType extends SingleEMFTestCase {
 
-    private static boolean _firstRun=true;
+    private static boolean _firstRun = true;
     private boolean _runTest = false; // only test with MySQL
 
     @BeforeEach
@@ -59,7 +59,7 @@ class TestBlobColumnType extends SingleEMFTestCase {
         _runTest = true;
         super.setUp(BlobColumnEntity.class, DROP_TABLES, "openjpa.jdbc.SchemaFactory", "native");
 
-        if(_firstRun) {
+        if (_firstRun) {
             emf.createEntityManager().close(); // trigger table creation.
             _firstRun = false;
         }
@@ -77,35 +77,45 @@ class TestBlobColumnType extends SingleEMFTestCase {
     @Test
     void smallLob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.tinyBlobTypeName, getCol("smallLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.tinyBlobTypeName,
+                    getCol("smallLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void medLob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.mediumBlobTypeName, getCol("medLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.mediumBlobTypeName,
+                    getCol("medLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void longBlob() {
         if (_runTest) {
-            assertEquals(MySQLDictionary.longBlobTypeName, getCol("longLob").getTypeIdentifier().getName());
+            assertEquals(
+                    MySQLDictionary.longBlobTypeName,
+                    getCol("longLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void oldLob() {
         if (_runTest) {
-            assertEquals(getDBDictionary().blobTypeName, getCol("oldLob").getTypeIdentifier().getName());
+            assertEquals(
+                    getDBDictionary().blobTypeName,
+                    getCol("oldLob").getTypeIdentifier().getName());
         }
     }
 
     @Test
     void defaultLob() {
         if (_runTest) {
-            assertEquals(getDBDictionary().blobTypeName, getCol("defaultLob").getTypeIdentifier().getName());
+            assertEquals(
+                    getDBDictionary().blobTypeName,
+                    getCol("defaultLob").getTypeIdentifier().getName());
         }
     }
 

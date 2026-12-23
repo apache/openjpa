@@ -18,9 +18,9 @@
  */
 package org.apache.openjpa.lib.log;
 
-import java.util.ArrayList;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;

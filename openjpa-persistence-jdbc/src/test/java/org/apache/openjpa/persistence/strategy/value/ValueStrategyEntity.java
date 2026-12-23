@@ -26,10 +26,10 @@ import org.apache.openjpa.persistence.jdbc.Strategy;
 @Entity
 public class ValueStrategyEntity {
     @Id
-    @Strategy ("org.apache.openjpa.persistence.strategy.value.ValueStrategyHandler")
+    @Strategy("org.apache.openjpa.persistence.strategy.value.ValueStrategyHandler")
     private String id;
 
-    @Strategy ("org.apache.openjpa.persistence.strategy.value.ValueStrategyHandler")
+    @Strategy("org.apache.openjpa.persistence.strategy.value.ValueStrategyHandler")
     private String name;
 
     /**

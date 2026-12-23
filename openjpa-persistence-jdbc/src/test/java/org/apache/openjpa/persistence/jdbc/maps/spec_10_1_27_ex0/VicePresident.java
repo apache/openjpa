@@ -25,12 +25,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S27x0VP")
+@Table(name = "S27x0VP")
 public class VicePresident {
     @Id
     int id;
 
-    @Column(length=8)
+    @Column(length = 8)
     String name;
 
     @ManyToOne
@@ -62,14 +62,16 @@ public class VicePresident {
 
     @Override
     public boolean equals(Object v) {
-        if (this == v)
+        if (this == v) {
             return true;
-        if (!(v instanceof VicePresident))
+        }
+        if (!(v instanceof VicePresident)) {
             return false;
+        }
         VicePresident o = (VicePresident) v;
-        if (this.id == o.getId() &&
-            this.name.equals(o.getName()))
+        if (this.id == o.getId() && this.name.equals(o.getName())) {
             return true;
+        }
         return false;
     }
 }

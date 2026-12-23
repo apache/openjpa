@@ -36,10 +36,27 @@ public class TCustomer {
     @Embedded
     private TCountry country;
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public TCountry getCountry() { return country; }
-    public void setCountry(TCountry country) { this.country = country; }
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public TCountry getCountry() {
+        return country;
+    }
+
+    public void setCountry(TCountry country) {
+        this.country = country;
+    }
 }

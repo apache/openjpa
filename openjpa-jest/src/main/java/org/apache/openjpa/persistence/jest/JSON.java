@@ -34,21 +34,20 @@ public interface JSON {
      */
     StringBuilder asString(int level);
 
-    char FIELD_SEPARATOR  = ',';
+    char FIELD_SEPARATOR = ',';
     char MEMBER_SEPARATOR = ',';
-    char VALUE_SEPARATOR  = ':';
-    char IOR_SEPARTOR     = '-';
-    char QUOTE            = '"';
-    char SPACE            = ' ';
-    char OBJECT_START     = '{';
-    char OBJECT_END       = '}';
-    char ARRAY_START      = '[';
-    char ARRAY_END        = ']';
+    char VALUE_SEPARATOR = ':';
+    char IOR_SEPARTOR = '-';
+    char QUOTE = '"';
+    char SPACE = ' ';
+    char OBJECT_START = '{';
+    char OBJECT_END = '}';
+    char ARRAY_START = '[';
+    char ARRAY_END = ']';
 
-    String NEWLINE        = "\r\n";
-    String NULL_LITERAL   = "null";
-    String REF_MARKER     = "$ref";
-    String ID_MARKER      = "$id";
-    String ARRAY_EMPTY    = "[]";
-
+    String NEWLINE = "\r\n";
+    String NULL_LITERAL = "null";
+    String REF_MARKER = "$ref";
+    String ID_MARKER = "$id";
+    String ARRAY_EMPTY = "[]";
 }

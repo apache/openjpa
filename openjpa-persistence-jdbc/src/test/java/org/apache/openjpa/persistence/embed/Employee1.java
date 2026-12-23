@@ -29,7 +29,7 @@ public class Employee1 {
     int empId;
 
     @ManyToOne
-    @JoinColumn(name="dept_id")
+    @JoinColumn(name = "dept_id")
     Department1 department;
 
     public int getEmpId() {

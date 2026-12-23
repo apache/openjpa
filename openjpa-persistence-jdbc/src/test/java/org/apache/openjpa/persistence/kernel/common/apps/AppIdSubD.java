@@ -27,8 +27,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class AppIdSubD
-    extends AppIdSubB {
+public class AppIdSubD extends AppIdSubB {
 
     private double pkd;
     private String stringFieldD;
@@ -50,50 +49,50 @@ public class AppIdSubD
     }
 
     /*
-     public static class ID
-         extends AppIdSubB.ID
-     {
-         private double pkd;
+    public static class ID
+        extends AppIdSubB.ID
+    {
+        private double pkd;
 
 
-         public ID ()
-         {
-             super ();
-         }
+        public ID ()
+        {
+            super ();
+        }
 
 
-         public ID (String str)
-         {
-             super ();
-             fromString (str);
-         }
+        public ID (String str)
+        {
+            super ();
+            fromString (str);
+        }
 
 
-         public int hashCode ()
-         {
-             return (int)((super.hashCode () + pkd) % Integer.MAX_VALUE);
-         }
+        public int hashCode ()
+        {
+            return (int)((super.hashCode () + pkd) % Integer.MAX_VALUE);
+        }
 
 
-         public boolean equals (Object other)
-         {
-             return super.equals (other)
-                 && ((ID)other).pkd == pkd;
-         }
+        public boolean equals (Object other)
+        {
+            return super.equals (other)
+                && ((ID)other).pkd == pkd;
+        }
 
 
-         public String toString ()
-         {
-             return super.toString () + DELIMITER + pkd;
-         }
+        public String toString ()
+        {
+            return super.toString () + DELIMITER + pkd;
+        }
 
 
-         StringTokenizer fromString (String idString)
-         {
-             StringTokenizer tok = super.fromString (idString);
-             pkd = new Double (tok.nextToken ()).doubleValue ();
-             return tok; // return the tokenizer for subclasses to use
-         }
-     }
-     */
+        StringTokenizer fromString (String idString)
+        {
+            StringTokenizer tok = super.fromString (idString);
+            pkd = new Double (tok.nextToken ()).doubleValue ();
+            return tok; // return the tokenizer for subclasses to use
+        }
+    }
+    */
 }

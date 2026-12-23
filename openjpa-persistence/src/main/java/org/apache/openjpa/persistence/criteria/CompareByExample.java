@@ -43,25 +43,29 @@ import org.apache.openjpa.enhance.Reflection;
  */
 class CompareByExample<T> extends PredicateImpl {
 
-    CompareByExample(CriteriaBuilder builder, ManagedType<T> type,
-            Path<T> from, T instance, ComparisonStyle style,
+    CompareByExample(
+            CriteriaBuilder builder,
+            ManagedType<T> type,
+            Path<T> from,
+            T instance,
+            ComparisonStyle style,
             Attribute<?, ?>... excludes) {
         super(extractOperator(style));
-        List<Attribute<?, ?>> excludeAttr = excludes == null
-            ? new ArrayList<>() : Arrays.asList(excludes);
+        List<Attribute<?, ?>> excludeAttr = excludes == null ? new ArrayList<>() : Arrays.asList(excludes);
 
         Set<SingularAttribute<? super T, ?>> attrs = type.getSingularAttributes();
         for (SingularAttribute<? super T, ?> attr : attrs) {
             if (excludeAttr.contains(attr)
-            || (style.excludeIdentity() && attr.isId())
-            || (style.excludeVersion() && attr.isVersion())) {
+                    || (style.excludeIdentity() && attr.isId())
+                    || (style.excludeVersion() && attr.isVersion())) {
                 continue;
             }
 
             Object value = extractValue(instance, attr);
             if ((style.excludeNull() && value == null)
-             || (style.excludeDefault() && isDefaultValue(attr.getJavaType(), value)))
+                    || (style.excludeDefault() && isDefaultValue(attr.getJavaType(), value))) {
                 continue;
+            }
 
             Predicate p = null;
             if (value == null) {
@@ -70,17 +74,20 @@ class CompareByExample<T> extends PredicateImpl {
                 continue;
             }
             if (attr.getType() instanceof ManagedType) {
-                p = new CompareByExample(builder, (ManagedType<?>)attr.getType(),
-                        from.get(attr), value, style, excludes);
+                p = new CompareByExample(
+                        builder, (ManagedType<?>) attr.getType(), from.get(attr), value, style, excludes);
             } else if (attr.getJavaType() == String.class) {
                 Expression<String> s = from.get(attr).as(String.class);
                 switch (style.getStringComparsionMode()) {
-                    case EXACT : p = builder.equal(s, value);
-                    break;
-                    case CASE_INSENSITIVE : p = builder.equal(builder.upper(s), value.toString());
-                    break;
-                    case LIKE: p = builder.like(s, value.toString());
-                    break;
+                    case EXACT:
+                        p = builder.equal(s, value);
+                        break;
+                    case CASE_INSENSITIVE:
+                        p = builder.equal(builder.upper(s), value.toString());
+                        break;
+                    case LIKE:
+                        p = builder.like(s, value.toString());
+                        break;
                 }
             } else {
                 p = builder.equal(from.get(attr), value);
@@ -92,11 +99,13 @@ class CompareByExample<T> extends PredicateImpl {
     Object extractValue(T instance, SingularAttribute<? super T, ?> attr) {
         Class<?> cls = instance.getClass();
         Method getter = Reflection.findGetter(cls, attr.getName(), false);
-        if (getter != null)
+        if (getter != null) {
             return Reflection.get(instance, getter);
+        }
         Field field = Reflection.findField(cls, attr.getName(), false);
-        if (field != null)
+        if (field != null) {
             return Reflection.get(instance, field);
+        }
         return null;
     }
 
@@ -105,16 +114,22 @@ class CompareByExample<T> extends PredicateImpl {
             return true;
         }
         if (cls == Boolean.class || cls == boolean.class) {
-           return Boolean.FALSE.equals(val);
+            return Boolean.FALSE.equals(val);
         } else if (cls == Character.class || cls == char.class) {
             return (Character) val == 0;
-        } else if (cls == Byte.class || cls == byte.class
-                || cls == Double.class || cls == double.class
-                || cls == Float.class || cls == float.class
-                || cls == Long.class || cls == long.class
-                || cls == Integer.class || cls == int.class
-                || cls == Short.class || cls == short.class) {
-                   return ((Number) val).intValue() == 0;
+        } else if (cls == Byte.class
+                || cls == byte.class
+                || cls == Double.class
+                || cls == double.class
+                || cls == Float.class
+                || cls == float.class
+                || cls == Long.class
+                || cls == long.class
+                || cls == Integer.class
+                || cls == int.class
+                || cls == Short.class
+                || cls == short.class) {
+            return ((Number) val).intValue() == 0;
         } else if (cls == String.class) {
             return "".equals(val);
         } else {
@@ -125,5 +140,4 @@ class CompareByExample<T> extends PredicateImpl {
     static <T> BooleanOperator extractOperator(ComparisonStyle style) {
         return style == null ? BooleanOperator.AND : style.isDisjunction() ? BooleanOperator.OR : BooleanOperator.AND;
     }
-
 }

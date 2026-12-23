@@ -59,9 +59,14 @@ public class TestStoredProcedureNameCase extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported",
-              "openjpa.DynamicEnhancementAgent", "false",
-              EntityWithStoredProcedure.class, EntityWithStoredProcedure.Mapping2.class, CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                EntityWithStoredProcedure.class,
+                EntityWithStoredProcedure.Mapping2.class,
+                CLEAR_TABLES);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -108,8 +113,8 @@ public class TestStoredProcedureNameCase extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             create(em, "GetAllAscFromRS", "()", "allAscFromRS", 1);
-            StoredProcedureQuery spq = em.createStoredProcedureQuery("GetAllAscFromRS",
-                    EntityWithStoredProcedure.class);
+            StoredProcedureQuery spq =
+                    em.createStoredProcedureQuery("GetAllAscFromRS", EntityWithStoredProcedure.class);
             assertTrue(spq.execute());
             List<?> result = spq.getResultList();
             assertEquals(3, result.size());
@@ -160,9 +165,12 @@ public class TestStoredProcedureNameCase extends SingleEMFTestCase {
 
     private static void create(EntityManager em, String name, String params, String method, int resultSets) {
         exec(em, "DROP PROCEDURE " + name, true);
-        exec(em, "CREATE PROCEDURE " + name + params + " PARAMETER STYLE JAVA LANGUAGE JAVA"
-                + (resultSets > 0 ? " DYNAMIC RESULT SETS " + resultSets : "")
-                + " EXTERNAL NAME '" + TestStoredProcedureNameCase.class.getName() + "." + method + "'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE " + name + params + " PARAMETER STYLE JAVA LANGUAGE JAVA"
+                        + (resultSets > 0 ? " DYNAMIC RESULT SETS " + resultSets : "")
+                        + " EXTERNAL NAME '" + TestStoredProcedureNameCase.class.getName() + "." + method + "'",
+                false);
     }
 
     private static void exec(EntityManager em, String sql, boolean ignoreException) {
@@ -192,7 +200,8 @@ public class TestStoredProcedureNameCase extends SingleEMFTestCase {
 
     public static void allAscFromRS(ResultSet[] rs) throws Exception {
         Connection c = DriverManager.getConnection("jdbc:default:connection");
-        rs[0] = c.prepareStatement("SELECT * FROM EntityWithStoredProcedure ORDER BY id ASC").executeQuery();
+        rs[0] = c.prepareStatement("SELECT * FROM EntityWithStoredProcedure ORDER BY id ASC")
+                .executeQuery();
     }
 
     public static void dayFromOut(java.sql.Date date, int[] day) {
@@ -203,7 +212,7 @@ public class TestStoredProcedureNameCase extends SingleEMFTestCase {
 
     private static String findName(int id) throws Exception {
         try (Connection c = DriverManager.getConnection("jdbc:default:connection");
-             PreparedStatement ps = c.prepareStatement("SELECT name FROM EntityWithStoredProcedure WHERE id = ?")) {
+                PreparedStatement ps = c.prepareStatement("SELECT name FROM EntityWithStoredProcedure WHERE id = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString(1) : null;

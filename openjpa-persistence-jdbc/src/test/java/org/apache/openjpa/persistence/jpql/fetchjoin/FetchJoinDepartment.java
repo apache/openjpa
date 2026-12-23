@@ -49,8 +49,7 @@ public class FetchJoinDepartment {
     @OneToMany(mappedBy = "department")
     private Set<FetchJoinEmployee> employeeSet = new HashSet<>();
 
-    public FetchJoinDepartment() {
-    }
+    public FetchJoinDepartment() {}
 
     public FetchJoinDepartment(int id) {
         this.id = id;

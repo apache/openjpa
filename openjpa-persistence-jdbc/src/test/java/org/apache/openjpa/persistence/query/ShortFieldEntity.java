@@ -33,8 +33,7 @@ public class ShortFieldEntity {
 
     private Short basicBigShort;
 
-    public ShortFieldEntity() {
-    }
+    public ShortFieldEntity() {}
 
     public ShortFieldEntity(int id, short basicShort, Short basicBigShort) {
         this.id = id;

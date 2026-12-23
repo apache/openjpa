@@ -20,8 +20,7 @@ package org.apache.openjpa.persistence.proxy.entities;
 
 public interface IAnnuityHolder extends IPerson {
 
-	AnnuityHolderCategory getCategory();
-	void setCategory(AnnuityHolderCategory category);
+    AnnuityHolderCategory getCategory();
 
-
+    void setCategory(AnnuityHolderCategory category);
 }

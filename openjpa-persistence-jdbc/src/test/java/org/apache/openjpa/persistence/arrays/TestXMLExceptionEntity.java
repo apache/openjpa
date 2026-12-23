@@ -119,5 +119,4 @@ class TestXMLExceptionEntity extends SingleEMFTestCase {
 
         em.close();
     }
-
 }

@@ -26,27 +26,26 @@ public class CustomerXml {
     protected AddressXml address;
 
     public Integer getId() {
-    	return id;
+        return id;
     }
 
     public void setId(Integer id) {
-    	this.id = id;
+        this.id = id;
     }
 
     public String getName() {
-    	return name;
+        return name;
     }
 
     public void setName(String name) {
-    	this.name = name;
+        this.name = name;
     }
 
     public AddressXml getAddress() {
-    	return address;
+        return address;
     }
 
     public void setAddress(AddressXml address) {
-    	this.address = address;
+        this.address = address;
     }
 }
-

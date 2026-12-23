@@ -28,7 +28,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CRIT_RES_ITEM")
+@Table(name = "CRIT_RES_ITEM")
 public class Item {
     @Id
     @GeneratedValue
@@ -37,7 +37,7 @@ public class Item {
     @ManyToOne
     private Order order;
 
-    @OneToOne(cascade=CascadeType.PERSIST)
+    @OneToOne(cascade = CascadeType.PERSIST)
     private Producer producer;
 
     public Producer getProduct() {

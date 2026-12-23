@@ -31,12 +31,7 @@ class TestDetachedEntityCascadePersist extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(
-            CLEAR_TABLES,
-            DMCustomer.class,
-            DMItem.class,
-            DMCustomerInventory.class
-        );
+        setUp(CLEAR_TABLES, DMCustomer.class, DMItem.class, DMCustomerInventory.class);
     }
 
     @Test

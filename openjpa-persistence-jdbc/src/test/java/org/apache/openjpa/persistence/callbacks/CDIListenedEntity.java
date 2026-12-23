@@ -30,22 +30,23 @@ import jakarta.persistence.Version;
 @Entity
 @EntityListeners({CDIListener.class, CDICacheableListener.class, NonCDIListener.class})
 public class CDIListenedEntity {
-	
-    @Id @GeneratedValue(strategy = GenerationType.UUID)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private Integer value = null;
-    
+
     private Integer cdiLoadedValue = null;
-    
+
     private Integer cdiRandomInstanceValue = null;
-    
+
     private Integer nonCDIRandomLoadedValue = null;
-    
+
     private Integer nonCDIStaticLoadedValue = null;
-    
+
     private Integer cacheableCDIListenerId = null;
-    
+
     @Version
     private Integer version;
 
@@ -64,53 +65,52 @@ public class CDIListenedEntity {
     public void setValue(Integer value) {
         this.value = value;
     }
-    
-	public Integer getCdiLoadedValue() {
-		return cdiLoadedValue;
-	}
 
-	public void setCdiLoadedValue(Integer cdiLoadedValue) {
-		this.cdiLoadedValue = cdiLoadedValue;
-	}
+    public Integer getCdiLoadedValue() {
+        return cdiLoadedValue;
+    }
 
-	public Integer getCdiRandomInstanceValue() {
-		return cdiRandomInstanceValue;
-	}
+    public void setCdiLoadedValue(Integer cdiLoadedValue) {
+        this.cdiLoadedValue = cdiLoadedValue;
+    }
 
-	public void setCdiRandomInstanceValue(Integer cdiRandomInstanceValue) {
-		this.cdiRandomInstanceValue = cdiRandomInstanceValue;
-	}
+    public Integer getCdiRandomInstanceValue() {
+        return cdiRandomInstanceValue;
+    }
 
-	public Integer getNonCDIRandomLoadedValue() {
-		return nonCDIRandomLoadedValue;
-	}
+    public void setCdiRandomInstanceValue(Integer cdiRandomInstanceValue) {
+        this.cdiRandomInstanceValue = cdiRandomInstanceValue;
+    }
 
-	public void setNonCDIRandomLoadedValue(Integer nonCDIRandomLoadedValue) {
-		this.nonCDIRandomLoadedValue = nonCDIRandomLoadedValue;
-	}
+    public Integer getNonCDIRandomLoadedValue() {
+        return nonCDIRandomLoadedValue;
+    }
 
-	public Integer getNonCDIStaticLoadedValue() {
-		return nonCDIStaticLoadedValue;
-	}
+    public void setNonCDIRandomLoadedValue(Integer nonCDIRandomLoadedValue) {
+        this.nonCDIRandomLoadedValue = nonCDIRandomLoadedValue;
+    }
 
-	public void setNonCDIStaticLoadedValue(Integer nonCDIStaticLoadedValue) {
-		this.nonCDIStaticLoadedValue = nonCDIStaticLoadedValue;
-	}
-    
-	public Integer getVersion() {
-		return version;
-	}
+    public Integer getNonCDIStaticLoadedValue() {
+        return nonCDIStaticLoadedValue;
+    }
 
-	public void setVersion(Integer version) {
-		this.version = version;
-	}
+    public void setNonCDIStaticLoadedValue(Integer nonCDIStaticLoadedValue) {
+        this.nonCDIStaticLoadedValue = nonCDIStaticLoadedValue;
+    }
 
-	public void setCacheableCDIListenerId(int code) {
-		this.cacheableCDIListenerId = code;
-	}
-	
-	public Integer getCacheableCDIListenerId() {
-		return cacheableCDIListenerId;
-	}
+    public Integer getVersion() {
+        return version;
+    }
 
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public void setCacheableCDIListenerId(int code) {
+        this.cacheableCDIListenerId = code;
+    }
+
+    public Integer getCacheableCDIListenerId() {
+        return cacheableCDIListenerId;
+    }
 }

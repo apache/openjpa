@@ -57,7 +57,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     public void setUp() {
         if (oemf == null) {
             super.setUp(SimpleEntity.class, "openjpa.DynamicEnhancementAgent", "false");
-            oemf = (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.cast(emf);
+            oemf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf);
         }
         em = oemf.createEntityManager();
         TEST_COUNT++;
@@ -76,9 +76,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterUsingReservedWord() {
         String jpql = "select e from simple e WHERE e.id=:key and e.name=:value";
-        Query q = em.createQuery(jpql)
-                    .setParameter("key", 100)
-                    .setParameter("value", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("key", 100).setParameter("value", "XYZ");
 
         assertEquals(2, q.getParameters().size());
         Parameter<?> param1 = q.getParameter("key");
@@ -95,9 +93,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=?1 and e.name=?2";
-        Query q = em.createQuery(jpql)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+        Query q = em.createQuery(jpql).setParameter(1, 100).setParameter(2, "XYZ");
 
         assertEquals(2, q.getParameters().size());
         Parameter<?> param1 = q.getParameter(1);
@@ -114,9 +110,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=:id and e.name=:name";
-        Query q = em.createQuery(jpql)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("id", 100).setParameter("name", "XYZ");
 
         assertEquals(2, q.getParameters().size());
         Parameter<?> param1 = q.getParameter("id");
@@ -133,9 +127,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterMissingInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=?1 and e.name=?2";
-        Query q = em.createQuery(jpql)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+        Query q = em.createQuery(jpql).setParameter(1, 100).setParameter(2, "XYZ");
 
         assertSetParameterFails(q, 3, 100); // wrong position
     }
@@ -143,9 +135,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterMissingInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=:id and e.name=:name";
-        Query q = em.createQuery(jpql)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("id", 100).setParameter("name", "XYZ");
 
         assertSetParameterFails(q, "xyz", 100); // wrong name
     }
@@ -153,9 +143,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterWrongValueInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=?1 and e.name=?2";
-        Query q = em.createQuery(jpql)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+        Query q = em.createQuery(jpql).setParameter(1, 100).setParameter(2, "XYZ");
 
         assertSetParameterFails(q, 1, "XYZ"); // wrong value
         assertSetParameterFails(q, 2, 100); // wrong value
@@ -164,9 +152,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterWrongValueInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=:id and e.name=:name";
-        Query q = em.createQuery(jpql)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("id", 100).setParameter("name", "XYZ");
 
         assertSetParameterFails(q, "id", "XYZ"); // wrong value
         assertSetParameterFails(q, "name", 100); // wrong value
@@ -175,9 +161,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterValueTypeInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=?1 and e.name=?2";
-        Query q = em.createQuery(jpql)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+        Query q = em.createQuery(jpql).setParameter(1, 100).setParameter(2, "XYZ");
 
         Parameter<?> param1 = q.getParameter(1);
         assertInstanceOf(ParameterImpl.class, param1);
@@ -191,9 +175,7 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterValueTypeInJPQLQuery() {
         String jpql = "select e from simple e WHERE e.id=:id and e.name=:name";
-        Query q = em.createQuery(jpql)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("id", 100).setParameter("name", "XYZ");
 
         Parameter<?> param1 = q.getParameter("id");
         assertInstanceOf(ParameterImpl.class, param1);
@@ -207,29 +189,26 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterInPreparedQuery() {
         String jpql = "select x from simple x WHERE x.id=:id and x.name=:name";
-        Query q = em.createQuery(jpql)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+        Query q = em.createQuery(jpql).setParameter("id", 100).setParameter("name", "XYZ");
         q.getResultList();
 
         assertEquals(JPQLParser.LANG_JPQL, OpenJPAPersistence.cast(q).getLanguage());
 
-        Query q2 = em.createQuery(jpql)
-                     .setParameter("id", 200)
-                     .setParameter("name", "ZXY");
+        Query q2 = em.createQuery(jpql).setParameter("id", 200).setParameter("name", "ZXY");
 
-        assertEquals(QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
+        assertEquals(
+                QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
         q2.getResultList();
     }
 
-    //--------------------------------------------------------------------------------------------
+    // --------------------------------------------------------------------------------------------
     // Similar tests with NamedQuery
-    //--------------------------------------------------------------------------------------------
+    // --------------------------------------------------------------------------------------------
     @Test
     void positionalParameterInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_POSITIONAL_PARAMS)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+                .setParameter(1, 100)
+                .setParameter(2, "XYZ");
 
         assertEquals(2, q.getParameters().size());
         Parameter<?> param1 = q.getParameter(1);
@@ -246,8 +225,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_NAMED_PARAMS)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+                .setParameter("id", 100)
+                .setParameter("name", "XYZ");
 
         assertEquals(2, q.getParameters().size());
         Parameter<?> param1 = q.getParameter("id");
@@ -264,8 +243,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterMissingInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_POSITIONAL_PARAMS)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+                .setParameter(1, 100)
+                .setParameter(2, "XYZ");
 
         assertSetParameterFails(q, 3, 100); // wrong position
     }
@@ -273,8 +252,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterMissingInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_NAMED_PARAMS)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+                .setParameter("id", 100)
+                .setParameter("name", "XYZ");
 
         assertSetParameterFails(q, "xyz", 100); // wrong name
     }
@@ -282,8 +261,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterWrongValueInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_POSITIONAL_PARAMS)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+                .setParameter(1, 100)
+                .setParameter(2, "XYZ");
 
         assertSetParameterFails(q, 1, "XYZ"); // wrong value
         assertSetParameterFails(q, 2, 100); // wrong value
@@ -292,8 +271,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterWrongValueInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_NAMED_PARAMS)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+                .setParameter("id", 100)
+                .setParameter("name", "XYZ");
 
         assertSetParameterFails(q, "id", "XYZ"); // wrong value
         assertSetParameterFails(q, "name", 100); // wrong value
@@ -302,8 +281,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void positionalParameterValueTypeInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_POSITIONAL_PARAMS)
-                    .setParameter(1, 100)
-                    .setParameter(2, "XYZ");
+                .setParameter(1, 100)
+                .setParameter(2, "XYZ");
 
         Parameter<?> param1 = q.getParameter(1);
         assertInstanceOf(ParameterImpl.class, param1);
@@ -317,8 +296,8 @@ class TestQueryParameters extends SingleEMFTestCase {
     @Test
     void namedParameterValueTypeInNamedQuery() {
         Query q = em.createNamedQuery(SimpleEntity.NAMED_QUERY_WITH_NAMED_PARAMS)
-                    .setParameter("id", 100)
-                    .setParameter("name", "XYZ");
+                .setParameter("id", 100)
+                .setParameter("name", "XYZ");
 
         Parameter<?> param1 = q.getParameter("id");
         assertInstanceOf(ParameterImpl.class, param1);
@@ -334,9 +313,9 @@ class TestQueryParameters extends SingleEMFTestCase {
         Metamodel model = oemf.getMetamodel();
         EntityType<SimpleEntity> entity = model.entity(SimpleEntity.class);
         SingularAttribute<SimpleEntity, Long> id =
-            (SingularAttribute<SimpleEntity, Long>)entity.getSingularAttribute("id");
+                (SingularAttribute<SimpleEntity, Long>) entity.getSingularAttribute("id");
         SingularAttribute<SimpleEntity, String> name =
-            (SingularAttribute<SimpleEntity, String>)entity.getSingularAttribute("name");
+                (SingularAttribute<SimpleEntity, String>) entity.getSingularAttribute("name");
 
         CriteriaBuilder cb = oemf.getCriteriaBuilder();
         CriteriaQuery<SimpleEntity> c = cb.createQuery(SimpleEntity.class);
@@ -345,7 +324,7 @@ class TestQueryParameters extends SingleEMFTestCase {
         ParameterExpression<String> param2 = cb.parameter(String.class, "name");
         Predicate p1 = cb.equal(root.get(id), param1);
         Predicate p2 = cb.equal(root.get(name), param2);
-        c.where(cb.and(p1,p2));
+        c.where(cb.and(p1, p2));
 
         Query q = em.createQuery(c);
         assertEquals(2, q.getParameters().size());
@@ -360,9 +339,9 @@ class TestQueryParameters extends SingleEMFTestCase {
         Metamodel model = oemf.getMetamodel();
         EntityType<SimpleEntity> entity = model.entity(SimpleEntity.class);
         SingularAttribute<SimpleEntity, Long> id =
-            (SingularAttribute<SimpleEntity, Long>)entity.getSingularAttribute("id");
+                (SingularAttribute<SimpleEntity, Long>) entity.getSingularAttribute("id");
         SingularAttribute<SimpleEntity, String> name =
-            (SingularAttribute<SimpleEntity, String>)entity.getSingularAttribute("name");
+                (SingularAttribute<SimpleEntity, String>) entity.getSingularAttribute("name");
 
         CriteriaBuilder cb = oemf.getCriteriaBuilder();
         CriteriaQuery<SimpleEntity> c = cb.createQuery(SimpleEntity.class);
@@ -371,15 +350,13 @@ class TestQueryParameters extends SingleEMFTestCase {
         ParameterExpression<String> param2 = cb.parameter(String.class);
         Predicate p1 = cb.equal(root.get(id), param1);
         Predicate p2 = cb.equal(root.get(name), param2);
-        c.where(cb.and(p1,p2));
+        c.where(cb.and(p1, p2));
 
         Query q = em.createQuery(c);
         assertEquals(2, q.getParameters().size());
         assertTrue(q.getParameters().contains(param1));
         assertTrue(q.getParameters().contains(param2));
     }
-
-
 
     void assertSetParameterFails(Query q, String name, Object v) {
         try {

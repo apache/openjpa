@@ -47,8 +47,7 @@ import org.junit.jupiter.api.Test;
  * </ul>
  *
  */
-class TestEmbeddableSuperclass
-    extends SingleEMFTestCase {
+class TestEmbeddableSuperclass extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -58,8 +57,7 @@ class TestEmbeddableSuperclass
     @Test
     void relationMappings() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(EmbeddableSuperSub.class, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbeddableSuperSub.class, null, true);
         FieldMapping fm = cls.getFieldMapping("sub");
         assertInstanceOf(RelationFieldStrategy.class, fm.getStrategy());
 
@@ -68,17 +66,16 @@ class TestEmbeddableSuperclass
         // This was an anti-test because it legitimizes/masks the root cause of a serious error.
         // The strategy for a field should not change without a valid reason.
 
-//        if (OpenJPAVersion.MAJOR_RELEASE >= 2) {
-            // OPENJPA-1214 - OpenJPA 2 returns a EmbedFieldStrategy instead of
-            // a RelationFieldStrategy as in prior releases.
-//            assertEquals(EmbedFieldStrategy.class, fm.getStrategy().getClass());
-//        } else {
-            // Prior OpenJPA 1.2/1.3 behavior
-//            assertEquals(RelationFieldStrategy.class, fm.getStrategy().getClass());
-//
-//        }
+        //        if (OpenJPAVersion.MAJOR_RELEASE >= 2) {
+        // OPENJPA-1214 - OpenJPA 2 returns a EmbedFieldStrategy instead of
+        // a RelationFieldStrategy as in prior releases.
+        //            assertEquals(EmbedFieldStrategy.class, fm.getStrategy().getClass());
+        //        } else {
+        // Prior OpenJPA 1.2/1.3 behavior
+        //            assertEquals(RelationFieldStrategy.class, fm.getStrategy().getClass());
+        //
+        //        }
 
         //
     }
 }
-

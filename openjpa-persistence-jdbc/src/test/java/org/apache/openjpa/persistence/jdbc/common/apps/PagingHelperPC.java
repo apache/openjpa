@@ -20,16 +20,16 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 
 import jakarta.persistence.Entity;
 
-
 /**
  * <p>Persistent type used in testing paging + eager fetching.</p>
  *
-
+ *
  */
 @Entity
 public class PagingHelperPC {
 
-	public PagingHelperPC() {}
+    public PagingHelperPC() {}
+
     private int intField;
 
     public int getIntField() {

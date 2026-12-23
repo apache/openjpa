@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EAIPerson")
+@Table(name = "EAIPerson")
 public class Person {
     @Id
     private Integer id;
@@ -31,9 +31,7 @@ public class Person {
     private String firstName;
     private String lastName;
 
-    public Person() {
-
-    }
+    public Person() {}
 
     public Integer getId() {
         return id;

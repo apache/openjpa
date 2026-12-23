@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 /**
  * A simple numeric range.
  * Minimum value is included, maximum value is excluded.
@@ -33,7 +32,7 @@ public class Range<N extends Number> {
 
     @SuppressWarnings("unchecked")
     public Range(Object min, Object max) {
-        this((N)min, (N)max);
+        this((N) min, (N) max);
     }
 
     /**
@@ -44,13 +43,15 @@ public class Range<N extends Number> {
      */
     @SuppressWarnings("unchecked")
     public Range(N min, N max) {
-        if (min == null || max == null)
+        if (min == null || max == null) {
             throw new IllegalArgumentException("Supplied Min or Max is null");
-        if (max.doubleValue() < min.doubleValue())
+        }
+        if (max.doubleValue() < min.doubleValue()) {
             throw new IllegalArgumentException("Invalid range (" + min + "," + max + ")");
+        }
         this.min = min;
         this.max = max;
-        type = (Class<N>)min.getClass();
+        type = (Class<N>) min.getClass();
     }
 
     public Class<N> type() {
@@ -76,8 +77,9 @@ public class Range<N extends Number> {
      * @return true if the given value is greater than or equals to minimum and less than the maximum.
      */
     public <X extends Number> boolean contains(Range<X> r) {
-        return r != null && r.getMinimum().doubleValue() >= min.doubleValue() &&
-            r.getMaximum().doubleValue() <= max.doubleValue();
+        return r != null
+                && r.getMinimum().doubleValue() >= min.doubleValue()
+                && r.getMaximum().doubleValue() <= max.doubleValue();
     }
 
     /**
@@ -102,8 +104,9 @@ public class Range<N extends Number> {
      * @return if this range is adjusted by this value.
      */
     public boolean adjust(N x) {
-        if (x == null)
+        if (x == null) {
             return false;
+        }
         if (x.doubleValue() < min.doubleValue()) {
             min = x;
             return true;
@@ -114,7 +117,6 @@ public class Range<N extends Number> {
         }
         return false;
     }
-
 
     @Override
     public int hashCode() {
@@ -128,28 +130,37 @@ public class Range<N extends Number> {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Range other = (Range) obj;
         if (max == null) {
-            if (other.max != null)
+            if (other.max != null) {
                 return false;
-        } else if (!max.equals(other.max))
+            }
+        } else if (!max.equals(other.max)) {
             return false;
+        }
         if (min == null) {
-            if (other.min != null)
+            if (other.min != null) {
                 return false;
-        } else if (!min.equals(other.min))
+            }
+        } else if (!min.equals(other.min)) {
             return false;
+        }
         if (type == null) {
-            if (other.type != null)
+            if (other.type != null) {
                 return false;
-        } else if (!type.equals(other.type))
+            }
+        } else if (!type.equals(other.type)) {
             return false;
+        }
         return true;
     }
 }

@@ -27,26 +27,21 @@
  */
 package org.apache.openjpa.persistence.jdbc.meta.horizontal;
 
-
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.apache.openjpa.persistence.jdbc.common.apps.LockGroupSubclass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
-public class TestLockGroupsWithHorizontalBaseType extends AbstractTestCase
-{
+public class TestLockGroupsWithHorizontalBaseType extends AbstractTestCase {
     /** Creates a new instance of TestLockGroupsWithHorizontalBaseType */
-    public TestLockGroupsWithHorizontalBaseType()
-    {
-    	super("jdbccactusapp");
+    public TestLockGroupsWithHorizontalBaseType() {
+        super("jdbccactusapp");
     }
-
 
     @BeforeEach
     void setUp() {
-       deleteAll(LockGroupSubclass.class);
+        deleteAll(LockGroupSubclass.class);
     }
 
     @Test
@@ -62,7 +57,7 @@ public class TestLockGroupsWithHorizontalBaseType extends AbstractTestCase
 
         Object oid = pm.getObjectId(pc);
 
-        OpenJPAEntityManager  pm2 = getEm(true, true);
+        OpenJPAEntityManager pm2 = getEm(true, true);
         LockGroupSubclass pc2 = (LockGroupSubclass) pm2.getObjectId(oid);
         pm2.getTransaction().begin();
         pc2.setNonDefaultLockGroupField("baz");
@@ -72,12 +67,11 @@ public class TestLockGroupsWithHorizontalBaseType extends AbstractTestCase
         pm.getTransaction().commit();
     }
 
-   private OpenJPAEntityManager getEm(boolean optimistic,boolean retainValues) {
-        OpenJPAEntityManager em = (OpenJPAEntityManager)currentEntityManager();
+    private OpenJPAEntityManager getEm(boolean optimistic, boolean retainValues) {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         em.setNontransactionalRead(true);
         em.setRetainState(retainValues);
         em.setOptimistic(optimistic);
         return em;
     }
-
 }

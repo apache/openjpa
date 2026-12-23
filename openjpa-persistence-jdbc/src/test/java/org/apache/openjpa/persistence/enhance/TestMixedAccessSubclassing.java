@@ -34,8 +34,10 @@ class TestMixedAccessSubclassing extends SingleEMTestCase {
     @BeforeEach
     public void setUp() {
         super.setUp(
-                "openjpa.RuntimeUnenhancedClasses", "supported",
-                "openjpa.DynamicEnhancementAgent", "false",
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
                 MixedAccessPerson.class);
     }
 

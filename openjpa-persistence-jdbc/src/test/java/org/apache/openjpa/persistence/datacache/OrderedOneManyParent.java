@@ -29,16 +29,15 @@ import jakarta.persistence.OrderBy;
 
 @Entity
 public class OrderedOneManyParent {
-	@Id
+    @Id
     @GeneratedValue
     private long id;
 
     private String name;
 
-    @OneToMany(mappedBy="parent")
+    @OneToMany(mappedBy = "parent")
     @OrderBy("name ASC")
-    private List<OrderedOneManyChild> children =
-        new ArrayList<>();
+    private List<OrderedOneManyChild> children = new ArrayList<>();
 
     public long getId() {
         return id;
@@ -56,4 +55,3 @@ public class OrderedOneManyParent {
         this.name = name;
     }
 }
-

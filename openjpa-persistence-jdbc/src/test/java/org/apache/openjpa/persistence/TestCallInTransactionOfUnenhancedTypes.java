@@ -43,13 +43,20 @@ class TestCallInTransactionOfUnenhancedTypes extends AbstractPersistenceTestCase
 
     @BeforeEach
     void createUnenhancedEMF() {
-        assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedTransactionEntity.class),
-            "UnenhancedTransactionEntity must be left to runtime enhancement");
-        assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedTransactionLabel.class),
-            "UnenhancedTransactionLabel must be left to runtime enhancement");
-        emf = createEMF(UnenhancedTransactionEntity.class, UnenhancedTransactionLabel.class, DROP_TABLES,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false");
+        assertFalse(
+                PersistenceCapable.class.isAssignableFrom(UnenhancedTransactionEntity.class),
+                "UnenhancedTransactionEntity must be left to runtime enhancement");
+        assertFalse(
+                PersistenceCapable.class.isAssignableFrom(UnenhancedTransactionLabel.class),
+                "UnenhancedTransactionLabel must be left to runtime enhancement");
+        emf = createEMF(
+                UnenhancedTransactionEntity.class,
+                UnenhancedTransactionLabel.class,
+                DROP_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false");
     }
 
     @AfterEach

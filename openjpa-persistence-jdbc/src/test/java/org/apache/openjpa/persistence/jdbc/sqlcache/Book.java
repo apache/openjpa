@@ -33,7 +33,7 @@ import org.apache.openjpa.persistence.ExternalValues;
 public class Book extends Merchandise {
     private String title;
 
-    @ManyToMany(fetch=FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER)
     private Set<Author> authors;
 
     @ExternalValues({"SMALL=S", "MEDIUM=M", "LARGE=L"})
@@ -62,8 +62,9 @@ public class Book extends Merchandise {
     }
 
     public void addAuthor(Author a) {
-        if (authors == null)
+        if (authors == null) {
             authors = new HashSet<>();
+        }
         if (authors.add(a)) {
             a.addBook(this);
         }

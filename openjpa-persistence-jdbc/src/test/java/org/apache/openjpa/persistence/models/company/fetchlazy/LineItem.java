@@ -27,17 +27,17 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.models.company.ILineItem;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="LAZ_LineItem")
+@Entity(name = "LAZ_LineItem")
 public class LineItem implements ILineItem {
     private static long idCounter = System.currentTimeMillis();
 
     @Id
     private long id = idCounter++;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private int quantity;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Product product;
 
     @Override
@@ -50,7 +50,6 @@ public class LineItem implements ILineItem {
         return this.quantity;
     }
 
-
     @Override
     public void setProduct(IProduct product) {
         this.product = (Product) product;
@@ -61,7 +60,6 @@ public class LineItem implements ILineItem {
         return this.product;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -69,5 +67,4 @@ public class LineItem implements ILineItem {
     public long getId() {
         return this.id;
     }
-
 }

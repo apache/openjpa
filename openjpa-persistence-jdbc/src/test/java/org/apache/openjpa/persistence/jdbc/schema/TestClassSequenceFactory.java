@@ -54,33 +54,32 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="This test only applies to run with Oracle. This test also is not functional; disable until fix")
-public class TestClassSequenceFactory extends BaseJDBCTest{
+@AllowFailure(
+        message = "This test only applies to run with Oracle. This test also is not functional; disable until fix")
+public class TestClassSequenceFactory extends BaseJDBCTest {
 
     private static Map _sysprops = new HashMap();
 
     Broker _broker;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         JDBCConfiguration conf = new JDBCConfigurationImpl();
         conf.fromProperties(getProperties());
-        if (!adjustConfiguration(conf))
+        if (!adjustConfiguration(conf)) {
             return;
-
-        String driver = conf.getConnectionDriverName().toLowerCase(Locale.ROOT);
-        String [] sql = null;
-
-        if (driver.indexOf("oracle") >= 0) {
-            sql = new String []{
-                "create sequence seqa_seq",
-                "create sequence seqb_seq"
-            };
         }
 
-        if (sql == null)
+        String driver = conf.getConnectionDriverName().toLowerCase(Locale.ROOT);
+        String[] sql = null;
+
+        if (driver.indexOf("oracle") >= 0) {
+            sql = new String[] {"create sequence seqa_seq", "create sequence seqb_seq"};
+        }
+
+        if (sql == null) {
             return;
+        }
 
         DataSource ds = conf.getDataSource2(null);
         Connection c = ds.getConnection();
@@ -90,16 +89,16 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
             for (String value : sql) {
                 try {
                     s.execute(value);
-                }
-                catch (SQLException sqe) {
+                } catch (SQLException sqe) {
                 }
             }
         } finally {
-            if (s != null)
+            if (s != null) {
                 try {
                     s.close();
                 } catch (Exception e) {
                 }
+            }
         }
 
         _broker = getBrokerFactory().newBroker();
@@ -109,14 +108,14 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
      * Tests that all sequence numbers are unique and in order.
      */
     @Test
-    void sequence()
-        throws Exception {
+    void sequence() throws Exception {
         Set set = new HashSet();
 
         JDBCConfiguration conf = new JDBCConfigurationImpl();
         conf.fromProperties(getProperties());
-        if (!adjustConfiguration(conf))
+        if (!adjustConfiguration(conf)) {
             return;
+        }
         Thread t1 = new UpdateThread(set, conf);
         Thread t2 = new UpdateThread(set, conf);
 
@@ -129,27 +128,25 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
     }
 
     @Test
-    void extensions()
-        throws Exception {
+    void extensions() throws Exception {
         JDBCConfiguration conf = new JDBCConfigurationImpl();
         conf.fromProperties(getProperties());
-        if (!adjustConfiguration(conf))
+        if (!adjustConfiguration(conf)) {
             return;
+        }
 
-        ClassMapping aMapping = conf.getMappingRepositoryInstance().
-                getMapping(SeqA.class, null, true);
-        ClassMapping bMapping = conf.getMappingRepositoryInstance().
-                getMapping(SeqB.class, null, true);
-        ClassMapping cMapping = conf.getMappingRepositoryInstance().
-                getMapping(SeqC.class, null, true);
+        ClassMapping aMapping = conf.getMappingRepositoryInstance().getMapping(SeqA.class, null, true);
+        ClassMapping bMapping = conf.getMappingRepositoryInstance().getMapping(SeqB.class, null, true);
+        ClassMapping cMapping = conf.getMappingRepositoryInstance().getMapping(SeqC.class, null, true);
         DataSource ds = conf.getDataSource2(null);
 
         // hold a and c and start b
 
         Seq seq = conf.getSequenceInstance();
         long aid = (Long) seq.next(_broker, aMapping);
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 5; i++) {
             seq.next(_broker, bMapping);
+        }
 
         assertEquals(aid + 1, seq.next(_broker, aMapping));
         assertEquals(aid + 2, seq.next(_broker, cMapping));
@@ -162,8 +159,9 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
      */
     private boolean adjustConfiguration(JDBCConfiguration conf) {
         String driver = conf.getConnectionDriverName();
-        if (driver == null)
+        if (driver == null) {
             return false;
+        }
         driver = driver.toLowerCase(Locale.ROOT);
         if (driver.indexOf("oracle") >= 0) {
             conf.setSequence(ClassTableJDBCSeq.class.getName());
@@ -174,12 +172,10 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
     }
 
     public static void main(String[] args) {
-//        main();
+        //        main();
     }
 
-
-    private class UpdateThread
-            extends Thread {
+    private class UpdateThread extends Thread {
 
         private JDBCConfiguration _conf;
         private Set _set = null;
@@ -194,14 +190,13 @@ public class TestClassSequenceFactory extends BaseJDBCTest{
             DataSource ds = _conf.getDataSource2(null);
             try {
                 Seq seq = _conf.getSequenceInstance();
-                ClassMapping mapping = _conf.getMappingRepositoryInstance().
-                        getMapping(SeqA.class, null, true);
-                for (int i = 0; i < 51; i++)
+                ClassMapping mapping = _conf.getMappingRepositoryInstance().getMapping(SeqA.class, null, true);
+                for (int i = 0; i < 51; i++) {
                     _set.add(seq.next(_broker, mapping));
+                }
             } catch (Exception e) {
                 throw new RuntimeException(e.getMessage());
             }
         }
     }
-
 }

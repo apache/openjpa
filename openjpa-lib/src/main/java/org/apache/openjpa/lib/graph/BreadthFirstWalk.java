@@ -58,14 +58,16 @@ public class BreadthFirstWalk {
         _nodeInfo.clear();
 
         Collection<Object> nodes = _graph.getNodes();
-        for (Object node: nodes)
+        for (Object node : nodes) {
             _nodeInfo.put(node, new NodeInfo());
+        }
 
         NodeInfo info;
-        for (Object node : nodes){
+        for (Object node : nodes) {
             info = _nodeInfo.get(node);
-            if (info.color == NodeInfo.COLOR_WHITE)
+            if (info.color == NodeInfo.COLOR_WHITE) {
                 enqueue(node, info);
+            }
             processQueue();
         }
     }
@@ -75,7 +77,7 @@ public class BreadthFirstWalk {
      */
     private void processQueue() {
         while (_queue.size() > 0) {
-        	Object node = _queue.remove(0);
+            Object node = _queue.remove(0);
             NodeInfo info = _nodeInfo.get(node);
             visit(node, info);
 
@@ -84,8 +86,9 @@ public class BreadthFirstWalk {
                 edgeVisited(edge);
                 Object other = edge.getOther(node);
                 NodeInfo otherInfo = _nodeInfo.get(other);
-                if (otherInfo.color == NodeInfo.COLOR_WHITE)
+                if (otherInfo.color == NodeInfo.COLOR_WHITE) {
                     enqueue(other, otherInfo);
+                }
             }
         }
     }
@@ -97,8 +100,9 @@ public class BreadthFirstWalk {
     protected void enqueue(Object node, NodeInfo info) {
         _queue.add(node);
         info.color = NodeInfo.COLOR_GRAY;
-        for (GraphVisitor visitor : _visitors)
-        	visitor.nodeSeen(node);
+        for (GraphVisitor visitor : _visitors) {
+            visitor.nodeSeen(node);
+        }
     }
 
     /**
@@ -106,16 +110,18 @@ public class BreadthFirstWalk {
      */
     protected void visit(Object node, NodeInfo info) {
         info.color = NodeInfo.COLOR_BLACK;
-        for (GraphVisitor visitor : _visitors)
-        	visitor.nodeVisited(node);
+        for (GraphVisitor visitor : _visitors) {
+            visitor.nodeVisited(node);
+        }
     }
 
     /**
      * An edge is seen.  Notify visitors.
      */
     protected void edgeVisited(Edge edge) {
-    	for (GraphVisitor visitor : _visitors)
-    		visitor.edgeVisited(edge);
+        for (GraphVisitor visitor : _visitors) {
+            visitor.edgeVisited(edge);
+        }
     }
 
     /**

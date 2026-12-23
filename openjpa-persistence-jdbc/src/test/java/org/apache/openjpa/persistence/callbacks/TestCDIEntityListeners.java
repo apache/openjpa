@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.cdi.BeanWrapperFactory;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.common.utils.BufferedLogFactory;
@@ -32,24 +35,21 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-
 @Cdi(disableDiscovery = true, classes = CDIBean.class)
 public class TestCDIEntityListeners extends SingleEMFTestCase {
-	
-	@Inject
-	private CDIBean bean;
+
+    @Inject
+    private CDIBean bean;
 
     @BeforeEach
     public void setUp() {
         setUp(CLEAR_TABLES, "openjpa.CDISupport", "cdi(mode=listeners)");
         CDIBean.reset();
     }
-    
+
     @AfterEach
     public void after() {
-    	CDIBean.reset();
+        CDIBean.reset();
     }
 
     @Override
@@ -59,15 +59,15 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
 
     @Test
     void cacheableAndNonCacheableEntityListeners() {
-    	assertNotNull(bean);
-        try (EntityManager em = emf.createEntityManager()){
+        assertNotNull(bean);
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             CDIListenedEntity e1 = new CDIListenedEntity();
-            
+
             em.persist(e0);
             assertEquals(1, CDIBean.getCount());
-            
+
             em.persist(e1);
             assertEquals(2, CDIBean.getCount());
             em.getTransaction().commit();
@@ -79,26 +79,26 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
             assertEquals(e0.getCacheableCDIListenerId(), e1.getCacheableCDIListenerId());
         }
     }
-    
+
     @Test
     void checkEntityListenerFactorySurvivesClosing() {
-    	assertNotNull(bean);
-        try (EntityManager em = emf.createEntityManager()){
+        assertNotNull(bean);
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             CDIListenedEntity e1 = new CDIListenedEntity();
-            
+
             em.persist(e0);
             assertEquals(1, CDIBean.getCount());
             em.persist(e1);
             assertEquals(2, CDIBean.getCount());
             em.getTransaction().commit();
         }
-        try (EntityManager em = emf.createEntityManager()){
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             CDIListenedEntity e1 = new CDIListenedEntity();
-            
+
             em.persist(e0);
             assertEquals(3, CDIBean.getCount());
             em.persist(e1);
@@ -106,34 +106,33 @@ public class TestCDIEntityListeners extends SingleEMFTestCase {
             em.getTransaction().commit();
         }
     }
-    
+
     @Test
     void checkEntityListenerCacheInstantializationOnce() {
-    	BeanWrapperFactory elf = null;
-    	try (EntityManager em = emf.createEntityManager()) {
-    		elf = getEmf().getConfiguration().getBeanWrapperFactory();
-    	}
-    	try (EntityManager em = emf.createEntityManager()) {
-    		assertEquals(elf, getEmf().getConfiguration().getBeanWrapperFactory());
-    	}
+        BeanWrapperFactory elf = null;
+        try (EntityManager em = emf.createEntityManager()) {
+            elf = getEmf().getConfiguration().getBeanWrapperFactory();
+        }
+        try (EntityManager em = emf.createEntityManager()) {
+            assertEquals(elf, getEmf().getConfiguration().getBeanWrapperFactory());
+        }
     }
 
     @Test
     void testCDIStrictMode() {
         BufferedLogFactory logs = new BufferedLogFactory();
-    	try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF("openjpa.CDISupport", "none(strict=true)",
-    			"openjpa.Log", logs);
-             EntityManager em = statelessEmf.createEntityManager()) {
-    		em.getTransaction().begin();
+        try (OpenJPAEntityManagerFactorySPI statelessEmf =
+                        createEMF("openjpa.CDISupport", "none(strict=true)", "openjpa.Log", logs);
+                EntityManager em = statelessEmf.createEntityManager()) {
+            em.getTransaction().begin();
             CDIListenedEntity e = new CDIListenedEntity();
-    		em.persist(e);
+            em.persist(e);
             assertEquals(0, CDIBean.getCount());
-    		em.getTransaction().commit();
+            em.getTransaction().commit();
         }
-    	assertTrue(logs.getBuffer().stream()
-    			.anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")), 
-    			"No warning for the strict CDI requirement in" + logs.getBuffer());    
-
+        assertTrue(
+                logs.getBuffer().stream()
+                        .anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")),
+                "No warning for the strict CDI requirement in" + logs.getBuffer());
     }
-
 }

@@ -38,84 +38,87 @@ import org.apache.openjpa.lib.jdbc.DecoratingDataSource;
  * @author Pinaki Poddar
  *
  */
-public class DistributedDataSource extends DecoratingDataSource implements
-		Iterable<DataSource> {
-	private List<DataSource> real = new ArrayList<>();
-	private DataSource master;
+public class DistributedDataSource extends DecoratingDataSource implements Iterable<DataSource> {
+    private List<DataSource> real = new ArrayList<>();
+    private DataSource master;
 
-	public DistributedDataSource(List<DataSource> dataSources) {
-		super(dataSources.get(0));
-		real = dataSources;
-		master = dataSources.get(0);
-	}
+    public DistributedDataSource(List<DataSource> dataSources) {
+        super(dataSources.get(0));
+        real = dataSources;
+        master = dataSources.get(0);
+    }
 
-	public void addDataSource(DataSource ds) {
-	    real.add(ds);
-	}
+    public void addDataSource(DataSource ds) {
+        real.add(ds);
+    }
 
-	Connection getConnection(DataSource ds) throws SQLException {
-		if (ds instanceof DecoratingDataSource)
-			return getConnection(((DecoratingDataSource)ds)
-			    .getInnermostDelegate());
-		if (ds instanceof XADataSource)
-            return ((XADataSource)ds).getXAConnection().getConnection();
-		return ds.getConnection();
-	}
+    Connection getConnection(DataSource ds) throws SQLException {
+        if (ds instanceof DecoratingDataSource) {
+            return getConnection(((DecoratingDataSource) ds).getInnermostDelegate());
+        }
+        if (ds instanceof XADataSource) {
+            return ((XADataSource) ds).getXAConnection().getConnection();
+        }
+        return ds.getConnection();
+    }
 
-	Connection getConnection(DataSource ds, String user, String pwd)
-	    throws SQLException {
-		if (ds instanceof DecoratingDataSource)
-			return getConnection(((DecoratingDataSource)ds)
-			    .getInnermostDelegate(), user, pwd);
-		if (ds instanceof XADataSource)
-			return ((XADataSource)ds).getXAConnection(user, pwd)
-			.getConnection();
-		return ds.getConnection(user, pwd);
-	}
+    Connection getConnection(DataSource ds, String user, String pwd) throws SQLException {
+        if (ds instanceof DecoratingDataSource) {
+            return getConnection(((DecoratingDataSource) ds).getInnermostDelegate(), user, pwd);
+        }
+        if (ds instanceof XADataSource) {
+            return ((XADataSource) ds).getXAConnection(user, pwd).getConnection();
+        }
+        return ds.getConnection(user, pwd);
+    }
 
-	@Override
+    @Override
     public Iterator<DataSource> iterator() {
-		return real.iterator();
-	}
+        return real.iterator();
+    }
 
-	@Override
+    @Override
     public Connection getConnection() throws SQLException {
-		List<Connection> c = new ArrayList<>();
-		for (DataSource ds : real)
-			c.add(ds.getConnection());
-		return new DistributedConnection(c);
-	}
+        List<Connection> c = new ArrayList<>();
+        for (DataSource ds : real) {
+            c.add(ds.getConnection());
+        }
+        return new DistributedConnection(c);
+    }
 
-	@Override
-    public Connection getConnection(String username, String password)
-			throws SQLException {
-		List<Connection> c = new ArrayList<>();
-		for (DataSource ds : real)
-			c.add(ds.getConnection(username, password));
-		return new DistributedConnection(c);
-	}
+    @Override
+    public Connection getConnection(String username, String password) throws SQLException {
+        List<Connection> c = new ArrayList<>();
+        for (DataSource ds : real) {
+            c.add(ds.getConnection(username, password));
+        }
+        return new DistributedConnection(c);
+    }
 
-	@Override
+    @Override
     public PrintWriter getLogWriter() throws SQLException {
-		return master.getLogWriter();
-	}
+        return master.getLogWriter();
+    }
 
-	@Override
+    @Override
     public int getLoginTimeout() throws SQLException {
-		return master.getLoginTimeout();
-	}
+        return master.getLoginTimeout();
+    }
 
-	@Override
+    @Override
     public void setLogWriter(PrintWriter out) throws SQLException {
-		for (DataSource ds:real)
-			ds.setLogWriter(out);
-	}
+        for (DataSource ds : real) {
+            ds.setLogWriter(out);
+        }
+    }
 
-	@Override
+    @Override
     public void setLoginTimeout(int seconds) throws SQLException {
-		for (DataSource ds:real)
-			ds.setLoginTimeout(seconds);
-	}
+        for (DataSource ds : real) {
+            ds.setLoginTimeout(seconds);
+        }
+    }
+
     @Override
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         throw new SQLFeatureNotSupportedException();

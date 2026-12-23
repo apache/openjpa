@@ -28,16 +28,16 @@ import jakarta.persistence.Table;
 public class StaticInnerClassesContainer {
 
     @Entity
-    @Table(name="StaticInner")
+    @Table(name = "StaticInner")
     public static class Inner {
 
         @SuppressWarnings("unused")
         private int num = 0;
+
         private String string = null;
         private List twins = new LinkedList();
 
-        protected Inner() {
-        }
+        protected Inner() {}
 
         public Inner(String string) {
             this.string = string;

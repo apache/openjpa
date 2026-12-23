@@ -29,26 +29,27 @@ import jakarta.persistence.Version;
 import org.apache.openjpa.persistence.DataCache;
 
 @Entity
-@DataCache(timeout=100000)
-@Table(name="Usage1")
+@DataCache(timeout = 100000)
+@Table(name = "Usage1")
 public class Usage {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     int id;
+
     int quantity;
 
     @ManyToOne
     Part child;
+
     @ManyToOne
-    PartComposite parent ;
+    PartComposite parent;
 
     @Version
     long version;
 
-
     public Usage(PartComposite p, int quantity, Part subpart) {
-        parent=p;
-        this.quantity=quantity;
+        parent = p;
+        this.quantity = quantity;
         parent.getPartsUsed().add(this);
         setChild(subpart);
         subpart.getUsedIn().add(this);
@@ -56,7 +57,6 @@ public class Usage {
 
     // JPA entity needs a public no-arg constructor !
     public Usage() {}
-
 
     public int getId() {
         return id;
@@ -92,7 +92,6 @@ public class Usage {
 
     @Override
     public String toString() {
-        return "Usage:"+id+" quantity:"+quantity+" child:"+child.getPartno()+
-            " parent"+parent.getPartno();
+        return "Usage:" + id + " quantity:" + quantity + " child:" + child.getPartno() + " parent" + parent.getPartno();
     }
 }

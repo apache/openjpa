@@ -27,6 +27,7 @@ import java.util.Random;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.RollbackException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -46,17 +47,19 @@ class TestTransaction extends SliceTestCase {
 
     @Override
     protected String getPersistenceUnitName() {
-        return System.getProperty("unit","car");
+        return System.getProperty("unit", "car");
     }
-
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES,
-                Car.class, Manufacturer.class,
-                "openjpa.slice.DistributionPolicy", CarDistributorPolicy.class.getName());
-        DistributedConfiguration conf = (DistributedConfiguration)emf.getConfiguration();
-        List<Slice> slices = conf.getSlices((Slice.Status[])null);
+        super.setUp(
+                CLEAR_TABLES,
+                Car.class,
+                Manufacturer.class,
+                "openjpa.slice.DistributionPolicy",
+                CarDistributorPolicy.class.getName());
+        DistributedConfiguration conf = (DistributedConfiguration) emf.getConfiguration();
+        List<Slice> slices = conf.getSlices((Slice.Status[]) null);
         assertFalse(slices.isEmpty());
         manufacturers = persistManufacturers(slices);
     }
@@ -66,7 +69,7 @@ class TestTransaction extends SliceTestCase {
         int nCarStart = count(Car.class);
         persistCars(false);
         int nCarStage1 = count(Car.class);
-        assertEquals(nCarStart+manufacturers.length, nCarStage1);
+        assertEquals(nCarStart + manufacturers.length, nCarStage1);
 
         for (int i = 0; i < 10; i++) {
             persistCars(true);
@@ -112,8 +115,9 @@ class TestTransaction extends SliceTestCase {
             Manufacturer maker = em.find(Manufacturer.class, manufacturers[j].getName());
             Car car = newCar(maker);
             em.persist(car);
-            if (i == j)
+            if (i == j) {
                 car.setVin(null); // this will make the commit fail
+            }
         }
         try {
             em.getTransaction().commit();
@@ -154,12 +158,12 @@ class TestTransaction extends SliceTestCase {
         @Override
         public String distribute(Object pc, List<String> slices, Object context) {
             if (pc instanceof Manufacturer) {
-                return ((Manufacturer)pc).getName();
+                return ((Manufacturer) pc).getName();
             } else if (pc instanceof Car) {
                 if (((Car) pc).getMaker() == null) {
                     throw new RuntimeException("New " + pc + " must have a non-null Manufacturer");
                 }
-                return distribute(((Car)pc).getMaker(), slices, context);
+                return distribute(((Car) pc).getMaker(), slices, context);
             }
             throw new RuntimeException("No policy for " + pc.getClass().getName());
         }

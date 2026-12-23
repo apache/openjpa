@@ -33,8 +33,6 @@ import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.jdbc.meta.ClassMapping;
 import org.apache.openjpa.jdbc.meta.FieldMapping;
-import org.apache.openjpa.meta.ClassMetaData;
-import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,12 +47,18 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-              CLEAR_TABLES,
-              MKEDepartment.class, MKEEmployee.class,
-              MKEDepartment4.class, MKEmbeddedEmployee.class,
-              MKTDepartment.class, MKTEmployee.class,
-              MKTDepartment4.class, MKTEmbeddedEmployee.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                CLEAR_TABLES,
+                MKEDepartment.class,
+                MKEEmployee.class,
+                MKEDepartment4.class,
+                MKEmbeddedEmployee.class,
+                MKTDepartment.class,
+                MKTEmployee.class,
+                MKTDepartment4.class,
+                MKTEmbeddedEmployee.class);
     }
 
     /**
@@ -109,9 +113,9 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         expectedKeys.add(MKEOffices.OFF004);
 
         Set<MKEOffices> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -156,9 +160,9 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         expectedKeys.add(MKENumbers.two);
 
         Set<MKENumbers> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -220,9 +224,9 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         expectedKeys.add(d3);
 
         Set<Date> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -270,9 +274,9 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         expectedKeys.add(d7);
 
         Set<Date> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -290,33 +294,32 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         // Check MKEDepartment4 (ElementCollection with @MapKeyEnumerated, no @MapKeyColumn)
-        ClassMapping mapping4 = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, MKEDepartment4.class);
+        ClassMapping mapping4 = (ClassMapping) JPAFacadeHelper.getMetaData(emf, MKEDepartment4.class);
         FieldMapping fm4 = mapping4.getFieldMapping("lastNameEmployees");
         assertNotNull(fm4, "Field mapping for lastNameEmployees should exist");
-        assertEquals("lastNameEmployees_KEY",
-            fm4.getKeyMapping().getColumns()[0].getName(),
-            "Default map key column should be lastNameEmployees_KEY");
+        assertEquals(
+                "lastNameEmployees_KEY",
+                fm4.getKeyMapping().getColumns()[0].getName(),
+                "Default map key column should be lastNameEmployees_KEY");
 
         // Check MKTDepartment4 (ElementCollection with explicit @MapKeyColumn(name="THEDATE"))
-        ClassMapping mappingT4 = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, MKTDepartment4.class);
+        ClassMapping mappingT4 = (ClassMapping) JPAFacadeHelper.getMetaData(emf, MKTDepartment4.class);
         FieldMapping fmT4 = mappingT4.getFieldMapping("lastNameEmployees");
         assertNotNull(fmT4, "Field mapping for lastNameEmployees should exist");
-        assertEquals("THEDATE",
-            fmT4.getKeyMapping().getColumns()[0].getName(),
-            "Explicit @MapKeyColumn name should be preserved");
+        assertEquals(
+                "THEDATE",
+                fmT4.getKeyMapping().getColumns()[0].getName(),
+                "Explicit @MapKeyColumn name should be preserved");
 
         // Check MKEDepartment (OneToMany with explicit @MapKeyColumn(name="OFFICE_ID"))
-        ClassMapping mapping = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, MKEDepartment.class);
+        ClassMapping mapping = (ClassMapping) JPAFacadeHelper.getMetaData(emf, MKEDepartment.class);
         FieldMapping fm = mapping.getFieldMapping("lastNameEmployees");
         assertNotNull(fm, "Field mapping for lastNameEmployees should exist");
-        assertEquals("OFFICE_ID",
-            fm.getKeyMapping().getColumns()[0].getName(),
-            "Explicit @MapKeyColumn name should be preserved");
+        assertEquals(
+                "OFFICE_ID",
+                fm.getKeyMapping().getColumns()[0].getName(),
+                "Explicit @MapKeyColumn name should be preserved");
 
         em.close();
     }
-
 }

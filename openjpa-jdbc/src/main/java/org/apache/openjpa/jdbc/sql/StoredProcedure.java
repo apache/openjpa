@@ -56,7 +56,6 @@ public class StoredProcedure {
     private final List<Column> _cols = new ArrayList<>();
     private final List<String> _params = new ArrayList<>();
 
-
     private final List<String> _sql = new ArrayList<>();
     private final boolean _fromDatabase;
 
@@ -65,9 +64,21 @@ public class StoredProcedure {
      * The enumerted values has the same ordinal numbers as found
      * in corresponding integer values in {@link DatabaseMetaData}.
      */
-    public enum PARAM {UNKNOW, IN, INOUT, RESULT, OUT, RETURN}
+    public enum PARAM {
+        UNKNOW,
+        IN,
+        INOUT,
+        RESULT,
+        OUT,
+        RETURN
+    }
 
-    public enum SQL {NONE,MODIFY,READ, CONTAINS}
+    public enum SQL {
+        NONE,
+        MODIFY,
+        READ,
+        CONTAINS
+    }
 
     /**
      * Create a procedure of the given name.
@@ -104,7 +115,6 @@ public class StoredProcedure {
      * 	13.REMARKS - String - an explanatory comment about the data item
      * </pre>
      **/
-
     public StoredProcedure(ResultSet rs) throws SQLException {
         _fromDatabase = true;
         int i = 0;
@@ -121,8 +131,8 @@ public class StoredProcedure {
             // Skip RETURN (5), RESULT (3), and UNKNOWN (0) column types —
             // these are not callable parameters. Only include IN (1), INOUT (2), OUT (4).
             if (columnType != DatabaseMetaData.procedureColumnIn
-                && columnType != DatabaseMetaData.procedureColumnInOut
-                && columnType != DatabaseMetaData.procedureColumnOut) {
+                    && columnType != DatabaseMetaData.procedureColumnInOut
+                    && columnType != DatabaseMetaData.procedureColumnOut) {
                 continue;
             }
             Column col = new Column();
@@ -138,7 +148,8 @@ public class StoredProcedure {
             col.setNullability(rs.getShort(12));
             col.setComment(rs.getString(13));
             col.setIndex(colIndex);
-            _params.add(col.getIdentifier().getName() + " " + col.getTypeIdentifier().getName());
+            _params.add(col.getIdentifier().getName() + " "
+                    + col.getTypeIdentifier().getName());
             colIndex++;
         } while (rs.next());
     }
@@ -156,23 +167,23 @@ public class StoredProcedure {
     }
 
     public Column[] getInColumns() {
-        return getColumns((short)DatabaseMetaData.procedureColumnIn);
+        return getColumns((short) DatabaseMetaData.procedureColumnIn);
     }
 
     public Column[] getInOutColumns() {
-        return getColumns((short)DatabaseMetaData.procedureColumnInOut);
+        return getColumns((short) DatabaseMetaData.procedureColumnInOut);
     }
 
     public Column[] getOutColumns() {
-        return getColumns((short)DatabaseMetaData.procedureColumnOut);
+        return getColumns((short) DatabaseMetaData.procedureColumnOut);
     }
 
     public Column[] getReturnColumns() {
-        return getColumns((short)DatabaseMetaData.procedureColumnReturn);
+        return getColumns((short) DatabaseMetaData.procedureColumnReturn);
     }
 
     public Column[] getResultColumns() {
-        return getColumns((short)DatabaseMetaData.procedureColumnResult);
+        return getColumns((short) DatabaseMetaData.procedureColumnResult);
     }
 
     public Column[] getColumns() {
@@ -187,7 +198,9 @@ public class StoredProcedure {
     int countColumn(short flag) {
         int count = 0;
         for (Column col : _cols) {
-            if (col.getFlag(flag)) count++;
+            if (col.getFlag(flag)) {
+                count++;
+            }
         }
         return count;
     }
@@ -196,13 +209,14 @@ public class StoredProcedure {
         List<Column> cols = null;
         for (Column col : _cols) {
             if (col.getFlag(flag)) {
-                if (cols == null) cols = new ArrayList<>();
+                if (cols == null) {
+                    cols = new ArrayList<>();
+                }
                 cols.add(col);
             }
         }
         return cols == null ? Schemas.EMPTY_COLUMNS : cols.toArray(new Column[cols.size()]);
     }
-
 
     /**
      * Gets the name of this procedure.
@@ -272,16 +286,16 @@ public class StoredProcedure {
         buf.append("CREATE PROCEDURE ");
         buf.append(_name);
         buf.append(" (");
-        for (Iterator<String> p = _params.iterator(); p.hasNext();) {
+        for (Iterator<String> p = _params.iterator(); p.hasNext(); ) {
             buf.append(p.next());
             buf.append(p.hasNext() ? "," : "");
         }
         buf.append(") ");
-        //buf.append("(");
+        // buf.append("(");
         for (String s : _sql) {
             buf.append(s).append(" ");
         }
-        //buf.append(")");
+        // buf.append(")");
 
         return buf.toString().trim();
     }
@@ -299,11 +313,14 @@ public class StoredProcedure {
     public String getCallSQL() {
         StringBuilder buf = new StringBuilder();
         buf.append("CALL ");
-        buf.append(getQualifiedName()); buf.append(" (");
-        for (Iterator<String> p = _params.iterator(); p.hasNext();) {
+        buf.append(getQualifiedName());
+        buf.append(" (");
+        for (Iterator<String> p = _params.iterator(); p.hasNext(); ) {
             p.next();
             buf.append("?");
-            if (p.hasNext()) buf.append(",");
+            if (p.hasNext()) {
+                buf.append(",");
+            }
         }
         buf.append(")");
         return buf.toString().trim();
@@ -314,10 +331,18 @@ public class StoredProcedure {
      */
     public StoredProcedure setSQL(SQL sql) {
         switch (sql) {
-            case CONTAINS : _sql.add("CONTAINS SQL"); break;
-            case NONE     : _sql.add("NO SQL"); break;
-            case MODIFY   : _sql.add("MODIFIES SQL DATA"); break;
-            case READ     : _sql.add("READS SQL DATA"); break;
+            case CONTAINS:
+                _sql.add("CONTAINS SQL");
+                break;
+            case NONE:
+                _sql.add("NO SQL");
+                break;
+            case MODIFY:
+                _sql.add("MODIFIES SQL DATA");
+                break;
+            case READ:
+                _sql.add("READS SQL DATA");
+                break;
         }
         return this;
     }
@@ -348,16 +373,16 @@ public class StoredProcedure {
         return this;
     }
 
-    private void assertStaticMethod(Class<?> cls, String method, Class<?>...paramTypes) {
+    private void assertStaticMethod(Class<?> cls, String method, Class<?>... paramTypes) {
         try {
             Method m = cls.getMethod(method, paramTypes);
             if (m == null || !Modifier.isStatic(m.getModifiers())) {
-                throw new RuntimeException("No static method " + method + " with arguments "
-                        + Arrays.toString(paramTypes) + " in " + cls);
+                throw new RuntimeException(
+                        "No static method " + method + " with arguments " + Arrays.toString(paramTypes) + " in " + cls);
             }
         } catch (Exception ex) {
-            throw new RuntimeException("No static method " + method + " with arguments "
-                    + Arrays.toString(paramTypes) + " in " + cls, ex);
+            throw new RuntimeException(
+                    "No static method " + method + " with arguments " + Arrays.toString(paramTypes) + " in " + cls, ex);
         }
     }
 

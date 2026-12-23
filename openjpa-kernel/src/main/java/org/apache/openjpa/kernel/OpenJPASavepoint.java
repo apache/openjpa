@@ -36,7 +36,7 @@ public class OpenJPASavepoint implements Serializable {
     private final String _name;
     private final boolean _copy;
 
-     private Map<StateManagerImpl, SavepointFieldManager> _saved;
+    private Map<StateManagerImpl, SavepointFieldManager> _saved;
 
     /**
      * Constructor. Indicate whether to copy field data into memory.
@@ -80,8 +80,9 @@ public class OpenJPASavepoint implements Serializable {
      * {@link OpenJPAStateManager}s as necessary.
      */
     public void save(Collection<StateManagerImpl> states) {
-        if (_saved != null)
+        if (_saved != null) {
             throw new IllegalStateException();
+        }
 
         _saved = new HashMap<>((int) (states.size() * 1.33 + 1));
         for (StateManagerImpl sm : states) {
@@ -108,17 +109,18 @@ public class OpenJPASavepoint implements Serializable {
      */
     public Collection<SavepointFieldManager> rollback(Collection<OpenJPASavepoint> previous) {
         Map<StateManagerImpl, SavepointFieldManager> saved;
-        if (previous.isEmpty())
+        if (previous.isEmpty()) {
             saved = _saved;
-        else {
+        } else {
             // merge all changes into one collection, allowing for later
             // SavepointFieldManagers to replace previous ones.
             saved = new HashMap<>();
-            for (OpenJPASavepoint savepoint : previous)
+            for (OpenJPASavepoint savepoint : previous) {
                 saved.putAll(savepoint.getStates());
+            }
             saved.putAll(_saved);
         }
         _saved = null;
-        return saved.values ();
-	}
+        return saved.values();
+    }
 }

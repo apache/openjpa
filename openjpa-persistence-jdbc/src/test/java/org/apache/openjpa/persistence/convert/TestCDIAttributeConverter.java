@@ -21,46 +21,43 @@ package org.apache.openjpa.persistence.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 
 /**
  * Tests for CDI AttributeConverter support.
  */
 @Cdi(disableDiscovery = true, classes = CDISpy.class)
 class TestCDIAttributeConverter extends SingleEMFTestCase {
-	
-	@Inject
-	private CDISpy spy;
+
+    @Inject
+    private CDISpy spy;
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-        	"openjpa.CDISupport", "cdi(mode=converters)",
-            CDIConvertEntity.class);
+        setUp(CLEAR_TABLES, "openjpa.CDISupport", "cdi(mode=converters)", CDIConvertEntity.class);
     }
 
     @Test
     void testCDIInjection() {
-    	assertNotNull(spy);
-    	try (EntityManager em = emf.createEntityManager()) {
-    		em.getTransaction().begin();
-    		CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
-    		em.persist(e);
-    		em.getTransaction().commit();
-    		em.clear();
-    		
-    		em.getTransaction().begin();
-    		CDIConvertEntity f = em.find(CDIConvertEntity.class, 1);
-    		assertNotNull(f);
-    		em.getTransaction().commit();
-    		assertEquals(4, spy.getCount());
-    	}
-    }
+        assertNotNull(spy);
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
+            em.persist(e);
+            em.getTransaction().commit();
+            em.clear();
 
+            em.getTransaction().begin();
+            CDIConvertEntity f = em.find(CDIConvertEntity.class, 1);
+            assertNotNull(f);
+            em.getTransaction().commit();
+            assertEquals(4, spy.getCount());
+        }
+    }
 }

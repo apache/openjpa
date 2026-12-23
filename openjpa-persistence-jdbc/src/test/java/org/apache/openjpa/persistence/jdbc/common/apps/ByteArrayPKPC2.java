@@ -29,13 +29,11 @@ import org.apache.openjpa.persistence.jdbc.kernel.TestByteArrayAppId;
  * @author Abe White
  */
 @Entity
-public class ByteArrayPKPC2
-    extends ByteArrayPKPC {
+public class ByteArrayPKPC2 extends ByteArrayPKPC {
 
     private String subfield = null;
 
-    public ByteArrayPKPC2() {
-    }
+    public ByteArrayPKPC2() {}
 
     public ByteArrayPKPC2(byte[] pk, String stringField) {
         super(pk, stringField);

@@ -23,14 +23,18 @@ import java.util.Set;
 public interface ICompany {
 
     void setName(String name);
+
     String getName();
 
     void setAddress(IAddress address);
+
     IAddress getAddress();
 
     void setEmployees(Set<? extends IEmployee> employees);
+
     Set<? extends IEmployee> getEmployees();
 
     void setProducts(Set<? extends IProduct> products);
+
     Set<? extends IProduct> getProducts();
 }

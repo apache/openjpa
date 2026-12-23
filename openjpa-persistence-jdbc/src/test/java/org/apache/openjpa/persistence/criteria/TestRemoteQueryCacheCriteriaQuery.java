@@ -35,9 +35,16 @@ class TestRemoteQueryCacheCriteriaQuery extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp("openjpa.DataCache", "true", "openjpa.QueryCache",
-            SerializingConcurrentQueryCache.SERIALIZING_CONCURRENT_QUERY_CACHE, Department.class, Employee.class,
-            Contact.class, Manager.class, FrequentFlierPlan.class);
+        super.setUp(
+                "openjpa.DataCache",
+                "true",
+                "openjpa.QueryCache",
+                SerializingConcurrentQueryCache.SERIALIZING_CONCURRENT_QUERY_CACHE,
+                Department.class,
+                Employee.class,
+                Contact.class,
+                Manager.class,
+                FrequentFlierPlan.class);
         EntityManager em = emf.createEntityManager();
         try {
             Metamodel mm = em.getMetamodel();

@@ -31,13 +31,15 @@ import jakarta.persistence.NamedQuery;
 @Entity
 @Inheritance
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="SuperFieldEntity.query",
-        query="SELECT sfe FROM SuperFieldEntity sfe WHERE " +
-        "sfe.id = :id AND sfe.name = :name"),
-    @NamedQuery(name="SuperFieldEntity.badQuery",
-        query="SELECT sfe FROM SuperFieldEntity sfe WHERE " +
-        "sfe.id = :id AND sfe.name = :name AND sfe.crtDate = :crtDate") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "SuperFieldEntity.query",
+            query = "SELECT sfe FROM SuperFieldEntity sfe WHERE " + "sfe.id = :id AND sfe.name = :name"),
+    @NamedQuery(
+            name = "SuperFieldEntity.badQuery",
+            query = "SELECT sfe FROM SuperFieldEntity sfe WHERE "
+                    + "sfe.id = :id AND sfe.name = :name AND sfe.crtDate = :crtDate")
+})
 public class SuperFieldEntity {
 
     @Id
@@ -67,9 +69,8 @@ public class SuperFieldEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof SuperFieldEntity) {
-            SuperFieldEntity sfe = (SuperFieldEntity)obj;
-            return id == sfe.getId() &&
-                   name.equals(sfe.getName());
+            SuperFieldEntity sfe = (SuperFieldEntity) obj;
+            return id == sfe.getId() && name.equals(sfe.getName());
         }
         return false;
     }

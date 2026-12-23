@@ -35,76 +35,77 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
  *
  */
 @Entity
-@Table(name="CHILD_693")
+@Table(name = "CHILD_693")
 public class Child {
-	@Id
-	private long id;
+    @Id
+    private long id;
 
-	private String name;
+    private String name;
 
-	@Column(name="FK_PARENT_SEQ_ID", nullable=true)
-	@ForeignKey(implicit=true)
-	private long seqParentId;
+    @Column(name = "FK_PARENT_SEQ_ID", nullable = true)
+    @ForeignKey(implicit = true)
+    private long seqParentId;
 
-	@Column(name="FK_PARENT_AUTO_ID", nullable=true)
-	@ForeignKey(implicit=true)
-	private long autoParentId;
+    @Column(name = "FK_PARENT_AUTO_ID", nullable = true)
+    @ForeignKey(implicit = true)
+    private long autoParentId;
 
-	@Column(name="FK_PARENT_APP_ID", nullable=true)
-	@ForeignKey(implicit=true)
-	private long appParentId;
+    @Column(name = "FK_PARENT_APP_ID", nullable = true)
+    @ForeignKey(implicit = true)
+    private long appParentId;
 
-	public Child() {
+    public Child() {}
 
-	}
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public long getSeqParentId() {
+        return seqParentId;
+    }
 
-	public long getSeqParentId() {
-		return seqParentId;
-	}
+    void setSeqParentId(long parentId) {
+        this.seqParentId = parentId;
+    }
 
-	void setSeqParentId(long parentId) {
-		this.seqParentId = parentId;
-	}
+    public long getAutoParentId() {
+        return autoParentId;
+    }
 
-	public long getAutoParentId() {
-		return autoParentId;
-	}
+    void setAutoParentId(long parentId) {
+        this.autoParentId = parentId;
+    }
 
-	void setAutoParentId(long parentId) {
-		this.autoParentId = parentId;
-	}
-	public long getAppParentId() {
-		return appParentId;
-	}
+    public long getAppParentId() {
+        return appParentId;
+    }
 
-	void setAppParentId(long parentId) {
-		this.appParentId = parentId;
-	}
+    void setAppParentId(long parentId) {
+        this.appParentId = parentId;
+    }
 
-	public long getParentIdType(int idType) {
-		switch (idType) {
-		case ValueStrategies.NONE : return getAppParentId();
-		case ValueStrategies.AUTOASSIGN : return getAutoParentId();
-		case ValueStrategies.SEQUENCE : return getSeqParentId();
-		default :
-            throw new IllegalArgumentException("No parent with id strategy " +
-					idType);
-		}
-	}
+    public long getParentIdType(int idType) {
+        switch (idType) {
+            case ValueStrategies.NONE:
+                return getAppParentId();
+            case ValueStrategies.AUTOASSIGN:
+                return getAutoParentId();
+            case ValueStrategies.SEQUENCE:
+                return getSeqParentId();
+            default:
+                throw new IllegalArgumentException("No parent with id strategy " + idType);
+        }
+    }
 }

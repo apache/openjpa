@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.inheritance;
 import jakarta.persistence.Entity;
 
 @Entity
-public class ConcreteSubclass
-    extends AbstractBase {
+public class ConcreteSubclass extends AbstractBase {
 
     private int subclassData;
 
@@ -34,4 +33,3 @@ public class ConcreteSubclass
         this.subclassData = subclassData;
     }
 }
-

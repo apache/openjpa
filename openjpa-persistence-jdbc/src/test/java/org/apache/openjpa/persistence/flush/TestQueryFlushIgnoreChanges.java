@@ -49,17 +49,20 @@ class TestQueryFlushIgnoreChanges extends SQLListenerTestCase {
     private static final String UPDATE_CUSTOMER = "(?i).*UPDATE\\s+FLUSH_CUSTOMER.*";
 
     private static final String JPQL =
-        "SELECT o FROM UnenhancedFlushOrder o WHERE o.customer.name = 'Michael Bouschen'";
+            "SELECT o FROM UnenhancedFlushOrder o WHERE o.customer.name = 'Michael Bouschen'";
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedFlushSpouse.class,
-              UnenhancedFlushCustomer.class,
-              UnenhancedFlushOrder.class,
-              UnenhancedFlushExpressOrder.class,
-              "openjpa.RuntimeUnenhancedClasses", "supported",
-              "openjpa.IgnoreChanges", "true",
-              DROP_TABLES);
+        setUp(
+                UnenhancedFlushSpouse.class,
+                UnenhancedFlushCustomer.class,
+                UnenhancedFlushOrder.class,
+                UnenhancedFlushExpressOrder.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.IgnoreChanges",
+                "true",
+                DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -84,7 +87,7 @@ class TestQueryFlushIgnoreChanges extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders =
-                em.createQuery(JPQL, UnenhancedFlushOrder.class).getResultList();
+                    em.createQuery(JPQL, UnenhancedFlushOrder.class).getResultList();
 
             assertNotSQL(ANY_UPDATE);
             assertEquals(0, orders.size());
@@ -104,10 +107,9 @@ class TestQueryFlushIgnoreChanges extends SQLListenerTestCase {
             em.find(UnenhancedFlushCustomer.class, "10").setName("Michael Bouschen");
             resetSQL();
 
-            List<UnenhancedFlushOrder> orders =
-                em.createQuery(JPQL, UnenhancedFlushOrder.class)
-                  .setFlushMode(FlushModeType.AUTO)
-                  .getResultList();
+            List<UnenhancedFlushOrder> orders = em.createQuery(JPQL, UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertNotSQL(ANY_UPDATE);
             assertEquals(0, orders.size());
@@ -128,11 +130,10 @@ class TestQueryFlushIgnoreChanges extends SQLListenerTestCase {
             em.find(UnenhancedFlushCustomer.class, "10").setName("Michael Bouschen");
             resetSQL();
 
-            List<UnenhancedFlushOrder> orders =
-                em.createQuery(JPQL, UnenhancedFlushOrder.class)
-                  .setFlushMode(FlushModeType.AUTO)
-                  .setFlushMode(FlushModeType.COMMIT)
-                  .getResultList();
+            List<UnenhancedFlushOrder> orders = em.createQuery(JPQL, UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .setFlushMode(FlushModeType.COMMIT)
+                    .getResultList();
 
             assertNotSQL(ANY_UPDATE);
             assertEquals(0, orders.size());
@@ -149,16 +150,17 @@ class TestQueryFlushIgnoreChanges extends SQLListenerTestCase {
      */
     @Test
     void ignoreChangesSurvivesNamedQueryRoundTrip() {
-        emf.addNamedQuery("TestQueryFlushIgnoreChanges.byName",
-            emf.createEntityManager().createQuery(JPQL, UnenhancedFlushOrder.class));
+        emf.addNamedQuery(
+                "TestQueryFlushIgnoreChanges.byName",
+                emf.createEntityManager().createQuery(JPQL, UnenhancedFlushOrder.class));
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             em.find(UnenhancedFlushCustomer.class, "10").setName("Michael Bouschen");
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createNamedQuery(
-                "TestQueryFlushIgnoreChanges.byName", UnenhancedFlushOrder.class)
-                .getResultList();
+                            "TestQueryFlushIgnoreChanges.byName", UnenhancedFlushOrder.class)
+                    .getResultList();
 
             assertNotSQL(ANY_UPDATE);
             assertEquals(0, orders.size());

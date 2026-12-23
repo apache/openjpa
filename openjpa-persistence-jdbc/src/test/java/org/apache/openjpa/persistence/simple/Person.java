@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PERSON_SIMPLE")
+@Table(name = "PERSON_SIMPLE")
 public class Person {
     private int id;
     private String forename;

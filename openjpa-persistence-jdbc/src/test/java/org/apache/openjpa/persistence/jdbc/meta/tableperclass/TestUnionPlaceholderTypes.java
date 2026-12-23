@@ -27,7 +27,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.meta.tableperclass;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,7 +38,6 @@ import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.apache.openjpa.util.Id;
 import org.junit.jupiter.api.Test;
 
-
 public class TestUnionPlaceholderTypes extends TestSQLListenerTestCase {
 
     private boolean _union = false;
@@ -47,15 +45,14 @@ public class TestUnionPlaceholderTypes extends TestSQLListenerTestCase {
     @Override
     public void setUpTestCase() {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        //FIXME jthomas
-        //_union = ((SQLFactory) conf.getSQLFactoryInstance())
-        //.getAdvancedSQL().getSupportsUnion();
+        // FIXME jthomas
+        // _union = ((SQLFactory) conf.getSQLFactoryInstance())
+        // .getAdvancedSQL().getSupportsUnion();
     }
 
     @Test
-    void union()
-        throws Exception {
-       deleteAll(PlaceholderTypesA.class);
+    void union() throws Exception {
+        deleteAll(PlaceholderTypesA.class);
 
         PlaceholderTypesA pta = new PlaceholderTypesA();
         pta.setIntA(1);
@@ -84,17 +81,17 @@ public class TestUnionPlaceholderTypes extends TestSQLListenerTestCase {
         sql.clear();
         pta = (PlaceholderTypesA) broker.find(oida, true, null);
         assertEquals(1, pta.getIntA());
-        if (_union)
+        if (_union) {
             assertEquals(1, sql.size());
-        else
+        } else {
             assertNotSQL("UNION");
+        }
         broker.close();
 
         broker = getBrokerFactory().newBroker();
         broker.begin();
         sql.clear();
-        ptb = (PlaceholderTypesB) broker.find(broker.newObjectId
-            (PlaceholderTypesB.class, idb), true, null);
+        ptb = (PlaceholderTypesB) broker.find(broker.newObjectId(PlaceholderTypesB.class, idb), true, null);
         assertEquals(2, ptb.getIntA());
         assertEquals(3, ptb.getIntB());
         assertTrue(ptb.getBooleanB());
@@ -104,11 +101,11 @@ public class TestUnionPlaceholderTypes extends TestSQLListenerTestCase {
         assertEquals("stringB", ptb.getStringB());
         assertEquals("clobB", ptb.getClobB());
         assertEquals("blobB", ptb.getBlobB());
-        if (_union)
+        if (_union) {
             assertEquals(1, sql.size());
-        else
+        } else {
             assertNotSQL("UNION");
+        }
         broker.close();
     }
-
 }

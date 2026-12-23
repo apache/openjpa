@@ -27,11 +27,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
-import org.apache.openjpa.jdbc.sql.OracleDictionary;
-import org.apache.openjpa.persistence.simple.Java8TimeTypes;
-import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -39,6 +34,12 @@ import jakarta.persistence.criteria.LocalDateField;
 import jakarta.persistence.criteria.LocalDateTimeField;
 import jakarta.persistence.criteria.LocalTimeField;
 import jakarta.persistence.criteria.Root;
+
+import org.apache.openjpa.jdbc.sql.OracleDictionary;
+import org.apache.openjpa.persistence.simple.Java8TimeTypes;
+import org.apache.openjpa.persistence.test.SingleEMFTestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Evaluates EXTRACT on persistent temporal columns, so that every database renders each field
@@ -113,8 +114,9 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
     @Test
     void extractSecond() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<?> result = em.createQuery("SELECT EXTRACT(SECOND FROM e.localDateTimeField) "
-                    + "FROM Java8TimeTypes e ORDER BY e.id").getResultList();
+            List<?> result = em.createQuery(
+                            "SELECT EXTRACT(SECOND FROM e.localDateTimeField) " + "FROM Java8TimeTypes e ORDER BY e.id")
+                    .getResultList();
             assertEquals(2, result.size());
             assertEquals(30d, ((Number) result.get(0)).doubleValue());
             assertEquals(9d, ((Number) result.get(1)).doubleValue());
@@ -141,20 +143,34 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(13, em.find(Java8TimeTypes.class, 3).getOffsetDateTimeField().getHour());
-            assertEquals(List.of(13), em.createQuery("SELECT EXTRACT(HOUR FROM e.offsetDateTimeField) "
-                    + "FROM Java8TimeTypes e WHERE e.id = 3", Integer.class).getResultList());
-            assertEquals(List.of(45), em.createQuery("SELECT EXTRACT(MINUTE FROM e.offsetDateTimeField) "
-                    + "FROM Java8TimeTypes e WHERE e.id = 3", Integer.class).getResultList());
+            assertEquals(
+                    13,
+                    em.find(Java8TimeTypes.class, 3).getOffsetDateTimeField().getHour());
+            assertEquals(
+                    List.of(13),
+                    em.createQuery(
+                                    "SELECT EXTRACT(HOUR FROM e.offsetDateTimeField) "
+                                            + "FROM Java8TimeTypes e WHERE e.id = 3",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of(45),
+                    em.createQuery(
+                                    "SELECT EXTRACT(MINUTE FROM e.offsetDateTimeField) "
+                                            + "FROM Java8TimeTypes e WHERE e.id = 3",
+                                    Integer.class)
+                            .getResultList());
         }
     }
 
     @Test
     void extractInWhereClause() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(QUARTER FROM e.localDateField) = 4 AND EXTRACT(DAY FROM e.localDateField) = 31",
-                    Integer.class).getResultList();
+            List<Integer> ids = em.createQuery(
+                            "SELECT e.id FROM Java8TimeTypes e "
+                                    + "WHERE EXTRACT(QUARTER FROM e.localDateField) = 4 AND EXTRACT(DAY FROM e.localDateField) = 31",
+                            Integer.class)
+                    .getResultList();
             assertEquals(List.of(2), ids);
         }
     }
@@ -194,25 +210,51 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
         }
         List<Integer> expected = List.of(53, 53, 1, 1, 53, 52, 1, 9, 39);
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(expected, em.createQuery("SELECT EXTRACT(WEEK FROM e.localDateField) "
-                    + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY e.id", Integer.class).getResultList());
-            assertEquals(expected, em.createQuery("SELECT EXTRACT(WEEK FROM e.localDateTimeField) "
-                    + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY e.id", Integer.class).getResultList());
+            assertEquals(
+                    expected,
+                    em.createQuery(
+                                    "SELECT EXTRACT(WEEK FROM e.localDateField) "
+                                            + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY e.id",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    expected,
+                    em.createQuery(
+                                    "SELECT EXTRACT(WEEK FROM e.localDateTimeField) "
+                                            + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY e.id",
+                                    Integer.class)
+                            .getResultList());
 
-            assertEquals(List.of(10, 11, 14), em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(WEEK FROM e.localDateField) = 53 ORDER BY e.id", Integer.class).getResultList());
-            assertEquals(List.of(12, 13, 16), em.createQuery("SELECT e.id FROM Java8TimeTypes e WHERE e.id >= 10 "
-                    + "AND EXTRACT(WEEK FROM e.localDateField) = EXTRACT(WEEK FROM :d) ORDER BY e.id", Integer.class)
-                    .setParameter("d", LocalDate.of(2024, 1, 7)).getResultList());
-            assertEquals(List.of(12, 13, 16, 17, 18, 15, 10, 11, 14), em.createQuery("SELECT e.id "
-                    + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY EXTRACT(WEEK FROM e.localDateField), e.id",
-                    Integer.class).getResultList());
+            assertEquals(
+                    List.of(10, 11, 14),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e "
+                                            + "WHERE EXTRACT(WEEK FROM e.localDateField) = 53 ORDER BY e.id",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of(12, 13, 16),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e WHERE e.id >= 10 "
+                                            + "AND EXTRACT(WEEK FROM e.localDateField) = EXTRACT(WEEK FROM :d) ORDER BY e.id",
+                                    Integer.class)
+                            .setParameter("d", LocalDate.of(2024, 1, 7))
+                            .getResultList());
+            assertEquals(
+                    List.of(12, 13, 16, 17, 18, 15, 10, 11, 14),
+                    em.createQuery(
+                                    "SELECT e.id "
+                                            + "FROM Java8TimeTypes e WHERE e.id >= 10 ORDER BY EXTRACT(WEEK FROM e.localDateField), e.id",
+                                    Integer.class)
+                            .getResultList());
 
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
             Root<Java8TimeTypes> r = q.from(Java8TimeTypes.class);
-            q.select(r.get("id")).where(cb.equal(cb.parameter(Integer.class, "week"),
-                    cb.extract(LocalDateField.WEEK, r.get("localDateField"))));
+            q.select(r.get("id"))
+                    .where(cb.equal(
+                            cb.parameter(Integer.class, "week"),
+                            cb.extract(LocalDateField.WEEK, r.get("localDateField"))));
             assertEquals(List.of(18), em.createQuery(q).setParameter("week", 39).getResultList());
         }
     }
@@ -224,7 +266,8 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
 
             CriteriaQuery<Integer> year = cb.createQuery(Integer.class);
             Root<Java8TimeTypes> r1 = year.from(Java8TimeTypes.class);
-            year.select(cb.extract(LocalDateField.YEAR, r1.get("localDateField"))).orderBy(cb.asc(r1.get("id")));
+            year.select(cb.extract(LocalDateField.YEAR, r1.get("localDateField")))
+                    .orderBy(cb.asc(r1.get("id")));
             assertEquals(List.of(2024, 2023), em.createQuery(year).getResultList());
 
             CriteriaQuery<Integer> day = cb.createQuery(Integer.class);
@@ -250,17 +293,21 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
     @Test
     void extractFromParameter() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(YEAR FROM e.localDateField) = EXTRACT(YEAR FROM :d) "
-                    + "AND EXTRACT(HOUR FROM e.localDateTimeField) = EXTRACT(HOUR FROM :ts)", Integer.class)
+            List<Integer> ids = em.createQuery(
+                            "SELECT e.id FROM Java8TimeTypes e "
+                                    + "WHERE EXTRACT(YEAR FROM e.localDateField) = EXTRACT(YEAR FROM :d) "
+                                    + "AND EXTRACT(HOUR FROM e.localDateTimeField) = EXTRACT(HOUR FROM :ts)",
+                            Integer.class)
                     .setParameter("d", LocalDate.of(2023, 6, 1))
                     .setParameter("ts", LocalDateTime.of(2020, 1, 1, 7, 0))
                     .getResultList();
             assertEquals(List.of(2), ids);
 
-            ids = em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(QUARTER FROM e.localDateField) = EXTRACT(QUARTER FROM :d) "
-                    + "AND EXTRACT(MINUTE FROM e.localTimeField) = EXTRACT(MINUTE FROM :t)", Integer.class)
+            ids = em.createQuery(
+                            "SELECT e.id FROM Java8TimeTypes e "
+                                    + "WHERE EXTRACT(QUARTER FROM e.localDateField) = EXTRACT(QUARTER FROM :d) "
+                                    + "AND EXTRACT(MINUTE FROM e.localTimeField) = EXTRACT(MINUTE FROM :t)",
+                            Integer.class)
                     .setParameter("d", LocalDate.of(2020, 2, 1))
                     .setParameter("t", LocalTime.of(0, 45))
                     .getResultList();
@@ -274,8 +321,10 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
             Root<Java8TimeTypes> r = q.from(Java8TimeTypes.class);
-            q.select(r.get("id")).where(cb.equal(cb.extract(LocalDateField.YEAR, r.get("localDateField")),
-                    cb.extract(LocalDateField.YEAR, cb.literal(LocalDate.of(2024, 3, 3)))));
+            q.select(r.get("id"))
+                    .where(cb.equal(
+                            cb.extract(LocalDateField.YEAR, r.get("localDateField")),
+                            cb.extract(LocalDateField.YEAR, cb.literal(LocalDate.of(2024, 3, 3)))));
             assertEquals(List.of(1), em.createQuery(q).getResultList());
         }
     }
@@ -287,19 +336,35 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
     @Test
     void extractDateAndTime() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of(1), em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(DATE FROM e.localDateTimeField) = {d '2024-05-17'}", Integer.class)
-                    .getResultList());
-            assertEquals(List.of(2), em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(TIME FROM e.localDateTimeField) = {t '07:05:09'}", Integer.class)
-                    .getResultList());
-            assertEquals(List.of(1, 2), em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(TIME FROM e.localDateTimeField) = e.localTimeField ORDER BY e.id", Integer.class)
-                    .getResultList());
-            assertEquals(List.of(2), em.createQuery("SELECT e.id FROM Java8TimeTypes e "
-                    + "WHERE EXTRACT(DATE FROM e.localDateTimeField) < {d '2024-01-01'} "
-                    + "AND EXTRACT(TIME FROM e.localDateTimeField) < {t '08:00:00'}", Integer.class)
-                    .getResultList());
+            assertEquals(
+                    List.of(1),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e "
+                                            + "WHERE EXTRACT(DATE FROM e.localDateTimeField) = {d '2024-05-17'}",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of(2),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e "
+                                            + "WHERE EXTRACT(TIME FROM e.localDateTimeField) = {t '07:05:09'}",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of(1, 2),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e "
+                                            + "WHERE EXTRACT(TIME FROM e.localDateTimeField) = e.localTimeField ORDER BY e.id",
+                                    Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of(2),
+                    em.createQuery(
+                                    "SELECT e.id FROM Java8TimeTypes e "
+                                            + "WHERE EXTRACT(DATE FROM e.localDateTimeField) < {d '2024-01-01'} "
+                                            + "AND EXTRACT(TIME FROM e.localDateTimeField) < {t '08:00:00'}",
+                                    Integer.class)
+                            .getResultList());
         }
     }
 
@@ -312,31 +377,39 @@ class TestExtractDateTimeField extends SingleEMFTestCase {
             Root<Java8TimeTypes> r1 = date.from(Java8TimeTypes.class);
             date.select(cb.extract(LocalDateTimeField.DATE, r1.get("localDateTimeField")))
                     .orderBy(cb.asc(r1.get("id")));
-            assertEquals(List.of(LocalDate.of(2024, 5, 17), LocalDate.of(2023, 11, 2)),
+            assertEquals(
+                    List.of(LocalDate.of(2024, 5, 17), LocalDate.of(2023, 11, 2)),
                     em.createQuery(date).getResultList());
 
             CriteriaQuery<LocalTime> time = cb.createQuery(LocalTime.class);
             Root<Java8TimeTypes> r2 = time.from(Java8TimeTypes.class);
             time.select(cb.extract(LocalDateTimeField.TIME, r2.get("localDateTimeField")))
                     .orderBy(cb.asc(r2.get("id")));
-            assertEquals(List.of(LocalTime.of(13, 45, 30), LocalTime.of(7, 5, 9)),
+            assertEquals(
+                    List.of(LocalTime.of(13, 45, 30), LocalTime.of(7, 5, 9)),
                     em.createQuery(time).getResultList());
 
             CriteriaQuery<Integer> ids = cb.createQuery(Integer.class);
             Root<Java8TimeTypes> r3 = ids.from(Java8TimeTypes.class);
-            ids.select(r3.get("id")).where(
-                    cb.lessThan(cb.extract(LocalDateTimeField.DATE, r3.<LocalDateTime> get("localDateTimeField")),
-                            LocalDate.of(2024, 1, 1)),
-                    cb.equal(cb.extract(LocalDateTimeField.TIME, r3.get("localDateTimeField")),
-                            r3.get("localTimeField")));
+            ids.select(r3.get("id"))
+                    .where(
+                            cb.lessThan(
+                                    cb.extract(LocalDateTimeField.DATE, r3.<LocalDateTime>get("localDateTimeField")),
+                                    LocalDate.of(2024, 1, 1)),
+                            cb.equal(
+                                    cb.extract(LocalDateTimeField.TIME, r3.get("localDateTimeField")),
+                                    r3.get("localTimeField")));
             assertEquals(List.of(2), em.createQuery(ids).getResultList());
         }
     }
 
     private List<Integer> extract(String field, String attribute) {
         try (EntityManager em = emf.createEntityManager()) {
-            return em.createQuery("SELECT EXTRACT(" + field + " FROM e." + attribute + ") "
-                    + "FROM Java8TimeTypes e ORDER BY e.id", Integer.class).getResultList();
+            return em.createQuery(
+                            "SELECT EXTRACT(" + field + " FROM e." + attribute + ") "
+                                    + "FROM Java8TimeTypes e ORDER BY e.id",
+                            Integer.class)
+                    .getResultList();
         }
     }
 }

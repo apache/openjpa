@@ -34,17 +34,14 @@ class TestHandlerToHandlerMaps extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(HandlerToHandlerMapInstance.class,
-            CLEAR_TABLES);
+        setUp(HandlerToHandlerMapInstance.class, CLEAR_TABLES);
     }
 
     @Test
     void handlerToHandlerMaps() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em,
-            HandlerToHandlerMapInstance.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em, HandlerToHandlerMapInstance.class);
         FieldMapping fm = cm.getFieldMapping("map");
-        assertEquals(HandlerHandlerMapTableFieldStrategy.class,
-            fm.getStrategy().getClass());
+        assertEquals(HandlerHandlerMapTableFieldStrategy.class, fm.getStrategy().getClass());
         assertEquals("NONSTD_MAPPING_MAP", fm.getTable().getName());
 
         HandlerToHandlerMapInstance o = new HandlerToHandlerMapInstance();

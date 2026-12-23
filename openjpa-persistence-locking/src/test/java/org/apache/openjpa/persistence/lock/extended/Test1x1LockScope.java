@@ -18,16 +18,16 @@
  */
 package org.apache.openjpa.persistence.lock.extended;
 
-import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
 
-import org.apache.openjpa.jdbc.sql.DBDictionary;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.jdbc.sql.DB2Dictionary;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.jdbc.sql.OracleDictionary;
-
-import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * LockScopeTestCase subclass to test entity with:
@@ -46,20 +46,17 @@ class Test1x1LockScope extends LockScopeTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(LSE1x1Lf.class
-            , LSE1x1LfLzy.class
-            , LSE1x1LfJT.class
-            , LSE1x1LfJTLzy.class
-            , LSE1x1Rt.class
-            , "openjpa.LockManager", "mixed"
-            , "openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true)"
-        );
-        commonSetUp(LSE1x1Lf.class
-                , LSE1x1LfLzy.class
-                , LSE1x1LfJT.class
-                , LSE1x1LfJTLzy.class
-                , LSE1x1Rt.class
-        );
+        setUp(
+                LSE1x1Lf.class,
+                LSE1x1LfLzy.class,
+                LSE1x1LfJT.class,
+                LSE1x1LfJTLzy.class,
+                LSE1x1Rt.class,
+                "openjpa.LockManager",
+                "mixed",
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true)");
+        commonSetUp(LSE1x1Lf.class, LSE1x1LfLzy.class, LSE1x1LfJT.class, LSE1x1LfJTLzy.class, LSE1x1Rt.class);
     }
 
     @Test
@@ -75,7 +72,7 @@ class Test1x1LockScope extends LockScopeTestCase {
     private void common1x1Lock(String testName, int idLf0, boolean extended) {
         final String tableLfName = "LSE1x1Lf";
         final String tableRtName = "LSE1x1Rt";
-        final String joinTables  = tableLfName + ".*JOIN.*" + tableRtName;
+        final String joinTables = tableLfName + ".*JOIN.*" + tableRtName;
         getLog().info("** " + testName + "()");
         String scope = extended ? "Extended" : "Normal";
         int idRt0 = idLf0 + 10000; // right table
@@ -116,237 +113,296 @@ class Test1x1LockScope extends LockScopeTestCase {
             }
         }
 
-        commonLockTest(testName, LSE1x1Lf.class, idLf0, extended,
-                "SELECT c FROM LSE1x1Lf c WHERE c.firstName LIKE :firstName", "findLSE1x1Lf" + scope,
+        commonLockTest(
+                testName,
+                LSE1x1Lf.class,
+                idLf0,
+                extended,
+                "SELECT c FROM LSE1x1Lf c WHERE c.firstName LIKE :firstName",
+                "findLSE1x1Lf" + scope,
                 new AssertCallback() {
                     @Override
                     public void findNoLockDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111201]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
                             //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
                             //      [params=(int) 1111201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + NoForUpdate);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      [params=(int) 1111201]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void findPessimisticForcIncDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
-                            //      [params=(int) 1111202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?
-                            //      -FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS- [params=(int) 1121202]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?
-                            //      -FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS- [params=(int) 1111202]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
-                            //      FOR UPDATE [params=(int) 1111202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1121202]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1111202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock.
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      [params=(int) 1111202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
-                            //      [params=(int) 1121202]
-                            // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1111202]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
-                            //      [params=(int) 1111202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1121202]-
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
+                                //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
+                                //      [params=(int) 1111202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?
+                                //      -FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS- [params=(int) 1121202]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?
+                                //      -FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS- [params=(int) 1111202]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      FOR UPDATE [params=(int) 1111202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1121202]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1111202]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock.
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
+                                //      [params=(int) 1111202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
+                                //      [params=(int) 1121202]
+                                // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1111202]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
+                                //      [params=(int) 1111202]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1121202]-
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void queryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1121201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?  [params=(int) 1111201]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1
-                            //      WHERE (t0.firstName LIKE ?) AND t0.UNIRIGHT_ID = t1.id(+)
-                            //      FOR UPDATE [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock.
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
-                            // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1111201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1121201]-
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf
+                                // t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1121201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?  [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1
+                                //      WHERE (t0.firstName LIKE ?) AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      FOR UPDATE [params=(String) firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock.
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf
+                                // t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
+                                // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1111201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1121201]-
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterQueryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111202]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      [params=(int) 1111202]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
                             //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
                             //      [params=(int) 1111202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + NoForUpdate);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      [params=(int) 1111202]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void namedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1121201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?  [params=(int) 1111201]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1
-                            //      WHERE (t0.firstName LIKE ?) AND t0.UNIRIGHT_ID = t1.id(+)
-                            //      FOR UPDATE [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock.
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1111201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
-                            // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1111201]
-                            // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1121201]-
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf
+                                // t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1121201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ?  [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: if jpa2, DO NOT lock LSE1x1RT using "FOR UPDATE OF col"
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1
+                                //      WHERE (t0.firstName LIKE ?) AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      FOR UPDATE [params=(String) firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock.
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.id, t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf
+                                // t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1111201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1121201]
+                                // SELECT t0.id FROM LSE1x1Lf t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1111201]
+                                // SELECT t0.version FROM LSE1x1Lf t0 WHERE t0.id = ? [params=(int) 1111201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1121201]-
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterNamedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
+                                //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111202]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
+                                //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
+                                //      [params=(int) 1111202]
+                                assertLockTestSQLs(
+                                        Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
                             //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName
-                            //      FROM LSE1x1Lf t0, LSE1x1Rt t1 WHERE t0.id = ? AND t0.UNIRIGHT_ID = t1.id(+)
                             //      [params=(int) 1111202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableRtName + Where + "\\(\\+\\).*"
-                                    + NoForUpdate);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName, t1.id, t1.version, t1.lastName FROM LSE1x1Lf t0
-                            //      LEFT OUTER JOIN LSE1x1Rt t1 ON t0.UNIRIGHT_ID = t1.id WHERE t0.id = ?
-                            //      [params=(int) 1111202]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
                 });
@@ -364,7 +420,7 @@ class Test1x1LockScope extends LockScopeTestCase {
 
     private void common1x1LazyLock(String testName, int idLf0, boolean extended) {
         final String tableLfName = "LSE1x1LfLzy";
-//        final String tableRtName = "LockSEUni1x1RT";
+        //        final String tableRtName = "LockSEUni1x1RT";
         getLog().info("** " + testName + "()");
         String scope = extended ? "Extended" : "Normal";
         int idRt0 = idLf0 + 10000; // right table
@@ -405,136 +461,143 @@ class Test1x1LockScope extends LockScopeTestCase {
             }
         }
 
-        commonLockTest(testName, LSE1x1LfLzy.class, idLf0, extended,
-                "SELECT c FROM LSE1x1LfLzy c WHERE c.firstName LIKE :firstName", "findLSE1x1LfLzy" + scope,
+        commonLockTest(
+                testName,
+                LSE1x1LfLzy.class,
+                idLf0,
+                extended,
+                "SELECT c FROM LSE1x1LfLzy c WHERE c.firstName LIKE :firstName",
+                "findLSE1x1LfLzy" + scope,
                 new AssertCallback() {
                     @Override
                     public void findNoLockDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111101]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      [params=(int) 1111101]
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111101]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1111101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            case derby:
+                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                            //      [params=(int) 1111101]
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void findPessimisticForcIncDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
-                            //      [params=(int) 1111102]
-                            // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1111102]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case oracle:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
+                                //      [params=(int) 1111102]
+                                // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1111102]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
                             //      FOR UPDATE [params=(int) 1111102]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1111102]
-                        case derby:
+                            case derby:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ? FOR UPDATE WITH RR
                             //      [params=(int) 1111102]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? FOR UPDATE WITH RR
                             //      [params=(int) 1111102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void queryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String) firstName%1111101]
-                            // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?  [params=(int) 1111101]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case oracle:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1111101]
+                                // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?  [params=(int) 1111101]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE (t0.firstName LIKE ?)
                             //      FOR UPDATE [params=(String) firstName%1111101]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? [params=(int) 1111101]
-                        case derby:
+                            case derby:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
                             //      WHERE (t0.firstName LIKE ? ESCAPE '\') FOR UPDATE WITH RR
                             //      [params=(String) firstName%1111101]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? [params=(int) 1111101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterQueryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111102]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      [params=(int) 1111102]
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111102]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1111102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            case derby:
+                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                            //      [params=(int) 1111102]
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void namedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String) firstName%1111101]
-                            // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?  [params=(int) 1111101]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case oracle:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1111101]
+                                // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ?  [params=(int) 1111101]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE (t0.firstName LIKE ?)
                             //      FOR UPDATE [params=(String) firstName%1111101]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? [params=(int) 1111101]
-                        case derby:
+                            case derby:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfLzy t0
                             //      WHERE (t0.firstName LIKE ? ESCAPE '\') FOR UPDATE WITH RR
                             //      [params=(String) firstName%1111101]
                             // SELECT t0.version FROM LSE1x1LfLzy t0 WHERE t0.id = ? [params=(int) 1111101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterNamedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1111102]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
-                            //      [params=(int) 1111102]
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1111102]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1111102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            case derby:
+                            // SELECT t0.version, t0.firstName FROM LSE1x1LfLzy t0 WHERE t0.id = ?
+                            //      [params=(int) 1111102]
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
                 });
@@ -554,7 +617,7 @@ class Test1x1LockScope extends LockScopeTestCase {
         final String tableLfName = "LSE1x1LfJT";
         final String tableJTName = "Uni1x1LfJT_Uni1x1RT";
         final String tableRtName = "LSE1x1Rt";
-        final String joinTables  = tableLfName + ".*JOIN.*" + tableJTName + ".*JOIN.*" + tableRtName;
+        final String joinTables = tableLfName + ".*JOIN.*" + tableJTName + ".*JOIN.*" + tableRtName;
 
         getLog().info("** " + testName + "()");
         String scope = extended ? "Extended" : "Normal";
@@ -596,256 +659,316 @@ class Test1x1LockScope extends LockScopeTestCase {
             }
         }
 
-        commonLockTest(testName, LSE1x1LfJT.class, idLf0, extended,
-                "SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName", "findLSE1x1LfJT" + scope,
+        commonLockTest(
+                testName,
+                LSE1x1LfJT.class,
+                idLf0,
+                extended,
+                "SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName",
+                "findLSE1x1LfJT" + scope,
                 new AssertCallback() {
                     @Override
                     public void findNoLockDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112201]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
+                                //      [params=(int) 1112201]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
                             //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
                             //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
                             //      [params=(int) 1112201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + NoForUpdate);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      [params=(int) 1112201]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void findPessimisticForcIncDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
-                            //      [params=(int) 1112202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1122202]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1112202]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
-                            //      FOR UPDATE [params=(int) 1112202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1122202]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1112202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
-                                        // DO NOT lock LSE1x1Rt
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      [params=(int) 1112202]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
-                            //      [params=(int) 1122202]
-                            // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1112202]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
-                            //      [params=(int) 1112202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1122202]-
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
+                                //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
+                                //      [params=(int) 1112202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1122202]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1112202]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
+                                //      FOR UPDATE [params=(int) 1112202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1122202]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE [params=(int)
+                                // 1112202]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
+                                // DO NOT lock LSE1x1Rt
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
+                                //      [params=(int) 1112202]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
+                                //      [params=(int) 1122202]
+                                // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1112202]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? -FOR UPDATE WITH RR-
+                                //      [params=(int) 1112202]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1122202]-
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void queryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1122201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?  [params=(int) 1112201]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
-                            // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE (t0.firstName LIKE ?) AND t0.id = t1.LSE1X1LFJT_ID
-                            //      AND t1.UNIRIGHTJT_ID = t2.id(+) FOR UPDATE [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
-                                        // DO NOT lock LSE1x1Rt
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
-                            // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1112201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1122201]-
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM
+                                // LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1122201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?  [params=(int) 1112201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE (t0.firstName LIKE ?) AND t0.id = t1.LSE1X1LFJT_ID
+                                //      AND t1.UNIRIGHTJT_ID = t2.id(+) FOR UPDATE [params=(String) firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
+                                // DO NOT lock LSE1x1Rt
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM
+                                // LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
+                                // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1112201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1122201]-
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterQueryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112202]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
+                                //      [params=(int) 1112202]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
                             //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
                             //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
                             //      [params=(int) 1112202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + NoForUpdate);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      [params=(int) 1112202]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void namedQueryPessimisticWriteDbSql(EntityManager em) {
                         switch (getDBType(em)) {
-                        case db2:
-                            //SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1122201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?  [params=(int) 1112201]
-                            assertLockTestSQLs(Select + joinTables + Where + DB2Lock,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        case oracle:    // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
-                            // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE (t0.firstName LIKE ?) AND t0.id = t1.LSE1X1LFJT_ID
-                            //      AND t1.UNIRIGHTJT_ID = t2.id(+) FOR UPDATE [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + ForUpdate);
-                            break;
-                        case derby:     //-TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
-                                        // DO NOT lock LSE1x1Rt
-                            // The database is unable to lock this query.  Each object matching the query will be
-                            //  locked individually after it is loaded; however, it is technically possible that
-                            //  another transaction could modify the data before the lock is obtained.
-                            // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1112201]
-                            // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
-                            // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1112201]
-                            // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate,
-                                    Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
-                                    SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
-                                    SelectVersion + NoJoin + Any + tableRtName + Any + NoJoin + Where + NoForUpdate
-                                    );
-                            //-SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int) 1122201]
-                            assertLockTestNoSQLs(Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate
-                                    );
-                            break;
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM
+                                // LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ?  [params=(int) 1122201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ?  [params=(int) 1112201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + DB2Lock,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            case oracle: // TODO: If jpa2, DO NOT lock LSE1x1RT using "FOR UDPATE OF col"
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE (t0.firstName LIKE ?) AND t0.id = t1.LSE1X1LFJT_ID
+                                //      AND t1.UNIRIGHTJT_ID = t2.id(+) FOR UPDATE [params=(String) firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + ForUpdate);
+                                break;
+                            case derby: // -TODO: **Non-atomic lock, if jpa2/extended scope, LOCK Uni1x1LfJT_Uni1x1RT
+                                // DO NOT lock LSE1x1Rt
+                                // The database is unable to lock this query.  Each object matching the query will be
+                                //  locked individually after it is loaded; however, it is technically possible that
+                                //  another transaction could modify the data before the lock is obtained.
+                                // SELECT t0.id, t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM
+                                // LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\') [params=(String) firstName%1112201]
+                                // SELECT t0.version FROM LSE1x1Rt t0 WHERE t0.id = ? [params=(int) 1122201]
+                                // SELECT t0.id FROM LSE1x1LfJT t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1112201]
+                                // SELECT t0.version FROM LSE1x1LfJT t0 WHERE t0.id = ? [params=(int) 1112201]
+                                assertLockTestSQLs(
+                                        Select + joinTables + Where + NoForUpdate,
+                                        Select + NoJoin + Any + tableLfName + Any + NoJoin + Where + ForUpdate,
+                                        SelectVersion + NoJoin + Any + tableLfName + Any + NoJoin + Where + NoForUpdate,
+                                        SelectVersion
+                                                + NoJoin
+                                                + Any
+                                                + tableRtName
+                                                + Any
+                                                + NoJoin
+                                                + Where
+                                                + NoForUpdate);
+                                // -SELECT t0.id FROM LSE1x1Rt t0 WHERE t0.id = ? FOR UPDATE WITH RR [params=(int)
+                                // 1122201]
+                                assertLockTestNoSQLs(
+                                        Select + NoJoin + Any + tableRtName + Any + NoJoin + Where + ForUpdate);
+                                break;
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterNamedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
-                            //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
-                            //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112202]
-                            assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
-                            break;
-                        case oracle:
-                            // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
-                            //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
-                            //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
-                            //      [params=(int) 1112202]
-                            assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
-                                    + "\\(\\+\\).*" + NoForUpdate);
-                            break;
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
+                                //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
+                                //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112202]
+                                assertLockTestSQLs(Select + joinTables + Where + NoDB2Lock);
+                                break;
+                            case oracle:
+                                // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName
+                                //      FROM LSE1x1LfJT t0, Uni1x1LfJT_Uni1x1RT t1, LSE1x1Rt t2
+                                //      WHERE t0.id = ? AND t0.id = t1.LSE1X1LFJT_ID AND t1.UNIRIGHTJT_ID = t2.id(+)
+                                //      [params=(int) 1112202]
+                                assertLockTestSQLs(Select + tableLfName + Any + tableJTName + Any + tableRtName + Where
+                                        + "\\(\\+\\).*" + NoForUpdate);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName, t2.id, t2.version, t2.lastName FROM LSE1x1LfJT t0
                             //      INNER JOIN Uni1x1LfJT_Uni1x1RT t1 ON t0.id = t1.LSE1X1LFJT_ID
                             //      LEFT OUTER JOIN LSE1x1Rt t2 ON t1.UNIRIGHTJT_ID = t2.id
                             //      WHERE t0.id = ? [params=(int) 1112202]
-                        default:
-                            assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + joinTables + Where + NoForUpdate);
                         }
                     }
                 });
@@ -863,7 +986,7 @@ class Test1x1LockScope extends LockScopeTestCase {
 
     private void common1x1JTLazyLock(String testName, int idLf0, boolean extended) {
         final String tableLfName = "LSE1x1LfJTLzy";
-//        final String tableRtName = "LockSEUni1x1RT";
+        //        final String tableRtName = "LockSEUni1x1RT";
         getLog().info("** " + testName + "()");
         String scope = extended ? "Extended" : "Normal";
         int idRt0 = idLf0 + 10000; // right table
@@ -904,136 +1027,143 @@ class Test1x1LockScope extends LockScopeTestCase {
             }
         }
 
-        commonLockTest(testName, LSE1x1LfJTLzy.class, idLf0, extended,
-                "SELECT c FROM LSE1x1LfJTLzy c WHERE c.firstName LIKE :firstName", "findLSE1x1LfJTLzy" + scope,
+        commonLockTest(
+                testName,
+                LSE1x1LfJTLzy.class,
+                idLf0,
+                extended,
+                "SELECT c FROM LSE1x1LfJTLzy c WHERE c.firstName LIKE :firstName",
+                "findLSE1x1LfJTLzy" + scope,
                 new AssertCallback() {
                     @Override
                     public void findNoLockDbSQL(EntityManager em) {
                         switch (getDBType(em)) {
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112101]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case oracle:
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112101]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
                             //  [params=(int) 1112101]
-                        case derby:
+                            case derby:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1112101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void findPessimisticForcIncDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
-                            //      [params=(int) 1112102]
-                            // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1112102]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS
+                                //      [params=(int) 1112102]
+                                // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(int) 1112102]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? FOR UPDATE WITH RR
                             //      [params=(int) 1112102]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? FOR UPDATE WITH RR
                             //      [params=(int) 1112102]
-                        case oracle:
+                            case oracle:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? FOR UPDATE
                             //      [params=(int) 1112102]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? FOR UPDATE [params=(int) 1112102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void queryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String) firstName%1112101]
-                            // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?  [params=(int) 1112101]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1112101]
+                                // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?  [params=(int) 1112101]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case derby:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
                             //      WHERE (t0.firstName LIKE ? ESCAPE '\') FOR UPDATE WITH RR
                             //      [params=(String) firstName%1112101]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? [params=(int) 1112101]
-                        case oracle:
+                            case oracle:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
                             //      WHERE (t0.firstName LIKE ?) FOR UPDATE [params=(String) firstName%1112101]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? [params=(int) 1112101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterQueryPessimisticReadDbSQL(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112102]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      [params=(int) 1112102]
-                        case oracle:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112102]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1112102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            case oracle:
+                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                            //      [params=(int) 1112102]
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
 
                     @Override
                     public void namedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
-                            //      WHERE (t0.firstName LIKE ? ESCAPE '\')
-                            //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String) firstName%1112101]
-                            // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?  [params=(int) 1112101]
-                            assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
-                            break;
-                        case derby:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
+                                //      WHERE (t0.firstName LIKE ? ESCAPE '\')
+                                //      FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS [params=(String)
+                                // firstName%1112101]
+                                // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?  [params=(int) 1112101]
+                                assertLockTestSQLs(Select + tableLfName + Where + DB2Lock);
+                                break;
+                            case derby:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
                             //      WHERE (t0.firstName LIKE ? ESCAPE '\') FOR UPDATE WITH RR
                             //      [params=(String) firstName%1112101]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? [params=(int) 1112101]
-                        case oracle:
+                            case oracle:
                             // SELECT t0.id, t0.version, t0.firstName FROM LSE1x1LfJTLzy t0
                             //      WHERE (t0.firstName LIKE ?) FOR UPDATE [params=(String) firstName%1112101]
                             // SELECT t0.version FROM LSE1x1LfJTLzy t0 WHERE t0.id = ? [params=(int) 1112101]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + ForUpdate);
                         }
                     }
 
                     @Override
                     public void findNoLockAfterNamedQueryPessimisticWriteDbSql(EntityManager em) {
-                        switch (getDBType(em)) {    // **Check
-                        case db2:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      optimize for 1 row [params=(int) 1112102]
-                            assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
-                            break;
-                        case derby:
-                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
-                            //      [params=(int) 1112102]
-                        case oracle:
+                        switch (getDBType(em)) { // **Check
+                            case db2:
+                                // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                                //      optimize for 1 row [params=(int) 1112102]
+                                assertLockTestSQLs(Select + tableLfName + Where + NoDB2Lock);
+                                break;
+                            case derby:
                             // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
                             //      [params=(int) 1112102]
-                        default:
-                            assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
+                            case oracle:
+                            // SELECT t0.version, t0.firstName FROM LSE1x1LfJTLzy t0 WHERE t0.id = ?
+                            //      [params=(int) 1112102]
+                            default:
+                                assertLockTestSQLs(Select + tableLfName + Where + NoForUpdate);
                         }
                     }
                 });

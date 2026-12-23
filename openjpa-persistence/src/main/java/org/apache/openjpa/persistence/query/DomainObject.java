@@ -117,11 +117,11 @@ public interface DomainObject extends PathExpression, QueryDefinition {
     /**
      * Return an expression that corresponds to the index. of the domain object
      * in the referenced association or element collection. This method is only
-	 * permitted to be invoked upon a domain object that corresponds to a
+     * permitted to be invoked upon a domain object that corresponds to a
      * multi-valued association or element collection for which an order column
-	 * has been defined.
-	 *
-	 * @return Expression denoting the index
-	 */
-	Expression index();
+     * has been defined.
+     *
+     * @return Expression denoting the index
+     */
+    Expression index();
 }

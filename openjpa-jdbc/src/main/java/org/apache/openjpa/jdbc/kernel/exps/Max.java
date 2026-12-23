@@ -43,4 +43,3 @@ class Max extends NullableAggregateUnaryOp { // OPENJPA-1794
         return true;
     }
 }
-

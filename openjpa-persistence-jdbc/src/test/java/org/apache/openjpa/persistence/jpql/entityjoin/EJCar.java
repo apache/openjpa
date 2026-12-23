@@ -24,13 +24,14 @@ import jakarta.persistence.Entity;
 public class EJCar extends EJVehicle {
     private String model;
 
-    public EJCar() {
-    }
+    public EJCar() {}
 
     public EJCar(int id, int ownerId, String model) {
         super(id, ownerId);
         this.model = model;
     }
 
-    public String getModel() { return model; }
+    public String getModel() {
+        return model;
+    }
 }

@@ -49,10 +49,8 @@ import org.apache.openjpa.meta.ValueStrategies;
  */
 public class ApplicationIds {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ApplicationIds.class);
-    private static final Localizer _loc2 = Localizer.forPackage
-        (StateManagerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(ApplicationIds.class);
+    private static final Localizer _loc2 = Localizer.forPackage(StateManagerImpl.class);
 
     /**
      * Return the primary key values for the given object id. The values
@@ -62,18 +60,19 @@ public class ApplicationIds {
      * {@link ClassMetaData#isObjectIdTypeShared()}).
      */
     public static Object[] toPKValues(Object oid, ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return null;
+        }
 
         Object[] pks;
         if (meta.isOpenJPAIdentity()) {
             pks = new Object[1];
             if (oid != null) {
-            	if (oid instanceof OpenJPAId ojid) {
-            		pks[0] = ojid.getIdObject();
-            	} else {
-            		pks[0]= wrap(meta, oid);
-            	}
+                if (oid instanceof OpenJPAId ojid) {
+                    pks[0] = ojid.getIdObject();
+                } else {
+                    pks[0] = wrap(meta, oid);
+                }
             }
             return pks;
         }
@@ -86,30 +85,30 @@ public class ApplicationIds {
         FieldMetaData[] fmds = meta.getPrimaryKeyFields();
         meta = fmds[fmds.length - 1].getDeclaringMetaData();
         pks = new Object[fmds.length];
-        if (oid == null)
+        if (oid == null) {
             return pks;
+        }
 
         if (!Modifier.isAbstract(meta.getDescribedType().getModifiers())) {
             // copy fields from the oid
             PrimaryKeyFieldManager consumer = new PrimaryKeyFieldManager();
             consumer.setStore(pks);
             oid = wrap(meta, oid);
-            PCRegistry.copyKeyFieldsFromObjectId(meta.getDescribedType(),
-                consumer, oid);
+            PCRegistry.copyKeyFieldsFromObjectId(meta.getDescribedType(), consumer, oid);
             return consumer.getStore();
         }
 
         // default to reflection
-        if (meta.isObjectIdTypeShared())
+        if (meta.isObjectIdTypeShared()) {
             oid = ((ObjectId) oid).getId();
+        }
         Class<?> oidType = oid.getClass();
         for (int i = 0; i < fmds.length; i++) {
-            if (AccessCode.isField(meta.getAccessType()))
-                pks[i] = Reflection.get(oid, Reflection.findField(oidType,
-                    fmds[i].getName(), true));
-            else
-                pks[i] = Reflection.get(oid, Reflection.findGetter(oidType,
-                    fmds[i].getName(), true));
+            if (AccessCode.isField(meta.getAccessType())) {
+                pks[i] = Reflection.get(oid, Reflection.findField(oidType, fmds[i].getName(), true));
+            } else {
+                pks[i] = Reflection.get(oid, Reflection.findGetter(oidType, fmds[i].getName(), true));
+            }
         }
         return pks;
     }
@@ -123,14 +122,11 @@ public class ApplicationIds {
      * the given object is not already a wrapper identity type
      */
     public static Object wrap(ClassMetaData meta, Object oid) {
-        if (!meta.isOpenJPAIdentity()
-         && meta.isObjectIdTypeShared()
-         && !(oid instanceof ObjectId)) {
-        	return new ObjectId(meta.getDescribedType(), oid);
+        if (!meta.isOpenJPAIdentity() && meta.isObjectIdTypeShared() && !(oid instanceof ObjectId)) {
+            return new ObjectId(meta.getDescribedType(), oid);
         }
         return oid;
     }
-
 
     /**
      * Return a new object id constructed from the given primary key values.
@@ -139,93 +135,94 @@ public class ApplicationIds {
      * {@link ClassMetaData#isObjectIdTypeShared()}).
      */
     public static Object fromPKValues(Object[] pks, ClassMetaData meta) {
-        if (meta == null || pks == null)
+        if (meta == null || pks == null) {
             return null;
+        }
 
-        boolean convert = !meta.getRepository().getConfiguration().
-            getCompatibilityInstance().getStrictIdentityValues();
+        boolean convert = !meta.getRepository()
+                .getConfiguration()
+                .getCompatibilityInstance()
+                .getStrictIdentityValues();
         if (meta.isOpenJPAIdentity()) {
             int type = meta.getPrimaryKeyFields()[0].getObjectIdFieldTypeCode();
             Object val = (convert) ? JavaTypes.convert(pks[0], type) : pks[0];
             switch (type) {
                 case JavaTypes.BYTE:
                 case JavaTypes.BYTE_OBJ:
-                    if (!convert && !(val instanceof Byte))
+                    if (!convert && !(val instanceof Byte)) {
                         throw new ClassCastException("!(x instanceof Byte)");
-                    return new ByteId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).byteValue());
+                    }
+                    return new ByteId(meta.getDescribedType(), val == null ? 0 : ((Number) val).byteValue());
                 case JavaTypes.CHAR:
                 case JavaTypes.CHAR_OBJ:
-                    return new CharId(meta.getDescribedType(),
-                        val == null ? 0 : (Character) val);
+                    return new CharId(meta.getDescribedType(), val == null ? 0 : (Character) val);
                 case JavaTypes.DOUBLE:
                 case JavaTypes.DOUBLE_OBJ:
-                    if (!convert && !(val instanceof Double))
+                    if (!convert && !(val instanceof Double)) {
                         throw new ClassCastException("!(x instanceof Double)");
-                    return new DoubleId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).doubleValue());
+                    }
+                    return new DoubleId(meta.getDescribedType(), val == null ? 0 : ((Number) val).doubleValue());
                 case JavaTypes.FLOAT:
                 case JavaTypes.FLOAT_OBJ:
-                    if (!convert && !(val instanceof Float))
+                    if (!convert && !(val instanceof Float)) {
                         throw new ClassCastException("!(x instanceof Float)");
-                    return new FloatId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).floatValue());
+                    }
+                    return new FloatId(meta.getDescribedType(), val == null ? 0 : ((Number) val).floatValue());
                 case JavaTypes.INT:
                 case JavaTypes.INT_OBJ:
-                    if (!convert && !(val instanceof Integer))
+                    if (!convert && !(val instanceof Integer)) {
                         throw new ClassCastException("!(x instanceof Integer)");
-                    return new IntId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).intValue());
+                    }
+                    return new IntId(meta.getDescribedType(), val == null ? 0 : ((Number) val).intValue());
                 case JavaTypes.LONG:
                 case JavaTypes.LONG_OBJ:
-                    if (!convert && !(val instanceof Long))
+                    if (!convert && !(val instanceof Long)) {
                         throw new ClassCastException("!(x instanceof Long)");
-                    return new LongId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).longValue());
+                    }
+                    return new LongId(meta.getDescribedType(), val == null ? 0 : ((Number) val).longValue());
                 case JavaTypes.SHORT:
                 case JavaTypes.SHORT_OBJ:
-                    if (!convert && !(val instanceof Short))
+                    if (!convert && !(val instanceof Short)) {
                         throw new ClassCastException("!(x instanceof Short)");
-                    return new ShortId(meta.getDescribedType(),
-                        val == null ? 0 : ((Number) val).shortValue());
+                    }
+                    return new ShortId(meta.getDescribedType(), val == null ? 0 : ((Number) val).shortValue());
                 case JavaTypes.STRING:
                     return new StringId(meta.getDescribedType(), (String) val);
                 case JavaTypes.DATE:
                     if (val instanceof java.util.Calendar) {
-                        return new DateId(meta.getDescribedType(),
-                            ((java.util.Calendar) val).getTime());
+                        return new DateId(meta.getDescribedType(), ((java.util.Calendar) val).getTime());
                     }
                     return new DateId(meta.getDescribedType(), (Date) val);
                 case JavaTypes.CALENDAR:
-                    return new DateId(meta.getDescribedType(),
-                        val == null ? null : ((java.util.Calendar) val).getTime());
+                    return new DateId(
+                            meta.getDescribedType(), val == null ? null : ((java.util.Calendar) val).getTime());
                 case JavaTypes.OID:
                 case JavaTypes.OBJECT:
                     return new ObjectId(meta.getDescribedType(), val);
                 case JavaTypes.BIGDECIMAL:
-                    if (!convert && !(val instanceof BigDecimal))
-                        throw new ClassCastException(
-                            "!(x instanceof BigDecimal)");
-                    return new BigDecimalId(meta.getDescribedType(),
-                        (BigDecimal)val);
+                    if (!convert && !(val instanceof BigDecimal)) {
+                        throw new ClassCastException("!(x instanceof BigDecimal)");
+                    }
+                    return new BigDecimalId(meta.getDescribedType(), (BigDecimal) val);
                 case JavaTypes.BIGINTEGER:
-                    if (!convert && !(val instanceof BigInteger))
-                        throw new ClassCastException(
-                            "!(x instanceof BigInteger)");
-                    return new BigIntegerId(meta.getDescribedType(),
-                        (BigInteger)val);
+                    if (!convert && !(val instanceof BigInteger)) {
+                        throw new ClassCastException("!(x instanceof BigInteger)");
+                    }
+                    return new BigIntegerId(meta.getDescribedType(), (BigInteger) val);
                 case JavaTypes.BOOLEAN:
                 case JavaTypes.BOOLEAN_OBJ:
-                    if (!convert && !(val instanceof Boolean))
+                    if (!convert && !(val instanceof Boolean)) {
                         throw new ClassCastException("!(x instanceof Boolean)");
-                    return new BooleanId(meta.getDescribedType(),
-                            val != null && (Boolean) val);
+                    }
+                    return new BooleanId(meta.getDescribedType(), val != null && (Boolean) val);
                 case JavaTypes.UUID_OBJ:
-                    if (convert && (val instanceof String))
+                    if (convert && (val instanceof String)) {
                         return new UuidId(meta.getDescribedType(), UUID.fromString((String) val));
-                    else if (val instanceof UUID)
+                    } else if (val instanceof UUID) {
                         return new UuidId(meta.getDescribedType(), (UUID) val);
-                    throw new ClassCastException(String.format("Could not convert [%s] to UUID", val.getClass().getCanonicalName()));
+                    }
+                    throw new ClassCastException(String.format(
+                            "Could not convert [%s] to UUID", val.getClass().getCanonicalName()));
                 default:
                     throw new InternalException();
             }
@@ -236,41 +233,43 @@ public class ApplicationIds {
             Object oid = PCRegistry.newObjectId(meta.getDescribedType());
             PrimaryKeyFieldManager producer = new PrimaryKeyFieldManager();
             producer.setStore(pks);
-            if (convert)
+            if (convert) {
                 producer.setMetaData(meta);
-            PCRegistry.copyKeyFieldsToObjectId(meta.getDescribedType(),
-                producer, oid);
+            }
+            PCRegistry.copyKeyFieldsToObjectId(meta.getDescribedType(), producer, oid);
             return ApplicationIds.wrap(meta, oid);
         }
 
         // default to reflection
         Class<?> oidType = meta.getObjectIdType();
-        if (Modifier.isAbstract(oidType.getModifiers()))
+        if (Modifier.isAbstract(oidType.getModifiers())) {
             throw new UserException(_loc.get("objectid-abstract", meta));
+        }
         Object copy = null;
         try {
             copy = J2DoPrivHelper.newInstance(oidType);
         } catch (Throwable t) {
-            if (t instanceof PrivilegedActionException)
+            if (t instanceof PrivilegedActionException) {
                 t = ((PrivilegedActionException) t).getException();
+            }
             throw new GeneralException(t);
         }
 
         FieldMetaData[] fmds = meta.getPrimaryKeyFields();
         Object val;
         for (int i = 0; i < fmds.length; i++) {
-            val = (convert) ? JavaTypes.convert(pks[i],
-                fmds[i].getObjectIdFieldTypeCode()) : pks[i];
-            if (AccessCode.isField(meta.getAccessType()))
-                Reflection.set(copy, Reflection.findField(oidType,
-                    fmds[i].getName(), true), val);
-            else
-                Reflection.set(copy, Reflection.findSetter(oidType,
-                    fmds[i].getName(), fmds[i].getDeclaredType(), true), val);
+            val = (convert) ? JavaTypes.convert(pks[i], fmds[i].getObjectIdFieldTypeCode()) : pks[i];
+            if (AccessCode.isField(meta.getAccessType())) {
+                Reflection.set(copy, Reflection.findField(oidType, fmds[i].getName(), true), val);
+            } else {
+                Reflection.set(
+                        copy, Reflection.findSetter(oidType, fmds[i].getName(), fmds[i].getDeclaredType(), true), val);
+            }
         }
 
-        if (meta.isObjectIdTypeShared())
+        if (meta.isObjectIdTypeShared()) {
             copy = new ObjectId(meta.getDescribedType(), copy);
+        }
         return copy;
     }
 
@@ -278,8 +277,9 @@ public class ApplicationIds {
      * Copy the given oid value.
      */
     public static Object copy(Object oid, ClassMetaData meta) {
-        if (meta == null || oid == null)
+        if (meta == null || oid == null) {
             return null;
+        }
 
         if (meta.isOpenJPAIdentity()) {
             // use meta type instead of oid type in case it's a subclass
@@ -289,54 +289,43 @@ public class ApplicationIds {
             switch (pk.getObjectIdFieldTypeCode()) {
                 case JavaTypes.BYTE:
                 case JavaTypes.BYTE_OBJ:
-                    return new ByteId(cls, ((ByteId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new ByteId(cls, ((ByteId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.CHAR:
                 case JavaTypes.CHAR_OBJ:
-                    return new CharId(cls, ((CharId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new CharId(cls, ((CharId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.DOUBLE:
                 case JavaTypes.DOUBLE_OBJ:
-                    return new DoubleId(cls, ((DoubleId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new DoubleId(cls, ((DoubleId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.FLOAT:
                 case JavaTypes.FLOAT_OBJ:
-                    return new FloatId(cls, ((FloatId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new FloatId(cls, ((FloatId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.INT:
                 case JavaTypes.INT_OBJ:
-                    return new IntId(cls, ((IntId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new IntId(cls, ((IntId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.LONG:
                 case JavaTypes.LONG_OBJ:
-                    return new LongId(cls, ((LongId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new LongId(cls, ((LongId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.SHORT:
                 case JavaTypes.SHORT_OBJ:
-                    return new ShortId(cls, ((ShortId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new ShortId(cls, ((ShortId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.STRING:
-                    return new StringId(cls, oid.toString(),
-                        koid.hasSubclasses());
+                    return new StringId(cls, oid.toString(), koid.hasSubclasses());
                 case JavaTypes.OID:
                     ClassMetaData embed = pk.getEmbeddedMetaData();
                     Object inner = koid.getIdObject();
-                    if (embed != null)
+                    if (embed != null) {
                         inner = copy(inner, embed, embed.getFields());
+                    }
                     return new ObjectId(cls, inner, koid.hasSubclasses());
                 case JavaTypes.OBJECT:
-                    return new ObjectId(cls, koid.getIdObject(),
-                        koid.hasSubclasses());
+                    return new ObjectId(cls, koid.getIdObject(), koid.hasSubclasses());
                 case JavaTypes.DATE:
                 case JavaTypes.CALENDAR:
-                    return new DateId(cls, ((DateId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new DateId(cls, ((DateId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.BIGDECIMAL:
-                    return new BigDecimalId(cls, ((BigDecimalId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new BigDecimalId(cls, ((BigDecimalId) oid).getId(), koid.hasSubclasses());
                 case JavaTypes.BIGINTEGER:
-                    return new BigIntegerId(cls, ((BigIntegerId) oid).getId(),
-                        koid.hasSubclasses());
+                    return new BigIntegerId(cls, ((BigIntegerId) oid).getId(), koid.hasSubclasses());
                 default:
                     throw new InternalException();
             }
@@ -345,22 +334,19 @@ public class ApplicationIds {
         // create a new pc instance of the right type, set its key fields
         // to the original oid values, then copy its key fields to a new
         // oid instance
-        if (!Modifier.isAbstract(meta.getDescribedType().getModifiers())
-            && !hasPCPrimaryKeyFields(meta)) {
+        if (!Modifier.isAbstract(meta.getDescribedType().getModifiers()) && !hasPCPrimaryKeyFields(meta)) {
             Class<?> type = meta.getDescribedType();
-            PersistenceCapable pc = PCRegistry.newInstance(type, null, oid,
-                 false);
+            PersistenceCapable pc = PCRegistry.newInstance(type, null, oid, false);
             Object copy = pc.pcNewObjectIdInstance();
             pc.pcCopyKeyFieldsToObjectId(copy);
             return copy;
         }
 
-        Object copy = (!meta.isObjectIdTypeShared()) ? oid
-            : ((ObjectId) oid).getId();
+        Object copy = (!meta.isObjectIdTypeShared()) ? oid : ((ObjectId) oid).getId();
         copy = copy(copy, meta, meta.getPrimaryKeyFields());
-        if (meta.isObjectIdTypeShared())
-            copy = new ObjectId(meta.getDescribedType(), copy,
-                ((OpenJPAId) oid).hasSubclasses());
+        if (meta.isObjectIdTypeShared()) {
+            copy = new ObjectId(meta.getDescribedType(), copy, ((OpenJPAId) oid).hasSubclasses());
+        }
         return copy;
     }
 
@@ -370,67 +356,69 @@ public class ApplicationIds {
      */
     private static boolean hasPCPrimaryKeyFields(ClassMetaData meta) {
         FieldMetaData[] fmds = meta.getPrimaryKeyFields();
-        for (FieldMetaData fmd : fmds)
-            if (fmd.getDeclaredTypeCode() == JavaTypes.PC)
+        for (FieldMetaData fmd : fmds) {
+            if (fmd.getDeclaredTypeCode() == JavaTypes.PC) {
                 return true;
+            }
+        }
         return false;
     }
 
     /**
      * Copy the given identity object using reflection.
      */
-    private static Object copy(Object oid, ClassMetaData meta,
-        FieldMetaData[] fmds) {
-        if (oid == null)
+    private static Object copy(Object oid, ClassMetaData meta, FieldMetaData[] fmds) {
+        if (oid == null) {
             return null;
+        }
 
         Class<?> oidType = oid.getClass();
         Object copy = null;
         try {
             copy = J2DoPrivHelper.newInstance(oidType);
         } catch (Throwable t) {
-            if (t instanceof PrivilegedActionException)
+            if (t instanceof PrivilegedActionException) {
                 t = ((PrivilegedActionException) t).getException();
+            }
             throw new GeneralException(t);
         }
 
         Field field;
         Object val;
         for (FieldMetaData fmd : fmds) {
-            if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
 
             if (AccessCode.isField(meta.getAccessType())) {
-                field = Reflection.findField(oidType, fmd.getName(),
-                        true);
+                field = Reflection.findField(oidType, fmd.getName(), true);
                 Reflection.set(copy, field, Reflection.get(oid, field));
-            }
-            else { // property
-                val = Reflection.get(oid, Reflection.findGetter(oidType,
-                        fmd.getName(), true));
-                Reflection.set(copy, Reflection.findSetter(oidType, fmd.
-                        getName(), fmd.getObjectIdFieldType(), true), val);
+            } else { // property
+                val = Reflection.get(oid, Reflection.findGetter(oidType, fmd.getName(), true));
+                Reflection.set(
+                        copy, Reflection.findSetter(oidType, fmd.getName(), fmd.getObjectIdFieldType(), true), val);
             }
         }
-            return copy;
+        return copy;
     }
 
     /**
      * Return the given primary key field value from the given oid.
      */
     public static Object get(Object oid, FieldMetaData fmd) {
-        if (oid == null)
+        if (oid == null) {
             return null;
-        if (oid instanceof OpenJPAId)
+        }
+        if (oid instanceof OpenJPAId) {
             return ((OpenJPAId) oid).getIdObject();
+        }
 
         ClassMetaData meta = fmd.getDefiningMetaData();
         Class<?> oidType = oid.getClass();
-        if (AccessCode.isField(meta.getAccessType()))
-            return Reflection.get(oid, Reflection.findField(oidType,
-                fmd.getName(), true));
-        return Reflection.get(oid, Reflection.findGetter(oidType, fmd.getName(),
-            true));
+        if (AccessCode.isField(meta.getAccessType())) {
+            return Reflection.get(oid, Reflection.findField(oidType, fmd.getName(), true));
+        }
+        return Reflection.get(oid, Reflection.findGetter(oidType, fmd.getName(), true));
     }
 
     /**
@@ -438,12 +426,14 @@ public class ApplicationIds {
      * of the given instance.
      */
     public static Object create(PersistenceCapable pc, ClassMetaData meta) {
-        if (pc == null)
+        if (pc == null) {
             return null;
+        }
 
         Object oid = pc.pcNewObjectIdInstance();
-        if (oid == null)
+        if (oid == null) {
             return null;
+        }
 
         if (!meta.isOpenJPAIdentity()) {
             pc.pcCopyKeyFieldsToObjectId(oid);
@@ -451,8 +441,9 @@ public class ApplicationIds {
         }
 
         FieldMetaData pk = meta.getPrimaryKeyFields()[0];
-        if (pk.getDeclaredTypeCode() != JavaTypes.OID)
+        if (pk.getDeclaredTypeCode() != JavaTypes.OID) {
             return oid;
+        }
 
         // always copy oid object in case field value mutates or becomes
         // managed
@@ -466,26 +457,24 @@ public class ApplicationIds {
      * Assign an application identity object to the given state, or return
      * false if determining the application identity requires a flush.
      */
-    public static boolean assign(OpenJPAStateManager sm, StoreManager store,
-        boolean preFlush) {
+    public static boolean assign(OpenJPAStateManager sm, StoreManager store, boolean preFlush) {
         ClassMetaData meta = sm.getMetaData();
-        if (meta.getIdentityType() != ClassMetaData.ID_APPLICATION)
+        if (meta.getIdentityType() != ClassMetaData.ID_APPLICATION) {
             throw new InternalException();
+        }
 
         boolean ret;
         FieldMetaData[] pks = meta.getPrimaryKeyFields();
-        if (meta.isOpenJPAIdentity()
-            && pks[0].getDeclaredTypeCode() == JavaTypes.OID) {
-            OpenJPAStateManager oidsm = new ObjectIdStateManager
-                (sm.fetchObjectField(pks[0].getIndex()), sm, pks[0]);
-            ret = assign(oidsm, store, pks[0].getEmbeddedMetaData().
-                getFields(), preFlush);
-            sm.storeObjectField(pks[0].getIndex(),
-                oidsm.getManagedInstance());
-        } else
+        if (meta.isOpenJPAIdentity() && pks[0].getDeclaredTypeCode() == JavaTypes.OID) {
+            OpenJPAStateManager oidsm = new ObjectIdStateManager(sm.fetchObjectField(pks[0].getIndex()), sm, pks[0]);
+            ret = assign(oidsm, store, pks[0].getEmbeddedMetaData().getFields(), preFlush);
+            sm.storeObjectField(pks[0].getIndex(), oidsm.getManagedInstance());
+        } else {
             ret = assign(sm, store, meta.getPrimaryKeyFields(), preFlush);
-        if (!ret)
+        }
+        if (!ret) {
             return false;
+        }
 
         // base oid on field values
         sm.setObjectId(create(sm.getPersistenceCapable(), meta));
@@ -495,49 +484,54 @@ public class ApplicationIds {
     /**
      * Assign generated values to given primary key fields.
      */
-    private static boolean assign(OpenJPAStateManager sm, StoreManager store,
-        FieldMetaData[] pks, boolean preFlush) {
+    private static boolean assign(OpenJPAStateManager sm, StoreManager store, FieldMetaData[] pks, boolean preFlush) {
         // If we are generating values...
-        for (FieldMetaData pk : pks)
+        for (FieldMetaData pk : pks) {
             if (pk.getValueStrategy() != ValueStrategies.NONE) {
                 // If a value already exists on this field, throw exception.
                 // This is considered an application coding error.
-                if (!sm.isDefaultValue(pk.getIndex()))
-                    throw new InvalidStateException(_loc2.get("existing-value-override-excep",
-                            pk.getFullName(false), Exceptions.toString(sm.getPersistenceCapable()),
+                if (!sm.isDefaultValue(pk.getIndex())) {
+                    throw new InvalidStateException(_loc2.get(
+                            "existing-value-override-excep",
+                            pk.getFullName(false),
+                            Exceptions.toString(sm.getPersistenceCapable()),
                             sm.getPCState().getClass().getSimpleName()));
+                }
                 // Assign the generated value
-                if (store.assignField(sm, pk.getIndex(), preFlush))
+                if (store.assignField(sm, pk.getIndex(), preFlush)) {
                     pk.setValueGenerated(true);
-                else
+                } else {
                     return false;
+                }
             }
+        }
         return true;
     }
 
     /**
      * Check if object id is set or not.
      */
-    public static boolean isIdSet(Object id, ClassMetaData meta,
-        String mappedByIdFieldName) {
+    public static boolean isIdSet(Object id, ClassMetaData meta, String mappedByIdFieldName) {
         Object key = null;
-        if (meta.isOpenJPAIdentity())
+        if (meta.isOpenJPAIdentity()) {
             key = ApplicationIds.getKey(id, meta);
-        else
-            key = ((ObjectId)id).getId();
+        } else {
+            key = ((ObjectId) id).getId();
+        }
         Object val = null;
         if (mappedByIdFieldName.length() != 0) {
-            if (((ObjectId)id).getId() == null)
+            if (((ObjectId) id).getId() == null) {
                 return false;
-            Class<?> idClass = ((ObjectId)id).getId().getClass();
-            val = Reflection.get(key,
-                    Reflection.findField(idClass, mappedByIdFieldName, true));
-        } else
+            }
+            Class<?> idClass = ((ObjectId) id).getId().getClass();
+            val = Reflection.get(key, Reflection.findField(idClass, mappedByIdFieldName, true));
+        } else {
             val = key;
+        }
 
         boolean notSet = (val == null
-                || (val instanceof String && ((String)val).length() == 0)
-                || (val instanceof Number && ((Number)val).longValue() == 0));
+                || (val instanceof String && ((String) val).isEmpty())
+                || (val instanceof Number && ((Number) val).longValue() == 0));
         return !notSet;
     }
 
@@ -545,62 +539,60 @@ public class ApplicationIds {
      * Return the key from the given id.
      */
     public static Object getKey(Object id, ClassMetaData meta) {
-        if (meta == null || id == null)
+        if (meta == null || id == null) {
             return null;
+        }
 
         if (meta.isOpenJPAIdentity()) {
             int type = meta.getPrimaryKeyFields()[0].getObjectIdFieldTypeCode();
             switch (type) {
                 case JavaTypes.BYTE:
                 case JavaTypes.BYTE_OBJ:
-                    return ((ByteId)id).getId();
+                    return ((ByteId) id).getId();
                 case JavaTypes.CHAR:
                 case JavaTypes.CHAR_OBJ:
-                    return ((CharId)id).getId();
+                    return ((CharId) id).getId();
                 case JavaTypes.DOUBLE:
                 case JavaTypes.DOUBLE_OBJ:
-                    return ((DoubleId)id).getId();
+                    return ((DoubleId) id).getId();
                 case JavaTypes.FLOAT:
                 case JavaTypes.FLOAT_OBJ:
-                    return ((FloatId)id).getId();
+                    return ((FloatId) id).getId();
                 case JavaTypes.INT:
                 case JavaTypes.INT_OBJ:
-                    return ((IntId)id).getId();
+                    return ((IntId) id).getId();
                 case JavaTypes.LONG:
                 case JavaTypes.LONG_OBJ:
-                    return ((LongId)id).getId();
+                    return ((LongId) id).getId();
                 case JavaTypes.SHORT:
                 case JavaTypes.SHORT_OBJ:
-                    return ((ShortId)id).getId();
+                    return ((ShortId) id).getId();
                 case JavaTypes.STRING:
-                    return ((StringId)id).getId();
+                    return ((StringId) id).getId();
                 case JavaTypes.DATE:
-                    if (meta.getPrimaryKeyFields()[0].getDeclaredType()
-                        == java.util.Calendar.class) {
-                        java.util.Calendar calFromDate =
-                            java.util.Calendar.getInstance();
-                        calFromDate.setTime(((DateId)id).getId());
+                    if (meta.getPrimaryKeyFields()[0].getDeclaredType() == java.util.Calendar.class) {
+                        java.util.Calendar calFromDate = java.util.Calendar.getInstance();
+                        calFromDate.setTime(((DateId) id).getId());
                         return calFromDate;
                     }
-                    return ((DateId)id).getId();
+                    return ((DateId) id).getId();
                 case JavaTypes.CALENDAR:
                     java.util.Calendar cal = java.util.Calendar.getInstance();
-                    cal.setTime(((DateId)id).getId());
+                    cal.setTime(((DateId) id).getId());
                     return cal;
                 case JavaTypes.OID:
                 case JavaTypes.OBJECT:
-                    return ((ObjectId)id).getId();
+                    return ((ObjectId) id).getId();
                 case JavaTypes.BIGDECIMAL:
-                    return ((BigDecimalId)id).getId();
+                    return ((BigDecimalId) id).getId();
                 case JavaTypes.BIGINTEGER:
-                    return ((BigIntegerId)id).getId();
+                    return ((BigIntegerId) id).getId();
                 default:
                     throw new InternalException();
             }
         } else { // IdClass
-            return ((ObjectId)id).getId();
+            return ((ObjectId) id).getId();
         }
-
     }
 
     /**
@@ -650,8 +642,7 @@ public class ApplicationIds {
     /**
      * Helper class used to transfer pk values to/from application oids.
      */
-    private static class PrimaryKeyFieldManager
-        implements FieldManager {
+    private static class PrimaryKeyFieldManager implements FieldManager {
 
         private Object[] _store = null;
         private int _index = 0;
@@ -777,13 +768,13 @@ public class ApplicationIds {
             Object val = _store[_index++];
             if (_meta != null) {
                 FieldMetaData fmd = _meta.getField(field);
-                if (fmd.getDeclaredTypeCode() != JavaTypes.PC)
+                if (fmd.getDeclaredTypeCode() != JavaTypes.PC) {
                     val = JavaTypes.convert(val, fmd.getDeclaredTypeCode());
-                else
-                    val = JavaTypes.convert(val, JavaTypes.getTypeCode(fmd.
-                        getObjectIdFieldType()));
+                } else {
+                    val = JavaTypes.convert(val, JavaTypes.getTypeCode(fmd.getObjectIdFieldType()));
+                }
             }
             return val;
-		}
-	}
+        }
+    }
 }

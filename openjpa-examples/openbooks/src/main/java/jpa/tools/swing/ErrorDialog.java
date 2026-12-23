@@ -48,25 +48,21 @@ import javax.swing.WindowConstants;
  */
 public class ErrorDialog extends JDialog {
     private static final long serialVersionUID = 1L;
-    private static List<String> filters = Arrays.asList(
-            "java.awt.",
-            "javax.swing.",
-            "sun.reflect.",
-            "java.util.concurrent.");
-    private static Dimension MESSAGE_SIZE    = new Dimension(600,200);
-    private static Dimension STACKTRACE_SIZE = new Dimension(600,300);
-    private static Dimension TOTAL_SIZE      = new Dimension(600,500);
-
+    private static List<String> filters =
+            Arrays.asList("java.awt.", "javax.swing.", "sun.reflect.", "java.util.concurrent.");
+    private static Dimension MESSAGE_SIZE = new Dimension(600, 200);
+    private static Dimension STACKTRACE_SIZE = new Dimension(600, 300);
+    private static Dimension TOTAL_SIZE = new Dimension(600, 500);
 
     static String NEWLINE = "\r\n";
-    static String INDENT  = "    ";
+    static String INDENT = "    ";
 
-    private boolean      _showingDetails;
-    private boolean      _isFiltering = true;
+    private boolean _showingDetails;
+    private boolean _isFiltering = true;
     private JComponent _message;
-    private JComponent   _main;
-    private JScrollPane  _details;
-    private JTextPane    _stacktrace;
+    private JComponent _main;
+    private JScrollPane _details;
+    private JTextPane _stacktrace;
     private final Throwable _error;
 
     /**
@@ -92,12 +88,13 @@ public class ErrorDialog extends JDialog {
         super();
         setTitle(t.getClass().getName());
         setModal(true);
-        if (icon != null && icon instanceof ImageIcon)
-            setIconImage(((ImageIcon)icon).getImage());
+        if (icon != null && icon instanceof ImageIcon) {
+            setIconImage(((ImageIcon) icon).getImage());
+        }
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         _error = t;
         _message = createErrorMessage(_error);
-        _main    = createContent();
+        _main = createContent();
         getContentPane().add(_main);
 
         pack();
@@ -116,9 +113,9 @@ public class ErrorDialog extends JDialog {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (_showingDetails) {
-                     _main.remove(_details);
-                     _main.validate();
-                     _main.setPreferredSize(MESSAGE_SIZE);
+                    _main.remove(_details);
+                    _main.validate();
+                    _main.setPreferredSize(MESSAGE_SIZE);
                 } else {
                     if (_details == null) {
                         _details = createDetailedMessage(_error);
@@ -140,7 +137,7 @@ public class ErrorDialog extends JDialog {
 
         final JCheckBox filter = new JCheckBox("Filter stack traces");
         filter.setSelected(_isFiltering);
-        filter.addActionListener(new ActionListener(){
+        filter.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 _isFiltering = filter.isSelected();
@@ -186,7 +183,8 @@ public class ErrorDialog extends JDialog {
     JScrollPane createDetailedMessage(Throwable t) {
         _stacktrace = new JTextPane();
         _stacktrace.setEditable(false);
-        JScrollPane pane = new JScrollPane(_stacktrace,
+        JScrollPane pane = new JScrollPane(
+                _stacktrace,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
@@ -200,7 +198,7 @@ public class ErrorDialog extends JDialog {
         buffer.append(t.getClass().getName() + ": " + t.getMessage() + NEWLINE);
         buffer.append(toString(t.getStackTrace()));
         Throwable cause = t.getCause();
-        if (cause !=null && cause != t) {
+        if (cause != null && cause != t) {
             generateStackTrace(cause, buffer);
         }
         return buffer;
@@ -222,21 +220,21 @@ public class ErrorDialog extends JDialog {
      */
     private boolean isSuppressed(String className) {
         for (String s : filters) {
-            if (className.startsWith(s))
+            if (className.startsWith(s)) {
                 return true;
+            }
         }
         return false;
     }
 
     public static void main(String[] args) {
         String m1 = "This is test error with very very very very very long line of error message that "
-            + " should not be in a single line. Another message string that shoul dbe split across word." +
-            "The quick brown fox jumpled over the lazy dog";
+                + " should not be in a single line. Another message string that shoul dbe split across word."
+                + "The quick brown fox jumpled over the lazy dog";
         String m2 = "This is another test error with very long line of error message that "
-            + " should not be in a single line";
+                + " should not be in a single line";
         Throwable nested = new NumberFormatException(m2);
         Throwable top = new IllegalArgumentException(m1, nested);
         new ErrorDialog(top).setVisible(true);
     }
-
 }

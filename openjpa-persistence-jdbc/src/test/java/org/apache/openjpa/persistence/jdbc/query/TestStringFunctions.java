@@ -38,16 +38,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestStringFunctions extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     private OpenJPAEntityManager _pm = null;
     private QueryTest1 _match = null;
 
     @BeforeEach
     void setUp() {
-       deleteAll(QueryTest1.class);
+        deleteAll(QueryTest1.class);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
         QueryTest1 match = new QueryTest1();
         match.setString("foobarbiz");
@@ -59,15 +58,15 @@ class TestStringFunctions extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         Object oid = pm.getObjectId(match);
         pm.close();
 
-        _pm = (OpenJPAEntityManager)currentEntityManager();
+        _pm = (OpenJPAEntityManager) currentEntityManager();
         _match = (QueryTest1) _pm.getObjectId(oid);
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
-        if (_pm != null)
+    public void tearDown() throws Exception {
+        if (_pm != null) {
             _pm.close();
+        }
 
         super.tearDown();
     }
@@ -115,11 +114,10 @@ class TestStringFunctions extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     }
 
     private void assertMatch(String filter) {
-        OpenJPAQuery q = (OpenJPAQuery) _pm.createNativeQuery(filter,QueryTest1.class);
+        OpenJPAQuery q = (OpenJPAQuery) _pm.createNativeQuery(filter, QueryTest1.class);
         Collection res = (Collection) q.getCandidateCollection();
         assertEquals(1, res.size());
         assertEquals(_match, res.iterator().next());
         q.closeAll();
     }
-
 }

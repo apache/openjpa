@@ -49,7 +49,9 @@ public class MenuItem {
     }
 
     @ElementCollection
-    @CollectionTable(name="MENU_INGREDIENT",joinColumns={@JoinColumn(name="FK_MENU_ID")})
+    @CollectionTable(
+            name = "MENU_INGREDIENT",
+            joinColumns = {@JoinColumn(name = "FK_MENU_ID")})
     @MapKeyColumn(name = "INGREDIENT_ID")
     public Map<String, Ingredient> getIngredients() {
         return ingredients;

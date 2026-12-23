@@ -37,8 +37,7 @@ import org.apache.openjpa.util.UserException;
  * @author Patrick Linskey
  * @author Abe White
  */
-public class RemoteCommitEvent
-    implements Externalizable {
+public class RemoteCommitEvent implements Externalizable {
 
     /**
      * Names of added classes, updated and deleted Object IDs.
@@ -65,8 +64,7 @@ public class RemoteCommitEvent
      */
     public static final int PAYLOAD_LOCAL_STALE_DETECTION = 3;
 
-    private static final Localizer s_loc = Localizer.forPackage
-        (RemoteCommitEvent.class);
+    private static final Localizer s_loc = Localizer.forPackage(RemoteCommitEvent.class);
 
     private int _payload = PAYLOAD_OIDS;
     private Collection _addIds = null;
@@ -77,8 +75,7 @@ public class RemoteCommitEvent
     /**
      * Constructor used during externalization.
      */
-    public RemoteCommitEvent() {
-    }
+    public RemoteCommitEvent() {}
 
     /**
      * Constructor. All collections will be proxied with unmodifiable views.
@@ -89,17 +86,21 @@ public class RemoteCommitEvent
      * @param updates set of class names or object IDs for updated instances
      * @param deletes set of class names or object IDs for deleted instances
      */
-    public RemoteCommitEvent(int payloadType, Collection addIds,
-        Collection addClasses, Collection updates, Collection deletes) {
+    public RemoteCommitEvent(
+            int payloadType, Collection addIds, Collection addClasses, Collection updates, Collection deletes) {
         _payload = payloadType;
-        if (addIds != null)
+        if (addIds != null) {
             _addIds = Collections.unmodifiableCollection(addIds);
-        if (addClasses != null)
+        }
+        if (addClasses != null) {
             _addClasses = Collections.unmodifiableCollection(addClasses);
-        if (updates != null)
+        }
+        if (updates != null) {
             _updates = Collections.unmodifiableCollection(updates);
-        if (deletes != null)
+        }
+        if (deletes != null) {
             _deletes = Collections.unmodifiableCollection(deletes);
+        }
     }
 
     /**
@@ -116,8 +117,9 @@ public class RemoteCommitEvent
      */
     public Collection getPersistedObjectIds() {
         if (_payload != PAYLOAD_OIDS_WITH_ADDS) {
-            if (_payload == PAYLOAD_OIDS)
+            if (_payload == PAYLOAD_OIDS) {
                 throw new UserException(s_loc.get("no-added-oids"));
+            }
             throw new UserException(s_loc.get("extent-only-event"));
         }
         return (_addIds == null) ? Collections.EMPTY_LIST : _addIds;
@@ -130,8 +132,9 @@ public class RemoteCommitEvent
      * been deleted from the database.
      */
     public Collection getUpdatedObjectIds() {
-        if (_payload == PAYLOAD_EXTENTS)
+        if (_payload == PAYLOAD_EXTENTS) {
             throw new UserException(s_loc.get("extent-only-event"));
+        }
         return (_updates == null) ? Collections.EMPTY_LIST : _updates;
     }
 
@@ -140,8 +143,9 @@ public class RemoteCommitEvent
      * object IDs for deleted objects.
      */
     public Collection getDeletedObjectIds() {
-        if (_payload == PAYLOAD_EXTENTS)
+        if (_payload == PAYLOAD_EXTENTS) {
             throw new UserException(s_loc.get("extent-only-event"));
+        }
         return (_deletes == null) ? Collections.EMPTY_LIST : _deletes;
     }
 
@@ -158,8 +162,9 @@ public class RemoteCommitEvent
      * names for the classes of updated objects.
      */
     public Collection getUpdatedTypeNames() {
-        if (_payload != PAYLOAD_EXTENTS)
+        if (_payload != PAYLOAD_EXTENTS) {
             throw new UserException(s_loc.get("nonextent-event"));
+        }
         return (_updates == null) ? Collections.EMPTY_LIST : _updates;
     }
 
@@ -168,34 +173,35 @@ public class RemoteCommitEvent
      * names for the classes of deleted objects.
      */
     public Collection getDeletedTypeNames() {
-        if (_payload != PAYLOAD_EXTENTS)
+        if (_payload != PAYLOAD_EXTENTS) {
             throw new UserException(s_loc.get("nonextent-event"));
+        }
         return (_deletes == null) ? Collections.EMPTY_LIST : _deletes;
     }
 
     @Override
-    public void writeExternal(ObjectOutput out)
-        throws IOException {
+    public void writeExternal(ObjectOutput out) throws IOException {
         out.writeInt(_payload);
         out.writeObject(_addClasses);
-        if (_payload == PAYLOAD_OIDS_WITH_ADDS)
+        if (_payload == PAYLOAD_OIDS_WITH_ADDS) {
             out.writeObject(_addIds);
+        }
         out.writeObject(_updates);
         out.writeObject(_deletes);
     }
 
     @Override
-    public void readExternal(ObjectInput in)
-        throws IOException {
+    public void readExternal(ObjectInput in) throws IOException {
         try {
             _payload = in.readInt();
             _addClasses = (Collection) in.readObject();
-            if (_payload == PAYLOAD_OIDS_WITH_ADDS)
+            if (_payload == PAYLOAD_OIDS_WITH_ADDS) {
                 _addIds = (Collection) in.readObject();
+            }
             _updates = (Collection) in.readObject();
             _deletes = (Collection) in.readObject();
         } catch (ClassNotFoundException cnfe) {
             // ### do something
-		}
-	}
+        }
+    }
 }

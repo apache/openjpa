@@ -22,7 +22,5 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="meta_A")
-public class A extends AbstractThing {
-
-}
+@Table(name = "meta_A")
+public class A extends AbstractThing {}

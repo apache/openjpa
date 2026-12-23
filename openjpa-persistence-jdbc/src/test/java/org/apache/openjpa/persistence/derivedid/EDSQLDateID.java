@@ -34,7 +34,7 @@ public class EDSQLDateID {
 
     public EDSQLDateID(ESQLDateID rid) {
         this.rid = rid;
-        this.name = "Rel SQLDateID "+rid.getId();
+        this.name = "Rel SQLDateID " + rid.getId();
     }
 
     public ESQLDateID getRid() {

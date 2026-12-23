@@ -39,7 +39,9 @@ import org.junit.jupiter.api.Test;
  * Explicit converters of element collections and of map keys and values are
  * created, cached and invoked like the converter of a field (OPENJPA-3153).
  */
-@Cdi(disableDiscovery = true, classes = { CDISpy.class, CDIDependentBean.class })
+@Cdi(
+        disableDiscovery = true,
+        classes = {CDISpy.class, CDIDependentBean.class})
 class TestCDIConverterContainers extends SingleEMFTestCase {
 
     @Inject
@@ -47,8 +49,7 @@ class TestCDIConverterContainers extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, "openjpa.CDISupport", "cdi(mode=converters)",
-            CDIConvertContainerEntity.class);
+        setUp(DROP_TABLES, "openjpa.CDISupport", "cdi(mode=converters)", CDIConvertContainerEntity.class);
         spy.reset();
         CDICachedPrefixConverter.CREATED.set(0);
         CDIDependentPrefixConverter.CREATED.set(0);
@@ -64,10 +65,13 @@ class TestCDIConverterContainers extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of("DB_a", "DB_b", "DB_c"),
-                em.createNativeQuery("SELECT TAG FROM CDI_CC_TAGS ORDER BY TAG").getResultList());
-            assertEquals(List.of("DB_k1", "DB_v1"), List.of((Object[]) em.createNativeQuery(
-                "SELECT ATTR_KEY, ATTR_VALUE FROM CDI_CC_ATTRS WHERE ATTR_KEY = 'DB_k1'").getSingleResult()));
+            assertEquals(
+                    List.of("DB_a", "DB_b", "DB_c"),
+                    em.createNativeQuery("SELECT TAG FROM CDI_CC_TAGS ORDER BY TAG")
+                            .getResultList());
+            assertEquals(List.of("DB_k1", "DB_v1"), List.of((Object[])
+                    em.createNativeQuery("SELECT ATTR_KEY, ATTR_VALUE FROM CDI_CC_ATTRS WHERE ATTR_KEY = 'DB_k1'")
+                            .getSingleResult()));
 
             CDIConvertContainerEntity found = em.find(CDIConvertContainerEntity.class, 1);
             assertEquals(3, found.getTags().size());
@@ -87,13 +91,16 @@ class TestCDIConverterContainers extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of("DEP_x", "DEP_y"),
-                em.createNativeQuery("SELECT NOTE FROM CDI_CC_NOTES ORDER BY NOTE").getResultList());
+            assertEquals(
+                    List.of("DEP_x", "DEP_y"),
+                    em.createNativeQuery("SELECT NOTE FROM CDI_CC_NOTES ORDER BY NOTE")
+                            .getResultList());
             CDIConvertContainerEntity found = em.find(CDIConvertContainerEntity.class, 2);
             assertTrue(found.getNotes().containsAll(List.of("x", "y")));
         }
-        assertTrue(CDIDependentPrefixConverter.CREATED.get() >= 4,
-            "converters created " + CDIDependentPrefixConverter.CREATED.get());
+        assertTrue(
+                CDIDependentPrefixConverter.CREATED.get() >= 4,
+                "converters created " + CDIDependentPrefixConverter.CREATED.get());
         assertEquals(CDIDependentPrefixConverter.CREATED.get(), CDIDependentBean.DESTROYED.get());
     }
 

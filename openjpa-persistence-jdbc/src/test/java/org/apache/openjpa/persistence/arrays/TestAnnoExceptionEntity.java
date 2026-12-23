@@ -120,5 +120,4 @@ class TestAnnoExceptionEntity extends SingleEMFTestCase {
 
         em.close();
     }
-
 }

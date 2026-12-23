@@ -44,22 +44,22 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
  *
  */
 @Entity
-@Table(name="DI_LINE1")
+@Table(name = "DI_LINE1")
 @VersionColumn
 public class Line1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @EmbeddedId
-    @AttributeOverride(name="lineNum", column=@Column(name="LINE_NUM"))
+    @AttributeOverride(name = "lineNum", column = @Column(name = "LINE_NUM"))
     private LineId1 lid;
 
     @MapsId("page")
     @ManyToOne
     @JoinColumns({
-        @JoinColumn(name="LIBRARY_NAME", referencedColumnName="LIBRARY_NAME"),
-        @JoinColumn(name="BOOK_NAME", referencedColumnName="BOOK_NAME"),
-        @JoinColumn(name="PAGE_NUM", referencedColumnName="PAGE_NUM")
+        @JoinColumn(name = "LIBRARY_NAME", referencedColumnName = "LIBRARY_NAME"),
+        @JoinColumn(name = "BOOK_NAME", referencedColumnName = "BOOK_NAME"),
+        @JoinColumn(name = "PAGE_NUM", referencedColumnName = "PAGE_NUM")
     })
     private Page1 page;
 

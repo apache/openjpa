@@ -183,8 +183,8 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
                 // the current result is not a result set
                 return null;
             }
-            RuntimeExceptionTranslator trans = PersistenceExceptions
-                    .getRollbackTranslator(_delegate.getEntityManager());
+            RuntimeExceptionTranslator trans =
+                    PersistenceExceptions.getRollbackTranslator(_delegate.getEntityManager());
             return new DelegatingResultList((ResultList) list, trans);
         } catch (Exception ex) {
             throw new jakarta.persistence.PersistenceException(ex);
@@ -202,14 +202,15 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         execute();
         try {
             ResultList result = (ResultList) _callback.callback();
-            if (result == null || result.isEmpty())
-                throw new NoResultException(_loc.get("no-result", _name)
-                        .getMessage());
-            if (result.size() > 1)
-                throw new NonUniqueResultException(_loc.get("non-unique-result",
-                        _name, result.size()).getMessage());
-            RuntimeExceptionTranslator trans = PersistenceExceptions
-                    .getRollbackTranslator(_delegate.getEntityManager());
+            if (result == null || result.isEmpty()) {
+                throw new NoResultException(_loc.get("no-result", _name).getMessage());
+            }
+            if (result.size() > 1) {
+                throw new NonUniqueResultException(
+                        _loc.get("non-unique-result", _name, result.size()).getMessage());
+            }
+            RuntimeExceptionTranslator trans =
+                    PersistenceExceptions.getRollbackTranslator(_delegate.getEntityManager());
             return new DelegatingResultList(result, trans).iterator().next();
         } catch (NoResultException | NonUniqueResultException ex) {
             throw ex;
@@ -236,8 +237,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
     public int executeUpdate() {
         EntityManagerImpl em = (EntityManagerImpl) _delegate.getEntityManager();
         if (!em.isActive()) {
-            throw new jakarta.persistence.TransactionRequiredException(
-                "executeUpdate requires an active transaction");
+            throw new jakarta.persistence.TransactionRequiredException("executeUpdate requires an active transaction");
         }
         execute();
         _updateCountConsumed = true;
@@ -275,8 +275,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
             }
         }
         if (!found) {
-            throw new IllegalArgumentException(
-                "Parameter does not belong to this query");
+            throw new IllegalArgumentException("Parameter does not belong to this query");
         }
         return _delegate.getParameterValue(param);
     }
@@ -354,11 +353,11 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         }
         if (!found) {
             throw new IllegalArgumentException(
-                "Parameter position " + position
-                    + " does not correspond to a parameter of the query");
+                    "Parameter position " + position + " does not correspond to a parameter of the query");
         }
         if (_modes.get(key) == ParameterMode.IN) {
-            throw new IllegalArgumentException(_loc.get("sp-param-not-out", position).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("sp-param-not-out", position).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(position), declared);
     }
@@ -378,11 +377,11 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         }
         if (!found) {
             throw new IllegalArgumentException(
-                "Parameter name '" + parameterName
-                    + "' does not correspond to a parameter of the query");
+                    "Parameter name '" + parameterName + "' does not correspond to a parameter of the query");
         }
         if (_modes.get(parameterName) == ParameterMode.IN) {
-            throw new IllegalArgumentException(_loc.get("sp-param-not-out", parameterName).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("sp-param-not-out", parameterName).getMessage());
         }
         return _callback == null ? null : toRegisteredType(_callback.getOut(parameterName), declared);
     }
@@ -508,14 +507,12 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
 
     @Override
     public jakarta.persistence.Query setLockMode(LockModeType lockMode) {
-        throw new IllegalStateException(
-            "setLockMode is not supported for StoredProcedureQuery");
+        throw new IllegalStateException("setLockMode is not supported for StoredProcedureQuery");
     }
 
     @Override
     public LockModeType getLockMode() {
-        throw new IllegalStateException(
-            "getLockMode is not supported for StoredProcedureQuery");
+        throw new IllegalStateException("getLockMode is not supported for StoredProcedureQuery");
     }
 
     @Override
@@ -587,7 +584,7 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
      * or catalog as in {@code SCHEMA.PROC}.
      */
     boolean isValidProcedureName(String s) {
-        if (s == null || s.trim().length() == 0) {
+        if (s == null || s.trim().isEmpty()) {
             return false;
         }
         for (int i = 0; i < s.length(); i++) {
@@ -608,62 +605,63 @@ public class StoredProcedureQueryImpl implements StoredProcedureQuery {
         return _name;
     }
 
-	@Override
-	public CacheRetrieveMode getCacheRetrieveMode() {
-		return _delegate.getCacheRetrieveMode();
-	}
+    @Override
+    public CacheRetrieveMode getCacheRetrieveMode() {
+        return _delegate.getCacheRetrieveMode();
+    }
 
-	@Override
-	public CacheStoreMode getCacheStoreMode() {
-		return _delegate.getCacheStoreMode();
-	}
+    @Override
+    public CacheStoreMode getCacheStoreMode() {
+        return _delegate.getCacheStoreMode();
+    }
 
-	@Override
-	public StoredProcedureQuery setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
-		setHint(JPAProperties.CACHE_RETRIEVE_MODE, cacheRetrieveMode);
-		return this;
-	}
+    @Override
+    public StoredProcedureQuery setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
+        setHint(JPAProperties.CACHE_RETRIEVE_MODE, cacheRetrieveMode);
+        return this;
+    }
 
-	@Override
-	public StoredProcedureQuery setCacheStoreMode(CacheStoreMode cacheStoreMode) {
-		setHint(JPAProperties.CACHE_STORE_MODE, cacheStoreMode);
-		return this;
-	}
+    @Override
+    public StoredProcedureQuery setCacheStoreMode(CacheStoreMode cacheStoreMode) {
+        setHint(JPAProperties.CACHE_STORE_MODE, cacheStoreMode);
+        return this;
+    }
 
-	/**
-	 * Sets the query timeout in milliseconds. A null timeout clears a timeout
-	 * set through this method, restoring the timeout this query inherits from
-	 * its entity manager, rather than leaving the previous value in place.
-	 */
-	@Override
-	public StoredProcedureQuery setTimeout(Integer timeout) {
-		_delegate.setTimeout(timeout);
-		return this;
-	}
+    /**
+     * Sets the query timeout in milliseconds. A null timeout clears a timeout
+     * set through this method, restoring the timeout this query inherits from
+     * its entity manager, rather than leaving the previous value in place.
+     */
+    @Override
+    public StoredProcedureQuery setTimeout(Integer timeout) {
+        _delegate.setTimeout(timeout);
+        return this;
+    }
 
-	@Override
-	public Integer getTimeout() {
-		return _delegate.getTimeout();
-	}
+    @Override
+    public Integer getTimeout() {
+        return _delegate.getTimeout();
+    }
 
-	@Override
-	public Object getSingleResultOrNull() {
-		execute();
-		try {
-			ResultList result = (ResultList) _callback.callback();
-			if (result == null || result.isEmpty())
-				return null;
-			if (result.size() > 1)
-				throw new NonUniqueResultException(_loc.get("non-unique-result",
-						_name, result.size()).getMessage());
-			RuntimeExceptionTranslator trans = PersistenceExceptions
-					.getRollbackTranslator(_delegate.getEntityManager());
-			return new DelegatingResultList(result, trans).iterator().next();
-		} catch (NonUniqueResultException nure) {
-			throw nure;
-		} catch (Exception ex) {
-			throw new jakarta.persistence.PersistenceException(ex);
-		}
-	}
-
+    @Override
+    public Object getSingleResultOrNull() {
+        execute();
+        try {
+            ResultList result = (ResultList) _callback.callback();
+            if (result == null || result.isEmpty()) {
+                return null;
+            }
+            if (result.size() > 1) {
+                throw new NonUniqueResultException(
+                        _loc.get("non-unique-result", _name, result.size()).getMessage());
+            }
+            RuntimeExceptionTranslator trans =
+                    PersistenceExceptions.getRollbackTranslator(_delegate.getEntityManager());
+            return new DelegatingResultList(result, trans).iterator().next();
+        } catch (NonUniqueResultException nure) {
+            throw nure;
+        } catch (Exception ex) {
+            throw new jakarta.persistence.PersistenceException(ex);
+        }
+    }
 }

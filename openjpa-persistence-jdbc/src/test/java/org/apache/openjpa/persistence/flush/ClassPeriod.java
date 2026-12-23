@@ -37,25 +37,27 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.ElementDependent;
 
 @Entity
-@Table(name="FL_CLP")
+@Table(name = "FL_CLP")
 public class ClassPeriod implements Serializable {
 
     private static final long serialVersionUID = -5315185851562144594L;
 
     @Id
-    @Column(name="CLP_ID")
-    @SequenceGenerator(name="clpIdSeq", sequenceName="FL_CLP_SEQ")
-    @GeneratedValue(generator="clpIdSeq", strategy=GenerationType.SEQUENCE)
+    @Column(name = "CLP_ID")
+    @SequenceGenerator(name = "clpIdSeq", sequenceName = "FL_CLP_SEQ")
+    @GeneratedValue(generator = "clpIdSeq", strategy = GenerationType.SEQUENCE)
     protected Long clpId;
 
-    @Column(name="CLP_TEXT")
+    @Column(name = "CLP_TEXT")
     protected String clpText;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch=FetchType.LAZY)
-    @JoinColumn(name="COURSE_ID")
+    @ManyToOne(
+            cascade = {CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            fetch = FetchType.LAZY)
+    @JoinColumn(name = "COURSE_ID")
     protected Course course;
 
-    @OneToMany(mappedBy="clp",cascade=CascadeType.ALL,fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "clp", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @ElementDependent(true)
     protected Set<Topic> topics;
 

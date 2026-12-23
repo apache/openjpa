@@ -53,8 +53,7 @@ public class UnenhancedMKTDept4 implements java.io.Serializable {
     @Transient
     private Map<Date, UnenhancedMKEmbedEmp> lastNameEmployees;
 
-    public UnenhancedMKTDept4() {
-    }
+    public UnenhancedMKTDept4() {}
 
     public UnenhancedMKTDept4(int id, String name) {
         this.id = id;
@@ -80,13 +79,10 @@ public class UnenhancedMKTDept4 implements java.io.Serializable {
     }
 
     @ElementCollection(targetClass = UnenhancedMKEmbedEmp.class)
-    @CollectionTable(name = "UMKT_EMP_COL4",
-        joinColumns = @JoinColumn(name = "FK_DEPT5"))
+    @CollectionTable(name = "UMKT_EMP_COL4", joinColumns = @JoinColumn(name = "FK_DEPT5"))
     @AttributeOverrides({
-        @AttributeOverride(name = "employeeId",
-            column = @Column(name = "ID")),
-        @AttributeOverride(name = "employeeName",
-            column = @Column(name = "LASTNAME"))
+        @AttributeOverride(name = "employeeId", column = @Column(name = "ID")),
+        @AttributeOverride(name = "employeeName", column = @Column(name = "LASTNAME"))
     })
     @MapKeyColumn(name = "THEDATE")
     @MapKeyTemporal(TemporalType.DATE)
@@ -94,8 +90,7 @@ public class UnenhancedMKTDept4 implements java.io.Serializable {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<Date, UnenhancedMKEmbedEmp> lastNameEmployees) {
+    public void setLastNameEmployees(Map<Date, UnenhancedMKEmbedEmp> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

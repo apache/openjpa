@@ -29,12 +29,12 @@ import org.apache.openjpa.persistence.proxy.delayed.IMember;
 import org.apache.openjpa.persistence.proxy.delayed.IUserIdentity;
 
 @Entity
-@Table(name="DC_UIDENT")
+@Table(name = "DC_UIDENT")
 public class UserIdentity implements IUserIdentity {
 
     @Id
     @GeneratedValue
-    @Column(name="UID_ID")
+    @Column(name = "UID_ID")
     private int id;
 
     @Embedded
@@ -42,7 +42,7 @@ public class UserIdentity implements IUserIdentity {
 
     @Override
     public void setMember(IMember member) {
-        this.member = (Member)member;
+        this.member = (Member) member;
     }
 
     @Override

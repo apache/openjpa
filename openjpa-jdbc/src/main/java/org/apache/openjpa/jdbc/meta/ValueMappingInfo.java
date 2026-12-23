@@ -44,8 +44,7 @@ import org.apache.openjpa.util.MetaDataException;
 public class ValueMappingInfo extends MappingInfo {
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ValueMappingInfo.class);
+    private static final Localizer _loc = Localizer.forPackage(ValueMappingInfo.class);
 
     private boolean _criteria = false;
     private boolean _canNull = true;
@@ -87,8 +86,7 @@ public class ValueMappingInfo extends MappingInfo {
      * @deprecated
      */
     @Deprecated
-    public ForeignKey getTypeJoin(final ValueMapping val, final String name,
-        boolean inversable, boolean adapt) {
+    public ForeignKey getTypeJoin(final ValueMapping val, final String name, boolean inversable, boolean adapt) {
         return getTypeJoin(val, normalize(val, DBIdentifier.newForeignKey(name)), inversable, adapt);
     }
 
@@ -99,41 +97,50 @@ public class ValueMappingInfo extends MappingInfo {
         return val.getMappingRepository().getDBDictionary().normalize(name);
     }
 
-    public ForeignKey getTypeJoin(final ValueMapping val, final DBIdentifier name,
-        boolean inversable, boolean adapt) {
+    public ForeignKey getTypeJoin(final ValueMapping val, final DBIdentifier name, boolean inversable, boolean adapt) {
         ClassMapping rel = val.getTypeMapping();
-        if (rel == null)
+        if (rel == null) {
             return null;
+        }
 
         ForeignKeyDefaults def = new ForeignKeyDefaults() {
             @Override
             public ForeignKey get(Table local, Table foreign, boolean inverse) {
-                return val.getMappingRepository().getMappingDefaults().
-                    getForeignKey(val, name, local, foreign, inverse);
+                return val.getMappingRepository()
+                        .getMappingDefaults()
+                        .getForeignKey(val, name, local, foreign, inverse);
             }
 
             @Override
-            public void populate(Table local, Table foreign, Column col,
-                Object target, boolean inverse, int pos, int cols) {
-                val.getMappingRepository().getMappingDefaults().
-                    populateForeignKeyColumn(val, name, local, foreign, col,
-                        target, inverse, pos, cols);
+            public void populate(
+                    Table local, Table foreign, Column col, Object target, boolean inverse, int pos, int cols) {
+                val.getMappingRepository()
+                        .getMappingDefaults()
+                        .populateForeignKeyColumn(val, name, local, foreign, col, target, inverse, pos, cols);
             }
         };
         Table table = getTable(val);
-        return createForeignKey(val, null, getColumns(), def,
-            table, val.getFieldMapping().
-            getDefiningMapping(), rel, inversable, adapt);
+        return createForeignKey(
+                val,
+                null,
+                getColumns(),
+                def,
+                table,
+                val.getFieldMapping().getDefiningMapping(),
+                rel,
+                inversable,
+                adapt);
     }
 
     public Table getTable(ValueMapping val) {
         FieldMapping field = val.getFieldMapping();
         Table table = field.getTable();
         if (table == null) {
-            ClassMapping cls = (ClassMapping)field.getDefiningMetaData();
-            ValueMapping val1 = (ValueMapping)cls.getEmbeddingMetaData();
-            if (val1 != null)
+            ClassMapping cls = (ClassMapping) field.getDefiningMetaData();
+            ValueMapping val1 = (ValueMapping) cls.getEmbeddingMetaData();
+            if (val1 != null) {
                 return getTable(val1);
+            }
         }
         return table;
     }
@@ -143,34 +150,42 @@ public class ValueMappingInfo extends MappingInfo {
      * @deprecated
      */
     @Deprecated
-    public ForeignKey getInverseTypeJoin(final ValueMapping val,
-        final String name, boolean adapt) {
+    public ForeignKey getInverseTypeJoin(final ValueMapping val, final String name, boolean adapt) {
         return getInverseTypeJoin(val, normalize(val, DBIdentifier.newForeignKey(name)), adapt);
     }
 
-    public ForeignKey getInverseTypeJoin(final ValueMapping val,
-        final DBIdentifier name, boolean adapt) {
+    public ForeignKey getInverseTypeJoin(final ValueMapping val, final DBIdentifier name, boolean adapt) {
         ClassMapping rel = val.getTypeMapping();
-        if (rel == null || rel.getTable() == null)
+        if (rel == null || rel.getTable() == null) {
             return null;
+        }
 
         ForeignKeyDefaults def = new ForeignKeyDefaults() {
             @Override
             public ForeignKey get(Table local, Table foreign, boolean inverse) {
-                return val.getMappingRepository().getMappingDefaults().
-                    getForeignKey(val, name, local, foreign, !inverse);
+                return val.getMappingRepository()
+                        .getMappingDefaults()
+                        .getForeignKey(val, name, local, foreign, !inverse);
             }
 
             @Override
-            public void populate(Table local, Table foreign, Column col,
-                Object target, boolean inverse, int pos, int cols) {
-                val.getMappingRepository().getMappingDefaults().
-                    populateForeignKeyColumn(val, name, local, foreign, col,
-                        target, !inverse, pos, cols);
+            public void populate(
+                    Table local, Table foreign, Column col, Object target, boolean inverse, int pos, int cols) {
+                val.getMappingRepository()
+                        .getMappingDefaults()
+                        .populateForeignKeyColumn(val, name, local, foreign, col, target, !inverse, pos, cols);
             }
         };
-        return createForeignKey(val, null, getColumns(), def, rel.getTable(),
-            rel, val.getFieldMapping().getDefiningMapping(), false, adapt);
+        return createForeignKey(
+                val,
+                null,
+                getColumns(),
+                def,
+                rel.getTable(),
+                rel,
+                val.getFieldMapping().getDefiningMapping(),
+                false,
+                adapt);
     }
 
     /**
@@ -178,16 +193,13 @@ public class ValueMappingInfo extends MappingInfo {
      * @deprecated
      */
     @Deprecated
-    public Column[] getColumns(ValueMapping val, String name,
-        Column[] tmplates, Table table, boolean adapt) {
+    public Column[] getColumns(ValueMapping val, String name, Column[] tmplates, Table table, boolean adapt) {
         return getColumns(val, normalize(val, DBIdentifier.newColumn(name)), tmplates, table, adapt);
     }
 
-    public Column[] getColumns(ValueMapping val, DBIdentifier name,
-        Column[] tmplates, Table table, boolean adapt) {
+    public Column[] getColumns(ValueMapping val, DBIdentifier name, Column[] tmplates, Table table, boolean adapt) {
         orderColumnsByTargetField(val, tmplates, adapt);
-        val.getMappingRepository().getMappingDefaults().populateColumns
-            (val, name, table, tmplates);
+        val.getMappingRepository().getMappingDefaults().populateColumns(val, name, table, tmplates);
         return createColumns(val, null, tmplates, table, adapt);
     }
 
@@ -195,25 +207,27 @@ public class ValueMappingInfo extends MappingInfo {
      * Make given columns match up with the target fields supplied on the
      * templates.
      */
-    private void orderColumnsByTargetField(ValueMapping val, Column[] tmplates,
-        boolean adapt) {
-        if (tmplates.length < 2 || tmplates[0].getTargetField() == null)
+    private void orderColumnsByTargetField(ValueMapping val, Column[] tmplates, boolean adapt) {
+        if (tmplates.length < 2 || tmplates[0].getTargetField() == null) {
             return;
+        }
         List<Column> cols = getColumns();
-        if (cols.isEmpty() || cols.size() != tmplates.length)
+        if (cols.isEmpty() || cols.size() != tmplates.length) {
             return;
+        }
 
         int pos = 0;
         Column cur = cols.get(0);
         Column next;
         for (int i = 0; i < cols.size(); i++) {
-            if (cur.getTargetField() == null)
+            if (cur.getTargetField() == null) {
                 throw new MetaDataException(_loc.get("no-targetfield", val));
+            }
 
             pos = findTargetField(tmplates, cur.getTargetField());
-            if (pos == -1)
-                throw new MetaDataException(_loc.get("bad-targetfield",
-                    val, cur.getTargetField()));
+            if (pos == -1) {
+                throw new MetaDataException(_loc.get("bad-targetfield", val, cur.getTargetField()));
+            }
 
             next = cols.get(pos);
             cols.set(pos, cur);
@@ -225,9 +239,11 @@ public class ValueMappingInfo extends MappingInfo {
      * Return the position of the template column with the given target field.
      */
     public int findTargetField(Column[] tmplates, String target) {
-        for (int i = 0; i < tmplates.length; i++)
-            if (target.equals(tmplates[i].getTargetField()))
+        for (int i = 0; i < tmplates.length; i++) {
+            if (target.equals(tmplates[i].getTargetField())) {
                 return i;
+            }
+        }
         return -1;
     }
 
@@ -242,11 +258,11 @@ public class ValueMappingInfo extends MappingInfo {
 
     public Unique getUnique(ValueMapping val, DBIdentifier name, boolean adapt) {
         Column[] cols = val.getColumns();
-        if (cols.length == 0)
+        if (cols.length == 0) {
             return null;
+        }
 
-        Unique unq = val.getMappingRepository().getMappingDefaults().
-            getUnique(val, name, cols[0].getTable(), cols);
+        Unique unq = val.getMappingRepository().getMappingDefaults().getUnique(val, name, cols[0].getTable(), cols);
         return createUnique(val, null, unq, cols, adapt);
     }
 
@@ -261,11 +277,11 @@ public class ValueMappingInfo extends MappingInfo {
 
     public Index getIndex(ValueMapping val, DBIdentifier name, boolean adapt) {
         Column[] cols = val.getColumns();
-        if (cols.length == 0)
+        if (cols.length == 0) {
             return null;
+        }
 
-        Index idx = val.getMappingRepository().getMappingDefaults().
-            getIndex(val, name, cols[0].getTable(), cols);
+        Index idx = val.getMappingRepository().getMappingDefaults().getIndex(val, name, cols[0].getTable(), cols);
         return createIndex(val, null, idx, cols, adapt);
     }
 
@@ -274,37 +290,36 @@ public class ValueMappingInfo extends MappingInfo {
      * @deprecated
      */
     @Deprecated
-    public Column getNullIndicatorColumn(ValueMapping val, String name,
-        Table table, boolean adapt) {
+    public Column getNullIndicatorColumn(ValueMapping val, String name, Table table, boolean adapt) {
         return getNullIndicatorColumn(val, normalize(val, DBIdentifier.newColumn(name)), table, adapt);
     }
 
-    public Column getNullIndicatorColumn(ValueMapping val, DBIdentifier name,
-        Table table, boolean adapt) {
+    public Column getNullIndicatorColumn(ValueMapping val, DBIdentifier name, Table table, boolean adapt) {
         // reset IO
         setColumnIO(null);
 
         // has the user explicitly turned null indicator off?
-        if (!_canNull)
+        if (!_canNull) {
             return null;
+        }
 
         // extract given null-ind column
         List<Column> cols = getColumns();
         Column given = (cols.isEmpty()) ? null : (Column) cols.get(0);
         MappingDefaults def = val.getMappingRepository().getMappingDefaults();
-        if (given == null && (!adapt && !def.defaultMissingInfo()))
+        if (given == null && (!adapt && !def.defaultMissingInfo())) {
             return null;
+        }
 
         Column tmplate = new Column();
         DBIdentifier sName = DBIdentifier.append(name, "_null");
         tmplate.setIdentifier(sName);
         tmplate.setJavaType(JavaTypes.INT);
-        if (!def.populateNullIndicatorColumns(val, name, table, new Column[]
-            { tmplate }) && given == null)
+        if (!def.populateNullIndicatorColumns(val, name, table, new Column[] {tmplate}) && given == null) {
             return null;
+        }
 
-        if (given != null && (given.getFlag(Column.FLAG_UNINSERTABLE)
-            || given.getFlag(Column.FLAG_UNUPDATABLE))) {
+        if (given != null && (given.getFlag(Column.FLAG_UNINSERTABLE) || given.getFlag(Column.FLAG_UNUPDATABLE))) {
             ColumnIO io = new ColumnIO();
             io.setInsertable(0, !given.getFlag(Column.FLAG_UNINSERTABLE));
             io.setUpdatable(0, !given.getFlag(Column.FLAG_UNUPDATABLE));
@@ -315,16 +330,19 @@ public class ValueMappingInfo extends MappingInfo {
             // test if given column name is actually a field name, in which
             // case we use its column as the null indicator column
             ClassMapping embed = val.getEmbeddedMapping();
-            FieldMapping efm = (embed == null) ? null
-                : embed.getFieldMapping(given.getIdentifier().getName());
-            if (efm != null && efm.getColumns().length > 0)
+            FieldMapping efm = (embed == null)
+                    ? null
+                    : embed.getFieldMapping(given.getIdentifier().getName());
+            if (efm != null && efm.getColumns().length > 0) {
                 given.setIdentifier(efm.getColumns()[0].getIdentifier());
+            }
         }
-        boolean compat = given == null || DBIdentifier.isNull(given.getIdentifier())
-            || table == null || !table.isNameTaken(given.getIdentifier());
+        boolean compat = given == null
+                || DBIdentifier.isNull(given.getIdentifier())
+                || table == null
+                || !table.isNameTaken(given.getIdentifier());
 
-        return mergeColumn(val, "null-ind", tmplate, compat, given,
-            table, adapt, def.defaultMissingInfo());
+        return mergeColumn(val, "null-ind", tmplate, compat, given, table, adapt, def.defaultMissingInfo());
     }
 
     /**
@@ -336,11 +354,13 @@ public class ValueMappingInfo extends MappingInfo {
 
         _criteria = val.getUseClassCriteria();
         setColumnIO(val.getColumnIO());
-        if (val.getForeignKey() != null && val.getTypeMapping() != null
-            && val.getTypeMapping().getTable() != null) {
+        if (val.getForeignKey() != null
+                && val.getTypeMapping() != null
+                && val.getTypeMapping().getTable() != null) {
             FieldMapping fm = val.getFieldMapping();
-            Table local = (fm.getJoinForeignKey() != null) ? fm.getTable()
-                : fm.getDefiningMapping().getTable();
+            Table local = (fm.getJoinForeignKey() != null)
+                    ? fm.getTable()
+                    : fm.getDefiningMapping().getTable();
             Table foreign;
             if (val.getJoinDirection() == ValueMapping.JOIN_EXPECTED_INVERSE) {
                 foreign = local;
@@ -348,22 +368,22 @@ public class ValueMappingInfo extends MappingInfo {
                 setJoinDirection(JOIN_FORWARD);
             } else {
                 foreign = val.getTypeMapping().getTable();
-                setJoinDirection((val.getJoinDirection() == ValueMapping.JOIN_FORWARD)
-                    ? JOIN_FORWARD : JOIN_INVERSE);
+                setJoinDirection((val.getJoinDirection() == ValueMapping.JOIN_FORWARD) ? JOIN_FORWARD : JOIN_INVERSE);
             }
             syncForeignKey(val, val.getForeignKey(), local, foreign);
-        } else
+        } else {
             syncColumns(val, val.getColumns(), false);
+        }
 
         syncIndex(val, val.getValueIndex());
         syncUnique(val, val.getValueUnique());
 
         // explicit handler strategy if the handler isn't the expected default
         if (val.getHandler() != null) {
-            ValueHandler def = val.getFieldMapping().getMappingRepository().
-                defaultHandler(val);
-            if (def == null || val.getHandler().getClass() != def.getClass())
+            ValueHandler def = val.getFieldMapping().getMappingRepository().defaultHandler(val);
+            if (def == null || val.getHandler().getClass() != def.getClass()) {
                 setStrategy(val.getHandler().getClass().getName());
+            }
         }
     }
 
@@ -379,14 +399,17 @@ public class ValueMappingInfo extends MappingInfo {
     @Override
     public void copy(MappingInfo info) {
         super.copy(info);
-        if (!(info instanceof ValueMappingInfo))
+        if (!(info instanceof ValueMappingInfo)) {
             return;
+        }
 
         ValueMappingInfo vinfo = (ValueMappingInfo) info;
-        if (!_criteria)
+        if (!_criteria) {
             _criteria = vinfo.getUseClassCriteria();
-        if (_canNull)
+        }
+        if (_canNull) {
             _canNull = vinfo.canIndicateNull();
+        }
     }
 
     /**
@@ -396,7 +419,7 @@ public class ValueMappingInfo extends MappingInfo {
         if (_mapsIdCols == null) {
             return Collections.emptyList();
         }
-        return  _mapsIdCols;
+        return _mapsIdCols;
     }
 
     /**

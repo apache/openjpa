@@ -25,7 +25,6 @@ import java.sql.Types;
 
 import org.junit.jupiter.api.Test;
 
-
 /**
  * An XML column is compatible with an XML column of the database, so that
  * the metadata of XML columns can be merged (OPENJPA-2879).
@@ -47,7 +46,7 @@ class TestColumnXmlCompatible {
 
     @Test
     void xmlIsCompatibleWithCharacterAndLobTypes() {
-        for (int type : new int[] { Types.CHAR, Types.VARCHAR, Types.LONGVARCHAR, Types.CLOB, Types.BLOB }) {
+        for (int type : new int[] {Types.CHAR, Types.VARCHAR, Types.LONGVARCHAR, Types.CLOB, Types.BLOB}) {
             assertTrue(column(Types.SQLXML).isCompatible(type, null, 0, 0));
         }
     }

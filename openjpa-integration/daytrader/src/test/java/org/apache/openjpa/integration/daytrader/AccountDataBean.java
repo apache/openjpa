@@ -41,78 +41,91 @@ import jakarta.persistence.Transient;
 
 @Entity(name = "accountejb")
 @Table(name = "accountejb")
-@NamedQueries( {
-        @NamedQuery(name = "accountejb.findByCreationdate", query = "SELECT a FROM accountejb a WHERE a.creationDate = :creationdate"),
-        @NamedQuery(name = "accountejb.findByOpenbalance", query = "SELECT a FROM accountejb a WHERE a.openBalance = :openbalance"),
-        @NamedQuery(name = "accountejb.findByLogoutcount", query = "SELECT a FROM accountejb a WHERE a.logoutCount = :logoutcount"),
-        @NamedQuery(name = "accountejb.findByBalance", query = "SELECT a FROM accountejb a WHERE a.balance = :balance"),
-        @NamedQuery(name = "accountejb.findByAccountid", query = "SELECT a FROM accountejb a WHERE a.accountID = :accountid"),
-        @NamedQuery(name = "accountejb.findByAccountid_eager", query = "SELECT a FROM accountejb a LEFT JOIN FETCH a.profile"
-            + " WHERE a.accountID = :accountid"),
-        @NamedQuery(name = "accountejb.findByAccountid_eagerholdings", query = "SELECT a FROM accountejb a LEFT JOIN FETCH a.holdings"
-            + " WHERE a.accountID = :accountid"),
-        @NamedQuery(name = "accountejb.findByLastlogin", query = "SELECT a FROM accountejb a WHERE a.lastLogin = :lastlogin"),
-        @NamedQuery(name = "accountejb.findByLogincount", query = "SELECT a FROM accountejb a WHERE a.loginCount = :logincount")
-    })
+@NamedQueries({
+    @NamedQuery(
+            name = "accountejb.findByCreationdate",
+            query = "SELECT a FROM accountejb a WHERE a.creationDate = :creationdate"),
+    @NamedQuery(
+            name = "accountejb.findByOpenbalance",
+            query = "SELECT a FROM accountejb a WHERE a.openBalance = :openbalance"),
+    @NamedQuery(
+            name = "accountejb.findByLogoutcount",
+            query = "SELECT a FROM accountejb a WHERE a.logoutCount = :logoutcount"),
+    @NamedQuery(name = "accountejb.findByBalance", query = "SELECT a FROM accountejb a WHERE a.balance = :balance"),
+    @NamedQuery(
+            name = "accountejb.findByAccountid",
+            query = "SELECT a FROM accountejb a WHERE a.accountID = :accountid"),
+    @NamedQuery(
+            name = "accountejb.findByAccountid_eager",
+            query = "SELECT a FROM accountejb a LEFT JOIN FETCH a.profile" + " WHERE a.accountID = :accountid"),
+    @NamedQuery(
+            name = "accountejb.findByAccountid_eagerholdings",
+            query = "SELECT a FROM accountejb a LEFT JOIN FETCH a.holdings" + " WHERE a.accountID = :accountid"),
+    @NamedQuery(
+            name = "accountejb.findByLastlogin",
+            query = "SELECT a FROM accountejb a WHERE a.lastLogin = :lastlogin"),
+    @NamedQuery(
+            name = "accountejb.findByLogincount",
+            query = "SELECT a FROM accountejb a WHERE a.loginCount = :logincount")
+})
 public class AccountDataBean implements Serializable {
 
     private static final long serialVersionUID = -7478907635822129745L;
 
     /* Accessor methods for persistent fields */
     @TableGenerator(
-            name="accountIdGen",
-            table="KEYGENEJB",
-            pkColumnName="KEYNAME",
-            valueColumnName="KEYVAL",
-            pkColumnValue="account",
-            allocationSize=1000)
-
+            name = "accountIdGen",
+            table = "KEYGENEJB",
+            pkColumnName = "KEYNAME",
+            valueColumnName = "KEYVAL",
+            pkColumnValue = "account",
+            allocationSize = 1000)
     @Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="accountIdGen")
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "accountIdGen")
     @Column(name = "ACCOUNTID", nullable = false)
-    private Integer accountID;              /* accountID */
+    private Integer accountID; /* accountID */
 
     @Column(name = "LOGINCOUNT", nullable = false)
-    private int loginCount;                 /* loginCount */
+    private int loginCount; /* loginCount */
 
     @Column(name = "LOGOUTCOUNT", nullable = false)
-    private int logoutCount;                /* logoutCount */
+    private int logoutCount; /* logoutCount */
 
     @Column(name = "LASTLOGIN")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date lastLogin;                 /* lastLogin Date */
+    private Date lastLogin; /* lastLogin Date */
 
     @Column(name = "CREATIONDATE")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date creationDate;              /* creationDate */
+    private Date creationDate; /* creationDate */
 
-    @Column(name = "BALANCE", precision=12, scale=2)
-    private BigDecimal balance;             /* balance */
+    @Column(name = "BALANCE", precision = 12, scale = 2)
+    private BigDecimal balance; /* balance */
 
-     @Column(name = "OPENBALANCE", precision=12, scale=2)
-    private BigDecimal openBalance;         /* open balance */
+    @Column(name = "OPENBALANCE", precision = 12, scale = 2)
+    private BigDecimal openBalance; /* open balance */
 
-    @OneToMany(mappedBy = "account", fetch=FetchType.LAZY)
+    @OneToMany(mappedBy = "account", fetch = FetchType.LAZY)
     private Collection<OrderDataBean> orders;
 
-    @OneToMany(mappedBy = "account", fetch=FetchType.LAZY)
+    @OneToMany(mappedBy = "account", fetch = FetchType.LAZY)
     private Collection<HoldingDataBean> holdings;
 
-    @OneToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="PROFILE_USERID")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "PROFILE_USERID")
     private AccountProfileDataBean profile;
 
-//    @Version
-//    private Integer optLock;
+    //    @Version
+    //    private Integer optLock;
 
     /* Accessor methods for relationship fields are only included for the AccountProfile profileID */
     @Transient
     private String profileID;
 
-    public AccountDataBean() {
-    }
+    public AccountDataBean() {}
 
-    public AccountDataBean(Integer accountID,
+    public AccountDataBean(
+            Integer accountID,
             int loginCount,
             int logoutCount,
             Date lastLogin,
@@ -130,7 +143,8 @@ public class AccountDataBean implements Serializable {
         setProfileID(profileID);
     }
 
-    public AccountDataBean(int loginCount,
+    public AccountDataBean(
+            int loginCount,
             int logoutCount,
             Date lastLogin,
             Date creationDate,
@@ -147,15 +161,16 @@ public class AccountDataBean implements Serializable {
     }
 
     public static AccountDataBean getRandomInstance() {
-        return new AccountDataBean(TradeConfig.rndInt(100000), //accountID
-                TradeConfig.rndInt(10000), //loginCount
-                TradeConfig.rndInt(10000), //logoutCount
-                new java.util.Date(), //lastLogin
-                new java.util.Date(TradeConfig.rndInt(Integer.MAX_VALUE)), //creationDate
-                TradeConfig.rndBigDecimal(1000000.0f), //balance
-                TradeConfig.rndBigDecimal(1000000.0f), //openBalance
-                TradeConfig.rndUserID() //profileID
-        );
+        return new AccountDataBean(
+                TradeConfig.rndInt(100000), // accountID
+                TradeConfig.rndInt(10000), // loginCount
+                TradeConfig.rndInt(10000), // logoutCount
+                new java.util.Date(), // lastLogin
+                new java.util.Date(TradeConfig.rndInt(Integer.MAX_VALUE)), // creationDate
+                TradeConfig.rndBigDecimal(1000000.0f), // balance
+                TradeConfig.rndBigDecimal(1000000.0f), // openBalance
+                TradeConfig.rndUserID() // profileID
+                );
     }
 
     @Override
@@ -167,8 +182,7 @@ public class AccountDataBean implements Serializable {
                 + "\n\t\t creationDate:" + getCreationDate()
                 + "\n\t\t      balance:" + getBalance()
                 + "\n\t\t  openBalance:" + getOpenBalance()
-                + "\n\t\t    profileID:" + getProfileID()
-                ;
+                + "\n\t\t    profileID:" + getProfileID();
     }
 
     public String toHTML() {
@@ -179,8 +193,7 @@ public class AccountDataBean implements Serializable {
                 + "<LI> creationDate:" + getCreationDate() + "</LI>"
                 + "<LI>      balance:" + getBalance() + "</LI>"
                 + "<LI>  openBalance:" + getOpenBalance() + "</LI>"
-                + "<LI>    profileID:" + getProfileID() + "</LI>"
-                ;
+                + "<LI>    profileID:" + getProfileID() + "</LI>";
     }
 
     public void print() {
@@ -252,10 +265,10 @@ public class AccountDataBean implements Serializable {
     }
 
     /* Disabled for D185273
-     public String getUserID() {
-         return getProfileID();
-     }
-     */
+    public String getUserID() {
+        return getProfileID();
+    }
+    */
 
     public Collection<OrderDataBean> getOrders() {
         return orders;
@@ -284,11 +297,11 @@ public class AccountDataBean implements Serializable {
     public void login(String password) {
         AccountProfileDataBean profile = getProfile();
         if ((profile == null) || (!profile.getPassword().equals(password))) {
-            String error = "AccountBean:Login failure for account: " + getAccountID() +
-                    ((profile == null) ? "null AccountProfile" :
-                            "\n\tIncorrect password-->" + profile.getUserID() + ":" + profile.getPassword());
+            String error = "AccountBean:Login failure for account: " + getAccountID()
+                    + ((profile == null)
+                            ? "null AccountProfile"
+                            : "\n\tIncorrect password-->" + profile.getUserID() + ":" + profile.getPassword());
             throw new RuntimeException(error);
-
         }
 
         setLastLogin(new Timestamp(System.currentTimeMillis()));
@@ -312,8 +325,10 @@ public class AccountDataBean implements Serializable {
         if (!(object instanceof AccountDataBean)) {
             return false;
         }
-        AccountDataBean other = (AccountDataBean)object;
-        if (this.accountID != other.accountID && (this.accountID == null || !this.accountID.equals(other.accountID))) return false;
+        AccountDataBean other = (AccountDataBean) object;
+        if (this.accountID != other.accountID && (this.accountID == null || !this.accountID.equals(other.accountID))) {
+            return false;
+        }
         return true;
     }
 }

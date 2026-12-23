@@ -26,5 +26,4 @@ import jakarta.persistence.Entity;
  * is not loaded before a remote commit event names it.
  */
 @Entity
-public class RemoteCommitDog extends RemoteCommitAnimal {
-}
+public class RemoteCommitDog extends RemoteCommitAnimal {}

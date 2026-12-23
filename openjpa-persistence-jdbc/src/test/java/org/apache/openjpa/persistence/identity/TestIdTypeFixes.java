@@ -51,9 +51,7 @@ class TestIdTypeFixes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UUIDIdEntity.class,
-              DateTimeTypesEntity.class,
-              DROP_TABLES);
+        setUp(UUIDIdEntity.class, DateTimeTypesEntity.class, DROP_TABLES);
     }
 
     /**
@@ -97,8 +95,7 @@ class TestIdTypeFixes extends SingleEMFTestCase {
         entity.setLocalTime(LocalTime.of(10, 30, 45));
         entity.setLocalDateTime(LocalDateTime.of(2024, 6, 15, 10, 30, 45));
         entity.setOffsetTime(OffsetTime.of(10, 30, 45, 0, ZoneOffset.UTC));
-        entity.setOffsetDateTime(OffsetDateTime.of(2024, 6, 15, 10, 30, 45, 0,
-            ZoneOffset.UTC));
+        entity.setOffsetDateTime(OffsetDateTime.of(2024, 6, 15, 10, 30, 45, 0, ZoneOffset.UTC));
         entity.setInstantVal(Instant.parse("2024-06-15T10:30:45Z"));
         entity.setYearVal(Year.of(2024));
 
@@ -127,18 +124,21 @@ class TestIdTypeFixes extends SingleEMFTestCase {
         col.setType(Types.TIMESTAMP_WITH_TIMEZONE);
 
         // TIMESTAMP_WITH_TIMEZONE should be compatible with itself
-        assertTrue(col.isCompatible(Types.TIMESTAMP_WITH_TIMEZONE, null, 0, 0),
-            "TIMESTAMP_WITH_TIMEZONE should be compatible with itself");
+        assertTrue(
+                col.isCompatible(Types.TIMESTAMP_WITH_TIMEZONE, null, 0, 0),
+                "TIMESTAMP_WITH_TIMEZONE should be compatible with itself");
 
         // TIMESTAMP_WITH_TIMEZONE should be compatible with TIMESTAMP
-        assertTrue(col.isCompatible(Types.TIMESTAMP, null, 0, 0),
-            "TIMESTAMP_WITH_TIMEZONE should be compatible with TIMESTAMP");
+        assertTrue(
+                col.isCompatible(Types.TIMESTAMP, null, 0, 0),
+                "TIMESTAMP_WITH_TIMEZONE should be compatible with TIMESTAMP");
 
         // TIMESTAMP should be compatible with TIMESTAMP_WITH_TIMEZONE
         Column tsCol = new Column();
         tsCol.setType(Types.TIMESTAMP);
-        assertTrue(tsCol.isCompatible(Types.TIMESTAMP_WITH_TIMEZONE, null, 0, 0),
-            "TIMESTAMP should be compatible with TIMESTAMP_WITH_TIMEZONE");
+        assertTrue(
+                tsCol.isCompatible(Types.TIMESTAMP_WITH_TIMEZONE, null, 0, 0),
+                "TIMESTAMP should be compatible with TIMESTAMP_WITH_TIMEZONE");
     }
 
     /**
@@ -149,10 +149,10 @@ class TestIdTypeFixes extends SingleEMFTestCase {
         Column col = new Column();
         col.setType(Types.TIME_WITH_TIMEZONE);
 
-        assertTrue(col.isCompatible(Types.TIME_WITH_TIMEZONE, null, 0, 0),
-            "TIME_WITH_TIMEZONE should be compatible with itself");
-        assertTrue(col.isCompatible(Types.TIME, null, 0, 0),
-            "TIME_WITH_TIMEZONE should be compatible with TIME");
+        assertTrue(
+                col.isCompatible(Types.TIME_WITH_TIMEZONE, null, 0, 0),
+                "TIME_WITH_TIMEZONE should be compatible with itself");
+        assertTrue(col.isCompatible(Types.TIME, null, 0, 0), "TIME_WITH_TIMEZONE should be compatible with TIME");
     }
 
     /**
@@ -161,10 +161,8 @@ class TestIdTypeFixes extends SingleEMFTestCase {
      */
     @Test
     void schemasGetJDBCName() {
-        assertEquals("timestamp_with_timezone",
-            Schemas.getJDBCName(Types.TIMESTAMP_WITH_TIMEZONE));
-        assertEquals("time_with_timezone",
-            Schemas.getJDBCName(Types.TIME_WITH_TIMEZONE));
+        assertEquals("timestamp_with_timezone", Schemas.getJDBCName(Types.TIMESTAMP_WITH_TIMEZONE));
+        assertEquals("time_with_timezone", Schemas.getJDBCName(Types.TIME_WITH_TIMEZONE));
     }
 
     /**
@@ -173,10 +171,8 @@ class TestIdTypeFixes extends SingleEMFTestCase {
      */
     @Test
     void schemasGetJavaType() {
-        assertEquals(OffsetDateTime.class,
-            Schemas.getJavaType(Types.TIMESTAMP_WITH_TIMEZONE, 0, 0));
-        assertEquals(OffsetTime.class,
-            Schemas.getJavaType(Types.TIME_WITH_TIMEZONE, 0, 0));
+        assertEquals(OffsetDateTime.class, Schemas.getJavaType(Types.TIMESTAMP_WITH_TIMEZONE, 0, 0));
+        assertEquals(OffsetTime.class, Schemas.getJavaType(Types.TIME_WITH_TIMEZONE, 0, 0));
     }
 
     /**

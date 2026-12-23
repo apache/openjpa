@@ -33,8 +33,7 @@ public class Home {
     @Basic
     private int buildYear;
 
-    public Home() {
-    }
+    public Home() {}
 
     public Home(int year) {
         this.buildYear = year;
@@ -59,9 +58,8 @@ public class Home {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Home) {
-            Home home = (Home)obj;
-            return getBuildYear() == home.getBuildYear() &&
-              getId() == home.getId();
+            Home home = (Home) obj;
+            return getBuildYear() == home.getBuildYear() && getId() == home.getId();
         }
         return false;
     }

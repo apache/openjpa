@@ -35,8 +35,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestQueryExcludingSubclasses
-    extends SingleEMFTestCase {
+class TestQueryExcludingSubclasses extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -70,8 +69,7 @@ class TestQueryExcludingSubclasses
     @Test
     void query() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from ManyOneEntity e "
-            + "where e.name like 'e%' order by e.name asc");
+        Query q = em.createQuery("select e from ManyOneEntity e " + "where e.name like 'e%' order by e.name asc");
         List<ManyOneEntity> res = (List<ManyOneEntity>) q.getResultList();
         assertEquals(4, res.size());
         for (int i = 0; i < 2; i++) {
@@ -88,8 +86,7 @@ class TestQueryExcludingSubclasses
     @Test
     void queryExcludingSubclasses() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from ManyOneEntity e "
-            + "where e.name like 'e%' order by e.name asc");
+        Query q = em.createQuery("select e from ManyOneEntity e " + "where e.name like 'e%' order by e.name asc");
         ((OpenJPAQuery) q).setSubclasses(false);
         List<ManyOneEntity> res = (List<ManyOneEntity>) q.getResultList();
         assertEquals(2, res.size());

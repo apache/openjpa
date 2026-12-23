@@ -32,6 +32,7 @@ import jakarta.persistence.Id;
 @Entity
 public class City implements Serializable {
     private static final long serialVersionUID = 1L;
+
     @Id
     private String name;
 
@@ -42,5 +43,4 @@ public class City implements Serializable {
     public void setName(String name) {
         this.name = name;
     }
-
 }

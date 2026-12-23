@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -34,11 +33,13 @@ public class Store extends Party implements java.io.Serializable {
     private String StoreName;
     private String StoreDescription;
 
-    @ManyToOne( fetch = FetchType.LAZY,  cascade = CascadeType.ALL,
-            targetEntity=Site.class)
-    @JoinColumn(name = "Store.SiteId",
-            referencedColumnName="site.PartyId", nullable = false,
-            insertable = true, updatable = true)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, targetEntity = Site.class)
+    @JoinColumn(
+            name = "Store.SiteId",
+            referencedColumnName = "site.PartyId",
+            nullable = false,
+            insertable = true,
+            updatable = true)
     private Site site;
 
     private Long SiteId;
@@ -49,7 +50,6 @@ public class Store extends Party implements java.io.Serializable {
 
     public void setSite(Site s) {
         this.site = s;
-
     }
 
     public void setStoreName(String s) {
@@ -60,14 +60,13 @@ public class Store extends Party implements java.io.Serializable {
         return this.StoreName;
     }
 
-    public void setStoreDescription(String s){
+    public void setStoreDescription(String s) {
         this.StoreDescription = s;
     }
 
-    public String getStoreDescription(){
+    public String getStoreDescription() {
         return this.StoreDescription;
     }
-
 
     public void setSiteId(Long pid) {
         this.SiteId = pid;
@@ -76,5 +75,4 @@ public class Store extends Party implements java.io.Serializable {
     public Long getSiteId() {
         return this.SiteId;
     }
-
 }

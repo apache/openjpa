@@ -26,17 +26,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="CR_DEPT")
-
+@Table(name = "CR_DEPT")
 public class Department {
     @Id
     @GeneratedValue
-	private int deptNo;
-	private String name;
-	@OneToMany
-	private Set<Employee> employees;
+    private int deptNo;
+
+    private String name;
+
+    @OneToMany
+    private Set<Employee> employees;
 
     public int getDeptno() {
         return deptNo;
@@ -58,7 +58,7 @@ public class Department {
         return employees;
     }
 
-    public void setEmployees(Set<Employee> employees){
+    public void setEmployees(Set<Employee> employees) {
         this.employees = employees;
     }
 }

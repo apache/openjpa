@@ -39,10 +39,17 @@ class TestAutoApplyConverterContainersDataCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, ConvertAutoApplyHolder.class, ConvertAutoApplyChild.class,
-            AutoApplyStringConverter.class, AutoApplyIntegerConverter.class,
-            AutoApplyColorConverter.class,
-            "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
+        setUp(
+                DROP_TABLES,
+                ConvertAutoApplyHolder.class,
+                ConvertAutoApplyChild.class,
+                AutoApplyStringConverter.class,
+                AutoApplyIntegerConverter.class,
+                AutoApplyColorConverter.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
     }
 
     @Test

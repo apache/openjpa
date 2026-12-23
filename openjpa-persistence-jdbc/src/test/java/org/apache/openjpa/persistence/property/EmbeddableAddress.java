@@ -34,6 +34,7 @@ public class EmbeddableAddress implements IAddress {
     public String getLine1() {
         return line1;
     }
+
     @Override
     public void setLine1(String line1) {
         this.line1 = line1;
@@ -43,6 +44,7 @@ public class EmbeddableAddress implements IAddress {
     public String getLine2() {
         return line2;
     }
+
     @Override
     public void setLine2(String line2) {
         this.line2 = line2;
@@ -52,6 +54,7 @@ public class EmbeddableAddress implements IAddress {
     public String getCity() {
         return city;
     }
+
     @Override
     public void setCity(String city) {
         this.city = city;
@@ -61,6 +64,7 @@ public class EmbeddableAddress implements IAddress {
     public String getState() {
         return state;
     }
+
     @Override
     public void setState(String state) {
         this.state = state;
@@ -70,6 +74,7 @@ public class EmbeddableAddress implements IAddress {
     public String getZipCode() {
         return zipCode;
     }
+
     @Override
     public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
@@ -79,6 +84,7 @@ public class EmbeddableAddress implements IAddress {
     public String getCountry() {
         return country;
     }
+
     @Override
     public void setCountry(String country) {
         this.country = country;
@@ -86,12 +92,12 @@ public class EmbeddableAddress implements IAddress {
 
     @Override
     public String toString() {
-        return( "org.apache.openjpa.persistence.compatible.EmbeddableAddress: " +
-                " line1: " + getLine1() +
-                " line2: " + getLine2() +
-                " city: " + getCity() +
-                " state: " + getState() +
-                " zipCode: " + getZipCode() +
-                " country: " + getCountry() );
+        return ("org.apache.openjpa.persistence.compatible.EmbeddableAddress: " + " line1: "
+                + getLine1() + " line2: "
+                + getLine2() + " city: "
+                + getCity() + " state: "
+                + getState() + " zipCode: "
+                + getZipCode() + " country: "
+                + getCountry());
     }
 }

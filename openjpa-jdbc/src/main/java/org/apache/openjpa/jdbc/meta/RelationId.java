@@ -35,4 +35,3 @@ public interface RelationId {
      */
     Object toRelationDataStoreValue(OpenJPAStateManager sm, Column col);
 }
-

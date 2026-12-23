@@ -28,10 +28,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="META_ITEM")
+@Table(name = "META_ITEM")
 public class Item implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -86,9 +85,9 @@ public class Item implements Serializable {
      * @param title must not be null or empty.
      */
     public void setTitle(String title) {
-        if (title == null || title.trim().length() == 0)
-            throw new IllegalArgumentException(
-                "null or empty title not allowed");
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("null or empty title not allowed");
+        }
         this.title = title;
     }
 
@@ -108,8 +107,9 @@ public class Item implements Serializable {
      * @param artist must not be null.
      */
     public void setArtist(Artist artist) {
-        if (artist == null)
+        if (artist == null) {
             throw new IllegalArgumentException("null Artist for " + this);
+        }
 
         this.artist = artist;
     }

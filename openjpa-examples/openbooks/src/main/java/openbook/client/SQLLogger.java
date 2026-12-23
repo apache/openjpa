@@ -41,6 +41,7 @@ import jpa.tools.swing.GraphicOutputStream;
 public class SQLLogger extends AbstractJDBCListener {
     private PrintStream out = null;
     private static AttributeSet red, green, blue, magenta;
+
     static {
         StyleContext ctx = StyleContext.getDefaultStyleContext();
         red = ctx.addAttribute(SimpleAttributeSet.EMPTY, StyleConstants.Foreground, Color.RED);
@@ -59,8 +60,9 @@ public class SQLLogger extends AbstractJDBCListener {
 
     @Override
     public void beforeExecuteStatement(final JDBCEvent event) {
-        if (out == null)
+        if (out == null) {
             return;
+        }
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {

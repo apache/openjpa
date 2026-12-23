@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class ValuePath
-    extends CandidatePath {
+class ValuePath extends CandidatePath {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -45,11 +43,9 @@ class ValuePath
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         // evaluate with the value's value
-        return super.eval(_val.eval(candidate, orig, ctx, params), orig,
-            ctx, params);
+        return super.eval(_val.eval(candidate, orig, ctx, params), orig, ctx, params);
     }
 
     @Override
@@ -59,4 +55,3 @@ class ValuePath
         visitor.exit(this);
     }
 }
-

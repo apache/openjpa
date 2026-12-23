@@ -36,8 +36,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author David Ezzio
  */
-class TestDetachmentOneMany
-    extends SingleEMFTestCase {
+class TestDetachmentOneMany extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -49,10 +48,8 @@ class TestDetachmentOneMany
         long id = createParentAndChildren();
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAPersistence.cast(em).setAutoDetach(
-            AutoDetachType.NON_TRANSACTIONAL_READ);
-        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class,
-            id);
+        OpenJPAPersistence.cast(em).setAutoDetach(AutoDetachType.NON_TRANSACTIONAL_READ);
+        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class, id);
         assertNotNull(parent);
         assertFalse(em.contains(parent), "The parent was not detached");
         em.close();
@@ -63,10 +60,8 @@ class TestDetachmentOneMany
         long id = createParentAndChildren();
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAPersistence.cast(em).setAutoDetach(
-            AutoDetachType.NON_TRANSACTIONAL_READ);
-        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class,
-            id);
+        OpenJPAPersistence.cast(em).setAutoDetach(AutoDetachType.NON_TRANSACTIONAL_READ);
+        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class, id);
         assertNotNull(parent);
         assertEquals("parent", parent.getName());
         assertEquals(2, parent.getChildren().size());
@@ -86,14 +81,11 @@ class TestDetachmentOneMany
         long id = createParentAndChildren();
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAPersistence.cast(em).setAutoDetach(
-            AutoDetachType.NON_TRANSACTIONAL_READ);
-        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class,
-            id);
+        OpenJPAPersistence.cast(em).setAutoDetach(AutoDetachType.NON_TRANSACTIONAL_READ);
+        DetachmentOneManyParent parent = em.find(DetachmentOneManyParent.class, id);
         assertNotNull(parent);
         assertEquals(2, parent.getChildren().size());
-        assertEquals(parent,
-              parent.getChildren().get(0).getParent(), "ToOne relationship was not eagerly fetched");
+        assertEquals(parent, parent.getChildren().get(0).getParent(), "ToOne relationship was not eagerly fetched");
         em.close();
     }
 
@@ -118,10 +110,8 @@ class TestDetachmentOneMany
         DetachmentOneManyChild child1 = parent.getChildren().get(1);
         assertEquals("child0", child0.getName());
         assertEquals("child1", child1.getName());
-        assertEquals(parent,
-            child0.getParent(), "The first child has no relationship to the parent");
-        assertEquals(parent,
-            child1.getParent(), "The second child has no relationship to the parent");
+        assertEquals(parent, child0.getParent(), "The first child has no relationship to the parent");
+        assertEquals(parent, child1.getParent(), "The second child has no relationship to the parent");
         em.close();
         return id;
     }

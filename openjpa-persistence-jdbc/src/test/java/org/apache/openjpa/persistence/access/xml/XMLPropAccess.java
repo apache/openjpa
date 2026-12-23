@@ -53,9 +53,8 @@ public class XMLPropAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLPropAccess) {
-            XMLPropAccess pa = (XMLPropAccess)obj;
-            return getId() == pa.getId() &&
-                getStrProp().equals(pa.getStrProp());
+            XMLPropAccess pa = (XMLPropAccess) obj;
+            return getId() == pa.getId() && getStrProp().equals(pa.getStrProp());
         }
         return false;
     }

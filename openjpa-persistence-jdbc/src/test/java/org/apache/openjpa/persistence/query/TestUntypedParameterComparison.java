@@ -113,10 +113,10 @@ class TestUntypedParameterComparison extends SingleEMFTestCase {
         assertMatches(false, "SELECT s FROM simple s WHERE :a < :b", 10, 9);
         assertMatches(true, "SELECT s FROM simple s WHERE :a > :b", "b", "a");
         assertMatches(false, "SELECT s FROM simple s WHERE :a > :b", "a", "b");
-        assertMatches(true, "SELECT s FROM simple s WHERE :a <= :b",
-            LocalDate.of(2024, 3, 1), LocalDate.of(2024, 3, 1));
-        assertMatches(false, "SELECT s FROM simple s WHERE :a >= :b",
-            LocalDate.of(2024, 3, 1), LocalDate.of(2024, 3, 2));
+        assertMatches(
+                true, "SELECT s FROM simple s WHERE :a <= :b", LocalDate.of(2024, 3, 1), LocalDate.of(2024, 3, 1));
+        assertMatches(
+                false, "SELECT s FROM simple s WHERE :a >= :b", LocalDate.of(2024, 3, 1), LocalDate.of(2024, 3, 2));
     }
 
     @Test
@@ -244,8 +244,7 @@ class TestUntypedParameterComparison extends SingleEMFTestCase {
             query.setParameter(a, value);
             query.setParameter(b, first);
             query.setParameter(c, second);
-            assertEquals(expected ? 1 : 0,
-                query.getResultList().size(), value + " IN (" + first + ", " + second + ")");
+            assertEquals(expected ? 1 : 0, query.getResultList().size(), value + " IN (" + first + ", " + second + ")");
         }
     }
 
@@ -254,8 +253,7 @@ class TestUntypedParameterComparison extends SingleEMFTestCase {
             Query q = em.createQuery(jpql);
             q.setParameter("a", a);
             q.setParameter("b", b);
-            assertEquals(expected,
-                q.getSingleResult(), jpql + " with [" + a + ", " + b + "]");
+            assertEquals(expected, q.getSingleResult(), jpql + " with [" + a + ", " + b + "]");
         }
     }
 
@@ -265,8 +263,7 @@ class TestUntypedParameterComparison extends SingleEMFTestCase {
             for (int i = 0; i < values.length; i++) {
                 q.setParameter(String.valueOf((char) ('a' + i)), values[i]);
             }
-            assertEquals(expected ? 1 : 0,
-                q.getResultList().size(), jpql + " with " + Arrays.toString(values));
+            assertEquals(expected ? 1 : 0, q.getResultList().size(), jpql + " with " + Arrays.toString(values));
         }
     }
 }

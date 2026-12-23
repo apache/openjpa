@@ -29,7 +29,6 @@ import jakarta.persistence.criteria.Selection;
 
 import org.apache.openjpa.kernel.ObjectFactory;
 
-
 /**
  * A factory for tuples such that all instances created by a factory instance share the same TupleElements
  * to save memory consumption.
@@ -58,8 +57,9 @@ public class TupleFactory implements ObjectFactory<Tuple> {
 
     public TupleFactory(Selection<?>... elems) {
         List<TupleElement<?>> list = new ArrayList<>();
-        for (Selection<?> s : elems)
+        for (Selection<?> s : elems) {
             list.add(s);
+        }
         elements = Collections.unmodifiableList(list);
     }
 
@@ -75,18 +75,21 @@ public class TupleFactory implements ObjectFactory<Tuple> {
 
     public int getIndex(TupleElement<?> e) {
         int i = elements.indexOf(e);
-        if (i == -1)
+        if (i == -1) {
             throw new IllegalArgumentException("Index " + i + " does not exist");
+        }
         return i;
     }
 
     public int getIndex(String alias) {
-        if (alias == null)
+        if (alias == null) {
             throw new IllegalArgumentException("null alias");
+        }
         for (int i = 0; i < elements.size(); i++) {
             TupleElement<?> e = elements.get(i);
-            if (alias.equals(e.getAlias()))
+            if (alias.equals(e.getAlias())) {
                 return i;
+            }
         }
         throw new IllegalArgumentException(alias + " not found");
     }

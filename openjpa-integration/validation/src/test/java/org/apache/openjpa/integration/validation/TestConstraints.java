@@ -89,10 +89,8 @@ class TestConstraints extends AbstractPersistenceTestCase {
 
     @BeforeEach
     void setUp() throws Exception {
-        emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "ConstraintPU",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                "ConstraintPU", "org/apache/openjpa/integration/validation/persistence.xml");
     }
 
     @AfterEach
@@ -120,8 +118,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createValid();
@@ -170,10 +167,9 @@ class TestConstraints extends AbstractPersistenceTestCase {
 
         // Part 1 - Create an invalid entity
         // create our EMF w/ props
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "null-none-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "null-none-mode", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         // create EM
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -182,8 +178,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"), "ValidationMode");
             // create invalid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createInvalidNull();
@@ -201,10 +196,8 @@ class TestConstraints extends AbstractPersistenceTestCase {
 
         // Part 2 - Verify delete using default group does not cause Validation
         // create our EMF w/ validation mode=CALLBACK
-        emf = (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence
-            .createEntityManagerFactory(
-                "null-callback-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                "null-callback-mode", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         // create EM
         em = emf.createEntityManager();
@@ -213,8 +206,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("CALLBACK"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("CALLBACK"), "ValidationMode");
             // get the invalid entity to delete
             Query q = em.createQuery("DELETE FROM VNULL c WHERE c.id = 1");
             em.getTransaction().begin();
@@ -240,10 +232,9 @@ class TestConstraints extends AbstractPersistenceTestCase {
     void nullConstraintIgnored() {
         getLog().trace("testNullConstraintIgnored() started");
         // create our EMF w/ props
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "null-none-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "null-none-mode", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         // create EM
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -252,8 +243,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"), "ValidationMode");
             // create invalid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createInvalidNull();
@@ -285,8 +275,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createInvalidNull();
@@ -318,8 +307,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createInvalidNotNull();
@@ -351,8 +339,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintNull instance
             em.getTransaction().begin();
             ConstraintNull c = ConstraintNull.createValid();
@@ -383,8 +370,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintBoolean c = ConstraintBoolean.createInvalidTrue();
@@ -416,8 +402,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintBoolean c = ConstraintBoolean.createInvalidFalse();
@@ -449,8 +434,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintBoolean c = ConstraintBoolean.createValid();
@@ -481,8 +465,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDecimal c = ConstraintDecimal.createInvalidMin();
@@ -514,8 +497,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDecimal c = ConstraintDecimal.createInvalidMax();
@@ -547,8 +529,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDecimal c = ConstraintDecimal.createValid();
@@ -579,8 +560,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintNumber c = ConstraintNumber.createInvalidMin();
@@ -612,8 +592,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintNumber c = ConstraintNumber.createInvalidMax();
@@ -645,8 +624,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintNumber c = ConstraintNumber.createValid();
@@ -677,8 +655,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDigits c = ConstraintDigits.createInvalidTwoDigits();
@@ -710,8 +687,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDigits c = ConstraintDigits.createInvalidFiveDigits();
@@ -743,8 +719,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDigits c = ConstraintDigits.createValid();
@@ -775,8 +750,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintSize c = ConstraintSize.createInvalidString();
@@ -808,8 +782,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintSize c = ConstraintSize.createInvalidMap();
@@ -841,8 +814,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintSize c = ConstraintSize.createValid();
@@ -873,8 +845,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDates c = ConstraintDates.createInvalidFuture();
@@ -906,8 +877,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDates c = ConstraintDates.createInvalidPast();
@@ -939,8 +909,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintDates c = ConstraintDates.createValid();
@@ -971,8 +940,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintPattern c = ConstraintPattern.createInvalidString();
@@ -1004,8 +972,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintPattern c = ConstraintPattern.createInvalidZipcode();
@@ -1037,8 +1004,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create valid ConstraintBoolean instance
             em.getTransaction().begin();
             ConstraintPattern c = ConstraintPattern.createValid();
@@ -1066,20 +1032,18 @@ class TestConstraints extends AbstractPersistenceTestCase {
 
         // Part 1 - Create an invalid Address entity
         try {
-            OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                    "address-none-mode",
-                    "org/apache/openjpa/integration/validation/persistence.xml");
+            OpenJPAEntityManagerFactorySPI emf =
+                    (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                            "address-none-mode", "org/apache/openjpa/integration/validation/persistence.xml");
             assertNotNull(emf);
             // create EM
             OpenJPAEntityManager em = emf.createEntityManager();
             assertNotNull(em);
-            try{
+            try {
                 // verify Validation Mode
                 OpenJPAConfiguration conf = em.getConfiguration();
                 assertNotNull(conf);
-                assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"),
-                    "ValidationMode");
+                assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"), "ValidationMode");
                 // provide an invalid Address (every value is invalid)
                 em.getTransaction().begin();
                 a.setStreetAddress(null);
@@ -1111,8 +1075,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             // verify Validation Mode
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             // create invalid Person instance
             em.getTransaction().begin();
             // create a valid Person, minus the address
@@ -1120,7 +1083,7 @@ class TestConstraints extends AbstractPersistenceTestCase {
             p.setFirstName("Java");
             p.setLastName("Joe");
             // use invalid Address, which should cause CVEs due to @Valid
-            //a = em.getReference(Address.class, a.getId());
+            // a = em.getReference(Address.class, a.getId());
             assertNotNull(a);
             p.setHomeAddress(a);
             // persist, which should cause a CVE
@@ -1133,11 +1096,10 @@ class TestConstraints extends AbstractPersistenceTestCase {
             getLog().trace("Caught expected ConstraintViolationException = " + e);
             Set<ConstraintViolation<?>> cves = e.getConstraintViolations();
             assertNotNull(cves);
-            for (ConstraintViolation<?> cv: cves) {
+            for (ConstraintViolation<?> cv : cves) {
                 getLog().trace("CVE Contains ConstraintViolation = " + cv.getMessage());
             }
-            assertEquals(5,
-                cves.size(), "Wrong number of embedded ConstraintViolation failures");
+            assertEquals(5, cves.size(), "Wrong number of embedded ConstraintViolation failures");
             getLog().trace("testValidFailuresConstraint() Part 2 of 2 passed");
         } finally {
             closeEM(em);
@@ -1185,7 +1147,6 @@ class TestConstraints extends AbstractPersistenceTestCase {
             closeEM(em);
         }
     }
-
 
     /**
      * Internal convenience method for getting the OpenJPA logger

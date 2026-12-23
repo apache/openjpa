@@ -46,7 +46,7 @@ class TestPCEnhancerEnhancementContractVersion extends AbstractPersistenceTestCa
     }
 
     @Test
-    void downLevel(){
+    void downLevel() {
         assertTrue(PCEnhancer.checkEnhancementLevel(DummyPersistenceCapeable.class, log));
     }
 
@@ -56,11 +56,10 @@ class TestPCEnhancerEnhancementContractVersion extends AbstractPersistenceTestCa
         assertFalse(PCEnhancer.checkEnhancementLevel(Country.class, null));
         try {
             PCEnhancer.checkEnhancementLevel(Object.class, log);
-            fail("Should have got an IllegalArgumentException exception from " +
-            		"org.apache.openjpa.enhance.PCEnhancer.checkEnhancementLevel");
+            fail("Should have got an IllegalArgumentException exception from "
+                    + "org.apache.openjpa.enhance.PCEnhancer.checkEnhancementLevel");
         } catch (java.lang.IllegalStateException ile) {
             // expected
         }
     }
-
 }

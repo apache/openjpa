@@ -33,8 +33,7 @@ public class CacheObjectE {
 
     private String str = null;
 
-    public CacheObjectE() {
-    }
+    public CacheObjectE() {}
 
     public CacheObjectE(String s) {
         this.str = s;

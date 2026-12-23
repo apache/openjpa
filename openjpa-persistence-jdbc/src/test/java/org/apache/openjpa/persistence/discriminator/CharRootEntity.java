@@ -23,5 +23,4 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("R")
-public class CharRootEntity extends CharAbstractEntity {
-}
+public class CharRootEntity extends CharAbstractEntity {}

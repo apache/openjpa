@@ -30,8 +30,7 @@ public class BulkSubqueryEngine extends BulkSubqueryPart {
 
     private int power;
 
-    public BulkSubqueryEngine() {
-    }
+    public BulkSubqueryEngine() {}
 
     public BulkSubqueryEngine(long id, int quantity, int power) {
         super(id, quantity);

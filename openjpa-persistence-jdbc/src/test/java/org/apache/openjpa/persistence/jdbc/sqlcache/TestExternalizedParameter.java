@@ -118,24 +118,27 @@ public class TestExternalizedParameter {
     }
 
     public QueryExpressions[] getExpressions(Object result) {
-        if (!(result instanceof ResultList))
+        if (!(result instanceof ResultList)) {
             return null;
-        Object userObject = ((ResultList<?>)result).getUserObject();
-        if (userObject == null || !userObject.getClass().isArray() || ((Object[])userObject).length != 2)
+        }
+        Object userObject = ((ResultList<?>) result).getUserObject();
+        if (userObject == null || !userObject.getClass().isArray() || ((Object[]) userObject).length != 2) {
             return null;
-        Object executor = ((Object[])userObject)[1];
-        if (!(executor instanceof StoreQuery.Executor))
+        }
+        Object executor = ((Object[]) userObject)[1];
+        if (!(executor instanceof StoreQuery.Executor)) {
             return null;
-        return ((StoreQuery.Executor)executor).getQueryExpressions();
+        }
+        return ((StoreQuery.Executor) executor).getQueryExpressions();
     }
 
     boolean isUsingExternalizedParameter(QueryExpressions exp) {
         List<FieldMetaData> fmds = exp.getParameterizedFields();
         for (FieldMetaData fmd : fmds) {
-            if (fmd.isExternalized())
+            if (fmd.isExternalized()) {
                 return true;
+            }
         }
         return false;
     }
-
 }

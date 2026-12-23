@@ -43,12 +43,10 @@ public class ColumnIOPC {
     @Id
     private int id;
 
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ColumnIOPC rel;
 
-    public ColumnIOPC() {
-
-    }
+    public ColumnIOPC() {}
 
     public ColumnIOPC(int id) {
         this.id = id;

@@ -43,16 +43,13 @@ class TestSequenceGeneratorsParsing extends SingleEMFTestCase {
      */
     @Test
     void sequenceGeneratorsAnnotation() {
-        MetaDataRepository repos = emf.getConfiguration()
-            .getMetaDataRepositoryInstance();
+        MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         // Ensure the class metadata is resolved (which triggers annotation parsing)
         assertNotNull(repos.getMetaData(SeqGenEntity.class, null, true));
         // Check that the sequence metadata was registered during parsing.
         // Use getCachedSequenceMetaData to avoid instantiation (Derby
         // doesn't support native sequences).
-        SequenceMetaData seqMeta = repos.getCachedSequenceMetaData(
-            "TEST_SEQ_GEN");
-        assertNotNull(seqMeta, "@SequenceGenerators should be parsed and "
-            + "sequence metadata should be available");
+        SequenceMetaData seqMeta = repos.getCachedSequenceMetaData("TEST_SEQ_GEN");
+        assertNotNull(seqMeta, "@SequenceGenerators should be parsed and " + "sequence metadata should be available");
     }
 }

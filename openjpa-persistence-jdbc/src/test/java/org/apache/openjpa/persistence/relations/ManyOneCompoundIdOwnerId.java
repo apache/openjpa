@@ -28,80 +28,79 @@ import java.io.Serializable;
  * org.apache.openjpa.enhance.ApplicationIdTool
  */
 public class ManyOneCompoundIdOwnerId implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
 
     static {
-		// register persistent class in JVM
+        // register persistent class in JVM
         try {
-            Class.forName(
-             "org.apache.openjpa.persistence.relations.ManyOneCompoundIdOwner");
-        } catch (Exception e) {}
-	}
+            Class.forName("org.apache.openjpa.persistence.relations.ManyOneCompoundIdOwner");
+        } catch (Exception e) {
+        }
+    }
 
-	public long entityId;
-	public long longId;
+    public long entityId;
+    public long longId;
 
-	public ManyOneCompoundIdOwnerId() {
-	}
+    public ManyOneCompoundIdOwnerId() {}
 
-	public ManyOneCompoundIdOwnerId(String str) {
-		fromString(str);
-	}
+    public ManyOneCompoundIdOwnerId(String str) {
+        fromString(str);
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return entityId
-			+ "::" + longId;
-	}
+        return entityId + "::" + longId;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		int rs = 17;
-		rs = rs * 37 + (int) (entityId ^ (entityId >>> 32));
-		rs = rs * 37 + (int) (longId ^ (longId >>> 32));
-		return rs;
-	}
+        int rs = 17;
+        rs = rs * 37 + (int) (entityId ^ (entityId >>> 32));
+        rs = rs * 37 + (int) (longId ^ (longId >>> 32));
+        return rs;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		if(this == obj)
-			return true;
-		if(obj == null || obj.getClass() != getClass())
-			return false;
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || obj.getClass() != getClass()) {
+            return false;
+        }
 
-		ManyOneCompoundIdOwnerId other = (ManyOneCompoundIdOwnerId) obj;
-		return (entityId == other.entityId)
-			&& (longId == other.longId);
-	}
+        ManyOneCompoundIdOwnerId other = (ManyOneCompoundIdOwnerId) obj;
+        return (entityId == other.entityId) && (longId == other.longId);
+    }
 
-	private void fromString(String str) {
-		Tokenizer toke = new Tokenizer(str);
-		str = toke.nextToken();
-		entityId = Long.parseLong(str);
-		str = toke.nextToken();
-		longId = Long.parseLong(str);
-	}
+    private void fromString(String str) {
+        Tokenizer toke = new Tokenizer(str);
+        str = toke.nextToken();
+        entityId = Long.parseLong(str);
+        str = toke.nextToken();
+        longId = Long.parseLong(str);
+    }
 
-	protected static class Tokenizer {
-		private final String str;
-		private int last;
+    protected static class Tokenizer {
+        private final String str;
+        private int last;
 
-		public Tokenizer (String str) {
-			this.str = str;
-		}
+        public Tokenizer(String str) {
+            this.str = str;
+        }
 
-		public String nextToken () {
-			int next = str.indexOf("::", last);
-			String part;
-			if(next == -1) {
-				part = str.substring(last);
-				last = str.length();
-			} else {
-				part = str.substring(last, next);
-				last = next + 2;
-			}
-			return part;
-		}
-	}
+        public String nextToken() {
+            int next = str.indexOf("::", last);
+            String part;
+            if (next == -1) {
+                part = str.substring(last);
+                last = str.length();
+            } else {
+                part = str.substring(last, next);
+                last = next + 2;
+            }
+            return part;
+        }
+    }
 }

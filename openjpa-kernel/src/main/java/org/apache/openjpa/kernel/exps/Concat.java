@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Marc Prud'hommeaux
  */
-class Concat
-    extends Val {
+class Concat extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Val _args;
@@ -48,21 +46,21 @@ class Concat
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object str = _val.eval(candidate, orig, ctx, params);
         StringBuilder cat = new StringBuilder(str.toString());
 
         Object arg = _args.eval(candidate, orig, ctx, params);
         if (arg instanceof Object[]) {
-            for (int i = 0; i < ((Object[]) arg).length; i++)
+            for (int i = 0; i < ((Object[]) arg).length; i++) {
                 cat.append((((Object[]) arg)[i]).toString());
-        } else
+            }
+        } else {
             cat.append(arg.toString());
+        }
 
         return cat.toString();
     }
@@ -75,4 +73,3 @@ class Concat
         visitor.exit(this);
     }
 }
-

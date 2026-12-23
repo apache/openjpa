@@ -34,12 +34,15 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.util.CallbackException;
 
 class PersistenceListenerAdapter
-    implements LifecycleEventManager.ListenerAdapter, PersistListener,
-    PostPersistListener, LoadListener, UpdateListener, DeleteListener,
-    PostDeleteListener {
+        implements LifecycleEventManager.ListenerAdapter,
+                PersistListener,
+                PostPersistListener,
+                LoadListener,
+                UpdateListener,
+                DeleteListener,
+                PostDeleteListener {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PersistenceListenerAdapter.class);
+    private static final Localizer _loc = Localizer.forPackage(PersistenceListenerAdapter.class);
 
     private final LifecycleCallbacks[][] _callbacks;
 
@@ -50,10 +53,10 @@ class PersistenceListenerAdapter
     public PersistenceListenerAdapter(Collection<LifecycleCallbacks>[] calls) {
         _callbacks = new LifecycleCallbacks[LifecycleEvent.ALL_EVENTS.length][];
         for (int i = 0; i < LifecycleEvent.ALL_EVENTS.length; i++) {
-            if (calls[i] == null)
+            if (calls[i] == null) {
                 continue;
-            _callbacks[i] = calls[i].toArray
-                (new LifecycleCallbacks[calls[i].size()]);
+            }
+            _callbacks[i] = calls[i].toArray(new LifecycleCallbacks[calls[i].size()]);
         }
     }
 
@@ -64,20 +67,24 @@ class PersistenceListenerAdapter
 
     private void makeCallback(LifecycleEvent ev) {
         int eventType = ev.getType();
-        if (_callbacks[eventType] == null)
+        if (_callbacks[eventType] == null) {
             return;
+        }
         Object src = ev.getSource();
         for (LifecycleCallbacks callback : _callbacks[eventType]) {
             try {
                 callback.makeCallback(src, ev.getRelated(), eventType);
             } catch (Throwable t) {
-                if (t instanceof InvocationTargetException)
+                if (t instanceof InvocationTargetException) {
                     t = t.getCause();
-                if (t instanceof RuntimeException)
+                }
+                if (t instanceof RuntimeException) {
                     throw (RuntimeException) t;
+                }
 
-                throw new CallbackException(_loc.get("system-listener-err",
-                    src)).setCause(t).setFatal(true);
+                throw new CallbackException(_loc.get("system-listener-err", src))
+                        .setCause(t)
+                        .setFatal(true);
             }
         }
     }

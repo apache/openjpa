@@ -50,8 +50,7 @@ public class UnenhancedBulkDeleteFieldPerson {
     @Temporal(TemporalType.TIMESTAMP)
     private Date created = new Date(0L);
 
-    public UnenhancedBulkDeleteFieldPerson() {
-    }
+    public UnenhancedBulkDeleteFieldPerson() {}
 
     public UnenhancedBulkDeleteFieldPerson(String name, int age) {
         this.name = name;

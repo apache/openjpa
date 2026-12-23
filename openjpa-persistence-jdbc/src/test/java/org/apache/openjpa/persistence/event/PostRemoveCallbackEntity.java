@@ -58,9 +58,9 @@ public class PostRemoveCallbackEntity {
         if (postRemoveTime != 0) {
             throw new RuntimeException(".postRemove has been called more than once");
         }
-//        if (id == 0) {
-//            throw new RuntimeException(" must have an identity value assigned on PostRemove callback");
-//        }
+        //        if (id == 0) {
+        //            throw new RuntimeException(" must have an identity value assigned on PostRemove callback");
+        //        }
         postRemoveTime = System.nanoTime();
     }
 

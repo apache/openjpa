@@ -74,10 +74,10 @@ public class Compatibility {
 
     private boolean _useListAttributeForArrays = false;
     private boolean _metaFactoriesAreStrict = false;
-    private boolean _resetFlushFlagForCascadePersist = true;//OPENJPA-2051
+    private boolean _resetFlushFlagForCascadePersist = true; // OPENJPA-2051
     private boolean _singletonLifecycleEventManager = false;
     private boolean _filterPCRegistryClasses = false; // OPENJPA-2288
-    private boolean _returnNullOnEmptyAggregateResult = true;   // OPENJPA-1794
+    private boolean _returnNullOnEmptyAggregateResult = true; // OPENJPA-1794
     private boolean _cacheNonDefaultFetchPlanQueries = false; // OPENJPA-2414
     private boolean _specCompliantSchemaGeneration = false; // OPENJPA-2940
     private boolean _materializeQueryResultList = true; // OPENJPA-2989
@@ -241,14 +241,14 @@ public class Compatibility {
      */
     public void setCloseOnManagedCommit(boolean close) {
         _closeOnCommit = close;
-	}
+    }
 
     /**
      * Whether or not to perform a version check on instances being updated
      * in a datastore transaction. Version of OpenJPA prior to 0.4.1 always
      * forced a version check.
      */
-    public void setNonOptimisticVersionCheck(boolean nonOptimisticVersionCheck){
+    public void setNonOptimisticVersionCheck(boolean nonOptimisticVersionCheck) {
         _nonOptimisticVersionCheck = nonOptimisticVersionCheck;
     }
 
@@ -284,14 +284,15 @@ public class Compatibility {
      * @see #JPQL_EXTENDED
      */
     public void setJPQL(String jpql) {
-        if ("warn".equals(jpql))
+        if ("warn".equals(jpql)) {
             _jpql = JPQL_WARN;
-        else if ("strict".equals(jpql))
+        } else if ("strict".equals(jpql)) {
             _jpql = JPQL_STRICT;
-        else if ("extended".equals(jpql))
+        } else if ("extended".equals(jpql)) {
             _jpql = JPQL_EXTENDED;
-        else
+        } else {
             throw new IllegalArgumentException(jpql);
+        }
     }
 
     /**
@@ -300,7 +301,6 @@ public class Compatibility {
      *
      * @since 1.1.0
      */
-
     public boolean getStoreMapCollectionInEntityAsBlob() {
         return _storeMapCollectionInEntityAsBlob;
     }
@@ -497,7 +497,6 @@ public class Compatibility {
         _useSpecDefaultMapKeyColumnName = useSpecName;
     }
 
-
     /**
      * Whether OpenJPA allows private, non-transient properties to be
      * persistent.  Prior to OpenJPA 2.0, if property access was used,
@@ -541,7 +540,6 @@ public class Compatibility {
     public void setAbstractMappingUniDirectional(boolean isAbstractMappingUniDirectional) {
         _isAbstractMappingUniDirectional = isAbstractMappingUniDirectional;
     }
-
 
     /**
      * Whether OpenJPA allows bi-directional relationship in the MappedSuperclass.
@@ -613,7 +611,7 @@ public class Compatibility {
      *
      * @since 2.1.1
      */
-    public boolean getCheckDatabaseForCascadePersistToDetachedEntity(){
+    public boolean getCheckDatabaseForCascadePersistToDetachedEntity() {
         return _checkDatabaseForCascadePersistToDetachedEntity;
     }
 
@@ -624,7 +622,7 @@ public class Compatibility {
      *
      * @since 2.1.1
      */
-    public void setCheckDatabaseForCascadePersistToDetachedEntity(boolean b){
+    public void setCheckDatabaseForCascadePersistToDetachedEntity(boolean b) {
         _checkDatabaseForCascadePersistToDetachedEntity = b;
     }
 
@@ -692,7 +690,7 @@ public class Compatibility {
      * @param useListAttribute
      *            whether OpenJPA will use ListAttributes for all arrays.
      */
-    public void setUseListAttributeForArrays(boolean useListAttribute ) {
+    public void setUseListAttributeForArrays(boolean useListAttribute) {
         _useListAttributeForArrays = useListAttribute;
     }
 
@@ -731,7 +729,7 @@ public class Compatibility {
      *
      * @since 2.0.x
      */
-    public boolean getResetFlushFlagForCascadePersist(){
+    public boolean getResetFlushFlagForCascadePersist() {
         return _resetFlushFlagForCascadePersist;
     }
 
@@ -745,7 +743,7 @@ public class Compatibility {
      *
      * @since 2.0.x
      */
-    public void setResetFlushFlagForCascadePersist(boolean b){
+    public void setResetFlushFlagForCascadePersist(boolean b) {
         _resetFlushFlagForCascadePersist = b;
     }
 
@@ -758,9 +756,9 @@ public class Compatibility {
 
     /**
      * This property set whether each EntityManager has its own life cycle event manager.
-       By default, each EntityManager only fires events to the registered listeners to the entities
-       it manages. If the life cycle event manager is a singleton, events will be fired to listeners
-       registered to all instances of EntityManager in the same persistence unit.
+     * By default, each EntityManager only fires events to the registered listeners to the entities
+     * it manages. If the life cycle event manager is a singleton, events will be fired to listeners
+     * registered to all instances of EntityManager in the same persistence unit.
      */
     public void setSingletonLifecycleEventManager(boolean singleton) {
         _singletonLifecycleEventManager = singleton;
@@ -769,7 +767,7 @@ public class Compatibility {
     /**
      * Whether the metadata processor should filter classes dispatched by the PCRegistry listener system.
      **/
-    public boolean  getFilterPCRegistryClasses() {
+    public boolean getFilterPCRegistryClasses() {
         return _filterPCRegistryClasses;
     }
 
@@ -817,7 +815,7 @@ public class Compatibility {
     /**
      * Whether the SQL generated for queries executed with a modified fetch plan are cached.
      */
-    public boolean  getCacheNonDefaultFetchPlanQueries() {
+    public boolean getCacheNonDefaultFetchPlanQueries() {
         return _cacheNonDefaultFetchPlanQueries;
     }
 
@@ -1296,7 +1294,7 @@ public class Compatibility {
     public void setAutoApplyToPrimitivesAndCollections(boolean b) {
         _autoApplyToPrimitivesAndCollections = b;
     }
-  
+
     /**
      * Whether named entity graphs, as returned by <code>getEntityGraph</code>,
      * throw <code>IllegalStateException</code> when they are modified, as the

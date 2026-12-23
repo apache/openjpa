@@ -54,24 +54,33 @@ public class SQLFormatter {
     private String wrapIndent = "        ";
     private String clauseIndent = "    ";
 
-    private static final String[] selectSeparators = new String[]{
-        "FROM ", "WHERE ", "ORDER BY ", // ### is this order correct?
-        "GROUP BY ", "HAVING ", };
+    private static final String[] selectSeparators = new String[] {
+        "FROM ",
+        "WHERE ",
+        "ORDER BY ", // ### is this order correct?
+        "GROUP BY ",
+        "HAVING ",
+    };
 
-    private static final String[] insertSeparators = new String[]{
-        "VALUES ", };
+    private static final String[] insertSeparators = new String[] {
+        "VALUES ",
+    };
 
-    private static final String[] updateSeparators = new String[]{
-        "SET ", "WHERE ", };
+    private static final String[] updateSeparators = new String[] {
+        "SET ", "WHERE ",
+    };
 
-    private static final String[] deleteSeparators = new String[]{
-        "WHERE ", };
+    private static final String[] deleteSeparators = new String[] {
+        "WHERE ",
+    };
 
-    private static final String[] createTableSeparators = new String[]{
-        "( ", };
+    private static final String[] createTableSeparators = new String[] {
+        "( ",
+    };
 
-    private static final String[] createIndexSeparators = new String[]{
-        "ON ", "( ", };
+    private static final String[] createIndexSeparators = new String[] {
+        "ON ", "( ",
+    };
 
     public void setNewline(String val) {
         newline = val;
@@ -143,19 +152,21 @@ public class SQLFormatter {
             while (sql.length() > 0) {
                 String line = null;
 
-                int index = Math.max(sql.toString().indexOf(";\n"),
-                    sql.toString().indexOf(";\r"));
-                if (index == -1)
+                int index =
+                        Math.max(sql.toString().indexOf(";\n"), sql.toString().indexOf(";\r"));
+                if (index == -1) {
                     line = sql.toString();
-                else
+                } else {
                     line = sql.substring(0, index + 2);
+                }
 
                 // remove the current line from the sql buffer
                 sql.delete(0, line.length());
 
                 buf.append(prettyPrintLine(line));
-                for (int i = 0; i < 1 + (getDoubleSpace() ? 1 : 0); i++)
+                for (int i = 0; i < 1 + (getDoubleSpace() ? 1 : 0); i++) {
                     buf.append(J2DoPrivHelper.getLineSeparator());
+                }
             }
 
             return buf.toString();
@@ -167,20 +178,21 @@ public class SQLFormatter {
         String lowerCaseSql = sql.toLowerCase(Locale.ROOT);
 
         String[] separators;
-        if (lowerCaseSql.startsWith("select"))
+        if (lowerCaseSql.startsWith("select")) {
             separators = selectSeparators;
-        else if (lowerCaseSql.startsWith("insert"))
+        } else if (lowerCaseSql.startsWith("insert")) {
             separators = insertSeparators;
-        else if (lowerCaseSql.startsWith("update"))
+        } else if (lowerCaseSql.startsWith("update")) {
             separators = updateSeparators;
-        else if (lowerCaseSql.startsWith("delete"))
+        } else if (lowerCaseSql.startsWith("delete")) {
             separators = deleteSeparators;
-        else if (lowerCaseSql.startsWith("create table"))
+        } else if (lowerCaseSql.startsWith("create table")) {
             separators = createTableSeparators;
-        else if (lowerCaseSql.startsWith("create index"))
+        } else if (lowerCaseSql.startsWith("create index")) {
             separators = createIndexSeparators;
-        else
+        } else {
             separators = new String[0];
+        }
 
         int start = 0;
         int end = -1;
@@ -188,10 +200,10 @@ public class SQLFormatter {
         List<StringBuilder> clauses = new ArrayList<>();
         clauses.add(new StringBuilder());
         for (String separator : separators) {
-            end = lowerCaseSql.indexOf(" " + separator.toLowerCase(Locale.ROOT),
-                    start);
-            if (end == -1)
+            end = lowerCaseSql.indexOf(" " + separator.toLowerCase(Locale.ROOT), start);
+            if (end == -1) {
                 break;
+            }
 
             clause = clauses.get(clauses.size() - 1);
             clause.append(sql.substring(start, end));
@@ -208,10 +220,11 @@ public class SQLFormatter {
         clause.append(sql.substring(start));
 
         StringBuilder pp = new StringBuilder(sql.length());
-        for (Iterator<StringBuilder> iter = clauses.iterator(); iter.hasNext();){
+        for (Iterator<StringBuilder> iter = clauses.iterator(); iter.hasNext(); ) {
             pp.append(wrapLine(iter.next().toString()));
-            if (iter.hasNext())
+            if (iter.hasNext()) {
                 pp.append(newline);
+            }
         }
 
         return pp.toString();
@@ -221,8 +234,7 @@ public class SQLFormatter {
         StringBuilder lines = new StringBuilder(line.length());
 
         // ensure that any leading whitespace is preserved.
-        for (int i = 0; i < line.length() &&
-            (line.charAt(i) == ' ' || line.charAt(i) == '\t'); i++) {
+        for (int i = 0; i < line.length() && (line.charAt(i) == ' ' || line.charAt(i) == '\t'); i++) {
             lines.append(line.charAt(i));
         }
 
@@ -249,8 +261,9 @@ public class SQLFormatter {
             // newline and move on.
             if (elem.length() >= lineLength) {
                 lines.append(elem);
-                if (tok.hasMoreTokens())
+                if (tok.hasMoreTokens()) {
                     lines.append(newline);
+                }
                 lines.append(wrapIndent);
                 length = wrapIndent.length();
                 continue;
@@ -264,7 +277,7 @@ public class SQLFormatter {
         return lines.toString();
     }
 
-    public static void main(String [] args) {
+    public static void main(String[] args) {
         SQLFormatter formatter = new SQLFormatter();
         for (String arg : args) {
             // START - ALLOW PRINT STATEMENTS

@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.relations;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,36 +31,36 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToMany;
 
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name="TYPE")
-public class EntityAInverseEager  {
-	@GeneratedValue
-	@Id private int id;
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "TYPE")
+public class EntityAInverseEager {
+    @GeneratedValue
+    @Id
+    private int id;
 
     private String name;
 
-	@OneToMany(fetch=FetchType.EAGER, mappedBy="entityA")
-    private List<EntityBInverseEager> listB =
-        new ArrayList<>();
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "entityA")
+    private List<EntityBInverseEager> listB = new ArrayList<>();
 
-	public EntityAInverseEager() {}
+    public EntityAInverseEager() {}
 
-	public EntityAInverseEager(String name) {
-	    this.name = name;
-	}
+    public EntityAInverseEager(String name) {
+        this.name = name;
+    }
 
-	public List<EntityBInverseEager> getListB() {
-		return listB;
-	}
+    public List<EntityBInverseEager> getListB() {
+        return listB;
+    }
 
-	public List addB(EntityBInverseEager entityB) {
-		listB.add(entityB);
-		return listB;
-	}
+    public List addB(EntityBInverseEager entityB) {
+        listB.add(entityB);
+        return listB;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
     public String getName() {
         return name;

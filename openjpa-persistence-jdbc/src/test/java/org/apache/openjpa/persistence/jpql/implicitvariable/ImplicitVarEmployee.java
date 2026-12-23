@@ -42,11 +42,10 @@ public class ImplicitVarEmployee {
     @Embedded
     private ImplicitVarAddress address;
 
-    public ImplicitVarEmployee() {
-    }
+    public ImplicitVarEmployee() {}
 
-    public ImplicitVarEmployee(int id, String name, int salary,
-        ImplicitVarDepartment department, ImplicitVarAddress address) {
+    public ImplicitVarEmployee(
+            int id, String name, int salary, ImplicitVarDepartment department, ImplicitVarAddress address) {
         this.id = id;
         this.name = name;
         this.salary = salary;

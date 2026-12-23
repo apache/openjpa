@@ -33,30 +33,88 @@ import java.util.Set;
  */
 public class ReservedWords {
     public static final Set<String> KEYWORDS = new HashSet<>();
+
     static {
         KEYWORDS.addAll(Arrays.asList(
-            "ABS", "ALL", "AND", "ANY", "AS", "ASC", "AVG",
-            "BETWEEN", "BIT_LENGTH", "BOTH", "BY",
-            "CASE", "CHAR_LENGTH", "CHARACTER_LENGTH", "CLASS", "COALESCE", "CONCAT", "COUNT",
-            "CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP",
-            "DELETE", "DESC", "DISTINCT",
-            "ELSE", "EMPTY", "END", "ENTRY", "ESCAPE", "EXISTS",
-            "FALSE", "FETCH", "FROM",
-            "GROUP",
-            "HAVING",
-            "IN", "INDEX", "INNER", "IS",
-            "JOIN",
-            "KEY",
-            "LEADING", "LEFT", "LENGTH", "LIKE", "LOCATE", "LOWER",
-            "MAX", "MEMBER", "MIN", "MOD",
-            "NEW", "NOT", "NULL", "NULLIF",
-            "OBJECT", "OF", "OR", "ORDER", "OUTER",
-            "POSITION",
-            "SELECT", "SET", "SIZE", "SOME", "SQRT", "SUBSTRING", "SUM",
-            "THEN", "TRAILING", "TRIM", "TRUE", "TYPE",
-            "UNKNOWN[50]", "UPDATE", "UPPER",
-            "VALUE",
-            "WHEN", "WHERE"));
+                "ABS",
+                "ALL",
+                "AND",
+                "ANY",
+                "AS",
+                "ASC",
+                "AVG",
+                "BETWEEN",
+                "BIT_LENGTH",
+                "BOTH",
+                "BY",
+                "CASE",
+                "CHAR_LENGTH",
+                "CHARACTER_LENGTH",
+                "CLASS",
+                "COALESCE",
+                "CONCAT",
+                "COUNT",
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DELETE",
+                "DESC",
+                "DISTINCT",
+                "ELSE",
+                "EMPTY",
+                "END",
+                "ENTRY",
+                "ESCAPE",
+                "EXISTS",
+                "FALSE",
+                "FETCH",
+                "FROM",
+                "GROUP",
+                "HAVING",
+                "IN",
+                "INDEX",
+                "INNER",
+                "IS",
+                "JOIN",
+                "KEY",
+                "LEADING",
+                "LEFT",
+                "LENGTH",
+                "LIKE",
+                "LOCATE",
+                "LOWER",
+                "MAX",
+                "MEMBER",
+                "MIN",
+                "MOD",
+                "NEW",
+                "NOT",
+                "NULL",
+                "NULLIF",
+                "OBJECT",
+                "OF",
+                "OR",
+                "ORDER",
+                "OUTER",
+                "POSITION",
+                "SELECT",
+                "SET",
+                "SIZE",
+                "SOME",
+                "SQRT",
+                "SUBSTRING",
+                "SUM",
+                "THEN",
+                "TRAILING",
+                "TRIM",
+                "TRUE",
+                "TYPE",
+                "UNKNOWN[50]",
+                "UPDATE",
+                "UPPER",
+                "VALUE",
+                "WHEN",
+                "WHERE"));
     }
 
     /**
@@ -72,14 +130,17 @@ public class ReservedWords {
      * @return null if no character in the given name is a special character.
      */
     public static Character hasSpecialCharacter(String name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         char[] chars = name.toCharArray();
-        if (!Character.isJavaIdentifierStart(chars[0]))
-                return chars[0];
+        if (!Character.isJavaIdentifierStart(chars[0])) {
+            return chars[0];
+        }
         for (int i = 1; i < chars.length; i++) {
-            if (!Character.isJavaIdentifierPart(chars[i]))
-                    return chars[i];
+            if (!Character.isJavaIdentifierPart(chars[i])) {
+                return chars[i];
+            }
         }
         return null;
     }

@@ -34,11 +34,11 @@ import java.util.ResourceBundle;
 class StreamResourceBundleProvider implements ResourceBundleProvider {
 
     @Override
-    public ResourceBundle findResource(String name, Locale locale,
-        ClassLoader loader) {
+    public ResourceBundle findResource(String name, Locale locale, ClassLoader loader) {
         String rsrc = name.replace('.', '/') + ".properties";
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         InputStream in = loader.getResourceAsStream(rsrc);
         if (in != null) {

@@ -45,35 +45,34 @@ import org.apache.openjpa.util.InvalidStateException;
  *
  * @author Abe White
  */
-public class LRSProxyCollection
-    extends AbstractLRSProxyCollection {
+public class LRSProxyCollection extends AbstractLRSProxyCollection {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (LRSProxyCollection.class);
+    private static final Localizer _loc = Localizer.forPackage(LRSProxyCollection.class);
 
     private final LRSCollectionFieldStrategy _strat;
 
     public LRSProxyCollection(LRSCollectionFieldStrategy strat) {
-        super(strat.getFieldMapping().getElement().getDeclaredType(),
-            strat.getFieldMapping().getOrderColumn() != null);
+        super(
+                strat.getFieldMapping().getElement().getDeclaredType(),
+                strat.getFieldMapping().getOrderColumn() != null);
         _strat = strat;
     }
 
     @Override
     protected int count() {
-        final ClassMapping[] elems = _strat.getIndependentElementMappings
-            (false);
+        final ClassMapping[] elems = _strat.getIndependentElementMappings(false);
         final OpenJPAStateManager sm = assertOwner();
         final JDBCStore store = getStore();
-        Union union = store.getSQLFactory().newUnion
-            (Math.max(1, elems.length));
+        Union union = store.getSQLFactory().newUnion(Math.max(1, elems.length));
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
                 ClassMapping elem = (elems.length == 0) ? null : elems[idx];
-                sel.whereForeignKey(_strat.getJoinForeignKey(elem),
-                    sm.getObjectId(), _strat.getFieldMapping().
-                    getDefiningMapping(), store);
+                sel.whereForeignKey(
+                        _strat.getJoinForeignKey(elem),
+                        sm.getObjectId(),
+                        _strat.getFieldMapping().getDefiningMapping(),
+                        store);
             }
         });
 
@@ -86,35 +85,35 @@ public class LRSProxyCollection
 
     @Override
     protected boolean has(final Object obj) {
-        final ClassMapping[] elems = _strat.getIndependentElementMappings
-            (false);
+        final ClassMapping[] elems = _strat.getIndependentElementMappings(false);
         final OpenJPAStateManager sm = assertOwner();
         final JDBCStore store = getStore();
-        Union union = store.getSQLFactory().newUnion
-            (Math.max(1, elems.length));
+        Union union = store.getSQLFactory().newUnion(Math.max(1, elems.length));
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
                 ClassMapping elem = (elems.length == 0) ? null : elems[idx];
-                sel.whereForeignKey(_strat.getJoinForeignKey(elem),
-                    sm.getObjectId(), _strat.getFieldMapping().
-                    getDefiningMapping(), store);
+                sel.whereForeignKey(
+                        _strat.getJoinForeignKey(elem),
+                        sm.getObjectId(),
+                        _strat.getFieldMapping().getDefiningMapping(),
+                        store);
 
                 Object val = _strat.toDataStoreValue(obj, store);
                 Column[] cols = _strat.getElementColumns(elem);
                 Object[] vals = (cols.length == 1) ? null : (Object[]) val;
                 SQLBuffer sql = new SQLBuffer(store.getDBDictionary());
                 for (int i = 0; i < cols.length; i++) {
-                    if (i > 0)
+                    if (i > 0) {
                         sql.append(" AND ");
+                    }
 
                     sql.append(sel.getColumnAlias(cols[i]));
-                    if (vals == null)
-                        sql.append((val == null) ? " IS " : " = ").
-                            appendValue(val, cols[i]);
-                    else
-                        sql.append((vals[i] == null) ? " IS " : " = ").
-                            appendValue(vals[i], cols[i]);
+                    if (vals == null) {
+                        sql.append((val == null) ? " IS " : " = ").appendValue(val, cols[i]);
+                    } else {
+                        sql.append((vals[i] == null) ? " IS " : " = ").appendValue(vals[i], cols[i]);
+                    }
                 }
                 sel.where(sql);
             }
@@ -136,27 +135,23 @@ public class LRSProxyCollection
         final Joins[] resJoins = new Joins[Math.max(1, elems.length)];
         final FieldMapping fm = _strat.getFieldMapping();
 
-        Union union = store.getSQLFactory().newUnion
-            (Math.max(1, elems.length));
-        if (fetch.getSubclassFetchMode(fm.getElementMapping().
-            getTypeMapping()) != EagerFetchModes.EAGER_JOIN)
+        Union union = store.getSQLFactory().newUnion(Math.max(1, elems.length));
+        if (fetch.getSubclassFetchMode(fm.getElementMapping().getTypeMapping()) != EagerFetchModes.EAGER_JOIN) {
             union.abortUnion();
+        }
         union.setLRS(true);
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
                 ClassMapping elem = (elems.length == 0) ? null : elems[idx];
-                sel.whereForeignKey(_strat.getJoinForeignKey(elem),
-                    sm.getObjectId(), fm.getDefiningMapping(), store);
+                sel.whereForeignKey(_strat.getJoinForeignKey(elem), sm.getObjectId(), fm.getDefiningMapping(), store);
 
                 // order before select in case we're faking union with
                 // multiple selects; order vals used to merge results
                 fm.orderLocal(sel, elem, null);
-                resJoins[idx] = _strat.joinElementRelation(sel.newJoins(),
-                    elem);
+                resJoins[idx] = _strat.joinElementRelation(sel.newJoins(), elem);
                 fm.orderRelation(sel, elem, resJoins[idx]);
-                _strat.selectElement(sel, elem, store, fetch, EagerFetchModes.EAGER_JOIN,
-                    resJoins[idx]);
+                _strat.selectElement(sel, elem, store, fetch, EagerFetchModes.EAGER_JOIN, resJoins[idx]);
             }
         });
 
@@ -170,22 +165,20 @@ public class LRSProxyCollection
 
     private OpenJPAStateManager assertOwner() {
         OpenJPAStateManager sm = getOwner();
-        if (sm == null)
-            throw new InvalidStateException(_loc.get("lrs-no-owner",
-                _strat.getFieldMapping()));
+        if (sm == null) {
+            throw new InvalidStateException(_loc.get("lrs-no-owner", _strat.getFieldMapping()));
+        }
         return sm;
     }
 
     private JDBCStore getStore() {
-        return (JDBCStore) getOwner().getContext().getStoreManager().
-            getInnermostDelegate();
+        return (JDBCStore) getOwner().getContext().getStoreManager().getInnermostDelegate();
     }
 
     /**
      * Closeable iterator built around a JDBC result.
      */
-    private class ResultIterator
-        implements Iterator, Closeable {
+    private class ResultIterator implements Iterator, Closeable {
 
         private final OpenJPAStateManager _sm;
         private final JDBCStore _store;
@@ -194,8 +187,8 @@ public class LRSProxyCollection
         private final Joins[] _joins;
         private Boolean _next = null;
 
-        public ResultIterator(OpenJPAStateManager sm, JDBCStore store,
-            JDBCFetchConfiguration fetch, Result res, Joins[] joins) {
+        public ResultIterator(
+                OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins[] joins) {
             _sm = sm;
             _store = store;
             _fetch = fetch;
@@ -217,12 +210,12 @@ public class LRSProxyCollection
 
         @Override
         public Object next() {
-            if (!hasNext())
+            if (!hasNext()) {
                 throw new NoSuchElementException();
+            }
             try {
                 _next = null;
-                return _strat.loadElement(_sm, _store, _fetch, _res,
-                    _joins[_res.indexOf()]);
+                return _strat.loadElement(_sm, _store, _fetch, _res, _joins[_res.indexOf()]);
             } catch (SQLException se) {
                 throw SQLExceptions.getStore(se, _store.getDBDictionary());
             }
@@ -240,4 +233,3 @@ public class LRSProxyCollection
         }
     }
 }
-

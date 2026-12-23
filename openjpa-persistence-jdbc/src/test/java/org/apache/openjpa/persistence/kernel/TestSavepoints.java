@@ -81,8 +81,8 @@ public class TestSavepoints extends BaseKernelTest {
         startTx(pm);
         pc.setStringField("orig");
         pc.setIntField(-11);
-        //FIXME jthomas - setDateField
-        //pc.setDateField(randomDate());
+        // FIXME jthomas - setDateField
+        // pc.setDateField(randomDate());
         pm.persist(pc);
         Object oid = pm.getObjectId(pc);
 
@@ -95,31 +95,31 @@ public class TestSavepoints extends BaseKernelTest {
         for (int i = 0; i < before; i++) {
             pc.setStringField("before" + i);
             pc.setIntField(i);
-            //FIXME jthomas - setDateField
-            //pc.setDateField(randomDate());
+            // FIXME jthomas - setDateField
+            // pc.setDateField(randomDate());
             pm.setSavepoint("before" + i);
         }
 
         pc.setStringField("value");
         pc.setIntField(333);
-        //FIXME jthomas - setDateField
-        //pc.setDateField(randomDate());
-        //Date date = (Date) pc.getDateField().clone();
+        // FIXME jthomas - setDateField
+        // pc.setDateField(randomDate());
+        // Date date = (Date) pc.getDateField().clone();
         pm.setSavepoint("test");
 
         for (int i = 0; i < after; i++) {
             pc.setStringField("after" + i);
             pc.setIntField(i * 10);
-            //FIXME jthomas - setDateField
-            //pc.setDateField(randomDate());
+            // FIXME jthomas - setDateField
+            // pc.setDateField(randomDate());
             pm.setSavepoint("after" + i);
         }
 
         pm.rollbackToSavepoint("test");
         assertEquals("value", pc.getStringField());
         assertEquals(333, pc.getIntField());
-        //FIXME jthomas - setDateField
-        //assertEquals(date, pc.getDateField());
+        // FIXME jthomas - setDateField
+        // assertEquals(date, pc.getDateField());
         endTx(pm);
         endEm(pm);
 
@@ -127,8 +127,8 @@ public class TestSavepoints extends BaseKernelTest {
         pc = pm.find(ModRuntimeTest1.class, oid);
         assertEquals("value", pc.getStringField());
         assertEquals(333, pc.getIntField());
-        //FIXME jthomas - setDateField
-        //assertEquals(date, pc.getDateField());
+        // FIXME jthomas - setDateField
+        // assertEquals(date, pc.getDateField());
         endEm(pm);
     }
 
@@ -208,7 +208,7 @@ public class TestSavepoints extends BaseKernelTest {
 
         for (int i = 0; i < before; i++) {
             pm.persist(new ModRuntimeTest1("s" + i, i));
-            //pm.setSavepoint("before" + i);
+            // pm.setSavepoint("before" + i);
         }
         pm.setSavepoint("test");
 
@@ -251,8 +251,9 @@ public class TestSavepoints extends BaseKernelTest {
         startTx(pm);
         ModRuntimeTest1 pc = new ModRuntimeTest1();
         pc.setStringField("orig");
-        if (!nullRel)
+        if (!nullRel) {
             pc.setSelfOneOne(new ModRuntimeTest1("one", 1));
+        }
         pm.persist(pc);
         Object oid = pm.getObjectId(pc);
         endTx(pm);
@@ -280,14 +281,14 @@ public class TestSavepoints extends BaseKernelTest {
         pm.rollbackToSavepoint("test");
         assertEquals("orig", pc.getStringField());
         assertFalse(pm.isPersistent(pc2));
-        if (before > 0)
-            assertEquals("before" + (before - 1),
-                pc.getSelfOneOne().getStringField());
-        else {
-            if (nullRel)
+        if (before > 0) {
+            assertEquals("before" + (before - 1), pc.getSelfOneOne().getStringField());
+        } else {
+            if (nullRel) {
                 assertNull(pc.getSelfOneOne());
-            else
+            } else {
                 assertEquals("one", pc.getSelfOneOne().getStringField());
+            }
         }
         endTx(pm);
         endEm(pm);
@@ -295,14 +296,14 @@ public class TestSavepoints extends BaseKernelTest {
         pm = getPM();
         pc = pm.find(ModRuntimeTest1.class, oid);
         assertEquals("orig", pc.getStringField());
-        if (before > 0)
-            assertEquals("before" + (before - 1),
-                pc.getSelfOneOne().getStringField());
-        else {
-            if (nullRel)
+        if (before > 0) {
+            assertEquals("before" + (before - 1), pc.getSelfOneOne().getStringField());
+        } else {
+            if (nullRel) {
                 assertNull(pc.getSelfOneOne());
-            else
+            } else {
                 assertEquals("one", pc.getSelfOneOne().getStringField());
+            }
         }
         endEm(pm);
     }
@@ -348,22 +349,22 @@ public class TestSavepoints extends BaseKernelTest {
 
         pm.rollbackToSavepoint("test");
         assertEquals("orig", pc.getStringField());
-        if (before > 0)
-            assertEquals("before" + (before - 1),
-                pc.getSelfOneOne().getStringField());
-        else
+        if (before > 0) {
+            assertEquals("before" + (before - 1), pc.getSelfOneOne().getStringField());
+        } else {
             assertEquals("one", pc.getSelfOneOne().getStringField());
+        }
         endTx(pm);
         endEm(pm);
 
         pm = getPM();
         pc = pm.find(ModRuntimeTest1.class, oid);
         assertEquals("orig", pc.getStringField());
-        if (before > 0)
-            assertEquals("before" + (before - 1),
-                pc.getSelfOneOne().getStringField());
-        else
+        if (before > 0) {
+            assertEquals("before" + (before - 1), pc.getSelfOneOne().getStringField());
+        } else {
             assertEquals("one", pc.getSelfOneOne().getStringField());
+        }
         endEm(pm);
     }
 
@@ -397,12 +398,13 @@ public class TestSavepoints extends BaseKernelTest {
             assertEquals(2, pc.getSelfOneMany().size());
             for (Object o : pc.getSelfOneMany()) {
                 temp = (ModRuntimeTest1) o;
-                if (temp.getIntField() == 2)
+                if (temp.getIntField() == 2) {
                     pc2 = temp;
-                else if (temp.getIntField() == 3)
+                } else if (temp.getIntField() == 3) {
                     pc3 = temp;
-                else
+                } else {
                     fail("unknown");
+                }
             }
         }
 
@@ -431,8 +433,9 @@ public class TestSavepoints extends BaseKernelTest {
             temp = (ModRuntimeTest1) value;
             assertFalse(pm.isRemoved(temp));
             assertEquals(pc, temp.getSelfOneOne());
-            if (temp.getIntField() < 0)
+            if (temp.getIntField() < 0) {
                 fail("shouldn't be here:" + temp.getStringField());
+            }
         }
         assertTrue(pc.getSelfOneMany().contains(pc2));
         assertTrue(pc.getSelfOneMany().contains(pc3));
@@ -449,12 +452,13 @@ public class TestSavepoints extends BaseKernelTest {
         for (Object o : pc.getSelfOneMany()) {
             temp = (ModRuntimeTest1) o;
             assertEquals(pc, temp.getSelfOneOne());
-            if (temp.getIntField() < 0)
+            if (temp.getIntField() < 0) {
                 fail("shouldn't be here:" + temp.getStringField());
-            else if (temp.getIntField() == 2)
+            } else if (temp.getIntField() == 2) {
                 found2 = true;
-            else if (temp.getIntField() == 3)
+            } else if (temp.getIntField() == 3) {
                 found3 = true;
+            }
         }
         assertTrue(found2 && found3);
         endEm(pm);
@@ -465,8 +469,9 @@ public class TestSavepoints extends BaseKernelTest {
         OpenJPAEntityManager pm = getPM();
         startTx(pm);
         RuntimeTest4 pc = new RuntimeTest4("orig");
-        for (int i = 0; i < 12; i++)
+        for (int i = 0; i < 12; i++) {
             pc.getRuntimeTest5s().add(new RuntimeTest5("five" + i));
+        }
         pm.persist(pc);
         Object oid = pm.getObjectId(pc);
         endTx(pm);
@@ -477,16 +482,14 @@ public class TestSavepoints extends BaseKernelTest {
         pc = pm.find(RuntimeTest4.class, oid);
         assertEquals(12, pc.getRuntimeTest5s().size());
         int count = 0;
-        for (Iterator i = pc.getRuntimeTest5s().iterator();
-            count < 2; count++) {
+        for (Iterator i = pc.getRuntimeTest5s().iterator(); count < 2; count++) {
             i.next();
             i.remove();
         }
         assertEquals(10, pc.getRuntimeTest5s().size());
         pm.setSavepoint("test");
         count = 0;
-        for (Iterator i = pc.getRuntimeTest5s().iterator();
-            count < 2; count++) {
+        for (Iterator i = pc.getRuntimeTest5s().iterator(); count < 2; count++) {
             i.next();
             i.remove();
         }
@@ -510,8 +513,9 @@ public class TestSavepoints extends BaseKernelTest {
     public static PCState getState(Object o) {
         OpenJPAEntityManager pm = OpenJPAPersistence.getEntityManager(o);
 
-        if (pm == null)
+        if (pm == null) {
             return null;
+        }
         return JPAFacadeHelper.toBroker(pm).getStateManager(o).getPCState();
     }
 }

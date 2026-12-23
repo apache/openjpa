@@ -50,7 +50,7 @@ public class TestJDBCEscapeDate extends SingleEMFTestCase {
         setUp(Employee.class, DROP_TABLES);
     }
 
-    public void populate(){
+    public void populate() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         Employee e = new Employee();
@@ -71,12 +71,12 @@ public class TestJDBCEscapeDate extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         String[] jpql;
-        DBDictionary dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         if ((dict instanceof SQLServerDictionary) || (dict instanceof HSQLDictionary)) {
             jpql = new String[] {
                 // some changes to the jpql strings had to be made for MSSQL and HSQLDB
                 "select a from Employee a where a.hireDate >= {d '2009-08-25'}",
-                "select a from Employee a where a.hireDate >= {d '2009-08-05'}",    // requires yyyy-mm-dd
+                "select a from Employee a where a.hireDate >= {d '2009-08-05'}", // requires yyyy-mm-dd
                 // "select a from Employee a where a.hireTime >= {t '00:00:00'}",   // fails ?
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00'}",
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.'}",
@@ -103,14 +103,16 @@ public class TestJDBCEscapeDate extends SingleEMFTestCase {
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123456'}",
                 "select {t '00:00:00'}, a.empId from Employee a",
             };
-        } else if (dict instanceof PostgresDictionary || dict instanceof H2Dictionary || dict instanceof MySQLDictionary
-            || dict instanceof MariaDBDictionary) {
+        } else if (dict instanceof PostgresDictionary
+                || dict instanceof H2Dictionary
+                || dict instanceof MySQLDictionary
+                || dict instanceof MariaDBDictionary) {
             jpql = new String[] {
                 "select a from Employee a where a.hireDate >= {d '2009-08-25'}",
                 "select a from Employee a where a.hireDate >= {d '2009-8-5'}",
                 "select a from Employee a where a.hireTime >= {t '00:00:00'}",
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00'}",
-                //"select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.'}",
+                // "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.'}",
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.1'}",
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.12'}",
                 "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123'}",
@@ -121,26 +123,25 @@ public class TestJDBCEscapeDate extends SingleEMFTestCase {
             };
         } else {
             jpql = new String[] {
-                    "select a from Employee a where a.hireDate >= {d '2009-08-25'}",
-                    "select a from Employee a where a.hireDate >= {d '2009-8-5'}",
-                    "select a from Employee a where a.hireTime >= {t '00:00:00'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.1'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.12'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.1234'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.12345'}",
-                    "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123456'}",
-                    "select {t '00:00:00'}, a.empId from Employee a",
-                };
+                "select a from Employee a where a.hireDate >= {d '2009-08-25'}",
+                "select a from Employee a where a.hireDate >= {d '2009-8-5'}",
+                "select a from Employee a where a.hireTime >= {t '00:00:00'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.1'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.12'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.1234'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.12345'}",
+                "select a from Employee a where a.hireTimestamp >= {ts '2009-08-25 00:00:00.123456'}",
+                "select {t '00:00:00'}, a.empId from Employee a",
+            };
         }
-
 
         for (int i = 0; i < jpql.length; i++) {
             Query q = em.createQuery(jpql[i]);
             List results = q.getResultList();
-            assertEquals(1, results.size(), "For jpql["+i+"]");
+            assertEquals(1, results.size(), "For jpql[" + i + "]");
         }
 
         // Test support in HAVING clause.
@@ -153,7 +154,7 @@ public class TestJDBCEscapeDate extends SingleEMFTestCase {
         for (int j = 0; j < havingJpql.length; j++) {
             Query q = em.createQuery(havingJpql[j]);
             List results = q.getResultList();
-            assertEquals(1, results.size(), "For havingJpql["+j+"]");
+            assertEquals(1, results.size(), "For havingJpql[" + j + "]");
         }
         em.getTransaction().begin();
         String update;

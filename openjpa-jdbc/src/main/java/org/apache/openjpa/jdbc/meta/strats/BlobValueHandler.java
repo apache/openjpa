@@ -31,7 +31,6 @@ import org.apache.openjpa.meta.JavaTypes;
  */
 public class BlobValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
     private static final BlobValueHandler _instance = new BlobValueHandler();
 
@@ -43,19 +42,17 @@ public class BlobValueHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaTypes.OBJECT);
         col.setSize(-1);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 }

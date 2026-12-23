@@ -26,11 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Catalina Wei
  */
-class TypeLit
-    extends Val
-    implements Literal {
+class TypeLit extends Val implements Literal {
 
-    
     private static final long serialVersionUID = 1L;
     private Object _val;
     private final int _ptype;
@@ -74,8 +71,7 @@ class TypeLit
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val;
     }
 }

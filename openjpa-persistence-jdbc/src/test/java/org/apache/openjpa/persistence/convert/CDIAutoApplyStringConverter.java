@@ -27,8 +27,7 @@ import jakarta.persistence.Converter;
  * "CDI_" when storing to the database.
  */
 @Converter(autoApply = true)
-public class CDIAutoApplyStringConverter
-        implements AttributeConverter<String, String> {
+public class CDIAutoApplyStringConverter implements AttributeConverter<String, String> {
 
     @Inject
     private CDISpy spy;

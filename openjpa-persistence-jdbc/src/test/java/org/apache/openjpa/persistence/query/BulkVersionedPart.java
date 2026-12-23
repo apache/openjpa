@@ -42,8 +42,7 @@ public class BulkVersionedPart {
     @Version
     private int version;
 
-    public BulkVersionedPart() {
-    }
+    public BulkVersionedPart() {}
 
     public BulkVersionedPart(long id, int quantity) {
         this.id = id;

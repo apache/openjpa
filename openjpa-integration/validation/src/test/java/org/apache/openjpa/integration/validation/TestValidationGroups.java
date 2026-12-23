@@ -86,7 +86,6 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
         verifyDefaultValidationGroup(true);
     }
 
-
     /**
      * 1b) verify validation does not occur using the default validation group
      * on the PreRemove lifecycle event on commit.
@@ -111,8 +110,8 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      */
     @Test
     void specifiedDefaultPreRemove() {
-	    verifySpecifiedDefaultPreRemove(true);
-	}
+        verifySpecifiedDefaultPreRemove(true);
+    }
 
     /**
      * 1cf) verify validation occurs on the default group when default is
@@ -128,24 +127,23 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      */
     @Test
     void persistNoValidationGroup() {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "no-pre-persist-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "no-pre-persist-default-validation-group",
+                        "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
 
         OpenJPAEntityManager em = emf.createEntityManager();
         assertNotNull(em);
         try {
             DefGrpEntity dge = new DefGrpEntity();
-            dge.setDgName(null);  // If default group was enabled for pre-persist, this would cause a CVE.
+            dge.setDgName(null); // If default group was enabled for pre-persist, this would cause a CVE.
             try {
                 em.getTransaction().begin();
                 em.persist(dge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("A ConstraintViolationException should not have been thrown " +
-                "on pre-persist");
+                fail("A ConstraintViolationException should not have been thrown " + "on pre-persist");
             } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
@@ -162,10 +160,10 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      */
     @Test
     void updateNoValidationGroup() {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "no-pre-update-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "no-pre-update-default-validation-group",
+                        "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
 
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -178,16 +176,14 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.persist(dge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("A ConstraintViolationException should not have been thrown " +
-                "on pre-persist");
+                fail("A ConstraintViolationException should not have been thrown " + "on pre-persist");
             }
             try {
                 em.getTransaction().begin();
                 dge.setDgName(null);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("A ConstraintViolationException should not have been thrown " +
-                "on pre-update");
+                fail("A ConstraintViolationException should not have been thrown " + "on pre-update");
             } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
@@ -205,36 +201,33 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      */
     @Test
     void updateOnlyValidationGroup() {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "no-pre-persist-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "no-pre-persist-default-validation-group",
+                        "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
 
         OpenJPAEntityManager em = emf.createEntityManager();
         assertNotNull(em);
         try {
             DefGrpEntity dge = new DefGrpEntity();
-            dge.setDgName(null);  // If default group enabled for pre-persist, this would cause a CVE.
+            dge.setDgName(null); // If default group enabled for pre-persist, this would cause a CVE.
             try {
                 em.getTransaction().begin();
                 em.persist(dge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("A ConstraintViolationException should not have been thrown " +
-                "on pre-persist");
+                fail("A ConstraintViolationException should not have been thrown " + "on pre-persist");
             }
             try {
                 em.getTransaction().begin();
                 dge.setDgName("NotNull");
                 dge.setDgName(null);
                 em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                "on pre-update");
+                fail("A ConstraintViolationException should have been thrown " + "on pre-update");
             } catch (ConstraintViolationException e) {
                 // expected
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -251,10 +244,10 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      */
     @Test
     void persistOnlyValidationGroup() {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "no-pre-update-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "no-pre-update-default-validation-group",
+                        "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
 
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -266,8 +259,7 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.getTransaction().begin();
                 em.persist(dge);
                 em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                "on pre-persist");
+                fail("A ConstraintViolationException should have been thrown " + "on pre-persist");
             } catch (ConstraintViolationException e) {
                 // Expected
                 if (em.getTransaction().isActive()) {
@@ -280,8 +272,7 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 dge.setDgName("NotNull");
                 em.getTransaction().commit();
             } catch (Exception e) {
-                fail("An Exception should not have been thrown " +
-                "on update");
+                fail("An Exception should not have been thrown " + "on update");
             }
             // Update the entity with null value, should not case a CVE
             try {
@@ -289,10 +280,8 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 dge.setDgName(null);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("A ConstraintViolationException should not have been thrown " +
-                "on pre-update");
-            }
-            finally {
+                fail("A ConstraintViolationException should not have been thrown " + "on pre-update");
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -329,10 +318,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
     @Test
     void pesistenceXMLMultipleValidationGroups() {
 
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "multi-validation-group-xml",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "multi-validation-group-xml", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         verifyMultipleValidationGroups(emf);
     }
@@ -346,21 +334,20 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
 
         // Configure persistence properties via map
         Map<String, Object> propMap = new HashMap<>();
-        propMap.put("jakarta.persistence.validation.group.pre-persist",
-            "org.apache.openjpa.integration.validation.ValGroup1," +
-            "org.apache.openjpa.integration.validation.ValGroup2");
+        propMap.put(
+                "jakarta.persistence.validation.group.pre-persist",
+                "org.apache.openjpa.integration.validation.ValGroup1,"
+                        + "org.apache.openjpa.integration.validation.ValGroup2");
 
-        propMap.put("jakarta.persistence.validation.group.pre-update",
-            "");
+        propMap.put("jakarta.persistence.validation.group.pre-update", "");
 
-        propMap.put("jakarta.persistence.validation.group.pre-remove",
-            "org.apache.openjpa.integration.validation.ValGroup2");
+        propMap.put(
+                "jakarta.persistence.validation.group.pre-remove",
+                "org.apache.openjpa.integration.validation.ValGroup2");
 
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "multi-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml",
-                propMap);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "multi-validation-group", "org/apache/openjpa/integration/validation/persistence.xml", propMap);
         assertNotNull(emf);
         verifyMultipleValidationGroups(emf);
     }
@@ -374,21 +361,15 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
             MixedGrpEntity mge = new MixedGrpEntity();
 
             // Assert vg1 and vg2 fire on pre-persist
-            try
-            {
+            try {
                 em.getTransaction().begin();
                 em.persist(mge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                checkCVE(e,
-                    "vg1NotNull",
-                    "vg2NotNull",
-                    "vg12NotNull");
-            }
-            catch (Exception e) {
+                checkCVE(e, "vg1NotNull", "vg2NotNull", "vg12NotNull");
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -402,7 +383,6 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
             em.persist(mge);
             em.getTransaction().commit();
 
-
             try {
                 em.getTransaction().begin();
                 mge.setDefNotNull(null);
@@ -411,12 +391,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 mge.setVg2NotNull(null);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("Update should have been successful." +
-                     " Caught unexpected ConstraintViolationException.");
-            }
-            catch (Exception e) {
-                fail("Update should have been successful." +
-                     " Caught unexpected exception.");
+                fail("Update should have been successful." + " Caught unexpected ConstraintViolationException.");
+            } catch (Exception e) {
+                fail("Update should have been successful." + " Caught unexpected exception.");
             }
 
             // Update the entity again so that it can be cleaned up by the
@@ -436,21 +413,16 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.remove(mge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                checkCVE(e,
-                    "vg2NotNull",
-                    "vg12NotNull");
-            }
-            catch (Exception e) {
+                checkCVE(e, "vg2NotNull", "vg12NotNull");
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
             }
 
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
@@ -465,15 +437,13 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
 
         // Configure persistence properties via map
         Map<String, Object> propMap = new HashMap<>();
-        propMap.put("jakarta.persistence.validation.group.pre-persist","");
+        propMap.put("jakarta.persistence.validation.group.pre-persist", "");
 
-        propMap.put("jakarta.persistence.validation.group.pre-update","");
+        propMap.put("jakarta.persistence.validation.group.pre-update", "");
 
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "multi-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml",
-                propMap);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "multi-validation-group", "org/apache/openjpa/integration/validation/persistence.xml", propMap);
         assertNotNull(emf);
         // create EM
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -482,8 +452,7 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
         try {
             MixedGrpEntity mge = new MixedGrpEntity();
 
-            try
-            {
+            try {
                 // No validation on pre-persist
                 em.getTransaction().begin();
                 em.persist(mge);
@@ -499,25 +468,20 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.remove(mge);
                 em.getTransaction().commit();
             } catch (ConstraintViolationException e) {
-                fail("Operations should have been successful." +
-                     " Caught unexpected ConstraintViolationException.");
+                fail("Operations should have been successful." + " Caught unexpected ConstraintViolationException.");
+            } catch (Exception e) {
+                fail("Operations should have been successful." + " Caught unexpected exception.");
             }
-            catch (Exception e) {
-                fail("Operations should have been successful." +
-                     " Caught unexpected exception.");
-            }
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
     }
 
     private void verifyDefaultValidationGroup(boolean flush) {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "default-validation-group", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         getLog(emf).trace("verifyDefaultValidationGroup(" + flush + ")");
         // create EM
@@ -530,12 +494,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
             try {
                 em.getTransaction().begin();
                 em.persist(dge);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-persist");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-persist");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "dgName");
                 // If flushing, tx should be marked for rollback
@@ -543,11 +507,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -564,12 +526,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 // validation should fail on flush or commit
                 em.getTransaction().begin();
                 dge.setDgName(null);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-update");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-update");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "dgName");
                 // If flushing, tx should be marked for rollback
@@ -577,27 +539,23 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
             }
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
     }
 
     private void verifyNonDefaultValidationGroup(boolean flush) {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "non-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "non-default-validation-group", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         getLog(emf).trace("verifyNonDefaultValidationGroup(" + flush + ")");
         // create EM
@@ -609,12 +567,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
             try {
                 em.getTransaction().begin();
                 em.persist(ndge);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-persist");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-persist");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "ndgName");
                 getLog(emf).trace("Caught expected exception");
@@ -623,11 +581,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -642,13 +598,14 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.getTransaction().begin();
                 em.persist(ndge);
                 em.getTransaction().commit();
-                getLog(emf).trace("Entity was persisted. As expected, no " +
-                "validation took place on pre-persist with default group.");
-            }
-            catch (ConstraintViolationException e) {
+                getLog(emf)
+                        .trace("Entity was persisted. As expected, no "
+                                + "validation took place on pre-persist with default group.");
+            } catch (ConstraintViolationException e) {
                 fail("Caught unexpected exception");
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
             }
             try {
                 // Update the entity with null value.  pre-update
@@ -656,12 +613,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
 
                 em.getTransaction().begin();
                 ndge.setNdgName(null);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-update");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-update");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "ndgName");
                 // If flushing, tx should be marked for rollback
@@ -669,11 +626,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
@@ -692,12 +647,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.getTransaction().begin();
                 ndge.setNdgName(null);
                 em.remove(ndge);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-remove");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-remove");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "ndgName");
                 // If flushing, tx should be marked for rollback
@@ -705,13 +660,11 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
             }
 
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
@@ -722,10 +675,9 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      * on the PreRemove lifecycle event.
      */
     public void verifyDefaultPreRemove(boolean flush) {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "default-validation-group", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         getLog(emf).trace("verifyDefaultPreRemove(" + flush + ")");
         // create EM
@@ -745,26 +697,23 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.getTransaction().begin();
                 dge.setDgName(null);
                 em.remove(dge);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                getLog(emf).trace("Entity was removed. As expected, no " +
-                    "validation took place on pre-remove.");
+                }
+                getLog(emf).trace("Entity was removed. As expected, no " + "validation took place on pre-remove.");
             } catch (ConstraintViolationException e) {
                 fail("Should not have caught a ConstraintViolationException");
                 getLog(emf).trace("Caught expected exception");
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should not have caught an Exception");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
             }
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
@@ -776,10 +725,10 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
      * "jakarta.persistence.validation.group.pre-remove" property.
      */
     public void verifySpecifiedDefaultPreRemove(boolean flush) {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "pre-remove-default-validation-group",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "pre-remove-default-validation-group",
+                        "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         getLog(emf).trace("verifySpecifiedDefaultPreRemove(" + flush + ")");
         // create EM
@@ -799,12 +748,12 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 em.getTransaction().begin();
                 dge.setDgName(null);
                 em.remove(dge);
-                if (flush)
+                if (flush) {
                     em.flush();
-                else
+                } else {
                     em.getTransaction().commit();
-                fail("A ConstraintViolationException should have been thrown " +
-                    "on pre-remove");
+                }
+                fail("A ConstraintViolationException should have been thrown " + "on pre-remove");
             } catch (ConstraintViolationException e) {
                 checkCVE(e, "dgName");
                 // If flushing, tx should be marked for rollback
@@ -812,32 +761,28 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                     assertTrue(em.getTransaction().isActive());
                     assertTrue(em.getTransaction().getRollbackOnly());
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 fail("Should have caught a ConstraintViolationException");
-            }
-            finally {
+            } finally {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
             }
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
     }
 
-    private void checkCVE(ConstraintViolationException e,
-        String... vioProperties) {
-        Set<ConstraintViolation<?>>cvs = e.getConstraintViolations();
-        if (vioProperties.length == 0 && cvs == null)
+    private void checkCVE(ConstraintViolationException e, String... vioProperties) {
+        Set<ConstraintViolation<?>> cvs = e.getConstraintViolations();
+        if (vioProperties.length == 0 && cvs == null) {
             return;
+        }
         assertEquals(vioProperties.length, cvs.size());
-        Iterator<ConstraintViolation<?>> i =
-            (Iterator<ConstraintViolation<?>>) cvs.iterator();
+        Iterator<ConstraintViolation<?>> i = (Iterator<ConstraintViolation<?>>) cvs.iterator();
         while (i.hasNext()) {
-            ConstraintViolation<?> v = (ConstraintViolation<?>)i.next();
+            ConstraintViolation<?> v = (ConstraintViolation<?>) i.next();
             boolean found = false;
             for (String vio : vioProperties) {
                 if (v.getPropertyPath().toString().compareTo(vio) == 0) {
@@ -846,8 +791,7 @@ public class TestValidationGroups extends AbstractPersistenceTestCase {
                 }
             }
             if (!found) {
-                fail("Unexpected ConstraintViolation for: " +
-                    v.getPropertyPath());
+                fail("Unexpected ConstraintViolation for: " + v.getPropertyPath());
             }
         }
     }

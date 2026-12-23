@@ -31,6 +31,7 @@ public class PrecisionTestEntity {
     @Id
     @GeneratedValue
     private int id;
+
     @Version
     private int version;
 
@@ -40,22 +41,28 @@ public class PrecisionTestEntity {
 
     @Column(precision = 10)
     private double primDblPrecis;
+
     @Column(precision = 10)
     private Double dblPrecis;
+
     @Column(precision = 10)
     private BigDecimal bigDecimalPrecis;
 
     @Column(scale = 10)
     private double primDblScale;
+
     @Column(scale = 10)
     private Double dblScale;
+
     @Column(scale = 10)
     private BigDecimal bigDecimalScale;
 
     @Column(precision = 10, scale = 10)
     private double primDblPrecisScale;
+
     @Column(precision = 10, scale = 10)
     private Double dblPrecisScale;
+
     @Column(precision = 10, scale = 10)
     private BigDecimal bigDecimalPrecisScale;
 

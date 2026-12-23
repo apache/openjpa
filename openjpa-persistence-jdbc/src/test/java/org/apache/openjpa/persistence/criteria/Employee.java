@@ -30,34 +30,36 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_EMP")
+@Table(name = "CR_EMP")
 @Inheritance
-@DiscriminatorColumn(name="EMP_TYPE")
+@DiscriminatorColumn(name = "EMP_TYPE")
 public class Employee {
     @Id
     @GeneratedValue
     private int empId;
 
-	private String name;
-	@Embedded
-	private Contact contactInfo;
-	@ManyToOne
-	private Department department;
+    private String name;
 
-	@OneToOne
-	private Employee spouse;
-	@ManyToOne
-	private Manager manager;
+    @Embedded
+    private Contact contactInfo;
 
-	@OneToOne
-	private FrequentFlierPlan frequentFlierPlan;
+    @ManyToOne
+    private Department department;
+
+    @OneToOne
+    private Employee spouse;
+
+    @ManyToOne
+    private Manager manager;
+
+    @OneToOne
+    private FrequentFlierPlan frequentFlierPlan;
 
     @Basic
     private long salary;
 
     @Basic
     private int rating;
-
 
     public int getEmpId() {
         return empId;

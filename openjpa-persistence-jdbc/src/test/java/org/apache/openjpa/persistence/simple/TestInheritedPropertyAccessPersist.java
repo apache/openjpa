@@ -28,6 +28,7 @@ import java.util.Map;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,15 +48,17 @@ class TestInheritedPropertyAccessPersist {
         Map<String, Object> props = new HashMap<>();
         // The tests insert fixed ids, so clear UTCK_PRODUCT before each test:
         // the Derby database is file based and outlives the test run.
-        props.put("openjpa.jdbc.SynchronizeMappings",
-            "buildSchema(ForeignKeys=true,SchemaAction='add,deleteTableContents')");
+        props.put(
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true,SchemaAction='add,deleteTableContents')");
         props.put("openjpa.RuntimeUnenhancedClasses", "supported");
         props.put("openjpa.DynamicEnhancementAgent", "false");
-        props.put("openjpa.MetaDataFactory",
-            "jpa(Types="
-                + UnenhancedTCKProduct.class.getName() + ";"
-                + UnenhancedTCKHardwareProduct.class.getName()
-                + ")");
+        props.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types="
+                        + UnenhancedTCKProduct.class.getName() + ";"
+                        + UnenhancedTCKHardwareProduct.class.getName()
+                        + ")");
         emf = Persistence.createEntityManagerFactory("test", props);
     }
 
@@ -90,8 +93,7 @@ class TestInheritedPropertyAccessPersist {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
-            fail("Persisting HardwareProduct with inherited @Id failed: "
-                + e.getMessage(), e);
+            fail("Persisting HardwareProduct with inherited @Id failed: " + e.getMessage(), e);
         } finally {
             em.close();
         }
@@ -99,8 +101,7 @@ class TestInheritedPropertyAccessPersist {
         // Verify we can read it back
         em = emf.createEntityManager();
         try {
-            UnenhancedTCKHardwareProduct found = em.find(
-                UnenhancedTCKHardwareProduct.class, "1");
+            UnenhancedTCKHardwareProduct found = em.find(UnenhancedTCKHardwareProduct.class, "1");
             assertNotNull(found, "Should find persisted HardwareProduct");
             assertEquals("1", found.getId());
             assertEquals("Test Product", found.getName());
@@ -118,8 +119,7 @@ class TestInheritedPropertyAccessPersist {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         try {
-            UnenhancedTCKProduct product = new UnenhancedTCKProduct(
-                "100", "Base Product", 50.0, 5);
+            UnenhancedTCKProduct product = new UnenhancedTCKProduct("100", "Base Product", 50.0, 5);
             em.persist(product);
             em.flush();
             em.getTransaction().commit();

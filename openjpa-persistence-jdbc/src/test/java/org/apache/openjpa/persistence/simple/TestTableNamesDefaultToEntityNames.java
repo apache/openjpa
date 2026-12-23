@@ -37,8 +37,7 @@ class TestTableNamesDefaultToEntityNames extends SingleEMFTestCase {
 
     @Test
     void entityNames() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(
-            emf, NamedEntity.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, NamedEntity.class);
         assertEquals("named", cm.getTable().getName());
     }
 }

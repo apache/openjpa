@@ -31,22 +31,23 @@ import jakarta.persistence.Table;
 
 import org.apache.openjpa.persistence.jdbc.Index;
 
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @Entity
-@Table(name="WContractor")
+@Table(name = "WContractor")
 public class Contractor extends Employee {
-    @Column(name="ContractorProp1",length=10)
+    @Column(name = "ContractorProp1", length = 10)
     @Basic
     private String ctrProp1;
 
-
-    @ManyToOne(optional=true,cascade={CascadeType.PERSIST,CascadeType.MERGE,CascadeType.REFRESH},fetch=FetchType.LAZY)
-    @JoinColumn(name="Dept_No",referencedColumnName="OID")
+    @ManyToOne(
+            optional = true,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH},
+            fetch = FetchType.LAZY)
+    @JoinColumn(name = "Dept_No", referencedColumnName = "OID")
     @Index
     private Department dept;
 
-    public Contractor() {
-    }
+    public Contractor() {}
 
     public Contractor(String desc) {
         setDescription(desc);
@@ -72,11 +73,10 @@ public class Contractor extends Employee {
     public boolean equals(Object other) {
         if (other instanceof Contractor) {
             Contractor c = (Contractor) other;
-            if (c.getOID() == this.getOID() &&
-                c.getDept() == this.getDept())
+            if (c.getOID() == this.getOID() && c.getDept() == this.getDept()) {
                 return true;
+            }
         }
         return false;
     }
 }
-

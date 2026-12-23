@@ -34,7 +34,7 @@ public class EDBigIntegerID {
 
     public EDBigIntegerID(EBigIntegerID rid) {
         this.rid = rid;
-        this.name = "Rel BigIntegerID "+rid.getId();
+        this.name = "Rel BigIntegerID " + rid.getId();
     }
 
     public EBigIntegerID getRid() {

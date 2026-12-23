@@ -30,7 +30,7 @@ import org.apache.openjpa.util.UserException;
 
 /**
  * Factory which is being used to create the active {@link org.apache.openjpa.jdbc.sql.BooleanRepresentation}.
-*/
+ */
 public class BooleanRepresentationFactory {
 
     public static BooleanRepresentation INT_10 = new Int10BooleanRepresentation();
@@ -98,9 +98,7 @@ public class BooleanRepresentationFactory {
          * OpenJPA will use preparedStatement.setString(..) for it
          */
         BUILTIN_BOOLEAN_REPRESENTATIONS.put("STRING_TF_LOWERCASE", new StringBooleanRepresentation("t", "f"));
-
     }
-
 
     public static BooleanRepresentation valueOf(String booleanRepresentationKey, ClassLoader cl) {
         // 1st step, try to lookup the BooleanRepresentation from the default ones
@@ -112,32 +110,27 @@ public class BooleanRepresentationFactory {
             if (vals.length == 2) {
                 booleanRepresentation = new StringBooleanRepresentation(vals[0], vals[1]);
             }
-        }
-        else {
+        } else {
             // or do a class lookup for a custom BooleanRepresentation
             try {
-                Class<? extends BooleanRepresentation> booleanRepresentationClass
-                        = (Class<? extends BooleanRepresentation>) cl.loadClass(booleanRepresentationKey);
+                Class<? extends BooleanRepresentation> booleanRepresentationClass =
+                        (Class<? extends BooleanRepresentation>) cl.loadClass(booleanRepresentationKey);
                 booleanRepresentation = booleanRepresentationClass.newInstance();
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 // nothing to do
             }
         }
 
         if (booleanRepresentation == null) {
             Localizer _loc = Localizer.forPackage(BooleanRepresentation.class);
-            throw new UserException(_loc.get("unknown-booleanRepresentation",
-                    new Object[]{booleanRepresentationKey,
-                            Arrays.toString(BUILTIN_BOOLEAN_REPRESENTATIONS.keySet().toArray(new String[]{}))}
-            ));
-
+            throw new UserException(_loc.get("unknown-booleanRepresentation", new Object[] {
+                booleanRepresentationKey,
+                Arrays.toString(BUILTIN_BOOLEAN_REPRESENTATIONS.keySet().toArray(new String[] {}))
+            }));
         }
 
         return booleanRepresentation;
     }
-
-
 
     /**
      * BooleanRepresentation which takes 2 strings for true and false representations
@@ -169,8 +162,8 @@ public class BooleanRepresentationFactory {
 
         @Override
         public String toString() {
-            return "StringBooleanRepresentation with the following values for true and false: "
-                    + trueRepresentation + " / " + falseRepresentation;
+            return "StringBooleanRepresentation with the following values for true and false: " + trueRepresentation
+                    + " / " + falseRepresentation;
         }
     }
 
@@ -198,7 +191,7 @@ public class BooleanRepresentationFactory {
 
     public static class Int10BooleanRepresentation implements BooleanRepresentation<Integer> {
         @Override
-        public void setBoolean(PreparedStatement stmnt, int idx, boolean val) throws SQLException{
+        public void setBoolean(PreparedStatement stmnt, int idx, boolean val) throws SQLException {
             stmnt.setInt(idx, val ? 1 : 0);
         }
 
@@ -217,5 +210,4 @@ public class BooleanRepresentationFactory {
             return "Int10BooleanRepresentation";
         }
     }
-
 }

@@ -36,9 +36,8 @@ public class M2MBiEmployee {
     @Version
     private int version;
 
-    @ManyToMany(fetch=FetchType.EAGER)
-    public Collection<M2MBiDepartment> departments = new ArrayList
-        <>();
+    @ManyToMany(fetch = FetchType.EAGER)
+    public Collection<M2MBiDepartment> departments = new ArrayList<>();
 
     public String name;
 

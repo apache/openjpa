@@ -60,13 +60,13 @@ public class ClassMetaDataIterator implements MetaDataIterator {
      * Constructor; supply the class whose metadata to find, the suffix
      * of metadata files, and whether to parse top-down or bottom-up.
      */
-    public ClassMetaDataIterator(Class<?> cls, String suffix,
-            ClassLoader loader, boolean topDown) {
+    public ClassMetaDataIterator(Class<?> cls, String suffix, ClassLoader loader, boolean topDown) {
         // skip classes that can't have metadata
-        if (cls != null && (cls.isPrimitive()
-            || cls.getName().startsWith("jakarta.")
-            || cls.getName().startsWith("java.")
-            || cls.getName().startsWith("javax."))) {
+        if (cls != null
+                && (cls.isPrimitive()
+                        || cls.getName().startsWith("jakarta.")
+                        || cls.getName().startsWith("java.")
+                        || cls.getName().startsWith("javax."))) {
             _loader = null;
             _locs = Collections.emptyList();
             return;
@@ -77,11 +77,11 @@ public class ClassMetaDataIterator implements MetaDataIterator {
             multi.addClassLoader(MultiClassLoader.SYSTEM_LOADER);
             multi.addClassLoader(MultiClassLoader.THREAD_LOADER);
             multi.addClassLoader(getClass().getClassLoader());
-            if (cls != null)
-            {
+            if (cls != null) {
                 ClassLoader clsLoader = (ClassLoader) cls.getClassLoader();
-                if (clsLoader != null)
+                if (clsLoader != null) {
                     multi.addClassLoader(clsLoader);
+                }
             }
             loader = multi;
         }
@@ -97,8 +97,9 @@ public class ClassMetaDataIterator implements MetaDataIterator {
         // put this legacy location at the end regardless of whether we're
         // going top down or bottom up so we don't have to parse it as often
         // during testing
-        if (!topDown)
+        if (!topDown) {
             _locs.add("system" + suffix);
+        }
 
         if (cls != null) {
             // also check:
@@ -124,63 +125,68 @@ public class ClassMetaDataIterator implements MetaDataIterator {
                     _locs.add(path + "package" + suffix);
                     _locs.add(path + pkgName + suffix); // legacy
                     _locs.add(upPath + pkgName + suffix); // legacy
-                    if (idx == -1)
+                    if (idx == -1) {
                         _locs.add(path + ClassUtil.getClassName(cls) + suffix);
+                    }
 
                     start = idx + 1;
                     upPath = path;
-                }
-                while (idx != -1);
+                } while (idx != -1);
             } else {
                 // <class-name><suffix> for top-level classes
                 _locs.add(cls.getName() + suffix);
             }
         }
-        if (topDown)
+        if (topDown) {
             _locs.add("system" + suffix); // legacy
-        else
+        } else {
             Collections.reverse(_locs);
+        }
     }
 
     @Override
     public boolean hasNext() throws IOException {
         Enumeration<URL> e;
         while (_url + 1 >= _urls.size()) {
-            if (++_loc >= _locs.size())
+            if (++_loc >= _locs.size()) {
                 return false;
+            }
 
             _url = -1;
             _urls.clear();
             e = _loader.getResources(_locs.get(_loc));
-            while (e.hasMoreElements())
+            while (e.hasMoreElements()) {
                 _urls.add(e.nextElement());
+            }
         }
         return true;
     }
 
     @Override
     public URL next() throws IOException {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         return _urls.get(++_url);
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_url == -1 || _url >= _urls.size())
+        if (_url == -1 || _url >= _urls.size()) {
             throw new IllegalStateException();
-    	return _urls.get(_url).openStream();
+        }
+        return _urls.get(_url).openStream();
     }
 
     @Override
     public File getFile() throws IOException {
-        if (_url == -1 || _url >= _urls.size())
+        if (_url == -1 || _url >= _urls.size()) {
             throw new IllegalStateException();
+        }
         File file = new File(URLDecoder.decode((_urls.get(_url)).getFile(), Charset.forName("UTF-8")));
         return file.exists() ? file : null;
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 }

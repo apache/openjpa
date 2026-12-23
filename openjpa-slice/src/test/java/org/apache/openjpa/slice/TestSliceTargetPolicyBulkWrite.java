@@ -46,9 +46,13 @@ class TestSliceTargetPolicyBulkWrite extends SliceTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, CLEAR_TABLES,
-            "openjpa.slice.DistributionPolicy", UniformDistributionPolicy.class.getName(),
-            "openjpa.slice.QueryTargetPolicy", FirstSliceQueryTargetPolicy.class.getName());
+        super.setUp(
+                PObject.class,
+                CLEAR_TABLES,
+                "openjpa.slice.DistributionPolicy",
+                UniformDistributionPolicy.class.getName(),
+                "openjpa.slice.QueryTargetPolicy",
+                FirstSliceQueryTargetPolicy.class.getName());
     }
 
     private void seed() {
@@ -69,9 +73,9 @@ class TestSliceTargetPolicyBulkWrite extends SliceTestCase {
     private long countIn(String slice, int value) {
         try (EntityManager em = emf.createEntityManager()) {
             return em.createQuery("select count(p) from PObject p where p.value = :v", Long.class)
-                .setParameter("v", value)
-                .setHint(SlicePersistence.HINT_TARGET, slice)
-                .getSingleResult();
+                    .setParameter("v", value)
+                    .setHint(SlicePersistence.HINT_TARGET, slice)
+                    .getSingleResult();
         }
     }
 
@@ -108,10 +112,16 @@ class TestSliceTargetPolicyBulkWrite extends SliceTestCase {
         seed();
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(4, run(em.createQuery("update PObject p set p.value = :v where p.value = :old")
-                .setParameter("v", 42).setParameter("old", 0)));
-            assertEquals(4, run(em.createQuery("update PObject p set p.value = ?1 where p.value = ?2")
-                .setParameter(1, 43).setParameter(2, 42)));
+            assertEquals(
+                    4,
+                    run(em.createQuery("update PObject p set p.value = :v where p.value = :old")
+                            .setParameter("v", 42)
+                            .setParameter("old", 0)));
+            assertEquals(
+                    4,
+                    run(em.createQuery("update PObject p set p.value = ?1 where p.value = ?2")
+                            .setParameter(1, 43)
+                            .setParameter(2, 42)));
             em.getTransaction().commit();
         }
         assertEquals(4, countIn(sliceNames.get(0), 43));
@@ -139,8 +149,8 @@ class TestSliceTargetPolicyBulkWrite extends SliceTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int updated = run(em.createQuery("update PObject p set p.value = 42")
-                .setHint(SlicePersistence.HINT_TARGET, second)
-                .setHint("openjpa.FetchPlan.FetchBatchSize", 10));
+                    .setHint(SlicePersistence.HINT_TARGET, second)
+                    .setHint("openjpa.FetchPlan.FetchBatchSize", 10));
             em.getTransaction().commit();
             assertEquals(4, updated);
         }

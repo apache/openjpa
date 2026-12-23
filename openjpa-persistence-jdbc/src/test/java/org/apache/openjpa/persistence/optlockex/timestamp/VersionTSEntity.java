@@ -35,7 +35,7 @@ public class VersionTSEntity implements Serializable {
     private Long id;
 
     @Version
-    @Column(columnDefinition="TIMESTAMP(3)")
+    @Column(columnDefinition = "TIMESTAMP(3)")
     private Timestamp updateTimestamp;
 
     private Integer someInt;
@@ -54,7 +54,6 @@ public class VersionTSEntity implements Serializable {
 
     public void setSomeInt(Integer someInt) {
         this.someInt = someInt;
-
     }
 
     public Integer getSomeInt() {

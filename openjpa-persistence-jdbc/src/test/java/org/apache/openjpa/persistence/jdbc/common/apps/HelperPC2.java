@@ -29,70 +29,62 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  *	<p>Persistent type used in testing.</p>
  *
  *	@author		Abe White
  */
 @Entity
-@Table(name="HELPERPC2")
-public class HelperPC2
-{
-	@Column(name="strngfld", length=50)
-	private String 		stringField;
+@Table(name = "HELPERPC2")
+public class HelperPC2 {
+    @Column(name = "strngfld", length = 50)
+    private String stringField;
 
-	@Id @GeneratedValue
-	private int id;
+    @Id
+    @GeneratedValue
+    private int id;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private HelperPC3 	helper;
-	@Column(name="helpcoll")
-	private List		helperCollection = new LinkedList ();
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private HelperPC3 helper;
 
-	public HelperPC2()
-	{}
+    @Column(name = "helpcoll")
+    private List helperCollection = new LinkedList();
 
-	public HelperPC2(int id)
-	{
-		this.id = id;
-	}
+    public HelperPC2() {}
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public HelperPC2(int id) {
+        this.id = id;
+    }
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public HelperPC3 getHelper ()
-	{
-		return this.helper;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
-	public void setHelper (HelperPC3 helper)
-	{
-		this.helper = helper;
-	}
+    public HelperPC3 getHelper() {
+        return this.helper;
+    }
 
-	public List getHelperCollection ()
-	{
-		return this.helperCollection;
-	}
+    public void setHelper(HelperPC3 helper) {
+        this.helper = helper;
+    }
 
-	public void setHelperCollection (List helperCollection)
-	{
-		this.helperCollection = helperCollection;
-	}
+    public List getHelperCollection() {
+        return this.helperCollection;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public void setHelperCollection(List helperCollection) {
+        this.helperCollection = helperCollection;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }

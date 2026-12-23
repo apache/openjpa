@@ -33,8 +33,7 @@ import jakarta.persistence.Entity;
  * @author Abe White
  */
 @Entity
-public class LRSCompoundPC
-    implements LRSPCIntf {
+public class LRSCompoundPC implements LRSPCIntf {
 
     private static int idGen = 0;
 
@@ -49,8 +48,7 @@ public class LRSCompoundPC
     private Map stringMap = new HashMap();
     private Map relMap = new HashMap();
 
-    private LRSCompoundPC() {
-    }
+    private LRSCompoundPC() {}
 
     public LRSCompoundPC(String str) {
         id1 = idGen++;

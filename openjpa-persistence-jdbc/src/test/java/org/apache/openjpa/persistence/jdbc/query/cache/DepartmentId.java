@@ -21,40 +21,40 @@ package org.apache.openjpa.persistence.jdbc.query.cache;
 import java.io.Serializable;
 
 public class DepartmentId implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
     private String name;
 
-	public DepartmentId() {
-		this(null);
-	}
+    public DepartmentId() {
+        this(null);
+    }
 
-	public DepartmentId(String name) {
-		this.name = name;
-	}
+    public DepartmentId(String name) {
+        this.name = name;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		return name.hashCode();
-	}
+        return name.hashCode();
+    }
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (!(obj instanceof DepartmentId)) {
-			return false;
-		}
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof DepartmentId)) {
+            return false;
+        }
 
-		DepartmentId other = (DepartmentId) obj;
-		if (name == null) {
-			if (other.name != null) {
-				return false;
-			}
-		} else if (!name.equals(other.name)) {
-			return false;
-		}
-		return true;
-	}
+        DepartmentId other = (DepartmentId) obj;
+        if (name == null) {
+            if (other.name != null) {
+                return false;
+            }
+        } else if (!name.equals(other.name)) {
+            return false;
+        }
+        return true;
+    }
 }

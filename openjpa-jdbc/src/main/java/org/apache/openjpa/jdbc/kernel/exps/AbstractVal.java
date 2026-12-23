@@ -33,10 +33,8 @@ import org.apache.openjpa.kernel.exps.Value;
  *
  * @author Marc Prud'hommeaux
  */
-abstract class AbstractVal
-    implements Val {
+abstract class AbstractVal implements Val {
 
-    
     private static final long serialVersionUID = 1L;
     protected static final String TRUE = "1 = 1";
     protected static final String FALSE = "1 <> 1";
@@ -52,7 +50,9 @@ abstract class AbstractVal
      */
     protected int getLoadTypeCode() {
         Class<?> type = getType();
-        if (type == java.sql.Date.class || type == Time.class || type == Timestamp.class
+        if (type == java.sql.Date.class
+                || type == Time.class
+                || type == Timestamp.class
                 || type == java.util.Date.class) {
             return JavaSQLTypes.getDateTypeCode(type);
         }
@@ -75,52 +75,44 @@ abstract class AbstractVal
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
         return val;
     }
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append(FALSE);
     }
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql){
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append(TRUE);
     }
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         appendTo(sel, ctx, state, sql, 0);
         sql.append(" IS ").appendValue(null);
     }
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         appendTo(sel, ctx, state, sql, 0);
         sql.append(" IS NOT ").appendValue(null);
     }
 
     @Override
-    public void appendIndex(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIndex(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append("1");
     }
 
     @Override
-    public void appendType(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendType(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append("1");
     }
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append("1");
     }
 
@@ -160,4 +152,3 @@ abstract class AbstractVal
         return null;
     }
 }
-

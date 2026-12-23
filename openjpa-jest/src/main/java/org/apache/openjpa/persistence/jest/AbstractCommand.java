@@ -53,8 +53,8 @@ import org.apache.openjpa.persistence.OpenJPAQuery;
  *
  */
 abstract class AbstractCommand implements JESTCommand {
-    public static final char EQUAL                    = '=';
-    public static final String PATH_SEPARATOR         = "/";
+    public static final char EQUAL = '=';
+    public static final String PATH_SEPARATOR = "/";
     public static final Collection<String> EMPTY_LIST = Collections.emptySet();
     protected ObjectFormatter<?> _formatter;
 
@@ -63,12 +63,11 @@ abstract class AbstractCommand implements JESTCommand {
     private Map<String, String> _margs = new HashMap<>();
     protected final JPAServletContext _ctx;
 
-    private static PrototypeFactory<Format,ObjectFormatter<?>> _formatterFactory =
-        new PrototypeFactory<>();
+    private static PrototypeFactory<Format, ObjectFormatter<?>> _formatterFactory = new PrototypeFactory<>();
     protected static Localizer _loc = Localizer.forPackage(AbstractCommand.class);
 
     static {
-        _formatterFactory.register(Format.xml,  XMLFormatter.class);
+        _formatterFactory.register(Format.xml, XMLFormatter.class);
         _formatterFactory.register(Format.json, JSONObjectFormatter.class);
     }
 
@@ -149,7 +148,7 @@ abstract class AbstractCommand implements JESTCommand {
                 if (idx == -1) {
                     _qualifiers.put(segment, null);
                 } else {
-                    _qualifiers.put(segment.substring(0, idx), segment.substring(idx+1));
+                    _qualifiers.put(segment.substring(0, idx), segment.substring(idx + 1));
                 }
             }
         }
@@ -160,7 +159,9 @@ abstract class AbstractCommand implements JESTCommand {
 
         while (names.hasMoreElements()) {
             String key = names.nextElement().toString();
-            if (key.startsWith("dojo.")) continue;
+            if (key.startsWith("dojo.")) {
+                continue;
+            }
             put(key, request.getParameter(key), mandatoryArgs.contains(key) ? _margs : _args);
         }
         _args = Collections.unmodifiableMap(_args);
@@ -217,36 +218,46 @@ abstract class AbstractCommand implements JESTCommand {
         Collection<String> validQualifiers = getValidQualifiers();
         for (String key : _qualifiers.keySet()) {
             if (!validQualifiers.contains(key)) {
-                throw new ProcessingException(_ctx,_loc.get("parse-invalid-qualifier", this, key, validQualifiers),
-                    HTTP_BAD_REQUEST);
+                throw new ProcessingException(
+                        _ctx, _loc.get("parse-invalid-qualifier", this, key, validQualifiers), HTTP_BAD_REQUEST);
             }
         }
         Collection<String> mandatoryArgs = getMandatoryArguments();
         for (String key : mandatoryArgs) {
             if (request.getParameter(key) == null) {
-                throw new ProcessingException(_ctx, _loc.get("parse-missing-mandatory-argument", this, key,
-                    request.getParameterMap().keySet()), HTTP_BAD_REQUEST);
+                throw new ProcessingException(
+                        _ctx,
+                        _loc.get(
+                                "parse-missing-mandatory-argument",
+                                this,
+                                key,
+                                request.getParameterMap().keySet()),
+                        HTTP_BAD_REQUEST);
             }
         }
         if (_args.size() < getMinimumArguments()) {
-            throw new ProcessingException(_ctx, _loc.get("parse-less-argument", this, _args.keySet(),
-                getMinimumArguments()), HTTP_BAD_REQUEST);
+            throw new ProcessingException(
+                    _ctx,
+                    _loc.get("parse-less-argument", this, _args.keySet(), getMinimumArguments()),
+                    HTTP_BAD_REQUEST);
         }
         if (_args.size() > getMaximumArguments()) {
-            throw new ProcessingException(_ctx, _loc.get("parse-less-argument", this, _args.keySet(),
-                getMinimumArguments()), HTTP_BAD_REQUEST);
+            throw new ProcessingException(
+                    _ctx,
+                    _loc.get("parse-less-argument", this, _args.keySet(), getMinimumArguments()),
+                    HTTP_BAD_REQUEST);
         }
     }
 
-    private String get(String key, Map<String,String> map) {
+    private String get(String key, Map<String, String> map) {
         return map.get(key);
     }
 
-    private String put(String key, String value, Map<String,String> map) {
+    private String put(String key, String value, Map<String, String> map) {
         return map.put(key, value);
     }
 
-    private boolean has(String key, Map<String,String> map) {
+    private boolean has(String key, Map<String, String> map) {
         return map.containsKey(key);
     }
 
@@ -260,24 +271,33 @@ abstract class AbstractCommand implements JESTCommand {
                 try {
                     format = Format.valueOf(rformat);
                 } catch (Exception e) {
-                    throw new ProcessingException(_ctx, _loc.get("format-not-supported", new Object[]{format,
-                        _ctx.getRequest().getPathInfo(), _formatterFactory.getRegisteredKeys()}), HTTP_BAD_REQUEST);
+                    throw new ProcessingException(
+                            _ctx,
+                            _loc.get("format-not-supported", new Object[] {
+                                format, _ctx.getRequest().getPathInfo(), _formatterFactory.getRegisteredKeys()
+                            }),
+                            HTTP_BAD_REQUEST);
                 }
             }
             _formatter = _formatterFactory.newInstance(format);
             if (_formatter == null) {
-                throw new ProcessingException(_ctx, _loc.get("format-not-supported", new Object[]{format,
-                    _ctx.getRequest().getPathInfo(), _formatterFactory.getRegisteredKeys()}), HTTP_BAD_REQUEST);
+                throw new ProcessingException(
+                        _ctx,
+                        _loc.get("format-not-supported", new Object[] {
+                            format, _ctx.getRequest().getPathInfo(), _formatterFactory.getRegisteredKeys()
+                        }),
+                        HTTP_BAD_REQUEST);
             }
         }
         return _formatter;
     }
 
     protected OpenJPAStateManager toStateManager(Object obj) {
-        if (obj instanceof OpenJPAStateManager)
-            return (OpenJPAStateManager)obj;
+        if (obj instanceof OpenJPAStateManager) {
+            return (OpenJPAStateManager) obj;
+        }
         if (obj instanceof PersistenceCapable) {
-            return (OpenJPAStateManager)((PersistenceCapable)obj).pcGetStateManager();
+            return (OpenJPAStateManager) ((PersistenceCapable) obj).pcGetStateManager();
         }
         return null;
     }
@@ -286,17 +306,20 @@ abstract class AbstractCommand implements JESTCommand {
         List<OpenJPAStateManager> sms = new ArrayList<>();
         for (Object o : objects) {
             OpenJPAStateManager sm = toStateManager(o);
-            if (sm != null) sms.add(sm);
+            if (sm != null) {
+                sms.add(sm);
+            }
         }
         return sms;
     }
 
     protected void pushFetchPlan(Object target) {
-        if (!hasQualifier(QUALIFIER_PLAN))
+        if (!hasQualifier(QUALIFIER_PLAN)) {
             return;
+        }
         OpenJPAEntityManager em = _ctx.getPersistenceContext();
         FetchPlan plan = em.pushFetchPlan();
-        BrokerImpl broker = (BrokerImpl)JPAFacadeHelper.toBroker(em);
+        BrokerImpl broker = (BrokerImpl) JPAFacadeHelper.toBroker(em);
         if (target instanceof OpenJPAEntityManager) {
             broker.setCacheFinderQuery(false);
         } else if (target instanceof OpenJPAQuery) {
@@ -315,10 +338,11 @@ abstract class AbstractCommand implements JESTCommand {
     }
 
     protected void popFetchPlan(boolean finder) {
-        if (!hasQualifier(QUALIFIER_PLAN))
+        if (!hasQualifier(QUALIFIER_PLAN)) {
             return;
+        }
         OpenJPAEntityManager em = _ctx.getPersistenceContext();
-        BrokerImpl broker = (BrokerImpl)JPAFacadeHelper.toBroker(em);
+        BrokerImpl broker = (BrokerImpl) JPAFacadeHelper.toBroker(em);
         if (finder) {
             broker.setCacheFinderQuery(false);
         } else {
@@ -327,7 +351,7 @@ abstract class AbstractCommand implements JESTCommand {
     }
 
     protected void debug(HttpServletRequest request, HttpServletResponse response, JPAServletContext ctx)
-        throws IOException {
+            throws IOException {
         response.setContentType(Constants.MIME_TYPE_PLAIN);
         PrintWriter writer = response.getWriter();
 
@@ -335,11 +359,11 @@ abstract class AbstractCommand implements JESTCommand {
         writer.println("URL             = [" + request.getRequestURL() + "]");
         writer.println("Servlet Path    = [" + request.getServletPath() + "]"); // this is one we need
         writer.println("Context Path    = [" + request.getContextPath() + "]");
-        writer.println("Translated Path = [" + request.getPathTranslated() + "]");// not decoded
-        writer.println("Path Info       = [" + request.getPathInfo() + "]");// decoded
+        writer.println("Translated Path = [" + request.getPathTranslated() + "]"); // not decoded
+        writer.println("Path Info       = [" + request.getPathInfo() + "]"); // decoded
         String query = request.getQueryString();
         if (query != null) {
-            query = URLDecoder.decode(request.getQueryString(),"UTF-8");
+            query = URLDecoder.decode(request.getQueryString(), "UTF-8");
         }
         writer.println("Query           = [" + query + "]"); // and this one
         int i = 0;
@@ -353,5 +377,4 @@ abstract class AbstractCommand implements JESTCommand {
             i++;
         }
     }
-
 }

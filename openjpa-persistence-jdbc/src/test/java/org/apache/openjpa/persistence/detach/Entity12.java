@@ -21,15 +21,14 @@ package org.apache.openjpa.persistence.detach;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-
 @Entity
 public class Entity12 {
     @Id
     private long id;
+
     private String name;
 
-    public Entity12() {
-    }
+    public Entity12() {}
 
     public Entity12(long id, String name) {
         this.id = id;

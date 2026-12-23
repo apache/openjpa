@@ -23,8 +23,7 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-public interface Arguments
-    extends Value {
+public interface Arguments extends Value {
 
     /**
      * Return the values that make up the arguments.

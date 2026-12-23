@@ -38,8 +38,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-public class TestOrderBy
-    extends AbstractTestCase {
+public class TestOrderBy extends AbstractTestCase {
 
     public TestOrderBy() {
         super("metacactusapp");
@@ -67,15 +66,14 @@ public class TestOrderBy
     }
 
     private void stringListTest(boolean eager, boolean parallel) {
-        String[] strs = new String[]{
+        String[] strs = new String[] {
             "9", "0", "5", "1", "3", "7", "8", "2", "6", "4",
         };
         OrderByPC pc = new OrderByPC();
         pc.setId(1L);
         pc.getStringListAsc().addAll(Arrays.asList(strs));
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -83,33 +81,35 @@ public class TestOrderBy
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        if (eager)
-            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class,
-                "stringListAsc");
+        if (eager) {
+            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class, "stringListAsc");
+        }
         if (parallel) {
 
-            OpenJPAQuery q = pm.createQuery(
-                "select a FROM " + OrderByPC.class.getSimpleName());
+            OpenJPAQuery q = pm.createQuery("select a FROM " + OrderByPC.class.getSimpleName());
             List res = (List) q.getResultList();
             assertEquals(1, res.size());
             pc = (OrderByPC) res.get(0);
-        } else
+        } else {
             pc = (OrderByPC) pm.find(OrderByPC.class, oid);
+        }
         List stringList = pc.getStringListAsc();
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 10; i++) {
             assertEquals(String.valueOf(i), stringList.get(i));
+        }
         endEm(pm);
     }
 
     @Test
     void intArray() {
-        int[] ints = new int[]{ 9, 0, 5, 1, 3, 7, 8, 2, 6, 4, };
+        int[] ints = new int[] {
+            9, 0, 5, 1, 3, 7, 8, 2, 6, 4,
+        };
         OrderByPC pc = new OrderByPC();
         pc.setId(1L);
         pc.setIntArrayDesc(ints);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -119,8 +119,9 @@ public class TestOrderBy
         pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (OrderByPC) pm.find(OrderByPC.class, oid);
         int[] intArray = pc.getIntArrayDesc();
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 10; i++) {
             assertEquals(9 - i, intArray[i]);
+        }
         endEm(pm);
     }
 
@@ -154,28 +155,29 @@ public class TestOrderBy
         orderByPKTest(true, true, true);
     }
 
-    private void orderByPKTest(boolean eager, boolean parallel,
-        boolean oneToMany) {
-        long[] ids = new long[]{ 9, 0, 5, 1, 3, 7, 8, 2, 6, 4, };
+    private void orderByPKTest(boolean eager, boolean parallel, boolean oneToMany) {
+        long[] ids = new long[] {
+            9, 0, 5, 1, 3, 7, 8, 2, 6, 4,
+        };
         OrderByPC pc = new OrderByPC();
         pc.setId(1L);
         OrderByPC pc2 = new OrderByPC();
         pc2.setId(2L);
         for (int i = 0; i < ids.length; i++) {
-            OrderByPCRel rel = (i % 2 == 0) ? new OrderByPCRel()
-                : new OrderByPCRelSub();
+            OrderByPCRel rel = (i % 2 == 0) ? new OrderByPCRel() : new OrderByPCRelSub();
             rel.setId(ids[i]);
             if (oneToMany) {
                 pc.getOneToManyAsc().add(rel);
                 rel.setToOne(pc);
-            } else
+            } else {
                 pc.getOrderByPKAsc().add(rel);
+            }
 
-            if (parallel)
+            if (parallel) {
                 pc2.getOrderByPKAsc().add(rel);
+            }
         }
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -184,41 +186,40 @@ public class TestOrderBy
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        if (eager)
-            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class,
-                "orderByPKAsc");
+        if (eager) {
+            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class, "orderByPKAsc");
+        }
         if (parallel) {
 
-            OpenJPAQuery q = pm.createQuery("select a FROM " +
-                OrderByPC.class.getSimpleName() + " select order by id asc");
+            OpenJPAQuery q =
+                    pm.createQuery("select a FROM " + OrderByPC.class.getSimpleName() + " select order by id asc");
             pc = (OrderByPC) ((List) q.getResultList()).get(0);
             q.closeAll();
-        } else
+        } else {
             pc = (OrderByPC) pm.find(OrderByPC.class, oid);
+        }
 
-        List orderByPK = (oneToMany) ? pc.getOneToManyAsc()
-            : pc.getOrderByPKAsc();
-        for (int i = 0; i < 10; i++)
+        List orderByPK = (oneToMany) ? pc.getOneToManyAsc() : pc.getOrderByPKAsc();
+        for (int i = 0; i < 10; i++) {
             assertEquals(i, ((OrderByPCRel) orderByPK.get(i)).getId());
+        }
         endEm(pm);
     }
 
     @Test
     void orderByRelatedField() {
-        String[] strs = new String[]{
+        String[] strs = new String[] {
             "9", "0", "5", "1", "3", "7", "8", "2", "6", "4",
         };
         OrderByPC pc = new OrderByPC();
         pc.setId(1L);
         for (int i = 0; i < strs.length; i++) {
-            OrderByPCRel rel = (i % 2 == 0) ? new OrderByPCRel()
-                : new OrderByPCRelSub();
+            OrderByPCRel rel = (i % 2 == 0) ? new OrderByPCRel() : new OrderByPCRelSub();
             rel.setId(i);
             rel.setString(strs[i]);
             pc.getOrderByStringDesc().add(rel);
         }
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -228,9 +229,9 @@ public class TestOrderBy
         pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (OrderByPC) pm.find(OrderByPC.class, oid);
         List orderByRelField = pc.getOrderByStringDesc();
-        for (int i = 0; i < 10; i++)
-            assertEquals(String.valueOf(9 - i), ((OrderByPCRel)
-                orderByRelField.get(i)).getString());
+        for (int i = 0; i < 10; i++) {
+            assertEquals(String.valueOf(9 - i), ((OrderByPCRel) orderByRelField.get(i)).getString());
+        }
         endEm(pm);
     }
 
@@ -267,14 +268,16 @@ public class TestOrderBy
         OrderByPCRel rel4 = new OrderByPCRelSub();
         rel4.setId(4L);
         rel4.setString("2");
-        pc.getOrderByStringAndPKDesc().addAll(Arrays.asList
-            (new Object[]{ rel1, rel2, rel4, rel3, }));
-        if (parallel)
-            pc2.getOrderByStringAndPKDesc().addAll(Arrays.asList
-                (new Object[]{ rel1, rel2, rel4, rel3, }));
+        pc.getOrderByStringAndPKDesc().addAll(Arrays.asList(new Object[] {
+            rel1, rel2, rel4, rel3,
+        }));
+        if (parallel) {
+            pc2.getOrderByStringAndPKDesc().addAll(Arrays.asList(new Object[] {
+                rel1, rel2, rel4, rel3,
+            }));
+        }
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -283,19 +286,21 @@ public class TestOrderBy
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        if (eager)
-            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class,
-                "orderByStringAndPKDesc");
+        if (eager) {
+            ((FetchPlan) pm.getFetchPlan()).addField(OrderByPC.class, "orderByStringAndPKDesc");
+        }
         if (parallel) {
-            OpenJPAQuery q = pm.createQuery("select a FROM " +
-                OrderByPC.class.getSimpleName() + " select order by id asc");
+            OpenJPAQuery q =
+                    pm.createQuery("select a FROM " + OrderByPC.class.getSimpleName() + " select order by id asc");
             pc = (OrderByPC) ((List) q.getResultList()).get(0);
             q.closeAll();
-        } else
+        } else {
             pc = (OrderByPC) pm.find(OrderByPC.class, oid);
+        }
         List multiOrder = pc.getOrderByStringAndPKDesc();
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++) {
             assertEquals(4 - i, ((OrderByPCRel) multiOrder.get(i)).getId());
+        }
         endEm(pm);
     }
 }

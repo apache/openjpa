@@ -34,8 +34,7 @@ public class MapValueEmbeddable implements Serializable {
 
     public String employeeName;
 
-    public MapValueEmbeddable() {
-    }
+    public MapValueEmbeddable() {}
 
     public MapValueEmbeddable(int id, String name) {
         this.employeeId = id;

@@ -32,18 +32,15 @@ import org.apache.openjpa.util.InvalidStateException;
  *
  * @author Abe White
  */
-public class NoneClassStrategy
-    extends AbstractClassStrategy {
+public class NoneClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "none";
 
     private static final NoneClassStrategy _instance = new NoneClassStrategy();
 
-    private static final Localizer _loc = Localizer.forPackage
-        (NoneClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(NoneClassStrategy.class);
 
     /**
      * Return the singleton instance.
@@ -55,8 +52,7 @@ public class NoneClassStrategy
     /**
      * Hide constructor.
      */
-    private NoneClassStrategy() {
-    }
+    private NoneClassStrategy() {}
 
     @Override
     public String getAlias() {
@@ -64,24 +60,20 @@ public class NoneClassStrategy
     }
 
     @Override
-    public void setClassMapping(ClassMapping owner) {
-    }
+    public void setClassMapping(ClassMapping owner) {}
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         throwFlushException(sm);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         throwFlushException(sm);
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         throwFlushException(sm);
     }
 
@@ -89,9 +81,8 @@ public class NoneClassStrategy
      * Throw appropriate exception on attempt to flush an unmapped object.
      */
     private static void throwFlushException(OpenJPAStateManager sm) {
-        throw new InvalidStateException(_loc.get("flush-virtual",
-            sm.getMetaData(), sm.getObjectId())).
-            setFailedObject(sm.getManagedInstance()).
-            setFatal(true);
+        throw new InvalidStateException(_loc.get("flush-virtual", sm.getMetaData(), sm.getObjectId()))
+                .setFailedObject(sm.getManagedInstance())
+                .setFatal(true);
     }
 }

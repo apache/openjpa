@@ -30,19 +30,18 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T291Comp")
+@Table(name = "T291Comp")
 public class Company {
     @Id
     int id;
 
-    @OneToMany //unidirectional
-    @JoinTable(name="COMPANY_ORGANIZATION",
-            joinColumns=@JoinColumn(name="COMPANY"),
-            inverseJoinColumns=@JoinColumn(name="VICEPRESIDENT")
-    )
-    @MapKeyJoinColumn(name="DIVISION")
-    Map<Division, VicePresident> organization =
-        new HashMap<>();
+    @OneToMany // unidirectional
+    @JoinTable(
+            name = "COMPANY_ORGANIZATION",
+            joinColumns = @JoinColumn(name = "COMPANY"),
+            inverseJoinColumns = @JoinColumn(name = "VICEPRESIDENT"))
+    @MapKeyJoinColumn(name = "DIVISION")
+    Map<Division, VicePresident> organization = new HashMap<>();
 
     public int getId() {
         return id;

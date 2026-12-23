@@ -21,8 +21,10 @@ package org.apache.openjpa.persistence.models.company;
 public interface ILineItem {
 
     void setQuantity(int quantity);
+
     int getQuantity();
 
     void setProduct(IProduct product);
+
     IProduct getProduct();
 }

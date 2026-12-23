@@ -18,16 +18,16 @@
  */
 package org.apache.openjpa.persistence.datacache;
 
-import jakarta.persistence.EntityManager;
-
-import java.util.logging.Logger;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+
+import java.util.logging.Logger;
+
+import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.datacache.CacheStatistics;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactory;
@@ -48,11 +48,15 @@ class TestStatistics extends SingleEMFTestCase {
     private static final String cls = CachedEntityStatistics.class.getName();
     private static final Logger logger = Logger.getLogger(TestSJVMCache.class.getCanonicalName());
 
-    Object[] p =
-        new Object[] { CLEAR_TABLES, CachedEntityStatistics.class
-            ,"openjpa.DataCache", "true(EnableStatistics=true)","openjpa.QueryCache", "true",
-//            "openjpa.ConnectionFactoryProperties", "PrintParameters=True", "openjpa.Log","SQL=trace",
-        };
+    Object[] p = new Object[] {
+        CLEAR_TABLES,
+        CachedEntityStatistics.class,
+        "openjpa.DataCache",
+        "true(EnableStatistics=true)",
+        "openjpa.QueryCache",
+        "true",
+        //            "openjpa.ConnectionFactoryProperties", "PrintParameters=True", "openjpa.Log","SQL=trace",
+    };
 
     private EntityManager em;
     private StoreCache cache;
@@ -76,7 +80,7 @@ class TestStatistics extends SingleEMFTestCase {
      */
     @Test
     void defaultSettings() {
-        Object[] props = { "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm" };
+        Object[] props = {"openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm"};
         OpenJPAEntityManagerFactory emf1 = createNamedEMF("second-persistence-unit", props);
         assertFalse(emf1.getStoreCache().getStatistics().isEnabled());
         closeEMF(emf1);
@@ -133,10 +137,12 @@ class TestStatistics extends SingleEMFTestCase {
 
         write++;
         write++;
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
 
         em.clear();
-        em.find(CachedEntityStatistics.class, person.getEagerList().toArray(new CachedEntityStatistics[0])[0].getId());
+        em.find(
+                CachedEntityStatistics.class,
+                person.getEagerList().toArray(new CachedEntityStatistics[0])[0].getId());
         read++;
         hit++;
         em.clear();
@@ -149,12 +155,13 @@ class TestStatistics extends SingleEMFTestCase {
         hit++;
         hit++;
         hit++;
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
         em.clear();
 
         // Evict 1 eager field data from cache
-        cache.evict(CachedEntityStatistics.class, person.getEagerList().toArray(new CachedEntityStatistics[0])[0]
-            .getId());
+        cache.evict(
+                CachedEntityStatistics.class,
+                person.getEagerList().toArray(new CachedEntityStatistics[0])[0].getId());
         evict++;
         p = em.find(CachedEntityStatistics.class, pid);
         read++;
@@ -164,7 +171,7 @@ class TestStatistics extends SingleEMFTestCase {
         hit++;
         write++;
 
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
 
         // Test lazy field -- should be a cache miss
         assertEquals(1, p.getLazyList().size());
@@ -172,25 +179,29 @@ class TestStatistics extends SingleEMFTestCase {
         write++;
         // +1 write for p which had its intermediate(fk) updated
         write++;
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
         em.clear();
 
-        em.find(CachedEntityStatistics.class, p.getLazyList().toArray(new CachedEntityStatistics[0])[0].getId());
+        em.find(
+                CachedEntityStatistics.class,
+                p.getLazyList().toArray(new CachedEntityStatistics[0])[0].getId());
         read++;
         hit++;
-        assertion(cls, hit,  read, write, stats);
-
+        assertion(cls, hit, read, write, stats);
     }
 
     @Test
     void multipleUnits() {
-        OpenJPAEntityManagerFactory emf1 = createNamedEMF("test", "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
-        OpenJPAEntityManagerFactory emf2 = createNamedEMF("empty-pu", "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
+        OpenJPAEntityManagerFactory emf1 =
+                createNamedEMF("test", "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
+        OpenJPAEntityManagerFactory emf2 =
+                createNamedEMF("empty-pu", "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm");
         assertNotSame(emf1, emf2);
         assertNotSame(emf1.getStoreCache(), emf2.getStoreCache());
         assertNotSame(emf1.getStoreCache().getStatistics(), emf2.getStoreCache().getStatistics());
-        assertNotSame(((StoreCacheImpl) emf1.getStoreCache()).getDelegate(), ((StoreCacheImpl) emf2.getStoreCache())
-            .getDelegate());
+        assertNotSame(
+                ((StoreCacheImpl) emf1.getStoreCache()).getDelegate(),
+                ((StoreCacheImpl) emf2.getStoreCache()).getDelegate());
         closeEMF(emf1);
         closeEMF(emf2);
     }
@@ -206,7 +217,7 @@ class TestStatistics extends SingleEMFTestCase {
         write++;
         em.getTransaction().commit();
 
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
 
         // test multiple
         CachedEntityStatistics root = new CachedEntityStatistics();
@@ -218,8 +229,7 @@ class TestStatistics extends SingleEMFTestCase {
         em.getTransaction().begin();
         em.persist(root);
         em.getTransaction().commit();
-        assertion(cls, hit,  read, write, stats);
-
+        assertion(cls, hit, read, write, stats);
     }
 
     @Test
@@ -232,13 +242,12 @@ class TestStatistics extends SingleEMFTestCase {
         em.persist(e);
         write++;
         em.getTransaction().commit();
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
 
         em.refresh(e);
         read++;
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
         em.clear();
-
     }
 
     @Test
@@ -251,7 +260,7 @@ class TestStatistics extends SingleEMFTestCase {
         em.persist(e);
         write++;
         em.getTransaction().commit();
-        assertion(cls, hit,  read, write, stats);
+        assertion(cls, hit, read, write, stats);
         em.clear();
         cache.evictAll();
 
@@ -262,8 +271,7 @@ class TestStatistics extends SingleEMFTestCase {
         // TODO -- BROKEN
         // DataCacheStoreManager.flush(...) doesn't account for some of this traffic.
         // read++;
-        assertion(cls, hit,  read, write, stats);
-
+        assertion(cls, hit, read, write, stats);
     }
 
     CachedEntityStatistics createData(boolean lazy, boolean eager) {
@@ -286,7 +294,7 @@ class TestStatistics extends SingleEMFTestCase {
      * Get {hit,read,write} count for the cache across all instances.
      */
     long[] snapshot() {
-        return new long[] { stats.getReadCount(), stats.getHitCount(), stats.getWriteCount() };
+        return new long[] {stats.getReadCount(), stats.getHitCount(), stats.getWriteCount()};
     }
 
     /**
@@ -302,11 +310,10 @@ class TestStatistics extends SingleEMFTestCase {
                 assertEquals(write, stats.getWriteCount(cls), "Write count doesn't match");
             } catch (AssertionFailedError t) {
                 logger.fine("hit : " + stats.getHitCount(cls) + " read: " + stats.getReadCount(cls) + " write: "
-                    + stats.getWriteCount(cls));
+                        + stats.getWriteCount(cls));
                 throw t;
             }
         }
-
     }
 
     void assertDelta(long[] before, long[] after, long readDelta, long hitDelta, long writeDelta) {
@@ -319,17 +326,17 @@ class TestStatistics extends SingleEMFTestCase {
         boolean l1a = em.contains(o);
         boolean l2a = cache.contains(o.getClass(), oid);
         if (l1 != l1a) {
-            fail("Expected " + (l1 ? "" : "not") + " to find instance " + o.getClass().getSimpleName() + ":" + oid
-                + " in L1 cache");
+            fail("Expected " + (l1 ? "" : "not") + " to find instance "
+                    + o.getClass().getSimpleName() + ":" + oid + " in L1 cache");
         }
         if (l2 != l2a) {
-            fail("Expected " + (l2 ? "" : "not") + " to find instance " + o.getClass().getSimpleName() + ":" + oid
-                + " in L2 cache");
+            fail("Expected " + (l2 ? "" : "not") + " to find instance "
+                    + o.getClass().getSimpleName() + ":" + oid + " in L2 cache");
         }
     }
 
     void print(String msg, CacheStatistics stats) {
         logger.fine(msg + stats + " H:" + stats.getHitCount() + " R:" + stats.getReadCount() + " W:"
-            + stats.getWriteCount());
+                + stats.getWriteCount());
     }
 }

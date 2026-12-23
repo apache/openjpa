@@ -44,27 +44,32 @@ import org.junit.platform.commons.support.AnnotationSupport;
 @Retention(RUNTIME)
 @ExtendWith(AllowFailureExtension.class)
 public @interface AllowFailure {
-    public static final String ALLOW_FAILURE_LOG = "log";
-    public static final String ALLOW_FAILURE_IGNORE = "ignore";
-    public static final String ALLOW_FAILURE_SYS_PROP = "tests.openjpa.allowfailure";
+    String ALLOW_FAILURE_LOG = "log";
+    String ALLOW_FAILURE_IGNORE = "ignore";
+    String ALLOW_FAILURE_SYS_PROP = "tests.openjpa.allowfailure";
 
     boolean value() default true;
+
     String message() default "";
 }
 
 class AllowFailureExtension implements TestExecutionExceptionHandler, ExecutionCondition {
     private static final Logger logger = Logger.getLogger(AllowFailureExtension.class.getCanonicalName());
-    private static String allowFailureConfig = System.getProperty(AllowFailure.ALLOW_FAILURE_SYS_PROP, AllowFailure.ALLOW_FAILURE_IGNORE);
+    private static String allowFailureConfig =
+            System.getProperty(AllowFailure.ALLOW_FAILURE_SYS_PROP, AllowFailure.ALLOW_FAILURE_IGNORE);
 
     private AllowFailure getAllowFailure(ExtensionContext context) {
         return AnnotationSupport.findAnnotation(context.getTestMethod(), AllowFailure.class)
-                .orElse(AnnotationSupport.findAnnotation(context.getTestClass(), AllowFailure.class).orElse(null));
+                .orElse(AnnotationSupport.findAnnotation(context.getTestClass(), AllowFailure.class)
+                        .orElse(null));
     }
 
     @Override
     public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
         AllowFailure allowFailure = getAllowFailure(context);
-        if (allowFailure != null && allowFailure.value() && AllowFailure.ALLOW_FAILURE_IGNORE.equalsIgnoreCase(allowFailureConfig)) {
+        if (allowFailure != null
+                && allowFailure.value()
+                && AllowFailure.ALLOW_FAILURE_IGNORE.equalsIgnoreCase(allowFailureConfig)) {
             return ConditionEvaluationResult.disabled("Disabled with tests.openjpa.allowfailure=ignore option");
         }
         return ConditionEvaluationResult.enabled(null);
@@ -74,8 +79,11 @@ class AllowFailureExtension implements TestExecutionExceptionHandler, ExecutionC
     public void handleTestExecutionException(ExtensionContext context, Throwable throwable) throws Throwable {
         AllowFailure allowFailure = getAllowFailure(context);
 
-        if (allowFailure != null && allowFailure.value() && AllowFailure.ALLOW_FAILURE_LOG.equalsIgnoreCase(allowFailureConfig)) {
-            logger.warning("*** FAILED (but ignored): " + context.getRequiredTestMethod().getName());
+        if (allowFailure != null
+                && allowFailure.value()
+                && AllowFailure.ALLOW_FAILURE_LOG.equalsIgnoreCase(allowFailureConfig)) {
+            logger.warning("*** FAILED (but ignored): "
+                    + context.getRequiredTestMethod().getName());
             logger.warning("***              Reason : " + allowFailure.message());
             logger.log(Level.WARNING, "Stacktrace of failure", throwable);
             return;

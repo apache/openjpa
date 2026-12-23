@@ -40,8 +40,7 @@ public class EagerChildEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private EagerParentEntity parent;
 
-    public EagerChildEntity() {
-    }
+    public EagerChildEntity() {}
 
     public EagerChildEntity(long id, String value) {
         this.id = id;

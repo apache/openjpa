@@ -65,29 +65,27 @@ public class AllFieldTypesTest {
     private Calendar testCalendar;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(scale=-1)
+    @Column(scale = -1)
     private Timestamp testTstScale0;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(scale=3)
+    @Column(scale = 3)
     private Timestamp testTstScale3;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(scale=6)
+    @Column(scale = 6)
     private Timestamp testTstScale6;
 
     @Temporal(TemporalType.TIMESTAMP)
     private Timestamp testTstMaxScale;
 
-
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(scale=-1)
+    @Column(scale = -1)
     private Date testDateScale0;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(scale=3)
+    @Column(scale = 3)
     private Date testDateScale3;
-
 
     @Temporal(TemporalType.TIMESTAMP)
     private Date testDateMaxScale;
@@ -307,90 +305,93 @@ public class AllFieldTypesTest {
     @Override
     public String toString() {
         return "\n{"
-            + "testint=" + testint + ";"
-            + "testlong=" + testlong + ";"
-            + "testshort=" + testshort + ";"
-            + "testfloat=" + testfloat + ";"
-            + "testdouble=" + testdouble + ";"
-            + "testbyte=" + testbyte + ";"
-            + "testboolean=" + testboolean + ";"
-            + "testchar=" + testchar + ";"
-            + "testString=" + testString + ";"
-            + "testBigString=" + testBigString + ";"
-            + "testDate=" + testDate + ";"
-            + "testCalendar=" + testCalendar + ";"
-            + "testObject=" + testObject
-            + "(" + ((testObject instanceof byte[]) ?
-            "(byte[])" + ((byte[]) testObject).length + "" :
-            (testObject == null ? "null" :
-                testObject.getClass().getName())) + ")"
-            + ";"
-            + "testBigInteger=" + testBigInteger + ";"
-            + "testBigDecimal=" + testBigDecimal + ";"
-            + "}";
+                + "testint=" + testint + ";"
+                + "testlong=" + testlong + ";"
+                + "testshort=" + testshort + ";"
+                + "testfloat=" + testfloat + ";"
+                + "testdouble=" + testdouble + ";"
+                + "testbyte=" + testbyte + ";"
+                + "testboolean=" + testboolean + ";"
+                + "testchar=" + testchar + ";"
+                + "testString=" + testString + ";"
+                + "testBigString=" + testBigString + ";"
+                + "testDate=" + testDate + ";"
+                + "testCalendar=" + testCalendar + ";"
+                + "testObject=" + testObject
+                + "("
+                + ((testObject instanceof byte[])
+                        ? "(byte[])" + ((byte[]) testObject).length + ""
+                        : (testObject == null ? "null" : testObject.getClass().getName()))
+                + ")"
+                + ";"
+                + "testBigInteger=" + testBigInteger + ";"
+                + "testBigDecimal=" + testBigDecimal + ";"
+                + "}";
     }
 
     @Override
     public int hashCode() {
-        return (int) ((
-            testint
-                + testlong
-                + testshort
-                + testfloat
-                + testdouble
-                + testbyte
-                + (testboolean ? 1 : 0)
-                + testchar
-                + (testString == null ? 0 : testString.hashCode())
-                + (testBigString == null ? 0 : testBigString.hashCode())
-                + (testDate == null ? 0 : testDate.hashCode())
-                + (testCalendar == null ? 0 : testCalendar.hashCode())
-                + (testObject == null ? 0 : testObject.hashCode())
-                + (testBigInteger == null ? 0 : testBigInteger.hashCode())
-                + (testBigDecimal == null ? 0 : testBigDecimal.hashCode())))
-            % Integer.MAX_VALUE;
+        return (int) ((testint
+                        + testlong
+                        + testshort
+                        + testfloat
+                        + testdouble
+                        + testbyte
+                        + (testboolean ? 1 : 0)
+                        + testchar
+                        + (testString == null ? 0 : testString.hashCode())
+                        + (testBigString == null ? 0 : testBigString.hashCode())
+                        + (testDate == null ? 0 : testDate.hashCode())
+                        + (testCalendar == null ? 0 : testCalendar.hashCode())
+                        + (testObject == null ? 0 : testObject.hashCode())
+                        + (testBigInteger == null ? 0 : testBigInteger.hashCode())
+                        + (testBigDecimal == null ? 0 : testBigDecimal.hashCode())))
+                % Integer.MAX_VALUE;
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == null && !(other instanceof AllFieldTypesTest))
+        if (other == null && !(other instanceof AllFieldTypesTest)) {
             return false;
+        }
 
         AllFieldTypesTest o = (AllFieldTypesTest) other;
 
-        return
-            o.testint == testint &&
-                o.testlong == testlong &&
-                o.testshort == testshort &&
-                o.testfloat == testfloat &&
-                o.testdouble == testdouble &&
-                o.testbyte == testbyte &&
-                o.testboolean == testboolean &&
-                o.testchar == testchar &&
-                eq(o.testString, testString) &&
-                eq(o.testBigString, testBigString) &&
-                eq(o.testDate, testDate) &&
-                eq(o.testCalendar, testCalendar) &&
-                eq(o.testObject, testObject) &&
-                eq(o.testBigInteger, o.testBigInteger) &&
-                eq(o.testBigDecimal, o.testBigDecimal);
+        return o.testint == testint
+                && o.testlong == testlong
+                && o.testshort == testshort
+                && o.testfloat == testfloat
+                && o.testdouble == testdouble
+                && o.testbyte == testbyte
+                && o.testboolean == testboolean
+                && o.testchar == testchar
+                && eq(o.testString, testString)
+                && eq(o.testBigString, testBigString)
+                && eq(o.testDate, testDate)
+                && eq(o.testCalendar, testCalendar)
+                && eq(o.testObject, testObject)
+                && eq(o.testBigInteger, o.testBigInteger)
+                && eq(o.testBigDecimal, o.testBigDecimal);
     }
 
     private boolean eq(Object a, Object b) {
-        if (a == b)
+        if (a == b) {
             return true;
-        if (a == null && b != null)
+        }
+        if (a == null && b != null) {
             return false;
-        if (a != null && b == null)
+        }
+        if (a != null && b == null) {
             return false;
+        }
 
         // OK, this is stupid, but we want to special-case blobs
         // thay are byte arrays, since new byte [] { 1, 2} does not
         // equals inew byte [] { 1, 2}
-        if (a instanceof byte[] && b instanceof byte[])
+        if (a instanceof byte[] && b instanceof byte[]) {
             return Arrays.equals((byte[]) a, (byte[]) b);
+        }
 
         return a.equals(b);
     }
 }
-

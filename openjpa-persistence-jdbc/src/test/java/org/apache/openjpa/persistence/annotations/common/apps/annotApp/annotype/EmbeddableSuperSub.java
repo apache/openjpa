@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -32,8 +31,7 @@ import jakarta.persistence.ManyToOne;
     @AttributeOverride(name = "clob", column = @Column(name = "CC")),
     @AttributeOverride(name = "version", column = @Column(name = "VERSVAL"))
 })
-public class EmbeddableSuperSub
-    extends EmbeddableSuper {
+public class EmbeddableSuperSub extends EmbeddableSuper {
 
     @ManyToOne
     private EmbeddableSuperSub sub;
@@ -41,8 +39,7 @@ public class EmbeddableSuperSub
     @ManyToOne
     private EmbeddableSuper sup;
 
-    public EmbeddableSuperSub() {
-    }
+    public EmbeddableSuperSub() {}
 
     public EmbeddableSuperSub getSub() {
         return this.sub;

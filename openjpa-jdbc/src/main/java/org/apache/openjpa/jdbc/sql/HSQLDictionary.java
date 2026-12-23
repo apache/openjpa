@@ -74,8 +74,7 @@ public class HSQLDictionary extends DBDictionary {
         lastGeneratedKeyQuery = "CALL IDENTITY()";
         autoAssignClause = "IDENTITY";
         autoAssignTypeName = "INTEGER";
-        nextSequenceQuery = "SELECT NEXT VALUE FOR {0} FROM"
-            + " INFORMATION_SCHEMA.SYSTEM_SEQUENCES";
+        nextSequenceQuery = "SELECT NEXT VALUE FOR {0} FROM" + " INFORMATION_SCHEMA.SYSTEM_SEQUENCES";
         crossJoinClause = "JOIN";
         requiresConditionForCrossJoin = true;
         stringLengthFunction = "LENGTH({0})";
@@ -102,16 +101,27 @@ public class HSQLDictionary extends DBDictionary {
         // END returns 'old  ', padded to the length of the longest result
         requiresCastForCaseStringResult = true;
 
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "BEFORE", "BIGINT", "BINARY", "CACHED", "DATETIME", "LIMIT",
-            "LONGVARBINARY", "LONGVARCHAR", "OBJECT", "OTHER",
-            "SAVEPOINT", "TEMP", "TEXT", "TRIGGER", "TINYINT",
-            "VARBINARY", "VARCHAR_IGNORECASE",
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "BEFORE",
+            "BIGINT",
+            "BINARY",
+            "CACHED",
+            "DATETIME",
+            "LIMIT",
+            "LONGVARBINARY",
+            "LONGVARCHAR",
+            "OBJECT",
+            "OTHER",
+            "SAVEPOINT",
+            "TEMP",
+            "TEXT",
+            "TRIGGER",
+            "TINYINT",
+            "VARBINARY",
+            "VARCHAR_IGNORECASE",
         }));
 
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
-            "TEXT"
-        }));
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {"TEXT"}));
         fixedSizeTypeNameSet.remove("NUMERIC");
         fixedSizeTypeNameSet.remove("DECIMAL");
 
@@ -119,12 +129,79 @@ public class HSQLDictionary extends DBDictionary {
         // (i.e., without surrounding them with double-quotes)
         // generated at 2021-05-02T18:24:22.807 via org.apache.openjpa.reservedwords.ReservedWordsIT
         invalidColumnWordSet.addAll(Arrays.asList(new String[] {
-            "ALL", "AND", "ANY", "AS", "AT", "BETWEEN", "BOTH", "BY", "CALL", "CASE", "CAST", "CHECK", "COALESCE", "CONSTRAINT",
-            "CONVERT", "CORRESPONDING", "CREATE", "CROSS", "CUBE", "DEFAULT", "DISTINCT", "DO", "DROP", "ELSE", "END-EXEC",
-            "EVERY", "EXCEPT", "EXISTS", "FETCH", "FOR", "FOREIGN", "FROM", "FULL", "GRANT", "GROUP", "GROUPING", "HAVING",
-            "IN", "INNER", "INTERSECT", "INTO", "IS", "JOIN", "LEADING", "LEFT", "LIKE", "NATURAL", "NOT", "NULLIF", "ON",
-            "OR", "ORDER", "OUTER", "PRIMARY", "REFERENCES", "RIGHT", "ROLLUP", "SELECT", "SET", "SOME", "SUM", "TABLE", "THEN",
-            "TO", "TRAILING", "TRIGGER", "UNION", "UNIQUE", "USING", "VALUES", "WHEN", "WHERE", "WITH",
+            "ALL",
+            "AND",
+            "ANY",
+            "AS",
+            "AT",
+            "BETWEEN",
+            "BOTH",
+            "BY",
+            "CALL",
+            "CASE",
+            "CAST",
+            "CHECK",
+            "COALESCE",
+            "CONSTRAINT",
+            "CONVERT",
+            "CORRESPONDING",
+            "CREATE",
+            "CROSS",
+            "CUBE",
+            "DEFAULT",
+            "DISTINCT",
+            "DO",
+            "DROP",
+            "ELSE",
+            "END-EXEC",
+            "EVERY",
+            "EXCEPT",
+            "EXISTS",
+            "FETCH",
+            "FOR",
+            "FOREIGN",
+            "FROM",
+            "FULL",
+            "GRANT",
+            "GROUP",
+            "GROUPING",
+            "HAVING",
+            "IN",
+            "INNER",
+            "INTERSECT",
+            "INTO",
+            "IS",
+            "JOIN",
+            "LEADING",
+            "LEFT",
+            "LIKE",
+            "NATURAL",
+            "NOT",
+            "NULLIF",
+            "ON",
+            "OR",
+            "ORDER",
+            "OUTER",
+            "PRIMARY",
+            "REFERENCES",
+            "RIGHT",
+            "ROLLUP",
+            "SELECT",
+            "SET",
+            "SOME",
+            "SUM",
+            "TABLE",
+            "THEN",
+            "TO",
+            "TRAILING",
+            "TRIGGER",
+            "UNION",
+            "UNIQUE",
+            "USING",
+            "VALUES",
+            "WHEN",
+            "WHERE",
+            "WITH",
         }));
         // HSQLDB reports the tables and views of its system schemas (e.g.
         // INFORMATION_SCHEMA.TRANSLATIONS) via DatabaseMetaData when no
@@ -140,7 +217,7 @@ public class HSQLDictionary extends DBDictionary {
     public void connectedConfiguration(Connection conn) throws SQLException {
         super.connectedConfiguration(conn);
 
-        determineHSQLDBVersion(conn) ;
+        determineHSQLDBVersion(conn);
 
         if (dbMajorVersion == 1) {
             blobTypeName = "VARBINARY";
@@ -191,12 +268,11 @@ public class HSQLDictionary extends DBDictionary {
         } else {
             // String is like "2.0.0"
             String productVersion = metaData.getDatabaseProductVersion();
-            String[] version = productVersion.split("\\.") ;
-            dbMajorVersion = Integer.parseInt(version[0]) ;
+            String[] version = productVersion.split("\\.");
+            dbMajorVersion = Integer.parseInt(version[0]);
             dbMinorVersion = Integer.parseInt(version[1]);
         }
     }
-
 
     @Override
     public int getPreferredType(int type) {
@@ -258,23 +334,25 @@ public class HSQLDictionary extends DBDictionary {
 
     @Override
     public String[] getAddColumnSQL(Column column) {
-        return new String[]{ "ALTER TABLE "
-            + getFullName(column.getTable(), false)
-            + " ADD COLUMN " + getDeclareColumnSQL(column, true) };
+        return new String[] {
+            "ALTER TABLE " + getFullName(column.getTable(), false) + " ADD COLUMN " + getDeclareColumnSQL(column, true)
+        };
     }
 
     @Override
     public String[] getCreateTableSQL(Table table) {
         StringBuilder buf = new StringBuilder();
         buf.append("CREATE ");
-        if (cacheTables)
+        if (cacheTables) {
             buf.append("CACHED ");
+        }
         buf.append("TABLE ").append(getFullName(table, false)).append(" (");
 
         Column[] cols = table.getColumns();
         for (int i = 0; i < cols.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 buf.append(", ");
+            }
             buf.append(getDeclareColumnSQL(cols[i], false));
         }
 
@@ -282,16 +360,18 @@ public class HSQLDictionary extends DBDictionary {
         String pkStr;
         if (pk != null) {
             pkStr = getPrimaryKeyConstraintSQL(pk);
-            if (!StringUtil.isEmpty(pkStr))
+            if (!StringUtil.isEmpty(pkStr)) {
                 buf.append(", ").append(pkStr);
+            }
         }
 
         Unique[] unqs = table.getUniques();
         String unqStr;
         for (Unique unq : unqs) {
             unqStr = getUniqueConstraintSQL(unq);
-            if (unqStr != null)
+            if (unqStr != null) {
                 buf.append(", ").append(unqStr);
+            }
         }
 
         for (String check : getCheckConstraintSQL(table)) {
@@ -302,14 +382,15 @@ public class HSQLDictionary extends DBDictionary {
         if (!StringUtil.isEmpty(table.getOptions())) {
             buf.append(" ").append(table.getOptions());
         }
-        return new String[]{ buf.toString() };
+        return new String[] {buf.toString()};
     }
 
     @Override
     protected String getPrimaryKeyConstraintSQL(PrimaryKey pk) {
         Column[] cols = pk.getColumns();
-        if (cols.length == 1 && cols[0].isAutoAssigned())
+        if (cols.length == 1 && cols[0].isAutoAssigned()) {
             return null;
+        }
         return super.getPrimaryKeyConstraintSQL(pk);
     }
 
@@ -334,75 +415,95 @@ public class HSQLDictionary extends DBDictionary {
     @Override
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
         StringBuilder buf = new StringBuilder();
-        buf.append("SELECT SEQUENCE_SCHEMA, SEQUENCE_NAME FROM ").
-            append("INFORMATION_SCHEMA.SYSTEM_SEQUENCES");
-        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName))
+        buf.append("SELECT SEQUENCE_SCHEMA, SEQUENCE_NAME FROM ").append("INFORMATION_SCHEMA.SYSTEM_SEQUENCES");
+        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName)) {
             buf.append(" WHERE ");
+        }
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append("SEQUENCE_SCHEMA = ?");
-            if (!DBIdentifier.isNull(sequenceName))
+            if (!DBIdentifier.isNull(sequenceName)) {
                 buf.append(" AND ");
+            }
         }
-        if (!DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(sequenceName)) {
             buf.append("SEQUENCE_NAME = ?");
+        }
         return buf.toString();
     }
 
     @Override
-    public SQLBuffer toOperation(String op, SQLBuffer selects,
-        SQLBuffer from, SQLBuffer where, SQLBuffer group, SQLBuffer having,
-        SQLBuffer order, boolean distinct, long start, long end,
-        String forUpdateClause) {
+    public SQLBuffer toOperation(
+            String op,
+            SQLBuffer selects,
+            SQLBuffer from,
+            SQLBuffer where,
+            SQLBuffer group,
+            SQLBuffer having,
+            SQLBuffer order,
+            boolean distinct,
+            long start,
+            long end,
+            String forUpdateClause) {
         // hsql requires ordering when limit is used
-        if ((start != 0 || end != Long.MAX_VALUE)
-            && (order == null || order.isEmpty()))
+        if ((start != 0 || end != Long.MAX_VALUE) && (order == null || order.isEmpty())) {
             order = _oneBuffer;
-        return super.toOperation(op, selects, from, where, group, having,
-            order, distinct, start, end, forUpdateClause);
+        }
+        return super.toOperation(op, selects, from, where, group, having, order, distinct, start, end, forUpdateClause);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, String columnName, Connection conn)
-        throws SQLException {
-        return getColumns(meta, DBIdentifier.newCatalog(catalog), DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(tableName), DBIdentifier.newColumn(columnName), conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            String catalog,
+            String schemaName,
+            String tableName,
+            String columnName,
+            Connection conn)
+            throws SQLException {
+        return getColumns(
+                meta,
+                DBIdentifier.newCatalog(catalog),
+                DBIdentifier.newSchema(schemaName),
+                DBIdentifier.newTable(tableName),
+                DBIdentifier.newColumn(columnName),
+                conn);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog,
-            DBIdentifier schemaName, DBIdentifier tableName, DBIdentifier columnName, Connection conn)
-        throws SQLException {
-        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName,
-            columnName, conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
+        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
 
-        for (int i = 0; cols != null && i < cols.length; i++)
-            if ("BOOLEAN".equalsIgnoreCase(cols[i].getTypeIdentifier().getName()))
+        for (int i = 0; cols != null && i < cols.length; i++) {
+            if ("BOOLEAN".equalsIgnoreCase(cols[i].getTypeIdentifier().getName())) {
                 cols[i].setType(Types.BIT);
+            }
+        }
         return cols;
     }
 
     @Override
-    public void setDouble(PreparedStatement stmnt, int idx, double val,
-        Column col)
-        throws SQLException {
+    public void setDouble(PreparedStatement stmnt, int idx, double val, Column col) throws SQLException {
         // HSQL has a bug where it cannot store a double if it is
         // exactly the same as Long.MAX_VALUE or MIN_VALUE
         if (val == Long.MAX_VALUE || val == Long.MIN_VALUE) {
             stmnt.setLong(idx, (long) val);
-        } else  {
+        } else {
             super.setDouble(stmnt, idx, val, col);
         }
     }
 
     @Override
-    public void setBigDecimal(PreparedStatement stmnt, int idx, BigDecimal val,
-        Column col)
-        throws SQLException {
+    public void setBigDecimal(PreparedStatement stmnt, int idx, BigDecimal val, Column col) throws SQLException {
         // hsql can't compare a BigDecimal equal to any other type, so try
         // to set type based on column
-        int type = (val == null || col == null) ? JavaTypes.BIGDECIMAL
-            : col.getJavaType();
+        int type = (val == null || col == null) ? JavaTypes.BIGDECIMAL : col.getJavaType();
         switch (type) {
             case JavaTypes.DOUBLE:
             case JavaTypes.DOUBLE_OBJ:
@@ -422,8 +523,7 @@ public class HSQLDictionary extends DBDictionary {
      * {@link LocalTime} is bound and read as it is on HSQLDB 2.4 and later.
      */
     @Override
-    public void setLocalTime(PreparedStatement stmnt, int idx, LocalTime val, Column col)
-        throws SQLException {
+    public void setLocalTime(PreparedStatement stmnt, int idx, LocalTime val, Column col) throws SQLException {
         if (supportsJavaTime()) {
             stmnt.setObject(idx, val);
         } else {
@@ -444,21 +544,23 @@ public class HSQLDictionary extends DBDictionary {
     }
 
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
         if (dbMajorVersion > 1) {
-            if (start != 0)
+            if (start != 0) {
                 buf.append(" OFFSET ").appendValue(start);
-            if (end != Long.MAX_VALUE)
+            }
+            if (end != Long.MAX_VALUE) {
                 buf.append(" LIMIT ").appendValue(end - start);
+            }
             return;
         }
         // HSQL doesn't parameters in range
         buf.append(" LIMIT ").append(String.valueOf(start)).append(" ");
-        if (end == Long.MAX_VALUE)
+        if (end == Long.MAX_VALUE) {
             buf.append(String.valueOf(0));
-        else
+        } else {
             buf.append(String.valueOf(end - start));
+        }
     }
 
     @Override
@@ -490,8 +592,7 @@ public class HSQLDictionary extends DBDictionary {
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("LOCATE(");
         find.appendTo(buf);
         buf.append(", ");
@@ -509,10 +610,11 @@ public class HSQLDictionary extends DBDictionary {
         int idx = type.indexOf("{0}");
         if (idx != -1) {
             String pre = type.substring(0, idx);
-            if (type.length() > idx + 3)
+            if (type.length() > idx + 3) {
                 type = pre + type.substring(idx + 3);
-            else
+            } else {
                 type = pre;
+            }
         }
         return "NULL AS " + type;
     }
@@ -521,8 +623,7 @@ public class HSQLDictionary extends DBDictionary {
     public OpenJPAException newStoreException(String msg, SQLException[] causes, Object failed) {
         OpenJPAException ke = super.newStoreException(msg, causes, failed);
         if (ke instanceof ReferentialIntegrityException rie
-                && causes[0].getErrorCode() == -violation_of_unique_index_or_constraint)
-        {
+                && causes[0].getErrorCode() == -violation_of_unique_index_or_constraint) {
             rie.setIntegrityViolation(ReferentialIntegrityException.IV_UNIQUE);
         }
         return ke;

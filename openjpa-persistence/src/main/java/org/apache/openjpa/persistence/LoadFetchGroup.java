@@ -32,7 +32,7 @@ import java.lang.annotation.Target;
  * @since 1.0.0
  * @published
  */
-@Target({ METHOD, FIELD })
+@Target({METHOD, FIELD})
 @Retention(RUNTIME)
 public @interface LoadFetchGroup {
 

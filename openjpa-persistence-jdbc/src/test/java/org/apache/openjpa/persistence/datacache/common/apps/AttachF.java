@@ -26,10 +26,8 @@ import java.util.StringTokenizer;
 import jakarta.persistence.Entity;
 
 @Entity
-public class AttachF
-    implements Serializable {
+public class AttachF implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private int id1;
     private String id2;
@@ -87,8 +85,7 @@ public class AttachF
         public int id1;
         public String id2;
 
-        public ID() {
-        }
+        public ID() {}
 
         public ID(String str) {
             StringTokenizer tok = new StringTokenizer(str, ":");
@@ -109,9 +106,8 @@ public class AttachF
         @Override
         public boolean equals(Object other) {
             return other instanceof ID
-                && ((ID) other).id1 == id1
-                && (id2 == null ? ((ID) other).id2 == null
-                : id2.equals(((ID) other).id2));
+                    && ((ID) other).id1 == id1
+                    && (id2 == null ? ((ID) other).id2 == null : id2.equals(((ID) other).id2));
         }
     }
 

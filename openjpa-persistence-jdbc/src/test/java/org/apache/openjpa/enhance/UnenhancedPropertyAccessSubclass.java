@@ -25,11 +25,8 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.Type;
 
 @Entity
-public class UnenhancedPropertyAccessSubclass
-    extends UnenhancedPropertyAccess
-    implements UnenhancedSubtype {
+public class UnenhancedPropertyAccessSubclass extends UnenhancedPropertyAccess implements UnenhancedSubtype {
 
-    
     private static final long serialVersionUID = 1L;
     private UnenhancedPropertyAccess related;
     private int intField;
@@ -58,8 +55,7 @@ public class UnenhancedPropertyAccessSubclass
 
     @Override
     public Object clone() throws CloneNotSupportedException {
-        UnenhancedPropertyAccessSubclass un =
-            (UnenhancedPropertyAccessSubclass) super.clone();
+        UnenhancedPropertyAccessSubclass un = (UnenhancedPropertyAccessSubclass) super.clone();
         un.setRelated((UnenhancedType) getRelated().clone());
         return un;
     }

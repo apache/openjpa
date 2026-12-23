@@ -29,15 +29,21 @@ import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.SqlResultSetMapping;
 
 @Entity
-@SqlResultSetMapping(name="selectShipRateMapping",
-    entities=@EntityResult(entityClass=org.apache.openjpa.persistence.criteria.results.ShipRate.class,
-                           fields = {@FieldResult(name="shipRateId", column = "id"),
-                            @FieldResult(name="billedAsWeight", column = "RBLWGT")}) )
-//Try to create a result set with different column name
-//than the attribute name defined in the result entity
-@NamedNativeQuery(name = "selectShipRateQuery",
-query = "SELECT shipRateId as id, billedAsWeight as RBLWGT from ShipRate",
-resultSetMapping="selectShipRateMapping")
+@SqlResultSetMapping(
+        name = "selectShipRateMapping",
+        entities =
+                @EntityResult(
+                        entityClass = org.apache.openjpa.persistence.criteria.results.ShipRate.class,
+                        fields = {
+                            @FieldResult(name = "shipRateId", column = "id"),
+                            @FieldResult(name = "billedAsWeight", column = "RBLWGT")
+                        }))
+// Try to create a result set with different column name
+// than the attribute name defined in the result entity
+@NamedNativeQuery(
+        name = "selectShipRateQuery",
+        query = "SELECT shipRateId as id, billedAsWeight as RBLWGT from ShipRate",
+        resultSetMapping = "selectShipRateMapping")
 public class ShipRate {
     @Id
     long shipRateId;

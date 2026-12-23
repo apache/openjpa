@@ -25,11 +25,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="JDBC_AttachE")
-public class AttachE
-    implements Serializable {
+@Table(name = "JDBC_AttachE")
+public class AttachE implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private Object version;

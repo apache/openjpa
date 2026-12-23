@@ -72,8 +72,7 @@ public class ForeignKey extends Constraint {
      */
     public static final int ACTION_DEFAULT = 5;
 
-    private static final Localizer _loc =
-        Localizer.forPackage(ForeignKey.class);
+    private static final Localizer _loc = Localizer.forPackage(ForeignKey.class);
 
     private DBIdentifier _pkTableName = DBIdentifier.NULL;
     private DBIdentifier _pkSchemaName = DBIdentifier.NULL;
@@ -103,30 +102,32 @@ public class ForeignKey extends Constraint {
      * Return the foreign key action constant for the given action name.
      */
     public static int getAction(String name) {
-        if (name == null || "none".equalsIgnoreCase(name))
+        if (name == null || "none".equalsIgnoreCase(name)) {
             return ACTION_NONE;
-        if ("cascade".equalsIgnoreCase(name))
+        }
+        if ("cascade".equalsIgnoreCase(name)) {
             return ACTION_CASCADE;
-        if ("default".equalsIgnoreCase(name))
+        }
+        if ("default".equalsIgnoreCase(name)) {
             return ACTION_DEFAULT;
-        if ("restrict".equalsIgnoreCase(name)
-            || "exception".equalsIgnoreCase(name))
+        }
+        if ("restrict".equalsIgnoreCase(name) || "exception".equalsIgnoreCase(name)) {
             return ACTION_RESTRICT;
-        if ("null".equalsIgnoreCase(name))
+        }
+        if ("null".equalsIgnoreCase(name)) {
             return ACTION_NULL;
+        }
 
         // not a recognized action; check for typo
-        List recognized = Arrays.asList("none", "exception",
-                "restrict", "cascade", "null", "default");
-        String closest = StringDistance.getClosestLevenshteinDistance(name,
-            recognized, .5F);
+        List recognized = Arrays.asList("none", "exception", "restrict", "cascade", "null", "default");
+        String closest = StringDistance.getClosestLevenshteinDistance(name, recognized, .5F);
 
         String msg;
-        if (closest != null)
-            msg = _loc.get("bad-fk-action-hint", name, closest, recognized)
-                .getMessage();
-        else
+        if (closest != null) {
+            msg = _loc.get("bad-fk-action-hint", name, closest, recognized).getMessage();
+        } else {
             msg = _loc.get("bad-fk-action", name, recognized).getMessage();
+        }
         throw new IllegalArgumentException(msg);
     }
 
@@ -153,8 +154,7 @@ public class ForeignKey extends Constraint {
     /**
      * Default constructor.
      */
-    public ForeignKey() {
-    }
+    public ForeignKey() {}
 
     /**
      * Constructor.
@@ -183,8 +183,9 @@ public class ForeignKey extends Constraint {
      * is auto-incrementing (recursing to arbitrary depth).
      */
     public boolean isPrimaryKeyAutoAssigned() {
-        if (_autoAssign != null)
+        if (_autoAssign != null) {
             return _autoAssign;
+        }
         return isPrimaryKeyAutoAssigned(new ArrayList(3));
     }
 
@@ -199,8 +200,9 @@ public class ForeignKey extends Constraint {
      * the case of foreign key cycles
      */
     private boolean isPrimaryKeyAutoAssigned(List seen) {
-        if (_autoAssign != null)
+        if (_autoAssign != null) {
             return _autoAssign;
+        }
 
         Column[] cols = getPrimaryKeyColumns();
         if (cols.length == 0) {
@@ -219,10 +221,10 @@ public class ForeignKey extends Constraint {
         seen.add(this);
         for (Column col : cols) {
             for (ForeignKey fk : fks) {
-                if (!fk.containsColumn(col))
+                if (!fk.containsColumn(col)) {
                     continue;
-                if (!seen.contains(fk)
-                        && fk.isPrimaryKeyAutoAssigned(seen)) {
+                }
+                if (!seen.contains(fk) && fk.isPrimaryKeyAutoAssigned(seen)) {
                     _autoAssign = Boolean.TRUE;
                     return true;
                 }
@@ -244,8 +246,9 @@ public class ForeignKey extends Constraint {
 
     public DBIdentifier getPrimaryKeyTableIdentifier() {
         Table table = getPrimaryKeyTable();
-        if (table != null)
+        if (table != null) {
             return table.getIdentifier();
+        }
         return _pkTableName == null ? DBIdentifier.NULL : _pkTableName;
     }
 
@@ -260,8 +263,9 @@ public class ForeignKey extends Constraint {
     }
 
     public void setPrimaryKeyTableIdentifier(DBIdentifier pkTableName) {
-        if (getPrimaryKeyTable() != null)
+        if (getPrimaryKeyTable() != null) {
             throw new IllegalStateException();
+        }
         _pkTableName = pkTableName;
     }
 
@@ -276,8 +280,9 @@ public class ForeignKey extends Constraint {
 
     public DBIdentifier getPrimaryKeySchemaIdentifier() {
         Table table = getPrimaryKeyTable();
-        if (table != null)
+        if (table != null) {
             return table.getSchemaIdentifier();
+        }
         return _pkSchemaName;
     }
 
@@ -293,8 +298,9 @@ public class ForeignKey extends Constraint {
     }
 
     public void setPrimaryKeySchemaIdentifier(DBIdentifier pkSchemaName) {
-        if (getPrimaryKeyTable() != null)
+        if (getPrimaryKeyTable() != null) {
             throw new IllegalStateException();
+        }
         _pkSchemaName = pkSchemaName;
     }
 
@@ -323,8 +329,9 @@ public class ForeignKey extends Constraint {
     }
 
     public void setPrimaryKeyColumnIdentifier(DBIdentifier pkColumnName) {
-        if (getPrimaryKeyTable() != null)
+        if (getPrimaryKeyTable() != null) {
             throw new IllegalStateException();
+        }
         _pkColumnName = pkColumnName;
     }
 
@@ -358,10 +365,11 @@ public class ForeignKey extends Constraint {
      */
     public void setDeleteAction(int action) {
         _delAction = action;
-        if (action == ACTION_NONE)
+        if (action == ACTION_NONE) {
             _upAction = ACTION_NONE;
-        else if (_upAction == ACTION_NONE)
+        } else if (_upAction == ACTION_NONE) {
             _upAction = ACTION_RESTRICT;
+        }
     }
 
     /**
@@ -380,10 +388,11 @@ public class ForeignKey extends Constraint {
      */
     public void setUpdateAction(int action) {
         _upAction = action;
-        if (action == ACTION_NONE)
+        if (action == ACTION_NONE) {
             _delAction = ACTION_NONE;
-        else if (_delAction == ACTION_NONE)
+        } else if (_delAction == ACTION_NONE) {
             _delAction = ACTION_RESTRICT;
+        }
     }
 
     /**
@@ -413,8 +422,9 @@ public class ForeignKey extends Constraint {
      */
     public int getIndex() {
         Table table = getTable();
-        if (table != null)
+        if (table != null) {
             table.indexForeignKeys();
+        }
         return _index;
     }
 
@@ -457,9 +467,11 @@ public class ForeignKey extends Constraint {
      * Return the local columns in the foreign key local table order.
      */
     public Column[] getColumns() {
-        if (_locals == null)
-            _locals = (_joins == null) ? Schemas.EMPTY_COLUMNS : (Column[])
-                _joins.keySet().toArray(new Column[_joins.size()]);
+        if (_locals == null) {
+            _locals = (_joins == null)
+                    ? Schemas.EMPTY_COLUMNS
+                    : (Column[]) _joins.keySet().toArray(new Column[_joins.size()]);
+        }
         return _locals;
     }
 
@@ -468,9 +480,10 @@ public class ForeignKey extends Constraint {
      * returned by {@link #getConstantColumns}.
      */
     public Object[] getConstants() {
-        if (_constVals == null)
-            _constVals = (_consts == null) ? Schemas.EMPTY_VALUES
-                : _consts.values().toArray();
+        if (_constVals == null) {
+            _constVals =
+                    (_consts == null) ? Schemas.EMPTY_VALUES : _consts.values().toArray();
+        }
         return _constVals;
     }
 
@@ -479,9 +492,11 @@ public class ForeignKey extends Constraint {
      * returned by {@link #getConstantPrimaryKeyColumns}.
      */
     public Object[] getPrimaryKeyConstants() {
-        if (_constValsPK == null)
-            _constValsPK = (_constsPK == null) ? Schemas.EMPTY_VALUES
-                : _constsPK.values().toArray();
+        if (_constValsPK == null) {
+            _constValsPK = (_constsPK == null)
+                    ? Schemas.EMPTY_VALUES
+                    : _constsPK.values().toArray();
+        }
         return _constValsPK;
     }
 
@@ -518,9 +533,11 @@ public class ForeignKey extends Constraint {
      * the result of {@link #getColumns}.
      */
     public Column[] getPrimaryKeyColumns() {
-        if (_pks == null)
-            _pks = (_joins == null) ? Schemas.EMPTY_COLUMNS : (Column[])
-                _joins.values().toArray(new Column[_joins.size()]);
+        if (_pks == null) {
+            _pks = (_joins == null)
+                    ? Schemas.EMPTY_COLUMNS
+                    : (Column[]) _joins.values().toArray(new Column[_joins.size()]);
+        }
         return _pks;
     }
 
@@ -528,9 +545,11 @@ public class ForeignKey extends Constraint {
      * Return the local columns that we link to using constant values.
      */
     public Column[] getConstantColumns() {
-        if (_constCols == null)
-            _constCols = (_consts == null) ? Schemas.EMPTY_COLUMNS : (Column[])
-                _consts.keySet().toArray(new Column[_consts.size()]);
+        if (_constCols == null) {
+            _constCols = (_consts == null)
+                    ? Schemas.EMPTY_COLUMNS
+                    : (Column[]) _consts.keySet().toArray(new Column[_consts.size()]);
+        }
         return _constCols;
     }
 
@@ -538,10 +557,11 @@ public class ForeignKey extends Constraint {
      * Return the primary key columns that we link to using constant values.
      */
     public Column[] getConstantPrimaryKeyColumns() {
-        if (_constColsPK == null)
-            _constColsPK = (_constsPK == null) ? Schemas.EMPTY_COLUMNS :
-                (Column[]) _constsPK.keySet().toArray
-                    (new Column[_constsPK.size()]);
+        if (_constColsPK == null) {
+            _constColsPK = (_constsPK == null)
+                    ? Schemas.EMPTY_COLUMNS
+                    : (Column[]) _constsPK.keySet().toArray(new Column[_constsPK.size()]);
+        }
         return _constColsPK;
     }
 
@@ -554,9 +574,11 @@ public class ForeignKey extends Constraint {
             removeJoin(column);
         }
 
-        if (cols != null)
-            for (int i = 0; i < cols.length; i++)
+        if (cols != null) {
+            for (int i = 0; i < cols.length; i++) {
                 join(cols[i], pkCols[i]);
+            }
+        }
     }
 
     /**
@@ -568,9 +590,11 @@ public class ForeignKey extends Constraint {
             removeJoin(column);
         }
 
-        if (consts != null)
-            for (int i = 0; i < consts.length; i++)
+        if (consts != null) {
+            for (int i = 0; i < consts.length; i++) {
                 joinConstant(consts[i], pkCols[i]);
+            }
+        }
     }
 
     /**
@@ -582,38 +606,43 @@ public class ForeignKey extends Constraint {
             removeJoin(column);
         }
 
-        if (consts != null)
-            for (int i = 0; i < consts.length; i++)
+        if (consts != null) {
+            for (int i = 0; i < consts.length; i++) {
                 joinConstant(cols[i], consts[i]);
+            }
+        }
     }
 
     /**
      * Join a local column to a primary key column of another table.
      */
     public void join(Column local, Column toPK) {
-        if (!Objects.equals(local.getTable(), getTable()))
-            throw new InvalidStateException(_loc.get("table-mismatch",
-                local.getTable(), getTable()));
+        if (!Objects.equals(local.getTable(), getTable())) {
+            throw new InvalidStateException(_loc.get("table-mismatch", local.getTable(), getTable()));
+        }
 
         Table pkTable = toPK.getTable();
-        if (_pkTable != null && !_pkTable.equals(pkTable))
-            throw new InvalidStateException(_loc.get("fk-mismatch",
-                pkTable, _pkTable));
+        if (_pkTable != null && !_pkTable.equals(pkTable)) {
+            throw new InvalidStateException(_loc.get("fk-mismatch", pkTable, _pkTable));
+        }
 
         _pkTable = pkTable;
-        if (_joins == null)
+        if (_joins == null) {
             _joins = new LinkedHashMap();
+        }
         _joins.put(local, toPK);
         local.addConstraint(this);
-        if (_joinsPK == null)
+        if (_joinsPK == null) {
             _joinsPK = new LinkedHashMap();
+        }
         _joinsPK.put(toPK, local);
 
         // force re-cache
         _locals = null;
         _pks = null;
-        if (Boolean.FALSE.equals(_autoAssign))
+        if (Boolean.FALSE.equals(_autoAssign)) {
             _autoAssign = null;
+        }
     }
 
     /**
@@ -622,13 +651,14 @@ public class ForeignKey extends Constraint {
      */
     public void joinConstant(Object val, Column toPK) {
         Table pkTable = toPK.getTable();
-        if (_pkTable != null && !_pkTable.equals(pkTable))
-            throw new InvalidStateException(_loc.get("fk-mismatch",
-                pkTable, _pkTable));
+        if (_pkTable != null && !_pkTable.equals(pkTable)) {
+            throw new InvalidStateException(_loc.get("fk-mismatch", pkTable, _pkTable));
+        }
 
         _pkTable = pkTable;
-        if (_constsPK == null)
+        if (_constsPK == null) {
             _constsPK = new LinkedHashMap();
+        }
         _constsPK.put(toPK, val);
 
         // force re-cache
@@ -641,8 +671,9 @@ public class ForeignKey extends Constraint {
      * constant must be either a string or a number.
      */
     public void joinConstant(Column col, Object val) {
-        if (_consts == null)
+        if (_consts == null) {
             _consts = new LinkedHashMap();
+        }
         _consts.put(col, val);
 
         // force re-cache
@@ -697,11 +728,12 @@ public class ForeignKey extends Constraint {
             }
         }
 
-        if ((_joins == null || _joins.isEmpty())
-            && (_constsPK == null || _constsPK.isEmpty()))
+        if ((_joins == null || _joins.isEmpty()) && (_constsPK == null || _constsPK.isEmpty())) {
             _pkTable = null;
-        if (remd && Boolean.TRUE.equals(_autoAssign))
+        }
+        if (remd && Boolean.TRUE.equals(_autoAssign)) {
             _autoAssign = null;
+        }
         return remd;
     }
 
@@ -746,25 +778,32 @@ public class ForeignKey extends Constraint {
      * columns and action.
      */
     public boolean equalsForeignKey(ForeignKey fk) {
-        if (fk == this)
+        if (fk == this) {
             return true;
-        if (fk == null)
+        }
+        if (fk == null) {
             return false;
+        }
 
-        if (getDeleteAction() != fk.getDeleteAction())
+        if (getDeleteAction() != fk.getDeleteAction()) {
             return false;
-        if (isDeferred() != fk.isDeferred())
+        }
+        if (isDeferred() != fk.isDeferred()) {
             return false;
+        }
 
-        if (!columnsMatch(fk.getColumns(), fk.getPrimaryKeyColumns()))
+        if (!columnsMatch(fk.getColumns(), fk.getPrimaryKeyColumns())) {
             return false;
-        if (!match(getConstantColumns(), fk.getConstantColumns()))
+        }
+        if (!match(getConstantColumns(), fk.getConstantColumns())) {
             return false;
-        if (!match(getConstants(), fk.getConstants()))
+        }
+        if (!match(getConstants(), fk.getConstants())) {
             return false;
-        if (!match(getConstantPrimaryKeyColumns(),
-            fk.getConstantPrimaryKeyColumns()))
+        }
+        if (!match(getConstantPrimaryKeyColumns(), fk.getConstantPrimaryKeyColumns())) {
             return false;
+        }
         return match(getPrimaryKeyConstants(), fk.getPrimaryKeyConstants());
     }
 
@@ -774,45 +813,52 @@ public class ForeignKey extends Constraint {
      * column linking information.
      */
     public boolean columnsMatch(Column[] fkCols, Column[] fkPKCols) {
-        return match(getColumns(), fkCols)
-            && match(getPrimaryKeyColumns(), fkPKCols);
+        return match(getColumns(), fkCols) && match(getPrimaryKeyColumns(), fkPKCols);
     }
 
     /**
      * Checks for non-nullable local columns.
      */
     public boolean hasNotNullColumns() {
-      Column[] columns = getColumns();
+        Column[] columns = getColumns();
         for (Column column : columns) {
             if (column.isNotNull()) {
                 return true;
             }
         }
-      return false;
+        return false;
     }
 
     private static boolean match(Column[] cols, Column[] fkCols) {
-        if (cols.length != fkCols.length)
+        if (cols.length != fkCols.length) {
             return false;
-        for (Column fkCol : fkCols)
-            if (!hasColumn(cols, fkCol))
+        }
+        for (Column fkCol : fkCols) {
+            if (!hasColumn(cols, fkCol)) {
                 return false;
+            }
+        }
         return true;
     }
 
     private static boolean hasColumn(Column[] cols, Column col) {
-        for (Column column : cols)
-            if (column.getQualifiedPath().equals(col.getQualifiedPath()))
+        for (Column column : cols) {
+            if (column.getQualifiedPath().equals(col.getQualifiedPath())) {
                 return true;
+            }
+        }
         return false;
     }
 
     private static boolean match(Object[] vals, Object[] fkVals) {
-        if (vals.length != fkVals.length)
+        if (vals.length != fkVals.length) {
             return false;
-        for (int i = 0; i < vals.length; i++)
-            if (!Objects.equals(vals[i], fkVals[i]))
+        }
+        for (int i = 0; i < vals.length; i++) {
+            if (!Objects.equals(vals[i], fkVals[i])) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -826,66 +872,69 @@ public class ForeignKey extends Constraint {
     }
 
     public DBIdentifier loadIdentifierFromDB(DBDictionary dbdict, Connection conn) {
-        if( isLogical() || getTable() == null)
+        if (isLogical() || getTable() == null) {
             return DBIdentifier.NULL;
+        }
         DBIdentifier retVal = DBIdentifier.NULL;
-        try{
+        try {
             Schema schema = getTable().getSchema();
-            ForeignKey[] fks = dbdict.getImportedKeys(conn.getMetaData(),
-                DBIdentifier.newCatalog(conn.getCatalog()), schema.getIdentifier(),
-                getTable().getIdentifier(), conn, false);
+            ForeignKey[] fks = dbdict.getImportedKeys(
+                    conn.getMetaData(),
+                    DBIdentifier.newCatalog(conn.getCatalog()),
+                    schema.getIdentifier(),
+                    getTable().getIdentifier(),
+                    conn,
+                    false);
             for (ForeignKey fk : fks) {
                 Table localtable = schema.getTable(fk.getTableIdentifier());
-                Table pkTable = schema.getTable(
-                        fk.getPrimaryKeyTableIdentifier());
+                Table pkTable = schema.getTable(fk.getPrimaryKeyTableIdentifier());
                 boolean addFK = false;
-                ForeignKey fkTemp = localtable.getForeignKey(
-                        fk.getIdentifier());
+                ForeignKey fkTemp = localtable.getForeignKey(fk.getIdentifier());
                 if (fkTemp == null) {
                     addFK = true;
-                    fkTemp = localtable.addForeignKey(
-                            fk.getIdentifier());
+                    fkTemp = localtable.addForeignKey(fk.getIdentifier());
                     fkTemp.setDeferred(fk.isDeferred());
                     fkTemp.setDeleteAction(fk.getDeleteAction());
                 }
                 if (fk.getColumns() == null || fk.getColumns().length == 0) {
                     // Singular column foreign key
-                    if (!fkTemp.containsColumn(
-                            localtable.getColumn(fk.getColumnIdentifier())))
-                        fkTemp.join(localtable.getColumn(fk.getColumnIdentifier()),
+                    if (!fkTemp.containsColumn(localtable.getColumn(fk.getColumnIdentifier()))) {
+                        fkTemp.join(
+                                localtable.getColumn(fk.getColumnIdentifier()),
                                 pkTable.getColumn(fk.getPrimaryKeyColumnIdentifier()));
-                }
-                else {
+                    }
+                } else {
                     // Add the multi-column foreign key, joining local and pk columns in
                     // the temporary key
                     Column[] locCols = fk.getColumns();
                     Column[] pkCols = fk.getPrimaryKeyColumns();
                     // Column counts must match
-                    if (locCols != null && pkCols != null &&
-                            locCols.length != pkCols.length) {
+                    if (locCols != null && pkCols != null && locCols.length != pkCols.length) {
                         Log log = dbdict.getLog();
                         if (log.isTraceEnabled()) {
                             log.trace(_loc.get("fk-column-mismatch"));
                         }
                     }
                     for (int j = 0; j < locCols.length; j++) {
-                        if (!fkTemp.containsColumn(
-                                localtable.getColumn(locCols[j].getIdentifier()))) {
-                            fkTemp.join(localtable.getColumn(locCols[j].getIdentifier()),
+                        if (!fkTemp.containsColumn(localtable.getColumn(locCols[j].getIdentifier()))) {
+                            fkTemp.join(
+                                    localtable.getColumn(locCols[j].getIdentifier()),
                                     pkTable.getColumn(pkCols[j].getIdentifier()));
                         }
                     }
                 }
                 if (equalsForeignKey(fkTemp)) {
-                    if (addFK)
+                    if (addFK) {
                         localtable.removeForeignKey(fkTemp);
+                    }
                     retVal = fk.getIdentifier();
                     break;
                 }
-                if (addFK)
+                if (addFK) {
                     localtable.removeForeignKey(fkTemp);
+                }
             }
-        } catch(Exception ex){
+        } catch (Exception ex) {
             Log log = dbdict.getLog();
             if (log.isTraceEnabled()) {
                 log.trace(_loc.get("except-read-fk-name"), ex);
@@ -938,41 +987,83 @@ public class ForeignKey extends Constraint {
             pkCol.setTableIdentifier(fk.getPrimaryKeyTableIdentifier());
             pkCol.setSchemaIdentifier(fk.getPrimaryKeySchemaIdentifier());
         }
-        return new Column[] { fkCol, pkCol };
+        return new Column[] {fkCol, pkCol};
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        if (!super.equals(o)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        if (!super.equals(o)) {
+            return false;
+        }
 
         ForeignKey that = (ForeignKey) o;
 
-        if (_seq != that._seq) return false;
-        if (_delAction != that._delAction) return false;
-        if (_upAction != that._upAction) return false;
-        if (_index != that._index) return false;
-        if (!Objects.equals(_pkTableName, that._pkTableName)) return false;
-        if (!Objects.equals(_pkSchemaName, that._pkSchemaName)) return false;
-        if (!Objects.equals(_pkColumnName, that._pkColumnName)) return false;
-        if (!Objects.equals(_joins, that._joins)) return false;
-        if (!Objects.equals(_joinsPK, that._joinsPK)) return false;
-        if (!Objects.equals(_consts, that._consts)) return false;
-        if (!Objects.equals(_constsPK, that._constsPK)) return false;
+        if (_seq != that._seq) {
+            return false;
+        }
+        if (_delAction != that._delAction) {
+            return false;
+        }
+        if (_upAction != that._upAction) {
+            return false;
+        }
+        if (_index != that._index) {
+            return false;
+        }
+        if (!Objects.equals(_pkTableName, that._pkTableName)) {
+            return false;
+        }
+        if (!Objects.equals(_pkSchemaName, that._pkSchemaName)) {
+            return false;
+        }
+        if (!Objects.equals(_pkColumnName, that._pkColumnName)) {
+            return false;
+        }
+        if (!Objects.equals(_joins, that._joins)) {
+            return false;
+        }
+        if (!Objects.equals(_joinsPK, that._joinsPK)) {
+            return false;
+        }
+        if (!Objects.equals(_consts, that._consts)) {
+            return false;
+        }
+        if (!Objects.equals(_constsPK, that._constsPK)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_locals, that._locals)) return false;
+        if (!Arrays.equals(_locals, that._locals)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_pks, that._pks)) return false;
+        if (!Arrays.equals(_pks, that._pks)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_constVals, that._constVals)) return false;
+        if (!Arrays.equals(_constVals, that._constVals)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_constCols, that._constCols)) return false;
+        if (!Arrays.equals(_constCols, that._constCols)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_constValsPK, that._constValsPK)) return false;
+        if (!Arrays.equals(_constValsPK, that._constValsPK)) {
+            return false;
+        }
         // Probably incorrect - comparing Object[] arrays with Arrays.equals
-        if (!Arrays.equals(_constColsPK, that._constColsPK)) return false;
-        if (!Objects.equals(_pkTable, that._pkTable)) return false;
+        if (!Arrays.equals(_constColsPK, that._constColsPK)) {
+            return false;
+        }
+        if (!Objects.equals(_pkTable, that._pkTable)) {
+            return false;
+        }
         return Objects.equals(_autoAssign, that._autoAssign);
     }
 
@@ -1012,6 +1103,7 @@ public class ForeignKey extends Constraint {
         public FKMapKey(ForeignKey fk) {
             _fk = fk;
         }
+
         public ForeignKey getFk() {
             return _fk;
         }
@@ -1029,19 +1121,21 @@ public class ForeignKey extends Constraint {
             if (fkObj == null || !(fkObj instanceof FKMapKey)) {
                 return false;
             }
-            ForeignKey fk = ((FKMapKey)fkObj).getFk();
-            if (getFk().getDeleteAction() != fk.getDeleteAction())
+            ForeignKey fk = ((FKMapKey) fkObj).getFk();
+            if (getFk().getDeleteAction() != fk.getDeleteAction()) {
                 return false;
-            if (getFk().isDeferred() != fk.isDeferred())
+            }
+            if (getFk().isDeferred() != fk.isDeferred()) {
                 return false;
+            }
             if (!getFk().getIdentifier().equals(fk.getIdentifier())) {
                 return false;
             }
             // Assert PK table name and schema
-            return getFk().getPrimaryKeySchemaIdentifier().equals(fk.getPrimaryKeySchemaIdentifier()) &&
-                    getFk().getPrimaryKeyTableIdentifier().equals(fk.getPrimaryKeyTableIdentifier()) &&
-                    getFk().getSchemaIdentifier().equals(fk.getSchemaIdentifier()) &&
-                    getFk().getTableIdentifier().equals(fk.getTableIdentifier());
+            return getFk().getPrimaryKeySchemaIdentifier().equals(fk.getPrimaryKeySchemaIdentifier())
+                    && getFk().getPrimaryKeyTableIdentifier().equals(fk.getPrimaryKeyTableIdentifier())
+                    && getFk().getSchemaIdentifier().equals(fk.getSchemaIdentifier())
+                    && getFk().getTableIdentifier().equals(fk.getTableIdentifier());
         }
     }
 }

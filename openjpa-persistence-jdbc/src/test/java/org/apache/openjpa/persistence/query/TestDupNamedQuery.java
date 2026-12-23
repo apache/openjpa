@@ -46,29 +46,28 @@ class TestDupNamedQuery extends SingleEMFTestCase {
 
     @Test
     void testSimpleQuery() {
-        simpleQuery(false, "FindOne", "FindAll", "Name One", "Value One",
-            "Name Two", "Value Two");
-        simpleQuery(true, "Find2One", "Find2All", "Name2 One", "Value2 One",
-            "Name2 Two", "Value2 Two");
+        simpleQuery(false, "FindOne", "FindAll", "Name One", "Value One", "Name Two", "Value Two");
+        simpleQuery(true, "Find2One", "Find2All", "Name2 One", "Value2 One", "Name2 Two", "Value2 Two");
 
-        simpleQuery(false, "FindXTwo", null, "Name Two", "Value Two", null,
-            null);
+        simpleQuery(false, "FindXTwo", null, "Name Two", "Value Two", null, null);
     }
 
-    private void simpleQuery(boolean simple2, String findOneQName,
-        String findAllQName, String nameOne, String ValueOne, String nameTwo,
-        String ValueTwo) {
+    private void simpleQuery(
+            boolean simple2,
+            String findOneQName,
+            String findAllQName,
+            String nameOne,
+            String ValueOne,
+            String nameTwo,
+            String ValueTwo) {
         EntityManager em = emf.createEntityManager();
 
-        List list = em.createNamedQuery(findOneQName).setParameter(1, nameOne)
-            .getResultList();
+        List list = em.createNamedQuery(findOneQName).setParameter(1, nameOne).getResultList();
         assertNotNull(list);
         assertEquals(1, list.size());
         Object o = list.get(0);
-        assertTrue(simple2 ? o instanceof SimpleEntity2
-        		: o instanceof SimpleEntity);
-        assertEquals(simple2 ? ((SimpleEntity2) o).getValue()
-            : ((SimpleEntity) o).getValue(), ValueOne);
+        assertTrue(simple2 ? o instanceof SimpleEntity2 : o instanceof SimpleEntity);
+        assertEquals(simple2 ? ((SimpleEntity2) o).getValue() : ((SimpleEntity) o).getValue(), ValueOne);
 
         if (findAllQName != null) {
             list = em.createNamedQuery(findAllQName).getResultList();
@@ -76,25 +75,21 @@ class TestDupNamedQuery extends SingleEMFTestCase {
             assertEquals(2, list.size());
             for (Object value : list) {
                 o = value;
-                assertTrue(simple2 ? o instanceof SimpleEntity2
-                        : o instanceof SimpleEntity);
+                assertTrue(simple2 ? o instanceof SimpleEntity2 : o instanceof SimpleEntity);
                 String n = null;
                 String v = null;
                 if (simple2) {
                     n = ((SimpleEntity2) o).getName();
                     v = ((SimpleEntity2) o).getValue();
-                }
-                else {
+                } else {
                     n = ((SimpleEntity) o).getName();
                     v = ((SimpleEntity) o).getValue();
                 }
                 if (n.equals(nameOne)) {
                     assertEquals(v, ValueOne);
-                }
-                else if (n.equals(nameTwo)) {
+                } else if (n.equals(nameTwo)) {
                     assertEquals(v, ValueTwo);
-                }
-                else {
+                } else {
                     fail();
                 }
             }

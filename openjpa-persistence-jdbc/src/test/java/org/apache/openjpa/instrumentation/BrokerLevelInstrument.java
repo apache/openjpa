@@ -59,5 +59,4 @@ public class BrokerLevelInstrument extends AbstractInstrument {
     public boolean isInitialized() {
         return _initialized;
     }
-
 }

@@ -53,9 +53,8 @@ public class XMLDefFieldMixedPropAccess2 {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLDefFieldMixedPropAccess2) {
-            XMLDefFieldMixedPropAccess2 fa = (XMLDefFieldMixedPropAccess2)obj;
-            return id == fa.getId() &&
-                getStringField().equals(fa.getStringField());
+            XMLDefFieldMixedPropAccess2 fa = (XMLDefFieldMixedPropAccess2) obj;
+            return id == fa.getId() && getStringField().equals(fa.getStringField());
         }
         return false;
     }

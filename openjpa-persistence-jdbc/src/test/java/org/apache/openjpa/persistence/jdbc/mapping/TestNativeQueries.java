@@ -53,8 +53,8 @@ public class TestNativeQueries extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         em.persist(new Entity1(1, CONST_NAME, CONST_INT));
-        em.persist(new Entity1(2, CONST_NAME+" Changed", CONST_INT+1));
-        em.persist(new Entity1(3, CONST_NAME+" Changed 2", CONST_INT+2));
+        em.persist(new Entity1(2, CONST_NAME + " Changed", CONST_INT + 1));
+        em.persist(new Entity1(3, CONST_NAME + " Changed 2", CONST_INT + 2));
         em.getTransaction().commit();
         em.getTransaction().begin();
     }
@@ -67,74 +67,77 @@ public class TestNativeQueries extends SingleEMFTestCase {
 
     @Test
     void literal() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = " + CONST_INT;
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = " + CONST_INT;
         assertSize(1, em.createNativeQuery(sql, Entity1.class).getResultList());
     }
 
     @Test
     void parameter() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = ?1";
-        assertSize(1, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(1, CONST_INT)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?1";
+        assertSize(
+                1,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(1, CONST_INT)
+                        .getResultList());
     }
 
     @Test
     void outOfOrderParameter() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = ?2 AND STRINGFIELD = ?1";
-        assertSize(1, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(2, CONST_INT)
-            .setParameter(1, CONST_NAME)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?2 AND STRINGFIELD = ?1";
+        assertSize(
+                1,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(2, CONST_INT)
+                        .setParameter(1, CONST_NAME)
+                        .getResultList());
     }
 
     @Test
     void duplicateParameter() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = ?1 AND INTFIELD = ?1";
-        assertSize(1, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(1, CONST_INT)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?1 AND INTFIELD = ?1";
+        assertSize(
+                1,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(1, CONST_INT)
+                        .getResultList());
     }
 
     @Test
     void differentParameterToSameField() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = ?1 OR INTFIELD = ?2";
-        assertSize(2, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(1, CONST_INT)
-            .setParameter(2, CONST_INT+1)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?1 OR INTFIELD = ?2";
+        assertSize(
+                2,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(1, CONST_INT)
+                        .setParameter(2, CONST_INT + 1)
+                        .getResultList());
     }
 
     @Test
     void quoteParameterIgnored() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD = ?1 OR STRINGFIELD = '?2'";
-        assertSize(1, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(1, CONST_INT)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?1 OR STRINGFIELD = '?2'";
+        assertSize(
+                1,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(1, CONST_INT)
+                        .getResultList());
     }
 
     @Test
     void parameterMarkerWithoutSpaces() {
-        String sql = "SELECT * FROM " + TABLE_NAME
-                   + " WHERE INTFIELD=?1";
-        assertSize(1, em.createNativeQuery(sql, Entity1.class)
-            .setParameter(1, CONST_INT)
-            .getResultList());
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD=?1";
+        assertSize(
+                1,
+                em.createNativeQuery(sql, Entity1.class)
+                        .setParameter(1, CONST_INT)
+                        .getResultList());
     }
 
     @Test
     void zeroBasedParameterSettingFails() {
         try {
-            String sql = "SELECT * FROM " + TABLE_NAME
-                       + " WHERE INTFIELD = ?1";
-            em.createNativeQuery(sql, Entity1.class)
-                .setParameter(0, 12);
+            String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = ?1";
+            em.createNativeQuery(sql, Entity1.class).setParameter(0, 12);
             fail("Expected to fail with 0 parameter index");
         } catch (Exception e) {
             // as expected
@@ -152,8 +155,7 @@ public class TestNativeQueries extends SingleEMFTestCase {
          */
         String sql = "SELECT * FROM " + TABLE_NAME + " WHERE INTFIELD = :p";
         try {
-            em.createNativeQuery (sql, Entity1.class)
-              .setParameter ("p", 12);
+            em.createNativeQuery(sql, Entity1.class).setParameter("p", 12);
             fail("Expected to fail with NAMED parameter");
         } catch (IllegalArgumentException ex) {
             // good
@@ -163,17 +165,15 @@ public class TestNativeQueries extends SingleEMFTestCase {
     @Test
     void hintsAreProcessed() {
         Query q = em.createNamedQuery("SQLWithHints");
-        assertEquals(QueryLanguages.LANG_SQL,
-            OpenJPAPersistence.cast(q).getLanguage());
+        assertEquals(QueryLanguages.LANG_SQL, OpenJPAPersistence.cast(q).getLanguage());
         String hintKey = "XYZ";
         assertTrue(q.getHints().containsKey(hintKey));
         assertEquals("abc", q.getHints().get(hintKey));
-
     }
 
     @Test
-    void nullResult(){
-        String sql = "SELECT max(pk) FROM " + TABLE_NAME_2+ "";
+    void nullResult() {
+        String sql = "SELECT max(pk) FROM " + TABLE_NAME_2 + "";
         assertNull(em.createNativeQuery(sql, Long.class).getSingleResult());
     }
 

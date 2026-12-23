@@ -61,7 +61,6 @@ class TestSQLBigDecimalId extends SingleEMFTestCase {
         e = em.find(SQLBigDecimalIdEntity.class, decimal);
         assertEquals(1, e.getData());
         em.close();
-
     }
 
     // This test currently allows failure because DB2 and Derby don't handle BigDecimals properly quite yet.
@@ -80,11 +79,10 @@ class TestSQLBigDecimalId extends SingleEMFTestCase {
         em.getTransaction().commit();
 
         SQLBigDecimalIdEntity e2 =
-            (SQLBigDecimalIdEntity) em.createQuery("SELECT a FROM SQLBigDecimalIdEntity a WHERE a.data=" + data)
-                .getSingleResult();
+                (SQLBigDecimalIdEntity) em.createQuery("SELECT a FROM SQLBigDecimalIdEntity a WHERE a.data=" + data)
+                        .getSingleResult();
 
         assertEquals(e, e2);
         em.close();
-
     }
 }

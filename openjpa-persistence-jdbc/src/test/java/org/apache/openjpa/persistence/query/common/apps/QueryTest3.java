@@ -30,8 +30,7 @@ public class QueryTest3 extends QueryTest2 {
 
     private int num2 = 0;
 
-    public QueryTest3() {
-    }
+    public QueryTest3() {}
 
     public QueryTest3(int id) {
         super(id);

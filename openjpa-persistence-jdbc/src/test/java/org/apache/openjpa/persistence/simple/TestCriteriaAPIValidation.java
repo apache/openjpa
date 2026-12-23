@@ -79,7 +79,7 @@ class TestCriteriaAPIValidation extends SingleEMFTestCase {
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<AllFieldTypes> root = cq.from(AllFieldTypes.class);
 
-        Selection<?>[] selections = { root.get("intField"), root.get("stringField") };
+        Selection<?>[] selections = {root.get("intField"), root.get("stringField")};
         CompoundSelection<Tuple> inner = cb.tuple(selections);
         try {
             cb.tuple(inner);
@@ -99,7 +99,7 @@ class TestCriteriaAPIValidation extends SingleEMFTestCase {
         CriteriaQuery<Object[]> cq = cb.createQuery(Object[].class);
         Root<AllFieldTypes> root = cq.from(AllFieldTypes.class);
 
-        Selection<?>[] selections = { root.get("intField"), root.get("stringField") };
+        Selection<?>[] selections = {root.get("intField"), root.get("stringField")};
         CompoundSelection<Object[]> inner = cb.array(selections);
         try {
             cb.array(inner);
@@ -118,7 +118,7 @@ class TestCriteriaAPIValidation extends SingleEMFTestCase {
         CriteriaQuery<Object[]> cq = cb.createQuery(Object[].class);
         Root<AllFieldTypes> root = cq.from(AllFieldTypes.class);
 
-        Selection<?>[] selections = { root.get("intField"), root.get("stringField") };
+        Selection<?>[] selections = {root.get("intField"), root.get("stringField")};
         CompoundSelection<Object[]> inner = cb.array(selections);
         try {
             cb.tuple(inner);

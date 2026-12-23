@@ -35,8 +35,7 @@ class TestJoinedInheritance extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(AnnoTest1.class, AnnoTest2.class, AnnoTest3.class, Flat1.class,
-            CLEAR_TABLES);
+        setUp(AnnoTest1.class, AnnoTest2.class, AnnoTest3.class, Flat1.class, CLEAR_TABLES);
     }
 
     @Test

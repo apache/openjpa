@@ -38,11 +38,18 @@ class TestVersion extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(AnnoTest1.class, AnnoTest2.class, AnnoTest3.class, Flat1.class,
-            EmbedOwner.class, EmbedValue.class, CLEAR_TABLES
-//            ,"openjpa.Log","SQL=trace"
-            ,"openjpa.ConnectionFactoryProperties","printParameters=true"
-        );
+        setUp(
+                AnnoTest1.class,
+                AnnoTest2.class,
+                AnnoTest3.class,
+                Flat1.class,
+                EmbedOwner.class,
+                EmbedValue.class,
+                CLEAR_TABLES
+                //            ,"openjpa.Log","SQL=trace"
+                ,
+                "openjpa.ConnectionFactoryProperties",
+                "printParameters=true");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -102,8 +109,7 @@ class TestVersion extends SingleEMFTestCase {
         // since the records were created
         try {
             Thread.sleep(5000);
-        }
-        catch (InterruptedException e) {
+        } catch (InterruptedException e) {
             // do nothing
         }
 
@@ -112,10 +118,8 @@ class TestVersion extends SingleEMFTestCase {
         EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
 
-        AnnoTest2 pc1 = em1.find(AnnoTest2.class,
-            new AnnoTest2.Oid(5, "bar"));
-        AnnoTest2 pc2 = em2.find(AnnoTest2.class,
-            new AnnoTest2.Oid(5, "bar"));
+        AnnoTest2 pc1 = em1.find(AnnoTest2.class, new AnnoTest2.Oid(5, "bar"));
+        AnnoTest2 pc2 = em2.find(AnnoTest2.class, new AnnoTest2.Oid(5, "bar"));
         assertNotNull(pc1.getVersion());
         assertEquals(pc1.getVersion(), pc2.getVersion());
         pc1.setBasic("75");
@@ -124,8 +128,7 @@ class TestVersion extends SingleEMFTestCase {
         em1.close();
 
         em1 = emf.createEntityManager();
-        pc1 = em1.find(AnnoTest2.class,
-            new AnnoTest2.Oid(5, "bar"));
+        pc1 = em1.find(AnnoTest2.class, new AnnoTest2.Oid(5, "bar"));
         java.util.Date pc1Version = pc1.getVersion();
         java.util.Date pc2Version = pc2.getVersion();
         assertTrue(pc1Version.compareTo(pc2Version) > 0);
@@ -189,21 +192,19 @@ class TestVersion extends SingleEMFTestCase {
 
     @Test
     void noDefaultVersionWithoutFieldOrColumn() {
-        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration()).
-            getMappingRepositoryInstance().getMapping(EmbedOwner.class,
-            null, true);
-        assertEquals(NoneVersionStrategy.getInstance(),
-            cls.getVersion().getStrategy());
+        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(EmbedOwner.class, null, true);
+        assertEquals(NoneVersionStrategy.getInstance(), cls.getVersion().getStrategy());
         assertEquals(0, cls.getVersion().getColumns().length);
     }
 
     @Test
     void versionWithField() {
-        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration()).
-            getMappingRepositoryInstance().getMapping(AnnoTest1.class,
-            null, true);
-        assertNotSame(NoneVersionStrategy.getInstance(),
-            cls.getVersion().getStrategy());
+        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(AnnoTest1.class, null, true);
+        assertNotSame(NoneVersionStrategy.getInstance(), cls.getVersion().getStrategy());
         assertEquals(1, cls.getVersion().getColumns().length);
     }
 
@@ -215,11 +216,12 @@ class TestVersion extends SingleEMFTestCase {
             AnnoTest1 e = new AnnoTest1(System.currentTimeMillis());
             em.getTransaction().begin();
             em.persist(e);
-            em.createQuery("UPDATE AnnoTest1 a SET a.version=null where a.pk=:pk").setParameter("pk", e.getPk())
-                .executeUpdate();
+            em.createQuery("UPDATE AnnoTest1 a SET a.version=null where a.pk=:pk")
+                    .setParameter("pk", e.getPk())
+                    .executeUpdate();
             em.getTransaction().commit();
             em.close();
-             em = emf.createEntityManager();
+            em = emf.createEntityManager();
 
             em.getTransaction().begin();
             em2.getTransaction().begin();
@@ -239,5 +241,4 @@ class TestVersion extends SingleEMFTestCase {
             em.close();
         }
     }
-
 }

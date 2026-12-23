@@ -21,7 +21,4 @@ package org.apache.openjpa.enhance;
 /**
  * Manages persistent fields.
  */
-public interface FieldManager
-    extends FieldConsumer, FieldSupplier {
-
-}
+public interface FieldManager extends FieldConsumer, FieldSupplier {}

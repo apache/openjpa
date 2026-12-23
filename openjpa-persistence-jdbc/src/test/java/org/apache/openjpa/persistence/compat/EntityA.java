@@ -25,21 +25,18 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MPSP_A")
+@Table(name = "MPSP_A")
 public class EntityA extends MappedSuper {
 
-	@Column(length=30)
-    @Basic(fetch=FetchType.LAZY)
-	String name;
+    @Column(length = 30)
+    @Basic(fetch = FetchType.LAZY)
+    String name;
 
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
+    public void setName(String name) {
+        this.name = name;
+    }
 }
-

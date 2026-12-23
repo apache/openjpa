@@ -29,16 +29,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestQuerySubclass extends SingleEMFTestCase {
-	
-	private static final Logger logger = Logger.getLogger(TestQuerySubclass.class.getCanonicalName());
+
+    private static final Logger logger = Logger.getLogger(TestQuerySubclass.class.getCanonicalName());
 
     private OpenJPAEntityManager em;
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.Compatibility",
-            "superclassDiscriminatorStrategyByDefault=true", CLEAR_TABLES,
-            Artist.class, Book.class, Item.class, Movie.class);
+        setUp(
+                "openjpa.Compatibility",
+                "superclassDiscriminatorStrategyByDefault=true",
+                CLEAR_TABLES,
+                Artist.class,
+                Book.class,
+                Item.class,
+                Movie.class);
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Book b = new Book("book");
@@ -50,7 +55,6 @@ class TestQuerySubclass extends SingleEMFTestCase {
         em.persist(b);
         em.persist(m);
         em.getTransaction().commit();
-
     }
 
     @Test
@@ -61,8 +65,7 @@ class TestQuerySubclass extends SingleEMFTestCase {
         Artist artist = em.find(Artist.class, "Herman Hess");
         if (artist == null) {
             logger.warning("No artist found with ID Herman Hess");
-        }
-        else {
+        } else {
             books = artist.getBooks();
             movies = artist.getMovies();
         }

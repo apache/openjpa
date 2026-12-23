@@ -96,8 +96,7 @@ public interface JDBCStore {
      *
      * @param vm the mapping holding this oid, or null if not applicable
      */
-    Object find(Object oid, ValueMapping vm,
-        JDBCFetchConfiguration fetch);
+    Object find(Object oid, ValueMapping vm, JDBCFetchConfiguration fetch);
 
     /**
      * Makes sure all subclasses of the given type are loaded in the JVM.

@@ -49,16 +49,29 @@ public class UnenhancedNCEmployee implements java.io.Serializable {
 
     @Id
     @Column(name = "ID")
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     @Column(name = "LASTNAME")
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
     @ManyToOne
     @JoinColumn(name = "FK_DEPT")
-    public UnenhancedNCDepartment getDepartment() { return department; }
+    public UnenhancedNCDepartment getDepartment() {
+        return department;
+    }
+
     public void setDepartment(UnenhancedNCDepartment department) {
         this.department = department;
     }
@@ -68,8 +81,8 @@ public class UnenhancedNCEmployee implements java.io.Serializable {
     public UnenhancedNCAssignedDepartment getAssignedDepartment() {
         return assignedDepartment;
     }
-    public void setAssignedDepartment(
-        UnenhancedNCAssignedDepartment assignedDepartment) {
+
+    public void setAssignedDepartment(UnenhancedNCAssignedDepartment assignedDepartment) {
         this.assignedDepartment = assignedDepartment;
     }
 }

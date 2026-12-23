@@ -28,8 +28,7 @@ public class PathFormProject {
 
     private String name;
 
-    public PathFormProject() {
-    }
+    public PathFormProject() {}
 
     public PathFormProject(int id, String name) {
         this.id = id;

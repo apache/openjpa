@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -33,8 +32,7 @@ public class Store1 extends Party1 implements java.io.Serializable {
     private String StoreName;
     private String StoreDescription;
 
-    @ManyToOne( fetch = FetchType.LAZY,  cascade = CascadeType.ALL,
-            targetEntity=Site1.class)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, targetEntity = Site1.class)
     private Site1 site;
 
     public Site1 getSite() {
@@ -43,7 +41,6 @@ public class Store1 extends Party1 implements java.io.Serializable {
 
     public void setSite(Site1 s) {
         this.site = s;
-
     }
 
     public void setStoreName(String s) {
@@ -54,11 +51,11 @@ public class Store1 extends Party1 implements java.io.Serializable {
         return this.StoreName;
     }
 
-    public void setStoreDescription(String s){
+    public void setStoreDescription(String s) {
         this.StoreDescription = s;
     }
 
-    public String getStoreDescription(){
+    public String getStoreDescription() {
         return this.StoreDescription;
     }
 }

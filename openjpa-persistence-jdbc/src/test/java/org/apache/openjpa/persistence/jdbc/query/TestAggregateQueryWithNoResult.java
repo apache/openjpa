@@ -46,19 +46,23 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                "openjpa.Compatibility", "ReturnNullOnAggregateResult=false",  //OPENJPA-1794
-                Game.class, IndoorGame.class, Scrabble.class, Chess.class);
+        super.setUp(
+                CLEAR_TABLES,
+                "openjpa.Compatibility",
+                "ReturnNullOnAggregateResult=false", // OPENJPA-1794
+                Game.class,
+                IndoorGame.class,
+                Scrabble.class,
+                Chess.class);
         em = emf.createEntityManager();
         assertTrue(em.createQuery("select p from Scrabble p").getResultList().isEmpty());
     }
-
 
     @Test
     void sumWithNoResult() {
         String jpql = "SELECT SUM(g.nTile) FROM Scrabble g";
 
-        Long result = (Long)em.createQuery(jpql).getSingleResult();
+        Long result = (Long) em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
         assertEquals(result, Long.valueOf(0));
@@ -68,7 +72,7 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
     void avgWithNoResult() {
         String jpql = "SELECT AVG(g.nTile) FROM Scrabble g";
 
-        Double result = (Double)em.createQuery(jpql).getSingleResult();
+        Double result = (Double) em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
         assertEquals(result, Double.valueOf(0));
@@ -78,7 +82,7 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
     void countWithNoResult() {
         String jpql = "SELECT COUNT(g.nTile) FROM Scrabble g";
 
-        Long result = (Long)em.createQuery(jpql).getSingleResult();
+        Long result = (Long) em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
         assertEquals(result, Long.valueOf(0));
@@ -88,7 +92,7 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
     void maxWithNoResult() {
         String jpql = "SELECT MAX(g.nTile) FROM Scrabble g";
 
-        Integer result = (Integer)em.createQuery(jpql).getSingleResult();
+        Integer result = (Integer) em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
         assertEquals(result, Integer.valueOf(0));
@@ -98,7 +102,7 @@ class TestAggregateQueryWithNoResult extends SingleEMFTestCase {
     void minWithNoResult() {
         String jpql = "SELECT MIN(g.nTile) FROM Scrabble g";
 
-        Integer result = (Integer)em.createQuery(jpql).getSingleResult();
+        Integer result = (Integer) em.createQuery(jpql).getSingleResult();
 
         assertNotNull(result);
         assertEquals(result, Integer.valueOf(0));

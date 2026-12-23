@@ -29,14 +29,17 @@ import jakarta.persistence.Version;
 
 @MappedSuperclass
 public abstract class AbstractEmployee {
-    @Id protected Integer id;
+    @Id
+    protected Integer id;
 
-    @Version protected Integer version;
+    @Version
+    protected Integer version;
 
-    @ManyToOne protected Address address;
+    @ManyToOne
+    protected Address address;
 
-    @ManyToMany protected Collection<Project> projects =
-    	new ArrayList<>();
+    @ManyToMany
+    protected Collection<Project> projects = new ArrayList<>();
 
     public Integer getId() {
         return id;
@@ -55,10 +58,10 @@ public abstract class AbstractEmployee {
     }
 
     public Collection<Project> getProjects() {
-    	return projects;
+        return projects;
     }
 
     public void addProject(Project project) {
-    	projects.add(project);
+        projects.add(project);
     }
 }

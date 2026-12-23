@@ -41,16 +41,11 @@ import org.apache.openjpa.util.StoreException;
  * stringified oids.
  *
  */
-public class UntypedPCValueHandler
-    extends AbstractValueHandler
-    implements RelationId {
+public class UntypedPCValueHandler extends AbstractValueHandler implements RelationId {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (UntypedPCValueHandler.class);
-    private static final UntypedPCValueHandler _instance =
-        new UntypedPCValueHandler();
+    private static final Localizer _loc = Localizer.forPackage(UntypedPCValueHandler.class);
+    private static final UntypedPCValueHandler _instance = new UntypedPCValueHandler();
 
     /**
      * Singleton instance.
@@ -64,20 +59,18 @@ public class UntypedPCValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaTypes.STRING);
         col.setRelationId(true);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
@@ -91,38 +84,38 @@ public class UntypedPCValueHandler
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         // in the past we've been lenient about being able to translate objects
         // from other persistence contexts, so try to get sm directly from
         // instance before asking our context
         if (ImplHelper.isManageable(val)) {
-            PersistenceCapable pc = ImplHelper.toPersistenceCapable(val,
-                store.getConfiguration());
-            if (pc.pcGetStateManager() != null)
+            PersistenceCapable pc = ImplHelper.toPersistenceCapable(val, store.getConfiguration());
+            if (pc.pcGetStateManager() != null) {
                 return pc.pcGetStateManager();
+            }
         }
         return RelationStrategies.getStateManager(val, store.getContext());
     }
 
     @Override
-    public Object toObjectValue(ValueMapping vm, Object val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
-        if (val == null)
+    public Object toObjectValue(
+            ValueMapping vm, Object val, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
+            throws SQLException {
+        if (val == null) {
             return null;
+        }
 
         String str = (String) val;
         int idx = str.indexOf(':');
-        if (idx == -1)
+        if (idx == -1) {
             throw new StoreException(_loc.get("oid-invalid", str, vm));
+        }
         String clsName = str.substring(0, idx);
         String oidStr = str.substring(idx + 1);
 
         StoreContext ctx = store.getContext();
-        ClassLoader loader = store.getConfiguration().
-            getClassResolverInstance().getClassLoader(vm.getType(),
-            ctx.getClassLoader());
+        ClassLoader loader =
+                store.getConfiguration().getClassResolverInstance().getClassLoader(vm.getType(), ctx.getClassLoader());
         Class cls = null;
         try {
             cls = Class.forName(clsName, true, loader);
@@ -136,9 +129,10 @@ public class UntypedPCValueHandler
 
     @Override
     public Object toRelationDataStoreValue(OpenJPAStateManager sm, Column col) {
-        if (sm == null || sm.getObjectId() == null)
+        if (sm == null || sm.getObjectId() == null) {
             return null;
+        }
         return sm.getMetaData().getDescribedType().getName() + ":"
-            + sm.getObjectId().toString();
+                + sm.getObjectId().toString();
     }
 }

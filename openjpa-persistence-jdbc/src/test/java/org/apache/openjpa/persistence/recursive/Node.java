@@ -33,6 +33,7 @@ public class Node {
     @Id
     @GeneratedValue
     private int id;
+
     @Version
     private int version;
 
@@ -62,5 +63,4 @@ public class Node {
     public void setNodes(List<Node> nodes) {
         this.nodes = nodes;
     }
-
 }

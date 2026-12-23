@@ -39,5 +39,4 @@ public class SubclassB extends BaseClass {
     public String toString() {
         return super.toString() + ";classBName=" + classBName;
     }
-
 }

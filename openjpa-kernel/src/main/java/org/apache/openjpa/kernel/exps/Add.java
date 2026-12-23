@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Add
-    extends MathVal {
+class Add extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

@@ -27,103 +27,103 @@ import jakarta.persistence.Table;
 
 import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
-
 @Entity
-@Table(name="D4_REL")
+@Table(name = "D4_REL")
 @IdClass(D.CId.class)
 public class D {
 
-	@ManyToOne
-	@ForeignKey
-	private C c;
+    @ManyToOne
+    @ForeignKey
+    private C c;
 
-	// D4_REL's primary key spans four String columns (id plus the key of VC),
-	// so the key columns are kept short to fit MySQL's and MariaDB's 3072 byte
-	// index limit with 4 byte utf8mb4 characters.
-	@Id
-	@Column(length = 64)
-	private String id;
+    // D4_REL's primary key spans four String columns (id plus the key of VC),
+    // so the key columns are kept short to fit MySQL's and MariaDB's 3072 byte
+    // index limit with 4 byte utf8mb4 characters.
+    @Id
+    @Column(length = 64)
+    private String id;
 
-	private String a;
+    private String a;
 
-	@ManyToOne
-	@ForeignKey
-	@Id
-	private VC vc;
+    @ManyToOne
+    @ForeignKey
+    @Id
+    private VC vc;
 
-	public D() {
-	}
+    public D() {}
 
-	public String getId() {
-		return id;
-	}
-	public void setId(String id) {
-		this.id = id;
-	}
+    public String getId() {
+        return id;
+    }
 
-	public String getA() {
-		return a;
-	}
+    public void setId(String id) {
+        this.id = id;
+    }
 
-	public void setA(String a) {
-		this.a = a;
-	}
+    public String getA() {
+        return a;
+    }
 
-	public C getC() {
-		return c;
-	}
+    public void setA(String a) {
+        this.a = a;
+    }
 
-	public void setC(C c) {
-		this.c = c;
-	}
+    public C getC() {
+        return c;
+    }
 
-	public VC getVc() {
-		return vc;
-	}
+    public void setC(C c) {
+        this.c = c;
+    }
 
-	public void setVc(VC vc) {
-		this.vc = vc;
-	}
+    public VC getVc() {
+        return vc;
+    }
 
+    public void setVc(VC vc) {
+        this.vc = vc;
+    }
 
-	public static class CId{
-		private String id;
+    public static class CId {
+        private String id;
 
-		private VC.VCId vc;
+        private VC.VCId vc;
 
-		public VC.VCId getVc() {
-			return vc;
-		}
-		public void setVc(VC.VCId vc) {
-			this.vc = vc;
-		}
+        public VC.VCId getVc() {
+            return vc;
+        }
 
-		public String getId() {
-			return id;
-		}
-		public void setId(String id) {
-			this.id = id;
-		}
+        public void setVc(VC.VCId vc) {
+            this.vc = vc;
+        }
 
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null ||  ! (obj instanceof CId))
-				return false;
-			CId id = (CId) obj;
-            return (this.getId() == id.getId() || (this.getId() != null &&
-                this.getId().equals(id.getId())))
-                && (this.getVc() == id.getVc() || (this.getVc() != null &&
-                this.getVc().equals(id.getVc())));
-		}
+        public String getId() {
+            return id;
+        }
 
-		@Override
-		public int hashCode() {
-            return (this.getId() != null ? this.getId().hashCode():0)
-                    ^ (this.getVc() != null ? this.getVc().hashCode():0);
-		}
+        public void setId(String id) {
+            this.id = id;
+        }
 
-	}
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || !(obj instanceof CId)) {
+                return false;
+            }
+            CId id = (CId) obj;
+            return (this.getId() == id.getId()
+                            || (this.getId() != null && this.getId().equals(id.getId())))
+                    && (this.getVc() == id.getVc()
+                            || (this.getVc() != null && this.getVc().equals(id.getVc())));
+        }
 
+        @Override
+        public int hashCode() {
+            return (this.getId() != null ? this.getId().hashCode() : 0)
+                    ^ (this.getVc() != null ? this.getVc().hashCode() : 0);
+        }
+    }
 }

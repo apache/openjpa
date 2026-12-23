@@ -37,8 +37,7 @@ public class XmlAutoApplyEntity {
 
     private ConvertColor color;
 
-    public XmlAutoApplyEntity() {
-    }
+    public XmlAutoApplyEntity() {}
 
     public XmlAutoApplyEntity(long id, String name, ConvertColor color) {
         this.id = id;

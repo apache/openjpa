@@ -57,7 +57,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest1;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private String _tableName = null;
@@ -69,44 +68,37 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @BeforeEach
     void setUp() {
-       deleteAll(RuntimeTest1.class);
+        deleteAll(RuntimeTest1.class);
 
         RuntimeTest1 pc1 = new RuntimeTest1("1", 1);
         RuntimeTest1 pc2 = new RuntimeTest1("2", 2);
         pc1.setSelfOneOne(pc2);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         endTx(pm);
 
-        JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) pm)
-            .getConfiguration();
+        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) pm).getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
         MappingRepository repos = conf.getMappingRepositoryInstance();
-        ClassMapping mapping = repos.getMapping(RuntimeTest1.class,
-                pm.getClassLoader(), true);
+        ClassMapping mapping = repos.getMapping(RuntimeTest1.class, pm.getClassLoader(), true);
 
         _tableName = mapping.getTable().getName();
         _fullTableName = dict.getFullName(mapping.getTable(), false);
-        _pkColName = mapping.getTable().getPrimaryKey().
-                getColumns()[0].getName();
-        _intColName = mapping.getFieldMapping("intField").
-                getColumns()[0].getName();
-        _stringColName = mapping.getFieldMapping("stringField").
-                getColumns()[0].getName();
-        _relColName = mapping.getFieldMapping("selfOneOne").
-                getColumns()[0].getName();
+        _pkColName = mapping.getTable().getPrimaryKey().getColumns()[0].getName();
+        _intColName = mapping.getFieldMapping("intField").getColumns()[0].getName();
+        _stringColName = mapping.getFieldMapping("stringField").getColumns()[0].getName();
+        _relColName = mapping.getFieldMapping("selfOneOne").getColumns()[0].getName();
 
         pm.close();
     }
 
     @Test
     void starQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select * from " + _fullTableName + " order by " + _intColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q =
+                pm.createQuery("javax.jdo.query.SQL", "select * from " + _fullTableName + " order by " + _intColName);
         q.setResultClass(RuntimeTest1.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
@@ -119,15 +111,14 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
     }
 
     @Test
-    void compiledQuery()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select * from " + _fullTableName + " order by " + _intColName);
+    void compiledQuery() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q =
+                pm.createQuery("javax.jdo.query.SQL", "select * from " + _fullTableName + " order by " + _intColName);
         q.setResultClass(RuntimeTest1.class);
 
-        //FIXME jthomas
-        //q = pm.createQuery(roundtrips(q, false));
+        // FIXME jthomas
+        // q = pm.createQuery(roundtrips(q, false));
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
         assertEquals("1", ((RuntimeTest1) itr.next()).getStringField());
@@ -139,15 +130,14 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
     }
 
     @Test
-    void compiledLanguageQuery()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select * from " + _fullTableName + " order by " + _intColName);
+    void compiledLanguageQuery() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q =
+                pm.createQuery("javax.jdo.query.SQL", "select * from " + _fullTableName + " order by " + _intColName);
         q.setResultClass(RuntimeTest1.class);
 
-        //FIXME jthomas
-        //q = pm.createQuery("javax.jdo.query.SQL", roundtrips(q, false));
+        // FIXME jthomas
+        // q = pm.createQuery("javax.jdo.query.SQL", roundtrips(q, false));
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
         assertEquals("1", ((RuntimeTest1) itr.next()).getStringField());
@@ -160,10 +150,10 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void tableStarQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select " + _tableName + ".* from " + _fullTableName
-                + " order by " + _intColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
+                "select " + _tableName + ".* from " + _fullTableName + " order by " + _intColName);
         q.setResultClass(RuntimeTest1.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
@@ -177,11 +167,12 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void columnQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
                 "select " + _pkColName + ", " + _intColName + ", "
-                + _stringColName + " from " + _fullTableName + " order by "
-                + _intColName);
+                        + _stringColName + " from " + _fullTableName + " order by "
+                        + _intColName);
         q.setResultClass(RuntimeTest1.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
@@ -195,11 +186,12 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void joinQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
                 "select t0.* from " + _fullTableName + " t0, "
-                + _fullTableName + " t1 where t0." + _relColName + " = t1."
-                + _pkColName + " and t1." + _intColName + " = 2");
+                        + _fullTableName + " t1 where t0." + _relColName + " = t1."
+                        + _pkColName + " and t1." + _intColName + " = 2");
         q.setResultClass(RuntimeTest1.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
@@ -211,12 +203,12 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void parameters() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select * from " + _fullTableName + " where 'foo' = ? and "
-                + _intColName + " = ?");
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
+                "select * from " + _fullTableName + " where 'foo' = ? and " + _intColName + " = ?");
         q.setResultClass(RuntimeTest1.class);
-        //FIXME jthomas
+        // FIXME jthomas
         /*Iterator itr = ((Collection) q.execute("foo", new Integer(2))).
                 iterator();
         assertTrue(itr.hasNext());
@@ -228,7 +220,7 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
         Map params = new HashMap();
         params.put(1, "foo");
         params.put(2, 2);
-        //FIXME jthomas
+        // FIXME jthomas
         /*itr = ((Collection) q.executeWithMap(params)).iterator();
         assertTrue(itr.hasNext());
         assertEquals("2", ((RuntimeTest1) itr.next()).getStringField());
@@ -240,35 +232,32 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void onlySelectedFieldsLoaded() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
                 "select " + _pkColName + ", " + _intColName + ", "
-                + _stringColName + " from " + _fullTableName + " order by "
-                + _intColName);
+                        + _stringColName + " from " + _fullTableName + " order by "
+                        + _intColName);
         q.setResultClass(RuntimeTest1.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
         RuntimeTest1 pc = (RuntimeTest1) itr.next();
         OpenJPAStateManager sm = getStateManager(pc, pm);
-        assertTrue(sm.getLoaded().get(sm.getMetaData().
-                getField("intField").getIndex()));
-        assertTrue(sm.getLoaded().get(sm.getMetaData().
-                getField("stringField").getIndex()));
-        assertFalse(sm.getLoaded().get(sm.getMetaData().
-                getField("longField").getIndex()));
+        assertTrue(sm.getLoaded().get(sm.getMetaData().getField("intField").getIndex()));
+        assertTrue(sm.getLoaded().get(sm.getMetaData().getField("stringField").getIndex()));
+        assertFalse(sm.getLoaded().get(sm.getMetaData().getField("longField").getIndex()));
         assertEquals("1", pc.getStringField());
-        assertFalse(sm.getLoaded().get(sm.getMetaData().
-                getField("longField").getIndex()));
+        assertFalse(sm.getLoaded().get(sm.getMetaData().getField("longField").getIndex()));
         q.closeAll();
         pm.close();
     }
 
     @Test
     void singleColumnClasslessQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select " + _stringColName + " from " + _fullTableName
-                + " order by " + _stringColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
+                "select " + _stringColName + " from " + _fullTableName + " order by " + _stringColName);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
         assertEquals("1", itr.next());
@@ -295,10 +284,11 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void multiColumnClasslessQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select " + _intColName + ", " + _stringColName + " from "
-                + _fullTableName + " order by " + _stringColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
+                "select " + _intColName + ", " + _stringColName + " from " + _fullTableName + " order by "
+                        + _stringColName);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
         Object[] vals = (Object[]) itr.next();
@@ -317,9 +307,9 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void resultClass() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select * from " + _fullTableName + " order by " + _intColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q =
+                pm.createQuery("javax.jdo.query.SQL", "select * from " + _fullTableName + " order by " + _intColName);
         q.setResultClass(RuntimeTest1.class);
         q.setResultClass(Holder.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
@@ -342,10 +332,11 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
     @Test
     void classlessProjection() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
-                "select " + _intColName + " as I, " + _stringColName
-                + " as S from " + _fullTableName + " order by " + _intColName);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
+                "select " + _intColName + " as I, " + _stringColName + " as S from " + _fullTableName + " order by "
+                        + _intColName);
         q.setResultClass(Holder.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
         assertTrue(itr.hasNext());
@@ -370,55 +361,50 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
      * really expected to work or not.
      */
     public void relationLoadedTest() {
-       deleteAll(AttachD.class);
-       deleteAll(AttachA.class);
+        deleteAll(AttachD.class);
+        deleteAll(AttachA.class);
 
         AttachD d = new AttachD();
         AttachA a = new AttachA();
         d.setA(a);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
         pm.persist(d);
         pm.getTransaction().commit();
         pm.close();
 
-        JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) pm)
-            .getConfiguration();
+        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) pm).getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
         MappingRepository repos = conf.getMappingRepositoryInstance();
 
-        ClassMapping mappingA = repos.getMapping(AttachD.class,
-                pm.getClassLoader(), true);
+        ClassMapping mappingA = repos.getMapping(AttachD.class, pm.getClassLoader(), true);
         String tableNameA = mappingA.getTable().getName();
         String fullTableNameA = dict.getFullName(mappingA.getTable(), false);
-        String relColNameA = mappingA.getFieldMapping("a").
-                getColumns()[0].getName();
+        String relColNameA = mappingA.getFieldMapping("a").getColumns()[0].getName();
 
-        ClassMapping mappingD = repos.getMapping(AttachA.class,
-                pm.getClassLoader(), true);
+        ClassMapping mappingD = repos.getMapping(AttachA.class, pm.getClassLoader(), true);
         String tableNameD = mappingD.getTable().getName();
         String fullTableNameD = dict.getFullName(mappingD.getTable(), false);
-        String pkColNameD = mappingD.getTable().getPrimaryKey().
-                getColumns()[0].getName();
+        String pkColNameD = mappingD.getTable().getPrimaryKey().getColumns()[0].getName();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = pm.createQuery("javax.jdo.query.SQL",
+        pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = pm.createQuery(
+                "javax.jdo.query.SQL",
                 "select t0.*, t1.* from "
-                + fullTableNameA + " t0, "
-                + fullTableNameD + " t1 "
-                + "where t0." + relColNameA + " = t1." + pkColNameD);
+                        + fullTableNameA + " t0, "
+                        + fullTableNameD + " t1 "
+                        + "where t0." + relColNameA + " = t1." + pkColNameD);
 
         // even the exact same SQL that Kodo generates will not
         // eagerly load the relation
         /*
-          q = pm.newQuery ("javax.jdo.query.SQL",
-              "SELECT t1.ID, t1.TYP, t1.VERSN, t1.ADBL, t1.AINT, "
-              + "t1.ASTR, t1.BDBL, t1.BINT, t1.BSTR, t1.CDBL, t1.CINT, "
-              + "t1.CSTR, t0.DDBL, t0.DINT, t0.DSTR "
-              + "FROM ATTACHD t0 LEFT OUTER JOIN ATTACHA t1 ON t0.A = t1.ID");
-         */
+         q = pm.newQuery ("javax.jdo.query.SQL",
+             "SELECT t1.ID, t1.TYP, t1.VERSN, t1.ADBL, t1.AINT, "
+             + "t1.ASTR, t1.BDBL, t1.BINT, t1.BSTR, t1.CDBL, t1.CINT, "
+             + "t1.CSTR, t0.DDBL, t0.DINT, t0.DSTR "
+             + "FROM ATTACHD t0 LEFT OUTER JOIN ATTACHA t1 ON t0.A = t1.ID");
+        */
 
         q.setResultClass(AttachD.class);
         Iterator itr = ((Collection) q.getCandidateCollection()).iterator();
@@ -428,8 +414,7 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
         // d.getDstr ();
 
         OpenJPAStateManager sm = getStateManager(d, pm);
-        assertTrue(sm.getLoaded().
-                get(sm.getMetaData().getField("a").getIndex()));
+        assertTrue(sm.getLoaded().get(sm.getMetaData().getField("a").getIndex()));
         assertNotNull(d.getA());
         assertFalse(itr.hasNext());
 
@@ -448,22 +433,19 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
         }
     }
 
-    public static void main(String[] args)
-    throws Exception {
+    public static void main(String[] args) throws Exception {
         // main ();
 
         new TestSQLQueries().relationLoadedTest();
     }
 
-    private static Object roundtrips(Object orig, boolean validateEquality)
-    throws IOException, ClassNotFoundException {
+    private static Object roundtrips(Object orig, boolean validateEquality) throws IOException, ClassNotFoundException {
         assertNotNull(orig);
 
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         ObjectOutputStream out = new ObjectOutputStream(bout);
         out.writeObject(orig);
-        ByteArrayInputStream bin = new ByteArrayInputStream(
-                bout.toByteArray());
+        ByteArrayInputStream bin = new ByteArrayInputStream(bout.toByteArray());
         ObjectInputStream in = new ObjectInputStream(bin);
         Object result = in.readObject();
 
@@ -474,5 +456,4 @@ public class TestSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.B
 
         return result;
     }
-
 }

@@ -37,29 +37,31 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.ElementDependent;
 
 @Entity
-@Table(name="FL_TOPIC")
+@Table(name = "FL_TOPIC")
 public class Topic implements Serializable {
 
     private static final long serialVersionUID = -2570150606711529060L;
 
     @Id
-    @Column(name="TOPIC_ID")
-    @SequenceGenerator(name="topicIdSeq", sequenceName="TOPIC_SEQ")
-    @GeneratedValue(generator="topicIdSeq", strategy=GenerationType.SEQUENCE)
+    @Column(name = "TOPIC_ID")
+    @SequenceGenerator(name = "topicIdSeq", sequenceName = "TOPIC_SEQ")
+    @GeneratedValue(generator = "topicIdSeq", strategy = GenerationType.SEQUENCE)
     protected Long topicId;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH}, fetch=FetchType.LAZY)
-    @JoinColumn(name="CLP_ID")
+    @ManyToOne(
+            cascade = {CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            fetch = FetchType.LAZY)
+    @JoinColumn(name = "CLP_ID")
     protected ClassPeriod clp;
 
-    @Column(name="TOPIC_TEXT")
+    @Column(name = "TOPIC_TEXT")
     protected String topicText;
 
-    @OneToMany(mappedBy="topic",cascade=CascadeType.ALL, fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @ElementDependent(true)
     protected Set<Assignment> assignments;
 
-    @OneToMany(mappedBy="topic",cascade=CascadeType.ALL, fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @ElementDependent(true)
     protected Set<SubTopic> subTopics;
 

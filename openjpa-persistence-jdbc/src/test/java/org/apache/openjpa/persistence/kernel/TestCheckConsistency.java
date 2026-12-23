@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,7 +57,7 @@ class TestCheckConsistency extends BaseKernelTest {
 
         OpenJPAEntityManager pm = getPM();
         pm.setOptimistic(false);
-        pm.validateChanges();        // no-op outside trans
+        pm.validateChanges(); // no-op outside trans
         startTx(pm);
 
         RuntimeTest1 pc = pm.find(RuntimeTest1.class, _oid);
@@ -88,7 +86,7 @@ class TestCheckConsistency extends BaseKernelTest {
     void consistentDatastoreTransactionWithRollback() {
         OpenJPAEntityManager pm = getPM();
         pm.setOptimistic(false);
-        pm.validateChanges();        // no-op outside trans
+        pm.validateChanges(); // no-op outside trans
         startTx(pm);
 
         RuntimeTest1 pc = pm.find(RuntimeTest1.class, _oid);
@@ -113,54 +111,52 @@ class TestCheckConsistency extends BaseKernelTest {
 
         pm = getPM();
         try {
-            RuntimeTest1 temp =
-                pm.find(RuntimeTest1.class, noid);
-            fail("Object should not exist." + temp.getIntField() + "::" +
-                temp.getIntField1());
+            RuntimeTest1 temp = pm.find(RuntimeTest1.class, noid);
+            fail("Object should not exist." + temp.getIntField() + "::" + temp.getIntField1());
         } catch (Exception jonfe) {
         }
         endEm(pm);
     }
 
-    //FIXME jthomas
-/*
-            @Test void inconsistentDatastoreTransaction() {
-                OpenJPAEntityManager pm = getPM();
-                FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
-                pm.setOptimistic(false);
-                pm.setRetainState(false);
-                pm.validateChanges();        // no-op outside trans
-                pm.begin();
-          */
-    //FIXME jthomas
+    // FIXME jthomas
     /*
-   fetch.setReadLockLevel(pm.LOCK_NONE);
-   fetch.setWriteLockLevel(pm.LOCK_NONE);
+      @Test void inconsistentDatastoreTransaction() {
+          OpenJPAEntityManager pm = getPM();
+          FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
+          pm.setOptimistic(false);
+          pm.setRetainState(false);
+          pm.validateChanges();        // no-op outside trans
+          pm.begin();
     */
+    // FIXME jthomas
     /*
-RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
-pc.setIntField(100);
+    fetch.setReadLockLevel(pm.LOCK_NONE);
+    fetch.setWriteLockLevel(pm.LOCK_NONE);
+     */
+    /*
+    RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
+    pc.setIntField(100);
 
-OpenJPAEntityManager pm2 = getPM();
-pm2.begin();
-RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
-copy.setIntField(-1);
-pm2.commit();
-pm2.close();
+    OpenJPAEntityManager pm2 = getPM();
+    pm2.begin();
+    RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
+    copy.setIntField(-1);
+    pm2.commit();
+    pm2.close();
 
-RuntimeTest1 npc = new RuntimeTest1();
-pm.persist(npc);
+    RuntimeTest1 npc = new RuntimeTest1();
+    pm.persist(npc);
 
-try {
-   pm.validateChanges();
-   fail("Didn't find inconsistency.");
-} catch (Exception jove) {
-   //FIXME
-   /*
-   Throwable[] t = jove.getNestedExceptions();
-   assertEquals(1, t.length);
-   assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
-    */
+    try {
+       pm.validateChanges();
+       fail("Didn't find inconsistency.");
+    } catch (Exception jove) {
+       //FIXME
+       /*
+       Throwable[] t = jove.getNestedExceptions();
+       assertEquals(1, t.length);
+       assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
+        */
     //        }
 
     /*        assertTrue(pm.getRollbackOnly());
@@ -175,7 +171,7 @@ try {
     void consistentOptimisticTransaction() {
         OpenJPAEntityManager pm = getPM();
         pm.setOptimistic(true);
-        pm.validateChanges();        // no-op outside trans
+        pm.validateChanges(); // no-op outside trans
         startTx(pm);
         boolean hasConn = hasConnection(pm);
 
@@ -188,8 +184,9 @@ try {
         pm.persist(npc);
 
         pm.validateChanges();
-        if (!hasConn)
+        if (!hasConn) {
             assertFalse(hasConnection(pm));
+        }
 
         assertEquals(100, pc.getIntField1());
         assertTrue(pm.isPersistent(npc));
@@ -212,7 +209,7 @@ try {
     void consistentOptimisticTransactionWithRollback() {
         OpenJPAEntityManager pm = getPM();
         pm.setOptimistic(true);
-        pm.validateChanges();        // no-op outside trans
+        pm.validateChanges(); // no-op outside trans
         startTx(pm);
         boolean hasConn = hasConnection(pm);
 
@@ -224,8 +221,9 @@ try {
         Object noid = pm.getObjectId(npc);
 
         pm.validateChanges();
-        if (!hasConn)
+        if (!hasConn) {
             assertFalse(hasConnection(pm));
+        }
 
         assertEquals(100, pc.getIntField1());
         assertTrue(pm.isPersistent(npc));
@@ -241,72 +239,70 @@ try {
 
         pm = getPM();
         try {
-            RuntimeTest1 temp =
-                pm.find(RuntimeTest1.class, noid);
+            RuntimeTest1 temp = pm.find(RuntimeTest1.class, noid);
 
-            fail("Object should not exist." + temp.getIntField() + "::" +
-                temp.getIntField1());
+            fail("Object should not exist." + temp.getIntField() + "::" + temp.getIntField1());
         } catch (Exception jonfe) {
         }
     }
-//FIXME
+    // FIXME
     /*
-@Test void inconsistentOptimisticTransactionWithoutRefresh() {
-OpenJPAEntityManager pm = getPM();
-pm.setRetainState(false);
-pm.setOptimistic(true);
-pm.validateChanges();        // no-op outside trans
-pm.begin();
+    @Test void inconsistentOptimisticTransactionWithoutRefresh() {
+    OpenJPAEntityManager pm = getPM();
+    pm.setRetainState(false);
+    pm.setOptimistic(true);
+    pm.validateChanges();        // no-op outside trans
+    pm.begin();
 
-RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
-pc.setIntField(100);
+    RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
+    pc.setIntField(100);
 
-OpenJPAEntityManager pm2 = getPM();
-pm2.begin();
-RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
-copy.setIntField(-1);
-pm2.commit();
-pm2.close();
+    OpenJPAEntityManager pm2 = getPM();
+    pm2.begin();
+    RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
+    copy.setIntField(-1);
+    pm2.commit();
+    pm2.close();
 
-RuntimeTest1 npc = new RuntimeTest1();
-pm.persist(npc);
-Object noid = pm.getObjectId(npc);
+    RuntimeTest1 npc = new RuntimeTest1();
+    pm.persist(npc);
+    Object noid = pm.getObjectId(npc);
 
-try {
-   pm.validateChanges();
-   fail("Didn't find inconsistency.");
-} catch (Exception jove) {
-   //FIXME jthomas
-   /*
-   Throwable[] t = jove.getNestedExceptions();
-   assertEquals(1, t.length);
-   assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
-    */
+    try {
+       pm.validateChanges();
+       fail("Didn't find inconsistency.");
+    } catch (Exception jove) {
+       //FIXME jthomas
+       /*
+       Throwable[] t = jove.getNestedExceptions();
+       assertEquals(1, t.length);
+       assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
+        */
     //     }
-/*     assertFalse(pm.getRollbackOnly());
+    /*     assertFalse(pm.getRollbackOnly());
 
-        try {
-            pm.commit();
-            fail("Committed inconsistent transaction.");
-        } catch (Exception je) {
-        }
+           try {
+               pm.commit();
+               fail("Committed inconsistent transaction.");
+           } catch (Exception je) {
+           }
 
-        assertEquals(-1, pc.getIntField());
-        assertFalse(pm.isPersistent(npc));
-        endEm(pm,());
+           assertEquals(-1, pc.getIntField());
+           assertFalse(pm.isPersistent(npc));
+           endEm(pm,());
 
-        pm = getPM();
-        try {
-            pm.find(RuntimeTest1.class,noid);
-            fail("Object should not exist.");
-        } catch (Exception jonfe) {
-        }
-        endEm(pm,());
-    }
- */
+           pm = getPM();
+           try {
+               pm.find(RuntimeTest1.class,noid);
+               fail("Object should not exist.");
+           } catch (Exception jonfe) {
+           }
+           endEm(pm,());
+       }
+    */
 
-//FIXME
-/*
+    // FIXME
+    /*
     @Test void inconsistentOptimisticTransactionWithRefresh() {
         OpenJPAEntityManager pm = getPM();
         pm.setOptimistic(true);
@@ -353,40 +349,40 @@ try {
      }
     */
 
-//FIXME
+    // FIXME
 
-/*
-@Test void inconsistentOptimisticTransactionWithRollback() {
-OpenJPAEntityManager pm = getPM();
-pm.setRetainState(false);
-pm.setOptimistic(true);
-pm.validateChanges();        // no-op outside trans
-pm.begin();
+    /*
+    @Test void inconsistentOptimisticTransactionWithRollback() {
+    OpenJPAEntityManager pm = getPM();
+    pm.setRetainState(false);
+    pm.setOptimistic(true);
+    pm.validateChanges();        // no-op outside trans
+    pm.begin();
 
-RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
-pc.setIntField(100);
+    RuntimeTest1 pc = (RuntimeTest1) pm.find(RuntimeTest1.class,_oid);
+    pc.setIntField(100);
 
-OpenJPAEntityManager pm2 = getPM();
-pm2.begin();
-RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
-copy.setIntField(-1);
-pm2.commit();
-pm2.close();
+    OpenJPAEntityManager pm2 = getPM();
+    pm2.begin();
+    RuntimeTest1 copy = (RuntimeTest1) pm2.find(RuntimeTest1.class,_oid);
+    copy.setIntField(-1);
+    pm2.commit();
+    pm2.close();
 
-RuntimeTest1 npc = new RuntimeTest1();
-pm.persist(npc);
-Object noid = pm.getObjectId(npc);
+    RuntimeTest1 npc = new RuntimeTest1();
+    pm.persist(npc);
+    Object noid = pm.getObjectId(npc);
 
-try {
-pm.validateChanges();
-fail("Didn't find inconsistency.");
-} catch (Exception jove) {
-//FIXME jthomas
-/*
-Throwable[] t = jove.getNestedExceptions();
-assertEquals(1, t.length);
-assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
-*/
+    try {
+    pm.validateChanges();
+    fail("Didn't find inconsistency.");
+    } catch (Exception jove) {
+    //FIXME jthomas
+    /*
+    Throwable[] t = jove.getNestedExceptions();
+    assertEquals(1, t.length);
+    assertEquals(pc, (((JDOException) t[0]).getFailedObject()));
+    */
     //      }
     /*       assertFalse(pm.getRollbackOnly());
           pm.rollback();

@@ -32,8 +32,7 @@ import org.apache.openjpa.meta.FieldMetaData;
  *
  * @author Abe White
  */
-public abstract class DelegatingStoreManager
-    implements StoreManager {
+public abstract class DelegatingStoreManager implements StoreManager {
 
     private final StoreManager _store;
     private final DelegatingStoreManager _del;
@@ -43,10 +42,11 @@ public abstract class DelegatingStoreManager
      */
     public DelegatingStoreManager(StoreManager store) {
         _store = store;
-        if (store instanceof DelegatingStoreManager)
+        if (store instanceof DelegatingStoreManager) {
             _del = (DelegatingStoreManager) _store;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -70,10 +70,12 @@ public abstract class DelegatingStoreManager
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingStoreManager)
+        }
+        if (other instanceof DelegatingStoreManager) {
             other = ((DelegatingStoreManager) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -118,26 +120,24 @@ public abstract class DelegatingStoreManager
     }
 
     @Override
-    public boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object context) {
+    public boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object context) {
         return _store.initialize(sm, state, fetch, context);
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object context) {
+    public boolean load(
+            OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object context) {
         return _store.load(sm, fields, fetch, lockLevel, context);
     }
 
     @Override
-    public Collection<Object> loadAll(Collection<OpenJPAStateManager> sms, PCState state, int load,
-        FetchConfiguration fetch, Object context) {
+    public Collection<Object> loadAll(
+            Collection<OpenJPAStateManager> sms, PCState state, int load, FetchConfiguration fetch, Object context) {
         return _store.loadAll(sms, state, load, fetch, context);
     }
 
     @Override
-    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState,
-        PCState toState) {
+    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState, PCState toState) {
         _store.beforeStateChange(sm, fromState, toState);
     }
 
@@ -152,8 +152,7 @@ public abstract class DelegatingStoreManager
     }
 
     @Override
-    public boolean assignField(OpenJPAStateManager sm, int field,
-        boolean preFlush) {
+    public boolean assignField(OpenJPAStateManager sm, int field, boolean preFlush) {
         return _store.assignField(sm, field, preFlush);
     }
 
@@ -193,8 +192,7 @@ public abstract class DelegatingStoreManager
     }
 
     @Override
-    public ResultObjectProvider executeExtent(ClassMetaData meta,
-        boolean subclasses, FetchConfiguration fetch) {
+    public ResultObjectProvider executeExtent(ClassMetaData meta, boolean subclasses, FetchConfiguration fetch) {
         return _store.executeExtent(meta, subclasses, fetch);
     }
 
@@ -231,11 +229,10 @@ public abstract class DelegatingStoreManager
     @Override
     public boolean cancelAll() {
         return _store.cancelAll();
-	}
+    }
 
     @Override
     public boolean isCached(List<Object> oids, BitSet edata) {
         return _store.isCached(oids, edata);
     }
-
 }

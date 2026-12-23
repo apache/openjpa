@@ -41,7 +41,7 @@ public class DistributedQueryImpl extends QueryImpl {
     public DistributedQueryImpl(Broker broker, String language, StoreQuery storeQuery) {
         super(broker, language, storeQuery);
         _lock = new ReentrantSliceLock();
-        _conf = (DistributedConfiguration)broker.getConfiguration();
+        _conf = (DistributedConfiguration) broker.getConfiguration();
     }
 
     /**
@@ -89,13 +89,13 @@ public class DistributedQueryImpl extends QueryImpl {
      * the targets via hint explicitly on this query.
      */
     private void applyTargetPolicy(Map params) {
-        TargetFetchConfiguration fetch = (TargetFetchConfiguration)getFetchConfiguration();
+        TargetFetchConfiguration fetch = (TargetFetchConfiguration) getFetchConfiguration();
         if (!fetch.isExplicitTarget()) {
             QueryTargetPolicy policy = _conf.getQueryTargetPolicyInstance();
             if (policy != null) {
                 Map safe = (params == null) ? Collections.emptyMap() : Collections.unmodifiableMap(params);
-                String[] targets = policy.getTargets(getQueryString(), safe,
-                        getLanguage(), _conf.getActiveSliceNames(), this.getBroker());
+                String[] targets = policy.getTargets(
+                        getQueryString(), safe, getLanguage(), _conf.getActiveSliceNames(), this.getBroker());
                 fetch.setTargets(targets);
             }
         }

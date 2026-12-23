@@ -48,8 +48,7 @@ public class ConvertDisabledEntity {
     @Convert(attributeName = "street", disableConversion = true)
     private ConvertAddress address;
 
-    public ConvertDisabledEntity() {
-    }
+    public ConvertDisabledEntity() {}
 
     public ConvertDisabledEntity(long id, String value, ConvertAddress address) {
         this.id = id;

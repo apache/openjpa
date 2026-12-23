@@ -21,7 +21,6 @@ package org.apache.openjpa.persistence.common.apps;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-
 /**
  *	<p>Persitent type used in testing.</p>
  *
@@ -29,35 +28,28 @@ import jakarta.persistence.Entity;
  */
 @Entity
 @DiscriminatorValue("RT2")
-public class RuntimeTest2 extends RuntimeTest1
-{
-	private static final long serialVersionUID = 1L;
-	private int intField2;
+public class RuntimeTest2 extends RuntimeTest1 {
+    private static final long serialVersionUID = 1L;
+    private int intField2;
 
-	public RuntimeTest2 (int key)
-	{
-		super(key);
-	}
+    public RuntimeTest2(int key) {
+        super(key);
+    }
 
-	public RuntimeTest2 (String str, int i)
-	{
-		super (str, i);
-	}
+    public RuntimeTest2(String str, int i) {
+        super(str, i);
+    }
 
-	public int getIntField2 ()
-	{
-		return this.intField2;
-	}
+    public int getIntField2() {
+        return this.intField2;
+    }
 
-	public void setIntField2 (int intField2)
-	{
-		this.intField2 = intField2;
-	}
+    public void setIntField2(int intField2) {
+        this.intField2 = intField2;
+    }
 
-	@Override
-    public String toString()
-	{
-        return "IntField: " + intField2
-            + ", StringField: " + super.getStringField() + " .";
-	}
+    @Override
+    public String toString() {
+        return "IntField: " + intField2 + ", StringField: " + super.getStringField() + " .";
+    }
 }

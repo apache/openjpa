@@ -35,8 +35,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class JavaSQLTypes
-    extends JavaTypes {
+public class JavaSQLTypes extends JavaTypes {
 
     // constants for the sql types that aren't directly supported by
     // OpenJPA; make sure these don't conflict with our standard metadata types
@@ -73,24 +72,33 @@ public class JavaSQLTypes
      * Return the proper date typecode.
      */
     public static int getDateTypeCode(Class<?> dtype) {
-        if (dtype == java.util.Date.class)
+        if (dtype == java.util.Date.class) {
             return DATE;
-        if (dtype == java.sql.Date.class)
+        }
+        if (dtype == java.sql.Date.class) {
             return SQL_DATE;
-        if (dtype == Timestamp.class)
+        }
+        if (dtype == Timestamp.class) {
             return TIMESTAMP;
-        if (dtype == Time.class)
+        }
+        if (dtype == Time.class) {
             return TIME;
-        if (dtype == LocalDate.class)
+        }
+        if (dtype == LocalDate.class) {
             return LOCAL_DATE;
-        if (dtype == LocalDateTime.class)
+        }
+        if (dtype == LocalDateTime.class) {
             return LOCAL_DATETIME;
-        if (dtype == LocalTime.class)
+        }
+        if (dtype == LocalTime.class) {
             return LOCAL_TIME;
-        if (dtype == OffsetTime.class)
+        }
+        if (dtype == OffsetTime.class) {
             return OFFSET_TIME;
-        if (dtype == OffsetDateTime.class)
+        }
+        if (dtype == OffsetDateTime.class) {
             return OFFSET_DATETIME;
+        }
 
         return OBJECT;
     }

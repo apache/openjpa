@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.Filters;
 /**
  * Floor value.
  */
-public class Floor
-    extends UnaryOp {
+public class Floor extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,11 +41,11 @@ public class Floor
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
         if (wrap == Integer.class
-            || wrap == Float.class
-            || wrap == Double.class
-            || wrap == Long.class
-            || wrap == BigDecimal.class
-            || wrap == BigInteger.class) {
+                || wrap == Float.class
+                || wrap == Double.class
+                || wrap == Long.class
+                || wrap == BigDecimal.class
+                || wrap == BigInteger.class) {
             return Filters.unwrap(c);
         }
         return int.class;
@@ -63,4 +61,3 @@ public class Floor
         return Val.FLOOR_VAL;
     }
 }
-

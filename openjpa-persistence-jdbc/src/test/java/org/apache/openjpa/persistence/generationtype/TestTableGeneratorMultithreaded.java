@@ -43,15 +43,15 @@ public class TestTableGeneratorMultithreaded extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Dog.class, CLEAR_TABLES
-        // , "openjpa.Log", "SQL=trace", "openjpa.ConnectionFactoryProperties","PrintParameters=true"
-        );
+        setUp(
+                Dog.class, CLEAR_TABLES
+                // , "openjpa.Log", "SQL=trace", "openjpa.ConnectionFactoryProperties","PrintParameters=true"
+                );
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
         MetaDataRepository repo = emf.getConfiguration().getMetaDataRepositoryInstance();
         // Initialize MetaData
         repo.getMetaData(Dog.class, loader, true);
         repo.getSequenceMetaData("Dog_Gen", loader, true);
-
     }
 
     @AfterEach
@@ -125,5 +125,5 @@ public class TestTableGeneratorMultithreaded extends SingleEMFTestCase {
         public int getCount() {
             return _count;
         }
-    }// end WorkerThread
+    } // end WorkerThread
 }

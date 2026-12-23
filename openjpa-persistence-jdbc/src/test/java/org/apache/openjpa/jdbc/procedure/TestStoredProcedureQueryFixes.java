@@ -60,9 +60,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported",
-              "openjpa.DynamicEnhancementAgent", "false",
-              EntityWithStoredProcedure.class, EntityWithStoredProcedure.Mapping2.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                EntityWithStoredProcedure.class,
+                EntityWithStoredProcedure.Mapping2.class);
     }
 
     /**
@@ -75,9 +79,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             // Use createStoredProcedureQuery with positional parameters
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO");
@@ -112,13 +120,20 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE XINOUT", true);
-            exec(em, "CREATE PROCEDURE XINOUT(INOUT P INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".inout'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XINOUT(INOUT P INTEGER) " + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".inout'",
+                    false);
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             // Create first query with positional params and get its parameter
             StoredProcedureQuery spq1 = em.createStoredProcedureQuery("XINOUT");
@@ -154,9 +169,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE NORESULT", true);
-            exec(em, "CREATE PROCEDURE NORESULT() " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 1 EXTERNAL NAME " +
-                    "'" + TestStoredProcedureQueryFixes.class.getName() + ".emptyResultSet'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE NORESULT() "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 1 EXTERNAL NAME "
+                            + "'"
+                            + TestStoredProcedureQueryFixes.class.getName() + ".emptyResultSet'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("NORESULT");
             try {
@@ -190,12 +209,15 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
             em.clear();
 
             exec(em, "DROP PROCEDURE MULTIRESULT", true);
-            exec(em, "CREATE PROCEDURE MULTIRESULT() " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 1 EXTERNAL NAME " +
-                    "'" + TestStoredProcedureQueryFixes.class.getName() + ".multipleResultSet'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE MULTIRESULT() "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 1 EXTERNAL NAME "
+                            + "'"
+                            + TestStoredProcedureQueryFixes.class.getName() + ".multipleResultSet'",
+                    false);
 
-            StoredProcedureQuery spq = em.createStoredProcedureQuery("MULTIRESULT",
-                EntityWithStoredProcedure.class);
+            StoredProcedureQuery spq = em.createStoredProcedureQuery("MULTIRESULT", EntityWithStoredProcedure.class);
             try {
                 spq.getSingleResult();
                 fail("Expected NonUniqueResultException");
@@ -219,9 +241,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE TESTINS", true);
-            exec(em, "CREATE PROCEDURE TESTINS(SOME_NUMBER INTEGER,SOME_STRING VARCHAR(255)) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".inParams'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE TESTINS(SOME_NUMBER INTEGER,SOME_STRING VARCHAR(255)) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".inParams'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("TESTINS");
             spq.registerStoredProcedureParameter("SOME_NUMBER", Integer.class, ParameterMode.IN);
@@ -247,9 +273,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE XSUM", true);
-            exec(em, "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + TestStoredProcedureQueryFixes.class.getName() + ".sum'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + TestStoredProcedureQueryFixes.class.getName() + ".sum'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XSUM");
             spq.registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN);
@@ -274,9 +304,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE XSUM", true);
-            exec(em, "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + TestStoredProcedureQueryFixes.class.getName() + ".sum'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + TestStoredProcedureQueryFixes.class.getName() + ".sum'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XSUM");
             spq.registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN);
@@ -301,9 +335,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             exec(em, "DROP PROCEDURE XSUM", true);
-            exec(em, "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + TestStoredProcedureQueryFixes.class.getName() + ".sum'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XSUM(IN A INTEGER,OUT S INTEGER,IN B INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + TestStoredProcedureQueryFixes.class.getName() + ".sum'",
+                    false);
 
             assertEquals(40000, callSumAsShort(em, 30000, 10000));
             assertEquals((short) 40, callSumAsShort(em, 30, 10));
@@ -320,9 +358,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
     void cacheModesFollowEntityManagerAndHints() throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             em.setCacheRetrieveMode(CacheRetrieveMode.BYPASS);
             em.setCacheStoreMode(CacheStoreMode.REFRESH);
@@ -346,9 +388,12 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             exec(em, "CREATE SCHEMA SPQ_SCHEMA", true);
             exec(em, "DROP PROCEDURE SPQ_SCHEMA.XSIMPLE", true);
-            exec(em, "CREATE PROCEDURE SPQ_SCHEMA.XSIMPLE() " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".simple'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE SPQ_SCHEMA.XSIMPLE() " + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".simple'",
+                    false);
 
             Procedures.simpleCalled = false;
             em.createStoredProcedureQuery("SPQ_SCHEMA.XSIMPLE").execute();
@@ -367,9 +412,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
     void getOutputParameterValueOfInParameter() throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO")
                     .registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN)
@@ -398,9 +447,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
     void getResultListWithoutResultSet() throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO")
                     .registerStoredProcedureParameter(1, Integer.class, ParameterMode.IN)
@@ -424,9 +477,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
     void setMaxResultsAndFirstResultReturnSameQuery() throws Exception {
         try (EntityManager em = emf.createEntityManager()) {
             exec(em, "DROP PROCEDURE XTWO", true);
-            exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                    "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                    "'" + Procedures.class.getName() + ".x2'", false);
+            exec(
+                    em,
+                    "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                            + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                            + "'"
+                            + Procedures.class.getName() + ".x2'",
+                    false);
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery("XTWO");
             assertSame(spq, spq.setMaxResults(5));
@@ -455,15 +512,13 @@ public class TestStoredProcedureQueryFixes extends SingleEMFTestCase {
     // Derby stored procedure: returns empty result set
     public static void emptyResultSet(java.sql.ResultSet[] rs) throws Exception {
         java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:default:connection");
-        rs[0] = c.createStatement().executeQuery(
-            "SELECT * FROM EntityWithStoredProcedure WHERE id = -999");
+        rs[0] = c.createStatement().executeQuery("SELECT * FROM EntityWithStoredProcedure WHERE id = -999");
     }
 
     // Derby stored procedure: returns multiple rows
     public static void multipleResultSet(java.sql.ResultSet[] rs) throws Exception {
         java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:default:connection");
-        rs[0] = c.createStatement().executeQuery(
-            "SELECT * FROM EntityWithStoredProcedure ORDER BY id");
+        rs[0] = c.createStatement().executeQuery("SELECT * FROM EntityWithStoredProcedure ORDER BY id");
     }
 
     private static void exec(EntityManager em, String sql, boolean ignoreException) {

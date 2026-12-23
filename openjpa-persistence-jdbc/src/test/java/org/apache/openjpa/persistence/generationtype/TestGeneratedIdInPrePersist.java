@@ -42,8 +42,12 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, PrePersistTableIdEntity.class, PrePersistSequenceIdEntity.class,
-            PrePersistUuidIdEntity.class, PrePersistIdentityIdEntity.class);
+        setUp(
+                CLEAR_TABLES,
+                PrePersistTableIdEntity.class,
+                PrePersistSequenceIdEntity.class,
+                PrePersistUuidIdEntity.class,
+                PrePersistIdentityIdEntity.class);
     }
 
     @Test
@@ -171,8 +175,10 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             assertNull(em.find(PrePersistTableIdEntity.class, removed.getIdInPrePersist()));
             assertNotNull(em.find(PrePersistTableIdEntity.class, kept.getIdInPrePersist()));
-            assertEquals(1L, em.createQuery("select count(e) from PrePersistTableIdEntity e")
-                .getSingleResult());
+            assertEquals(
+                    1L,
+                    em.createQuery("select count(e) from PrePersistTableIdEntity e")
+                            .getSingleResult());
         }
     }
 
@@ -202,8 +208,10 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
         }
         try (EntityManager em = emf.createEntityManager()) {
             assertNotNull(em.find(PrePersistTableIdEntity.class, table.getId()));
-            assertEquals(1L, em.createQuery("select count(e) from PrePersistUuidIdEntity e")
-                .getSingleResult());
+            assertEquals(
+                    1L,
+                    em.createQuery("select count(e) from PrePersistUuidIdEntity e")
+                            .getSingleResult());
         }
     }
 
@@ -246,8 +254,13 @@ class TestGeneratedIdInPrePersist extends SingleEMFTestCase {
 
     @Test
     void generatedIdWithDataCache() {
-        try (OpenJPAEntityManagerFactorySPI cacheEmf = createEMF(PrePersistTableIdEntity.class,
-            PrePersistUuidIdEntity.class, "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm")) {
+        try (OpenJPAEntityManagerFactorySPI cacheEmf = createEMF(
+                PrePersistTableIdEntity.class,
+                PrePersistUuidIdEntity.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm")) {
             PrePersistTableIdEntity table = new PrePersistTableIdEntity();
             PrePersistUuidIdEntity uuid = new PrePersistUuidIdEntity();
             try (EntityManager em = cacheEmf.createEntityManager()) {

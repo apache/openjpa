@@ -27,36 +27,37 @@ import jakarta.persistence.ManyToMany;
 
 @Entity
 public class Projekt {
-	@Id
-	private String name;
+    @Id
+    private String name;
 
-	@ManyToMany
-	private List<Osoba> osoby;
+    @ManyToMany
+    private List<Osoba> osoby;
 
-	protected Projekt() {
-		this("?");
-	}
+    protected Projekt() {
+        this("?");
+    }
 
-	public Projekt(String name) {
-		super();
-		this.name = name;
-	}
+    public Projekt(String name) {
+        super();
+        this.name = name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public List<Osoba> getOsoby() {
-		return osoby;
-	}
+    public List<Osoba> getOsoby() {
+        return osoby;
+    }
 
-	public void addOsoba(Osoba osoba) {
-		if (osoby ==null)
-			osoby = new ArrayList<>();
-		osoby.add(osoba);
-	}
+    public void addOsoba(Osoba osoba) {
+        if (osoby == null) {
+            osoby = new ArrayList<>();
+        }
+        osoby.add(osoba);
+    }
 }

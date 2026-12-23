@@ -49,8 +49,8 @@ class Caches {
      * Names of other types are ignored, and their classes are never
      * initialized.
      */
-    static Set<Class<?>> addTypesByName(OpenJPAConfiguration conf,
-        Collection<String> classNames, Set<Class<?>> classes) {
+    static Set<Class<?>> addTypesByName(
+            OpenJPAConfiguration conf, Collection<String> classNames, Set<Class<?>> classes) {
         if (classNames == null || classNames.isEmpty()) {
             return classes;
         }
@@ -117,7 +117,8 @@ class Caches {
             if (cls == null) {
                 return null;
             }
-            if (!PersistenceCapable.class.isAssignableFrom(cls) && !getConfigured().contains(className)) {
+            if (!PersistenceCapable.class.isAssignableFrom(cls)
+                    && !getConfigured().contains(className)) {
                 return null;
             }
             // initializing an enhanced type registers it with the PCRegistry

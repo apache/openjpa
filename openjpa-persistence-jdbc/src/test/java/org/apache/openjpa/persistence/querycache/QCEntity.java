@@ -25,9 +25,7 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 
 @Entity
-@NamedQueries({
-    @NamedQuery(name = "QCEntity.getByAmount", query = "SELECT o from QCEntity o WHERE o.amount=:amount")
-})
+@NamedQueries({@NamedQuery(name = "QCEntity.getByAmount", query = "SELECT o from QCEntity o WHERE o.amount=:amount")})
 public class QCEntity {
     @Id
     @Column(name = "PK")
@@ -39,9 +37,7 @@ public class QCEntity {
     @Column(name = "AMOUNT")
     private Long amount;
 
-    public QCEntity() {
-
-    }
+    public QCEntity() {}
 
     public QCEntity(String pk, String description, Long amount) {
         this.pk = pk;

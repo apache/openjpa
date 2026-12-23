@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 
 public class TestPMMemory extends BaseKernelTest {
 
-	private static final Logger logger = Logger.getLogger(TestPMMemory.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestPMMemory.class.getCanonicalName());
 
     public boolean skipTest() {
         return true;
@@ -69,14 +69,14 @@ public class TestPMMemory extends BaseKernelTest {
 
     public void deleteAllStaged(OpenJPAEntityManager pmArg, Class classType) {
         /*
-          // create 64000 objects
-          // now call this, WITH the datacache on,
-          // and despite using a fetchBatch size,
-          //		this _will_ run out of memory
-          // props:
-  kodo.DataCache: true(CacheSize=5, SoftReferenceSize=1)
-  kodo.RemoteCommitProvider: sjvm
-          */
+                // create 64000 objects
+                // now call this, WITH the datacache on,
+                // and despite using a fetchBatch size,
+                //		this _will_ run out of memory
+                // props:
+        kodo.DataCache: true(CacheSize=5, SoftReferenceSize=1)
+        kodo.RemoteCommitProvider: sjvm
+                */
         int delCount = 0;
         OpenJPAEntityManager pm;
 
@@ -84,13 +84,13 @@ public class TestPMMemory extends BaseKernelTest {
         while (needToDelete) {
             pm = getPM();
             startTx(pm);
-            //pm.setLargeTransaction(true);
+            // pm.setLargeTransaction(true);
             pm.setTrackChangesByType(true);
             String cstrng = classType.getName();
             OpenJPAQuery kq = pm.createQuery("SELECT o FROM " + cstrng + " o");
             kq.getFetchPlan().setFetchBatchSize(100);
             Collection results = (Collection) kq.getResultList();
-            if (results.size() == 0) {
+            if (results.isEmpty()) {
                 needToDelete = false;
                 break;
             }
@@ -116,12 +116,12 @@ public class TestPMMemory extends BaseKernelTest {
     private void reportMemory() {
         reportMemory("Memory used");
         /*
-      DataCacheImpl dc;
-      dc = (DataCacheImpl) kpm.getConfiguration ().getDataCacheManager ().
-          getDataCache ()
-      CacheMap cacheMap = dc.getCacheMap ();
-      values/keySet
-      */
+        DataCacheImpl dc;
+        dc = (DataCacheImpl) kpm.getConfiguration ().getDataCacheManager ().
+            getDataCache ()
+        CacheMap cacheMap = dc.getCacheMap ();
+        values/keySet
+        */
     }
 
     private void reportMemory(String msg) {
@@ -132,8 +132,9 @@ public class TestPMMemory extends BaseKernelTest {
     }
 
     private void pause(double seconds) {
-        if (!_doPause)
+        if (!_doPause) {
             return;
+        }
         try {
             Thread.currentThread();
             Thread.yield();
@@ -147,10 +148,8 @@ public class TestPMMemory extends BaseKernelTest {
     void memoryUse() throws Exception {
 
         // Baseline, starting memory for N objects of NUM_OBJECTS
-        OpenJPAEntityManagerFactory kpmf =
-            (OpenJPAEntityManagerFactory) getEmf();
-        OpenJPAEntityManager kpm = (OpenJPAEntityManager)
-            kpmf.createEntityManager();
+        OpenJPAEntityManagerFactory kpmf = (OpenJPAEntityManagerFactory) getEmf();
+        OpenJPAEntityManager kpm = (OpenJPAEntityManager) kpmf.createEntityManager();
 
         startTx(kpm);
         int runningId = performAddsModifiesDeletes(kpm, NUM_OBJECTS, 0);
@@ -163,7 +162,8 @@ public class TestPMMemory extends BaseKernelTest {
             @Override
             public void afterCommit(TransactionEvent ev) {
                 logger.finest("My Listener in afterCommit");
-                logger.finest("Num objects in transaction " + ev.getTransactionalObjects().size());
+                logger.finest("Num objects in transaction "
+                        + ev.getTransactionalObjects().size());
 
                 // send out an email confirming that the
                 // transaction was a success
@@ -181,7 +181,7 @@ public class TestPMMemory extends BaseKernelTest {
         for (int i = 0; i < NUM_FLUSHES; i++) {
             logger.fine("Iteration #" + i + " created " + objCount);
             reportMemory();
-            //kpm.setLargeTransaction(true);
+            // kpm.setLargeTransaction(true);
             kpm.setTrackChangesByType(true);
             runningId = performAddsModifiesDeletes(kpm, NUM_OBJECTS, runningId);
             objCount += NUM_OBJECTS;
@@ -217,8 +217,7 @@ public class TestPMMemory extends BaseKernelTest {
         glob = null;
     }
 
-    protected int performAddsModifiesDeletes(OpenJPAEntityManager pm,
-        int numObjects, int runningId) {
+    protected int performAddsModifiesDeletes(OpenJPAEntityManager pm, int numObjects, int runningId) {
         // pm should be active. Function does not perform commit.
 
         // Perform a series of transactions that will trigger adds,
@@ -241,23 +240,22 @@ public class TestPMMemory extends BaseKernelTest {
             persistables[i].setIntField1(i + 1);
         }
 
-/*
-		// delete them
-		for (int i = 0; i < persistables.length; i++)
-		{
-			pm.deletePersistent (persistables [i]);
-		}
-*/
+        /*
+        		// delete them
+        		for (int i = 0; i < persistables.length; i++)
+        		{
+        			pm.deletePersistent (persistables [i]);
+        		}
+        */
         return runningId + 1;
     }
 
     static int _fetchGroupSerial = 0;
 
-    protected OpenJPAEntityManagerFactory createDistinctFactory(
-        Class providerClass, String classProps1) {
+    protected OpenJPAEntityManagerFactory createDistinctFactory(Class providerClass, String classProps1) {
         Map props = null;
 
-        //FIXME jthomas
+        // FIXME jthomas
         /*
         if (providerClass != null) {
             props = new String[]{

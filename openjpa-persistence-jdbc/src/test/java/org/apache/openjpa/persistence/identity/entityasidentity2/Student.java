@@ -30,7 +30,8 @@ import jakarta.persistence.Table;
 @Table(name = "EAI2Student")
 public class Student {
 
-    @Id @OneToOne
+    @Id
+    @OneToOne
     Person person;
 
     @OneToMany(mappedBy = "student")

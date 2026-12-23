@@ -27,7 +27,8 @@ public class Embed_ToOne {
     protected String name1;
     protected String name2;
     protected String name3;
-    @OneToOne(cascade=CascadeType.ALL)
+
+    @OneToOne(cascade = CascadeType.ALL)
     protected EntityB1 b;
 
     public String getName1() {
@@ -61,5 +62,4 @@ public class Embed_ToOne {
     public EntityB1 getEntityB() {
         return b;
     }
-
 }

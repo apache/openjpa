@@ -42,12 +42,11 @@ public class SimpleB {
     protected String name;
 
     @ManyToOne
-    @JoinColumn(name="A_ID", referencedColumnName="A_ID", nullable = false,
-            updatable = false)
+    @JoinColumn(name = "A_ID", referencedColumnName = "A_ID", nullable = false, updatable = false)
     protected SimpleA parent;
 
-    @OneToMany(cascade=CascadeType.ALL, mappedBy="parent")
-    protected Set<SimpleC> c_set  = new LinkedHashSet<>();
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "parent")
+    protected Set<SimpleC> c_set = new LinkedHashSet<>();
 
     public int getId() {
         return b_id;
@@ -62,19 +61,19 @@ public class SimpleB {
     }
 
     public SimpleA getParent() {
-       return parent;
+        return parent;
     }
 
     public void setParent(SimpleA a) {
-       this.parent = a;
+        this.parent = a;
     }
 
-    public void addC (SimpleC c) {
-        c_set.add (c);
+    public void addC(SimpleC c) {
+        c_set.add(c);
         c.setParent(this);
     }
 
     public Set<SimpleC> getCs() {
-       return c_set;
+        return c_set;
     }
 }

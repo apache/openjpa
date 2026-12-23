@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.xml;
 import org.apache.openjpa.persistence.jdbc.annotations.TestNonstandardMappingAnnotations;
 import org.junit.jupiter.api.BeforeEach;
 
-class TestNonstandardMappingXML extends
-    TestNonstandardMappingAnnotations {
+class TestNonstandardMappingXML extends TestNonstandardMappingAnnotations {
 
     @BeforeEach
     public void setUp() {

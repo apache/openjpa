@@ -23,8 +23,7 @@ import jakarta.persistence.Embedded;
 
 @Embeddable
 public class ContactInfo {
-    public ContactInfo() {
-    }
+    public ContactInfo() {}
 
     public ContactInfo(Address a, Phone p) {
         homeAddress = a;

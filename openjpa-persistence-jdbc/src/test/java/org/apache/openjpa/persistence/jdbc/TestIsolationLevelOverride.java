@@ -39,9 +39,7 @@ public class TestIsolationLevelOverride extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(AllFieldTypes.class,
-            "openjpa.Optimistic", "false",
-            "openjpa.LockManager", "pessimistic");
+        setUp(AllFieldTypes.class, "openjpa.Optimistic", "false", "openjpa.LockManager", "pessimistic");
     }
 
     @Test
@@ -59,96 +57,84 @@ public class TestIsolationLevelOverride extends SQLListenerTestCase {
         checkIsolationLevelOverride(true, true);
     }
 
-    private void checkIsolationLevelOverride(boolean useHintsAndQueries,
-        boolean useStringHints) {
+    private void checkIsolationLevelOverride(boolean useHintsAndQueries, boolean useStringHints) {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
-        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
 
         // hsql doesn't support locking; circumvent the test
-        if (dict instanceof HSQLDictionary)
+        if (dict instanceof HSQLDictionary) {
             return;
+        }
 
         sql.clear();
         try {
             em.getTransaction().begin();
             if (useHintsAndQueries) {
-                Query q = em.createQuery(
-                "select o from AllFieldTypes o where o.intField = :p");
+                Query q = em.createQuery("select o from AllFieldTypes o where o.intField = :p");
                 q.setParameter("p", 0);
                 if (useStringHints) {
                     q.setHint("openjpa.FetchPlan.Isolation", "SERIALIZABLE");
                 } else {
-                    q.setHint("openjpa.FetchPlan.Isolation",
-                        IsolationLevel.SERIALIZABLE);
+                    q.setHint("openjpa.FetchPlan.Isolation", IsolationLevel.SERIALIZABLE);
                 }
 
-                assertEquals(IsolationLevel.SERIALIZABLE,
-                    ((JDBCFetchPlan) ((OpenJPAQuery) q).getFetchPlan())
-                        .getIsolation());
+                assertEquals(
+                        IsolationLevel.SERIALIZABLE,
+                        ((JDBCFetchPlan) ((OpenJPAQuery) q).getFetchPlan()).getIsolation());
 
                 q.getResultList();
                 if (dict instanceof DB2Dictionary) {
                     int db2server = ((DB2Dictionary) dict).getDb2ServerType();
                     if (db2server == DB2Dictionary.db2ISeriesV5R3OrEarlier
-                        || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
+                            || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
                         assertEquals(1, sql.size());
                         assertContainsSQL(" FOR UPDATE");
                     }
                     // it is DB2 v82 or later
                     else if (db2server == DB2Dictionary.db2ZOSV8xOrLater
-                        || db2server == DB2Dictionary.db2UDBV82OrLater) {
+                            || db2server == DB2Dictionary.db2UDBV82OrLater) {
                         assertEquals(1, sql.size());
-                        assertContainsSQL(" FOR READ ONLY WITH RR USE AND KEEP "
-                            + "UPDATE LOCKS");
-                    }
-                    else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
+                        assertContainsSQL(" FOR READ ONLY WITH RR USE AND KEEP " + "UPDATE LOCKS");
+                    } else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
                         assertEquals(1, sql.size());
-                        assertContainsSQL(" FOR READ ONLY WITH RR USE AND KEEP"
-                            + " EXCLUSIVE LOCKS");
-                    }
-                    else {
+                        assertContainsSQL(" FOR READ ONLY WITH RR USE AND KEEP" + " EXCLUSIVE LOCKS");
+                    } else {
                         fail("OpenJPA currently only supports "
-                            +"per-query isolation level configuration on the"
-                            +" following databases: DB2");
+                                + "per-query isolation level configuration on the"
+                                + " following databases: DB2");
                     }
                 }
             } else {
-                ((JDBCFetchPlan) em.getFetchPlan())
-                    .setIsolation(IsolationLevel.SERIALIZABLE);
+                ((JDBCFetchPlan) em.getFetchPlan()).setIsolation(IsolationLevel.SERIALIZABLE);
                 em.find(AllFieldTypes.class, 0);
-                if (dict instanceof DB2Dictionary ) {
+                if (dict instanceof DB2Dictionary) {
                     int db2server = ((DB2Dictionary) dict).getDb2ServerType();
                     if (db2server == DB2Dictionary.db2ISeriesV5R3OrEarlier
-                        || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
+                            || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
                         assertEquals(1, sql.size());
                         assertContainsSQL(" optimize for 1 row FOR UPDATE");
                     }
                     // it is DB2 v82 or later
                     else if (db2server == DB2Dictionary.db2ZOSV8xOrLater
-                        || db2server == DB2Dictionary.db2UDBV82OrLater) {
+                            || db2server == DB2Dictionary.db2UDBV82OrLater) {
                         assertEquals(1, sql.size());
-                        assertContainsSQL(" optimize for 1 row"
-                            + " FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS"
-                            );
-                    }
-                    else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
+                        assertContainsSQL(" optimize for 1 row" + " FOR READ ONLY WITH RR USE AND KEEP UPDATE LOCKS");
+                    } else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
                         assertEquals(1, sql.size());
-                        assertContainsSQL(" optimize for 1 row"
-                            + " FOR READ ONLY WITH RR USE AND KEEP EXCLUSIVE"
-                            + " LOCKS");
-                    }
-                    else {
+                        assertContainsSQL(
+                                " optimize for 1 row" + " FOR READ ONLY WITH RR USE AND KEEP EXCLUSIVE" + " LOCKS");
+                    } else {
                         fail("OpenJPA currently only supports per-query"
-                            +" isolation level configuration on the following"
-                            +" databases: DB2");
+                                + " isolation level configuration on the following"
+                                + " databases: DB2");
                     }
                 }
             }
         } catch (InvalidStateException pe) {
             // if we're not using DB2, we expect an InvalidStateException.
-            if (dict instanceof DB2Dictionary)
+            if (dict instanceof DB2Dictionary) {
                 throw pe;
+            }
         } finally {
             em.getTransaction().rollback();
             em.close();

@@ -179,8 +179,10 @@ class TestNamedEntityGraphElements extends SingleEMFTestCase {
             EntityGraph<?> copy = em.createEntityGraph("NgEmployee.nested");
             Subgraph<?> d = copy.getAttributeNode("dept").getSubgraphs().get(NgDepartment.class);
             d.addAttributeNodes("name");
-            Subgraph<?> named = em.getEntityGraph("NgEmployee.nested").getAttributeNode("dept")
-                .getSubgraphs().get(NgDepartment.class);
+            Subgraph<?> named = em.getEntityGraph("NgEmployee.nested")
+                    .getAttributeNode("dept")
+                    .getSubgraphs()
+                    .get(NgDepartment.class);
             assertNotSame(d, named);
             assertFalse(named.hasAttributeNode("name"));
         }
@@ -212,12 +214,14 @@ class TestNamedEntityGraphElements extends SingleEMFTestCase {
     void treatedSubgraphOfNamedGraphIsImmutable() {
         try (EntityManager em = emf.createEntityManager()) {
             Subgraph<?> named = ((EntityGraphImpl<?>) em.getEntityGraph("NgEmployee.sub"))
-                .getTreatedSubgraphs().get(NgManager.class);
+                    .getTreatedSubgraphs()
+                    .get(NgManager.class);
             assertNotNull(named);
             assertThrows(IllegalStateException.class, () -> named.addAttributeNode("name"));
 
             Subgraph<?> copy = ((EntityGraphImpl<?>) em.createEntityGraph("NgEmployee.sub"))
-                .getTreatedSubgraphs().get(NgManager.class);
+                    .getTreatedSubgraphs()
+                    .get(NgManager.class);
             assertNotNull(copy);
             assertNotSame(named, copy);
             copy.addAttributeNode("name");

@@ -27,14 +27,14 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEX4Division")
+@Table(name = "MEX4Division")
 public class Division {
     @Id
     int id;
 
     String name;
 
-    @OneToMany(mappedBy="division")
+    @OneToMany(mappedBy = "division")
     Collection<Office> offices = new ArrayList();
 
     public Collection<Office> getOffices() {
@@ -67,11 +67,13 @@ public class Division {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Division)) return false;
+        if (!(o instanceof Division)) {
+            return false;
+        }
         Division other = (Division) o;
-        if (name.equals(other.name) &&
-                id == other.id)
+        if (name.equals(other.name) && id == other.id) {
             return true;
+        }
         return false;
     }
 
@@ -79,7 +81,7 @@ public class Division {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

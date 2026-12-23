@@ -70,8 +70,8 @@ class TestH2BigIntegerType {
     @Test
     void storeLargeNumbersAsStrings() {
         H2Dictionary dict = new H2Dictionary();
-        Configurations.configureInstance(dict, new JDBCConfigurationImpl(),
-            "StoreLargeNumbersAsStrings=true", "DBDictionary");
+        Configurations.configureInstance(
+                dict, new JDBCConfigurationImpl(), "StoreLargeNumbersAsStrings=true", "DBDictionary");
         assertEquals(Types.VARCHAR, dict.getJDBCType(JavaTypes.BIGINTEGER, false, 0, 0));
     }
 

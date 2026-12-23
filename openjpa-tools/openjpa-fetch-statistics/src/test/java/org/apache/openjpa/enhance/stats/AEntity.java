@@ -27,6 +27,7 @@ public class AEntity {
 
     @Id
     private int id;
+
     private String name;
     private String desc;
     private boolean checked;
@@ -34,7 +35,6 @@ public class AEntity {
 
     @ManyToOne
     private BEntity referredBEntity;
-
 
     public AEntity(int id, String name, String desc, BEntity bEntity) {
         super();
@@ -45,21 +45,19 @@ public class AEntity {
         extraInfo = new EEntity("extra " + desc, "E" + id);
     }
 
-    public String getFullInfo(){
+    public String getFullInfo() {
         return name + desc;
     }
 
-
-    public boolean isChecked(){
+    public boolean isChecked() {
         return checked;
     }
 
-    public String getReferredBEntityName(){
+    public String getReferredBEntityName() {
         return referredBEntity.getName();
     }
 
-    public String getExtraInfo(){
+    public String getExtraInfo() {
         return extraInfo.getExtraDesc();
     }
-
 }

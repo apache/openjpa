@@ -31,12 +31,9 @@ public class Employee5 implements Serializable {
     @EmbeddedId
     EmployeeId5 empId;
 
-    public Employee5() {
-    }
+    public Employee5() {}
 
     public Employee5(EmployeeId5 eId) {
-        this.empId=eId;
+        this.empId = eId;
     }
-
-
 }

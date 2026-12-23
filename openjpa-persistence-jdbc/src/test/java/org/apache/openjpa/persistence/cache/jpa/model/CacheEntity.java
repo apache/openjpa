@@ -21,6 +21,8 @@ package org.apache.openjpa.persistence.cache.jpa.model;
 public interface CacheEntity {
 
     void setId(int id);
+
     void setName(String name);
+
     String getName();
 }

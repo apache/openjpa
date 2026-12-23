@@ -55,10 +55,8 @@ public abstract class CFMetaDataSerializer extends XMLMetaDataSerializer {
      * @return mapping of package name to a collection of objects in that
      *         package
      */
-    protected Map<String, Collection<Object>> groupByPackage(
-        Collection<Object> objs) throws SAXException {
-        Map<String, Collection<Object>> packages =
-            new LinkedHashMap<>();
+    protected Map<String, Collection<Object>> groupByPackage(Collection<Object> objs) throws SAXException {
+        Map<String, Collection<Object>> packages = new LinkedHashMap<>();
         String packageName;
         Collection<Object> packageObjs;
         Object obj;
@@ -84,16 +82,17 @@ public abstract class CFMetaDataSerializer extends XMLMetaDataSerializer {
      */
     protected String getClassName(String name) {
         // check if in current package; make sure not in a sub-package
-        if (_package != null && name.lastIndexOf('.') == _package.length()
-            && name.startsWith(_package))
+        if (_package != null && name.lastIndexOf('.') == _package.length() && name.startsWith(_package)) {
             return name.substring(_package.length() + 1);
+        }
 
         // check other known packages
         String[] packages = CFMetaDataParser.PACKAGES;
-        for (String aPackage : packages)
-            if (name.startsWith(aPackage)
-                    && name.lastIndexOf('.') == aPackage.length() - 1)
+        for (String aPackage : packages) {
+            if (name.startsWith(aPackage) && name.lastIndexOf('.') == aPackage.length() - 1) {
                 return name.substring(aPackage.length());
+            }
+        }
         return name;
     }
 }

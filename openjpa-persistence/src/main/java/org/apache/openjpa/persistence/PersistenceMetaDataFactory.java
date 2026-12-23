@@ -75,15 +75,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Steve Kim
  * @since 0.4.0
  */
-public class PersistenceMetaDataFactory
-    extends AbstractCFMetaDataFactory
-    implements Configurable, GenericConfigurable {
+public class PersistenceMetaDataFactory extends AbstractCFMetaDataFactory implements Configurable, GenericConfigurable {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PersistenceMetaDataFactory.class);
+    private static final Localizer _loc = Localizer.forPackage(PersistenceMetaDataFactory.class);
 
-    private final PersistenceMetaDataDefaults _def =
-        new PersistenceMetaDataDefaults();
+    private final PersistenceMetaDataDefaults _def = new PersistenceMetaDataDefaults();
     private AnnotationPersistenceMetaDataParser _annoParser = null;
     private AnnotationPersistenceXMLMetaDataParser _annoXMLParser = null;
     private XMLPersistenceMetaDataParser _xmlParser = null;
@@ -92,8 +88,7 @@ public class PersistenceMetaDataFactory
     private boolean _fieldOverride = true;
     private boolean _autoApplyScanned = false;
 
-    protected Stack<XMLPersistenceMetaDataParser> _stack =
-        new Stack<>();
+    protected Stack<XMLPersistenceMetaDataParser> _stack = new Stack<>();
 
     /**
      * Whether to use field-level override or class-level override.
@@ -125,12 +120,13 @@ public class PersistenceMetaDataFactory
     /**
      * Set the metadata parser.
      */
-    public void setAnnotationParser(
-        AnnotationPersistenceMetaDataParser parser) {
-        if (_annoParser != null)
+    public void setAnnotationParser(AnnotationPersistenceMetaDataParser parser) {
+        if (_annoParser != null) {
             _annoParser.setRepository(null);
-        if (parser != null)
+        }
+        if (parser != null) {
             parser.setRepository(repos);
+        }
         _annoParser = parser;
     }
 
@@ -138,18 +134,15 @@ public class PersistenceMetaDataFactory
      * Create a new metadata parser.
      */
     protected AnnotationPersistenceMetaDataParser newAnnotationParser() {
-        return new AnnotationPersistenceMetaDataParser
-            (repos.getConfiguration());
+        return new AnnotationPersistenceMetaDataParser(repos.getConfiguration());
     }
 
     /**
      * Create a new annotation serializer.
      */
     @Override
-    protected AnnotationPersistenceMetaDataSerializer
-        newAnnotationSerializer() {
-        return new AnnotationPersistenceMetaDataSerializer
-            (repos.getConfiguration());
+    protected AnnotationPersistenceMetaDataSerializer newAnnotationSerializer() {
+        return new AnnotationPersistenceMetaDataSerializer(repos.getConfiguration());
     }
 
     /**
@@ -173,8 +166,9 @@ public class PersistenceMetaDataFactory
             _xmlParser.addToParseList(parseCls);
             _xmlParser.shareDeferredEmbeddables(outer);
             _xmlParser.setRepository(repos);
-            if (_fieldOverride)
+            if (_fieldOverride) {
                 _xmlParser.setAnnotationParser(getAnnotationParser());
+            }
         }
         return _xmlParser;
     }
@@ -192,10 +186,12 @@ public class PersistenceMetaDataFactory
      * Set the metadata parser.
      */
     public void setXMLParser(XMLPersistenceMetaDataParser parser) {
-        if (_xmlParser != null)
+        if (_xmlParser != null) {
             _xmlParser.setRepository(null);
-        if (parser != null)
+        }
+        if (parser != null) {
             parser.setRepository(repos);
+        }
         _xmlParser = parser;
     }
 
@@ -215,10 +211,12 @@ public class PersistenceMetaDataFactory
 
     @Override
     public void load(Class<?> cls, int mode, ClassLoader envLoader) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             return;
-        if (!strict && (mode & MODE_META) != 0)
+        }
+        if (!strict && (mode & MODE_META) != 0) {
             mode |= MODE_MAPPING;
+        }
 
         // getting the list of persistent types runs callbacks to
         // mapPersistentTypeNames if it hasn't been called already, which
@@ -231,14 +229,13 @@ public class PersistenceMetaDataFactory
         // defaults and system callbacks
         ClassMetaData meta;
         boolean parsedXML = false;
-        if (_unparsed != null && !_unparsed.isEmpty()
-            && (mode & MODE_META) != 0) {
+        if (_unparsed != null && !_unparsed.isEmpty() && (mode & MODE_META) != 0) {
             Set<URL> unparsed = new HashSet<>(_unparsed);
             for (URL url : unparsed) {
                 parseXML(url, cls, mode, envLoader);
             }
             parsedXML = unparsed.contains(xml);
-             _unparsed.clear();
+            _unparsed.clear();
 
             // XML process check
             meta = repos.getCachedMetaData(cls);
@@ -249,8 +246,9 @@ public class PersistenceMetaDataFactory
         }
 
         // might have been looking for system-level query
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         // we may still need to parse XML if this is a redeploy of a class, or
         // if we're in strict query-only mode
@@ -270,8 +268,9 @@ public class PersistenceMetaDataFactory
         parser.parse(cls);
 
         meta = repos.getCachedMetaData(cls);
-        if (meta != null && (meta.getSourceMode() & mode) == mode)
+        if (meta != null && (meta.getSourceMode() & mode) == mode) {
             validateStrategies(meta);
+        }
     }
 
     /**
@@ -279,23 +278,25 @@ public class PersistenceMetaDataFactory
      * in the MetaDataRepository. This only runs once per factory.
      */
     private void scanAutoApplyConverters(ClassLoader envLoader) {
-        if (_autoApplyScanned)
+        if (_autoApplyScanned) {
             return;
+        }
         _autoApplyScanned = true;
 
         Set<String> typeNames = getPersistentTypeNames(false, envLoader);
-        if (typeNames == null || typeNames.isEmpty())
+        if (typeNames == null || typeNames.isEmpty()) {
             return;
+        }
 
-        ClassLoader loader = repos.getConfiguration()
-            .getClassResolverInstance().getClassLoader(null, null);
+        ClassLoader loader = repos.getConfiguration().getClassResolverInstance().getClassLoader(null, null);
         if (envLoader != null && envLoader != loader) {
             MultiClassLoader mult = new MultiClassLoader();
             mult.addClassLoader(envLoader);
-            if (loader instanceof MultiClassLoader)
+            if (loader instanceof MultiClassLoader) {
                 mult.addClassLoaders((MultiClassLoader) loader);
-            else
+            } else {
                 mult.addClassLoader(loader);
+            }
             loader = mult;
         }
 
@@ -307,10 +308,12 @@ public class PersistenceMetaDataFactory
                 continue;
             }
             Converter conv = cls.getAnnotation(Converter.class);
-            if (conv == null || !conv.autoApply())
+            if (conv == null || !conv.autoApply()) {
                 continue;
-            if (!AttributeConverter.class.isAssignableFrom(cls))
+            }
+            if (!AttributeConverter.class.isAssignableFrom(cls)) {
                 continue;
+            }
 
             Class<?> entityType = getAutoApplyEntityType(repos.getConfiguration(), cls);
             if (entityType != null) {
@@ -323,12 +326,10 @@ public class PersistenceMetaDataFactory
      * Return the entity attribute type an auto-apply converter of the given
      * class applies to, or null if it is not resolved.
      */
-    static Class<?> getAutoApplyEntityType(OpenJPAConfiguration conf,
-        Class<?> converterClass) {
-        return conf.getCompatibilityInstance()
-            .getResolveConverterTypeHierarchy()
-            ? getConverterEntityType(converterClass)
-            : getDeclaredConverterEntityType(converterClass);
+    static Class<?> getAutoApplyEntityType(OpenJPAConfiguration conf, Class<?> converterClass) {
+        return conf.getCompatibilityInstance().getResolveConverterTypeHierarchy()
+                ? getConverterEntityType(converterClass)
+                : getDeclaredConverterEntityType(converterClass);
     }
 
     /**
@@ -337,8 +338,7 @@ public class PersistenceMetaDataFactory
      * converter given by {@code @Convert}, or null if it is not resolved.
      */
     private static Class<?> getConverterEntityType(Class<?> converterClass) {
-        Class<?> entityType =
-            FieldMetaData.resolveConverterTypeArgument(converterClass, 0);
+        Class<?> entityType = FieldMetaData.resolveConverterTypeArgument(converterClass, 0);
         return entityType == Object.class ? null : entityType;
     }
 
@@ -354,8 +354,8 @@ public class PersistenceMetaDataFactory
     private static Class<?> getDeclaredConverterEntityType(Class<?> converterClass) {
         for (Type iface : converterClass.getGenericInterfaces()) {
             if (iface instanceof ParameterizedType pt
-                && pt.getRawType() == AttributeConverter.class
-                && pt.getActualTypeArguments()[0] instanceof Class<?> entityType) {
+                    && pt.getRawType() == AttributeConverter.class
+                    && pt.getActualTypeArguments()[0] instanceof Class<?> entityType) {
                 return entityType;
             }
         }
@@ -369,22 +369,21 @@ public class PersistenceMetaDataFactory
     /**
      * Parse the given XML resource.
      */
-    private void parseXML(URL xml, Class<?> cls, int mode,
-    	ClassLoader envLoader) {
+    private void parseXML(URL xml, Class<?> cls, int mode, ClassLoader envLoader) {
         // spring needs to use the envLoader first for all class resolution,
         // but we must still fall back on application loader
-        ClassLoader loader = repos.getConfiguration().
-            getClassResolverInstance().getClassLoader(cls, null);
+        ClassLoader loader = repos.getConfiguration().getClassResolverInstance().getClassLoader(cls, null);
         if (envLoader != null && envLoader != loader) {
-          MultiClassLoader mult = new MultiClassLoader();
-          mult.addClassLoader(envLoader);
+            MultiClassLoader mult = new MultiClassLoader();
+            mult.addClassLoader(envLoader);
 
-          // loader from resolver is usually a multi loader itself
-          if (loader instanceof MultiClassLoader)
-            mult.addClassLoaders((MultiClassLoader)loader);
-          else
-            mult.addClassLoader(loader);
-          loader = mult;
+            // loader from resolver is usually a multi loader itself
+            if (loader instanceof MultiClassLoader) {
+                mult.addClassLoaders((MultiClassLoader) loader);
+            } else {
+                mult.addClassLoader(loader);
+            }
+            loader = mult;
         }
 
         XMLPersistenceMetaDataParser xmlParser = getXMLParser();
@@ -395,8 +394,7 @@ public class PersistenceMetaDataFactory
             xmlParser.parse(xml);
         } catch (IOException ioe) {
             throw new GeneralException(ioe);
-        }
-        finally {
+        } finally {
             resetXMLParser();
         }
     }
@@ -405,133 +403,156 @@ public class PersistenceMetaDataFactory
      * Locate the XML resource for the given class.
      */
     private URL findXML(Class<?> cls) {
-        if (_xml != null && cls != null)
-            for (Map.Entry<URL, Set<String>> entry : _xml.entrySet())
-                if (entry.getValue().contains(cls.getName()))
+        if (_xml != null && cls != null) {
+            for (Map.Entry<URL, Set<String>> entry : _xml.entrySet()) {
+                if (entry.getValue().contains(cls.getName())) {
                     return entry.getKey();
+                }
+            }
+        }
         return null;
     }
 
     @Override
     protected void mapPersistentTypeNames(Object rsrc, String[] names) {
         if (rsrc.toString().endsWith(".class")) {
-            if (log.isTraceEnabled())
-                log.trace(
-                    _loc.get("map-persistent-types-skipping-class", rsrc));
+            if (log.isTraceEnabled()) {
+                log.trace(_loc.get("map-persistent-types-skipping-class", rsrc));
+            }
             return;
         } else if (!(rsrc instanceof URL)) {
-            if (log.isTraceEnabled())
-                log.trace(
-                    _loc.get("map-persistent-types-skipping-non-url", rsrc));
+            if (log.isTraceEnabled()) {
+                log.trace(_loc.get("map-persistent-types-skipping-non-url", rsrc));
+            }
             return;
         } else if (rsrc.toString().endsWith("/")) {
             // OPENJPA-1546 If the rsrc URL is a directory it should not be
             // added to the list of the unparsed XML files
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("map-persistent-types-skipping-dir", rsrc));
+            }
             return;
         }
 
-        if (log.isTraceEnabled())
-            log.trace(_loc.get(
-                "map-persistent-type-names", rsrc, Arrays.asList(names)));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("map-persistent-type-names", rsrc, Arrays.asList(names)));
+        }
 
-        if (_xml == null)
+        if (_xml == null) {
             _xml = new HashMap<>();
+        }
         _xml.put((URL) rsrc, new HashSet<>(Arrays.asList(names)));
 
-        if (_unparsed == null)
+        if (_unparsed == null) {
             _unparsed = new HashSet<>();
+        }
         _unparsed.add((URL) rsrc);
     }
 
     @Override
     public Class<?> getQueryScope(String queryName, ClassLoader loader) {
-        if (queryName == null)
+        if (queryName == null) {
             return null;
+        }
         Collection<Class<?>> classes = repos.loadPersistentTypes(false, loader);
-        for (Class<?> cls :  classes) {
-            if (cls.isAnnotationPresent(NamedQuery.class) 
-            		&& hasNamedQuery(queryName, cls.getAnnotation(NamedQuery.class)))
+        for (Class<?> cls : classes) {
+            if (cls.isAnnotationPresent(NamedQuery.class)
+                    && hasNamedQuery(queryName, cls.getAnnotation(NamedQuery.class))) {
                 return cls;
-            if (cls.isAnnotationPresent(NamedQueries.class) 
-            		&& hasNamedQuery(queryName, cls.getAnnotation(NamedQueries.class).value()))
+            }
+            if (cls.isAnnotationPresent(NamedQueries.class)
+                    && hasNamedQuery(
+                            queryName, cls.getAnnotation(NamedQueries.class).value())) {
                 return cls;
-            if (cls.isAnnotationPresent(NamedNativeQuery.class) 
-            		&& hasNamedNativeQuery(queryName, cls.getAnnotation(NamedNativeQuery.class)))
+            }
+            if (cls.isAnnotationPresent(NamedNativeQuery.class)
+                    && hasNamedNativeQuery(queryName, cls.getAnnotation(NamedNativeQuery.class))) {
                 return cls;
-            if (cls.isAnnotationPresent(NamedNativeQueries.class) 
-            		&& hasNamedNativeQuery(queryName, cls.getAnnotation(NamedNativeQueries.class).value()))
+            }
+            if (cls.isAnnotationPresent(NamedNativeQueries.class)
+                    && hasNamedNativeQuery(
+                            queryName,
+                            cls.getAnnotation(NamedNativeQueries.class).value())) {
                 return cls;
+            }
             if (cls.isAnnotationPresent(NamedStoredProcedureQuery.class)
-                    && hasNamedStoredProcedure(queryName, cls.getAnnotation(NamedStoredProcedureQuery.class)))
+                    && hasNamedStoredProcedure(queryName, cls.getAnnotation(NamedStoredProcedureQuery.class))) {
                 return cls;
+            }
             if (cls.isAnnotationPresent(NamedStoredProcedureQueries.class)
-                    && hasNamedStoredProcedure(queryName, cls.getAnnotation(NamedStoredProcedureQueries.class).value()))
+                    && hasNamedStoredProcedure(
+                            queryName,
+                            cls.getAnnotation(NamedStoredProcedureQueries.class).value())) {
                 return cls;
+            }
         }
         return null;
     }
 
     @Override
-    public Class<?> getResultSetMappingScope(String rsMappingName,
-        ClassLoader loader) {
-        if (rsMappingName == null)
+    public Class<?> getResultSetMappingScope(String rsMappingName, ClassLoader loader) {
+        if (rsMappingName == null) {
             return null;
+        }
 
         Collection<Class<?>> classes = repos.loadPersistentTypes(false, loader);
         for (Class<?> cls : classes) {
 
-            if (cls.isAnnotationPresent(SqlResultSetMapping.class) 
-            		&& hasRSMapping(rsMappingName, cls.getAnnotation(SqlResultSetMapping.class)))
+            if (cls.isAnnotationPresent(SqlResultSetMapping.class)
+                    && hasRSMapping(rsMappingName, cls.getAnnotation(SqlResultSetMapping.class))) {
                 return cls;
+            }
 
-            if (cls.isAnnotationPresent(SqlResultSetMappings.class) 
-            		&& hasRSMapping(rsMappingName, cls.getAnnotation(SqlResultSetMappings.class).value()))
+            if (cls.isAnnotationPresent(SqlResultSetMappings.class)
+                    && hasRSMapping(
+                            rsMappingName,
+                            cls.getAnnotation(SqlResultSetMappings.class).value())) {
                 return cls;
+            }
         }
         return null;
     }
 
     private boolean hasNamedQuery(String query, NamedQuery... queries) {
         for (NamedQuery q : queries) {
-            if (query.equals(q.name()))
+            if (query.equals(q.name())) {
                 return true;
+            }
         }
         return false;
     }
 
-    private boolean hasRSMapping(String rsMapping,
-        SqlResultSetMapping... mappings) {
+    private boolean hasRSMapping(String rsMapping, SqlResultSetMapping... mappings) {
         for (SqlResultSetMapping m : mappings) {
-            if (rsMapping.equals(m.name()))
+            if (rsMapping.equals(m.name())) {
                 return true;
+            }
         }
         return false;
     }
 
     private boolean hasNamedStoredProcedure(String query, NamedStoredProcedureQuery... queries) {
         for (NamedStoredProcedureQuery q : queries) {
-            if (query.equals(q.name()))
+            if (query.equals(q.name())) {
                 return true;
+            }
         }
         return false;
     }
 
-    private boolean hasNamedNativeQuery(String query,
-        NamedNativeQuery... queries) {
+    private boolean hasNamedNativeQuery(String query, NamedNativeQuery... queries) {
         for (NamedNativeQuery q : queries) {
-            if (query.equals(q.name()))
+            if (query.equals(q.name())) {
                 return true;
+            }
         }
         return false;
     }
 
     @Override
     protected MetaDataFilter newMetaDataFilter() {
-        ClassAnnotationMetaDataFilter camdf = new ClassAnnotationMetaDataFilter(
-                new Class[] { Entity.class, Embeddable.class,
-                        MappedSuperclass.class });
+        ClassAnnotationMetaDataFilter camdf =
+                new ClassAnnotationMetaDataFilter(new Class[] {Entity.class, Embeddable.class, MappedSuperclass.class});
         camdf.setLog(log);
         return camdf;
     }
@@ -543,10 +564,11 @@ public class PersistenceMetaDataFactory
         StringBuilder buf = null;
         for (FieldMetaData fmd : meta.getDeclaredFields()) {
             if (!fmd.isExplicit()) {
-                if (buf == null)
+                if (buf == null) {
                     buf = new StringBuilder();
-                else
+                } else {
                     buf.append(", ");
+                }
                 buf.append(meta.getDescribedTypeString() + "." + fmd);
             }
         }
@@ -563,20 +585,23 @@ public class PersistenceMetaDataFactory
     @Override
     public ClassArgParser newClassArgParser() {
         ClassArgParser parser = new ClassArgParser();
-        parser.setMetaDataStructure("package", null, new String[]{
-            "entity", "embeddable", "mapped-superclass" }, "class");
+        parser.setMetaDataStructure(
+                "package", null, new String[] {"entity", "embeddable", "mapped-superclass"}, "class");
         return parser;
     }
 
     @Override
     public void clear() {
         super.clear();
-        if (_annoParser != null)
+        if (_annoParser != null) {
             _annoParser.clear();
-        if (_xmlParser != null)
+        }
+        if (_xmlParser != null) {
             _xmlParser.clear();
-        if (_xml != null)
+        }
+        if (_xml != null) {
             _xml.clear();
+        }
     }
 
     @Override
@@ -603,8 +628,9 @@ public class PersistenceMetaDataFactory
     protected File defaultSourceFile(QueryMetaData query, Map clsNames) {
         ClassMetaData meta = getDefiningMetaData(query, clsNames);
         File file = (meta == null) ? null : meta.getSourceFile();
-        if (file != null)
+        if (file != null) {
             return file;
+        }
         return defaultXMLFile();
     }
 
@@ -617,32 +643,31 @@ public class PersistenceMetaDataFactory
      * Look for META-INF/orm.xml, and if it doesn't exist, choose a default.
      */
     private File defaultXMLFile() {
-        ClassLoader loader = repos.getConfiguration().
-            getClassResolverInstance().getClassLoader(getClass(), null);
+        ClassLoader loader = repos.getConfiguration().getClassResolverInstance().getClassLoader(getClass(), null);
         URL rsrc = loader.getResource("META-INF/orm.xml");
         if (rsrc != null) {
             File file = new File(rsrc.getFile());
-            if (file.exists())
+            if (file.exists()) {
                 return file;
+            }
         }
         return new File(dir, "orm.xml");
     }
 
     @Override
-    public void setConfiguration(Configuration conf) {
-    }
+    public void setConfiguration(Configuration conf) {}
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
-        if (rsrcs == null)
+        if (rsrcs == null) {
             rsrcs = Collections.singleton("META-INF/orm.xml");
-        else
-			rsrcs.add("META-INF/orm.xml");
-	}
+        } else {
+            rsrcs.add("META-INF/orm.xml");
+        }
+    }
 
     @Override
     public void setInto(Options opts) {
@@ -664,12 +689,13 @@ public class PersistenceMetaDataFactory
     /**
      * Set the JAXB XML annotation parser.
      */
-    public void setXMLAnnotationParser(
-        AnnotationPersistenceXMLMetaDataParser parser) {
-        if (_annoXMLParser != null)
+    public void setXMLAnnotationParser(AnnotationPersistenceXMLMetaDataParser parser) {
+        if (_annoXMLParser != null) {
             _annoXMLParser.setRepository(null);
-        if (parser != null)
+        }
+        if (parser != null) {
             parser.setRepository(repos);
+        }
         _annoXMLParser = parser;
     }
 
@@ -677,14 +703,12 @@ public class PersistenceMetaDataFactory
      * Create a new JAXB XML annotation parser.
      */
     protected AnnotationPersistenceXMLMetaDataParser newXMLAnnotationParser() {
-        return new AnnotationPersistenceXMLMetaDataParser
-            (repos.getConfiguration());
+        return new AnnotationPersistenceXMLMetaDataParser(repos.getConfiguration());
     }
 
     @Override
     public void loadXMLMetaData(Class<?> cls) {
-        AnnotationPersistenceXMLMetaDataParser parser
-            = getXMLAnnotationParser();
+        AnnotationPersistenceXMLMetaDataParser parser = getXMLAnnotationParser();
         parser.parse(cls);
     }
 
@@ -692,17 +716,20 @@ public class PersistenceMetaDataFactory
 
     @Override
     public String getManagedClassName(String mmClassName) {
-        if (mmClassName == null || mmClassName.length() == 0)
+        if (mmClassName == null || mmClassName.isEmpty()) {
             return null;
-        if (mmClassName.endsWith(UNDERSCORE))
-            return mmClassName.substring(0, mmClassName.length()-1);
+        }
+        if (mmClassName.endsWith(UNDERSCORE)) {
+            return mmClassName.substring(0, mmClassName.length() - 1);
+        }
         return mmClassName;
     }
 
     @Override
     public String getMetaModelClassName(String managedClassName) {
-        if (managedClassName == null || managedClassName.length() == 0)
+        if (managedClassName == null || managedClassName.isEmpty()) {
             return null;
+        }
         return managedClassName + UNDERSCORE;
     }
 

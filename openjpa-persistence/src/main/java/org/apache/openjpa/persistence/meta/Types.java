@@ -52,7 +52,7 @@ public class Types {
      *
      * @param <X> Java class
      */
-    static abstract class BaseType<X> implements Type<X>, Serializable {
+    abstract static class BaseType<X> implements Type<X>, Serializable {
         private static final long serialVersionUID = 1L;
 
         public final Class<X> cls;
@@ -98,8 +98,7 @@ public class Types {
      *
      * @param <X>
      */
-    public static abstract class Identifiable<X> extends AbstractManagedType<X>
-        implements IdentifiableType<X> {
+    public abstract static class Identifiable<X> extends AbstractManagedType<X> implements IdentifiableType<X> {
 
         public Identifiable(ClassMetaData meta, MetamodelImpl model) {
             super(meta, model);
@@ -115,7 +114,6 @@ public class Types {
             return meta.getVersionField() != null;
         }
 
-
         /**
          *  Return the identifiable type that corresponds to the most
          *  specific mapped superclass or entity extended by the entity
@@ -125,8 +123,9 @@ public class Types {
         @Override
         public IdentifiableType<? super X> getSupertype() {
             ClassMetaData superMeta = meta.getPCSuperclassMetaData();
-            if (superMeta == null)
+            if (superMeta == null) {
                 return null;
+            }
             return (IdentifiableType<? super X>) model.managedType(superMeta.getDescribedType());
         }
 
@@ -153,8 +152,8 @@ public class Types {
          */
         @Override
         public Type<?> getIdType() {
-            Class<?> idType = hasSingleIdAttribute()
-                     ? meta.getPrimaryKeyFields()[0].getDeclaredType() : meta.getObjectIdType();
+            Class<?> idType =
+                    hasSingleIdAttribute() ? meta.getPrimaryKeyFields()[0].getDeclaredType() : meta.getObjectIdType();
             return model.getType(idType);
         }
     }
@@ -166,8 +165,7 @@ public class Types {
      *
      * @param <X> the represented Java type.
      */
-    public static class Embeddable<X> extends AbstractManagedType<X>
-        implements EmbeddableType<X> {
+    public static class Embeddable<X> extends AbstractManagedType<X> implements EmbeddableType<X> {
         public Embeddable(ClassMetaData meta, MetamodelImpl model) {
             super(meta, model);
         }
@@ -185,8 +183,7 @@ public class Types {
      *
      * @param <X> the represented Java type.
      */
-    public static class MappedSuper<X> extends Identifiable<X> implements
-        MappedSuperclassType<X> {
+    public static class MappedSuper<X> extends Identifiable<X> implements MappedSuperclassType<X> {
 
         public MappedSuper(ClassMetaData meta, MetamodelImpl model) {
             super(meta, model);
@@ -196,7 +193,6 @@ public class Types {
         public PersistenceType getPersistenceType() {
             return PersistenceType.MAPPED_SUPERCLASS;
         }
-
     }
 
     /**
@@ -206,8 +202,7 @@ public class Types {
      *
      * @param <X> the represented Java type.
      */
-    public static class Entity<X> extends Identifiable<X>
-        implements EntityType<X> {
+    public static class Entity<X> extends Identifiable<X> implements EntityType<X> {
 
         public Entity(ClassMetaData meta, MetamodelImpl model) {
             super(meta, model);
@@ -220,7 +215,7 @@ public class Types {
 
         @Override
         public String getName() {
-        	return meta.getTypeAlias();
+            return meta.getTypeAlias();
         }
         /**
          *  Return the bindable type of the represented object.
@@ -248,7 +243,7 @@ public class Types {
     /**
      * A pseudo managed type used to represent keys of a java.util.Map as a
      * pseudo attribute.
-    **/
+     **/
     public static class PseudoEntity<X> extends AbstractManagedType<X> {
 
         protected PseudoEntity(Class<X> cls, MetamodelImpl model) {

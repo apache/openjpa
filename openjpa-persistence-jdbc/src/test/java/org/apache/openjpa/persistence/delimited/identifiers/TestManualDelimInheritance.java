@@ -51,10 +51,10 @@ class TestManualDelimInheritance extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.Animal.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Dog.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Cat.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.Animal.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Dog.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Cat.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -105,23 +105,17 @@ class TestManualDelimInheritance extends SQLListenerTestCase {
     }
 
     private void queryCat() {
-        String query =
-            "SELECT DISTINCT a " +
-            "FROM Animal a " +
-            "WHERE a.type = 'cat'";
+        String query = "SELECT DISTINCT a " + "FROM Animal a " + "WHERE a.type = 'cat'";
         Query q = em.createQuery(query);
-        List<Animal> results = (List<Animal>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Animal> results = (List<Animal>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     // Use native query
     private void queryDog() {
-        String query =
-            "SELECT * " +
-            "FROM \"Animal\" a " +
-            "WHERE a.\"discr col\" = 'Dog'";
+        String query = "SELECT * " + "FROM \"Animal\" a " + "WHERE a.\"discr col\" = 'Dog'";
         Query q = em.createNativeQuery(query);
-        List<Animal> results = (List<Animal>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Animal> results = (List<Animal>) q.getResultList();
+        assertEquals(1, results.size());
     }
 }

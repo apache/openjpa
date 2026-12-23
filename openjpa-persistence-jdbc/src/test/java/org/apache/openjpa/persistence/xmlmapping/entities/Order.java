@@ -30,7 +30,7 @@ import org.apache.openjpa.persistence.jdbc.Strategy;
 import org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress.Address;
 
 @Entity
-@Table(name="TORDERXML")
+@Table(name = "TORDERXML")
 public class Order {
     @Id
     int oid;
@@ -38,7 +38,7 @@ public class Order {
     double amount;
     boolean delivered;
 
-    @ManyToOne(fetch=FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     Customer customer;
 
     @Persistent
@@ -48,15 +48,16 @@ public class Order {
     @Version
     long version;
 
-    public Order(){}
+    public Order() {}
 
-    public Order(int id,  double amt, boolean delivered, Customer c) {
+    public Order(int id, double amt, boolean delivered, Customer c) {
         oid = id;
         amount = amt;
         this.delivered = delivered;
         customer = c;
-        if (c != null)
+        if (c != null) {
             c.getOrders().add(this);
+        }
     }
 
     public double getAmount() {
@@ -88,9 +89,9 @@ public class Order {
     }
 
     @Override
-    public String toString(){
-        return "Order:" + oid + " amount:" + amount + " delivered:" + delivered
-        + " customer:" + ((customer != null) ? customer.getCid() : -1);
+    public String toString() {
+        return "Order:" + oid + " amount:" + amount + " delivered:" + delivered + " customer:"
+                + ((customer != null) ? customer.getCid() : -1);
     }
 
     public Address getShipAddress() {

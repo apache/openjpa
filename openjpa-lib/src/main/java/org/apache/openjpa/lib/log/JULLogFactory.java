@@ -18,12 +18,12 @@
  */
 package org.apache.openjpa.lib.log;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.apache.openjpa.lib.conf.Configurable;
 import org.apache.openjpa.lib.conf.Configuration;
 import org.apache.openjpa.lib.conf.Value;
-
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class JULLogFactory implements LogFactory, Configurable {
     private ClassLoader classLoader;

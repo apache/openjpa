@@ -34,17 +34,14 @@ import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.simple.NamedEntity;
 import org.junit.jupiter.api.Test;
 
-
 class TestQueryCompilationCache {
 
     @Test
     void dynamicJPQLWithNamedEntity() {
         Map props = new HashMap(System.getProperties());
-        props.put("openjpa.MetaDataFactory", "jpa(Types="
-            + NamedEntity.class.getName() + ")");
+        props.put("openjpa.MetaDataFactory", "jpa(Types=" + NamedEntity.class.getName() + ")");
         OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.cast(
-                Persistence.createEntityManagerFactory("test", props));
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", props));
 
         Map cache = emf.getConfiguration().getQueryCompilationCacheInstance();
         cache.clear();
@@ -58,8 +55,7 @@ class TestQueryCompilationCache {
 
         // dig into the entry and check its internal state
         Compilation comp = (Compilation) cache.values().iterator().next();
-        assertEquals(NamedEntity.class,
-            ((ParsedJPQL) comp.storeData).getCandidateType());
+        assertEquals(NamedEntity.class, ((ParsedJPQL) comp.storeData).getCandidateType());
 
         emf.close();
     }

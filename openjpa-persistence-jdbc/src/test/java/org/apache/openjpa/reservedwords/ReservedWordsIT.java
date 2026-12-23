@@ -18,6 +18,14 @@
  */
 package org.apache.openjpa.reservedwords;
 
+import java.io.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.lib.log.Log;
@@ -26,12 +34,6 @@ import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
-import java.io.*;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Run this test manually or as part of the integration test suite to
@@ -52,11 +54,10 @@ class ReservedWordsIT extends AbstractPersistenceTestCase {
         super.tearDown();
     }
 
-
     @Test
     void reservedColumnWords() throws Exception {
         List<String> reservedColumnWords = new ArrayList<>();
-        DBDictionary dict = ((JDBCConfiguration)_emf.getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) _emf.getConfiguration()).getDBDictionaryInstance();
 
         EntityManager em = null;
         for (String word : getReservedWords()) {
@@ -75,8 +76,7 @@ class ReservedWordsIT extends AbstractPersistenceTestCase {
             } catch (Exception e) {
                 reservedColumnWords.add(word);
                 em.getTransaction().rollback();
-            }
-            finally {
+            } finally {
                 if (em != null && em.isOpen()) {
                     em.close();
                 }
@@ -85,14 +85,15 @@ class ReservedWordsIT extends AbstractPersistenceTestCase {
 
         Log log = getLog();
 
-        try (OutputStreamWriter osw = new OutputStreamWriter(new FileOutputStream("target/reserved_words_" +
-                dict.getClass().getSimpleName() + ".java"))) {
-            log.info("FOUND " + reservedColumnWords.size() + " RESERVED WORDS for Dictionary " + dict.getClass().getName());
-            osw.append(
-                    "// reservedWordSet subset that CANNOT be used as valid column names\n" +
-                    "// (i.e., without surrounding them with double-quotes)\n" +
-                    "// generated at " + LocalDateTime.now() + " via " + ReservedWordsIT.class.getName() + "\n" +
-                    "invalidColumnWordSet.addAll(Arrays.asList(new String[] {\n");
+        try (OutputStreamWriter osw = new OutputStreamWriter(
+                new FileOutputStream("target/reserved_words_" + dict.getClass().getSimpleName() + ".java"))) {
+            log.info("FOUND " + reservedColumnWords.size() + " RESERVED WORDS for Dictionary "
+                    + dict.getClass().getName());
+            osw.append("// reservedWordSet subset that CANNOT be used as valid column names\n"
+                    + "// (i.e., without surrounding them with double-quotes)\n"
+                    + "// generated at "
+                    + LocalDateTime.now() + " via " + ReservedWordsIT.class.getName() + "\n"
+                    + "invalidColumnWordSet.addAll(Arrays.asList(new String[] {\n");
             StringBuilder sb = new StringBuilder();
             sb.append("    ");
             for (String reservedColumnWord : reservedColumnWords) {
@@ -118,7 +119,9 @@ class ReservedWordsIT extends AbstractPersistenceTestCase {
     private List<String> getReservedWords() {
         List<String> reservedWords = new ArrayList<>(2000);
 
-        try (InputStream is = this.getClass().getClassLoader().getResourceAsStream("org/apache/openjpa/reservedwords/sql_reserved_words.txt")) {
+        try (InputStream is = this.getClass()
+                .getClassLoader()
+                .getResourceAsStream("org/apache/openjpa/reservedwords/sql_reserved_words.txt")) {
             BufferedReader br = new BufferedReader(new InputStreamReader(is));
 
             String line;
@@ -142,6 +145,4 @@ class ReservedWordsIT extends AbstractPersistenceTestCase {
     private Log getLog() {
         return _emf.getConfiguration().getLog("Tests");
     }
-
-
 }

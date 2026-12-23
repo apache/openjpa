@@ -41,24 +41,31 @@ class TestDdlCheckAndCommentOverride extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, CheckCommentAmount.class, CheckCommentHolder.class, CheckCommentBase.class,
-            CheckCommentOverride.class, CheckCommentInherit.class);
+        setUp(
+                DROP_TABLES,
+                CheckCommentAmount.class,
+                CheckCommentHolder.class,
+                CheckCommentBase.class,
+                CheckCommentOverride.class,
+                CheckCommentInherit.class);
     }
 
     private Column[] getColumns(Class<?> cls) {
-        ClassMapping mapping = (ClassMapping) emf.getConfiguration().getMetaDataRepositoryInstance()
-            .getMetaData(cls, null, true);
+        ClassMapping mapping = (ClassMapping)
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(cls, null, true);
         return mapping.getTable().getColumns();
     }
 
     @Test
     void overriddenColumnsHaveNoCheckOrComment() {
         for (Column col : getColumns(CheckCommentHolder.class)) {
-            assertEquals(0, col.getCheckConstraints().length, col.getIdentifier().getName());
+            assertEquals(
+                    0, col.getCheckConstraints().length, col.getIdentifier().getName());
             assertNull(col.getComment(), col.getIdentifier().getName());
         }
         for (Column col : getColumns(CheckCommentOverride.class)) {
-            assertEquals(0, col.getCheckConstraints().length, col.getIdentifier().getName());
+            assertEquals(
+                    0, col.getCheckConstraints().length, col.getIdentifier().getName());
         }
         int checks = 0;
         for (Column col : getColumns(CheckCommentInherit.class)) {

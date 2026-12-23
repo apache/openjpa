@@ -58,8 +58,8 @@ class TestQueryLockModeOutsideTransaction extends SingleEMFTestCase {
     @Test
     void setLockModeOutsideTransactionFailsOnExecution() {
         try (EntityManager em = emf.createEntityManager()) {
-            TypedQuery<NamedQueryEntity> q = em.createQuery(JPQL, NamedQueryEntity.class)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE);
+            TypedQuery<NamedQueryEntity> q =
+                    em.createQuery(JPQL, NamedQueryEntity.class).setLockMode(LockModeType.PESSIMISTIC_WRITE);
             assertEquals(LockModeType.PESSIMISTIC_WRITE, q.getLockMode());
 
             assertThrows(TransactionRequiredException.class, q::getResultList);
@@ -107,8 +107,8 @@ class TestQueryLockModeOutsideTransaction extends SingleEMFTestCase {
     @Test
     void fetchPlanReadLockModeOutsideTransactionFails() {
         try (OpenJPAEntityManager em = emf.createEntityManager()) {
-            assertThrows(TransactionRequiredException.class,
-                () -> em.getFetchPlan().setReadLockMode(LockModeType.READ));
+            assertThrows(
+                    TransactionRequiredException.class, () -> em.getFetchPlan().setReadLockMode(LockModeType.READ));
         }
     }
 
@@ -119,7 +119,7 @@ class TestQueryLockModeOutsideTransaction extends SingleEMFTestCase {
     @Test
     void queryFromPessimisticTransactionExecutesAfterCommit() {
         try (EntityManagerFactory pessimisticEmf = createEMF(NamedQueryEntity.class, "openjpa.Optimistic", "false");
-             EntityManager em = pessimisticEmf.createEntityManager()) {
+                EntityManager em = pessimisticEmf.createEntityManager()) {
             em.getTransaction().begin();
             Query q = em.createQuery(JPQL);
             assertEquals(1, q.getResultList().size());
@@ -131,11 +131,10 @@ class TestQueryLockModeOutsideTransaction extends SingleEMFTestCase {
 
     @Test
     void lockModeSetOutsideTransactionAppliesInTransaction() {
-        assumeTrue(getDBDictionary().supportsSelectForUpdate,
-            "database does not support SELECT ... FOR UPDATE");
+        assumeTrue(getDBDictionary().supportsSelectForUpdate, "database does not support SELECT ... FOR UPDATE");
         try (EntityManager em = emf.createEntityManager()) {
-            TypedQuery<NamedQueryEntity> q = em.createQuery(JPQL, NamedQueryEntity.class)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE);
+            TypedQuery<NamedQueryEntity> q =
+                    em.createQuery(JPQL, NamedQueryEntity.class).setLockMode(LockModeType.PESSIMISTIC_WRITE);
             Query named = em.createNamedQuery("NamedQueryEntity.lockedQuery");
 
             em.getTransaction().begin();

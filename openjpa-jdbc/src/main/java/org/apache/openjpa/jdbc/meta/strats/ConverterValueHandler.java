@@ -51,17 +51,15 @@ public class ConverterValueHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-            boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
-        DBIdentifier colName = DBIdentifier.newColumn(name,
-            dict != null ? dict.delimitAll() : false);
+        DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
 
         adjustLobColumns(vm, _dbType);
         Column col = new Column();
         col.setIdentifier(colName);
         col.setJavaType(getColumnJavaType(_dbType));
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     /**
@@ -113,8 +111,7 @@ public class ConverterValueHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-            org.apache.openjpa.jdbc.kernel.JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, org.apache.openjpa.jdbc.kernel.JDBCStore store) {
         // No conversion here - handled by FieldMetaData.getExternalValue()
         // through the externalization path (sm.fetch -> getExternalValue)
         return val;

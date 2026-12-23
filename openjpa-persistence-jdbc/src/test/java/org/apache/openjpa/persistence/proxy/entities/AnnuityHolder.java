@@ -27,24 +27,22 @@ import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@PrimaryKeyJoinColumn(name="ID")
-@Table(name="ANNUITY_HOLDER")
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
-public class AnnuityHolder extends Person implements IAnnuityHolder{
-	private static final long serialVersionUID = 3307367871936336517L;
-	private AnnuityHolderCategory category;
+@PrimaryKeyJoinColumn(name = "ID")
+@Table(name = "ANNUITY_HOLDER")
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
+public class AnnuityHolder extends Person implements IAnnuityHolder {
+    private static final long serialVersionUID = 3307367871936336517L;
+    private AnnuityHolderCategory category;
 
-	@Override
-    @Column(name="CATEGORY")
-	@Enumerated(EnumType.ORDINAL)
-	public AnnuityHolderCategory getCategory() {
-		return this.category;
-	}
+    @Override
+    @Column(name = "CATEGORY")
+    @Enumerated(EnumType.ORDINAL)
+    public AnnuityHolderCategory getCategory() {
+        return this.category;
+    }
 
-	@Override
+    @Override
     public void setCategory(AnnuityHolderCategory category) {
-		this.category = category;
-	}
-
-
+        this.category = category;
+    }
 }

@@ -27,15 +27,15 @@ import java.util.ArrayList;
  */
 public class EagerResultList extends ListResultList implements ResultList {
 
-    
     private static final long serialVersionUID = 1L;
 
     public EagerResultList(ResultObjectProvider rop) {
         super(new ArrayList());
         try {
             rop.open();
-            while (rop.next())
+            while (rop.next()) {
                 getDelegate().add(rop.getResultObject());
+            }
         } catch (RuntimeException re) {
             throw re;
         } catch (Exception e) {
@@ -48,4 +48,3 @@ public class EagerResultList extends ListResultList implements ResultList {
         }
     }
 }
-

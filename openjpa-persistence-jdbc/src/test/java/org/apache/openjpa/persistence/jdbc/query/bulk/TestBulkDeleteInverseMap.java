@@ -19,6 +19,7 @@ package org.apache.openjpa.persistence.jdbc.query.bulk;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,8 +35,7 @@ class TestBulkDeleteInverseMap extends AbstractBulkDeleteTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteMapOwner.class,
-            BulkDeleteMapBase.class, BulkDeleteMapSub.class);
+        super.setUp(CLEAR_TABLES, BulkDeleteMapOwner.class, BulkDeleteMapBase.class, BulkDeleteMapSub.class);
         createMapData();
         sql.clear();
     }

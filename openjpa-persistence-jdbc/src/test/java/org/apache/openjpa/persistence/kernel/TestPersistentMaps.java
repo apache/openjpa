@@ -68,15 +68,15 @@ class TestPersistentMaps extends BaseKernelTest {
     }
 
     private Object keyInstance(Class type) throws Exception {
-        if (type.getName().equals(String.class.getName()))
+        if (type.getName().equals(String.class.getName())) {
             return randomString();
-        else
+        } else {
             return type.newInstance();
+        }
     }
 
     @Test
-    private void map(int num, String name, Class keyClass, Class valueClass)
-        throws Exception {
+    private void map(int num, String name, Class keyClass, Class valueClass) throws Exception {
         OpenJPAEntityManager srcpm = getPM(true, true);
         startTx(srcpm);
 
@@ -96,7 +96,7 @@ class TestPersistentMaps extends BaseKernelTest {
 
         OpenJPAEntityManager pm = getPM();
         startTx(pm);
-//        holder = getHolder(pm);
+        //        holder = getHolder(pm);
         map = holder.getNamedMap(name);
         for (Object k : internalMap.keySet()) {
             assertEquals(map.get(k), internalMap.get(k));
@@ -104,50 +104,45 @@ class TestPersistentMaps extends BaseKernelTest {
         endTx(pm);
         endEm(pm);
 
-        String selectWhere =
-            "select from " + PersistentMapHolder.class.getName() + " where ";
+        String selectWhere = "select from " + PersistentMapHolder.class.getName() + " where ";
 
         pm = getPM();
         startTx(pm);
         for (Object param : internalMap.keySet()) {
 
-            if (pm.isPersistent(param))
+            if (pm.isPersistent(param)) {
                 param = pm.find(param.getClass(), pm.getObjectId(param));
+            }
 
             Object val = internalMap.get(param);
-            if (pm.isPersistent(val))
+            if (pm.isPersistent(val)) {
                 val = pm.find(val.getClass(), pm.getObjectId(val));
+            }
 
             OpenJPAQuery q;
 
-            q = pm.createQuery(JDOQL,
-                    selectWhere + name + ".containsKey(:param)");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".containsKey(:param)");
             q.setParameter("param", param);
             assertSize(1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                    selectWhere + name + ".containsValue(:value)");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".containsValue(:value)");
             q.setParameter("value", val);
             assertSize(1, q.getResultList());
 
-            q = pm.createQuery(JDOQL, selectWhere + name + ".containsValue(" +
-                    name + ".get(:param))");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".containsValue(" + name + ".get(:param))");
             q.setParameter("param", param);
             assertSize(1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                    selectWhere + name + ".get(:param) != null");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".get(:param) != null");
             q.setParameter("param", param);
             assertSize(1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                    selectWhere + name + ".get(:param) == :value");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".get(:param) == :value");
             q.setParameter("param", param);
             q.setParameter("value", val);
             assertSize(1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                    selectWhere + name + ".get(:param) != :value");
+            q = pm.createQuery(JDOQL, selectWhere + name + ".get(:param) != :value");
             q.setParameter("param", param);
             q.setParameter("value", val);
             assertSize(0, q.getResultList());
@@ -158,21 +153,22 @@ class TestPersistentMaps extends BaseKernelTest {
         pm = getPM();
         startTx(pm);
         for (Object param : internalMap.keySet()) {
-            if (pm.isPersistent(param))
+            if (pm.isPersistent(param)) {
                 param = pm.find(param.getClass(), pm.getObjectId(param));
+            }
 
-            List getQueries = new ArrayList(Arrays.asList(new String[]{
-                    selectWhere + name + ".get(:param) != null",
-                    selectWhere + name + ".get(:param) == " + name + ".get(:param)",
-                    selectWhere + "!(" + name + ".get(:param) == null)",
-                    selectWhere + "!(" + name + ".get(:param) != " + name +
-                            ".get(:param))",
+            List getQueries = new ArrayList(Arrays.asList(new String[] {
+                selectWhere + name + ".get(:param) != null",
+                selectWhere + name + ".get(:param) == " + name + ".get(:param)",
+                selectWhere + "!(" + name + ".get(:param) == null)",
+                selectWhere + "!(" + name + ".get(:param) != " + name + ".get(:param))",
             }));
 
             for (Object getQuery : getQueries) {
                 String query = (String) getQuery;
-                if (valueClass == String.class)
+                if (valueClass == String.class) {
                     query += " order by " + name + ".get(:param) desc";
+                }
                 OpenJPAQuery q = pm.createQuery(JDOQL, query);
                 q.setParameter("param", param);
                 assertSize(1, q.getResultList());
@@ -185,80 +181,58 @@ class TestPersistentMaps extends BaseKernelTest {
     }
 
     @Test
-    void pCKeyStringValue()
-        throws Exception {
-        map(5, "testPCKeyStringValue",
-            MapElementPC.class, String.class);
+    void pCKeyStringValue() throws Exception {
+        map(5, "testPCKeyStringValue", MapElementPC.class, String.class);
     }
 
     @Test
-    void stringKeyPCValue()
-        throws Exception {
-        map(6, "testStringKeyPCValue",
-            String.class, MapElementPC.class);
+    void stringKeyPCValue() throws Exception {
+        map(6, "testStringKeyPCValue", String.class, MapElementPC.class);
     }
 
     @Test
-    void pCKeyPCValue()
-        throws Exception {
-        map(7, "testPCKeyPCValue",
-            MapElementPC.class, MapElementPC.class);
+    void pCKeyPCValue() throws Exception {
+        map(7, "testPCKeyPCValue", MapElementPC.class, MapElementPC.class);
     }
 
     @Test
-    void pCSubKeyStringValue()
-        throws Exception {
-        map(8, "testPCSubKeyStringValue",
-            MapElementPCChild.class, String.class);
+    void pCSubKeyStringValue() throws Exception {
+        map(8, "testPCSubKeyStringValue", MapElementPCChild.class, String.class);
     }
 
     @Test
-    void stringKeyPCSubValue()
-        throws Exception {
-        map(9, "testStringKeyPCSubValue",
-            String.class, MapElementPCChild.class);
+    void stringKeyPCSubValue() throws Exception {
+        map(9, "testStringKeyPCSubValue", String.class, MapElementPCChild.class);
     }
 
     @Test
-    void pCSubKeyPCValue()
-        throws Exception {
-        map(10, "testPCSubKeyPCValue",
-            MapElementPCChild.class, MapElementPC.class);
+    void pCSubKeyPCValue() throws Exception {
+        map(10, "testPCSubKeyPCValue", MapElementPCChild.class, MapElementPC.class);
     }
 
     @Test
-    void pCSubKeyPCSubValue()
-        throws Exception {
-        map(11, "testPCSubKeyPCSubValue",
-            MapElementPCChild.class, MapElementPCChild.class);
+    void pCSubKeyPCSubValue() throws Exception {
+        map(11, "testPCSubKeyPCSubValue", MapElementPCChild.class, MapElementPCChild.class);
     }
 
     @Test
-    void pCKeyPCSubValue()
-        throws Exception {
-        map(12, "testPCKeyPCSubValue",
-            MapElementPC.class, MapElementPCChild.class);
+    void pCKeyPCSubValue() throws Exception {
+        map(12, "testPCKeyPCSubValue", MapElementPC.class, MapElementPCChild.class);
     }
 
     @Test
-    void pCIntfKeyStringValue()
-        throws Exception {
-        map(13, "testPCIntfKeyStringValue",
-            MapElementPC.class, String.class);
+    void pCIntfKeyStringValue() throws Exception {
+        map(13, "testPCIntfKeyStringValue", MapElementPC.class, String.class);
     }
 
     @Test
-    void stringKeyPCIntfValue()
-        throws Exception {
-        map(14, "testStringKeyPCIntfValue",
-            String.class, MapElementPC.class);
+    void stringKeyPCIntfValue() throws Exception {
+        map(14, "testStringKeyPCIntfValue", String.class, MapElementPC.class);
     }
 
     @Test
-    void pCIntfKeyPCValue()
-        throws Exception {
-        map(15, "testPCIntfKeyPCValue",
-            MapElementPC.class, MapElementPC.class);
+    void pCIntfKeyPCValue() throws Exception {
+        map(15, "testPCIntfKeyPCValue", MapElementPC.class, MapElementPC.class);
     }
 
     /**
@@ -271,7 +245,7 @@ class TestPersistentMaps extends BaseKernelTest {
 
         String mapName = "testStringKeyPCValue";
 
-        String[] mapNames = new String[]{
+        String[] mapNames = new String[] {
             "testPCKeyStringValue",
             // "testStringKeyPCValue",
             "testPCKeyPCValue",
@@ -312,22 +286,18 @@ class TestPersistentMaps extends BaseKernelTest {
             OpenJPAQuery q;
 
             String key = "key" + i;
-            String selectWhere = "select from " +
-                PersistentMapHolder.class.getName() + " where ";
-            q = pm.createQuery(JDOQL,
-                selectWhere + mapName + ".containsKey(:key)");
+            String selectWhere = "select from " + PersistentMapHolder.class.getName() + " where ";
+            q = pm.createQuery(JDOQL, selectWhere + mapName + ".containsKey(:key)");
             q.setParameter("key", key);
             assertSize(max - i - 1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                selectWhere + mapName + ".get(:key) == :val");
+            q = pm.createQuery(JDOQL, selectWhere + mapName + ".get(:key) == :val");
             q.setParameter("key", key);
             q.setParameter("val", pc);
             assertSize(max - i - 1, q.getResultList());
 
-            q = pm.createQuery(JDOQL,
-                selectWhere + "testPCKeyStringValue.isEmpty() && "
-                    + mapName + ".get(:key) == :val");
+            q = pm.createQuery(
+                    JDOQL, selectWhere + "testPCKeyStringValue.isEmpty() && " + mapName + ".get(:key) == :val");
             q.setParameter("key", key);
             q.setParameter("val", pc);
             assertSize(max - i - 1, q.getResultList());
@@ -341,8 +311,7 @@ class TestPersistentMaps extends BaseKernelTest {
                     query.append(mapNames[k] + ".isEmpty() && ");
                 }
 
-                q = pm.createQuery(JDOQL,
-                    query + mapName + ".get(:key) == :val");
+                q = pm.createQuery(JDOQL, query + mapName + ".get(:key) == :val");
                 q.setParameter("key", key);
                 q.setParameter("val", pc);
                 assertSize(max - i - 1, q.getResultList());

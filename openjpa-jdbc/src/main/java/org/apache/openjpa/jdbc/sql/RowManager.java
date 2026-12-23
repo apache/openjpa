@@ -37,8 +37,7 @@ public interface RowManager {
      * The action must be one of {@link Row#ACTION_INSERT},
      * {@link Row#ACTION_UPDATE}, {@link Row#ACTION_DELETE}.
      */
-    Row getRow(Table table, int action, OpenJPAStateManager sm,
-        boolean create);
+    Row getRow(Table table, int action, OpenJPAStateManager sm, boolean create);
 
     /**
      * Return a row for the given secondary table.
@@ -56,8 +55,7 @@ public interface RowManager {
      * Flush the secondary row; after flushing the row is available for reuse.
      * It will retain all previously set values.
      */
-    void flushSecondaryRow(Row row)
-        throws SQLException;
+    void flushSecondaryRow(Row row) throws SQLException;
 
     /**
      * Return a logical row representing an update that should be made to
@@ -69,6 +67,5 @@ public interface RowManager {
     /**
      * Flush the logical row.
      */
-    void flushAllRows(Row row)
-        throws SQLException;
+    void flushAllRows(Row row) throws SQLException;
 }

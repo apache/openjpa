@@ -29,42 +29,43 @@ import jakarta.persistence.Version;
 
 @MappedSuperclass
 public abstract class MappedSuper {
-	private static final long serialVersionUID = -3613354849799979342L;
+    private static final long serialVersionUID = -3613354849799979342L;
+
     @Temporal(TemporalType.TIMESTAMP)
-	private Date lastUpdateDate;
+    private Date lastUpdateDate;
 
     @Version
-	private int version;
+    private int version;
 
     @Id
     private int id;
 
-    @OneToOne(mappedBy="entityA")
+    @OneToOne(mappedBy = "entityA")
     EntityB entityB;
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	public void setVersion(int version) {
-		this.version = version;
-	}
+    public void setVersion(int version) {
+        this.version = version;
+    }
 
-	public Date getLastUpdateDate() {
-		return lastUpdateDate;
-	}
+    public Date getLastUpdateDate() {
+        return lastUpdateDate;
+    }
 
-	public void setLastUpdateDate(Date lastUpdateDate) {
-		this.lastUpdateDate = lastUpdateDate;
-	}
+    public void setLastUpdateDate(Date lastUpdateDate) {
+        this.lastUpdateDate = lastUpdateDate;
+    }
 
-	public int getId() {
-	    return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-	    this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public EntityB getEntityB() {
         return entityB;
@@ -73,5 +74,4 @@ public abstract class MappedSuper {
     public void setEntityB(EntityB entityB) {
         this.entityB = entityB;
     }
-
 }

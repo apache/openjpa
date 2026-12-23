@@ -46,8 +46,13 @@ class TestConvertedColumnTypeCompat extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(ConvertedColumnTypeEntity.class, RankConverter.class, BoxConverter.class,
-            DROP_TABLES, "openjpa.Compatibility", "ResolveConverterTypeHierarchy=false");
+        setUp(
+                ConvertedColumnTypeEntity.class,
+                RankConverter.class,
+                BoxConverter.class,
+                DROP_TABLES,
+                "openjpa.Compatibility",
+                "ResolveConverterTypeHierarchy=false");
     }
 
     private MappingRepository repository() {
@@ -74,8 +79,7 @@ class TestConvertedColumnTypeCompat extends SingleEMFTestCase {
     }
 
     private void assertSerialized(String field) {
-        assertColumn(field, JavaTypes.OBJECT, Types.BLOB, Types.LONGVARBINARY,
-            Types.VARBINARY, Types.BINARY);
+        assertColumn(field, JavaTypes.OBJECT, Types.BLOB, Types.LONGVARBINARY, Types.VARBINARY, Types.BINARY);
     }
 
     @Test

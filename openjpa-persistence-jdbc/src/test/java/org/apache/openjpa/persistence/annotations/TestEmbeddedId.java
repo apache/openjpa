@@ -36,13 +36,11 @@ import org.junit.jupiter.api.Test;
  * @author Abe White
  */
 @DynamicEnhancementTest
-public class TestEmbeddedId extends AnnotationTestCase
-{
+public class TestEmbeddedId extends AnnotationTestCase {
 
-	public TestEmbeddedId()
-	{
-		super("annotationcactusapp");
-	}
+    public TestEmbeddedId() {
+        super("annotationcactusapp");
+    }
 
     EmbeddedIdClass _oid;
     EmbeddedIdClass _roid;
@@ -101,20 +99,20 @@ public class TestEmbeddedId extends AnnotationTestCase
         e2.setValue("e2");
 
         e2.setId(new EmbeddedIdClass());
-        //Comment this since pk3 is auto-generated and assigning
-        //it explicitly causes a rollback
-        //e2.getId().setPk3(99); // prevent assign on access
+        // Comment this since pk3 is auto-generated and assigning
+        // it explicitly causes a rollback
+        // e2.getId().setPk3(99); // prevent assign on access
 
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
-        //em.persistAll(e1, e2);
+        // em.persistAll(e1, e2);
 
-         EmbeddedIdClass oid = new EmbeddedIdClass();
+        EmbeddedIdClass oid = new EmbeddedIdClass();
         oid.setPk1(4);
         oid.setPk2(5);
-        //Comment this since pk3 is auto-generated and assigning
-        //it explicitly causes a rollback
-        //oid.setPk3(6);
+        // Comment this since pk3 is auto-generated and assigning
+        // it explicitly causes a rollback
+        // oid.setPk3(6);
         e1.setId(oid);
         e2.getId().setPk1(6);
         e2.getId().setPk2(7);
@@ -143,8 +141,7 @@ public class TestEmbeddedId extends AnnotationTestCase
     }
 
     @Test
-    void mutateEmbeddedIdFieldValueOfExisting()
-    {
+    void mutateEmbeddedIdFieldValueOfExisting() {
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
@@ -154,10 +151,10 @@ public class TestEmbeddedId extends AnnotationTestCase
             e.getId().setPk1(9);
             endTx(em);
             fail("Committed with changed oid field.");
-        }
-        catch (Exception re) {
-            if (isActiveTx(em))
-            	rollbackTx(em);
+        } catch (Exception re) {
+            if (isActiveTx(em)) {
+                rollbackTx(em);
+            }
         }
         endEm(em);
     }
@@ -174,8 +171,7 @@ public class TestEmbeddedId extends AnnotationTestCase
 
         em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
-        EmbeddedIdEntity me = (EmbeddedIdEntity) em.mergeAll(e,
-            e.getRelation())[0];
+        EmbeddedIdEntity me = (EmbeddedIdEntity) em.mergeAll(e, e.getRelation())[0];
         assertNotSame(me, e);
         assertNotNull(me.getRelation());
         assertNotSame(me.getRelation(), e.getRelation());
@@ -192,18 +188,15 @@ public class TestEmbeddedId extends AnnotationTestCase
     @Test
     void query() {
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
-        Query q = em.createQuery("select e from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        Query q = em.createQuery("select e from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         EmbeddedIdEntity e = (EmbeddedIdEntity) q.getSingleResult();
         assertEquals(_oid, e.getId());
         assertEquals("e", e.getValue());
 
-        q = em.createQuery("select e.id.pk2 from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        q = em.createQuery("select e.id.pk2 from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         assertEquals(_oid.getPk2(), q.getSingleResult());
 
-        q = em.createQuery("select e.id from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        q = em.createQuery("select e.id from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         assertEquals(_oid, q.getSingleResult());
         endEm(em);
     }

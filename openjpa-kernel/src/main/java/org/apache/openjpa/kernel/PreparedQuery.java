@@ -50,16 +50,16 @@ import org.apache.openjpa.kernel.PreparedQueryCache.Exclusion;
  *
  * @since 2.0.0
  */
-public interface PreparedQuery  {
+public interface PreparedQuery {
     /**
      * Get the immutable identifier of this receiver used for
      * * {@link PreparedQueryCache cache}.
      */
-	String getIdentifier();
+    String getIdentifier();
 
-	/**
-	 * Get the target database query.
-	 */
+    /**
+     * Get the target database query.
+     */
     String getTargetQuery();
 
     /**
@@ -80,33 +80,32 @@ public interface PreparedQuery  {
      * @param q A Query which has been substituted by this receiver and hence
      * does not have its post-compilation state.
      */
-	void setInto(Query q);
+    void setInto(Query q);
 
-	/**
-	 * Initialize from the given argument.
-	 *
+    /**
+     * Initialize from the given argument.
+     *
      * @param o an opaque instance supposed to carry post-execution data such
-	 * as target database query, parameters of the query etc.
-	 *
-	 * @return Exclusion if this receiver can initialize itself from the given
-	 * argument. false otherwise.
-	 */
-	Exclusion initialize(Object o);
+     * as target database query, parameters of the query etc.
+     *
+     * @return Exclusion if this receiver can initialize itself from the given
+     * argument. false otherwise.
+     */
+    Exclusion initialize(Object o);
 
-	/**
-	 * Affirms if this receiver has been initialized.
-	 */
-	boolean isInitialized();
+    /**
+     * Affirms if this receiver has been initialized.
+     */
+    boolean isInitialized();
 
-	/**
+    /**
      * Get the list of parameters in a map where an entry represents a parameter
-	 * key and value after replacing with the given user parameters.
-	 *
-	 * Must be invoked after initialize().
-	 *
-	 * @param user the map of parameter key and value set by the user on the
-	 * original query.
-	 */
-	Map reparametrize(Map user, Broker broker);
-
+     * key and value after replacing with the given user parameters.
+     *
+     * Must be invoked after initialize().
+     *
+     * @param user the map of parameter key and value set by the user on the
+     * original query.
+     */
+    Map reparametrize(Map user, Broker broker);
 }

@@ -33,38 +33,38 @@ import jakarta.persistence.criteria.Order;
 class OrderImpl implements Order, CriteriaExpression, Serializable {
     private static final long serialVersionUID = 1L;
 
-	private final boolean _ascending;
-	private final ExpressionImpl<?> e;
-	private final Nulls _nullPrecedence;
+    private final boolean _ascending;
+    private final ExpressionImpl<?> e;
+    private final Nulls _nullPrecedence;
 
-	public OrderImpl(Expression<?> e, boolean asc) {
-		this(e, asc, Nulls.NONE);
-	}
+    public OrderImpl(Expression<?> e, boolean asc) {
+        this(e, asc, Nulls.NONE);
+    }
 
-	public OrderImpl(Expression<?> e) {
-		this(e, true);
-	}
+    public OrderImpl(Expression<?> e) {
+        this(e, true);
+    }
 
-	public OrderImpl(Expression<?> e, boolean asc, Nulls nullPrecedence) {
-		this.e = (ExpressionImpl<?>) e;
-		_ascending = asc;
-		_nullPrecedence = nullPrecedence;
-	}
+    public OrderImpl(Expression<?> e, boolean asc, Nulls nullPrecedence) {
+        this.e = (ExpressionImpl<?>) e;
+        _ascending = asc;
+        _nullPrecedence = nullPrecedence;
+    }
 
-	@Override
+    @Override
     public ExpressionImpl<?> getExpression() {
-		return e;
-	}
+        return e;
+    }
 
-	@Override
+    @Override
     public boolean isAscending() {
-		return _ascending;
-	}
+        return _ascending;
+    }
 
-	@Override
+    @Override
     public Order reverse() {
-		return new OrderImpl(e, !_ascending, _nullPrecedence);
-	}
+        return new OrderImpl(e, !_ascending, _nullPrecedence);
+    }
 
     @Override
     public void acceptVisit(CriteriaExpressionVisitor visitor) {
@@ -79,8 +79,7 @@ class OrderImpl implements Order, CriteriaExpression, Serializable {
 
     @Override
     public StringBuilder asValue(AliasContext q) {
-        return (e.isAutoAliased() ? e.asValue(q) : new StringBuilder(e.getAlias()))
-            .append(_ascending ? "" : " DESC");
+        return (e.isAutoAliased() ? e.asValue(q) : new StringBuilder(e.getAlias())).append(_ascending ? "" : " DESC");
     }
 
     @Override
@@ -93,8 +92,8 @@ class OrderImpl implements Order, CriteriaExpression, Serializable {
         throw new IllegalStateException(this + " can not be rendered as variable");
     }
 
-	@Override
-	public Nulls getNullPrecedence() {
-		return _nullPrecedence;
-	}
+    @Override
+    public Nulls getNullPrecedence() {
+        return _nullPrecedence;
+    }
 }

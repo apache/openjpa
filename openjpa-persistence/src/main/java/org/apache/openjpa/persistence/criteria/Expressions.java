@@ -73,249 +73,257 @@ class Expressions {
      * using the given ExpressionFactory.
      * Handles null expression.
      */
-     static Value toValue(ExpressionImpl<?> e, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+    static Value toValue(ExpressionImpl<?> e, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         return (e == null) ? factory.getNull() : e.toValue(factory, q);
     }
 
-     /**
-      * Promotes Short and Byte to Integer per JPA spec numeric promotion rules.
-      * Arithmetic operations on sub-integer types produce Integer results.
-      */
-     @SuppressWarnings("unchecked")
-     static <N extends Number> Class<N> promoteNumeric(Class<N> type) {
-         if (type == Short.class || type == short.class
-             || type == Byte.class || type == byte.class) {
-             return (Class<N>) Integer.class;
-         }
-         return type;
-     }
+    /**
+     * Promotes Short and Byte to Integer per JPA spec numeric promotion rules.
+     * Arithmetic operations on sub-integer types produce Integer results.
+     */
+    @SuppressWarnings("unchecked")
+    static <N extends Number> Class<N> promoteNumeric(Class<N> type) {
+        if (type == Short.class || type == short.class || type == Byte.class || type == byte.class) {
+            return (Class<N>) Integer.class;
+        }
+        return type;
+    }
 
-     /**
-      * Gets the result type of an arithmetic operation on the given operands
-      * per JPA spec numeric promotion rules: Double, else Float, else
-      * BigDecimal, else BigInteger, else Long, else Integer.
-      * The type of a numeric literal is the class of its value. If the
-      * promoted type is the type of the first operand that is not a literal,
-      * that type is kept as it is, primitive or not. If the type of an operand
-      * is not a known numeric type, the type of the first operand is used.
-      */
-     @SuppressWarnings("unchecked")
-     static <N extends Number> Class<N> promoteNumeric(Expression<?> x, Expression<?> y) {
-         Class<N> fallback = promoteNumeric((Class<N>) x.getJavaType());
-         if (y == null) {
-             return fallback;
-         }
-         int rank1 = numericRank(numericType(x));
-         int rank2 = numericRank(numericType(y));
-         if (rank1 < 0 || rank2 < 0) {
-             return fallback;
-         }
-         Class<?> result = NUMERIC_PROMOTION_ORDER[java.lang.Math.max(rank1, rank2)];
-         Class<?> base = (isNumericLiteral(x) ? y : x).getJavaType();
-         if (Filters.wrap(base) == result) {
-             return (Class<N>) base;
-         }
-         return (Class<N>) result;
-     }
+    /**
+     * Gets the result type of an arithmetic operation on the given operands
+     * per JPA spec numeric promotion rules: Double, else Float, else
+     * BigDecimal, else BigInteger, else Long, else Integer.
+     * The type of a numeric literal is the class of its value. If the
+     * promoted type is the type of the first operand that is not a literal,
+     * that type is kept as it is, primitive or not. If the type of an operand
+     * is not a known numeric type, the type of the first operand is used.
+     */
+    @SuppressWarnings("unchecked")
+    static <N extends Number> Class<N> promoteNumeric(Expression<?> x, Expression<?> y) {
+        Class<N> fallback = promoteNumeric((Class<N>) x.getJavaType());
+        if (y == null) {
+            return fallback;
+        }
+        int rank1 = numericRank(numericType(x));
+        int rank2 = numericRank(numericType(y));
+        if (rank1 < 0 || rank2 < 0) {
+            return fallback;
+        }
+        Class<?> result = NUMERIC_PROMOTION_ORDER[java.lang.Math.max(rank1, rank2)];
+        Class<?> base = (isNumericLiteral(x) ? y : x).getJavaType();
+        if (Filters.wrap(base) == result) {
+            return (Class<N>) base;
+        }
+        return (Class<N>) result;
+    }
 
-     private static final Class<?>[] NUMERIC_PROMOTION_ORDER = { Integer.class, Long.class,
-         BigInteger.class, BigDecimal.class, Float.class, Double.class };
+    private static final Class<?>[] NUMERIC_PROMOTION_ORDER = {
+        Integer.class, Long.class, BigInteger.class, BigDecimal.class, Float.class, Double.class
+    };
 
-     private static boolean isNumericLiteral(Expression<?> e) {
-         return e instanceof Constant && ((Constant<?>) e).arg instanceof Number;
-     }
+    private static boolean isNumericLiteral(Expression<?> e) {
+        return e instanceof Constant && ((Constant<?>) e).arg instanceof Number;
+    }
 
-     private static Class<?> numericType(Expression<?> e) {
-         return isNumericLiteral(e) ? ((Constant<?>) e).arg.getClass() : e.getJavaType();
-     }
+    private static Class<?> numericType(Expression<?> e) {
+        return isNumericLiteral(e) ? ((Constant<?>) e).arg.getClass() : e.getJavaType();
+    }
 
-     /**
-      * Gets the position of the given type in the numeric promotion order,
-      * or -1 if it is not a known numeric type.
-      */
-     private static int numericRank(Class<?> type) {
-         if (type == null) {
-             return -1;
-         }
-         Class<?> w = Filters.wrap(type);
-         if (w == Short.class || w == Byte.class) {
-             return 0;
-         }
-         for (int i = 0; i < NUMERIC_PROMOTION_ORDER.length; i++) {
-             if (NUMERIC_PROMOTION_ORDER[i] == w) {
-                 return i;
-             }
-         }
-         return -1;
-     }
+    /**
+     * Gets the position of the given type in the numeric promotion order,
+     * or -1 if it is not a known numeric type.
+     */
+    private static int numericRank(Class<?> type) {
+        if (type == null) {
+            return -1;
+        }
+        Class<?> w = Filters.wrap(type);
+        if (w == Short.class || w == Byte.class) {
+            return 0;
+        }
+        for (int i = 0; i < NUMERIC_PROMOTION_ORDER.length; i++) {
+            if (NUMERIC_PROMOTION_ORDER[i] == w) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
-     /**
-      * Gets the result type of a Case, SimpleCase or Coalesce expression from
-      * the types of the given result operands. Operands that are null or of
-      * unknown type are skipped. Numeric operands of different types have the
-      * type given by the numeric promotion rules, other operands the most
-      * specific common superclass of their types. If the result type is the
-      * wrapped type of the first operand that is not a literal, that type is
-      * kept as it is, primitive or not; otherwise primitive types are wrapped.
-      *
-      * @param fallback the type to use if no operand has a known type
-      */
-     static Class<?> resultType(Class<?> fallback, List<? extends Expression<?>> operands) {
-         Class<?> result = null;
-         Class<?> base = null;
-         boolean baseIsLiteral = false;
-         int rank = -1;
-         boolean numeric = true;
-         for (Expression<?> operand : operands) {
-             Class<?> type = operand == null ? null : operand.getJavaType();
-             if (type == null) {
-                 continue;
-             }
-             boolean literal = operand instanceof Constant;
-             if (base == null || (baseIsLiteral && !literal)) {
-                 base = type;
-                 baseIsLiteral = literal;
-             }
-             type = Filters.wrap(type);
-             int r = numericRank(type);
-             numeric &= r >= 0;
-             rank = java.lang.Math.max(rank, r);
-             if (result == null) {
-                 result = type;
-             } else if (result != type) {
-                 while (result != null && !result.isAssignableFrom(type)) {
-                     result = result.getSuperclass();
-                 }
-                 if (result == null) {
-                     result = Object.class;
-                 }
-                 if (numeric) {
-                     result = NUMERIC_PROMOTION_ORDER[rank];
-                 }
-             }
-         }
-         if (result == null) {
-             return fallback;
-         }
-         return Filters.wrap(base) == result ? base : result;
-     }
+    /**
+     * Gets the result type of a Case, SimpleCase or Coalesce expression from
+     * the types of the given result operands. Operands that are null or of
+     * unknown type are skipped. Numeric operands of different types have the
+     * type given by the numeric promotion rules, other operands the most
+     * specific common superclass of their types. If the result type is the
+     * wrapped type of the first operand that is not a literal, that type is
+     * kept as it is, primitive or not; otherwise primitive types are wrapped.
+     *
+     * @param fallback the type to use if no operand has a known type
+     */
+    static Class<?> resultType(Class<?> fallback, List<? extends Expression<?>> operands) {
+        Class<?> result = null;
+        Class<?> base = null;
+        boolean baseIsLiteral = false;
+        int rank = -1;
+        boolean numeric = true;
+        for (Expression<?> operand : operands) {
+            Class<?> type = operand == null ? null : operand.getJavaType();
+            if (type == null) {
+                continue;
+            }
+            boolean literal = operand instanceof Constant;
+            if (base == null || (baseIsLiteral && !literal)) {
+                base = type;
+                baseIsLiteral = literal;
+            }
+            type = Filters.wrap(type);
+            int r = numericRank(type);
+            numeric &= r >= 0;
+            rank = java.lang.Math.max(rank, r);
+            if (result == null) {
+                result = type;
+            } else if (result != type) {
+                while (result != null && !result.isAssignableFrom(type)) {
+                    result = result.getSuperclass();
+                }
+                if (result == null) {
+                    result = Object.class;
+                }
+                if (numeric) {
+                    result = NUMERIC_PROMOTION_ORDER[rank];
+                }
+            }
+        }
+        if (result == null) {
+            return fallback;
+        }
+        return Filters.wrap(base) == result ? base : result;
+    }
 
-     static void setImplicitTypes(Value v1, Value v2, Class<?> expected, CriteriaQueryImpl<?> q) {
-         JPQLExpressionBuilder.setImplicitTypes(v1, v2, expected, q.getMetamodel(),
-             q.getParameterTypes(), q.toString());
-     }
+    static void setImplicitTypes(Value v1, Value v2, Class<?> expected, CriteriaQueryImpl<?> q) {
+        JPQLExpressionBuilder.setImplicitTypes(v1, v2, expected, q.getMetamodel(), q.getParameterTypes(), q.toString());
+    }
 
-     /**
-      * Visits the given expression and the given children recursively.
-      * The order of traversal depends on the parent and is determined by the visitor.
-      */
-     static void acceptVisit(CriteriaExpressionVisitor visitor, CriteriaExpression parent, Expression<?>...exprs) {
-         if (parent == null)
-             return;
-         TraversalStyle traversal = visitor.getTraversalStyle(parent);
-         switch (traversal) {
-         case INFIX :
-             if (exprs == null || exprs.length == 0) {
-                 visitor.enter(parent);
-                 visitor.exit(parent);
-                 return;
-             }
-             for (int i = 0; i < exprs.length; i++) {
-                 ExpressionImpl<?> e = (ExpressionImpl<?>)exprs[i];
-                 if (e != null) e.acceptVisit(visitor);
-                 if (i + 1 != exprs.length) {
-                     visitor.enter(parent);
-                     visitor.exit(parent);
-                 }
-             }
-             break;
-         case POSTFIX:
-             visitChildren(visitor,exprs);
-             visitor.enter(parent);
-             visitor.exit(parent);
-             break;
-         case PREFIX :
-             visitor.enter(parent);
-             visitor.exit(parent);
-             visitChildren(visitor,exprs);
-             break;
-         case FUNCTION:
-             visitor.enter(parent);
-             visitChildren(visitor, exprs);
-             visitor.exit(parent);
-             break;
-         }
-     }
+    /**
+     * Visits the given expression and the given children recursively.
+     * The order of traversal depends on the parent and is determined by the visitor.
+     */
+    static void acceptVisit(CriteriaExpressionVisitor visitor, CriteriaExpression parent, Expression<?>... exprs) {
+        if (parent == null) {
+            return;
+        }
+        TraversalStyle traversal = visitor.getTraversalStyle(parent);
+        switch (traversal) {
+            case INFIX:
+                if (exprs == null || exprs.length == 0) {
+                    visitor.enter(parent);
+                    visitor.exit(parent);
+                    return;
+                }
+                for (int i = 0; i < exprs.length; i++) {
+                    ExpressionImpl<?> e = (ExpressionImpl<?>) exprs[i];
+                    if (e != null) {
+                        e.acceptVisit(visitor);
+                    }
+                    if (i + 1 != exprs.length) {
+                        visitor.enter(parent);
+                        visitor.exit(parent);
+                    }
+                }
+                break;
+            case POSTFIX:
+                visitChildren(visitor, exprs);
+                visitor.enter(parent);
+                visitor.exit(parent);
+                break;
+            case PREFIX:
+                visitor.enter(parent);
+                visitor.exit(parent);
+                visitChildren(visitor, exprs);
+                break;
+            case FUNCTION:
+                visitor.enter(parent);
+                visitChildren(visitor, exprs);
+                visitor.exit(parent);
+                break;
+        }
+    }
 
-     static void visitChildren(CriteriaExpressionVisitor visitor, Expression<?>...exprs) {
-         for (int i = 0; exprs != null && i < exprs.length; i++) {
-             ExpressionImpl<?> e = (ExpressionImpl<?>)exprs[i];
-             if (e != null) e.acceptVisit(visitor);
-         }
-     }
+    static void visitChildren(CriteriaExpressionVisitor visitor, Expression<?>... exprs) {
+        for (int i = 0; exprs != null && i < exprs.length; i++) {
+            ExpressionImpl<?> e = (ExpressionImpl<?>) exprs[i];
+            if (e != null) {
+                e.acceptVisit(visitor);
+            }
+        }
+    }
 
-     /**
-      * Renders the given expressions as a list of values separated by the given connector.
-      */
-     static StringBuilder asValue(AliasContext q, Expression<?>[] exps, String connector) {
-         StringBuilder buffer = new StringBuilder();
-         if (exps == null) return buffer;
-         for (int i = 0; i < exps.length; i++) {
-             buffer.append(((ExpressionImpl<?>)exps[i]).asValue(q));
-             if (i+1 != exps.length) {
-                 buffer.append(connector);
-             }
-         }
-         return buffer;
-     }
+    /**
+     * Renders the given expressions as a list of values separated by the given connector.
+     */
+    static StringBuilder asValue(AliasContext q, Expression<?>[] exps, String connector) {
+        StringBuilder buffer = new StringBuilder();
+        if (exps == null) {
+            return buffer;
+        }
+        for (int i = 0; i < exps.length; i++) {
+            buffer.append(((ExpressionImpl<?>) exps[i]).asValue(q));
+            if (i + 1 != exps.length) {
+                buffer.append(connector);
+            }
+        }
+        return buffer;
+    }
 
-     /**
-      * Renders the given arguments as a list of values separated by the given connector.
-      */
-     static StringBuilder asValue(AliasContext q, Object...params) {
-         StringBuilder buffer = new StringBuilder();
-         if (params == null) return buffer;
-         for (int i = 0; i < params.length; i++) {
-             Object o = params[i];
-             if (o == null) {
-                 if (i+1 < params.length && params[i+1].equals(COMMA)) {
-                     i++;
-                 }
-                 continue;
-             }
-             if (o instanceof CriteriaExpression) {
-                 buffer.append(((CriteriaExpression)o).asValue(q));
-             } else {
-                 buffer.append(o);
-             }
-         }
-         return buffer;
-     }
+    /**
+     * Renders the given arguments as a list of values separated by the given connector.
+     */
+    static StringBuilder asValue(AliasContext q, Object... params) {
+        StringBuilder buffer = new StringBuilder();
+        if (params == null) {
+            return buffer;
+        }
+        for (int i = 0; i < params.length; i++) {
+            Object o = params[i];
+            if (o == null) {
+                if (i + 1 < params.length && params[i + 1].equals(COMMA)) {
+                    i++;
+                }
+                continue;
+            }
+            if (o instanceof CriteriaExpression) {
+                buffer.append(((CriteriaExpression) o).asValue(q));
+            } else {
+                buffer.append(o);
+            }
+        }
+        return buffer;
+    }
 
-     /**
-      * Return a list that is either empty (if the given list is null) or a list
-      * whose mutation do not impact the original list.
-      */
-     static <X> List<X> returnCopy(List<X> list) {
-         return list == null ? new ArrayList<>() : new CopyOnWriteArrayList<>(list);
-     }
+    /**
+     * Return a list that is either empty (if the given list is null) or a list
+     * whose mutation do not impact the original list.
+     */
+    static <X> List<X> returnCopy(List<X> list) {
+        return list == null ? new ArrayList<>() : new CopyOnWriteArrayList<>(list);
+    }
 
-     /**
-      * Return a set that is either empty (if the given set is null) or a set
-      * whose mutation do not impact the original list.
-      */
-     static <X> Set<X> returnCopy(Set<X> set) {
-         return set == null ? new HashSet<>() : new CopyOnWriteArraySet<>(set);
-     }
+    /**
+     * Return a set that is either empty (if the given set is null) or a set
+     * whose mutation do not impact the original list.
+     */
+    static <X> Set<X> returnCopy(Set<X> set) {
+        return set == null ? new HashSet<>() : new CopyOnWriteArraySet<>(set);
+    }
 
-     static org.apache.openjpa.kernel.exps.Expression and(ExpressionFactory factory,
-             org.apache.openjpa.kernel.exps.Expression e1, org.apache.openjpa.kernel.exps.Expression e2) {
-             return e1 == null ? e2 : e2 == null ? e1 : factory.and(e1, e2);
-     }
+    static org.apache.openjpa.kernel.exps.Expression and(
+            ExpressionFactory factory,
+            org.apache.openjpa.kernel.exps.Expression e1,
+            org.apache.openjpa.kernel.exps.Expression e2) {
+        return e1 == null ? e2 : e2 == null ? e1 : factory.and(e1, e2);
+    }
 
-
-
-     /**
+    /**
      * Unary Functional Expression applies a unary function on a input operand Expression.
      *
      * @param <X> the type of the resultant expression
@@ -327,11 +335,11 @@ class Expressions {
          */
         public UnaryFunctionalExpression(Class<X> t, Expression<?> e) {
             super(t);
-            this.e  = (ExpressionImpl<?>)e;
+            this.e = (ExpressionImpl<?>) e;
         }
 
         public UnaryFunctionalExpression(Expression<X> e) {
-            this((Class<X>)e.getJavaType(), e);
+            this((Class<X>) e.getJavaType(), e);
         }
 
         @Override
@@ -345,7 +353,7 @@ class Expressions {
      *
      * @param <X> the type of the resultant expression
      */
-    public abstract static class BinaryFunctionalExpression<X> extends ExpressionImpl<X>{
+    public abstract static class BinaryFunctionalExpression<X> extends ExpressionImpl<X> {
         protected final ExpressionImpl<?> e1;
         protected final ExpressionImpl<?> e2;
 
@@ -354,8 +362,8 @@ class Expressions {
          */
         public BinaryFunctionalExpression(Class<X> t, Expression<?> x, Expression<?> y) {
             super(t);
-            e1 = (ExpressionImpl<?>)x;
-            e2 = (ExpressionImpl<?>)y;
+            e1 = (ExpressionImpl<?>) x;
+            e2 = (ExpressionImpl<?>) y;
         }
 
         @Override
@@ -380,7 +388,7 @@ class Expressions {
             int len = args == null ? 0 : args.length;
             this.args = new ExpressionImpl<?>[len];
             for (int i = 0; args != null && i < args.length; i++) {
-                this.args[i] = (ExpressionImpl<?>)args[i];
+                this.args[i] = (ExpressionImpl<?>) args[i];
             }
         }
 
@@ -395,14 +403,14 @@ class Expressions {
      * i.e. an expression whose resultant type is Boolean.
      *
      */
-   public static abstract class BinaryLogicalExpression extends PredicateImpl {
+    public abstract static class BinaryLogicalExpression extends PredicateImpl {
         protected final ExpressionImpl<?> e1;
         protected final ExpressionImpl<?> e2;
 
         public BinaryLogicalExpression(Expression<?> x, Expression<?> y) {
             super();
-            e1 = (ExpressionImpl<?>)x;
-            e2 = (ExpressionImpl<?>)y;
+            e1 = (ExpressionImpl<?>) x;
+            e2 = (ExpressionImpl<?>) y;
         }
 
         @Override
@@ -411,9 +419,8 @@ class Expressions {
         }
     }
 
-
     public static class Abs<X> extends UnaryFunctionalExpression<X> {
-        public  Abs(Expression<X> x) {
+        public Abs(Expression<X> x) {
             super(x);
         }
 
@@ -431,7 +438,7 @@ class Expressions {
     }
 
     public static class Ceiling<X> extends UnaryFunctionalExpression<X> {
-        public  Ceiling(Expression<X> x) {
+        public Ceiling(Expression<X> x) {
             super(x);
         }
 
@@ -449,7 +456,7 @@ class Expressions {
     }
 
     public static class Exponential extends UnaryFunctionalExpression<Double> {
-        public  Exponential(Expression<? extends Number> x) {
+        public Exponential(Expression<? extends Number> x) {
             super(Double.class, x);
         }
 
@@ -467,7 +474,7 @@ class Expressions {
     }
 
     public static class Floor<X> extends UnaryFunctionalExpression<X> {
-        public  Floor(Expression<X> x) {
+        public Floor(Expression<X> x) {
             super(x);
         }
 
@@ -485,7 +492,7 @@ class Expressions {
     }
 
     public static class NaturalLogarithm extends UnaryFunctionalExpression<Double> {
-        public  NaturalLogarithm(Expression<? extends Number> x) {
+        public NaturalLogarithm(Expression<? extends Number> x) {
             super(Double.class, x);
         }
 
@@ -503,7 +510,7 @@ class Expressions {
     }
 
     public static class Sign extends UnaryFunctionalExpression<Integer> {
-        public  Sign(Expression<? extends Number> x) {
+        public Sign(Expression<? extends Number> x) {
             super(Integer.class, x);
         }
 
@@ -574,15 +581,14 @@ class Expressions {
         public Power(Expression<X> x, Expression<Y> y) {
             super(Double.class, x, y);
         }
+
         public Power(Expression<X> x, Y y) {
-            this(x,new Constant<>(y));
+            this(x, new Constant<>(y));
         }
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.power(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.power(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
@@ -600,9 +606,7 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.round(
-                Expressions.toValue(e1, factory, q), 
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.round(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
@@ -615,14 +619,14 @@ class Expressions {
 
     public static class Count extends UnaryFunctionalExpression<Long> {
         private final boolean _distinct;
-        public  Count(Expression<?> x) {
+
+        public Count(Expression<?> x) {
             this(x, false);
         }
 
-        public  Count(Expression<?> x, boolean distinct) {
+        public Count(Expression<?> x, boolean distinct) {
             super(Long.class, x);
             _distinct = distinct;
-
         }
 
         @Override
@@ -633,13 +637,19 @@ class Expressions {
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return Expressions.asValue(q, "COUNT", OPEN_BRACE, _distinct ? "DISTINCT"+OPEN_BRACE : "",
-                e, _distinct ? CLOSE_BRACE : "", CLOSE_BRACE);
+            return Expressions.asValue(
+                    q,
+                    "COUNT",
+                    OPEN_BRACE,
+                    _distinct ? "DISTINCT" + OPEN_BRACE : "",
+                    e,
+                    _distinct ? CLOSE_BRACE : "",
+                    CLOSE_BRACE);
         }
     }
 
     public static class Avg extends UnaryFunctionalExpression<Double> {
-        public  Avg(Expression<?> x) {
+        public Avg(Expression<?> x) {
             super(Double.class, x);
         }
 
@@ -657,7 +667,7 @@ class Expressions {
     }
 
     public static class Sqrt extends UnaryFunctionalExpression<Double> {
-        public  Sqrt(Expression<? extends Number> x) {
+        public Sqrt(Expression<? extends Number> x) {
             super(Double.class, x);
         }
 
@@ -675,7 +685,7 @@ class Expressions {
     }
 
     public static class Max<X> extends UnaryFunctionalExpression<X> {
-        public  Max(Expression<X> x) {
+        public Max(Expression<X> x) {
             super(x);
         }
 
@@ -693,7 +703,7 @@ class Expressions {
     }
 
     public static class Min<X> extends UnaryFunctionalExpression<X> {
-        public  Min(Expression<X> x) {
+        public Min(Expression<X> x) {
             super(x);
         }
 
@@ -711,11 +721,11 @@ class Expressions {
     }
 
     public static class Size extends UnaryFunctionalExpression<Integer> {
-        public  Size(Expression<? extends Collection<?>> x) {
+        public Size(Expression<? extends Collection<?>> x) {
             super(Integer.class, x);
         }
 
-        public  Size(Collection<?> x) {
+        public Size(Collection<?> x) {
             this(new Constant<Collection<?>>(x));
         }
 
@@ -723,11 +733,11 @@ class Expressions {
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val = Expressions.toValue(e, factory, q);
             Value result;
-            if (val instanceof Literal && ((Literal)val).getParseType() == Literal.TYPE_COLLECTION)
-                result = factory.newLiteral(((Collection)((Literal)val).getValue()).size(),
-                    Literal.TYPE_NUMBER);
-            else
+            if (val instanceof Literal && ((Literal) val).getParseType() == Literal.TYPE_COLLECTION) {
+                result = factory.newLiteral(((Collection) ((Literal) val).getValue()).size(), Literal.TYPE_NUMBER);
+            } else {
                 result = factory.size(val);
+            }
             result.setImplicitType(Integer.class);
             return result;
         }
@@ -737,62 +747,58 @@ class Expressions {
             return Expressions.asValue(q, "SIZE", OPEN_BRACE, e, CLOSE_BRACE);
         }
     }
-    
+
     public static class Left extends BinaryFunctionalExpression<String> {
-    	
-    	public Left(Expression<String> x, Integer length) {
-    		this(x, new Constant<Integer>(length));
-    	}
-    	
-    	public Left(Expression<String> x, Expression<Integer> y) {
-    		super(String.class, x, y);
-    	}
-    	
-    	@Override
-    	public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-    		Value value = factory.left(
-    				Expressions.toValue(e1, factory, q),
-    				Expressions.toValue(e2, factory, q));
-    		value.setImplicitType(String.class);
-    		return value;
-    	}
-    	
-    	@Override
-    	public StringBuilder asValue(AliasContext q) {
-    		return Expressions.asValue(q, "LEFT", OPEN_BRACE, e1, COMMA, e2, CLOSE_BRACE);
-    	}
+
+        public Left(Expression<String> x, Integer length) {
+            this(x, new Constant<Integer>(length));
+        }
+
+        public Left(Expression<String> x, Expression<Integer> y) {
+            super(String.class, x, y);
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            Value value = factory.left(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
+            value.setImplicitType(String.class);
+            return value;
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            return Expressions.asValue(q, "LEFT", OPEN_BRACE, e1, COMMA, e2, CLOSE_BRACE);
+        }
     }
 
     public static class Right extends BinaryFunctionalExpression<String> {
-    	
-    	public Right(Expression<String> x, int length) {
-    		this(x, new Expressions.Constant<Integer>(length));
-    	}
-    	
-    	public Right(Expression<String> x, Expression<Integer> y) {
-    		super(String.class, x, y);
-    	}
-    	
-    	@Override
-    	public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-    		Value value = factory.right(
-    				Expressions.toValue(e1, factory, q),
-    				Expressions.toValue(e2, factory, q));
-    		value.setImplicitType(String.class);
-    		return value;
-    	}
-    	
-    	@Override
-    	public StringBuilder asValue(AliasContext q) {
-    		return Expressions.asValue(q, "RIGHT", OPEN_BRACE, e1, COMMA, e2, CLOSE_BRACE);
-    	}
+
+        public Right(Expression<String> x, int length) {
+            this(x, new Expressions.Constant<Integer>(length));
+        }
+
+        public Right(Expression<String> x, Expression<Integer> y) {
+            super(String.class, x, y);
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            Value value = factory.right(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
+            value.setImplicitType(String.class);
+            return value;
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            return Expressions.asValue(q, "RIGHT", OPEN_BRACE, e1, COMMA, e2, CLOSE_BRACE);
+        }
     }
 
     public static class DatabaseFunction<T> extends FunctionalExpression<T> {
         private final String functionName;
         private final Class<T> resultType;
 
-        public  DatabaseFunction(String name, Class<T> resultType, Expression<?>... exps) {
+        public DatabaseFunction(String name, Class<T> resultType, Expression<?>... exps) {
             super(resultType, exps);
             functionName = name;
             this.resultType = resultType;
@@ -800,8 +806,8 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return factory.newFunction(functionName, getJavaType(),
-                new Expressions.ListArgument(resultType, args).toValue(factory, q));
+            return factory.newFunction(
+                    functionName, getJavaType(), new Expressions.ListArgument(resultType, args).toValue(factory, q));
         }
 
         @Override
@@ -810,10 +816,9 @@ class Expressions {
         }
     }
 
-
     public static class Type<X extends Class> extends UnaryFunctionalExpression<X> {
         public Type(PathImpl<?, ?> path) {
-            super((Class)Class.class, path);
+            super((Class) Class.class, path);
         }
 
         @Override
@@ -842,41 +847,42 @@ class Expressions {
             return Expressions.asValue(q, OPEN_BRACE, getJavaType().getSimpleName(), CLOSE_BRACE, e);
         }
     }
-    
+
     public static class TypecastAs<B> extends UnaryFunctionalExpression<B> {
-    	private final String target;
-    	public TypecastAs(Expression<?> x, Class<B> targetType, String target) {
-    		super(targetType, x);
-    		this.target = target;
-    	}
-    	
-    	@Override
-    	public Value toValue(ExpressionFactory factory, CriteriaQueryImpl q) {
-    		return switch (target) {
-				case "STRING": {
-					yield factory.newTypecastAsString(Expressions.toValue(e, factory, q));
-				}
-				case "INTEGER":{
-					yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Integer.class);
-				}
-				case "LONG":{
-					yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Long.class);
-				}
-				case "FLOAT":{
-					yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Float.class);
-				}
-				case "DOUBLE":{
-					yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Double.class);
-				}
-				default:
-					throw new IllegalArgumentException("Unexpected value: " + target);
-			};
-    	}
-    	
-    	@Override
-    	public StringBuilder asValue(AliasContext q) {
-    		return Expressions.asValue(q, "CAST", OPEN_BRACE, e, " AS ", target, CLOSE_BRACE);
-    	}
+        private final String target;
+
+        public TypecastAs(Expression<?> x, Class<B> targetType, String target) {
+            super(targetType, x);
+            this.target = target;
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl q) {
+            return switch (target) {
+                case "STRING": {
+                    yield factory.newTypecastAsString(Expressions.toValue(e, factory, q));
+                }
+                case "INTEGER": {
+                    yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Integer.class);
+                }
+                case "LONG": {
+                    yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Long.class);
+                }
+                case "FLOAT": {
+                    yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Float.class);
+                }
+                case "DOUBLE": {
+                    yield factory.newTypecastAsNumber(Expressions.toValue(e, factory, q), Double.class);
+                }
+                default:
+                    throw new IllegalArgumentException("Unexpected value: " + target);
+            };
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
+            return Expressions.asValue(q, "CAST", OPEN_BRACE, e, " AS ", target, CLOSE_BRACE);
+        }
     }
 
     public static class Concat extends BinaryFunctionalExpression<String> {
@@ -894,9 +900,7 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return factory.concat(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            return factory.concat(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
         }
 
         @Override
@@ -911,8 +915,8 @@ class Expressions {
 
         public Substring(Expression<String> s, Expression<Integer> from, Expression<Integer> len) {
             super(String.class, s);
-            this.from = (ExpressionImpl<Integer>)from;
-            this.len  = (ExpressionImpl<Integer>)len;
+            this.from = (ExpressionImpl<Integer>) from;
+            this.len = (ExpressionImpl<Integer>) len;
         }
 
         public Substring(Expression<String> s, Expression<Integer> from) {
@@ -920,7 +924,7 @@ class Expressions {
         }
 
         public Substring(Expression<String> s) {
-            this(s, null, (Expression<Integer>)null);
+            this(s, null, (Expression<Integer>) null);
         }
 
         public Substring(Expression<String> s, Integer from) {
@@ -933,10 +937,11 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return JPQLExpressionBuilder.convertSubstringArguments(factory,
-                Expressions.toValue(e, factory, q),
-                from == null ? null : from.toValue(factory, q),
-                len == null ? null : len.toValue(factory, q));
+            return JPQLExpressionBuilder.convertSubstringArguments(
+                    factory,
+                    Expressions.toValue(e, factory, q),
+                    from == null ? null : from.toValue(factory, q),
+                    len == null ? null : len.toValue(factory, q));
         }
 
         @Override
@@ -950,35 +955,33 @@ class Expressions {
             return Expressions.asValue(q, "SUBSTRING", OPEN_BRACE, e, COMMA, from, COMMA, len, CLOSE_BRACE);
         }
     }
-    
+
     public static class Replace extends UnaryFunctionalExpression<String> {
-    	private final ExpressionImpl<String> patt;
-    	private final ExpressionImpl<String> repl;
-    	
-    	public Replace(Expression<String> str, Expression<String> patt, Expression<String> repl) {
-    		super(String.class, str);
-    		this.patt = (ExpressionImpl<String>) patt;
-    		this.repl = (ExpressionImpl<String>) repl;
-    	}
-    	
-    	@Override
-    	public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-    		return factory.replace(
-    				Expressions.toValue(e, factory, q), 
-    				patt.toValue(factory, q), 
-    				repl.toValue(factory, q));
-    	}
-    	
-    	@Override
-    	public void acceptVisit(CriteriaExpressionVisitor visitor) {
-    		super.acceptVisit(visitor);
-    		Expressions.acceptVisit(visitor, patt, repl);
-    	}
-    	
-    	@Override
-    	public StringBuilder asValue(AliasContext q) {
+        private final ExpressionImpl<String> patt;
+        private final ExpressionImpl<String> repl;
+
+        public Replace(Expression<String> str, Expression<String> patt, Expression<String> repl) {
+            super(String.class, str);
+            this.patt = (ExpressionImpl<String>) patt;
+            this.repl = (ExpressionImpl<String>) repl;
+        }
+
+        @Override
+        public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            return factory.replace(
+                    Expressions.toValue(e, factory, q), patt.toValue(factory, q), repl.toValue(factory, q));
+        }
+
+        @Override
+        public void acceptVisit(CriteriaExpressionVisitor visitor) {
+            super.acceptVisit(visitor);
+            Expressions.acceptVisit(visitor, patt, repl);
+        }
+
+        @Override
+        public StringBuilder asValue(AliasContext q) {
             return Expressions.asValue(q, "REPLACE", OPEN_BRACE, e, COMMA, patt, COMMA, repl, CLOSE_BRACE);
-    	}
+        }
     }
 
     public static class Locate extends ExpressionImpl<Integer> {
@@ -988,14 +991,14 @@ class Expressions {
 
         public Locate(Expression<String> path, Expression<String> pattern, Expression<Integer> from) {
             super(Integer.class);
-            this.path = (ExpressionImpl<String>)path;
-            this.pattern = (ExpressionImpl<String>)pattern;
-            this.from = (ExpressionImpl<Integer>)from;
+            this.path = (ExpressionImpl<String>) path;
+            this.pattern = (ExpressionImpl<String>) pattern;
+            this.from = (ExpressionImpl<Integer>) from;
         }
 
         public Locate(Expression<String> path, Expression<String> pattern) {
             this(path, pattern, null);
-         }
+        }
 
         public Locate(Expression<String> path, String pattern) {
             this(path, new Constant<>(pattern), null);
@@ -1015,9 +1018,9 @@ class Expressions {
             Value locateFromIndex = (from == null ? null : Expressions.toValue(from, factory, q));
             Value locatePath = Expressions.toValue(pattern, factory, q);
 
-            return factory.indexOf(locateSearch,
-                locateFromIndex == null ? locatePath
-                    : factory.newArgumentList(locatePath, locateFromIndex));
+            return factory.indexOf(
+                    locateSearch,
+                    locateFromIndex == null ? locatePath : factory.newArgumentList(locatePath, locateFromIndex));
         }
 
         @Override
@@ -1066,16 +1069,20 @@ class Expressions {
             Boolean spec = null;
             if (ts != null) {
                 switch (ts) {
-                case LEADING  : spec = true;  break;
-                case TRAILING : spec = false; break;
-                case BOTH     : spec = null;  break;
+                    case LEADING:
+                        spec = true;
+                        break;
+                    case TRAILING:
+                        spec = false;
+                        break;
+                    case BOTH:
+                        spec = null;
+                        break;
                 }
             }
-            Character t = (Character)((Constant<Character>)e2).arg;
+            Character t = (Character) ((Constant<Character>) e2).arg;
             Constant<String> e2 = new Constant<>(String.class, t.toString());
-            return factory.trim(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q), spec);
+            return factory.trim(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q), spec);
         }
 
         @Override
@@ -1090,7 +1097,7 @@ class Expressions {
         }
 
         public Sum(Expression<? extends Number> x) {
-            this(x, (Expression<? extends Number>)null);
+            this(x, (Expression<? extends Number>) null);
         }
 
         public Sum(Expression<? extends Number> x, Number y) {
@@ -1103,11 +1110,9 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value= (e2 == null)
-            ?   factory.sum(Expressions.toValue(e1, factory, q))
-            :   factory.add(
-                   Expressions.toValue(e1, factory, q),
-                   Expressions.toValue(e2, factory, q));
+            Value value = (e2 == null)
+                    ? factory.sum(Expressions.toValue(e1, factory, q))
+                    : factory.add(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
@@ -1115,10 +1120,10 @@ class Expressions {
         @Override
         public StringBuilder asValue(AliasContext q) {
             return e2 == null
-               ? Expressions.asValue(q, "SUM", OPEN_BRACE, e1, CLOSE_BRACE)
-               : Expressions.asValue(q, e1, " + ", e2);
+                    ? Expressions.asValue(q, "SUM", OPEN_BRACE, e1, CLOSE_BRACE)
+                    : Expressions.asValue(q, e1, " + ", e2);
         }
-     }
+    }
 
     public static class Product<N extends Number> extends BinaryFunctionalExpression<N> {
         public Product(Expression<? extends Number> x, Expression<? extends Number> y) {
@@ -1135,9 +1140,7 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.multiply(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.multiply(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             if (numericRank(getJavaType()) >= 0) {
                 value.setImplicitType(getJavaType());
             }
@@ -1146,7 +1149,7 @@ class Expressions {
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return Expressions.asValue(q, e1, " * " ,e2);
+            return Expressions.asValue(q, e1, " * ", e2);
         }
     }
 
@@ -1165,19 +1168,16 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.subtract(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.subtract(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return Expressions.asValue(q, e1, " - " ,e2);
+            return Expressions.asValue(q, e1, " - ", e2);
         }
     }
-
 
     public static class Quotient<N extends Number> extends BinaryFunctionalExpression<N> {
         public Quotient(Expression<? extends Number> x, Expression<? extends Number> y) {
@@ -1194,35 +1194,33 @@ class Expressions {
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.divide(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.divide(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return Expressions.asValue(q, e1, "%" ,e2);
+            return Expressions.asValue(q, e1, "%", e2);
         }
     }
 
     public static class Mod extends BinaryFunctionalExpression<Integer> {
-        public  Mod(Expression<Integer> x, Expression<Integer> y) {
-            super(Integer.class, x,y);
+        public Mod(Expression<Integer> x, Expression<Integer> y) {
+            super(Integer.class, x, y);
         }
-        public  Mod(Expression<Integer> x, Integer y) {
-            this(x,new Constant<>(Integer.class, y));
+
+        public Mod(Expression<Integer> x, Integer y) {
+            this(x, new Constant<>(Integer.class, y));
         }
-        public  Mod(Integer x, Expression<Integer> y) {
-            this(new Constant<>(Integer.class, x),y);
+
+        public Mod(Integer x, Expression<Integer> y) {
+            this(new Constant<>(Integer.class, x), y);
         }
 
         @Override
         public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value = factory.mod(
-                Expressions.toValue(e1, factory, q),
-                Expressions.toValue(e2, factory, q));
+            Value value = factory.mod(Expressions.toValue(e1, factory, q), Expressions.toValue(e2, factory, q));
             value.setImplicitType(getJavaType());
             return value;
         }
@@ -1234,7 +1232,7 @@ class Expressions {
     }
 
     public static class CurrentDate extends ExpressionImpl<java.sql.Date> {
-        public  CurrentDate() {
+        public CurrentDate() {
             super(java.sql.Date.class);
         }
 
@@ -1250,7 +1248,7 @@ class Expressions {
     }
 
     public static class CurrentTime extends ExpressionImpl<java.sql.Time> {
-        public  CurrentTime() {
+        public CurrentTime() {
             super(java.sql.Time.class);
         }
 
@@ -1266,7 +1264,7 @@ class Expressions {
     }
 
     public static class CurrentTimestamp extends ExpressionImpl<java.sql.Timestamp> {
-        public  CurrentTimestamp() {
+        public CurrentTimestamp() {
             super(java.sql.Timestamp.class);
         }
 
@@ -1330,8 +1328,8 @@ class Expressions {
     }
 
     public static class Equal extends BinaryLogicalExpression {
-        public <X,Y> Equal(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> Equal(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> Equal(Expression<X> x, Object y) {
@@ -1344,7 +1342,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
@@ -1358,8 +1357,8 @@ class Expressions {
     }
 
     public static class NotEqual extends BinaryLogicalExpression {
-        public <X,Y> NotEqual(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> NotEqual(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> NotEqual(Expression<X> x, Object y) {
@@ -1372,7 +1371,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
@@ -1386,8 +1386,8 @@ class Expressions {
     }
 
     public static class GreaterThan extends BinaryLogicalExpression {
-        public <X,Y> GreaterThan(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> GreaterThan(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> GreaterThan(Expression<X> x, Object y) {
@@ -1400,7 +1400,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
@@ -1414,8 +1415,8 @@ class Expressions {
     }
 
     public static class GreaterThanEqual extends BinaryLogicalExpression {
-        public <X,Y> GreaterThanEqual(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> GreaterThanEqual(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> GreaterThanEqual(Expression<X> x, Object y) {
@@ -1428,7 +1429,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
@@ -1442,8 +1444,8 @@ class Expressions {
     }
 
     public static class LessThan extends BinaryLogicalExpression {
-        public <X,Y> LessThan(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> LessThan(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> LessThan(Expression<X> x, Object y) {
@@ -1456,7 +1458,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
@@ -1470,8 +1473,8 @@ class Expressions {
     }
 
     public static class LessThanEqual extends BinaryLogicalExpression {
-        public <X,Y> LessThanEqual(Expression<X> x, Expression<Y> y) {
-            super(x,y);
+        public <X, Y> LessThanEqual(Expression<X> x, Expression<Y> y) {
+            super(x, y);
         }
 
         public <X> LessThanEqual(Expression<X> x, Object y) {
@@ -1484,13 +1487,13 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val1 = Expressions.toValue(e1, factory, q);
             Value val2 = Expressions.toValue(e2, factory, q);
             Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
             return factory.lessThanEqual(val1, val2);
         }
-
 
         @Override
         public StringBuilder asValue(AliasContext q) {
@@ -1504,10 +1507,10 @@ class Expressions {
         private final ExpressionImpl<? extends Y> v2;
 
         public Between(Expression<? extends Y> v, Expression<? extends Y> x, Expression<? extends Y> y) {
-            super(new GreaterThanEqual(v,x), new LessThanEqual(v,y));
-            e = (ExpressionImpl<? extends Y>)v;
-            v1 = (ExpressionImpl<? extends Y>)x;
-            v2 = (ExpressionImpl<? extends Y>)y;
+            super(new GreaterThanEqual(v, x), new LessThanEqual(v, y));
+            e = (ExpressionImpl<? extends Y>) v;
+            v1 = (ExpressionImpl<? extends Y>) x;
+            v2 = (ExpressionImpl<? extends Y>) y;
         }
 
         public Between(Expression<? extends Y> v, Y x, Y y) {
@@ -1522,13 +1525,14 @@ class Expressions {
 
     public static class Constant<X> extends ExpressionImpl<X> {
         public final Object arg;
+
         public Constant(Class<X> t, X x) {
             super(t);
             this.arg = x;
         }
 
         public Constant(X x) {
-            this(x == null ? null : (Class<X>)x.getClass(), x);
+            this(x == null ? null : (Class<X>) x.getClass(), x);
         }
 
         @Override
@@ -1536,7 +1540,7 @@ class Expressions {
             Object value = arg;
             Class<?> literalClass = getJavaType();
             if (arg instanceof ParameterExpressionImpl) {
-                return ((ParameterExpressionImpl)arg).toValue(factory, q);
+                return ((ParameterExpressionImpl) arg).toValue(factory, q);
             }
             int literalType = Literal.TYPE_UNKNOWN;
             if (Number.class.isAssignableFrom(literalClass)) {
@@ -1550,10 +1554,10 @@ class Expressions {
             } else if (Class.class.isAssignableFrom(literalClass)) {
                 literalType = Literal.TYPE_CLASS;
                 Literal lit = factory.newTypeLiteral(value, Literal.TYPE_CLASS);
-                ClassMetaData can = ((Types.Entity<X>)q.getRoot().getModel()).meta;
+                ClassMetaData can = ((Types.Entity<X>) q.getRoot().getModel()).meta;
                 Class<?> candidate = can.getDescribedType();
-                if (candidate.isAssignableFrom((Class)value)) {
-                   lit.setMetaData(q.getMetamodel().getRepository().getMetaData((Class<?>)value, null, true));
+                if (candidate.isAssignableFrom((Class) value)) {
+                    lit.setMetaData(q.getMetamodel().getRepository().getMetaData((Class<?>) value, null, true));
                 } else {
                     lit.setMetaData(can);
                 }
@@ -1566,16 +1570,17 @@ class Expressions {
 
         @Override
         public void acceptVisit(CriteriaExpressionVisitor visitor) {
-            Expressions.acceptVisit(visitor, this, arg instanceof Expression ? ((Expression)arg) : null);
+            Expressions.acceptVisit(visitor, this, arg instanceof Expression ? ((Expression) arg) : null);
         }
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            if (arg == null)
+            if (arg == null) {
                 return new StringBuilder("NULL");
+            }
             Class<?> literalClass = getJavaType();
             if (arg instanceof ParameterExpressionImpl) {
-                return ((ParameterExpressionImpl<?>)arg).asValue(q);
+                return ((ParameterExpressionImpl<?>) arg).asValue(q);
             } else if (Number.class.isAssignableFrom(literalClass)) {
                 return new StringBuilder(arg.toString());
             } else if (Boolean.class.isAssignableFrom(literalClass)) {
@@ -1585,7 +1590,7 @@ class Expressions {
             } else if (Enum.class.isAssignableFrom(literalClass)) {
                 return new StringBuilder(arg.toString());
             } else if (Class.class.isAssignableFrom(literalClass)) {
-                return new StringBuilder(((Class)arg).getSimpleName());
+                return new StringBuilder(((Class) arg).getSimpleName());
             } else if (Collection.class.isAssignableFrom(literalClass)) {
                 return new StringBuilder(arg.toString());
             }
@@ -1595,9 +1600,10 @@ class Expressions {
 
     public static class IsEmpty extends PredicateImpl {
         final ExpressionImpl<?> collection;
+
         public IsEmpty(Expression<?> collection) {
             super();
-            this.collection = (ExpressionImpl<?>)collection;
+            this.collection = (ExpressionImpl<?>) collection;
         }
 
         @Override
@@ -1611,7 +1617,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val = Expressions.toValue(collection, factory, q);
             return factory.isEmpty(val);
         }
@@ -1630,9 +1637,10 @@ class Expressions {
 
     public static class IsNotEmpty extends PredicateImpl {
         final ExpressionImpl<?> collection;
+
         public IsNotEmpty(Expression<?> collection) {
             super();
-            this.collection = (ExpressionImpl<?>)collection;
+            this.collection = (ExpressionImpl<?>) collection;
         }
 
         @Override
@@ -1646,7 +1654,8 @@ class Expressions {
         }
 
         @Override
-        org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q){
+        org.apache.openjpa.kernel.exps.Expression toKernelExpression(
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value val = Expressions.toValue(collection, factory, q);
             // factory.isNotEmpty() not used to match JPQL
             return factory.not(factory.isEmpty(val));
@@ -1664,16 +1673,15 @@ class Expressions {
         }
     }
 
-
     public static class Index extends UnaryFunctionalExpression<Integer> {
-        public Index(Joins.List<?,?> e) {
+        public Index(Joins.List<?, ?> e) {
             super(Integer.class, e);
         }
 
         @Override
         public org.apache.openjpa.kernel.exps.Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value v = Expressions.toValue(e, factory, q);
-            ClassMetaData meta = ((PathImpl<?,?>)e)._member.fmd.getElement().getTypeMetaData();
+            ClassMetaData meta = ((PathImpl<?, ?>) e)._member.fmd.getElement().getTypeMetaData();
             v.setMetaData(meta);
             return factory.index(v);
         }
@@ -1690,8 +1698,8 @@ class Expressions {
 
         public IsMember(Expression<E> element, Expression<?> collection) {
             super();
-            this.element = (ExpressionImpl<E>)element;
-            this.collection = (ExpressionImpl<?>)collection;
+            this.element = (ExpressionImpl<E>) element;
+            this.collection = (ExpressionImpl<?>) collection;
         }
 
         public IsMember(E element, Expression<?> collection) {
@@ -1700,10 +1708,9 @@ class Expressions {
 
         @Override
         public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             org.apache.openjpa.kernel.exps.Expression contains = factory.contains(
-                Expressions.toValue(collection, factory, q),
-                Expressions.toValue(element, factory, q));
+                    Expressions.toValue(collection, factory, q), Expressions.toValue(element, factory, q));
             return contains;
         }
 
@@ -1720,7 +1727,7 @@ class Expressions {
     }
 
     public static class Like extends PredicateImpl {
-        public static final String MATCH_MULTICHAR  = "%";
+        public static final String MATCH_MULTICHAR = "%";
         public static final String MATCH_SINGLECHAR = "_";
 
         final ExpressionImpl<String> str;
@@ -1729,9 +1736,9 @@ class Expressions {
 
         public Like(Expression<String> x, Expression<String> pattern, Expression<Character> escapeChar) {
             super();
-            this.str = (ExpressionImpl<String>)x;
-            this.pattern = (ExpressionImpl<String>)pattern;
-            this.escapeChar = (ExpressionImpl<Character>)escapeChar;
+            this.str = (ExpressionImpl<String>) x;
+            this.pattern = (ExpressionImpl<String>) pattern;
+            this.escapeChar = (ExpressionImpl<Character>) escapeChar;
         }
 
         public Like(Expression<String> x, Expression<String> pat, char esc) {
@@ -1746,26 +1753,27 @@ class Expressions {
             this(x, new Constant<>(pattern), null);
         }
 
-        public Like(Expression<String> x, String pat,
-            Expression<Character> esc) {
+        public Like(Expression<String> x, String pat, Expression<Character> esc) {
             this(x, new Constant<>(pat), esc);
         }
 
-        public Like(Expression<String> x, String pat,  Character esc) {
+        public Like(Expression<String> x, String pat, Character esc) {
             this(x, new Constant<>(pat), new Constant<>(esc));
         }
 
         @Override
         public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            String escapeStr = escapeChar == null ? null :
-                ((Character)((Literal)Expressions.toValue(
-                    escapeChar, factory, q)).getValue()).toString();
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            String escapeStr = escapeChar == null
+                    ? null
+                    : ((Character) ((Literal) Expressions.toValue(escapeChar, factory, q)).getValue()).toString();
 
             return factory.matches(
-                Expressions.toValue(str, factory, q),
-                Expressions.toValue(pattern, factory, q),
-                MATCH_SINGLECHAR, MATCH_MULTICHAR, escapeStr);
+                    Expressions.toValue(str, factory, q),
+                    Expressions.toValue(pattern, factory, q),
+                    MATCH_SINGLECHAR,
+                    MATCH_MULTICHAR,
+                    escapeStr);
         }
 
         @Override
@@ -1811,8 +1819,9 @@ class Expressions {
         public org.apache.openjpa.kernel.exps.Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             Value[] vs = new Value[values.size()];
             int i = 0;
-            for (Expression<?> e : values)
-                vs[i++] = Expressions.toValue((ExpressionImpl<?>)e, factory, q);
+            for (Expression<?> e : values) {
+                vs[i++] = Expressions.toValue((ExpressionImpl<?>) e, factory, q);
+            }
             return factory.coalesceExpression(vs);
         }
 
@@ -1823,8 +1832,13 @@ class Expressions {
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return Expressions.asValue(q, "COALESCE", OPEN_BRACE, Expressions.asValue(q, values == null
-                    ? null : values.toArray(new Expression<?>[values.size()]), COMMA), CLOSE_BRACE);
+            return Expressions.asValue(
+                    q,
+                    "COALESCE",
+                    OPEN_BRACE,
+                    Expressions.asValue(
+                            q, values == null ? null : values.toArray(new Expression<?>[values.size()]), COMMA),
+                    CLOSE_BRACE);
         }
     }
 
@@ -1833,7 +1847,7 @@ class Expressions {
         private final Expression<?> val2;
 
         public Nullif(Expression<T> x, Expression<?> y) {
-            super((Class<T>)x.getJavaType());
+            super((Class<T>) x.getJavaType());
             val1 = x;
             val2 = y;
         }
@@ -1844,8 +1858,8 @@ class Expressions {
 
         @Override
         public org.apache.openjpa.kernel.exps.Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value value1 = Expressions.toValue((ExpressionImpl<?>)val1, factory, q);
-            Value value2 = Expressions.toValue((ExpressionImpl<?>)val2, factory, q);
+            Value value1 = Expressions.toValue((ExpressionImpl<?>) val1, factory, q);
+            Value value2 = Expressions.toValue((ExpressionImpl<?>) val2, factory, q);
             return factory.nullIfExpression(value1, value2);
         }
 
@@ -1862,6 +1876,7 @@ class Expressions {
 
     public static class IsNull extends PredicateImpl {
         final ExpressionImpl<?> e;
+
         public IsNull(ExpressionImpl<?> e) {
             super();
             this.e = e;
@@ -1874,10 +1889,8 @@ class Expressions {
 
         @Override
         org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return factory.equal(
-                Expressions.toValue(e, factory, q),
-                factory.getNull());
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            return factory.equal(Expressions.toValue(e, factory, q), factory.getNull());
         }
 
         @Override
@@ -1894,6 +1907,7 @@ class Expressions {
 
     public static class IsNotNull extends PredicateImpl {
         final ExpressionImpl<?> e;
+
         public IsNotNull(ExpressionImpl<?> e) {
             super();
             this.e = e;
@@ -1906,10 +1920,8 @@ class Expressions {
 
         @Override
         org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            return factory.notEqual(
-                Expressions.toValue(e, factory, q),
-                factory.getNull());
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            return factory.notEqual(Expressions.toValue(e, factory, q), factory.getNull());
         }
 
         @Override
@@ -1924,12 +1936,12 @@ class Expressions {
         }
     }
 
-
     public static class In<T> extends PredicateImpl implements CriteriaBuilder.In<T> {
         final ExpressionImpl<T> e;
+
         public In(Expression<?> e) {
             super(BooleanOperator.AND);
-            this.e = (ExpressionImpl<T>)e;
+            this.e = (ExpressionImpl<T>) e;
         }
 
         @Override
@@ -1939,13 +1951,13 @@ class Expressions {
 
         @Override
         public In<T> value(T value) {
-            add(new Expressions.Equal(e,value));
+            add(new Expressions.Equal(e, value));
             return this;
         }
 
         @Override
         public In<T> value(Expression<? extends T> value) {
-            add(new Expressions.Equal(e,value));
+            add(new Expressions.Equal(e, value));
             return this;
         }
 
@@ -1961,10 +1973,10 @@ class Expressions {
 
         @Override
         org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             org.apache.openjpa.kernel.exps.Expression inExpr = null;
             if (_exps.size() == 1) {
-                Expressions.Equal e = (Expressions.Equal)_exps.get(0);
+                Expressions.Equal e = (Expressions.Equal) _exps.get(0);
                 ExpressionImpl<?> e2 = e.e2;
                 ExpressionImpl<?> e1 = e.e1;
 
@@ -1972,13 +1984,19 @@ class Expressions {
                 Class<?> e2JavaType = e2.getJavaType();
 
                 // array and Collection
-                if (e2 instanceof BindableParameter bp && ((BindableParameter) e2).value() != null &&
-                    ((e2JavaType.isArray() && e2JavaType.getComponentType().equals(e1JavaType))
-                    || (e2JavaType instanceof Class ||
-                        (ParameterizedType.class.isInstance(e2JavaType)
-                            && ParameterizedType.class.cast(e2JavaType).getActualTypeArguments().length > 0
-                            && e1JavaType.equals(ParameterizedType.class.cast(e2JavaType).getActualTypeArguments()[0]))
-                       ))) {
+                if (e2 instanceof BindableParameter bp
+                        && ((BindableParameter) e2).value() != null
+                        && ((e2JavaType.isArray()
+                                        && e2JavaType.getComponentType().equals(e1JavaType))
+                                || (e2JavaType instanceof Class
+                                        || (ParameterizedType.class.isInstance(e2JavaType)
+                                                && ParameterizedType.class
+                                                                .cast(e2JavaType)
+                                                                .getActualTypeArguments()
+                                                                .length
+                                                        > 0
+                                                && e1JavaType.equals(ParameterizedType.class.cast(e2JavaType)
+                                                        .getActualTypeArguments()[0]))))) {
                     final Object value = bp.value();
 
                     _exps.clear();
@@ -2002,11 +2020,11 @@ class Expressions {
                         Expressions.setImplicitTypes(val1, val2, e1.getJavaType(), q);
                         inExpr = factory.contains(val2, val1);
                         return isNegated() ? factory.not(inExpr) : inExpr;
-                    } else if (((Literal)val2).getParseType() == Literal.TYPE_COLLECTION) {
-                        Collection coll = (Collection)((Literal)val2).getValue();
+                    } else if (((Literal) val2).getParseType() == Literal.TYPE_COLLECTION) {
+                        Collection coll = (Collection) ((Literal) val2).getValue();
                         _exps.clear();
                         for (Object v : coll) {
-                            add(new Expressions.Equal(e1,v));
+                            add(new Expressions.Equal(e1, v));
                         }
                     }
                 }
@@ -2025,8 +2043,7 @@ class Expressions {
             } else {
                 ExpressionImpl<?> e1x = (ExpressionImpl<?>) _exps.get(0);
                 ExpressionImpl<?> e2x = (ExpressionImpl<?>) _exps.get(1);
-                inExpr = factory.or(e1x.toKernelExpression(factory, q),
-                    e2x.toKernelExpression(factory, q));
+                inExpr = factory.or(e1x.toKernelExpression(factory, q), e2x.toKernelExpression(factory, q));
                 for (int i = 2; i < _exps.size(); i++) {
                     PredicateImpl p = (PredicateImpl) _exps.get(i);
                     inExpr = factory.or(inExpr, p.toKernelExpression(factory, q));
@@ -2050,7 +2067,7 @@ class Expressions {
         public StringBuilder asValue(AliasContext q) {
             StringBuilder buffer = Expressions.asValue(q, e, " IN ", OPEN_BRACE);
             for (int i = 0; i < _exps.size(); i++) {
-                buffer.append(((Equal)_exps.get(i)).e2.asValue(q)).append(i+1 == _exps.size() ? CLOSE_BRACE : COMMA);
+                buffer.append(((Equal) _exps.get(i)).e2.asValue(q)).append(i + 1 == _exps.size() ? CLOSE_BRACE : COMMA);
             }
             return buffer;
         }
@@ -2105,12 +2122,12 @@ class Expressions {
             org.apache.openjpa.kernel.exps.Expression[] exps = new org.apache.openjpa.kernel.exps.Expression[size];
             for (int i = 0; i < size; i++) {
                 org.apache.openjpa.kernel.exps.Expression expr =
-                    ((ExpressionImpl<?>)whens.get(i)).toKernelExpression(factory, q);
-                Value action = Expressions.toValue((ExpressionImpl<?>)thens.get(i), factory, q);
+                        ((ExpressionImpl<?>) whens.get(i)).toKernelExpression(factory, q);
+                Value action = Expressions.toValue((ExpressionImpl<?>) thens.get(i), factory, q);
                 exps[i] = factory.whenCondition(expr, action);
             }
 
-            Value other = Expressions.toValue((ExpressionImpl<?>)otherwise, factory, q);
+            Value other = Expressions.toValue((ExpressionImpl<?>) otherwise, factory, q);
             return factory.generalCaseExpression(exps, other);
         }
 
@@ -2137,7 +2154,7 @@ class Expressions {
         }
     }
 
-    public static class SimpleCase<C, R> extends ExpressionImpl<R> implements CriteriaBuilder.SimpleCase<C,R> {
+    public static class SimpleCase<C, R> extends ExpressionImpl<R> implements CriteriaBuilder.SimpleCase<C, R> {
         private final List<Expression<? extends R>> thens = new ArrayList<>();
         private final List<Expression<C>> whens = new ArrayList<>();
         private Expression<? extends R> otherwise;
@@ -2168,7 +2185,7 @@ class Expressions {
             return caseOperand;
         }
 
-        public SimpleCase<C,R> when(Expression<? extends C> when, Expression<? extends R> then) {
+        public SimpleCase<C, R> when(Expression<? extends C> when, Expression<? extends R> then) {
             whens.add((Expression<C>) when);
             thens.add(then);
             return this;
@@ -2182,38 +2199,38 @@ class Expressions {
         }
 
         @Override
-        public SimpleCase<C,R> when(C when, Expression<? extends R> then) {
+        public SimpleCase<C, R> when(C when, Expression<? extends R> then) {
             return when(new Constant<>(when), then);
         }
 
         @Override
-        public SimpleCase<C,R> when(C when, R then) {
+        public SimpleCase<C, R> when(C when, R then) {
             return when(when, new Expressions.Constant<>(then));
         }
 
         @Override
-        public SimpleCase<C,R> otherwise(Expression<? extends R> otherwise) {
+        public SimpleCase<C, R> otherwise(Expression<? extends R> otherwise) {
             this.otherwise = otherwise;
             return this;
         }
 
         @Override
-        public SimpleCase<C,R> otherwise(R otherwise) {
+        public SimpleCase<C, R> otherwise(R otherwise) {
             return otherwise(new Expressions.Constant<>(otherwise));
         }
 
         @Override
         public org.apache.openjpa.kernel.exps.Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            Value caseOperandExpr = Expressions.toValue((ExpressionImpl<?>)caseOperand, factory, q);
+            Value caseOperandExpr = Expressions.toValue((ExpressionImpl<?>) caseOperand, factory, q);
             int size = whens.size();
             org.apache.openjpa.kernel.exps.Expression[] exps = new org.apache.openjpa.kernel.exps.Expression[size];
             for (int i = 0; i < size; i++) {
-                Value when = Expressions.toValue((ExpressionImpl<C>)whens.get(i), factory, q);
-                Value action = Expressions.toValue((ExpressionImpl<?>)thens.get(i), factory, q);
+                Value when = Expressions.toValue((ExpressionImpl<C>) whens.get(i), factory, q);
+                Value action = Expressions.toValue((ExpressionImpl<?>) thens.get(i), factory, q);
                 exps[i] = factory.whenScalar(when, action);
             }
 
-            Value other = Expressions.toValue((ExpressionImpl<?>)otherwise, factory, q);
+            Value other = Expressions.toValue((ExpressionImpl<?>) otherwise, factory, q);
             return factory.simpleCaseExpression(caseOperandExpr, exps, other);
         }
 
@@ -2289,12 +2306,12 @@ class Expressions {
         }
     }
 
-    public static abstract class SubqueryPredicate<X> extends PredicateImpl {
+    public abstract static class SubqueryPredicate<X> extends PredicateImpl {
         final SubqueryImpl<X> e;
 
         public SubqueryPredicate(Subquery<X> x) {
             super();
-            e = (SubqueryImpl<X>)x;
+            e = (SubqueryImpl<X>) x;
         }
 
         @Override
@@ -2303,12 +2320,12 @@ class Expressions {
         }
     }
 
-    public static abstract class SubqueryExpression<X> extends ExpressionImpl<X> {
+    public abstract static class SubqueryExpression<X> extends ExpressionImpl<X> {
         final SubqueryImpl<X> e;
 
         public SubqueryExpression(Subquery<X> x) {
-            super((Class<X>)x.getJavaType());
-            e = (SubqueryImpl<X>)x;
+            super((Class<X>) x.getJavaType());
+            e = (SubqueryImpl<X>) x;
         }
 
         @Override
@@ -2324,9 +2341,8 @@ class Expressions {
 
         @Override
         org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-            org.apache.openjpa.kernel.exps.Expression exists =
-                factory.isNotEmpty(Expressions.toValue(e, factory, q));
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+            org.apache.openjpa.kernel.exps.Expression exists = factory.isNotEmpty(Expressions.toValue(e, factory, q));
             return exists;
         }
 
@@ -2370,14 +2386,15 @@ class Expressions {
 
     public static class Not extends PredicateImpl {
         protected final ExpressionImpl<Boolean> e;
+
         public Not(Expression<Boolean> ne) {
             super();
-            e = (ExpressionImpl<Boolean>)ne;
+            e = (ExpressionImpl<Boolean>) ne;
         }
 
         @Override
         public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-          ExpressionFactory factory, CriteriaQueryImpl<?> q) {
+                ExpressionFactory factory, CriteriaQueryImpl<?> q) {
             return factory.not(q.toRestrictedExpression(factory, e));
         }
 
@@ -2394,6 +2411,7 @@ class Expressions {
 
     public static class CastAs<Y> extends ExpressionImpl<Y> {
         protected final ExpressionImpl<?> actual;
+
         public CastAs(Class<Y> cast, ExpressionImpl<?> actual) {
             super(cast);
             this.actual = actual;
@@ -2424,6 +2442,7 @@ class Expressions {
      */
     public static class ListArgument<T> extends ExpressionImpl<T> {
         private final ExpressionImpl<?>[] _args;
+
         public ListArgument(Class<T> cls, ExpressionImpl<?>... args) {
             super(cls);
             _args = args;

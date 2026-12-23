@@ -29,8 +29,7 @@ public class UnenhancedDID1DependentId implements Serializable {
     String name;
     long emp;
 
-    public UnenhancedDID1DependentId() {
-    }
+    public UnenhancedDID1DependentId() {}
 
     public UnenhancedDID1DependentId(String name, long emp) {
         this.name = name;

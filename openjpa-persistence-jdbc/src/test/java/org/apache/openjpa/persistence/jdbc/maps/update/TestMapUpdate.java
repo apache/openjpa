@@ -38,57 +38,55 @@ import org.junit.jupiter.api.Test;
 class TestMapUpdate extends SQLListenerTestCase {
 
     private MultilingualString entity1;
-	private OpenJPAEntityManagerSPI em;
+    private OpenJPAEntityManagerSPI em;
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            MultilingualString.class,
-            LocalizedString.class);
+        super.setUp(CLEAR_TABLES, MultilingualString.class, LocalizedString.class);
         createObj(emf);
         em = emf.createEntityManager();
     }
 
     @Test
     void updateMapKey() throws Exception {
-    	em.getTransaction().begin();
+        em.getTransaction().begin();
 
-    	MultilingualString ms = em.find(MultilingualString.class, entity1.getId());
-    	assertNotNull(ms);
+        MultilingualString ms = em.find(MultilingualString.class, entity1.getId());
+        assertNotNull(ms);
 
-    	// Overwrite an existing map entry.
-    	// The key is now dirty, and OpenJPA will generate an SQL UPDATE.
-    	ms.setText("en", "Good evening");
-    	em.getTransaction().commit();
-    	em.clear();
+        // Overwrite an existing map entry.
+        // The key is now dirty, and OpenJPA will generate an SQL UPDATE.
+        ms.setText("en", "Good evening");
+        em.getTransaction().commit();
+        em.clear();
 
-    	em.getTransaction().begin();
-    	ms = em.find(MultilingualString.class, entity1.getId());
-    	assertEquals("Good evening", ms.getText("en"));
-    	em.getTransaction().commit();
-    	em.close();
+        em.getTransaction().begin();
+        ms = em.find(MultilingualString.class, entity1.getId());
+        assertEquals("Good evening", ms.getText("en"));
+        em.getTransaction().commit();
+        em.close();
     }
 
     @Test
     void updateMapValue() throws Exception {
-    	em.getTransaction().begin();
+        em.getTransaction().begin();
 
-    	MultilingualString ms = em.find(MultilingualString.class, entity1.getId());
-    	assertNotNull(ms);
+        MultilingualString ms = em.find(MultilingualString.class, entity1.getId());
+        assertNotNull(ms);
 
-    	// Change an existing map value. This makes the map dirty,
-    	// but OpenJPA does not recognize it. No SQL UPDATE is generated.
-    	ms.getMap().get("en").setString("Good evening");
-    	em.getTransaction().commit();
-    	em.clear();
+        // Change an existing map value. This makes the map dirty,
+        // but OpenJPA does not recognize it. No SQL UPDATE is generated.
+        ms.getMap().get("en").setString("Good evening");
+        em.getTransaction().commit();
+        em.clear();
 
-    	em.getTransaction().begin();
-    	ms = em.find(MultilingualString.class, entity1.getId());
+        em.getTransaction().begin();
+        ms = em.find(MultilingualString.class, entity1.getId());
 
-    	// This assertion fails, the entity still has the old value.
-    	assertEquals("Good evening", ms.getText("en"));
-    	em.getTransaction().commit();
-    	em.close();
+        // This assertion fails, the entity still has the old value.
+        assertEquals("Good evening", ms.getText("en"));
+        em.getTransaction().commit();
+        em.close();
     }
 
     private void createObj(EntityManagerFactory emf) {
@@ -105,4 +103,3 @@ class TestMapUpdate extends SQLListenerTestCase {
         em.close();
     }
 }
-

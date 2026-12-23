@@ -50,10 +50,8 @@ class TestDetachXML extends AbstractPersistenceTestCase {
     @Test
     void detach() throws Exception {
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("DetachXMLPU",
-                "org/apache/openjpa/persistence/detach/" +
-                "detach-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "DetachXMLPU", "org/apache/openjpa/persistence/detach/" + "detach-persistence.xml");
 
         try {
             verifyCascadeDetach(emf, true);
@@ -70,10 +68,8 @@ class TestDetachXML extends AbstractPersistenceTestCase {
     @Test
     void noDetach() throws Exception {
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("NoDetachXMLPU",
-                "org/apache/openjpa/persistence/detach/" +
-                "detach-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoDetachXMLPU", "org/apache/openjpa/persistence/detach/" + "detach-persistence.xml");
 
         try {
             verifyCascadeDetach(emf, false);
@@ -89,10 +85,8 @@ class TestDetachXML extends AbstractPersistenceTestCase {
     @Test
     void allDetach() throws Exception {
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("DetachAllXMLPU",
-                "org/apache/openjpa/persistence/detach/" +
-                "detach-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "DetachAllXMLPU", "org/apache/openjpa/persistence/detach/" + "detach-persistence.xml");
 
         try {
             verifyCascadeDetach(emf, true);
@@ -112,7 +106,7 @@ class TestDetachXML extends AbstractPersistenceTestCase {
         for (int i = 0; i < size; i++) {
             Object entity = data.get(i);
             em.detach(entity);
-            for (int j = 0; j < size; j++ ) {
+            for (int j = 0; j < size; j++) {
                 if (j == i) {
                     // Base entity should always be detached
                     assertFalse(em.contains(entity));
@@ -124,7 +118,6 @@ class TestDetachXML extends AbstractPersistenceTestCase {
             // Populate new data
             data = createData(em);
         }
-
     }
 
     private List<Object> createData(EntityManager em) {
@@ -186,16 +179,15 @@ class TestDetachXML extends AbstractPersistenceTestCase {
         return data;
     }
 
-
     /**
      * Closes a specific entity manager factory and cleans up
      * associated tables.
      */
-    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1)
-      throws Exception {
+    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1) throws Exception {
 
-        if (emf1 == null)
+        if (emf1 == null) {
             return;
+        }
 
         try {
             clear(emf1);
@@ -203,5 +195,4 @@ class TestDetachXML extends AbstractPersistenceTestCase {
             closeEMF(emf1);
         }
     }
-
 }

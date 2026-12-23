@@ -35,14 +35,14 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
 @Entity
 @IdClass(CM.CMId.class)
-@Table(name="CM4_REL")
+@Table(name = "CM4_REL")
 public class CM {
 
-	@Id
-	@Column(length = 64)
+    @Id
+    @Column(length = 64)
     private String cmId;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.LAZY, mappedBy="cm")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "cm")
     private Set<C> cs = new HashSet<>();
 
     @ManyToOne
@@ -50,8 +50,7 @@ public class CM {
     @Id
     private E e;
 
-    public CM() {
-    }
+    public CM() {}
 
     public String getCmId() {
         return cmId;
@@ -61,62 +60,66 @@ public class CM {
         this.cmId = cmId;
     }
 
-	public Set<C> getCs() {
-		return cs;
-	}
+    public Set<C> getCs() {
+        return cs;
+    }
 
-	public void setCs(Set<C> cs) {
-		this.cs = cs;
-	}
+    public void setCs(Set<C> cs) {
+        this.cs = cs;
+    }
 
-	public void addC(C c){
-		cs.add(c);
-		c.setCm(this);
-	}
+    public void addC(C c) {
+        cs.add(c);
+        c.setCm(this);
+    }
 
-	public E getE() {
-		return e;
-	}
+    public E getE() {
+        return e;
+    }
 
-	public void setE(E e) {
-		this.e = e;
-	}
+    public void setE(E e) {
+        this.e = e;
+    }
 
-	public static class CMId{
-		private String cmId;
-		private String e;
+    public static class CMId {
+        private String cmId;
+        private String e;
 
-		public String getCmId() {
-			return cmId;
-		}
-		public void setCmId(String id) {
-			cmId = id;
-		}
+        public String getCmId() {
+            return cmId;
+        }
 
-		public String getE() {
-			return e;
-		}
-		public void setE(String e) {
-			this.e = e;
-		}
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null && ! (obj instanceof CMId))
-				return false;
-			CMId id = (CMId) obj;
-			return ( this.getCmId() == id.getCmId() ||
-                (this.getCmId() != null && this.getCmId().equals(id.getCmId())))
-                && ( this.getE() == id.getE() || (this.getE() != null &&
-                this.getE().equals(id.getE())));
-		}
+        public void setCmId(String id) {
+            cmId = id;
+        }
 
-		@Override
-		public int hashCode() {
-            return (this.getCmId() != null? this.getCmId().hashCode():0)
-                    ^ (this.getE()!= null ? this.getE().hashCode():0);
-		}
-	}
+        public String getE() {
+            return e;
+        }
 
+        public void setE(String e) {
+            this.e = e;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null && !(obj instanceof CMId)) {
+                return false;
+            }
+            CMId id = (CMId) obj;
+            return (this.getCmId() == id.getCmId()
+                            || (this.getCmId() != null && this.getCmId().equals(id.getCmId())))
+                    && (this.getE() == id.getE()
+                            || (this.getE() != null && this.getE().equals(id.getE())));
+        }
+
+        @Override
+        public int hashCode() {
+            return (this.getCmId() != null ? this.getCmId().hashCode() : 0)
+                    ^ (this.getE() != null ? this.getE().hashCode() : 0);
+        }
+    }
 }

@@ -27,7 +27,6 @@
  */
 package org.apache.openjpa.persistence.query;
 
-
 import java.util.List;
 
 import org.apache.openjpa.DynamicEnhancementTest;
@@ -63,7 +62,7 @@ public class TestComplexQueries extends BaseQueryTest {
 
     public void complexQuery(int size, Object ob, String filter, Class c) {
 
-//        PersistenceManager pm = getPM();
+        //        PersistenceManager pm = getPM();
         Broker broker = getBrokerFactory().newBroker();
         broker.setIgnoreChanges(false);
         broker.begin();
@@ -75,12 +74,10 @@ public class TestComplexQueries extends BaseQueryTest {
 
         broker.begin();
         // test against database
-        //OpenJPAQuery q = pm.createQuery("SELECT o FROM " +
-        //c.getSimpleName() + "o WHERE o." + filter);
-        String qstrng =
-            "SELECT o FROM " + c.getSimpleName() + " o WHERE o." + filter;
-        assertSize(size,
-            (List) broker.newQuery(JPQLParser.LANG_JPQL, c, qstrng).execute());
+        // OpenJPAQuery q = pm.createQuery("SELECT o FROM " +
+        // c.getSimpleName() + "o WHERE o." + filter);
+        String qstrng = "SELECT o FROM " + c.getSimpleName() + " o WHERE o." + filter;
+        assertSize(size, (List) broker.newQuery(JPQLParser.LANG_JPQL, c, qstrng).execute());
 
         broker.commit();
         broker.close();
@@ -88,8 +85,7 @@ public class TestComplexQueries extends BaseQueryTest {
         broker = getBrokerFactory().newBroker();
         broker.begin();
         // test again against a new PM, for good measure
-        assertSize(size,
-            (List) broker.newQuery(JPQLParser.LANG_JPQL, c, qstrng).execute());
+        assertSize(size, (List) broker.newQuery(JPQLParser.LANG_JPQL, c, qstrng).execute());
         broker.rollback();
 
         broker.close();
@@ -97,188 +93,447 @@ public class TestComplexQueries extends BaseQueryTest {
 
     @Test
     void complex1() {
-        complexQuery(1,
-            new ComplexA("test", 0, null, null),
-            "stringA = \'test\'",
-            ComplexA.class);
+        complexQuery(1, new ComplexA("test", 0, null, null), "stringA = \'test\'", ComplexA.class);
     }
 
     @Test
     void complex2() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "stringG = \'testg\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "stringG = \'testg\'",
+                ComplexG.class);
     }
 
     @Test
     void complex3() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'",
+                ComplexG.class);
     }
 
     @Test
     void complex4() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'" + " AND o.f.e.d.c.b.stringB = \'testb\'",
+                ComplexG.class);
     }
 
     @Test
     void complex5() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'"
-                + " AND o.f.e.d.c.stringC = \'testc\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'"
+                        + " AND o.f.e.d.c.b.stringB = \'testb\'"
+                        + " AND o.f.e.d.c.stringC = \'testc\'",
+                ComplexG.class);
     }
 
     @Test
     void complex6() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'"
-                + " AND o.f.e.d.c.stringC = \'testc\'"
-                + " AND o.f.e.d.stringD = \'testd\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'"
+                        + " AND o.f.e.d.c.b.stringB = \'testb\'"
+                        + " AND o.f.e.d.c.stringC = \'testc\'"
+                        + " AND o.f.e.d.stringD = \'testd\'",
+                ComplexG.class);
     }
 
     @Test
     void complex7() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'"
-                + " AND o.f.e.d.c.stringC = \'testc\'"
-                + " AND o.f.e.d.stringD = \'testd\'"
-                + " AND o.f.e.stringE = \'teste\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'"
+                        + " AND o.f.e.d.c.b.stringB = \'testb\'"
+                        + " AND o.f.e.d.c.stringC = \'testc\'"
+                        + " AND o.f.e.d.stringD = \'testd\'"
+                        + " AND o.f.e.stringE = \'teste\'",
+                ComplexG.class);
     }
 
     @Test
     void complex8() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'"
-                + " AND o.f.e.d.c.stringC = \'testc\'"
-                + " AND o.f.e.d.stringD = \'testd\'"
-                + " AND o.f.e.stringE = \'teste\'"
-                + " AND o.f.stringF = \'testf\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'"
+                        + " AND o.f.e.d.c.b.stringB = \'testb\'"
+                        + " AND o.f.e.d.c.stringC = \'testc\'"
+                        + " AND o.f.e.d.stringD = \'testd\'"
+                        + " AND o.f.e.stringE = \'teste\'"
+                        + " AND o.f.stringF = \'testf\'",
+                ComplexG.class);
     }
 
     @Test
     void complex9() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.e.d.c.b.a.stringA = \'testa\'"
-                + " AND o.f.e.d.c.b.stringB = \'testb\'"
-                + " AND o.f.e.d.c.stringC = \'testc\'"
-                + " AND o.f.e.d.stringD = \'testd\'"
-                + " AND o.f.e.stringE = \'teste\'"
-                + " AND o.f.stringF = \'testf\'"
-                + " AND o.f.e.d.intD < 1"
-                + " AND o.f.e.d.intD > -1",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.e.d.c.b.a.stringA = \'testa\'"
+                        + " AND o.f.e.d.c.b.stringB = \'testb\'"
+                        + " AND o.f.e.d.c.stringC = \'testc\'"
+                        + " AND o.f.e.d.stringD = \'testd\'"
+                        + " AND o.f.e.stringE = \'teste\'"
+                        + " AND o.f.stringF = \'testf\'"
+                        + " AND o.f.e.d.intD < 1"
+                        + " AND o.f.e.d.intD > -1",
+                ComplexG.class);
     }
 
     @Test
     void complex10() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.stringF = \'testf\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.stringF = \'testf\'",
+                ComplexG.class);
     }
 
     @Test
     void complex11() {
-        complexQuery(1,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.stringF = \'testf\' AND o.stringG = \'testg\'",
-            ComplexG.class);
+        complexQuery(
+                1,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.stringF = \'testf\' AND o.stringG = \'testg\'",
+                ComplexG.class);
     }
 
     @Test
     void complex12() {
         try {
-            complexQuery(1,
-                new ComplexG("testg", 0, null,
-                    new ComplexF("testf", 0, null, null,
-                        new ComplexE("teste", 0, null, null,
-                            new ComplexD("testd", 0, null, null,
-                                new ComplexC("testc", 0, null, null,
-                                    new ComplexB("testb", 0, null, null,
-                                        new ComplexA("testa", 0, null,
-                                            null))))))),
-                "f.stringF = \'testf\'OR o.stringG = \'testg\'",
-                ComplexG.class);
+            complexQuery(
+                    1,
+                    new ComplexG(
+                            "testg",
+                            0,
+                            null,
+                            new ComplexF(
+                                    "testf",
+                                    0,
+                                    null,
+                                    null,
+                                    new ComplexE(
+                                            "teste",
+                                            0,
+                                            null,
+                                            null,
+                                            new ComplexD(
+                                                    "testd",
+                                                    0,
+                                                    null,
+                                                    null,
+                                                    new ComplexC(
+                                                            "testc",
+                                                            0,
+                                                            null,
+                                                            null,
+                                                            new ComplexB(
+                                                                    "testb",
+                                                                    0,
+                                                                    null,
+                                                                    null,
+                                                                    new ComplexA("testa", 0, null, null))))))),
+                    "f.stringF = \'testf\'OR o.stringG = \'testg\'",
+                    ComplexG.class);
         } catch (AssertionFailedError afe) {
             bug(449, afe, "ORs and relational queries");
         }
@@ -286,15 +541,39 @@ public class TestComplexQueries extends BaseQueryTest {
 
     @Test
     void complex13() {
-        complexQuery(0,
-            new ComplexG("testg", 0, null,
-                new ComplexF("testf", 0, null, null,
-                    new ComplexE("teste", 0, null, null,
-                        new ComplexD("testd", 0, null, null,
-                            new ComplexC("testc", 0, null, null,
-                                new ComplexB("testb", 0, null, null,
-                                    new ComplexA("testa", 0, null, null))))))),
-            "f.stringF = \'testfXXX\'",
-            ComplexG.class);
+        complexQuery(
+                0,
+                new ComplexG(
+                        "testg",
+                        0,
+                        null,
+                        new ComplexF(
+                                "testf",
+                                0,
+                                null,
+                                null,
+                                new ComplexE(
+                                        "teste",
+                                        0,
+                                        null,
+                                        null,
+                                        new ComplexD(
+                                                "testd",
+                                                0,
+                                                null,
+                                                null,
+                                                new ComplexC(
+                                                        "testc",
+                                                        0,
+                                                        null,
+                                                        null,
+                                                        new ComplexB(
+                                                                "testb",
+                                                                0,
+                                                                null,
+                                                                null,
+                                                                new ComplexA("testa", 0, null, null))))))),
+                "f.stringF = \'testfXXX\'",
+                ComplexG.class);
     }
 }

@@ -39,10 +39,7 @@ public class SchemaGenEmp implements java.io.Serializable {
     private int empId;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "FK_DEPT",
-        foreignKey = @ForeignKey(
-            name = "MYCONSTRANT",
-            value = ConstraintMode.CONSTRAINT))
+    @JoinColumn(name = "FK_DEPT", foreignKey = @ForeignKey(name = "MYCONSTRANT", value = ConstraintMode.CONSTRAINT))
     private SchemaGenDept department;
 
     public SchemaGenEmp() {}
@@ -56,8 +53,19 @@ public class SchemaGenEmp implements java.io.Serializable {
         this.department = dept;
     }
 
-    public int getEmpId() { return empId; }
-    public void setEmpId(int id) { this.empId = id; }
-    public SchemaGenDept getDepartment() { return department; }
-    public void setDepartment(SchemaGenDept dept) { this.department = dept; }
+    public int getEmpId() {
+        return empId;
+    }
+
+    public void setEmpId(int id) {
+        this.empId = id;
+    }
+
+    public SchemaGenDept getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(SchemaGenDept dept) {
+        this.department = dept;
+    }
 }

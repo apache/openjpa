@@ -25,11 +25,9 @@ import java.util.Collection;
  * A collection change tracker used by delay loaded collections.
  *
  */
-public class DelayedCollectionChangeTrackerImpl
-    extends CollectionChangeTrackerImpl {
+public class DelayedCollectionChangeTrackerImpl extends CollectionChangeTrackerImpl {
 
-    public DelayedCollectionChangeTrackerImpl(Collection coll, boolean dups,
-            boolean order,boolean autoOff) {
+    public DelayedCollectionChangeTrackerImpl(Collection coll, boolean dups, boolean order, boolean autoOff) {
         super(coll, dups, order, autoOff);
     }
 
@@ -37,15 +35,17 @@ public class DelayedCollectionChangeTrackerImpl
     protected void add(Object elem) {
         if (rem == null || !rem.remove(elem)) {
             if (add == null) {
-                if (_dups || _order)
+                if (_dups || _order) {
                     add = new ArrayList();
-                else
+                } else {
                     add = newSet();
+                }
             }
             add.add(elem);
         } else {
-            if (change == null)
+            if (change == null) {
                 change = newSet();
+            }
             change.add(elem);
         }
     }
@@ -53,8 +53,9 @@ public class DelayedCollectionChangeTrackerImpl
     @Override
     protected void remove(Object elem) {
         if (add == null || !add.remove(elem)) {
-            if (rem == null)
+            if (rem == null) {
                 rem = newSet();
+            }
             rem.add(elem);
         }
     }

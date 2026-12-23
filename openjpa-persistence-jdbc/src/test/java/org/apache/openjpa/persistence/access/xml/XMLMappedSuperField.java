@@ -47,9 +47,8 @@ public class XMLMappedSuperField {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLMappedSuperField) {
-            XMLMappedSuperField ps = (XMLMappedSuperField)obj;
-            return id == ps.getId() &&
-                   name.equals(ps.getName());
+            XMLMappedSuperField ps = (XMLMappedSuperField) obj;
+            return id == ps.getId() && name.equals(ps.getName());
         }
         return false;
     }

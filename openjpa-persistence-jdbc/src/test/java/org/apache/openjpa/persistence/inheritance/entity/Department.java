@@ -36,7 +36,7 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="CDepartment")
+@Table(name = "CDepartment")
 public class Department {
     @Id
     private int id;
@@ -46,7 +46,7 @@ public class Department {
     @ManyToOne
     private Manager departmentManager;
 
-    @OneToMany(mappedBy="department")
+    @OneToMany(mappedBy = "department")
     private List<Employee> employeeList;
 
     public Department() {
@@ -86,6 +86,4 @@ public class Department {
     public List<Employee> getEmployeeList() {
         return employeeList;
     }
-
-
 }

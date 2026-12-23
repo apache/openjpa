@@ -47,10 +47,11 @@ public class DelegatingDataSource implements DataSource, Closeable {
     public DelegatingDataSource(DataSource ds) {
         _ds = ds;
 
-        if (_ds instanceof DelegatingDataSource)
+        if (_ds instanceof DelegatingDataSource) {
             _del = (DelegatingDataSource) _ds;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -74,23 +75,26 @@ public class DelegatingDataSource implements DataSource, Closeable {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingDataSource)
+        }
+        if (other instanceof DelegatingDataSource) {
             other = ((DelegatingDataSource) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
     @Override
     public String toString() {
-        StringBuffer buf = new StringBuffer("datasource "). append(hashCode());
+        StringBuffer buf = new StringBuffer("datasource ").append(hashCode());
         appendInfo(buf);
         return buf.toString();
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -119,10 +123,10 @@ public class DelegatingDataSource implements DataSource, Closeable {
     }
 
     @Override
-    public Connection getConnection(String user, String pass)
-        throws SQLException {
-        if (user == null && pass == null)
+    public Connection getConnection(String user, String pass) throws SQLException {
+        if (user == null && pass == null) {
             return _ds.getConnection();
+        }
         try {
             return _ds.getConnection(user, pass);
         } catch (UnsupportedOperationException ex) {
@@ -131,17 +135,18 @@ public class DelegatingDataSource implements DataSource, Closeable {
             // that does not support getConnection(user, password)
             // see http://commons.apache.org/dbcp/apidocs/org/apache/commons/dbcp/BasicDataSource.html
             // hence this workaround
-            if (setBeanProperty(_ds, "setUsername", user)
-             && setBeanProperty(_ds, "setPassword", pass))
+            if (setBeanProperty(_ds, "setUsername", user) && setBeanProperty(_ds, "setPassword", pass)) {
                 return _ds.getConnection();
+            }
         }
         return null;
     }
 
     @Override
     public void close() throws Exception {
-        if (_ds instanceof Closeable)
+        if (_ds instanceof Closeable) {
             ((Closeable) _ds).close();
+        }
     }
 
     // java.sql.Wrapper implementation (JDBC 4)
@@ -152,15 +157,16 @@ public class DelegatingDataSource implements DataSource, Closeable {
 
     @Override
     public Object unwrap(Class iface) {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     private boolean setBeanProperty(Object target, String method, Object val) {
         try {
-            Method setter = target.getClass().getMethod(method, new Class[]{String.class});
+            Method setter = target.getClass().getMethod(method, new Class[] {String.class});
             setter.invoke(target, val);
             return true;
         } catch (Throwable t) {
@@ -171,7 +177,7 @@ public class DelegatingDataSource implements DataSource, Closeable {
     // Java 7 methods follow
 
     @Override
-    public Logger getParentLogger() throws SQLFeatureNotSupportedException{
+    public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         return _ds.getParentLogger();
     }
 }

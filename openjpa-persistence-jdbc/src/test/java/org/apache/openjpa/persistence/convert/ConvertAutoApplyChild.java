@@ -34,8 +34,7 @@ public class ConvertAutoApplyChild {
 
     private String name;
 
-    public ConvertAutoApplyChild() {
-    }
+    public ConvertAutoApplyChild() {}
 
     public ConvertAutoApplyChild(long id) {
         this.id = id;

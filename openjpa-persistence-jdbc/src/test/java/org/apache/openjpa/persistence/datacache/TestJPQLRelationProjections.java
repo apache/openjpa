@@ -38,15 +38,14 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectAChild1;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectE;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectJ;
-import org.apache.openjpa.persistence.datacache.common.apps.
-        SelfReferencingCacheTestObject;
+import org.apache.openjpa.persistence.datacache.common.apps.SelfReferencingCacheTestObject;
 import org.apache.openjpa.persistence.test.AllowFailure;
 import org.apache.openjpa.util.UserException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestJPQLRelationProjections extends AbstractTestCase {
 
     public TestJPQLRelationProjections() {
@@ -72,25 +71,26 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
         try {
             broker.begin();
         } catch (Exception e) {
-            fail("Set up failed due to exception : \n" +
-                getStackTrace(e));
+            fail("Set up failed due to exception : \n" + getStackTrace(e));
         }
         int j = 0;
         for (int i = 0; i < 6; i++) {
             CacheObjectE e;
-            if (i < 3)
+            if (i < 3) {
                 e = new CacheObjectE(i + "");
-            else
+            } else {
                 e = null;
+            }
 
             // make some common names so that GROUP BY is useful.
-            if (i % 2 == 0)
+            if (i % 2 == 0) {
                 j++;
+            }
             broker.persist(new CacheObjectJ("projections-" + j, e), null);
         }
 
-        broker.persist(new SelfReferencingCacheTestObject("foo",
-            new SelfReferencingCacheTestObject("bar", null)), null);
+        broker.persist(
+                new SelfReferencingCacheTestObject("foo", new SelfReferencingCacheTestObject("bar", null)), null);
 
         broker.commit();
         broker.close();
@@ -99,8 +99,7 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         _factory.close();
         _factory = null;
         super.tearDown();
@@ -109,8 +108,8 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void nullRelatedPCIsCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.e FROM " +
-            CacheObjectJ.class.getSimpleName() + " a where a.e is null");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.e FROM " + CacheObjectJ.class.getSimpleName() + " a where a.e is null");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -123,9 +122,9 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void nullRelatedPCAndProjectionIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.str,a.e FROM " +
-                CacheObjectJ.class.getSimpleName() + " a where a.e is null");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.str,a.e FROM " + CacheObjectJ.class.getSimpleName() + " a where a.e is null");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -141,8 +140,9 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void nonNullRelatedPCIsCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.e FROM " +
-            CacheObjectJ.class.getSimpleName() + " a where a.e  is not null");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.e FROM " + CacheObjectJ.class.getSimpleName() + " a where a.e  is not null");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -155,10 +155,9 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void nonNullRelatedPCAndProjectionIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.str,a.e FROM " +
-                CacheObjectJ.class.getSimpleName() +
-                " a where a.e is not null");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.str,a.e FROM " + CacheObjectJ.class.getSimpleName() + " a where a.e is not null");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -174,17 +173,17 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void embeddedFields() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select embedded FROM " +
-                SelfReferencingCacheTestObject.class.getSimpleName() +
-                " a where a.str='foo'");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select embedded FROM " + SelfReferencingCacheTestObject.class.getSimpleName()
+                        + " a where a.str='foo'");
 
         List l = null;
         try {
             l = (List) q.execute();
             assertEquals(CacheObjectAChild1.class, l.get(0).getClass());
         } catch (UserException ue) {
-            //bug(1150, "embedded-field projections cause exception");
+            // bug(1150, "embedded-field projections cause exception");
             ue.printStackTrace();
             return;
         }
@@ -199,31 +198,27 @@ public class TestJPQLRelationProjections extends AbstractTestCase {
     @Test
     void nonNullRelationOfSameTypeAsCandidate() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.o FROM " +
-            SelfReferencingCacheTestObject.class.getSimpleName() +
-            " a where a.o IS NOT NULL");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.o FROM " + SelfReferencingCacheTestObject.class.getSimpleName() + " a where a.o IS NOT NULL");
 
         List l = (List) q.execute();
-        assertEquals(SelfReferencingCacheTestObject.class,
-            l.get(0).getClass());
-        assertEquals("bar",
-            ((SelfReferencingCacheTestObject) l.get(0)).getStr());
+        assertEquals(SelfReferencingCacheTestObject.class, l.get(0).getClass());
+        assertEquals("bar", ((SelfReferencingCacheTestObject) l.get(0)).getStr());
         CacheTestHelper.iterate(l);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
 
         l = (List) q.execute();
-        assertEquals(SelfReferencingCacheTestObject.class,
-            l.get(0).getClass());
-        assertEquals("bar",
-            ((SelfReferencingCacheTestObject) l.get(0)).getStr());
+        assertEquals(SelfReferencingCacheTestObject.class, l.get(0).getClass());
+        assertEquals("bar", ((SelfReferencingCacheTestObject) l.get(0)).getStr());
     }
 
     @Test
     void nullRelationOfSameTypeAsCandidate() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.o FROM " +
-            SelfReferencingCacheTestObject.class.getSimpleName() +
-            " a where a.o IS NULL");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.o FROM " + SelfReferencingCacheTestObject.class.getSimpleName() + " a where a.o IS NULL");
 
         List l = (List) q.execute();
         assertNull(l.get(0));

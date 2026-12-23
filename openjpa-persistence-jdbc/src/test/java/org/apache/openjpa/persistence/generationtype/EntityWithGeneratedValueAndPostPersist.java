@@ -66,8 +66,9 @@ public class EntityWithGeneratedValueAndPostPersist {
 
     @PostPersist
     private void postPersistCallback() {
-        if (cache == null)
+        if (cache == null) {
             throw new IllegalStateException("Expected a cache");
+        }
 
         cache.setValue(bingo);
     }

@@ -30,8 +30,7 @@ class TestRelationOrphanRemoval extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Parent.class, Child.class, GrandChild.class, CLEAR_TABLES
-             );
+        setUp(Parent.class, Child.class, GrandChild.class, CLEAR_TABLES);
     }
 
     @Test

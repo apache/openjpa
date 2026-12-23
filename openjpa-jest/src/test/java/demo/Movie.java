@@ -35,24 +35,23 @@ import org.apache.openjpa.persistence.FetchGroups;
  * @author Pinaki Poddar
  *
  */
-
 @Entity
 @FetchGroups({
-    @FetchGroup(name="OnlyTitle", attributes={
-        @FetchAttribute(name="title")
-    })
+    @FetchGroup(
+            name = "OnlyTitle",
+            attributes = {@FetchAttribute(name = "title")})
 })
 public class Movie {
     @Id
     private String id;
+
     private String title;
     private int year;
-    @OneToMany(fetch=FetchType.EAGER)
+
+    @OneToMany(fetch = FetchType.EAGER)
     private Set<Actor> actors;
 
-    protected Movie() {
-
-    }
+    protected Movie() {}
 
     public Movie(String id, String title, int year) {
         super();
@@ -70,8 +69,9 @@ public class Movie {
     }
 
     public void addActor(Actor a) {
-        if (actors == null)
+        if (actors == null) {
             actors = new HashSet<>();
+        }
         actors.add(a);
     }
 
@@ -82,5 +82,4 @@ public class Movie {
     public int getYear() {
         return year;
     }
-
 }

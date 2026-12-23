@@ -31,8 +31,10 @@ public class OrderByPC {
     private long id;
 
     private List stringListAsc = new ArrayList();
+
     @PersistentCollection
     private int[] intArrayDesc;
+
     private List orderByPKAsc = new ArrayList();
     private List orderByStringDesc = new ArrayList();
     private List orderByStringAndPKDesc = new ArrayList();

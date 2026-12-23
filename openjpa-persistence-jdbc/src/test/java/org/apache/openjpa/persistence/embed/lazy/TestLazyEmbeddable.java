@@ -52,13 +52,12 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
     void lazyEmbeddableFields() throws Exception {
         _sql.clear();
         HashMap<String, Object> props = new HashMap<>();
-        props.put("openjpa.jdbc.JDBCListeners",
-            new JDBCListener[] { new SQLListener() });
+        props.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] {new SQLListener()});
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("LazyEmbedPU",
-            "org/apache/openjpa/persistence/embed/lazy/" +
-            "embed-lazy-persistence.xml", props);
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "LazyEmbedPU",
+                        "org/apache/openjpa/persistence/embed/lazy/" + "embed-lazy-persistence.xml",
+                        props);
 
         try {
             EntityManager em = emf1.createEntityManager();
@@ -91,8 +90,8 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
             Recliner r2 = em.find(Recliner.class, recId);
             assertNotNull(r2, "Find returned null object");
             assertTrue(selectContains("REC_TABLE", _sql, "REC_STYLE", "RECID_ID", "RECID_COLOR"));
-            assertFalse(selectContains("REC_TABLE", _sql, "GUY_HEIGHT", "GUY_WEIGHT", "GUY_NAME",
-                "BH_DIAMETER", "BH_DEPTH"));
+            assertFalse(selectContains(
+                    "REC_TABLE", _sql, "GUY_HEIGHT", "GUY_WEIGHT", "GUY_NAME", "BH_DIAMETER", "BH_DEPTH"));
             em.detach(r2);
             // Lazy embeds should be null after detach.
             assertNull(r2.getGuy(), "Embedded field guy is null before getter is called");
@@ -108,15 +107,13 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
             r2 = em.find(Recliner.class, recId);
             assertNotNull(r2, "Find returned null object");
             assertTrue(selectContains("REC_TABLE", _sql, "REC_STYLE", "RECID_ID", "RECID_COLOR"));
-            assertFalse(selectContains("REC_TABLE", _sql, "GUY_HEIGHT", "GUY_WEIGHT", "GUY_NAME",
-                "BH_DIAMETER", "BH_DEPTH"));
+            assertFalse(selectContains(
+                    "REC_TABLE", _sql, "GUY_HEIGHT", "GUY_WEIGHT", "GUY_NAME", "BH_DIAMETER", "BH_DEPTH"));
             verifyLazyLoading(r2);
         } finally {
             cleanupEMF(emf1);
         }
     }
-
-
 
     private void verifyLazyLoading(Recliner r2) {
         _sql.clear();
@@ -127,8 +124,7 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
         _sql.clear();
         g.getHeight();
         assertTrue(selectContains("REC_TABLE", _sql, "GUY_HEIGHT"));
-        assertFalse(selectContains("REC_TABLE", _sql, "GUY_NAME", "GUY_WEIGHT", "BH_DIAMETER",
-            "BH_DEPTH"));
+        assertFalse(selectContains("REC_TABLE", _sql, "GUY_NAME", "GUY_WEIGHT", "BH_DIAMETER", "BH_DEPTH"));
 
         _sql.clear();
         BeverageHolder holder = r2.getHolder();
@@ -141,11 +137,9 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
         assertFalse(selectContains("REC_TABLE", _sql, "BH_DEPTH"));
     }
 
-
-
-    private boolean selectContains(String table, List<String> sql, String...cols) {
+    private boolean selectContains(String table, List<String> sql, String... cols) {
         boolean foundSelect = false;
-        for (String s: sql) {
+        for (String s : sql) {
             String stmt = s.toUpperCase(Locale.ROOT);
             if (!stmt.startsWith("SELECT") && !stmt.contains(table)) {
                 continue;
@@ -154,19 +148,18 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
             for (String col : cols) {
                 String ucol = col.toUpperCase(Locale.ROOT);
                 if (!stmt.contains(ucol)) {
-                   return false;
+                    return false;
                 }
             }
         }
         return foundSelect;
     }
 
-
-
     private static String toString(List<String> list) {
         StringBuilder buf = new StringBuilder();
-        for (String s : list)
+        for (String s : list) {
             buf.append(s).append("\r\n");
+        }
         return buf.toString();
     }
 
@@ -174,11 +167,11 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
      * Closes a specific entity manager factory and cleans up
      * associated tables.
      */
-    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1)
-      throws Exception {
+    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1) throws Exception {
 
-        if (emf1 == null)
+        if (emf1 == null) {
             return;
+        }
 
         try {
             clear(emf1);
@@ -187,8 +180,7 @@ class TestLazyEmbeddable extends AbstractPersistenceTestCase {
         }
     }
 
-    public class SQLListener
-        extends AbstractJDBCListener {
+    public class SQLListener extends AbstractJDBCListener {
 
         @Override
         public void beforeExecuteStatement(JDBCEvent event) {

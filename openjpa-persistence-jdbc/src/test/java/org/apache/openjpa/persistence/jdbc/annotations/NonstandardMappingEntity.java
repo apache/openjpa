@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,51 +60,45 @@ import org.apache.openjpa.persistence.jdbc.Strategy;
 import org.apache.openjpa.persistence.jdbc.XJoinColumn;
 import org.apache.openjpa.persistence.jdbc.XMappingOverride;
 
-
 @Entity
 @Table(name = "NONSTD_ENTITY")
 @DataStoreIdColumn(name = "OID")
 @DiscriminatorStrategy(ClassNameDiscriminatorStrategy.ALIAS)
 @DiscriminatorColumn(name = "DISCRIM", length = 128)
-@XMappingOverride(name = "superCollection",
-    containerTable = @ContainerTable(name = "SUP_COLL",
-        joinColumns = @XJoinColumn(name = "OWNER")),
-    elementColumns = @ElementColumn(name = "SUP_ELEM"))
-public class NonstandardMappingEntity
-    extends NonstandardMappingMappedSuper {
+@XMappingOverride(
+        name = "superCollection",
+        containerTable = @ContainerTable(name = "SUP_COLL", joinColumns = @XJoinColumn(name = "OWNER")),
+        elementColumns = @ElementColumn(name = "SUP_ELEM"))
+public class NonstandardMappingEntity extends NonstandardMappingMappedSuper {
 
     @Persistent(fetch = FetchType.LAZY)
     @Strategy("org.apache.openjpa.persistence.jdbc.annotations.PointHandler")
-    @Columns({
-    @Column(name = "X_COL"),
-    @Column(name = "Y_COL")
-        })
+    @Columns({@Column(name = "X_COL"), @Column(name = "Y_COL")})
     @Index(name = "PNT_IDX")
     private Point custom;
 
     @PersistentCollection(elementType = String.class)
-    @ContainerTable(name = "STRINGS_COLL",
-        joinColumns = @XJoinColumn(name = "OWNER"),
-        joinIndex = @Index(enabled = false))
+    @ContainerTable(
+            name = "STRINGS_COLL",
+            joinColumns = @XJoinColumn(name = "OWNER"),
+            joinIndex = @Index(enabled = false))
     @ElementColumn(name = "STR_ELEM", length = 127)
     @OrderColumn(name = "ORDER_COL")
     @ElementIndex
     private List stringCollection = new ArrayList();
 
     @PersistentCollection
-    @ContainerTable(name = "JOIN_COLL",
-        joinColumns = @XJoinColumn(name = "OWNER"),
-        joinForeignKey = @ForeignKey)
+    @ContainerTable(name = "JOIN_COLL", joinColumns = @XJoinColumn(name = "OWNER"), joinForeignKey = @ForeignKey)
     @ElementJoinColumn(name = "JOIN_ELEM")
     @ElementForeignKey
     @ElementNonpolymorphic(NonpolymorphicType.JOINABLE)
-    private List<NonstandardMappingEntity> joinCollection =
-        new ArrayList<>();
+    private List<NonstandardMappingEntity> joinCollection = new ArrayList<>();
 
     @PersistentMap(keyType = String.class, elementType = String.class)
-    @ContainerTable(name = "STRINGS_MAP",
-        joinColumns = @XJoinColumn(name = "OWNER"),
-        joinIndex = @Index(enabled = false))
+    @ContainerTable(
+            name = "STRINGS_MAP",
+            joinColumns = @XJoinColumn(name = "OWNER"),
+            joinIndex = @Index(enabled = false))
     @KeyColumn(name = "STR_KEY", length = 127)
     @ElementColumn(name = "STR_VAL", length = 127)
     @KeyIndex
@@ -113,33 +106,30 @@ public class NonstandardMappingEntity
     private Map stringMap = new HashMap();
 
     @PersistentMap
-    @ContainerTable(name = "JOIN_MAP",
-        joinColumns = @XJoinColumn(name = "OWNER"),
-        joinForeignKey = @ForeignKey)
+    @ContainerTable(name = "JOIN_MAP", joinColumns = @XJoinColumn(name = "OWNER"), joinForeignKey = @ForeignKey)
     @KeyJoinColumn(name = "JOIN_KEY")
     @KeyForeignKey
     @KeyNonpolymorphic
     @ElementJoinColumn(name = "JOIN_VAL")
     @ElementForeignKey
     @ElementNonpolymorphic
-    private Map<NonstandardMappingEntity, NonstandardMappingEntity> joinMap =
-        new HashMap<>();
+    private Map<NonstandardMappingEntity, NonstandardMappingEntity> joinMap = new HashMap<>();
 
     @Embedded
-    @EmbeddedMapping(nullIndicatorAttributeName = "uuid", overrides = {
-    @MappingOverride(name = "rel",
-        joinColumns = @XJoinColumn(name = "EM_REL_ID")),
-    @MappingOverride(name = "eager",
-        containerTable = @ContainerTable(name = "EM_EAGER"),
-        elementJoinColumns = @ElementJoinColumn(name = "ELEM_EAGER_ID"))
-        })
+    @EmbeddedMapping(
+            nullIndicatorAttributeName = "uuid",
+            overrides = {
+                @MappingOverride(name = "rel", joinColumns = @XJoinColumn(name = "EM_REL_ID")),
+                @MappingOverride(
+                        name = "eager",
+                        containerTable = @ContainerTable(name = "EM_EAGER"),
+                        elementJoinColumns = @ElementJoinColumn(name = "ELEM_EAGER_ID"))
+            })
     private ExtensionsEntity embed;
 
     @PersistentCollection(elementEmbedded = true)
     @ContainerTable(name = "EMBED_COLL")
-    @ElementEmbeddedMapping(overrides = {
-    @XMappingOverride(name = "basic", columns = @Column(name = "EM_BASIC"))
-        })
+    @ElementEmbeddedMapping(overrides = {@XMappingOverride(name = "basic", columns = @Column(name = "EM_BASIC"))})
     private List<EmbedValue2> embedCollection = new ArrayList<>();
 
     public Point getCustom() {
@@ -162,7 +152,7 @@ public class NonstandardMappingEntity
         return this.stringMap;
     }
 
-    public Map<NonstandardMappingEntity,NonstandardMappingEntity> getJoinMap() {
+    public Map<NonstandardMappingEntity, NonstandardMappingEntity> getJoinMap() {
         return this.joinMap;
     }
 

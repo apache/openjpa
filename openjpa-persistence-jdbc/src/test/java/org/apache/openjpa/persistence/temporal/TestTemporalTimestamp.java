@@ -32,8 +32,8 @@ import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaQuery;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
-import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DB2Dictionary;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
@@ -51,34 +51,39 @@ public class TestTemporalTimestamp extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, TemporalEntity.class, "openjpa.jdbc.DBDictionary",
-            "DateMillisecondBehavior=" + DBDictionary.DateMillisecondBehaviors.DROP,
-            "openjpa.Log", "SQL=TRACE,Tests=TRACE", "openjpa.ConnectionFactoryProperties"
-            ,"PrintParameters=true");
+        setUp(
+                CLEAR_TABLES,
+                TemporalEntity.class,
+                "openjpa.jdbc.DBDictionary",
+                "DateMillisecondBehavior=" + DBDictionary.DateMillisecondBehaviors.DROP,
+                "openjpa.Log",
+                "SQL=TRACE,Tests=TRACE",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true");
         assertNotNull(emf);
-//        noRound:
-  //      expected:<253402322399000> but was:<253402325999000>
-/*        Date got = new Date(253402322399000L);
-        Date exp = new Date(253402325999000L);
-        System.out.println("NoRounding");
-        System.out.println("Got = " + sdf.format(got).toString());
-        System.out.println("Exp = " + sdf.format(exp).toString());
-*/
-        //testNoRoundingNoMillisecondLoss
-        //expected:<253402322399999> but was:<253402325999999>
-/*        got = new Date(253402322399999L);
+        //        noRound:
+        //      expected:<253402322399000> but was:<253402325999000>
+        /*        Date got = new Date(253402322399000L);
+                Date exp = new Date(253402325999000L);
+                System.out.println("NoRounding");
+                System.out.println("Got = " + sdf.format(got).toString());
+                System.out.println("Exp = " + sdf.format(exp).toString());
+        */
+        // testNoRoundingNoMillisecondLoss
+        // expected:<253402322399999> but was:<253402325999999>
+        /*        got = new Date(253402322399999L);
         exp = new Date(253402325999999L);
         System.out.println("testNoRoundingNoMillisecondLoss");
         System.out.println("Got = " + sdf.format(got).toString());
         System.out.println("Exp = " + sdf.format(exp).toString());
         */
-        //expected:<253402322400000> but was:<253402326000000>
-/*        got = new Date(253402322400000L);
-        exp = new Date(253402326000000L);
-        System.out.println("testRounding");
-        System.out.println("Got = " + sdf.format(got).toString());
-        System.out.println("Exp = " + sdf.format(exp).toString());
-  */
+        // expected:<253402322400000> but was:<253402326000000>
+        /*        got = new Date(253402322400000L);
+              exp = new Date(253402326000000L);
+              System.out.println("testRounding");
+              System.out.println("Got = " + sdf.format(got).toString());
+              System.out.println("Exp = " + sdf.format(exp).toString());
+        */
 
         loadDB();
     }
@@ -98,7 +103,7 @@ public class TestTemporalTimestamp extends SQLListenerTestCase {
             assertEquals(59, testDate.getMinutes());
             assertEquals(59, testDate.getSeconds());
             assertEquals(8099, testDate.getYear());
-            assertTrue(sdf.format(testDate).toString().endsWith(".000"));
+            assertTrue(sdf.format(testDate).endsWith(".000"));
         }
         em.close();
     }
@@ -122,7 +127,7 @@ public class TestTemporalTimestamp extends SQLListenerTestCase {
             assertEquals(59, testDate.getMinutes());
             assertEquals(59, testDate.getSeconds());
             assertEquals(8099, testDate.getYear());
-            assertTrue(sdf.format(testDate).toString().endsWith(".999"));
+            assertTrue(sdf.format(testDate).endsWith(".999"));
             // System.out.println("sdf.format(testDate).toString() = " + sdf.format(testDate).toString());
         }
         em.close();
@@ -148,8 +153,8 @@ public class TestTemporalTimestamp extends SQLListenerTestCase {
             assertEquals(0, testDate.getMinutes());
             assertEquals(0, testDate.getSeconds());
             assertEquals(8100, testDate.getYear());
-//            assertEquals(testDate.getTime(), 253402326000000L);
-            assertTrue(sdf.format(testDate).toString().endsWith(".000"));
+            //            assertEquals(testDate.getTime(), 253402326000000L);
+            assertTrue(sdf.format(testDate).endsWith(".000"));
         }
         em.close();
     }
@@ -171,5 +176,4 @@ public class TestTemporalTimestamp extends SQLListenerTestCase {
         em.getTransaction().commit();
         em.close();
     }
-
 }

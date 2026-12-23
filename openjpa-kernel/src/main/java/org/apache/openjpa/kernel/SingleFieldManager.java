@@ -54,7 +54,7 @@ import org.apache.openjpa.util.UserException;
  * on the held field.
  */
 class SingleFieldManager extends TransferFieldManager implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     private static final Localizer _loc = Localizer.forPackage(SingleFieldManager.class);
@@ -66,8 +66,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
     public SingleFieldManager(StateManagerImpl sm, BrokerImpl broker) {
         _sm = sm;
         _broker = broker;
-        _checkDbOnCascadePersist =
-            _broker.getConfiguration().getCompatibilityInstance().getCheckDatabaseForCascadePersistToDetachedEntity();
+        _checkDbOnCascadePersist = _broker.getConfiguration()
+                .getCompatibilityInstance()
+                .getCheckDatabaseForCascadePersistToDetachedEntity();
     }
 
     /**
@@ -80,55 +81,60 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
         boolean ret = false;
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.DATE:
-                if (objval == null)
+                if (objval == null) {
                     return false;
+                }
                 proxy = checkProxy(fmd);
                 if (proxy == null) {
                     proxy = (Proxy) _sm.newFieldProxy(field);
-                    Date dateVal = (objval instanceof Calendar)
-                        ? ((Calendar) objval).getTime() : (Date) objval;
+                    Date dateVal = (objval instanceof Calendar) ? ((Calendar) objval).getTime() : (Date) objval;
                     ((Date) proxy).setTime(dateVal.getTime());
-                    if (proxy instanceof Timestamp && dateVal instanceof Timestamp)
+                    if (proxy instanceof Timestamp && dateVal instanceof Timestamp) {
                         ((Timestamp) proxy).setNanos(((Timestamp) dateVal).getNanos());
+                    }
                     ret = true;
                 }
                 break;
             case JavaTypes.CALENDAR:
-                if (objval == null)
+                if (objval == null) {
                     return false;
+                }
                 proxy = checkProxy(fmd);
                 if (proxy == null) {
                     proxy = (Proxy) _sm.newFieldProxy(field);
-                    Date calSrc = (objval instanceof Date)
-                        ? (Date) objval : ((Calendar) objval).getTime();
+                    Date calSrc = (objval instanceof Date) ? (Date) objval : ((Calendar) objval).getTime();
                     ((Calendar) proxy).setTime(calSrc);
                     ret = true;
                 } else {
                     Object init = fmd.getInitializer();
                     if (init != null && init instanceof TimeZone) {
-                        ((Calendar) proxy).setTimeZone((TimeZone)init);
+                        ((Calendar) proxy).setTimeZone((TimeZone) init);
                     }
                 }
                 break;
             case JavaTypes.COLLECTION:
-                if (objval == null && !replaceNull)
+                if (objval == null && !replaceNull) {
                     return false;
+                }
                 proxy = checkProxy(fmd);
                 if (proxy == null) {
                     proxy = (Proxy) _sm.newFieldProxy(field);
-                    if (objval != null)
+                    if (objval != null) {
                         ((Collection) proxy).addAll((Collection) objval);
+                    }
                     ret = true;
                 }
                 break;
             case JavaTypes.MAP:
-                if (objval == null && !replaceNull)
+                if (objval == null && !replaceNull) {
                     return false;
+                }
                 proxy = checkProxy(fmd);
                 if (proxy == null) {
                     proxy = (Proxy) _sm.newFieldProxy(field);
-                    if (objval != null)
+                    if (objval != null) {
                         ((Map) proxy).putAll((Map) objval);
+                    }
                     ret = true;
                 }
                 break;
@@ -140,9 +146,13 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                 }
                 proxy = checkProxy(fmd);
                 if (proxy == null) {
-                    proxy = getProxyManager().newCustomProxy(objval,
-                        _sm.getBroker().getConfiguration().
-                        getCompatibilityInstance().getAutoOff());
+                    proxy = getProxyManager()
+                            .newCustomProxy(
+                                    objval,
+                                    _sm.getBroker()
+                                            .getConfiguration()
+                                            .getCompatibilityInstance()
+                                            .getAutoOff());
                     ret = proxy != null;
                 }
                 break;
@@ -170,8 +180,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * This method will skim out Calendar instances that were proxied before we knew if they need to be proxied.
      */
     private Proxy checkProxy(FieldMetaData fmd) {
-        if (!(objval instanceof Proxy proxy))
+        if (!(objval instanceof Proxy proxy)) {
             return null;
+        }
 
         if (proxy.getOwner() == null || Proxies.isOwner(proxy, _sm, field)) {
             if (fmd.getProxyType().isAssignableFrom(proxy.getClass())
@@ -186,8 +197,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Unproxies the current field if needed.
      */
     public void unproxy() {
-        if (objval == null)
+        if (objval == null) {
             return;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
@@ -197,8 +209,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
             case JavaTypes.OBJECT:
                 if (objval instanceof Proxy proxy) {
                     proxy.setOwner(null, -1);
-                    if (proxy.getChangeTracker() != null)
+                    if (proxy.getChangeTracker() != null) {
                         proxy.getChangeTracker().stopTracking();
+                    }
                 }
         }
     }
@@ -207,28 +220,34 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Release the currently embedded field (make it transient).
      */
     public void releaseEmbedded() {
-        if (objval == null)
+        if (objval == null) {
             return;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.PC:
-                if (fmd.isEmbeddedPC())
+                if (fmd.isEmbeddedPC()) {
                     releaseEmbedded(fmd, objval);
+                }
                 break;
             case JavaTypes.ARRAY:
-                if (fmd.getElement().isEmbeddedPC())
+                if (fmd.getElement().isEmbeddedPC()) {
                     releaseEmbedded(fmd.getElement(), (Object[]) objval);
+                }
                 break;
             case JavaTypes.COLLECTION:
-                if (fmd.getElement().isEmbeddedPC())
+                if (fmd.getElement().isEmbeddedPC()) {
                     releaseEmbedded(fmd.getElement(), (Collection) objval);
+                }
                 break;
             case JavaTypes.MAP:
-                if (fmd.getKey().isEmbeddedPC())
+                if (fmd.getKey().isEmbeddedPC()) {
                     releaseEmbedded(fmd.getKey(), ((Map) objval).keySet());
-                if (fmd.getElement().isEmbeddedPC())
+                }
+                if (fmd.getElement().isEmbeddedPC()) {
                     releaseEmbedded(fmd.getElement(), ((Map) objval).values());
+                }
                 break;
         }
     }
@@ -255,13 +274,16 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Release the given embedd object.
      */
     private void releaseEmbedded(ValueMetaData vmd, Object obj) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         StateManagerImpl sm = _broker.getStateManagerImpl(obj, false);
-        if (sm != null && sm.getOwner() == _sm
-            && sm.getOwnerIndex() == vmd.getFieldMetaData().getIndex())
+        if (sm != null
+                && sm.getOwner() == _sm
+                && sm.getOwnerIndex() == vmd.getFieldMetaData().getIndex()) {
             sm.release(true);
+        }
     }
 
     /**
@@ -270,31 +292,32 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * for fields that we know have cascade-immediate settings.
      */
     public void persist(OpCallbacks call) {
-        if (objval == null)
+        if (objval == null) {
             return;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.PC:
             case JavaTypes.PC_UNTYPED:
-                if (!_broker.isDetachedNew() && _broker.isDetached(objval, _checkDbOnCascadePersist))
-                    return; // allow but ignore
+                if (!_broker.isDetachedNew() && _broker.isDetached(objval, _checkDbOnCascadePersist)) {
+                    return;
+                } // allow but ignore
                 _broker.persist(objval, true, call);
                 break;
             case JavaTypes.ARRAY:
-                _broker.persistAll(Arrays.asList((Object[]) objval), true,
-                    call);
+                _broker.persistAll(Arrays.asList((Object[]) objval), true, call);
                 break;
             case JavaTypes.COLLECTION:
                 _broker.persistAll((Collection) objval, true, call);
                 break;
             case JavaTypes.MAP:
-                if (fmd.getKey().getCascadePersist()
-                    == ValueMetaData.CASCADE_IMMEDIATE)
+                if (fmd.getKey().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
                     _broker.persistAll(((Map) objval).keySet(), true, call);
-                if (fmd.getElement().getCascadePersist()
-                    == ValueMetaData.CASCADE_IMMEDIATE)
+                }
+                if (fmd.getElement().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
                     _broker.persistAll(((Map) objval).values(), true, call);
+                }
                 break;
         }
     }
@@ -321,23 +344,23 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Delete or dereference the stored field as necessary.
      */
     private void delete(boolean immediate, OpCallbacks call, boolean deref) {
-        if (objval == null)
+        if (objval == null) {
             return;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         if (fmd.getCascadeDelete() != ValueMetaData.CASCADE_NONE) {
             // immediate cascade works on field value; dependent deref
             // works on external value
-            if ((immediate || fmd.isEmbeddedPC())
-                && fmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
+            if ((immediate || fmd.isEmbeddedPC()) && fmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
                 if (fmd.isEmbeddedPC() && deref) {
                     StateManagerImpl sm = _broker.getStateManagerImpl(objval, false);
-                    if (sm != null)
+                    if (sm != null) {
                         dereferenceEmbedDependent(sm);
+                    }
                 }
                 delete(fmd, objval, call);
-            }
-            else if (fmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
+            } else if (fmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
                 // a dependent value is removed together with its owner;
                 // otherwise it is deleted on flush unless referenced again
                 Object external = fmd.getExternalValue(objval, _broker);
@@ -352,13 +375,13 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
 
         Object external = null;
         ValueMetaData vmd = fmd.getKey();
-        if ((immediate || vmd.isEmbeddedPC())
-            && vmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE)
+        if ((immediate || vmd.isEmbeddedPC()) && vmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
             delete(vmd, ((Map) objval).keySet(), call);
-        else if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
+        } else if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
             external = fmd.getExternalValue(objval, _broker);
-            if (external == null)
+            if (external == null) {
                 return;
+            }
             if (immediate) {
                 delete(vmd, ((Map) external).keySet(), call);
             } else {
@@ -367,8 +390,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
         }
 
         vmd = fmd.getElement();
-        if ((immediate || vmd.isEmbeddedPC())
-            && vmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
+        if ((immediate || vmd.isEmbeddedPC()) && vmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.COLLECTION:
                     delete(vmd, (Collection) objval, call);
@@ -383,8 +405,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
         } else if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
             if (external == null) {
                 external = fmd.getExternalValue(objval, _broker);
-                if (external == null)
+                if (external == null) {
                     return;
+                }
             }
 
             switch (fmd.getTypeCode()) {
@@ -435,15 +458,19 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Delete an object embedded in the given value.
      */
     void delete(ValueMetaData vmd, Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         // delete if unknowned or this isn't an embedded field or if owned by us
         StateManagerImpl sm = _broker.getStateManagerImpl(obj, false);
-        if (sm != null && (sm.getOwner() == null || !vmd.isEmbeddedPC()
-            || (sm.getOwner() == _sm
-            && sm.getOwnerIndex() == vmd.getFieldMetaData().getIndex())))
+        if (sm != null
+                && (sm.getOwner() == null
+                        || !vmd.isEmbeddedPC()
+                        || (sm.getOwner() == _sm
+                                && sm.getOwnerIndex() == vmd.getFieldMetaData().getIndex()))) {
             _broker.delete(sm.getManagedInstance(), sm, call);
+        }
     }
 
     /**
@@ -468,11 +495,13 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Dereference the given object.
      */
     void dereferenceDependent(Object obj) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
         StateManagerImpl sm = _broker.getStateManagerImpl(obj, false);
-        if (sm != null)
+        if (sm != null) {
             sm.setDereferencedDependent(true, true);
+        }
     }
 
     void dereferenceEmbedDependent(StateManagerImpl sm) {
@@ -485,8 +514,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * for fields that we know have cascade-refresh settings.
      */
     public void gatherCascadeRefresh(OpCallbacks call) {
-        if (objval == null)
+        if (objval == null) {
             return;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
@@ -501,12 +531,12 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                 gatherCascadeRefresh((Collection) objval, call);
                 break;
             case JavaTypes.MAP:
-                if (fmd.getKey().getCascadeRefresh()
-                    == ValueMetaData.CASCADE_IMMEDIATE)
+                if (fmd.getKey().getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE) {
                     gatherCascadeRefresh(((Map) objval).keySet(), call);
-                if (fmd.getElement().getCascadeRefresh()
-                    == ValueMetaData.CASCADE_IMMEDIATE)
+                }
+                if (fmd.getElement().getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE) {
                     gatherCascadeRefresh(((Map) objval).values(), call);
+                }
                 break;
         }
     }
@@ -538,13 +568,15 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
     public boolean preFlush(boolean logical, OpCallbacks call) {
         // only care about object fields
         FieldMetaData fmd = _sm.getMetaData().getField(field);
-        if (fmd.getDeclaredTypeCode() < JavaTypes.OBJECT)
+        if (fmd.getDeclaredTypeCode() < JavaTypes.OBJECT) {
             return false;
+        }
 
         // manage inverses
         InverseManager manager = _broker.getInverseManager();
-        if (manager != null)
+        if (manager != null) {
             manager.correctRelations(_sm, fmd, objval);
+        }
 
         // perform pers-by-reach and dependent refs
         return preFlush(fmd, logical, call);
@@ -554,15 +586,13 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Return true if the last-provided field has a default value.
      */
     public boolean isDefaultValue() {
-        return dblval == 0 && longval == 0
-            && (objval == null || "".equals(objval));
+        return dblval == 0 && longval == 0 && (objval == null || "".equals(objval));
     }
 
     /**
      * Write the stored field or its default value to the given stream.
      */
-    public void serialize(ObjectOutput out, boolean def)
-        throws IOException {
+    public void serialize(ObjectOutput out, boolean def) throws IOException {
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
@@ -603,38 +633,55 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
             // If we have an AUTOASSIGN strategy that means that we have a field that is GenerationType.IDENTITY so
             // skip checking to see if the value is null as it will get assigned later in flush processing.
             if (fmd.getValueStrategy() != ValueStrategies.AUTOASSIGN) {
-                if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION || fmd.getDeclaredTypeCode() == JavaTypes.OID)
+                if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION || fmd.getDeclaredTypeCode() == JavaTypes.OID) {
                     throw new InvalidStateException(_loc.get("null-value", fmd.getName(), _sm.getManagedInstance()))
-                        .setFatal(true);
+                            .setFatal(true);
+                }
             }
             return false;
         }
 
         // nothing else to do for non-persistent
-        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return false;
+        }
 
         // don't allow managed objectid field value
         if (fmd.getDeclaredTypeCode() == JavaTypes.OID) {
             _sm.assertNotManagedObjectId(objval);
-            if (_sm.getObjectId() != null
-                && !objval.equals(((ObjectId) _sm.getObjectId()).getId()))
-                throw new InvalidStateException(_loc.get("changed-oid",
-                    _sm.getObjectId(), objval,
-                    Exceptions.toString(_sm.getManagedInstance()))).
-                    setFatal(true);
+            if (_sm.getObjectId() != null && !objval.equals(((ObjectId) _sm.getObjectId()).getId())) {
+                throw new InvalidStateException(_loc.get(
+                                "changed-oid",
+                                _sm.getObjectId(),
+                                objval,
+                                Exceptions.toString(_sm.getManagedInstance())))
+                        .setFatal(true);
+            }
         }
 
         // check for pcs in field value
-        if (preFlush(fmd, fmd.getDeclaredTypeCode(),
-            fmd.getKey().getDeclaredTypeCode(),
-            fmd.getElement().getDeclaredTypeCode(), false, logical, call))
+        if (preFlush(
+                fmd,
+                fmd.getDeclaredTypeCode(),
+                fmd.getKey().getDeclaredTypeCode(),
+                fmd.getElement().getDeclaredTypeCode(),
+                false,
+                logical,
+                call)) {
             return true;
+        }
 
         // also check for pcs in externalized values
-        if (fmd.isExternalized())
-            preFlush(fmd, fmd.getTypeCode(), fmd.getKey().getTypeCode(),
-                fmd.getElement().getTypeCode(), true, logical, call);
+        if (fmd.isExternalized()) {
+            preFlush(
+                    fmd,
+                    fmd.getTypeCode(),
+                    fmd.getKey().getTypeCode(),
+                    fmd.getElement().getTypeCode(),
+                    true,
+                    logical,
+                    call);
+        }
         return false;
     }
 
@@ -642,11 +689,18 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make new objects persistent and ref other objects so referenced
      * dependent objects won't be deleted.
      */
-    private boolean preFlush(FieldMetaData fmd, int type, int keyType,
-        int elemType, boolean external, boolean logical, OpCallbacks call) {
+    private boolean preFlush(
+            FieldMetaData fmd,
+            int type,
+            int keyType,
+            int elemType,
+            boolean external,
+            boolean logical,
+            OpCallbacks call) {
         Object val = objval;
-        if (val == null)
+        if (val == null) {
             return false;
+        }
 
         boolean copy = false;
         switch (type) {
@@ -655,54 +709,55 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                     objval = embed(fmd, val);
                     copy = true;
                 } else {
-                    if (external)
+                    if (external) {
                         val = fmd.getExternalValue(val, _broker);
-                    if (val != null)
+                    }
+                    if (val != null) {
                         preFlushPC(fmd, val, logical, call);
+                    }
                 }
                 break;
             case JavaTypes.PC_UNTYPED:
-                if (external)
+                if (external) {
                     val = fmd.getExternalValue(val, _broker);
-                if (val != null)
+                }
+                if (val != null) {
                     preFlushPC(fmd, val, logical, call);
+                }
                 break;
             case JavaTypes.ARRAY:
-                if (fmd.getElement().isEmbeddedPC())
+                if (fmd.getElement().isEmbeddedPC()) {
                     embed(fmd.getElement(), (Object[]) val);
-                else if (elemType == JavaTypes.PC
-                    || elemType == JavaTypes.PC_UNTYPED) {
-                    if (external)
+                } else if (elemType == JavaTypes.PC || elemType == JavaTypes.PC_UNTYPED) {
+                    if (external) {
                         val = fmd.getExternalValue(val, _broker);
-                    if (val != null)
-                        preFlushPCs(fmd.getElement(), (Object[]) val, logical,
-                            call);
+                    }
+                    if (val != null) {
+                        preFlushPCs(fmd.getElement(), (Object[]) val, logical, call);
+                    }
                 }
                 break;
             case JavaTypes.COLLECTION:
                 if (fmd.getElement().isEmbeddedPC()) {
                     objval = embed(fmd.getElement(), (Collection) val);
                     copy = true;
-                } else if (elemType == JavaTypes.PC
-                    || elemType == JavaTypes.PC_UNTYPED) {
+                } else if (elemType == JavaTypes.PC || elemType == JavaTypes.PC_UNTYPED) {
                     boolean flushed = false;
-                    if (external)
+                    if (external) {
                         val = fmd.getExternalValue(val, _broker);
-                    else if (val instanceof Proxy) {
+                    } else if (val instanceof Proxy) {
                         // shortcut change trackers; also ensures we don't
                         // iterate lrs fields
                         ChangeTracker ct = ((Proxy) val).getChangeTracker();
                         if (ct != null && ct.isTracking()) {
-                            preFlushPCs(fmd.getElement(), ct.getAdded(),
-                                logical, call);
-                            preFlushPCs(fmd.getElement(), ct.getChanged(),
-                                logical, call);
+                            preFlushPCs(fmd.getElement(), ct.getAdded(), logical, call);
+                            preFlushPCs(fmd.getElement(), ct.getChanged(), logical, call);
                             flushed = true;
                         }
                     }
-                    if (!flushed && val != null)
-                        preFlushPCs(fmd.getElement(), (Collection) val, logical,
-                            call);
+                    if (!flushed && val != null) {
+                        preFlushPCs(fmd.getElement(), (Collection) val, logical, call);
+                    }
                 }
                 break;
             case JavaTypes.MAP:
@@ -713,8 +768,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                     copy = keyEmbed;
                 }
 
-                if (!keyEmbed && (keyType == JavaTypes.PC
-                    || keyType == JavaTypes.PC_UNTYPED)) {
+                if (!keyEmbed && (keyType == JavaTypes.PC || keyType == JavaTypes.PC_UNTYPED)) {
                     boolean flushed = false;
                     if (external) {
                         val = fmd.getExternalValue(val, _broker);
@@ -722,50 +776,40 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                     } else if (val instanceof Proxy) {
                         // shortcut change trackers; also ensures we don't
                         // iterate lrs fields
-                        MapChangeTracker ct = (MapChangeTracker) ((Proxy) val).
-                            getChangeTracker();
-                        if (ct != null && ct.isTracking() && ct.getTrackKeys())
-                        {
-                            preFlushPCs(fmd.getKey(), ct.getAdded(), logical,
-                                call);
-                            preFlushPCs(fmd.getKey(), ct.getChanged(), logical,
-                                call);
+                        MapChangeTracker ct = (MapChangeTracker) ((Proxy) val).getChangeTracker();
+                        if (ct != null && ct.isTracking() && ct.getTrackKeys()) {
+                            preFlushPCs(fmd.getKey(), ct.getAdded(), logical, call);
+                            preFlushPCs(fmd.getKey(), ct.getChanged(), logical, call);
                             flushed = true;
                         }
                     }
-                    if (!flushed && val != null)
-                        preFlushPCs(fmd.getKey(), ((Map) val).keySet(), logical,
-                            call);
+                    if (!flushed && val != null) {
+                        preFlushPCs(fmd.getKey(), ((Map) val).keySet(), logical, call);
+                    }
                 }
 
-                if (!valEmbed && (elemType == JavaTypes.PC
-                    || elemType == JavaTypes.PC_UNTYPED)) {
+                if (!valEmbed && (elemType == JavaTypes.PC || elemType == JavaTypes.PC_UNTYPED)) {
                     boolean flushed = false;
-                    if (external)
+                    if (external) {
                         val = fmd.getExternalValue(val, _broker);
-                    else if (val instanceof Proxy) {
+                    } else if (val instanceof Proxy) {
                         // shortcut change trackers; also ensures we don't
                         // iterate lrs fields
-                        MapChangeTracker ct = (MapChangeTracker) ((Proxy) val).
-                            getChangeTracker();
+                        MapChangeTracker ct = (MapChangeTracker) ((Proxy) val).getChangeTracker();
                         if (ct != null && ct.isTracking()) {
                             if (ct.getTrackKeys()) {
-                                preFlushPCs(fmd.getElement(), ct.getAdded(),
-                                    (Map) val, logical, call);
-                                preFlushPCs(fmd.getElement(), ct.getChanged(),
-                                    (Map) val, logical, call);
+                                preFlushPCs(fmd.getElement(), ct.getAdded(), (Map) val, logical, call);
+                                preFlushPCs(fmd.getElement(), ct.getChanged(), (Map) val, logical, call);
                             } else {
-                                preFlushPCs(fmd.getElement(), ct.getAdded(),
-                                    logical, call);
-                                preFlushPCs(fmd.getElement(), ct.getChanged(),
-                                    logical, call);
+                                preFlushPCs(fmd.getElement(), ct.getAdded(), logical, call);
+                                preFlushPCs(fmd.getElement(), ct.getChanged(), logical, call);
                             }
                             flushed = true;
                         }
                     }
-                    if (!flushed && val != null)
-                        preFlushPCs(fmd.getElement(), ((Map) val).values(),
-                            logical, call);
+                    if (!flushed && val != null) {
+                        preFlushPCs(fmd.getElement(), ((Map) val).values(), logical, call);
+                    }
                 }
                 break;
         }
@@ -776,8 +820,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make new objects persistent and ref all valid persistent objects for
      * the given keys.
      */
-    private void preFlushPCs(ValueMetaData vmd, Collection keys, Map map,
-        boolean logical, OpCallbacks call) {
+    private void preFlushPCs(ValueMetaData vmd, Collection keys, Map map, boolean logical, OpCallbacks call) {
         for (Object key : keys) {
             preFlushPC(vmd, map.get(key), logical, call);
         }
@@ -787,8 +830,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make new objects persistent and ref all valid persistent objects in
      * the given array.
      */
-    private void preFlushPCs(ValueMetaData vmd, Object[] objs,
-        boolean logical, OpCallbacks call) {
+    private void preFlushPCs(ValueMetaData vmd, Object[] objs, boolean logical, OpCallbacks call) {
         for (Object obj : objs) {
             preFlushPC(vmd, obj, logical, call);
         }
@@ -798,8 +840,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make new objects persistent and ref all valid persistent objects in
      * the given collection.
      */
-    private void preFlushPCs(ValueMetaData vmd, Collection objs,
-        boolean logical, OpCallbacks call) {
+    private void preFlushPCs(ValueMetaData vmd, Collection objs, boolean logical, OpCallbacks call) {
         for (Object obj : objs) {
             preFlushPC(vmd, obj, logical, call);
         }
@@ -809,8 +850,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Perform pre flush operations on the given object.
      */
     private void preFlushPC(ValueMetaData vmd, Object obj, boolean logical, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         OpenJPAStateManager sm;
 
@@ -822,8 +864,8 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
             sm = _broker.getStateManager(obj);
             if (sm == null || !sm.isPersistent()) {
                 if (_broker.getAllowReferenceToSiblingContext()
-                 && ImplHelper.isManageable(obj)
-                 && ((PersistenceCapable)obj).pcGetStateManager() != null) {
+                        && ImplHelper.isManageable(obj)
+                        && ((PersistenceCapable) obj).pcGetStateManager() != null) {
                     return;
                 }
 
@@ -834,15 +876,18 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                 // (detached) rather than truly transient; the broker only
                 // falls back to a datastore lookup if the identity of the
                 // instance does not already settle the question.
-                if (sm == null && ImplHelper.isManageable(obj)
-                    && _broker.isDetached(obj, true)) {
+                if (sm == null && ImplHelper.isManageable(obj) && _broker.isDetached(obj, true)) {
                     return; // confirmed detached
                 }
 
-                throw new InvalidStateException(_loc.get("cant-cascade-persist",
-                        vmd.toString(), Exceptions.toString(obj),
-                        sm == null ? " unmanaged" : sm.getPCState().getClass().getSimpleName()))
-                .setFailedObject(obj);
+                throw new InvalidStateException(_loc.get(
+                                "cant-cascade-persist",
+                                vmd.toString(),
+                                Exceptions.toString(obj),
+                                sm == null
+                                        ? " unmanaged"
+                                        : sm.getPCState().getClass().getSimpleName()))
+                        .setFailedObject(obj);
             }
         } else {
             if (vmd.getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
@@ -854,25 +899,30 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
             if (sm == null || !sm.isProvisional()) {
                 sm = _broker.persist(obj, null, true, call);
                 // ensure generated IDs get assigned properly
-                if (!logical)
-                    ((StateManagerImpl)sm).assignObjectId(false, true);
+                if (!logical) {
+                    ((StateManagerImpl) sm).assignObjectId(false, true);
+                }
 
                 // Call preFetch on this and any related persistent fields.
                 // This will ensure IDs get assigned to those that need them.
                 if (_broker.isFlushing()) {
-                    ((StateManagerImpl)sm).preFlush(logical, call);
+                    ((StateManagerImpl) sm).preFlush(logical, call);
                 }
             }
         }
 
         if (sm != null) {
             // if deleted and not managed inverse, die
-            if (sm.isDeleted() && (_broker.getInverseManager() == null
-                || vmd.getFieldMetaData().getInverseMetaDatas().length == 0))
-                throw new UserException(_loc.get("ref-to-deleted",
-                    Exceptions.toString(obj), vmd,
-                    Exceptions.toString(_sm.getManagedInstance()))).
-                    setFailedObject(obj);
+            if (sm.isDeleted()
+                    && (_broker.getInverseManager() == null
+                            || vmd.getFieldMetaData().getInverseMetaDatas().length == 0)) {
+                throw new UserException(_loc.get(
+                                "ref-to-deleted",
+                                Exceptions.toString(obj),
+                                vmd,
+                                Exceptions.toString(_sm.getManagedInstance())))
+                        .setFailedObject(obj);
+            }
 
             StateManagerImpl smimpl = (StateManagerImpl) sm;
             smimpl.nonprovisional(logical, call);
@@ -884,8 +934,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make all elements of the given array embedded.
      */
     private void embed(ValueMetaData vmd, Object[] arr) {
-        for (int i = 0; i < arr.length; i++)
+        for (int i = 0; i < arr.length; i++) {
             arr[i] = embed(vmd, arr[i]);
+        }
     }
 
     /**
@@ -894,9 +945,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
     private Collection embed(ValueMetaData vmd, Collection orig) {
         // we have to copy to get a collection of the right type and size,
         // though we immediately clear it
-        if (orig == null)
-            throw new UserException(_loc.get("not-copyable",
-                vmd.getFieldMetaData()));
+        if (orig == null) {
+            throw new UserException(_loc.get("not-copyable", vmd.getFieldMetaData()));
+        }
         Collection coll = null;
         try {
             coll = getProxyManager().copyCollection(orig);
@@ -913,16 +964,16 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
     /**
      * Embed the elements of the given map.
      */
-    private Map embed(FieldMetaData fmd, Map orig, boolean keyEmbed,
-        boolean valEmbed) {
+    private Map embed(FieldMetaData fmd, Map orig, boolean keyEmbed, boolean valEmbed) {
         Map map;
         Map.Entry entry;
 
         // if we have to replace keys, we need to copy the map; otherwise
         // we can mutate the values directly
         if (keyEmbed) {
-            if (orig == null)
+            if (orig == null) {
                 throw new UserException(_loc.get("not-copyable", fmd));
+            }
             // we have to copy to get a collection of the right type and size,
             // though we immediately clear it
             try {
@@ -936,16 +987,16 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
                 entry = (Map.Entry) o;
                 key = embed(fmd.getKey(), entry.getKey());
                 val = entry.getValue();
-                if (valEmbed)
+                if (valEmbed) {
                     val = embed(fmd.getElement(), val);
+                }
                 map.put(key, val);
             }
         } else {
             map = orig;
             for (Object o : map.entrySet()) {
                 entry = (Map.Entry) o;
-                entry.setValue(embed(fmd.getElement(),
-                        entry.getValue()));
+                entry.setValue(embed(fmd.getElement(), entry.getValue()));
             }
         }
         return map;
@@ -955,8 +1006,9 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
      * Make the given object embedded.
      */
     private Object embed(ValueMetaData vmd, Object obj) {
-        if (obj == null)
+        if (obj == null) {
             return null;
+        }
         final OpenJPAStateManager sm = _broker.embed(obj, null, _sm, vmd);
         final Object managed = sm.getManagedInstance();
         // JPA 3.2: for record embeddables, the enhanced owner field expects
@@ -972,8 +1024,7 @@ class SingleFieldManager extends TransferFieldManager implements Serializable {
     /**
      * Return the proxy manager.
      */
-    private ProxyManager getProxyManager ()
-	{
-		return _broker.getConfiguration ().getProxyManagerInstance ();
-	}
+    private ProxyManager getProxyManager() {
+        return _broker.getConfiguration().getProxyManagerInstance();
+    }
 }

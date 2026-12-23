@@ -27,8 +27,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Test persisting a class which has an abstract superclass.
  */
-class TestSubclassOfAbstractSuperclass
-    extends SingleEMFTestCase {
+class TestSubclassOfAbstractSuperclass extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {

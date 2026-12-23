@@ -39,18 +39,16 @@ import org.apache.openjpa.persistence.jdbc.common.apps.HorizK;
 import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.junit.jupiter.api.Test;
 
-
 public class TestQueryAgainstEntireMappedHierarchy extends TestSQLListenerTestCase {
 
     @Override
-    public void setUpTestCase()
-    {
+    public void setUpTestCase() {
         // this test depends on this fact
         assertSame(HorizJ.class.getSuperclass(), HorizD.class);
         assertSame(HorizK.class.getSuperclass(), HorizJ.class);
 
-       deleteAll(HorizD.class);
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        deleteAll(HorizD.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
 
         HorizD d = new HorizD();
@@ -74,13 +72,12 @@ public class TestQueryAgainstEntireMappedHierarchy extends TestSQLListenerTestCa
 
     @Test
     void queryAgainstEntireMappedHierarchy() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         sql.clear();
-        //FIXME jthomas
-        //pm.newQuery(HorizD.class).execute();
+        // FIXME jthomas
+        // pm.newQuery(HorizD.class).execute();
         String lastStatement = (String) sql.get(sql.size() - 1);
         assertEquals(-1, lastStatement.toLowerCase(Locale.ROOT).indexOf("in ("));
         pm.close();
     }
-
 }

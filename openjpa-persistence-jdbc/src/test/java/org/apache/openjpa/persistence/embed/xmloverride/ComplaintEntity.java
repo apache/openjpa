@@ -43,8 +43,7 @@ public class ComplaintEntity implements Serializable {
 
     private int complaintNumber;
 
-    public ComplaintEntity() {
-    }
+    public ComplaintEntity() {}
 
     public Integer getId() {
         return id;

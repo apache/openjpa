@@ -38,9 +38,12 @@ class TestUnenhancedEntityGraphPattern extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            UnenhancedEGEmployee.class, UnenhancedEGDepartment.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                UnenhancedEGEmployee.class,
+                UnenhancedEGDepartment.class,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -48,14 +51,11 @@ class TestUnenhancedEntityGraphPattern extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedEGDepartment dept =
-            new UnenhancedEGDepartment(1, "Engineering");
-        UnenhancedEGEmployee emp1 =
-            new UnenhancedEGEmployee(1, "John", "Doe");
+        UnenhancedEGDepartment dept = new UnenhancedEGDepartment(1, "Engineering");
+        UnenhancedEGEmployee emp1 = new UnenhancedEGEmployee(1, "John", "Doe");
         emp1.setSalary(50000f);
         emp1.setDepartment(dept);
-        UnenhancedEGEmployee emp2 =
-            new UnenhancedEGEmployee(2, "Jane", "Smith");
+        UnenhancedEGEmployee emp2 = new UnenhancedEGEmployee(2, "Jane", "Smith");
         emp2.setSalary(60000f);
         emp2.setDepartment(dept);
 
@@ -66,11 +66,9 @@ class TestUnenhancedEntityGraphPattern extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        UnenhancedEGDepartment found =
-            em.find(UnenhancedEGDepartment.class, 1);
+        UnenhancedEGDepartment found = em.find(UnenhancedEGDepartment.class, 1);
         assertNotNull(found, "Department should be found");
-        Map<String, UnenhancedEGEmployee> map =
-            found.getLastNameEmployees();
+        Map<String, UnenhancedEGEmployee> map = found.getLastNameEmployees();
         assertNotNull(map, "Map should not be null");
         assertEquals(2, map.size(), "Should have 2 employees");
         assertNotNull(map.get("Doe"), "Should find by lastName Doe");

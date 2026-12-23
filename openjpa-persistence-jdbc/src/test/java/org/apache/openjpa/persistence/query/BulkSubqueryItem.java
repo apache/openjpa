@@ -35,8 +35,7 @@ public class BulkSubqueryItem {
 
     private int quantity;
 
-    public BulkSubqueryItem() {
-    }
+    public BulkSubqueryItem() {}
 
     public BulkSubqueryItem(long id, int quantity) {
         this.id = id;

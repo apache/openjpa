@@ -43,13 +43,11 @@ public class PersistManyToOneB implements java.io.Serializable {
     @Basic
     protected int value;
 
-    @ManyToOne(targetEntity = PersistManyToOneA.class,
-               cascade = CascadeType.PERSIST)
+    @ManyToOne(targetEntity = PersistManyToOneA.class, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "FK_FOR_PERSIST_MX1_A")
     protected PersistManyToOneA a1;
 
-    public PersistManyToOneB() {
-    }
+    public PersistManyToOneB() {}
 
     public PersistManyToOneB(String id, String name, int value) {
         this.id = id;
@@ -57,8 +55,7 @@ public class PersistManyToOneB implements java.io.Serializable {
         this.value = value;
     }
 
-    public PersistManyToOneB(String id, String name, int value,
-                             PersistManyToOneA a1) {
+    public PersistManyToOneB(String id, String name, int value, PersistManyToOneA a1) {
         this.id = id;
         this.name = name;
         this.value = value;

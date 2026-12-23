@@ -39,8 +39,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     private OpenJPAEntityManagerFactorySPI emf = null;
 
-    private static String[] ITEM_NAMES =
-        { "Cup", "pen", "pencil", "phone", "laptop", "keyboard", "mouse" };
+    private static String[] ITEM_NAMES = {"Cup", "pen", "pencil", "phone", "laptop", "keyboard", "mouse"};
 
     private static final String _tSep = ";";
 
@@ -83,12 +82,10 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
             EntityManager em = emf.createEntityManager();
             em.getTransaction().begin();
 
-            for (ClassMapping mapping : ((ClassMapping[]) emf
-                .getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaDatas())) {
+            for (ClassMapping mapping : ((ClassMapping[])
+                    emf.getConfiguration().getMetaDataRepositoryInstance().getMetaDatas())) {
                 Query q =
-                    em.createNativeQuery("DROP TABLE "
-                        + mapping.getTable().getName());
+                        em.createNativeQuery("DROP TABLE " + mapping.getTable().getName());
                 q.executeUpdate();
             }
             em.getTransaction().commit();
@@ -110,7 +107,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void cacheItems() {
-        getEntityManagerFactoryCacheSettings(new Class[] { Item.class }, null);
+        getEntityManagerFactoryCacheSettings(new Class[] {Item.class}, null);
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, false, false, true);
@@ -118,8 +115,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void cacheItemsAndPurchases() {
-        getEntityManagerFactoryCacheSettings(new Class[] { Item.class,
-            Purchase.class }, null);
+        getEntityManagerFactoryCacheSettings(new Class[] {Item.class, Purchase.class}, null);
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, true, false, true);
@@ -127,8 +123,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void cacheItemsAndOrders() {
-        getEntityManagerFactoryCacheSettings(new Class[] { Item.class,
-            Order.class }, null);
+        getEntityManagerFactoryCacheSettings(new Class[] {Item.class, Order.class}, null);
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, false, true, true);
@@ -136,8 +131,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void cachePurchasesAndOrders() {
-        getEntityManagerFactoryCacheSettings(new Class[] { Purchase.class,
-            Order.class }, null);
+        getEntityManagerFactoryCacheSettings(new Class[] {Purchase.class, Order.class}, null);
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, true, true, false);
@@ -145,8 +139,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void excludePurchases() {
-        getEntityManagerFactoryCacheSettings(null,
-            new Class[] { Purchase.class });
+        getEntityManagerFactoryCacheSettings(null, new Class[] {Purchase.class});
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, false, true, true);
@@ -154,7 +147,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void excludeOrders() {
-        getEntityManagerFactoryCacheSettings(null, new Class[] { Order.class });
+        getEntityManagerFactoryCacheSettings(null, new Class[] {Order.class});
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, true, false, true);
@@ -162,7 +155,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void excludeItems() {
-        getEntityManagerFactoryCacheSettings(null, new Class[] { Item.class });
+        getEntityManagerFactoryCacheSettings(null, new Class[] {Item.class});
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, true, true, false);
@@ -170,8 +163,7 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void excludeOrdersAndPurchases() {
-        getEntityManagerFactoryCacheSettings(null, new Class[] { Order.class,
-            Purchase.class });
+        getEntityManagerFactoryCacheSettings(null, new Class[] {Order.class, Purchase.class});
         populate();
         StoreCache cache = emf.getStoreCache();
         assertCacheContents(cache, false, false, true);
@@ -179,20 +171,20 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
 
     @Test
     void includePurchaseItemExcludePurchase() {
-        try{
-        getEntityManagerFactoryCacheSettings(new Class[] { Purchase.class,
-            Item.class }, new Class[] { Purchase.class });
-        populate();
+        try {
+            getEntityManagerFactoryCacheSettings(
+                    new Class[] {Purchase.class, Item.class}, new Class[] {Purchase.class});
+            populate();
             fail("Shouldn't be able to create an EMF with an entity in both Types and ExcludedTypes");
-        StoreCache cache = emf.getStoreCache();
-        assertCacheContents(cache, false, false, true);
-        }catch(Exception e){
-            //expected
+            StoreCache cache = emf.getStoreCache();
+            assertCacheContents(cache, false, false, true);
+        } catch (Exception e) {
+            // expected
         }
     }
 
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactoryCacheSettings(
-        Class<?>[] includedTypes, Class<?>[] excludedTypes) {
+            Class<?>[] includedTypes, Class<?>[] excludedTypes) {
         StringBuilder includes = new StringBuilder();
         if (includedTypes != null && includedTypes.length > 0) {
             includes.append("Types=");
@@ -216,38 +208,44 @@ public class TestCacheExclusions extends AbstractCachedEMFTestCase {
         dataCacheSettings.append("true" + (hasIncludeOrExclude ? "(" : ""));
         if (hasIncludeOrExclude) {
             dataCacheSettings.append(includes);
-            if (includes.length() > 0 && excludes.length() > 0)
+            if (includes.length() > 0 && excludes.length() > 0) {
                 dataCacheSettings.append(",");
+            }
             dataCacheSettings.append(excludes);
             dataCacheSettings.append(")");
         }
         Map<String, String> props = new HashMap<>();
         props.put("openjpa.DataCache", dataCacheSettings.toString());
         props.put("openjpa.RemoteCommitProvider", "sjvm");
-        props.put("openjpa.MetaDataFactory", "jpa(Types="
-            + Item.class.getName() + _tSep + Purchase.class.getName() + _tSep
-            + Order.class.getName() + ")");
-        emf =
-            (OpenJPAEntityManagerFactorySPI) jakarta.persistence.Persistence
-                .createEntityManagerFactory("test", props);
+        props.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types="
+                        + Item.class.getName() + _tSep + Purchase.class.getName() + _tSep
+                        + Order.class.getName() + ")");
+        emf = (OpenJPAEntityManagerFactorySPI)
+                jakarta.persistence.Persistence.createEntityManagerFactory("test", props);
         return emf;
     }
 
-    public void assertCacheContents(StoreCache cache, boolean expectPurchase,
-        boolean expectOrders, boolean expectItems) {
-        assertEquals(expectPurchase, cache.contains(
-            Purchase.class, p.getId()), "Expected purchases to " + (expectPurchase ? "" : "not ")
-            + "exist in the cache");
-        assertEquals(expectOrders, cache.contains(Order.class,
-            o1.getId()), "Expected Orders to " + (expectOrders ? "" : "not ")
-            + "exist in the cache");
-        assertEquals(expectOrders, cache.contains(Order.class,
-            o2.getId()), "Expected Orders to " + (expectOrders ? "" : "not ")
-            + "exist in the cache");
+    public void assertCacheContents(
+            StoreCache cache, boolean expectPurchase, boolean expectOrders, boolean expectItems) {
+        assertEquals(
+                expectPurchase,
+                cache.contains(Purchase.class, p.getId()),
+                "Expected purchases to " + (expectPurchase ? "" : "not ") + "exist in the cache");
+        assertEquals(
+                expectOrders,
+                cache.contains(Order.class, o1.getId()),
+                "Expected Orders to " + (expectOrders ? "" : "not ") + "exist in the cache");
+        assertEquals(
+                expectOrders,
+                cache.contains(Order.class, o2.getId()),
+                "Expected Orders to " + (expectOrders ? "" : "not ") + "exist in the cache");
         for (int i = 0; i < ITEM_NAMES.length; i++) {
-            assertEquals(expectItems, cache.contains(Item.class,
-                items[i].getId()), "Expected Items to " + (expectItems ? "" : "not ")
-                + "exist in the cache");
+            assertEquals(
+                    expectItems,
+                    cache.contains(Item.class, items[i].getId()),
+                    "Expected Items to " + (expectItems ? "" : "not ") + "exist in the cache");
         }
     }
 }

@@ -30,34 +30,37 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class AEvident {
 
-	private int id;
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	public int getId() {
-		return id;
-	}
+    private int id;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     private String name;
+
     public String getName() {
-    	return this.name;
+        return this.name;
     }
 
     public void setName(String name) {
-    	this.name = name;
+        this.name = name;
     }
 
-	private AText aText;
-	@ManyToOne(fetch=FetchType.LAZY, cascade=CascadeType.MERGE)
-	@JoinColumn(name="ACASE_ID", referencedColumnName="ACASE_ID")
-	public AText getAText() {
-		return aText;
-	}
+    private AText aText;
 
-	public void setAText(AText aText) {
-		this.aText = aText;
-	}
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "ACASE_ID", referencedColumnName = "ACASE_ID")
+    public AText getAText() {
+        return aText;
+    }
+
+    public void setAText(AText aText) {
+        this.aText = aText;
+    }
 }

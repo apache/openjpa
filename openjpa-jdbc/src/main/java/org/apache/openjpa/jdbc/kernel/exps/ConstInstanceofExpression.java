@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class ConstInstanceofExpression
-    implements Exp {
+class ConstInstanceofExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Const _const;
     private final Class _cls;
@@ -52,18 +50,17 @@ class ConstInstanceofExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         _const.calculateValue(sel, ctx, state, null, null);
-        if (_cls.isInstance(_const.getValue(ctx, state)))
+        if (_cls.isInstance(_const.getValue(ctx, state))) {
             buf.append("1 = 1");
-        else
+        } else {
             buf.append("1 <> 1");
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _const.selectColumns(sel, ctx, state, pks);
     }
 

@@ -65,10 +65,12 @@ public class CommandProcessor {
      * @return the array elements that are not consumed.
      */
     public String[] setFrom(String[] args, int from, int to) {
-        if (args == null)
+        if (args == null) {
             return null;
-        if (args.length == 0)
+        }
+        if (args.length == 0) {
             return new String[0];
+        }
         assertValidIndex(from, args, "Initial index " + from + " is an invalid index to " + Arrays.toString(args));
         assertValidIndex(to, args, "Last index " + to + " is an invalid index to " + Arrays.toString(args));
 
@@ -87,7 +89,7 @@ public class CommandProcessor {
             }
             registeredOptions.put(command, args[i]);
         }
-        String[] remaining = new String[args.length-to];
+        String[] remaining = new String[args.length - to];
         System.arraycopy(args, i, remaining, 0, remaining.length);
         return remaining;
     }
@@ -127,7 +129,7 @@ public class CommandProcessor {
      *
      * @return the command that is registered
      */
-    public Option register(boolean requiresValue, String...aliases) {
+    public Option register(boolean requiresValue, String... aliases) {
         Option option = new Option(requiresValue, aliases);
         registeredOptions.put(option, null);
         return option;
@@ -145,15 +147,18 @@ public class CommandProcessor {
      *
      */
     public Option findCommand(String option) {
-        if (!Option.isValidName(option))
+        if (!Option.isValidName(option)) {
             return null;
+        }
         for (Option registeredOption : registeredOptions.keySet()) {
-            if (registeredOption.match(option))
+            if (registeredOption.match(option)) {
                 return registeredOption;
+            }
         }
         for (Option unregisteredOption : unregisteredOptions) {
-            if (unregisteredOption.match(option))
+            if (unregisteredOption.match(option)) {
                 return unregisteredOption;
+            }
         }
         if (allowsUnregisteredOption) {
             Option cmd = new Option(option);
@@ -174,8 +179,9 @@ public class CommandProcessor {
     }
 
     <T> void assertValidIndex(int i, T[] a, String message) {
-        if  (i <0 || (a != null && i >= a.length))
+        if (i < 0 || (a != null && i >= a.length)) {
             throw new ArrayIndexOutOfBoundsException(message);
+        }
     }
 
     /**
@@ -199,8 +205,9 @@ public class CommandProcessor {
      */
     String getValue(Option opt) {
         String val = registeredOptions.get(opt);
-        if (val == null)
+        if (val == null) {
             val = opt.getDefaultValue();
+        }
         return val;
     }
 
@@ -271,14 +278,15 @@ public class CommandProcessor {
          * @param requiresInput does it require a value?
          * @param aliases strings each must start with a dash (<code>-</code>).
          */
-        public Option(boolean requiresInput, String...aliases) {
+        public Option(boolean requiresInput, String... aliases) {
             super();
-            if (aliases == null || aliases.length == 0)
+            if (aliases == null || aliases.length == 0) {
                 throw new IllegalArgumentException("Can not create command with null or empty aliases");
+            }
             for (String alias : aliases) {
                 if (!isValidName(alias)) {
-                    throw new IllegalArgumentException("Invalid alias [" + alias + "]. " +
-                            "Aliases must start with - followded by at least one character");
+                    throw new IllegalArgumentException("Invalid alias [" + alias + "]. "
+                            + "Aliases must start with - followded by at least one character");
                 }
             }
             this.aliases = aliases;
@@ -302,10 +310,10 @@ public class CommandProcessor {
          * @exception IllegalStateException if this option does not require a value.
          */
         public Option setDefault(String v) {
-            if (!requiresInput)
-                throw new IllegalStateException(this +
-                    " does not require a value. Can not set default value [" +
-                    v + "]");
+            if (!requiresInput) {
+                throw new IllegalStateException(
+                        this + " does not require a value. Can not set default value [" + v + "]");
+            }
             defValue = v;
             return this;
         }
@@ -326,8 +334,9 @@ public class CommandProcessor {
          */
         public boolean match(String name) {
             for (String alias : aliases) {
-                if (name.equals(alias))
+                if (name.equals(alias)) {
                     return true;
+                }
             }
             return false;
         }
@@ -353,6 +362,4 @@ public class CommandProcessor {
             return getName();
         }
     }
-
-
 }

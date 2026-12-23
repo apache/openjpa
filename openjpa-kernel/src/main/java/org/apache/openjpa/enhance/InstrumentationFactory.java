@@ -38,7 +38,6 @@ import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.JavaVendors;
 import org.apache.openjpa.lib.util.Localizer;
 
-
 /**
  * Factory for obtaining an {@link Instrumentation} instance.
  *
@@ -50,8 +49,7 @@ public class InstrumentationFactory {
     private static boolean _dynamicallyInstall = true;
     private static boolean _attachAttempted = false;
     private static final String _name = InstrumentationFactory.class.getName();
-    private static final Localizer _loc = Localizer.forPackage(
-        InstrumentationFactory.class);
+    private static final Localizer _loc = Localizer.forPackage(InstrumentationFactory.class);
     private static final String ATTACH_MODULE = "jdk.attach";
     private static final String VIRTUAL_MACHINE_CLASS = "com.sun.tools.attach.VirtualMachine";
     private static final String ALLOW_ATTACH_SELF = "jdk.attach.allowAttachSelf";
@@ -82,17 +80,17 @@ public class InstrumentationFactory {
      */
     public static synchronized Instrumentation getInstrumentation(final Log log) {
         if (log.isTraceEnabled()) {
-            log.trace(_name + ".getInstrumentation() _inst:" + _inst
-                + " _dynamicallyInstall:" + _dynamicallyInstall);
+            log.trace(_name + ".getInstrumentation() _inst:" + _inst + " _dynamicallyInstall:" + _dynamicallyInstall);
         }
-        if ( _inst != null || !_dynamicallyInstall)
+        if (_inst != null || !_dynamicallyInstall) {
             return _inst;
+        }
 
         // Dynamic agent enhancement should only occur when the OpenJPA library is
         // loaded using the system class loader.  Otherwise, the OpenJPA
         // library may get loaded by separate, disjunct loaders, leading to linkage issues.
         if (!InstrumentationFactory.class.getClassLoader().equals(ClassLoader.getSystemClassLoader())) {
-        	return null;
+            return null;
         }
         // The attach is tried once. If it fails, the reason (no jdk.attach
         // module, self-attach not allowed) does not change for this JVM.
@@ -120,7 +118,7 @@ public class InstrumentationFactory {
         // If the load(...) agent call was successful, this variable will no
         // longer be null.
         return _inst;
-    }//end getInstrumentation()
+    } // end getInstrumentation()
 
     /**
      *  The method that is called when a jar is added as an agent at runtime.
@@ -138,8 +136,8 @@ public class InstrumentationFactory {
      * @return absolute path to the new jar file.
      */
     private static String createAgentJar() throws IOException {
-        File file =
-            Files.createTempFile(InstrumentationFactory.class.getName(), ".jar").toFile();
+        File file = Files.createTempFile(InstrumentationFactory.class.getName(), ".jar")
+                .toFile();
         file.deleteOnExit();
 
         ZipOutputStream zout = new ZipOutputStream(new FileOutputStream(file));
@@ -147,11 +145,11 @@ public class InstrumentationFactory {
 
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(zout));
 
-        writer
-            .println("Agent-Class: " + InstrumentationFactory.class.getName());
+        writer.println("Agent-Class: " + InstrumentationFactory.class.getName());
         writer.println("Can-Redefine-Classes: true");
         // IBM doesn't support retransform
-        writer.println("Can-Retransform-Classes: " + (!JavaVendors.getCurrentVendor().isIBM()));
+        writer.println(
+                "Can-Retransform-Classes: " + (!JavaVendors.getCurrentVendor().isIBM()));
 
         writer.close();
 
@@ -172,11 +170,10 @@ public class InstrumentationFactory {
         File agentJarFile = null;
         // Find the name of the File that this class was loaded from. That
         // jar *should* be the same location as our agent.
-        CodeSource cs =
-            InstrumentationFactory.class.getProtectionDomain().getCodeSource();
+        CodeSource cs = InstrumentationFactory.class.getProtectionDomain().getCodeSource();
         if (cs != null) {
             URL loc = cs.getLocation();
-            if(loc!=null){
+            if (loc != null) {
                 agentJarFile = new File(loc.getFile());
             }
         }
@@ -184,12 +181,11 @@ public class InstrumentationFactory {
         // Determine whether the File that this class was loaded from has this
         // class defined as the Agent-Class.
         boolean createJar = false;
-        if (cs == null || agentJarFile == null
-            || agentJarFile.isDirectory()) {
+        if (cs == null || agentJarFile == null || agentJarFile.isDirectory()) {
             createJar = true;
-        }else if(!validateAgentJarManifest(agentJarFile, log, _name)){
+        } else if (!validateAgentJarManifest(agentJarFile, log, _name)) {
             // We have an agentJarFile, but this class isn't the Agent-Class.
-            createJar=true;
+            createJar = true;
         }
 
         String agentJar;
@@ -205,8 +201,7 @@ public class InstrumentationFactory {
                 }
             } catch (IOException ioe) {
                 if (log.isTraceEnabled()) {
-                    log.trace(_name + ".getAgentJar() caught unexpected "
-                        + "exception.", ioe);
+                    log.trace(_name + ".getAgentJar() caught unexpected " + "exception.", ioe);
                 }
                 agentJar = null;
             }
@@ -215,7 +210,7 @@ public class InstrumentationFactory {
         }
 
         return agentJar;
-    }//end getAgentJar
+    } // end getAgentJar
 
     /**
      * Attach and load an agent class.
@@ -311,11 +306,9 @@ public class InstrumentationFactory {
             }
         } catch (Exception e) {
             if (log.isTraceEnabled()) {
-                log.trace(_name
-                    + ".validateAgentJarManifest() caught unexpected "
-                    + "exception " + e.getMessage());
+                log.trace(_name + ".validateAgentJarManifest() caught unexpected " + "exception " + e.getMessage());
             }
         }
         return false;
-    }// end validateAgentJarManifest
+    } // end validateAgentJarManifest
 }

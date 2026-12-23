@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.annotations;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -63,7 +64,6 @@ public class PColl_EntityA {
 
     @Override
     public String toString() {
-        return "PColl_EntityD<id=" + id + ",ver=" + version
-            + ",embedBCollection#=" + embedCollection.size() + ">";
+        return "PColl_EntityD<id=" + id + ",ver=" + version + ",embedBCollection#=" + embedCollection.size() + ">";
     }
 }

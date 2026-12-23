@@ -7,7 +7,6 @@
  * and open the template in the editor.
  */
 
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -50,34 +49,30 @@ import org.apache.openjpa.persistence.jdbc.common.apps.SeqE;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @BeforeEach
     void setUp() {
-       deleteAll(SeqE.class);
+        deleteAll(SeqE.class);
     }
 
     boolean supportsPessimisticLocking() {
         OpenJPAConfiguration conf = getConfiguration();
         return conf instanceof JDBCConfiguration
-                && ((JDBCConfiguration) conf).getDBDictionaryInstance().
-                supportsSelectForUpdate;
+                && ((JDBCConfiguration) conf).getDBDictionaryInstance().supportsSelectForUpdate;
     }
 
     @Test
     void virtualSuperclass() {
 
-        OpenJPAEntityManagerFactory pmf =(OpenJPAEntityManagerFactory)
-                getEmf(getProps());
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) pmf.createEntityManager();
-        //FIXME jthomas
-        //Sequence gen = pm.getIdentitySequence(SeqF.class);
-        Sequence gen=null;
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf(getProps());
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) pmf.createEntityManager();
+        // FIXME jthomas
+        // Sequence gen = pm.getIdentitySequence(SeqF.class);
+        Sequence gen = null;
         long next = ((Number) gen.getIncrement()).longValue();
-        //FIXME jthomas
-        //gen = pm.getIdentitySequence(SeqG.class);
+        // FIXME jthomas
+        // gen = pm.getIdentitySequence(SeqG.class);
         assertEquals(next + 1, ((Number) gen.getIncrement()).longValue());
         pm.close();
         pmf.close();
@@ -86,22 +81,22 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
     @Test
     void ignoreVirtualSuperclass() {
 
-        Map props=new HashMap();
+        Map props = new HashMap();
         props.put("TableName", "JDO_CLASS_SEQUENCE");
         props.put("IgnoreVirtual", "true");
-        OpenJPAEntityManagerFactory pmf =(OpenJPAEntityManagerFactory)
-                getEmf(props);
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
-        //FIXME jthomas
-        //Sequence gen = pm.getIdentitySequence(SeqF.class);
-        Sequence gen =null;
+        // FIXME jthomas
+        // Sequence gen = pm.getIdentitySequence(SeqF.class);
+        Sequence gen = null;
         long next = ((Number) gen.getIncrement()).longValue();
-        //FIXME jthomas
-        //Sequence gen2 = pm.getIdentitySequence(SeqG.class);
-        Sequence gen2 =null;
+        // FIXME jthomas
+        // Sequence gen2 = pm.getIdentitySequence(SeqG.class);
+        Sequence gen2 = null;
         long next2 = ((Number) gen2.getIncrement()).longValue();
-        if (next2 != next + 1)
+        if (next2 != next + 1) {
             return; // valid.
+        }
         assertTrue(((Number) gen.getIncrement()).longValue() != next2 + 1);
 
         pm.close();
@@ -114,7 +109,7 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
     @Test
     void noSequenceHolesOnAttach() {
         PerClassTestObject3 pc = new PerClassTestObject3();
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -128,7 +123,7 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
         pm.close();
 
         pc = new PerClassTestObject3();
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
@@ -144,15 +139,14 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
      * Will fail for dbs without pessimistic locking.
      */
     @Test
-    void sequence()
-        throws Exception {
-        if (!(supportsPessimisticLocking()))
+    void sequence() throws Exception {
+        if (!(supportsPessimisticLocking())) {
             return;
+        }
 
         Set set = new HashSet();
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
         Broker broker = getBrokerFactory().newBroker();
-
 
         UpdateThread t1 = new UpdateThread(set, broker);
         UpdateThread t2 = new UpdateThread(set, broker);
@@ -162,34 +156,36 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
         t1.join();
         t2.join();
 
-        if (t1.error != null)
+        if (t1.error != null) {
             throw t1.error;
-        if (t2.error != null)
+        }
+        if (t2.error != null) {
             throw t2.error;
+        }
 
         assertEquals(102, set.size());
     }
 
     @Test
     void sequenceGenerator() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         // make sure the sequence generator creates separate
         // instances.
         for (int i = 0; i < 100; i++) {
-            //FIXME jthomas
+            // FIXME jthomas
             /*assertEquals(((Number) pm.getIdentitySequence(SeqD.class).
-                    next()).longValue() + 1,
-                    ((Number) pm.getIdentitySequence(SeqD.class).
-                    getIncrement()).longValue());
+                   next()).longValue() + 1,
+                   ((Number) pm.getIdentitySequence(SeqD.class).
+                   getIncrement()).longValue());
 
-             */
+            */
         }
         // make sure the sequence generate is not the same as is
         // used elsewhere
 
         for (int j = 0; j < 100; j++) {
-            //FIXME
+            // FIXME
             /*
             assertNotEquals(new Long(((Number) pm.getIdentitySequence
                     (SeqA.class).getIncrement()).longValue() + 1),
@@ -199,18 +195,16 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
     }
 
     public static void main(String[] args) {
-        //main();
+        // main();
     }
+
     private Map getProps() {
-        Map props=new HashMap();
+        Map props = new HashMap();
         props.put("openjpa.Sequence", "db-class(TableName=JDO_CLASS_SEQUENCE");
         return props;
     }
 
-
-
-    private static class UpdateThread
-            extends Thread {
+    private static class UpdateThread extends Thread {
 
         private Set _set = null;
         private Broker _broker = null;
@@ -224,14 +218,13 @@ public class TestClassDBSequenceFactory extends org.apache.openjpa.persistence.j
         @Override
         public void run() {
             try {
-                ClassMapping mapping =
-                        ((JDBCConfiguration) _broker.getConfiguration()).
-                        getMappingRepositoryInstance().
-                        getMapping(SeqD.class, null, true);
-                ClassTableJDBCSeq seq = (ClassTableJDBCSeq)
-                _broker.getIdentitySequence(mapping);
-                for (int i = 0; i < 51; i++)
+                ClassMapping mapping = ((JDBCConfiguration) _broker.getConfiguration())
+                        .getMappingRepositoryInstance()
+                        .getMapping(SeqD.class, null, true);
+                ClassTableJDBCSeq seq = (ClassTableJDBCSeq) _broker.getIdentitySequence(mapping);
+                for (int i = 0; i < 51; i++) {
                     _set.add(seq.next(_broker, mapping));
+                }
             } catch (Exception e) {
                 error = e;
             }

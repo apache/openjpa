@@ -35,8 +35,7 @@ public class MapsIdJoinColCompEmployeeId {
 
     private String lastName;
 
-    public MapsIdJoinColCompEmployeeId() {
-    }
+    public MapsIdJoinColCompEmployeeId() {}
 
     public MapsIdJoinColCompEmployeeId(String firstName, String lastName) {
         this.firstName = firstName;

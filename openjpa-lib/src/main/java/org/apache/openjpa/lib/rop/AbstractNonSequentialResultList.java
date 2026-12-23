@@ -27,7 +27,6 @@ import java.util.ListIterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-
 /**
  * Abstract base class for random-access result lists. Unlike the
  * {@link AbstractList}, this class doesn't rely on the
@@ -35,10 +34,8 @@ import java.util.Objects;
  *
  * @author Abe White
  */
-public abstract class AbstractNonSequentialResultList
-    extends AbstractResultList {
+public abstract class AbstractNonSequentialResultList extends AbstractResultList {
 
-    
     private static final long serialVersionUID = 1L;
     protected static final Object PAST_END = new Object();
 
@@ -54,10 +51,12 @@ public abstract class AbstractNonSequentialResultList
         Object obj;
         for (int i = 0; true; i++) {
             obj = getInternal(i);
-            if (obj == PAST_END)
+            if (obj == PAST_END) {
                 break;
-            if (Objects.equals(o, obj))
+            }
+            if (Objects.equals(o, obj)) {
                 return true;
+            }
         }
         return false;
     }
@@ -65,9 +64,11 @@ public abstract class AbstractNonSequentialResultList
     @Override
     public boolean containsAll(Collection c) {
         assertOpen();
-        for (Object o : c)
-            if (!contains(o))
+        for (Object o : c) {
+            if (!contains(o)) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -75,8 +76,9 @@ public abstract class AbstractNonSequentialResultList
     public Object get(int index) {
         assertOpen();
         Object obj = getInternal(index);
-        if (obj == PAST_END)
+        if (obj == PAST_END) {
             throw new NoSuchElementException();
+        }
         return obj;
     }
 
@@ -86,10 +88,12 @@ public abstract class AbstractNonSequentialResultList
         Object obj;
         for (int i = 0; true; i++) {
             obj = getInternal(i);
-            if (obj == PAST_END)
+            if (obj == PAST_END) {
                 break;
-            if (Objects.equals(o, obj))
+            }
+            if (Objects.equals(o, obj)) {
                 return i;
+            }
         }
         return -1;
     }
@@ -101,10 +105,12 @@ public abstract class AbstractNonSequentialResultList
         Object obj;
         for (int i = 0; true; i++) {
             obj = getInternal(i);
-            if (obj == PAST_END)
+            if (obj == PAST_END) {
                 break;
-            if (Objects.equals(o, obj))
+            }
+            if (Objects.equals(o, obj)) {
                 index = i;
+            }
         }
         return index;
     }
@@ -137,8 +143,9 @@ public abstract class AbstractNonSequentialResultList
         Object obj;
         for (int i = 0; true; i++) {
             obj = getInternal(i);
-            if (obj == PAST_END)
+            if (obj == PAST_END) {
                 break;
+            }
             list.add(obj);
         }
         return list.toArray();
@@ -151,8 +158,9 @@ public abstract class AbstractNonSequentialResultList
         Object obj;
         for (int i = 0; true; i++) {
             obj = getInternal(i);
-            if (obj == PAST_END)
+            if (obj == PAST_END) {
                 break;
+            }
             list.add(obj);
         }
         return list.toArray(a);
@@ -195,15 +203,17 @@ public abstract class AbstractNonSequentialResultList
 
         @Override
         public Object previous() {
-            if (_idx == 0)
+            if (_idx == 0) {
                 throw new NoSuchElementException();
+            }
             return getInternal(--_idx);
         }
 
         @Override
         public Object next() {
-            if (!hasNext())
+            if (!hasNext()) {
                 throw new NoSuchElementException();
+            }
             _idx++;
             return _next;
         }

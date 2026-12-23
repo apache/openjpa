@@ -34,20 +34,30 @@ class TestNewTableSchemaName {
 
     @Test
     void configuredSchema() {
-        assertEquals("\"Current\"", Schemas.getNewTableSchemaIdentifier(configuration("mysql", "Current", null))
-            .getName());
-        assertEquals("\"Current\"", Schemas.getNewTableSchemaIdentifier(configuration("mariadb", "Current", null))
-            .getName());
-        assertEquals("Current", Schemas.getNewTableSchemaIdentifier(configuration("derby", "Current", null))
-            .getName());
+        assertEquals(
+                "\"Current\"",
+                Schemas.getNewTableSchemaIdentifier(configuration("mysql", "Current", null))
+                        .getName());
+        assertEquals(
+                "\"Current\"",
+                Schemas.getNewTableSchemaIdentifier(configuration("mariadb", "Current", null))
+                        .getName());
+        assertEquals(
+                "Current",
+                Schemas.getNewTableSchemaIdentifier(configuration("derby", "Current", null))
+                        .getName());
     }
 
     @Test
     void firstOfTheConfiguredSchemas() {
-        assertEquals("\"Current\"", Schemas.getNewTableSchemaIdentifier(
-            configuration("mysql", null, "Current.Window,Item")).getName());
-        assertEquals("Shop", Schemas.getNewTableSchemaIdentifier(configuration("mysql", null, "Shop.Item"))
-            .getName());
+        assertEquals(
+                "\"Current\"",
+                Schemas.getNewTableSchemaIdentifier(configuration("mysql", null, "Current.Window,Item"))
+                        .getName());
+        assertEquals(
+                "Shop",
+                Schemas.getNewTableSchemaIdentifier(configuration("mysql", null, "Shop.Item"))
+                        .getName());
     }
 
     private static JDBCConfiguration configuration(String dictionary, String schema, String schemas) {

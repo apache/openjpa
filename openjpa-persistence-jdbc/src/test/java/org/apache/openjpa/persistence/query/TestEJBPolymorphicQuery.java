@@ -65,8 +65,7 @@ class TestEJBPolymorphicQuery extends BaseQueryTest {
     void polymorphicSelect() {
         EntityManager em = currentEntityManager();
 
-        List l = em.createQuery("Select object(o) from RuntimeTest1 o")
-            .getResultList();
+        List l = em.createQuery("Select object(o) from RuntimeTest1 o").getResultList();
 
         assertNotNull(l);
         assertEquals(15, l.size());
@@ -79,8 +78,7 @@ class TestEJBPolymorphicQuery extends BaseQueryTest {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        int l = em.createQuery("Delete from RuntimeTest1")
-            .executeUpdate();
+        int l = em.createQuery("Delete from RuntimeTest1").executeUpdate();
 
         assertNotNull(l);
         assertEquals(15, l);

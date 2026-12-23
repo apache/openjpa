@@ -21,7 +21,6 @@ package org.apache.openjpa.persistence.simple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaDelete;
 import jakarta.persistence.criteria.CriteriaUpdate;
@@ -80,7 +79,7 @@ class TestCriteriaUpdateDelete extends SingleEMFTestCase {
 
         // Verify all deleted
         long count = em.createQuery("SELECT COUNT(e) FROM AllFieldTypes e", Long.class)
-            .getSingleResult();
+                .getSingleResult();
         assertEquals(0L, count);
         em.close();
     }
@@ -105,7 +104,7 @@ class TestCriteriaUpdateDelete extends SingleEMFTestCase {
         assertEquals(1, deleted);
 
         long count = em.createQuery("SELECT COUNT(e) FROM AllFieldTypes e", Long.class)
-            .getSingleResult();
+                .getSingleResult();
         assertEquals(2L, count);
         em.close();
     }
@@ -131,9 +130,8 @@ class TestCriteriaUpdateDelete extends SingleEMFTestCase {
         assertEquals(1, updated);
 
         em.clear();
-        long count = em.createQuery(
-            "SELECT COUNT(e) FROM AllFieldTypes e WHERE e.stringField = 'Updated'", Long.class)
-            .getSingleResult();
+        long count = em.createQuery("SELECT COUNT(e) FROM AllFieldTypes e WHERE e.stringField = 'Updated'", Long.class)
+                .getSingleResult();
         assertEquals(1L, count);
         em.close();
     }
@@ -158,9 +156,8 @@ class TestCriteriaUpdateDelete extends SingleEMFTestCase {
         assertEquals(3, updated);
 
         em.clear();
-        long count = em.createQuery(
-            "SELECT COUNT(e) FROM AllFieldTypes e WHERE e.intField = 99", Long.class)
-            .getSingleResult();
+        long count = em.createQuery("SELECT COUNT(e) FROM AllFieldTypes e WHERE e.intField = 99", Long.class)
+                .getSingleResult();
         assertEquals(3L, count);
         em.close();
     }
@@ -186,8 +183,8 @@ class TestCriteriaUpdateDelete extends SingleEMFTestCase {
 
         em.clear();
         long count = em.createQuery(
-            "SELECT COUNT(e) FROM AllFieldTypes e WHERE e.stringField = 'NameUpdated'", Long.class)
-            .getSingleResult();
+                        "SELECT COUNT(e) FROM AllFieldTypes e WHERE e.stringField = 'NameUpdated'", Long.class)
+                .getSingleResult();
         assertEquals(3L, count);
         em.close();
     }

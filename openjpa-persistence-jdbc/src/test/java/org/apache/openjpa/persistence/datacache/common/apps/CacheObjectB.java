@@ -36,8 +36,7 @@ public class CacheObjectB {
 
     private String str = null;
 
-    public CacheObjectB() {
-    }
+    public CacheObjectB() {}
 
     public CacheObjectB(String s) {
         this.str = s;

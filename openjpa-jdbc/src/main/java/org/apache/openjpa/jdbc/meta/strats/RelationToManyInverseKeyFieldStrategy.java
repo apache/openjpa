@@ -57,14 +57,11 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public abstract class RelationToManyInverseKeyFieldStrategy
-    extends StoreCollectionFieldStrategy {
+public abstract class RelationToManyInverseKeyFieldStrategy extends StoreCollectionFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationToManyInverseKeyFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationToManyInverseKeyFieldStrategy.class);
 
     private boolean _orderInsert = false;
     private boolean _orderUpdate = false;
@@ -81,20 +78,19 @@ public abstract class RelationToManyInverseKeyFieldStrategy
     }
 
     @Override
-    protected void selectElement(Select sel, ClassMapping elem,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode,
-        Joins joins) {
-        sel.select(elem, field.getElementMapping().getSelectSubclasses(),
-            store, fetch, eagerMode, joins);
+    protected void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
+        sel.select(elem, field.getElementMapping().getSelectSubclasses(), store, fetch, eagerMode, joins);
     }
 
     @Override
-    protected Object loadElement(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    protected Object loadElement(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         ClassMapping elem = res.getBaseMapping();
-        if (elem == null)
+        if (elem == null) {
             elem = field.getElementMapping().getIndependentTypeMappings()[0];
+        }
         return res.load(elem, store, fetch, joins);
     }
 
@@ -106,11 +102,11 @@ public abstract class RelationToManyInverseKeyFieldStrategy
         while (fk.getPrimaryKeyTable() != owner.getTable()) {
             joins = owner.joinSuperclass(joins, false);
             owner = owner.getJoinablePCSuperclassMapping();
-            if (owner == null)
+            if (owner == null) {
                 throw new InternalException();
+            }
         }
-        return joins.joinRelation(field.getName(), fk, elem,
-            vm.getSelectSubclasses(), true, true);
+        return joins.joinRelation(field.getName(), fk, elem, vm.getSelectSubclasses(), true, true);
     }
 
     @Override
@@ -121,8 +117,8 @@ public abstract class RelationToManyInverseKeyFieldStrategy
     @Override
     public void map(boolean adapt) {
         OpenJPAConfiguration conf = field.getRepository().getConfiguration();
-        boolean isNonDefaultMappingAllowed = field.getRepository().
-            getMetaDataFactory().getDefaults().isNonDefaultMappingAllowed(conf);
+        boolean isNonDefaultMappingAllowed =
+                field.getRepository().getMetaDataFactory().getDefaults().isNonDefaultMappingAllowed(conf);
         FieldMapping mapped = field.getMappedByMapping();
 
         // JPA 2.0 allows non-default mapping: Uni-/1-M/@JoinColumn ==> foreign key strategy
@@ -130,13 +126,14 @@ public abstract class RelationToManyInverseKeyFieldStrategy
         if (!isNonDefaultMappingAllowed || mapped != null) {
             field.getValueInfo().assertNoSchemaComponents(field, !adapt);
         }
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
 
         ValueMapping elem = field.getElementMapping();
-        if (elem.getTypeCode() != JavaTypes.PC || elem.isEmbeddedPC()
-            || !elem.getTypeMapping().isMapped())
+        if (elem.getTypeCode() != JavaTypes.PC
+                || elem.isEmbeddedPC()
+                || !elem.getTypeMapping().isMapped()) {
             throw new MetaDataException(_loc.get("not-elem-relation", field));
+        }
 
         // check for named inverse
         FieldMappingInfo finfo = field.getMappingInfo();
@@ -145,14 +142,12 @@ public abstract class RelationToManyInverseKeyFieldStrategy
         if (mapped != null) {
             mapped.resolve(MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
             if (!(mapped.getStrategy() instanceof RelationFieldStrategy
-               || mapped.getHandler() instanceof UntypedPCValueHandler))
-                throw new MetaDataException(_loc.get("not-inv-relation",
-                    field, mapped));
+                    || mapped.getHandler() instanceof UntypedPCValueHandler)) {
+                throw new MetaDataException(_loc.get("not-inv-relation", field, mapped));
+            }
             vinfo.assertNoSchemaComponents(elem, !adapt);
-            elem.setForeignKey(mapped.getForeignKey
-                (field.getDefiningMapping()));
-            elem.setColumns(mapped.getDefiningMapping().
-                getPrimaryKeyColumns());
+            elem.setForeignKey(mapped.getForeignKey(field.getDefiningMapping()));
+            elem.setColumns(mapped.getDefiningMapping().getPrimaryKeyColumns());
             elem.setJoinDirection(ValueMapping.JOIN_EXPECTED_INVERSE);
             elem.setUseClassCriteria(criteria);
 
@@ -162,14 +157,12 @@ public abstract class RelationToManyInverseKeyFieldStrategy
              * no mapped table.
              */
             if (fk != null) {
-            	field.setOrderColumn(finfo.getOrderColumn(field,
-            			fk.getTable(), adapt));
-            	field.setOrderColumnIO(finfo.getColumnIO());
+                field.setOrderColumn(finfo.getOrderColumn(field, fk.getTable(), adapt));
+                field.setOrderColumnIO(finfo.getColumnIO());
             }
             return;
         } else {
-            if (field.getValueInfo().getColumns().size() > 0 &&
-                field.getAccessType() == FieldMetaData.ONE_TO_MANY) {
+            if (field.getValueInfo().getColumns().size() > 0 && field.getAccessType() == FieldMetaData.ONE_TO_MANY) {
                 _uni1MFK = true;
             }
         }
@@ -189,8 +182,7 @@ public abstract class RelationToManyInverseKeyFieldStrategy
         elem.setUseClassCriteria(criteria);
         elem.mapConstraints(field.getName(), adapt);
 
-        field.setOrderColumn(finfo.getOrderColumn(field, fk.getTable(),
-            adapt));
+        field.setOrderColumn(finfo.getOrderColumn(field, fk.getTable(), adapt));
         field.setOrderColumnIO(finfo.getColumnIO());
     }
 
@@ -202,55 +194,57 @@ public abstract class RelationToManyInverseKeyFieldStrategy
 
         ValueMapping elem = field.getElementMapping();
         Log log = field.getRepository().getLog();
-        if (field.getMappedBy() == null
-            && elem.getUseClassCriteria() && log.isWarnEnabled()) {
+        if (field.getMappedBy() == null && elem.getUseClassCriteria() && log.isWarnEnabled()) {
             ForeignKey fk = elem.getForeignKey();
-            if (elem.getColumnIO().isAnyUpdatable(fk, false))
+            if (elem.getColumnIO().isAnyUpdatable(fk, false)) {
                 log.warn(_loc.get("class-crit-owner", field));
+            }
         }
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (field.getMappedBy() == null || _orderInsert || _orderUpdate)
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (field.getMappedBy() == null || _orderInsert || _orderUpdate) {
             insert(sm, rm, sm.fetchObject(field.getIndex()));
+        }
     }
 
-    private void insert(OpenJPAStateManager sm, RowManager rm, Object vals)
-        throws SQLException {
-        if (field.getMappedBy() != null && !_orderInsert && !_orderUpdate)
+    private void insert(OpenJPAStateManager sm, RowManager rm, Object vals) throws SQLException {
+        if (field.getMappedBy() != null && !_orderInsert && !_orderUpdate) {
             return;
+        }
         Collection coll = toCollection(vals);
-        if (coll == null || coll.isEmpty())
+        if (coll == null || coll.isEmpty()) {
             return;
+        }
 
         ClassMapping rel = field.getElementMapping().getTypeMapping();
         int idx = 0;
-        for (Iterator itr = coll.iterator(); itr.hasNext(); idx++)
+        for (Iterator itr = coll.iterator(); itr.hasNext(); idx++) {
             updateInverse(sm.getContext(), itr.next(), rel, rm, sm, idx);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (field.getMappedBy() != null && !_orderInsert && !_orderUpdate)
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (field.getMappedBy() != null && !_orderInsert && !_orderUpdate) {
             return;
+        }
 
         Object obj = sm.fetchObject(field.getIndex());
         ChangeTracker ct = null;
         if (obj instanceof Proxy) {
             Proxy proxy = (Proxy) obj;
-            if (Proxies.isOwner(proxy, sm, field.getIndex()))
+            if (Proxies.isOwner(proxy, sm, field.getIndex())) {
                 ct = proxy.getChangeTracker();
+            }
         }
         Column order = field.getOrderColumn();
 
         // if no fine-grained change tracking then just delete and reinsert
         // if no fine-grained change tracking or if an item was removed
         // from an ordered collection, delete and reinsert
-        if (ct == null || !ct.isTracking() ||
-            (order != null && !ct.getRemoved().isEmpty())) {
+        if (ct == null || !ct.isTracking() || (order != null && !ct.getRemoved().isEmpty())) {
             delete(sm, store, rm);
             insert(sm, rm, obj);
             return;
@@ -269,28 +263,30 @@ public abstract class RelationToManyInverseKeyFieldStrategy
 
         Collection add = ct.getAdded();
         int seq = ct.getNextSequence();
-        for (Iterator itr = add.iterator(); itr.hasNext(); seq++)
+        for (Iterator itr = add.iterator(); itr.hasNext(); seq++) {
             updateInverse(ctx, itr.next(), rel, rm, sm, seq);
-        if (order != null)
+        }
+        if (order != null) {
             ct.setNextSequence(seq);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (field.getMappedBy() != null)
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (field.getMappedBy() != null) {
             return;
+        }
 
         // if nullable, null any existing inverse columns that refer to this obj
         ValueMapping elem = field.getElementMapping();
         ColumnIO io = elem.getColumnIO();
         ForeignKey fk = elem.getForeignKey();
 
-        //OJ-2603: Don't null an FK which is also a PK in the referencing object.
+        // OJ-2603: Don't null an FK which is also a PK in the referencing object.
         boolean containsPK = false;
         Column[] cols = fk.getColumns();
-        for (int i = 0; i < cols.length && !containsPK; i++){
-            containsPK= cols[i].isPrimaryKey();
+        for (int i = 0; i < cols.length && !containsPK; i++) {
+            containsPK = cols[i].isPrimaryKey();
         }
 
         if (!elem.getUseClassCriteria() && io.isAnyUpdatable(fk, true) && !containsPK) {
@@ -302,30 +298,32 @@ public abstract class RelationToManyInverseKeyFieldStrategy
             return;
         }
 
-        if (!sm.getLoaded().get(field.getIndex()))
+        if (!sm.getLoaded().get(field.getIndex())) {
             return;
+        }
 
         // update fk on each field value row
         ClassMapping rel = field.getElementMapping().getTypeMapping();
         StoreContext ctx = store.getContext();
         Collection objs = toCollection(sm.fetchObject(field.getIndex()));
-        if (objs != null && !objs.isEmpty())
+        if (objs != null && !objs.isEmpty()) {
             for (Object obj : objs) {
                 updateInverse(ctx, obj, rel, rm, sm, 0);
             }
+        }
     }
 
     /**
      * This method updates the inverse columns of a 1-M related object
      * with the given oid.
      */
-    private void updateInverse(StoreContext ctx, Object inverse,
-        ClassMapping rel, RowManager rm, OpenJPAStateManager sm, int idx)
-        throws SQLException {
-        OpenJPAStateManager invsm = RelationStrategies.getStateManager(inverse,
-            ctx);
-        if (invsm == null)
+    private void updateInverse(
+            StoreContext ctx, Object inverse, ClassMapping rel, RowManager rm, OpenJPAStateManager sm, int idx)
+            throws SQLException {
+        OpenJPAStateManager invsm = RelationStrategies.getStateManager(inverse, ctx);
+        if (invsm == null) {
             return;
+        }
 
         ValueMapping elem = field.getElementMapping();
         ForeignKey fk = elem.getForeignKey();
@@ -337,42 +335,48 @@ public abstract class RelationToManyInverseKeyFieldStrategy
         boolean orderWriteable;
         if (invsm.isNew() && !invsm.isFlushed()) {
             // no need to null inverse columns of new instance
-            if (sm == null || sm.isDeleted())
+            if (sm == null || sm.isDeleted()) {
                 return;
+            }
             writeable = io.isAnyInsertable(fk, false);
             orderWriteable = _orderInsert;
             action = Row.ACTION_INSERT;
         } else if (invsm.isDeleted()) {
             // no need to null inverse columns of deleted instance
-            if (invsm.isFlushed() || sm == null || !sm.isDeleted())
+            if (invsm.isFlushed() || sm == null || !sm.isDeleted()) {
                 return;
+            }
             writeable = true;
             orderWriteable = false;
             action = Row.ACTION_DELETE;
         } else {
-            if (sm != null && sm.isDeleted())
+            if (sm != null && sm.isDeleted()) {
                 sm = null;
+            }
             writeable = io.isAnyUpdatable(fk, sm == null);
-            orderWriteable = field.getOrderColumnIO().isUpdatable
-                (order, sm == null);
+            orderWriteable = field.getOrderColumnIO().isUpdatable(order, sm == null);
             action = Row.ACTION_UPDATE;
         }
-        if (!writeable && !orderWriteable)
+        if (!writeable && !orderWriteable) {
             return;
+        }
 
         assertInversable();
 
         // if this is an update, this might be the only mod to the row, so
         // make sure the where condition is set
         Row row = rm.getRow(fk.getTable(), action, invsm, true);
-        if (action == Row.ACTION_UPDATE)
+        if (action == Row.ACTION_UPDATE) {
             row.wherePrimaryKey(invsm);
+        }
 
         // update the inverse pointer with our oid value
-        if (writeable)
+        if (writeable) {
             row.setForeignKey(fk, io, sm);
-        if (orderWriteable)
+        }
+        if (orderWriteable) {
             row.setInt(order, idx);
+        }
     }
 
     @Override
@@ -385,19 +389,21 @@ public abstract class RelationToManyInverseKeyFieldStrategy
     public Joins join(Joins joins, boolean forceOuter) {
         ValueMapping elem = field.getElementMapping();
         ClassMapping[] clss = elem.getIndependentTypeMappings();
-        if (clss.length != 1)
+        if (clss.length != 1) {
             throw RelationStrategies.unjoinable(elem);
-        if (forceOuter)
-            return joins.outerJoinRelation(field.getName(),
-                elem.getForeignKey(clss[0]), clss[0],
-                elem.getSelectSubclasses(), true, true);
-        return joins.joinRelation(field.getName(), elem.getForeignKey(clss[0]),
-            clss[0], elem.getSelectSubclasses(), true, true);
+        }
+        if (forceOuter) {
+            return joins.outerJoinRelation(
+                    field.getName(), elem.getForeignKey(clss[0]), clss[0], elem.getSelectSubclasses(), true, true);
+        }
+        return joins.joinRelation(
+                field.getName(), elem.getForeignKey(clss[0]), clss[0], elem.getSelectSubclasses(), true, true);
     }
 
     private void assertInversable() {
         ValueMapping elem = field.getElementMapping();
-        if (elem.getIndependentTypeMappings().length != 1)
+        if (elem.getIndependentTypeMappings().length != 1) {
             throw RelationStrategies.uninversable(elem);
+        }
     }
 }

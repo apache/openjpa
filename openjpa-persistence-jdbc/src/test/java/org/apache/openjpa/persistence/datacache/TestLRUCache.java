@@ -41,19 +41,22 @@ public class TestLRUCache extends SingleEMFTestCase {
 
     @Override
     public void setUp(Object... props) {
-        super.setUp(CLEAR_TABLES,
-            CachedPerson.class,
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.DataCache","true(SoftReferenceSize=0,Lru=true,CacheSize="+cacheSize+")",
-            "openjpa.QueryCache","true(SoftReferenceSize=0,Lru=true,CacheSize="+cacheSize+")"
-        );
+        super.setUp(
+                CLEAR_TABLES,
+                CachedPerson.class,
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.DataCache",
+                "true(SoftReferenceSize=0,Lru=true,CacheSize=" + cacheSize + ")",
+                "openjpa.QueryCache",
+                "true(SoftReferenceSize=0,Lru=true,CacheSize=" + cacheSize + ")");
     }
 
     @Test
     void queryCacheOverFlow() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
-        ConcurrentQueryCache cache =
-            (ConcurrentQueryCache) emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
+        ConcurrentQueryCache cache = (ConcurrentQueryCache)
+                emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
 
         // populate entities.
         em.getTransaction().begin();

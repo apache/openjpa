@@ -33,8 +33,7 @@ import org.apache.openjpa.persistence.OpenJPAPersistenceUtil;
  */
 public class TraversableResolverImpl implements TraversableResolver {
 
-    public TraversableResolverImpl() {
-    }
+    public TraversableResolverImpl() {}
 
     /* (non-Javadoc) isReachable() is called by the Validator before accessing
      * a property for validation or for cascading.
@@ -44,9 +43,12 @@ public class TraversableResolverImpl implements TraversableResolver {
      *      java.lang.annotation.ElementType)
      */
     @Override
-    public boolean isReachable(Object traversableObject,
-        Node traversableProperty, Class<?> rootBeanType,
-        Path pathToTraversableObject, ElementType elementType) {
+    public boolean isReachable(
+            Object traversableObject,
+            Node traversableProperty,
+            Class<?> rootBeanType,
+            Path pathToTraversableObject,
+            ElementType elementType) {
 
         /*
          * OpenJPA optimized version of the default provider implementation,
@@ -69,9 +71,12 @@ public class TraversableResolverImpl implements TraversableResolver {
      *      java.lang.annotation.ElementType)
      */
     @Override
-    public boolean isCascadable(Object traversableObject,
-        Node traversableProperty, Class<?> rootBeanType,
-        Path pathToTraversableObject, ElementType elementType) {
+    public boolean isCascadable(
+            Object traversableObject,
+            Node traversableProperty,
+            Class<?> rootBeanType,
+            Path pathToTraversableObject,
+            ElementType elementType) {
 
         // BV Spec Section 3.5.2 says to always return true for JPA ???
         return true;

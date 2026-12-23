@@ -32,8 +32,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Steve Kim
  */
-class TestOneToOne
-    extends SingleEMFTestCase {
+class TestOneToOne extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {

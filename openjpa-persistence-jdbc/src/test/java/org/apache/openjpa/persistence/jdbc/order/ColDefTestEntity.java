@@ -42,16 +42,16 @@ public class ColDefTestEntity {
     @GeneratedValue
     private int id;
 
-    @OneToMany(cascade=CascadeType.PERSIST)
-    @OrderColumn(name="one2McoldefOrder", columnDefinition="INTEGER")
+    @OneToMany(cascade = CascadeType.PERSIST)
+    @OrderColumn(name = "one2McoldefOrder", columnDefinition = "INTEGER")
     private List<ColDefTestElement> one2Mcoldef;
 
     @ElementCollection
-    @OrderColumn(name="colcoldefOrder", columnDefinition="INTEGER")
+    @OrderColumn(name = "colcoldefOrder", columnDefinition = "INTEGER")
     private Set<ColDefTestElement> collcoldef;
 
-    @ManyToMany(cascade=CascadeType.PERSIST)
-    @OrderColumn(name="m2McoldefOrder", columnDefinition="INTEGER")
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @OrderColumn(name = "m2McoldefOrder", columnDefinition = "INTEGER")
     private List<ColDefTestElement> m2mcoldef;
 
     public void setOne2Mcoldef(List<ColDefTestElement> one2Mcoldef) {

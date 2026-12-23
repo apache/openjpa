@@ -1,5 +1,5 @@
-//This class access the private class QueryCacheStoreQuery.
-//So this has to be in kodo.datacache package
+// This class access the private class QueryCacheStoreQuery.
+// So this has to be in kodo.datacache package
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -39,7 +39,6 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
  */
 public class CacheTestBroker extends BrokerImpl {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
@@ -49,7 +48,6 @@ public class CacheTestBroker extends BrokerImpl {
 
     public static class CachedQueryResult extends ListResultList {
 
-        
         private static final long serialVersionUID = 1L;
 
         public CachedQueryResult(List list) {
@@ -59,26 +57,23 @@ public class CacheTestBroker extends BrokerImpl {
 
     private static class CacheTestQuery extends QueryImpl {
 
-        
         private static final long serialVersionUID = 1L;
 
-        public CacheTestQuery(Broker broker, String language,
-            StoreQuery query) {
+        public CacheTestQuery(Broker broker, String language, StoreQuery query) {
             super(broker, language, query);
         }
 
         @Override
-        protected Object toResult(StoreQuery q, StoreQuery.Executor ex,
-            ResultObjectProvider rop, StoreQuery.Range range)
-            throws Exception {
+        protected Object toResult(
+                StoreQuery q, StoreQuery.Executor ex, ResultObjectProvider rop, StoreQuery.Range range)
+                throws Exception {
             boolean cached = rop instanceof ListResultObjectProvider
-                && (((ListResultObjectProvider) rop)
-                .getDelegate() instanceof CachedList ||
-                ((ListResultObjectProvider) rop)
-                    .getDelegate() == Collections.EMPTY_LIST);
+                    && (((ListResultObjectProvider) rop).getDelegate() instanceof CachedList
+                            || ((ListResultObjectProvider) rop).getDelegate() == Collections.EMPTY_LIST);
             Object res = super.toResult(q, ex, rop, range);
-            if (cached && res instanceof List)
+            if (cached && res instanceof List) {
                 return new CachedQueryResult((List) res);
+            }
             return res;
         }
     }

@@ -28,20 +28,19 @@ import jakarta.persistence.OneToOne;
  * @author Pinaki Poddar
  *
  */
-
 @Entity
 public class Foo {
     @Id
     private long fid;
+
     private String fstring;
     private long flong;
     private int fint;
+
     @OneToOne
     private Bar bar;
 
-    protected Foo() {
-
-    }
+    protected Foo() {}
 
     public Foo(long fid, long flong, int fint) {
         super();
@@ -101,5 +100,4 @@ public class Foo {
     public void setBar(Bar bar) {
         this.bar = bar;
     }
-
 }

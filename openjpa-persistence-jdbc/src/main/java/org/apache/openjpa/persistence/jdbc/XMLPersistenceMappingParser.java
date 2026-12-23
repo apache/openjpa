@@ -47,10 +47,10 @@ import static org.apache.openjpa.persistence.jdbc.MappingTag.LOCK_MODE;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_ENUMERATED;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_FK;
-import static org.apache.openjpa.persistence.jdbc.MappingTag.NAMED_STORED_PROCEDURE_QUERY;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_JOIN_COL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.MAP_KEY_TEMPORAL;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.NAME;
+import static org.apache.openjpa.persistence.jdbc.MappingTag.NAMED_STORED_PROCEDURE_QUERY;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.ORDER_COLUMN;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.PK_FK;
 import static org.apache.openjpa.persistence.jdbc.MappingTag.PK_JOIN_COL;
@@ -124,16 +124,15 @@ import org.apache.openjpa.util.UserException;
 import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
+
 /**
  * Custom SAX parser used by the system to parse persistence mapping files.
  *
  * @author Steve Kim
  */
-public class XMLPersistenceMappingParser
-    extends XMLPersistenceMetaDataParser {
+public class XMLPersistenceMappingParser extends XMLPersistenceMetaDataParser {
 
-    private static final Map<String, MappingTag> _elems =
-        new HashMap<>();
+    private static final Map<String, MappingTag> _elems = new HashMap<>();
 
     static {
         _elems.put("association-override", ASSOC_OVERRIDE);
@@ -183,8 +182,7 @@ public class XMLPersistenceMappingParser
         _elems.put("version-column", VERSION_COL);
     }
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLPersistenceMappingParser.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLPersistenceMappingParser.class);
 
     private String _override = null;
     private String _schema = null;
@@ -225,8 +223,7 @@ public class XMLPersistenceMappingParser
 
     private List<Column> _versionColumnsList = null;
 
-    private final Map<Class<?>, ArrayList<DeferredEmbeddableOverrides>>
-        _deferredMappings = new HashMap<>();
+    private final Map<Class<?>, ArrayList<DeferredEmbeddableOverrides>> _deferredMappings = new HashMap<>();
 
     /**
      * Constructor; supply configuration.
@@ -248,15 +245,14 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected Object startSystemMappingElement(String name, Attributes attrs)
-        throws SAXException {
+    protected Object startSystemMappingElement(String name, Attributes attrs) throws SAXException {
         MappingTag tag = _elems.get(name);
         if (tag == null) {
-            if ("schema".equals(name))
+            if ("schema".equals(name)) {
                 return name;
+            }
             // Handle 'parameter' child element of named-stored-procedure-query
-            if ("parameter".equals(name)
-                && currentElement() instanceof MultiQueryMetaData) {
+            if ("parameter".equals(name) && currentElement() instanceof MultiQueryMetaData) {
                 startStoredProcedureParameter(attrs);
                 return name;
             }
@@ -311,8 +307,7 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected void endSystemMappingElement(String name)
-        throws SAXException {
+    protected void endSystemMappingElement(String name) throws SAXException {
         MappingTag tag = _elems.get(name);
         if (tag == null) {
             if ("schema".equals(name)) {
@@ -342,11 +337,11 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected Object startClassMappingElement(String name, Attributes attrs)
-        throws SAXException {
+    protected Object startClassMappingElement(String name, Attributes attrs) throws SAXException {
         MappingTag tag = _elems.get(name);
-        if (tag == null)
+        if (tag == null) {
             return null;
+        }
 
         boolean ret;
         switch (tag) {
@@ -451,8 +446,7 @@ public class XMLPersistenceMappingParser
                 break;
             case FK:
                 // the foreign key of the OpenJPA extension or a standard one
-                ret = (_openjpaNamespace > 0) ? startForeignKey(attrs)
-                    : startJpaForeignKey(tag, attrs);
+                ret = (_openjpaNamespace > 0) ? startForeignKey(attrs) : startJpaForeignKey(tag, attrs);
                 break;
             case INVERSE_FK:
             case PK_FK:
@@ -482,7 +476,7 @@ public class XMLPersistenceMappingParser
         if (StringUtil.isNotEmpty(name)) {
             Object current = currentElement();
             if (current instanceof Unique) {
-                Unique unq = (Unique)current;
+                Unique unq = (Unique) current;
                 unq.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(name, delimit())));
             }
         }
@@ -491,11 +485,11 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected void endClassMappingElement(String name)
-        throws SAXException {
+    protected void endClassMappingElement(String name) throws SAXException {
         MappingTag tag = _elems.get(name);
-        if (tag == null)
+        if (tag == null) {
             return;
+        }
 
         switch (tag) {
             case SECONDARY_TABLE:
@@ -545,8 +539,8 @@ public class XMLPersistenceMappingParser
                 endComment();
                 break;
             case TABLE_GEN:
-            	endTableGenerator();
-            	break;
+                endTableGenerator();
+                break;
             case NAME:
                 endName();
                 break;
@@ -568,28 +562,26 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected void startClassMapping(ClassMetaData meta, boolean mappedSuper,
-        Attributes attrs)
-        throws SAXException {
-        if (mappedSuper)
-            ((ClassMapping) meta).getMappingInfo().setStrategy
-                (NoneClassStrategy.ALIAS);
+    protected void startClassMapping(ClassMetaData meta, boolean mappedSuper, Attributes attrs) throws SAXException {
+        if (mappedSuper) {
+            ((ClassMapping) meta).getMappingInfo().setStrategy(NoneClassStrategy.ALIAS);
+        }
     }
 
     @Override
-    protected void endClassMapping(ClassMetaData meta)
-        throws SAXException {
+    protected void endClassMapping(ClassMetaData meta) throws SAXException {
         ClassMapping cm = (ClassMapping) meta;
-        if (_schema != null)
+        if (_schema != null) {
             cm.getMappingInfo().setSchemaIdentifier(_dict.normalize(DBIdentifier.newSchema(_schema, delimit())));
+        }
 
-        if (_supJoinCols != null)
+        if (_supJoinCols != null) {
             cm.getMappingInfo().setColumns(_supJoinCols);
+        }
         setForeignKey(cm.getMappingInfo(), _supJoinFk);
 
         if (_discCol != null) {
-            DiscriminatorMappingInfo dinfo = cm.getDiscriminator()
-                    .getMappingInfo();
+            DiscriminatorMappingInfo dinfo = cm.getDiscriminator().getMappingInfo();
             switch (_discType) {
                 case CHAR:
                     _discCol.setJavaType(JavaTypes.CHAR);
@@ -604,7 +596,7 @@ public class XMLPersistenceMappingParser
                     cm.getDiscriminator().setJavaType(JavaTypes.STRING);
                     break;
             }
-            dinfo.setColumns(Arrays.asList(new Column[]{ _discCol }));
+            dinfo.setColumns(Arrays.asList(new Column[] {_discCol}));
         }
         clearClassInfo();
     }
@@ -622,12 +614,12 @@ public class XMLPersistenceMappingParser
     /**
      * Start tracking secondary table information and columns
      */
-    private boolean startSecondaryTable(Attributes attrs)
-        throws SAXException {
-        _secondaryTable = toTableIdentifier(attrs.getValue("schema"),
-            attrs.getValue("name")).getName();
-        ((ClassMapping)currentElement()).getMappingInfo()
-        	.addSecondaryTable(_dict.normalize(DBIdentifier.newTable(_secondaryTable)));
+    private boolean startSecondaryTable(Attributes attrs) throws SAXException {
+        _secondaryTable = toTableIdentifier(attrs.getValue("schema"), attrs.getValue("name"))
+                .getName();
+        ((ClassMapping) currentElement())
+                .getMappingInfo()
+                .addSecondaryTable(_dict.normalize(DBIdentifier.newTable(_secondaryTable)));
         return true;
     }
 
@@ -637,8 +629,8 @@ public class XMLPersistenceMappingParser
     private void endSecondaryTable() {
         ClassMapping cm = (ClassMapping) currentElement();
         ClassMappingInfo info = cm.getMappingInfo();
-        info.setSecondaryTableJoinColumns(_dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit())),
-            _joinCols);
+        info.setSecondaryTableJoinColumns(
+                _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit())), _joinCols);
         clearSecondaryTableInfo();
     }
 
@@ -656,32 +648,32 @@ public class XMLPersistenceMappingParser
     private boolean startTableGenerator(Attributes attrs) {
         String name = attrs.getValue("name");
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-gen", name));
-        if (getRepository().getCachedSequenceMetaData(name) != null
-            && log.isWarnEnabled())
+        }
+        if (getRepository().getCachedSequenceMetaData(name) != null && log.isWarnEnabled()) {
             log.warn(_loc.get("override-gen", name));
+        }
 
-        SequenceMapping seq = (SequenceMapping) getRepository().
-            addSequenceMetaData(name);
+        SequenceMapping seq = (SequenceMapping) getRepository().addSequenceMetaData(name);
         seq.setSequencePlugin(SequenceMapping.IMPL_VALUE_TABLE);
-        seq.setTableIdentifier(toTableIdentifier(attrs.getValue("schema"),
-            attrs.getValue("table")));
+        seq.setTableIdentifier(toTableIdentifier(attrs.getValue("schema"), attrs.getValue("table")));
         seq.setPrimaryKeyColumnIdentifier(
-            _dict.normalize(DBIdentifier.newColumn(attrs.getValue("pk-column-name"), delimit())));
+                _dict.normalize(DBIdentifier.newColumn(attrs.getValue("pk-column-name"), delimit())));
         seq.setSequenceColumnIdentifier(
-            _dict.normalize(DBIdentifier.newColumn(attrs.getValue("value-column-name"), delimit())));
+                _dict.normalize(DBIdentifier.newColumn(attrs.getValue("value-column-name"), delimit())));
         seq.setPrimaryKeyValue(attrs.getValue("pk-column-value"));
         String val = attrs.getValue("initial-value");
-        if (val != null)
+        if (val != null) {
             seq.setInitialValue(Integer.parseInt(val));
+        }
         val = attrs.getValue("allocation-size");
-        if (val != null)
+        if (val != null) {
             seq.setAllocate(Integer.parseInt(val));
+        }
 
         Object cur = currentElement();
-        Object scope = (cur instanceof ClassMetaData)
-            ? ((ClassMetaData) cur).getDescribedType() : null;
+        Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
         seq.setSource(getSourceFile(), scope, SourceTracker.SRC_XML);
         Locator locator = getLocation().getLocator();
         if (locator != null) {
@@ -693,7 +685,7 @@ public class XMLPersistenceMappingParser
     }
 
     private void endTableGenerator() {
-    	popElement();
+        popElement();
     }
 
     /**
@@ -701,8 +693,9 @@ public class XMLPersistenceMappingParser
      */
     private boolean startInheritance(Attributes attrs) {
         String val = attrs.getValue("strategy");
-        if (val == null)
+        if (val == null) {
             return true;
+        }
 
         ClassMapping cm = (ClassMapping) currentElement();
         ClassMappingInfo info = cm.getMappingInfo();
@@ -725,17 +718,16 @@ public class XMLPersistenceMappingParser
      */
     private void endDiscriminatorValue() {
         String val = currentText();
-        if (StringUtil.isEmpty(val))
+        if (StringUtil.isEmpty(val)) {
             return;
+        }
 
         ClassMapping cm = (ClassMapping) currentElement();
         cm.getDiscriminator().getMappingInfo().setValue(val);
 
-        if (Modifier.isAbstract(cm.getDescribedType().getModifiers())
-                && getLog().isInfoEnabled()) {
-            getLog().info(
-                    _loc.get("discriminator-on-abstract-class", cm
-                            .getDescribedType().getName()));
+        if (Modifier.isAbstract(cm.getDescribedType().getModifiers()) && getLog().isInfoEnabled()) {
+            getLog().info(_loc.get(
+                    "discriminator-on-abstract-class", cm.getDescribedType().getName()));
         }
     }
 
@@ -744,8 +736,9 @@ public class XMLPersistenceMappingParser
      */
     private void endTemporal() {
         String temp = currentText();
-        if (!StringUtil.isEmpty(temp))
+        if (!StringUtil.isEmpty(temp)) {
             _temporal = Enum.valueOf(TemporalType.class, temp);
+        }
     }
 
     /**
@@ -754,14 +747,15 @@ public class XMLPersistenceMappingParser
     private void endMapKeyTemporal() {
         String temp = currentText();
         TemporalType _mapKeyTemporal = null;
-        if (!StringUtil.isEmpty(temp))
+        if (!StringUtil.isEmpty(temp)) {
             _mapKeyTemporal = Enum.valueOf(TemporalType.class, temp);
+        }
         FieldMapping fm = (FieldMapping) currentElement();
         // an auto-apply converter never applies to temporal map keys
         fm.setAutoApplyKeyConverterExcluded(true);
         List<Column> cols = fm.getKeyMapping().getValueInfo().getColumns();
         if (cols.isEmpty()) {
-            cols = Arrays.asList(new Column[]{ new Column() });
+            cols = Arrays.asList(new Column[] {new Column()});
             fm.getKeyMapping().getValueInfo().setColumns(cols);
         }
 
@@ -787,17 +781,18 @@ public class XMLPersistenceMappingParser
         // an auto-apply converter never applies to an enumerated attribute
         fm.setAutoApplyConverterExcluded(true);
         String text = currentText();
-        if (StringUtil.isEmpty(text))
+        if (StringUtil.isEmpty(text)) {
             return;
+        }
         EnumType type = Enum.valueOf(EnumType.class, text);
 
         String strat = EnumValueHandler.strategy(
-            AnnotationPersistenceMappingParser.enumeratedType(fm),
-            type == EnumType.ORDINAL);
-        if (fm.isElementCollection())
+                AnnotationPersistenceMappingParser.enumeratedType(fm), type == EnumType.ORDINAL);
+        if (fm.isElementCollection()) {
             fm.getElementMapping().getValueInfo().setStrategy(strat);
-        else
+        } else {
             fm.getValueInfo().setStrategy(strat);
+        }
     }
 
     /**
@@ -807,19 +802,18 @@ public class XMLPersistenceMappingParser
         // an auto-apply converter never applies to enumerated map keys
         ((FieldMapping) currentElement()).setAutoApplyKeyConverterExcluded(true);
         String text = currentText();
-        if (StringUtil.isEmpty(text))
+        if (StringUtil.isEmpty(text)) {
             return;
+        }
         EnumType type = Enum.valueOf(EnumType.class, text);
 
         FieldMapping fm = (FieldMapping) currentElement();
-        String strat = EnumValueHandler.strategy(
-            fm.getKeyMapping().getDeclaredType(), type == EnumType.ORDINAL);
+        String strat = EnumValueHandler.strategy(fm.getKeyMapping().getDeclaredType(), type == EnumType.ORDINAL);
         fm.getKeyMapping().getValueInfo().setStrategy(strat);
     }
 
     @Override
-    protected boolean startLob(Attributes attrs)
-        throws SAXException {
+    protected boolean startLob(Attributes attrs) throws SAXException {
         if (super.startLob(attrs)) {
             _lob = true;
             return true;
@@ -831,8 +825,7 @@ public class XMLPersistenceMappingParser
      * Extend to clear annotation mapping info.
      */
     @Override
-    protected void startFieldMapping(FieldMetaData field, Attributes attrs)
-        throws SAXException {
+    protected void startFieldMapping(FieldMetaData field, Attributes attrs) throws SAXException {
         super.startFieldMapping(field, attrs);
         if (getAnnotationParser() != null) {
             FieldMapping fm = (FieldMapping) field;
@@ -847,8 +840,7 @@ public class XMLPersistenceMappingParser
      * Extend to set the columns.
      */
     @Override
-    protected void endFieldMapping(FieldMetaData field)
-        throws SAXException {
+    protected void endFieldMapping(FieldMetaData field) throws SAXException {
         // setup columns with cached lob and temporal info
         FieldMapping fm = (FieldMapping) field;
         // an auto-apply converter never applies to a temporal attribute
@@ -856,22 +848,19 @@ public class XMLPersistenceMappingParser
             fm.setAutoApplyConverterExcluded(true);
         }
         if (_lob || _temporal != null) {
-            int typeCode = fm.isElementCollection() ? fm.getElement().getDeclaredTypeCode() :
-                fm.getDeclaredTypeCode();
+            int typeCode = fm.isElementCollection() ? fm.getElement().getDeclaredTypeCode() : fm.getDeclaredTypeCode();
             Class<?> type = fm.isElementCollection() ? fm.getElement().getDeclaredType() : fm.getDeclaredType();
             if (_cols == null) {
                 _cols = new ArrayList<>(1);
                 _cols.add(new Column());
             }
             for (Column col : _cols) {
-                if (_lob && (typeCode == JavaTypes.STRING
-                    || type == char[].class
-                    || type == Character[].class)) {
+                if (_lob && (typeCode == JavaTypes.STRING || type == char[].class || type == Character[].class)) {
                     col.setSize(-1);
                     col.setType(Types.CLOB);
-                } else if (_lob)
+                } else if (_lob) {
                     col.setType(Types.BLOB);
-                else {
+                } else {
                     switch (_temporal) {
                         case DATE:
                             col.setType(Types.DATE);
@@ -889,8 +878,9 @@ public class XMLPersistenceMappingParser
 
         if (_cols != null) {
             getColumnsInfo(fm).setColumns(_cols);
-            if (_colTable != null)
+            if (_colTable != null) {
                 fm.getMappingInfo().setTableIdentifier(_dict.normalize(DBIdentifier.newTable(_colTable, delimit())));
+            }
             setUnique(fm);
         }
         if (_fk != null) {
@@ -916,11 +906,10 @@ public class XMLPersistenceMappingParser
         switch (fm.getDeclaredTypeCode()) {
             case JavaTypes.ARRAY:
                 Class<?> type = fm.getDeclaredType();
-                if (type == byte[].class || type == Byte[].class
-                    || type == char[].class || type == Character[].class ) {
+                if (type == byte[].class || type == Byte[].class || type == char[].class || type == Character[].class) {
                     return fm.getValueInfo();
                 }
-                // else no break
+            // else no break
             case JavaTypes.COLLECTION:
                 // a serialized or <basic> value, such as one converted as
                 // a whole, is one column of the attribute, not of its
@@ -948,10 +937,11 @@ public class XMLPersistenceMappingParser
     }
 
     private void setUnique(FieldMapping fm, EnumSet<UniqueFlag> unique) {
-        if (unique.size() == 2) // i.e. TRUE & FALSE
+        if (unique.size() == 2) { // i.e. TRUE & FALSE
             getLog().warn(_loc.get("inconsist-col-attrs", fm));
-        else if (unique.contains(UniqueFlag.TRUE))
+        } else if (unique.contains(UniqueFlag.TRUE)) {
             fm.getValueInfo().setUnique(new Unique());
+        }
     }
 
     /**
@@ -984,22 +974,21 @@ public class XMLPersistenceMappingParser
     /**
      * Set attribute override into proper mapping.
      */
-    private void endAttributeOverride()
-        throws SAXException {
+    private void endAttributeOverride() throws SAXException {
         Object elem = currentElement();
         FieldMapping fm = null;
-        if (elem instanceof ClassMapping)
+        if (elem instanceof ClassMapping) {
             fm = getAttributeOverride((ClassMapping) elem);
-        else {
+        } else {
             FieldMapping basefm = (FieldMapping) elem;
 
             fm = getAttributeOverrideForEmbeddable(basefm, _override, false);
             if (fm == null) {
-                DeferredEmbeddableOverrides dfm =
-                    getDeferredFieldMappingInfo(
-                        AnnotationPersistenceMappingParser.
-                        getEmbeddedClassType(basefm, _override),
-                        basefm, _override, true);
+                DeferredEmbeddableOverrides dfm = getDeferredFieldMappingInfo(
+                        AnnotationPersistenceMappingParser.getEmbeddedClassType(basefm, _override),
+                        basefm,
+                        _override,
+                        true);
                 dfm._defCols = _cols;
                 dfm._defTable = _dict.normalize(DBIdentifier.newTable(_colTable, delimit()));
                 dfm._attrName = _override;
@@ -1011,8 +1000,9 @@ public class XMLPersistenceMappingParser
         }
         if (fm != null && _cols != null) {
             fm.getValueInfo().setColumns(_cols);
-            if (_colTable != null)
+            if (_colTable != null) {
                 fm.getMappingInfo().setTableIdentifier(_dict.normalize(DBIdentifier.newTable(_colTable, delimit())));
+            }
             setUnique(fm);
         }
         if (fm != null && _fk != null) {
@@ -1026,49 +1016,45 @@ public class XMLPersistenceMappingParser
      * Return the proper override.
      */
     private FieldMapping getAttributeOverride(ClassMapping cm) {
-        FieldMapping sup = (FieldMapping) cm.getDefinedSuperclassField
-            (_override);
-        if (sup == null)
-            sup = (FieldMapping) cm.addDefinedSuperclassField(_override,
-                Object.class, Object.class);
+        FieldMapping sup = (FieldMapping) cm.getDefinedSuperclassField(_override);
+        if (sup == null) {
+            sup = (FieldMapping) cm.addDefinedSuperclassField(_override, Object.class, Object.class);
+        }
         return sup;
     }
 
     /**
      * Return the proper override.
      */
-    private FieldMapping getAttributeOverrideForEmbeddable(FieldMapping fm,
-        String attrName, boolean mustExist)
-    throws SAXException {
-        return AnnotationPersistenceMappingParser.getEmbeddedFieldMapping(fm,
-            attrName, mustExist);
+    private FieldMapping getAttributeOverrideForEmbeddable(FieldMapping fm, String attrName, boolean mustExist)
+            throws SAXException {
+        return AnnotationPersistenceMappingParser.getEmbeddedFieldMapping(fm, attrName, mustExist);
     }
 
     /**
      * Parse table.
      */
-    private boolean startTable(Attributes attrs)
-        throws SAXException {
+    private boolean startTable(Attributes attrs) throws SAXException {
         ClassMapping mapping = (ClassMapping) currentElement();
-        if (mapping.isAbstract())
+        if (mapping.isAbstract()) {
             throw new UserException(_loc.get("table-not-allowed", mapping));
-        DBIdentifier table = toTableIdentifier(attrs.getValue("schema"),
-            attrs.getValue("name"));
-        if (!DBIdentifier.isNull(table))
+        }
+        DBIdentifier table = toTableIdentifier(attrs.getValue("schema"), attrs.getValue("name"));
+        if (!DBIdentifier.isNull(table)) {
             mapping.getMappingInfo().setTableIdentifier(table);
+        }
         String options = attrs.getValue("options");
-        if (options != null && !options.isEmpty())
+        if (options != null && !options.isEmpty()) {
             mapping.getMappingInfo().setTableOptions(options);
+        }
         return true;
     }
 
     /**
      * Parse join-table.
      */
-    private boolean startJoinTable(Attributes attrs)
-        throws SAXException {
-        DBIdentifier sTable = toTableIdentifier(attrs.getValue("schema"),
-            attrs.getValue("name"));
+    private boolean startJoinTable(Attributes attrs) throws SAXException {
+        DBIdentifier sTable = toTableIdentifier(attrs.getValue("schema"), attrs.getValue("name"));
         if (!DBIdentifier.isNull(sTable)) {
             Object elem = currentElement();
             FieldMapping fm = null;
@@ -1076,14 +1062,13 @@ public class XMLPersistenceMappingParser
                 fm = (FieldMapping) elem;
                 if (_override != null) {
                     FieldMapping basefm = (FieldMapping) elem;
-                    fm = getAttributeOverrideForEmbeddable(basefm,
-                        _override, false);
+                    fm = getAttributeOverrideForEmbeddable(basefm, _override, false);
                     if (fm == null) {
-                        DeferredEmbeddableOverrides dfm =
-                            getDeferredFieldMappingInfo(
-                                AnnotationPersistenceMappingParser.
-                                getEmbeddedClassType(basefm, _override),
-                                basefm, _override, true);
+                        DeferredEmbeddableOverrides dfm = getDeferredFieldMappingInfo(
+                                AnnotationPersistenceMappingParser.getEmbeddedClassType(basefm, _override),
+                                basefm,
+                                _override,
+                                true);
                         dfm._defTable = sTable.clone();
                         dfm._attrName = _override;
                     }
@@ -1092,8 +1077,9 @@ public class XMLPersistenceMappingParser
                 ClassMapping cm = (ClassMapping) elem;
                 fm = getAttributeOverride(cm);
             }
-            if (fm != null)
+            if (fm != null) {
                 fm.getMappingInfo().setTableIdentifier(sTable);
+            }
         }
         return true;
     }
@@ -1108,14 +1094,13 @@ public class XMLPersistenceMappingParser
             fm = (FieldMapping) elem;
             if (_override != null) {
                 FieldMapping basefm = (FieldMapping) elem;
-                fm = getAttributeOverrideForEmbeddable(basefm, _override,
-                    false);
+                fm = getAttributeOverrideForEmbeddable(basefm, _override, false);
                 if (fm == null) {
-                    DeferredEmbeddableOverrides dfm =
-                        getDeferredFieldMappingInfo(
-                            AnnotationPersistenceMappingParser.
-                            getEmbeddedClassType(basefm, _override),
-                            basefm, _override, true);
+                    DeferredEmbeddableOverrides dfm = getDeferredFieldMappingInfo(
+                            AnnotationPersistenceMappingParser.getEmbeddedClassType(basefm, _override),
+                            basefm,
+                            _override,
+                            true);
                     dfm._defCols = _cols;
                     dfm._defElemJoinCols = _joinCols;
                     dfm._attrName = _override;
@@ -1123,16 +1108,18 @@ public class XMLPersistenceMappingParser
                     dfm._defTableChecks = _joinTableChecks;
                 }
             }
-        } else if (elem instanceof ClassMapping){
+        } else if (elem instanceof ClassMapping) {
             ClassMapping cm = (ClassMapping) elem;
             fm = getAttributeOverride(cm);
         }
 
         if (fm != null) {
-            if (_joinCols != null)
+            if (_joinCols != null) {
                 fm.getMappingInfo().setColumns(_joinCols);
-            if (_cols != null)
+            }
+            if (_cols != null) {
                 fm.getElementMapping().getValueInfo().setColumns(_cols);
+            }
             setForeignKey(fm.getMappingInfo(), _joinTableFk);
             setForeignKey(fm.getElementMapping().getValueInfo(), _inverseFk);
             setTableCommentAndChecks(fm, _joinTableComment, _joinTableChecks);
@@ -1143,25 +1130,27 @@ public class XMLPersistenceMappingParser
     /**
      * Parse primary-key-join-column.
      */
-    private boolean startPrimaryKeyJoinColumn(Attributes attrs)
-        throws SAXException {
+    private boolean startPrimaryKeyJoinColumn(Attributes attrs) throws SAXException {
         _pkJoinColParent = currentParent();
         Column col = parseColumn(attrs);
         col.setFlag(Column.FLAG_PK_JOIN, true);
         // pk join columns on fields act as field cols
         if (currentElement() instanceof FieldMapping) {
-            if (_cols == null)
+            if (_cols == null) {
                 _cols = new ArrayList<>(3);
+            }
             _cols.add(col);
         } else if (currentParent() == SECONDARY_TABLE) {
             // pk join columns in secondary table acts as join cols
-            if (_joinCols == null)
+            if (_joinCols == null) {
                 _joinCols = new ArrayList<>(3);
+            }
             _joinCols.add(col);
         } else {
             // must be pk join cols from this class to superclass
-            if (_supJoinCols == null)
+            if (_supJoinCols == null) {
                 _supJoinCols = new ArrayList<>(3);
+            }
             _supJoinCols.add(col);
         }
         return true;
@@ -1170,8 +1159,7 @@ public class XMLPersistenceMappingParser
     /**
      * Parse join-column.
      */
-    private boolean startJoinColumn(Attributes attrs)
-        throws SAXException {
+    private boolean startJoinColumn(Attributes attrs) throws SAXException {
         // only join cols in a join table join field table to class table;
         // others act as data fk cols
         Object currentParent = currentParent();
@@ -1189,11 +1177,13 @@ public class XMLPersistenceMappingParser
             return true;
         }
 
-        if (currentParent != JOIN_TABLE)
+        if (currentParent != JOIN_TABLE) {
             return startColumn(attrs);
+        }
 
-        if (_joinCols == null)
+        if (_joinCols == null) {
             _joinCols = new ArrayList<>(3);
+        }
         _joinCols.add(parseColumn(attrs));
         return true;
     }
@@ -1201,16 +1191,14 @@ public class XMLPersistenceMappingParser
     /**
      * Parse column.
      */
-    private boolean startColumn(Attributes attrs)
-        throws SAXException {
+    private boolean startColumn(Attributes attrs) throws SAXException {
         Column col = parseColumn(attrs);
         Object obj = peekElement();
         if (obj instanceof FieldMapping) {
-            FieldMapping fm = (FieldMapping)obj;
+            FieldMapping fm = (FieldMapping) obj;
             // a collection of basic types
             // the column is in a separate table
-            if (fm.isElementCollection() &&
-                !fm.getElementMapping().isEmbedded()) {
+            if (fm.isElementCollection() && !fm.getElementMapping().isEmbedded()) {
                 List<Column> list = fm.getElementMapping().getValueInfo().getColumns();
                 if (list.size() == 0) {
                     list = new ArrayList<>();
@@ -1220,8 +1208,9 @@ public class XMLPersistenceMappingParser
                 return true;
             }
         }
-        if (_cols == null)
+        if (_cols == null) {
             _cols = new ArrayList<>(3);
+        }
         _cols.add(col);
         return true;
     }
@@ -1229,8 +1218,7 @@ public class XMLPersistenceMappingParser
     /**
      * Parse map-key-column.
      */
-    private boolean startMapKeyColumn(Attributes attrs)
-        throws SAXException {
+    private boolean startMapKeyColumn(Attributes attrs) throws SAXException {
         FieldMapping fm = (FieldMapping) peekElement();
         Column col = parseColumn(attrs);
         MappingInfo info = fm.getKeyMapping().getValueInfo();
@@ -1243,8 +1231,7 @@ public class XMLPersistenceMappingParser
     /**
      * Parse map-key-join-column.
      */
-    private boolean startMapKeyJoinColumn(Attributes attrs)
-    throws SAXException {
+    private boolean startMapKeyJoinColumn(Attributes attrs) throws SAXException {
         boolean retVal = startMapKeyColumn(attrs);
         // check if name is not set, set it to default: the
         // concatenation of the name of the referencing property
@@ -1263,53 +1250,63 @@ public class XMLPersistenceMappingParser
     /**
      * Create a column with the given attributes.
      */
-    private Column parseColumn(Attributes attrs)
-        throws SAXException {
+    private Column parseColumn(Attributes attrs) throws SAXException {
         Column col = new Column();
         _lastCol = col;
         String val = attrs.getValue("name");
-        if (val != null)
+        if (val != null) {
             col.setIdentifier(_dict.normalize(DBIdentifier.newColumn(val, delimit())));
+        }
         val = attrs.getValue("referenced-column-name");
         if (val != null) {
             setTargetIdentifier(col, val);
         }
         val = attrs.getValue("column-definition");
-        if (val != null)
+        if (val != null) {
             col.setTypeIdentifier(DBIdentifier.newColumnDefinition(val));
+        }
         val = attrs.getValue("precision");
-        if (val != null)
+        if (val != null) {
             col.setSize(Integer.parseInt(val));
+        }
         val = attrs.getValue("length");
-        if (val != null)
+        if (val != null) {
             col.setSize(Integer.parseInt(val));
+        }
         val = attrs.getValue("scale");
-        if (val != null)
+        if (val != null) {
             col.setDecimalDigits(Integer.parseInt(val));
+        }
         val = attrs.getValue("second-precision");
-        if (val != null)
+        if (val != null) {
             col.setSecondPrecision(Integer.parseInt(val));
+        }
         val = attrs.getValue("options");
-        if (val != null)
+        if (val != null) {
             col.setOptions(val);
+        }
         val = attrs.getValue("nullable");
-        if (val != null)
+        if (val != null) {
             col.setNotNull("false".equals(val));
+        }
         val = attrs.getValue("insertable");
-        if (val != null)
+        if (val != null) {
             col.setFlag(Column.FLAG_UNINSERTABLE, "false".equals(val));
+        }
         val = attrs.getValue("updatable");
-        if (val != null)
+        if (val != null) {
             col.setFlag(Column.FLAG_UNUPDATABLE, "false".equals(val));
+        }
 
         val = attrs.getValue("unique");
-        if (val != null)
+        if (val != null) {
             _unique.add(Enum.valueOf(UniqueFlag.class, val.toUpperCase(Locale.ROOT)));
+        }
         val = attrs.getValue("table");
         if (val != null) {
-            if (_colTable != null && !_colTable.equals(val))
-                throw getException(_loc.get("second-inconsist",
-                    currentElement()));
+            if (_colTable != null && !_colTable.equals(val)) {
+                throw getException(_loc.get("second-inconsist", currentElement()));
+            }
             _colTable = val;
         }
         return col;
@@ -1324,19 +1321,19 @@ public class XMLPersistenceMappingParser
      * @see <a href="http://issues.apache.org/jira/browse/OPENJPA-1979">OPENJPA-1979</a>
      */
     private static final char SINGLE_QUOTE = '\'';
+
     protected void setTargetIdentifier(Column col, String refColumnName) {
-    	if (refColumnName.charAt(0) == SINGLE_QUOTE) {
-    		col.setTargetIdentifier(DBIdentifier.newConstant(refColumnName));
-    	} else {
-    		col.setTargetIdentifier(_dict.normalize(DBIdentifier.newColumn(refColumnName, delimit())));
-    	}
+        if (refColumnName.charAt(0) == SINGLE_QUOTE) {
+            col.setTargetIdentifier(DBIdentifier.newConstant(refColumnName));
+        } else {
+            col.setTargetIdentifier(_dict.normalize(DBIdentifier.newColumn(refColumnName, delimit())));
+        }
     }
 
     /**
      * Parse collectionTable.
      */
-    private boolean startCollectionTable(Attributes attrs)
-        throws SAXException {
+    private boolean startCollectionTable(Attributes attrs) throws SAXException {
         FieldMapping fm = (FieldMapping) peekElement();
 
         FieldMappingInfo info = fm.getMappingInfo();
@@ -1356,14 +1353,15 @@ public class XMLPersistenceMappingParser
      * or join-column.
      */
     private boolean startCheckConstraint(Attributes attrs) {
-        CheckConstraint check = AnnotationPersistenceMappingParser.newCheckConstraint(_dict, delimit(),
-            attrs.getValue("name"), attrs.getValue("constraint"), attrs.getValue("options"));
+        CheckConstraint check = AnnotationPersistenceMappingParser.newCheckConstraint(
+                _dict, delimit(), attrs.getValue("name"), attrs.getValue("constraint"), attrs.getValue("options"));
         Object parent = currentParent();
         if (parent == TABLE) {
             ((ClassMapping) currentElement()).getMappingInfo().addTableCheckConstraint(check);
         } else if (parent == SECONDARY_TABLE) {
-            ((ClassMapping) currentElement()).getMappingInfo()
-                .addSecondaryTableCheckConstraint(getSecondaryTableIdentifier(), check);
+            ((ClassMapping) currentElement())
+                    .getMappingInfo()
+                    .addSecondaryTableCheckConstraint(getSecondaryTableIdentifier(), check);
         } else if (parent == JOIN_TABLE) {
             if (_joinTableChecks == null) {
                 _joinTableChecks = new ArrayList<>();
@@ -1391,8 +1389,9 @@ public class XMLPersistenceMappingParser
         if (parent == TABLE) {
             ((ClassMapping) currentElement()).getMappingInfo().setTableComment(comment);
         } else if (parent == SECONDARY_TABLE) {
-            ((ClassMapping) currentElement()).getMappingInfo()
-                .setSecondaryTableComment(getSecondaryTableIdentifier(), comment);
+            ((ClassMapping) currentElement())
+                    .getMappingInfo()
+                    .setSecondaryTableComment(getSecondaryTableIdentifier(), comment);
         } else if (parent == JOIN_TABLE) {
             _joinTableComment = comment;
         } else if ((parent == COL || parent == JOIN_COL) && _lastCol != null) {
@@ -1411,8 +1410,7 @@ public class XMLPersistenceMappingParser
      * Set the comment and check constraints of the join table of the given
      * field.
      */
-    private static void setTableCommentAndChecks(FieldMapping fm, String comment,
-        List<CheckConstraint> checks) {
+    private static void setTableCommentAndChecks(FieldMapping fm, String comment, List<CheckConstraint> checks) {
         FieldMappingInfo info = fm.getMappingInfo();
         if (comment != null) {
             info.setTableComment(comment);
@@ -1436,7 +1434,6 @@ public class XMLPersistenceMappingParser
         return _dict.normalize(QualifiedDBIdentifier.newPath(sName, tName));
     }
 
-
     /**
      * Start processing <code>sql-result-set-mapping</code> node.
      * Pushes the {@link QueryResultMapping} onto the stack as current element.
@@ -1444,23 +1441,22 @@ public class XMLPersistenceMappingParser
     private boolean startSQLResultSetMapping(Attributes attrs) {
         String name = attrs.getValue("name");
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-sqlrsmapping", name));
+        }
 
         MappingRepository repos = (MappingRepository) getRepository();
-        QueryResultMapping result = repos.getCachedQueryResultMapping
-            (null, name);
-        if (result != null && log.isWarnEnabled())
-            log.warn(_loc.get("override-sqlrsmapping", name,
-                currentLocation()));
+        QueryResultMapping result = repos.getCachedQueryResultMapping(null, name);
+        if (result != null && log.isWarnEnabled()) {
+            log.warn(_loc.get("override-sqlrsmapping", name, currentLocation()));
+        }
 
         result = repos.addQueryResultMapping(null, name);
         result.setListingIndex(_resultIdx++);
         addComments(result);
 
         Object cur = currentElement();
-        Object scope = (cur instanceof ClassMetaData)
-            ? ((ClassMetaData) cur).getDescribedType() : null;
+        Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
         result.setSource(getSourceFile(), scope, SourceTracker.SRC_XML);
         Locator locator = getLocation().getLocator();
         if (locator != null) {
@@ -1471,8 +1467,7 @@ public class XMLPersistenceMappingParser
         return true;
     }
 
-    private void endSQLResultSetMapping()
-        throws SAXException {
+    private void endSQLResultSetMapping() throws SAXException {
         popElement();
     }
 
@@ -1482,22 +1477,24 @@ public class XMLPersistenceMappingParser
      */
     private boolean startConstructorResult(Attributes attrs) {
         String targetClassName = attrs.getValue("target-class");
-        if (StringUtil.isEmpty(targetClassName))
+        if (StringUtil.isEmpty(targetClassName)) {
             return false;
+        }
         Class<?> targetClass;
         try {
-            targetClass = Class.forName(targetClassName, true,
-                getRepository().getConfiguration()
-                    .getClassResolverInstance().getClassLoader(null, null));
+            targetClass = Class.forName(
+                    targetClassName,
+                    true,
+                    getRepository()
+                            .getConfiguration()
+                            .getClassResolverInstance()
+                            .getClassLoader(null, null));
         } catch (ClassNotFoundException e) {
-            throw new MetaDataException(
-                "Could not load constructor-result target class: "
-                    + targetClassName);
+            throw new MetaDataException("Could not load constructor-result target class: " + targetClassName);
         }
         Object cur = currentElement();
         if (cur instanceof QueryResultMapping) {
-            _constructorResult =
-                ((QueryResultMapping) cur).addConstructorResult(targetClass);
+            _constructorResult = ((QueryResultMapping) cur).addConstructorResult(targetClass);
         }
         return true;
     }
@@ -1516,22 +1513,23 @@ public class XMLPersistenceMappingParser
     private boolean startNamedStoredProcedureQuery(Attributes attrs) {
         String name = attrs.getValue("name");
         String procedureName = attrs.getValue("procedure-name");
-        if (StringUtil.isEmpty(name) || StringUtil.isEmpty(procedureName))
+        if (StringUtil.isEmpty(name) || StringUtil.isEmpty(procedureName)) {
             return false;
+        }
 
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("Parsing named-stored-procedure-query: " + name);
+        }
 
         // XML overrides annotation-defined named stored procedure queries.
         // Remove any existing metadata first to ensure replacement.
         if (getRepository().removeQueryMetaData(null, name)) {
-            if (log.isWarnEnabled())
-                log.warn("XML overriding named stored procedure query: "
-                    + name);
+            if (log.isWarnEnabled()) {
+                log.warn("XML overriding named stored procedure query: " + name);
+            }
         }
-        MultiQueryMetaData meta = new MultiQueryMetaData(
-            null, name, procedureName, false);
+        MultiQueryMetaData meta = new MultiQueryMetaData(null, name, procedureName, false);
         meta.setQueryString(procedureName);
         getRepository().addQueryMetaData(meta);
 
@@ -1558,12 +1556,15 @@ public class XMLPersistenceMappingParser
         Class<?> type = null;
         if (typeStr != null) {
             try {
-                type = Class.forName(typeStr, true,
-                    getRepository().getConfiguration()
-                        .getClassResolverInstance().getClassLoader(null, null));
+                type = Class.forName(
+                        typeStr,
+                        true,
+                        getRepository()
+                                .getConfiguration()
+                                .getClassResolverInstance()
+                                .getClassLoader(null, null));
             } catch (ClassNotFoundException e) {
-                throw new MetaDataException(
-                    "Could not load column class: " + typeStr);
+                throw new MetaDataException("Could not load column class: " + typeStr);
             }
         }
         _constructorResult.addColumn(colName, type);
@@ -1581,16 +1582,18 @@ public class XMLPersistenceMappingParser
         Class<?> type = Object.class;
         if (classStr != null) {
             try {
-                type = Class.forName(classStr, true,
-                    getRepository().getConfiguration()
-                        .getClassResolverInstance().getClassLoader(null, null));
+                type = Class.forName(
+                        classStr,
+                        true,
+                        getRepository()
+                                .getConfiguration()
+                                .getClassResolverInstance()
+                                .getClassLoader(null, null));
             } catch (ClassNotFoundException e) {
-                throw new MetaDataException(
-                    "Could not load parameter class: " + classStr);
+                throw new MetaDataException("Could not load parameter class: " + classStr);
             }
         }
-        MultiQueryMetaData.Parameter.Mode mode =
-            MultiQueryMetaData.Parameter.Mode.IN;
+        MultiQueryMetaData.Parameter.Mode mode = MultiQueryMetaData.Parameter.Mode.IN;
         if (modeStr != null) {
             switch (modeStr.toUpperCase(Locale.ROOT)) {
                 case "OUT":
@@ -1621,44 +1624,34 @@ public class XMLPersistenceMappingParser
      * inline entity-result/column-result children.
      */
     @Override
-    protected boolean startNamedNativeQuery(Attributes attrs)
-        throws SAXException {
+    protected boolean startNamedNativeQuery(Attributes attrs) throws SAXException {
         boolean ret = super.startNamedNativeQuery(attrs);
         if (ret) {
             // create an implicit result mapping; will be registered only
             // if entity-result or column-result children are encountered
             String name = attrs.getValue("name");
             MappingRepository repos = (MappingRepository) getRepository();
-            _nativeQueryResultMapping = repos.addQueryResultMapping(
-                null, name);
+            _nativeQueryResultMapping = repos.addQueryResultMapping(null, name);
             Object cur = currentElement();
-            Object scope = (cur instanceof ClassMetaData)
-                ? ((ClassMetaData) cur).getDescribedType() : null;
-            _nativeQueryResultMapping.setSource(getSourceFile(), scope,
-                SourceTracker.SRC_XML);
+            Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
+            _nativeQueryResultMapping.setSource(getSourceFile(), scope, SourceTracker.SRC_XML);
         }
         return ret;
     }
 
     @Override
-    protected void endNamedNativeQuery()
-        throws SAXException {
+    protected void endNamedNativeQuery() throws SAXException {
         if (_nativeQueryResultMapping != null) {
             // if no entity/column results were added, remove the mapping
             if (_nativeQueryResultMapping.getPCResults().length == 0
-                && _nativeQueryResultMapping.getColumnResults().length == 0) {
-                MappingRepository repos =
-                    (MappingRepository) getRepository();
-                repos.removeQueryResultMapping(
-                    _nativeQueryResultMapping);
+                    && _nativeQueryResultMapping.getColumnResults().length == 0) {
+                MappingRepository repos = (MappingRepository) getRepository();
+                repos.removeQueryResultMapping(_nativeQueryResultMapping);
             } else {
                 // wire up the result set mapping name on the query
-                QueryMetaData meta =
-                    (QueryMetaData) currentElement();
-                if (StringUtil.isEmpty(
-                    meta.getResultSetMappingName())) {
-                    meta.setResultSetMappingName(
-                        _nativeQueryResultMapping.getName());
+                QueryMetaData meta = (QueryMetaData) currentElement();
+                if (StringUtil.isEmpty(meta.getResultSetMappingName())) {
+                    meta.setResultSetMappingName(_nativeQueryResultMapping.getName());
                 }
             }
             _nativeQueryResultMapping = null;
@@ -1671,11 +1664,11 @@ public class XMLPersistenceMappingParser
      * Pushes the {@link QueryResultMapping.PCResult}
      * onto the stack as current element.
      */
-    private boolean startEntityResult(Attributes attrs)
-        throws SAXException {
+    private boolean startEntityResult(Attributes attrs) throws SAXException {
         Class<?> entityClass = classForName(attrs.getValue("entity-class"));
         String discriminator = _dict.normalize(
-            DBIdentifier.newColumn(attrs.getValue("discriminator-column"), delimit())).getName();
+                        DBIdentifier.newColumn(attrs.getValue("discriminator-column"), delimit()))
+                .getName();
 
         // JPA 3.2: entity-result may appear inside named-native-query
         QueryResultMapping parent;
@@ -1686,14 +1679,14 @@ public class XMLPersistenceMappingParser
         }
         QueryResultMapping.PCResult result = parent.addPCResult(entityClass);
         result.setLockLevel(MixedLockLevels.LOCK_OPTIMISTIC);
-        if (!StringUtil.isEmpty(discriminator))
+        if (!StringUtil.isEmpty(discriminator)) {
             result.addMapping(PCResult.DISCRIMINATOR, discriminator);
+        }
         pushElement(result);
         return true;
     }
 
-    private void endEntityResult()
-        throws SAXException {
+    private void endEntityResult() throws SAXException {
         popElement();
     }
 
@@ -1705,20 +1698,18 @@ public class XMLPersistenceMappingParser
         if (!(currentElement() instanceof PCResult result) || StringUtil.isEmpty(lockMode)) {
             return;
         }
-        result.setLockLevel(MixedLockLevelsHelper.toLockLevel(
-            LockModeType.valueOf(lockMode.trim())));
+        result.setLockLevel(MixedLockLevelsHelper.toLockLevel(LockModeType.valueOf(lockMode.trim())));
     }
 
     /**
      * Process a <code>field-result</code> node.
      */
-    private boolean startFieldResult(Attributes attrs)
-        throws SAXException {
+    private boolean startFieldResult(Attributes attrs) throws SAXException {
         String fieldName = attrs.getValue("name");
-        String columnName = _dict.normalize(DBIdentifier.newColumn(attrs.getValue("column"), delimit())).getName();
+        String columnName = _dict.normalize(DBIdentifier.newColumn(attrs.getValue("column"), delimit()))
+                .getName();
 
-        QueryResultMapping.PCResult parent = (QueryResultMapping.PCResult)
-            currentElement();
+        QueryResultMapping.PCResult parent = (QueryResultMapping.PCResult) currentElement();
         parent.addMapping(fieldName, columnName);
         return true;
     }
@@ -1726,8 +1717,7 @@ public class XMLPersistenceMappingParser
     /**
      * Process a <code>column-result</code> node.
      */
-    private boolean startColumnResult(Attributes attrs)
-        throws SAXException {
+    private boolean startColumnResult(Attributes attrs) throws SAXException {
         String colName = attrs.getValue("name");
         // If inside a constructor-result, add as constructor column
         if (_constructorResult != null) {
@@ -1751,8 +1741,7 @@ public class XMLPersistenceMappingParser
      * table.
      * Pushes the Unique element in the stack.
      */
-    private boolean startUniqueConstraint(Attributes attrs)
-        throws SAXException {
+    private boolean startUniqueConstraint(Attributes attrs) throws SAXException {
         Unique unique = new Unique();
 
         DBIdentifier name = _dict.normalize(DBIdentifier.newConstraint(attrs.getValue("name"), delimit()));
@@ -1775,27 +1764,29 @@ public class XMLPersistenceMappingParser
         Object ctx = currentElement();
         DBIdentifier tableName = DBIdentifier.newTable("?");
         if (ctx instanceof ClassMapping) {
-        	ClassMappingInfo info = ((ClassMapping) ctx).getMappingInfo();
-        	tableName = (_secondaryTable == null)
-        		? info.getTableIdentifier() : _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
-        	info.addUnique(tableName, unique);
-        } else if (ctx instanceof FieldMapping) {// JoinTable
-        	FieldMappingInfo info = ((FieldMapping)ctx).getMappingInfo();
-        	info.addJoinTableUnique(unique);
+            ClassMappingInfo info = ((ClassMapping) ctx).getMappingInfo();
+            tableName = (_secondaryTable == null)
+                    ? info.getTableIdentifier()
+                    : _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
+            info.addUnique(tableName, unique);
+        } else if (ctx instanceof FieldMapping) { // JoinTable
+            FieldMappingInfo info = ((FieldMapping) ctx).getMappingInfo();
+            info.addJoinTableUnique(unique);
         } else if (ctx instanceof SequenceMapping) {
-        	SequenceMapping seq = (SequenceMapping)ctx;
-        	unique.setTableIdentifier(seq.getTableIdentifier());
-        	Column[] uniqueColumns = unique.getColumns();
-        	DBIdentifier[] columnNames = new DBIdentifier[uniqueColumns.length];
-        	int i = 0;
-        	for (Column uniqueColumn : uniqueColumns)
-        		columnNames[i++] = uniqueColumn.getIdentifier().clone();
-        	seq.setUniqueColumnsIdentifier(columnNames);
-        	if (!DBIdentifier.isEmpty(unique.getIdentifier())) {
-        	    seq.setUniqueConstraintIdentifier(unique.getIdentifier());
-        	}
+            SequenceMapping seq = (SequenceMapping) ctx;
+            unique.setTableIdentifier(seq.getTableIdentifier());
+            Column[] uniqueColumns = unique.getColumns();
+            DBIdentifier[] columnNames = new DBIdentifier[uniqueColumns.length];
+            int i = 0;
+            for (Column uniqueColumn : uniqueColumns) {
+                columnNames[i++] = uniqueColumn.getIdentifier().clone();
+            }
+            seq.setUniqueColumnsIdentifier(columnNames);
+            if (!DBIdentifier.isEmpty(unique.getIdentifier())) {
+                seq.setUniqueConstraintIdentifier(unique.getIdentifier());
+            }
         } else {
-        	throw new InternalException();
+            throw new InternalException();
         }
     }
 
@@ -1817,76 +1808,80 @@ public class XMLPersistenceMappingParser
 
     /**
      * Track unique column settings.
-	 */
-	private static enum UniqueFlag
-	{
-		TRUE,
-		FALSE
-	}
+     */
+    private enum UniqueFlag {
+        TRUE,
+        FALSE
+    }
 
-	private void parseDiscriminatorColumn(Attributes attrs) {
-	    String val = attrs.getValue("discriminator-type");
+    private void parseDiscriminatorColumn(Attributes attrs) {
+        String val = attrs.getValue("discriminator-type");
         if (val != null) {
             _discType = Enum.valueOf(DiscriminatorType.class, val);
-        }
-        else {
+        } else {
             _discType = DiscriminatorType.STRING;
         }
-
-	}
+    }
 
     /**
      * Process OrderColumn.
      */
     @Override
-    protected boolean startOrderColumn(Attributes attrs)
-        throws SAXException {
+    protected boolean startOrderColumn(Attributes attrs) throws SAXException {
         Column col = parseOrderColumn(attrs);
         Object obj = peekElement();
         if (obj instanceof FieldMapping) {
-            FieldMapping fm = (FieldMapping)obj;
+            FieldMapping fm = (FieldMapping) obj;
             fm.getMappingInfo().setOrderColumn(col);
-
         }
         return true;
     }
     /**
      * Create an order column with the given attributes.
      */
-    private Column parseOrderColumn(Attributes attrs)
-        throws SAXException {
+    private Column parseOrderColumn(Attributes attrs) throws SAXException {
 
         Column col = new Column();
         String val = attrs.getValue("name");
-        if (val != null)
+        if (val != null) {
             col.setIdentifier(_dict.normalize(DBIdentifier.newColumn(val, delimit())));
+        }
         val = attrs.getValue("column-definition");
-        if (val != null)
+        if (val != null) {
             col.setTypeIdentifier(DBIdentifier.newColumnDefinition(val));
+        }
         val = attrs.getValue("precision");
-        if (val != null)
+        if (val != null) {
             col.setSize(Integer.parseInt(val));
+        }
         val = attrs.getValue("length");
-        if (val != null)
+        if (val != null) {
             col.setSize(Integer.parseInt(val));
+        }
         val = attrs.getValue("scale");
-        if (val != null)
+        if (val != null) {
             col.setDecimalDigits(Integer.parseInt(val));
+        }
         val = attrs.getValue("second-precision");
-        if (val != null)
+        if (val != null) {
             col.setSecondPrecision(Integer.parseInt(val));
+        }
         val = attrs.getValue("options");
-        if (val != null)
+        if (val != null) {
             col.setOptions(val);
+        }
         val = attrs.getValue("nullable");
-        if (val != null)
+        if (val != null) {
             col.setNotNull("false".equals(val));
+        }
         val = attrs.getValue("insertable");
-        if (val != null)
+        if (val != null) {
             col.setFlag(Column.FLAG_UNINSERTABLE, "false".equals(val));
+        }
         val = attrs.getValue("updatable");
-        if (val != null)
+        if (val != null) {
             col.setFlag(Column.FLAG_UNUPDATABLE, "false".equals(val));
+        }
 
         return col;
     }
@@ -1899,31 +1894,33 @@ public class XMLPersistenceMappingParser
      * @throws SAXException
      */
     @Override
-    protected void applyDeferredEmbeddableOverrides(Class<?> cls)
-        throws SAXException {
-        ArrayList<DeferredEmbeddableOverrides> defMappings =
-            _deferredMappings.get(cls);
-        if (defMappings == null)
+    protected void applyDeferredEmbeddableOverrides(Class<?> cls) throws SAXException {
+        ArrayList<DeferredEmbeddableOverrides> defMappings = _deferredMappings.get(cls);
+        if (defMappings == null) {
             return;
+        }
 
         for (DeferredEmbeddableOverrides defMap : defMappings) {
-            FieldMapping fm = (FieldMapping)defMap._fm;
-            if (defMap == null)
+            FieldMapping fm = (FieldMapping) defMap._fm;
+            if (defMap == null) {
                 return;
+            }
             fm = getAttributeOverrideForEmbeddable(fm, defMap._attrName, true);
             // Apply column, table, and unique overrides
             if (defMap._defCols != null) {
                 fm.getValueInfo().setColumns(defMap._defCols);
-                if (!DBIdentifier.isNull(defMap._defTable))
+                if (!DBIdentifier.isNull(defMap._defTable)) {
                     fm.getMappingInfo().setTableIdentifier(defMap._defTable);
+                }
                 setUnique(fm, defMap._unique);
             }
             // Apply Join column and element join columns overrides overrides
-            if (defMap._defJoinCols != null)
+            if (defMap._defJoinCols != null) {
                 fm.getMappingInfo().setColumns(defMap._defJoinCols);
-            if (defMap._defElemJoinCols != null)
-                fm.getElementMapping().getValueInfo().setColumns(
-                    defMap._defElemJoinCols);
+            }
+            if (defMap._defElemJoinCols != null) {
+                fm.getElementMapping().getValueInfo().setColumns(defMap._defElemJoinCols);
+            }
             // Apply foreign key override
             setForeignKey(fm.getValueInfo(), defMap._defFk);
             setTableCommentAndChecks(fm, defMap._defTableComment, defMap._defTableChecks);
@@ -1936,8 +1933,7 @@ public class XMLPersistenceMappingParser
     /*
      * Defer overrides for the specified field mapping
      */
-    private void deferEmbeddableOverrides(
-        Class<?> cls, DeferredEmbeddableOverrides defMap) {
+    private void deferEmbeddableOverrides(Class<?> cls, DeferredEmbeddableOverrides defMap) {
         ArrayList<DeferredEmbeddableOverrides> defMappings =
                 _deferredMappings.computeIfAbsent(cls, k -> new ArrayList<>());
         defMappings.add(defMap);
@@ -1956,19 +1952,16 @@ public class XMLPersistenceMappingParser
      * Get embeddable overrides for the specified field mapping.  If create
      * is true, create a new override if one does not exist.
      */
-    private DeferredEmbeddableOverrides
-        getDeferredFieldMappingInfo(Class<?> cls, FieldMapping fm,
-            String attrName, boolean create) {
+    private DeferredEmbeddableOverrides getDeferredFieldMappingInfo(
+            Class<?> cls, FieldMapping fm, String attrName, boolean create) {
 
-        ArrayList<DeferredEmbeddableOverrides> defMappings =
-            _deferredMappings.get(cls);
+        ArrayList<DeferredEmbeddableOverrides> defMappings = _deferredMappings.get(cls);
 
         if (defMappings == null && create) {
             defMappings = new ArrayList<>();
             _deferredMappings.put(cls, defMappings);
         }
-        DeferredEmbeddableOverrides dfm =
-            findDeferredMapping(cls, fm, attrName);
+        DeferredEmbeddableOverrides dfm = findDeferredMapping(cls, fm, attrName);
 
         if (dfm == null & create) {
             dfm = new DeferredEmbeddableOverrides(fm, attrName);
@@ -1980,17 +1973,16 @@ public class XMLPersistenceMappingParser
     /*
      * Find deferred mappings for the given class, fm, and attr name
      */
-    private DeferredEmbeddableOverrides findDeferredMapping(Class<?> cls,
-        FieldMapping fm, String attrName) {
-        ArrayList<DeferredEmbeddableOverrides> defMappings =
-            _deferredMappings.get(cls);
-        if (defMappings == null)
+    private DeferredEmbeddableOverrides findDeferredMapping(Class<?> cls, FieldMapping fm, String attrName) {
+        ArrayList<DeferredEmbeddableOverrides> defMappings = _deferredMappings.get(cls);
+        if (defMappings == null) {
             return null;
+        }
 
         for (DeferredEmbeddableOverrides dfm : defMappings) {
-            if (dfm != null && dfm._fm == fm &&
-                attrName.equals(dfm._attrName))
+            if (dfm != null && dfm._fm == fm && attrName.equals(dfm._attrName)) {
                 return dfm;
+            }
         }
         return null;
     }
@@ -2007,13 +1999,11 @@ public class XMLPersistenceMappingParser
             for (Class<?> aClass : classes) {
                 try {
                     applyDeferredEmbeddableOverrides(aClass);
-                }
-                catch (Exception e) {
+                } catch (Exception e) {
                     throw new MetaDataException(_loc.get("no-embeddable-metadata", aClass.getName()), e);
                 }
             }
         }
-
     }
 
     // Inner class for storing override information
@@ -2023,6 +2013,7 @@ public class XMLPersistenceMappingParser
             _attrName = attrName;
             _defTable = DBIdentifier.NULL;
         }
+
         private FieldMapping _fm;
         private List<Column> _defCols;
         private List<Column> _defElemJoinCols;
@@ -2075,40 +2066,41 @@ public class XMLPersistenceMappingParser
      * Translate the fetch mode enum value to the internal OpenJPA constant.
      */
     private static int toEagerFetchModeConstant(String mode) {
-        if(mode.equals("NONE"))
+        if (mode.equals("NONE")) {
             return EagerFetchModes.EAGER_NONE;
-        else if (mode.equals("JOIN"))
+        } else if (mode.equals("JOIN")) {
             return EagerFetchModes.EAGER_JOIN;
-        else if (mode.equals("PARALLEL"))
+        } else if (mode.equals("PARALLEL")) {
             return EagerFetchModes.EAGER_PARALLEL;
-        else
+        } else {
             throw new InternalException();
+        }
     }
 
-    private boolean startDatastoreIdCol(Attributes attrs)
-        throws SAXException {
+    private boolean startDatastoreIdCol(Attributes attrs) throws SAXException {
 
         ClassMapping cm = (ClassMapping) peekElement();
 
         Column col = new Column();
         String name = attrs.getValue("name");
-        if (!StringUtil.isEmpty(name));
-            col.setIdentifier(_dict.normalize(DBIdentifier.newColumn(name, delimit())));
-        String columnDefinition= attrs.getValue("column-definition");
-        if (!StringUtil.isEmpty(columnDefinition))
+        if (!StringUtil.isEmpty(name)) {}
+        col.setIdentifier(_dict.normalize(DBIdentifier.newColumn(name, delimit())));
+        String columnDefinition = attrs.getValue("column-definition");
+        if (!StringUtil.isEmpty(columnDefinition)) {
             col.setTypeIdentifier(DBIdentifier.newColumnDefinition(columnDefinition));
+        }
         int precision = Integer.parseInt(attrs.getValue("precision"));
-        if (precision != 0)
+        if (precision != 0) {
             col.setSize(precision);
+        }
         col.setFlag(Column.FLAG_UNINSERTABLE, !Boolean.parseBoolean(attrs.getValue("insertable")));
         col.setFlag(Column.FLAG_UNUPDATABLE, !Boolean.parseBoolean(attrs.getValue("updatable")));
-        cm.getMappingInfo().setColumns(Arrays.asList(new Column[]{ col }));
+        cm.getMappingInfo().setColumns(Arrays.asList(new Column[] {col}));
 
         return true;
     }
 
-    private boolean startIndex(Attributes attrs)
-        throws SAXException {
+    private boolean startIndex(Attributes attrs) throws SAXException {
         // only the index of a table, secondary table, join table, collection
         // table or table generator has a column list
         String columnList = attrs.getValue("column-list");
@@ -2119,10 +2111,11 @@ public class XMLPersistenceMappingParser
 
         FieldMapping fm = (FieldMapping) peekElement();
 
-        parseIndex(fm.getValueInfo(),
-            attrs.getValue("name"),
-            Boolean.parseBoolean(attrs.getValue("enabled")),
-            Boolean.parseBoolean(attrs.getValue("unique")));
+        parseIndex(
+                fm.getValueInfo(),
+                attrs.getValue("name"),
+                Boolean.parseBoolean(attrs.getValue("enabled")),
+                Boolean.parseBoolean(attrs.getValue("unique")));
 
         return true;
     }
@@ -2135,35 +2128,38 @@ public class XMLPersistenceMappingParser
         Object parent = currentParent();
         Object elem = currentElement();
         org.apache.openjpa.jdbc.schema.Index idx = AnnotationPersistenceMappingParser.createIndex(
-            _dict, delimit(), (MetaDataContext) elem, attrs.getValue("name"), columnList,
-            Boolean.parseBoolean(attrs.getValue("unique")));
+                _dict,
+                delimit(),
+                (MetaDataContext) elem,
+                attrs.getValue("name"),
+                columnList,
+                Boolean.parseBoolean(attrs.getValue("unique")));
         if (parent == TABLE_GEN) {
             ((SequenceMapping) elem).addIndex(idx);
         } else if (parent == JOIN_TABLE || parent == COLLECTION_TABLE) {
-            FieldMapping fm = (elem instanceof ClassMapping cm)
-                ? getAttributeOverride(cm) : (FieldMapping) elem;
+            FieldMapping fm = (elem instanceof ClassMapping cm) ? getAttributeOverride(cm) : (FieldMapping) elem;
             if (fm != null) {
                 fm.getMappingInfo().addJoinTableIndex(idx);
             }
         } else if (parent == SECONDARY_TABLE || parent == TABLE) {
             ClassMappingInfo info = ((ClassMapping) elem).getMappingInfo();
-            DBIdentifier table = (parent == TABLE) ? info.getTableIdentifier()
-                : _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
+            DBIdentifier table = (parent == TABLE)
+                    ? info.getTableIdentifier()
+                    : _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit()));
             info.addIndex(table, idx);
         }
     }
 
-    private void parseIndex(MappingInfo info, String name,
-        boolean enabled, boolean unique) {
+    private void parseIndex(MappingInfo info, String name, boolean enabled, boolean unique) {
         if (!enabled) {
             info.setCanIndex(false);
             return;
         }
 
-        org.apache.openjpa.jdbc.schema.Index idx =
-            new org.apache.openjpa.jdbc.schema.Index();
-        if (!StringUtil.isEmpty(name))
+        org.apache.openjpa.jdbc.schema.Index idx = new org.apache.openjpa.jdbc.schema.Index();
+        if (!StringUtil.isEmpty(name)) {
             idx.setIdentifier(_dict.normalize(DBIdentifier.newConstraint(name, delimit())));
+        }
         idx.setUnique(unique);
         info.setIndex(idx);
     }
@@ -2181,15 +2177,16 @@ public class XMLPersistenceMappingParser
      */
     private boolean startJpaForeignKey(MappingTag tag, Attributes attrs) {
         String mode = attrs.getValue("constraint-mode");
-        JpaForeignKey fk = new JpaForeignKey(attrs.getValue("name"), (mode == null)
-            ? ConstraintMode.CONSTRAINT : ConstraintMode.valueOf(mode),
-            attrs.getValue("foreign-key-definition"));
+        JpaForeignKey fk = new JpaForeignKey(
+                attrs.getValue("name"),
+                (mode == null) ? ConstraintMode.CONSTRAINT : ConstraintMode.valueOf(mode),
+                attrs.getValue("foreign-key-definition"));
         Object parent = currentParent();
         if (parent == SECONDARY_TABLE && (tag == FK || tag == PK_FK)) {
             if (fk.mode() == ConstraintMode.CONSTRAINT) {
                 ClassMappingInfo info = ((ClassMapping) currentElement()).getMappingInfo();
-                info.setSecondaryTableForeignKey(_dict.normalize(DBIdentifier.newTable(_secondaryTable,
-                    delimit())), newForeignKey(fk));
+                info.setSecondaryTableForeignKey(
+                        _dict.normalize(DBIdentifier.newTable(_secondaryTable, delimit())), newForeignKey(fk));
             }
             return true;
         }
@@ -2291,11 +2288,9 @@ public class XMLPersistenceMappingParser
     /**
      * Name, constraint mode and definition of a standard foreign-key element.
      */
-    private record JpaForeignKey(String name, ConstraintMode mode, String definition) {
-    }
+    private record JpaForeignKey(String name, ConstraintMode mode, String definition) {}
 
-    private boolean startForeignKey(Attributes attrs)
-        throws SAXException {
+    private boolean startForeignKey(Attributes attrs) throws SAXException {
 
         _foreignKeyAttributes = attrs;
 
@@ -2322,12 +2317,8 @@ public class XMLPersistenceMappingParser
         int updateAction = toForeignKeyInt(updateActionString);
 
         if (!implicit) {
-            parseForeignKey(info, name,
-                enabled,
-                deferred, deleteAction,
-                updateAction);
-        }
-        else {
+            parseForeignKey(info, name, enabled, deferred, deleteAction, updateAction);
+        } else {
             info.setImplicitRelation(true);
             assertDefault(name, enabled, deferred, specified, updateAction, deleteAction);
         }
@@ -2335,62 +2326,54 @@ public class XMLPersistenceMappingParser
         _columnNamesList = null;
     }
 
-    private void parseForeignKey(MappingInfo info, String name, boolean enabled,
-        boolean deferred, int deleteAction, int updateAction) {
+    private void parseForeignKey(
+            MappingInfo info, String name, boolean enabled, boolean deferred, int deleteAction, int updateAction) {
 
         if (!enabled) {
             info.setCanForeignKey(false);
             return;
         }
 
-        org.apache.openjpa.jdbc.schema.ForeignKey fk =
-            new org.apache.openjpa.jdbc.schema.ForeignKey();
-        if (!StringUtil.isEmpty(name))
+        org.apache.openjpa.jdbc.schema.ForeignKey fk = new org.apache.openjpa.jdbc.schema.ForeignKey();
+        if (!StringUtil.isEmpty(name)) {
             fk.setIdentifier(_dict.normalize(DBIdentifier.newForeignKey(name, delimit())));
+        }
         fk.setDeferred(deferred);
         fk.setDeleteAction(deleteAction);
         fk.setUpdateAction(updateAction);
         info.setForeignKey(fk);
-
     }
-
 
     private int toForeignKeyInt(String action) {
         if (action.equals("RESTRICT")) {
-            return org.apache.openjpa.jdbc.schema.ForeignKey.
-                    ACTION_RESTRICT;
-        }
-        else if (action.equals("CASCADE")) {
+            return org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_RESTRICT;
+        } else if (action.equals("CASCADE")) {
             return org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_CASCADE;
-        }
-        else if (action.equals("NULL")) {
+        } else if (action.equals("NULL")) {
             return org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_NULL;
-        }
-        else if (action.equals("DEFAULT")) {
+        } else if (action.equals("DEFAULT")) {
             return org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_DEFAULT;
-        }
-        else {
+        } else {
             throw new InternalException();
         }
-
     }
 
-    private void assertDefault(String name, boolean enabled, boolean deferred, boolean specified,
-        int updateAction, int deleteAction) {
+    private void assertDefault(
+            String name, boolean enabled, boolean deferred, boolean specified, int updateAction, int deleteAction) {
         boolean isDefault = StringUtil.isEmpty(name)
-            && enabled
-            && !deferred
+                && enabled
+                && !deferred
                 && deleteAction == org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_RESTRICT
                 && updateAction == org.apache.openjpa.jdbc.schema.ForeignKey.ACTION_RESTRICT
-            && _columnNames.length == 0
-            && specified;
-        if (!isDefault)
-            throw new UserException(_loc.get("implicit-non-default-fk", _cls,
-                getSourceFile()).getMessage());
+                && _columnNames.length == 0
+                && specified;
+        if (!isDefault) {
+            throw new UserException(
+                    _loc.get("implicit-non-default-fk", _cls, getSourceFile()).getMessage());
+        }
     }
 
-    private boolean startFKColumnNames(Attributes attrs)
-        throws SAXException {
+    private boolean startFKColumnNames(Attributes attrs) throws SAXException {
         _columnNamesList = new ArrayList<>();
         return true;
     }
@@ -2406,8 +2389,7 @@ public class XMLPersistenceMappingParser
         _columnNamesList.add(currentText());
     }
 
-    private boolean startVersionColumns(Attributes attrs)
-        throws SAXException {
+    private boolean startVersionColumns(Attributes attrs) throws SAXException {
 
         _versionColumnsList = new ArrayList<>();
 
@@ -2420,34 +2402,34 @@ public class XMLPersistenceMappingParser
         }
 
         if (_versionColumnsList.size() > 0) {
-            ClassMapping cm = (ClassMapping)peekElement();
+            ClassMapping cm = (ClassMapping) peekElement();
             cm.getVersion().getMappingInfo().setColumns(_versionColumnsList);
-            _versionColumnsList= null;
+            _versionColumnsList = null;
         }
     }
 
-    private boolean startVersionColumn(Attributes attrs)
-            throws SAXException {
+    private boolean startVersionColumn(Attributes attrs) throws SAXException {
 
-        Column col = AnnotationPersistenceMappingParser.newColumn(_dict, attrs.getValue("name"),
-            Boolean.parseBoolean(attrs.getValue("nullable")),
-            Boolean.parseBoolean(attrs.getValue("insertable")),
-            Boolean.parseBoolean(attrs.getValue("updatable")),
-            attrs.getValue("columnDefinition"),
-            Integer.parseInt(attrs.getValue("length")),
-            Integer.parseInt(attrs.getValue("precision")),
-            Integer.parseInt(attrs.getValue("scale")),
-            attrs.getValue("table"),
-            delimit());
+        Column col = AnnotationPersistenceMappingParser.newColumn(
+                _dict,
+                attrs.getValue("name"),
+                Boolean.parseBoolean(attrs.getValue("nullable")),
+                Boolean.parseBoolean(attrs.getValue("insertable")),
+                Boolean.parseBoolean(attrs.getValue("updatable")),
+                attrs.getValue("columnDefinition"),
+                Integer.parseInt(attrs.getValue("length")),
+                Integer.parseInt(attrs.getValue("precision")),
+                Integer.parseInt(attrs.getValue("scale")),
+                attrs.getValue("table"),
+                delimit());
 
         _versionColumnsList.add(col);
 
         return true;
-        }
+    }
 
     @Override
-    protected void parseEagerFetchModeAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseEagerFetchModeAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         FieldMapping fm = (FieldMapping) fmd;
         String eagerFetchMode = attrs.getValue("eager-fetch-mode");
@@ -2463,8 +2445,7 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected void parseElementClassCriteriaAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseElementClassCriteriaAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String elementClassCriteriaString = attrs.getValue("element-class-criteria");
         if (!StringUtil.isEmpty(elementClassCriteriaString)) {
@@ -2483,25 +2464,28 @@ public class XMLPersistenceMappingParser
     }
 
     @Override
-    protected boolean startExtendedClass(String elem, Attributes attrs)
-            throws SAXException {
+    protected boolean startExtendedClass(String elem, Attributes attrs) throws SAXException {
         ClassMapping mapping = (ClassMapping) currentElement();
 
         String strategy = attrs.getValue("strategy");
-        if (!StringUtil.isEmpty(strategy))
+        if (!StringUtil.isEmpty(strategy)) {
             mapping.getMappingInfo().setStrategy(strategy);
+        }
 
         String versionStrat = attrs.getValue("version-strategy");
-        if (!StringUtil.isEmpty(versionStrat))
+        if (!StringUtil.isEmpty(versionStrat)) {
             mapping.getVersion().getMappingInfo().setStrategy(versionStrat);
+        }
 
         String discrimStrat = attrs.getValue("discriminator-strategy");
-        if (!StringUtil.isEmpty(discrimStrat))
+        if (!StringUtil.isEmpty(discrimStrat)) {
             mapping.getDiscriminator().getMappingInfo().setStrategy(discrimStrat);
+        }
 
         String subclassFetchMode = attrs.getValue("subclass-fetch-mode");
-        if (!StringUtil.isEmpty(subclassFetchMode))
+        if (!StringUtil.isEmpty(subclassFetchMode)) {
             mapping.setSubclassFetchMode(toEagerFetchModeConstant(subclassFetchMode));
+        }
 
         return true;
     }

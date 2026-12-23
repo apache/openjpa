@@ -60,13 +60,14 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         OpenJPAEntityManagerSPI em = (OpenJPAEntityManagerSPI) currentEntityManager();
         startTx(em);
 
-        Address[] add = new Address[]{
+        Address[] add = new Address[] {
             new Address("43 Sansome", "SF", "United-Kingdom", "94104"),
             new Address("24 Mink", "ANTIOCH", "USA", "94513"),
             new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
             new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
             new Address("23 Bellflower", "Ogui", null, "02000"),
-            new Address("22 Montgomery", "SF", null, "50054") };
+            new Address("22 Montgomery", "SF", null, "50054")
+        };
 
         CompUser user1 = createUser("Seetha", "MAC", add[0], 36, true);
         CompUser user2 = createUser("Shannon ", "PC", add[1], 36, false);
@@ -89,8 +90,8 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         userid6 = user6.getUserid();
 
         DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
-        if(dict instanceof SybaseDictionary) {
-            expectedShannonName="Shannon";
+        if (dict instanceof SybaseDictionary) {
+            expectedShannonName = "Shannon";
         }
         endTx(em);
         endEm(em);
@@ -101,8 +102,8 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
     void aggregateResultVariable() {
         EntityManager em = currentEntityManager();
         String querys[] = {
-            "SELECT c.name, AVG(c.age) as age, a.city FROM CompUser c left join c.address a " +
-            " group by c.name, a.city order by age desc, c.name",
+            "SELECT c.name, AVG(c.age) as age, a.city FROM CompUser c left join c.address a "
+                    + " group by c.name, a.city order by age desc, c.name",
             "SELECT c.name as name, SUM(c.age) as sage FROM CompUser c group by c.name order by sage desc, name",
             "SELECT c.name, AVG(c.age) as age FROM CompUser c group by c.name order by age desc, c.name",
         };
@@ -112,10 +113,11 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
             query.setMaxResults(4);
             List<Object[]> rs = query.getResultList();
             Object val = ((Object[]) rs.get(0))[1];
-            if (val instanceof Integer)
+            if (val instanceof Integer) {
                 assertTrue((Integer) val > 0);
-            else if (val instanceof Long)
+            } else if (val instanceof Long) {
                 assertTrue((Long) val > 0);
+            }
         }
     }
 
@@ -134,9 +136,9 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
             assertTrue(rs.get(0) > 0);
         }
         String query2[] = {
-                "SELECT SUM(c.age) + SUM(c.userid), MIN(c.age) + MAX(c.age) FROM CompUser c",
-                "SELECT SUM(c.age) * SUM(c.userid), AVG(c.age) FROM CompUser c",
-                "SELECT SUM(c.age) - MIN(c.userid) + MAX(c.userid), AVG(c.age)/10 FROM CompUser c",
+            "SELECT SUM(c.age) + SUM(c.userid), MIN(c.age) + MAX(c.age) FROM CompUser c",
+            "SELECT SUM(c.age) * SUM(c.userid), AVG(c.age) FROM CompUser c",
+            "SELECT SUM(c.age) - MIN(c.userid) + MAX(c.userid), AVG(c.age)/10 FROM CompUser c",
         };
         for (String s : query2) {
             List<Object[]> rs = (List<Object[]>) em.createQuery(s).getResultList();
@@ -151,11 +153,10 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        String query = "SELECT e.name, " +
-            "COALESCE (e.address.country, 'Unknown')" +
-            " FROM CompUser e ORDER BY e.name DESC";
+        String query =
+                "SELECT e.name, " + "COALESCE (e.address.country, 'Unknown')" + " FROM CompUser e ORDER BY e.name DESC";
         List rs = em.createQuery(query).getResultList();
-        Object[] result = (Object[]) rs.get(rs.size()-1);
+        Object[] result = (Object[]) rs.get(rs.size() - 1);
         assertEquals("Famzy", result[0], "the name is not famzy");
         assertEquals("Unknown", result[1]);
 
@@ -169,9 +170,8 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        String query = "SELECT e.name, " +
-            "NULLIF (e.address.country, 'USA')" +
-            " FROM CompUser e ORDER BY e.name DESC";
+        String query =
+                "SELECT e.name, " + "NULLIF (e.address.country, 'USA')" + " FROM CompUser e ORDER BY e.name DESC";
 
         List rs = em.createQuery(query).getResultList();
         Object[] result = (Object[]) rs.get(1);
@@ -190,32 +190,29 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         CompUser user = em.find(CompUser.class, userid1);
         assertNotNull(user, "user is null");
         assertEquals("Seetha", user.getName(), "the name is not seetha");
-        String query = "SELECT e.name, e.age+1 as cage, " +
-            "CASE e.address.country WHEN 'USA'" +
-            " THEN 'us' " +
-            " ELSE 'non-us'  END as d2," +
-            " e.address.country " +
-            " FROM CompUser e ORDER BY cage, d2 DESC";
+        String query = "SELECT e.name, e.age+1 as cage, " + "CASE e.address.country WHEN 'USA'"
+                + " THEN 'us' "
+                + " ELSE 'non-us'  END as d2,"
+                + " e.address.country "
+                + " FROM CompUser e ORDER BY cage, d2 DESC";
         List rs = em.createQuery(query).getResultList();
-        Object[] result = (Object[]) rs.get(rs.size()-1);
+        Object[] result = (Object[]) rs.get(rs.size() - 1);
         assertEquals("Seetha", result[0], "the name is not seetha");
 
-        String query2 = "SELECT e.name, e.age+1 as cage, " +
-            "CASE e.address.country WHEN 'USA'" +
-            " THEN 'United-States' " +
-            " ELSE e.address.country  END as d2," +
-            " e.address.country " +
-            " FROM CompUser e ORDER BY cage, d2 DESC";
+        String query2 = "SELECT e.name, e.age+1 as cage, " + "CASE e.address.country WHEN 'USA'"
+                + " THEN 'United-States' "
+                + " ELSE e.address.country  END as d2,"
+                + " e.address.country "
+                + " FROM CompUser e ORDER BY cage, d2 DESC";
         List rs2 = em.createQuery(query2).getResultList();
-        Object[] result2 = (Object[]) rs2.get(rs2.size()-1);
+        Object[] result2 = (Object[]) rs2.get(rs2.size() - 1);
         assertEquals("Seetha", result2[0], "the name is not seetha");
 
-        String query3 = "SELECT e.name, " +
-            " CASE TYPE(e) WHEN FemaleUser THEN 'Female' " +
-            " ELSE 'Male' " +
-            " END as result" +
-            " FROM CompUser e WHERE e.name like 'S%' " +
-            " ORDER BY e.name DESC";
+        String query3 = "SELECT e.name, " + " CASE TYPE(e) WHEN FemaleUser THEN 'Female' "
+                + " ELSE 'Male' "
+                + " END as result"
+                + " FROM CompUser e WHERE e.name like 'S%' "
+                + " ORDER BY e.name DESC";
         List rs3 = em.createQuery(query3).getResultList();
         Object[] result3 = (Object[]) rs3.get(0);
         assertEquals("Female", result3[1], "the result is not female");
@@ -225,38 +222,34 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         assertEquals("Seetha", result3[0], "the name is not seetha");
 
         // boolean literal in case expression
-        query = "SELECT e.name, " +
-            "CASE e.address.country WHEN 'USA'" +
-            " THEN true " +
-            " ELSE false  END as b," +
-            " e.address.country " +
-            " FROM CompUser e order by b";
+        query = "SELECT e.name, " + "CASE e.address.country WHEN 'USA'"
+                + " THEN true "
+                + " ELSE false  END as b,"
+                + " e.address.country "
+                + " FROM CompUser e order by b";
         rs = em.createQuery(query).getResultList();
 
-        result = (Object[]) rs.get(rs.size()-1);
+        result = (Object[]) rs.get(rs.size() - 1);
 
         if (result[1] instanceof String) {
             assertEquals("true", result[1]);
-        }
-        else if (result[1] instanceof Boolean) {
+        } else if (result[1] instanceof Boolean) {
             assertEquals(true, result[1]);
-        }
-        else {
+        } else {
             assertEquals(1, result[1]);
         }
 
         startTx(em);
-        String update = "update CompUser c set c.creditRating = " +
-            " CASE c.age WHEN 35 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.POOR" +
-            " WHEN 11 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.GOOD" +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.EXCELLENT" +
-            " END ";
+        String update = "update CompUser c set c.creditRating = " + " CASE c.age WHEN 35 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.POOR"
+                + " WHEN 11 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.GOOD"
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.EXCELLENT"
+                + " END ";
         int updateCount = em.createQuery(update).executeUpdate();
         assertEquals(6, updateCount, "the result is not 6");
 
@@ -293,110 +286,101 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         assertNotNull(user, "user is null");
         assertEquals("Seetha", user.getName(), "the name is not seetha");
 
-        String query = "SELECT e.name, e.age, " +
-            " CASE WHEN e.age > 30 THEN e.age - 1 " +
-            " WHEN e.age < 15 THEN e.age + 1 " +
-            " ELSE e.age + 0 " +
-            " END AS cage " +
-            " FROM CompUser e ORDER BY cage";
+        String query = "SELECT e.name, e.age, " + " CASE WHEN e.age > 30 THEN e.age - 1 "
+                + " WHEN e.age < 15 THEN e.age + 1 "
+                + " ELSE e.age + 0 "
+                + " END AS cage "
+                + " FROM CompUser e ORDER BY cage";
         List rs = em.createQuery(query).getResultList();
 
-        String update = "UPDATE CompUser e SET e.age = " +
-            "CASE WHEN e.age > 30 THEN e.age - 1 " +
-            "WHEN e.age < 15 THEN e.age + 1 " +
-            "ELSE e.age + 0 " +
-            "END";
+        String update = "UPDATE CompUser e SET e.age = " + "CASE WHEN e.age > 30 THEN e.age - 1 "
+                + "WHEN e.age < 15 THEN e.age + 1 "
+                + "ELSE e.age + 0 "
+                + "END";
 
         int result = em.createQuery(update).executeUpdate();
         assertEquals(6, result, "the result is not 6");
 
-        String query2 = "SELECT e.name, e.age+1 as cage, " +
-            "CASE WHEN e.address.country = 'USA' " +
-            " THEN 'United-States' " +
-            " ELSE 'Non United-States'  END as d2," +
-            " e.address.country " +
-            " FROM CompUser e ORDER BY cage, d2 DESC";
+        String query2 = "SELECT e.name, e.age+1 as cage, " + "CASE WHEN e.address.country = 'USA' "
+                + " THEN 'United-States' "
+                + " ELSE 'Non United-States'  END as d2,"
+                + " e.address.country "
+                + " FROM CompUser e ORDER BY cage, d2 DESC";
         List rs2 = em.createQuery(query2).getResultList();
-        Object[] result2 = (Object[]) rs2.get(rs2.size()-1);
+        Object[] result2 = (Object[]) rs2.get(rs2.size() - 1);
         assertEquals("Seetha", result2[0], "the name is not seetha");
-        assertEquals("Non United-States",
-            result2[2], "the country is not 'Non United-States'");
+        assertEquals("Non United-States", result2[2], "the country is not 'Non United-States'");
 
-        String query3 = " select e.name, " +
-            "CASE WHEN e.age = 11 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.POOR" +
-            " WHEN e.age = 35 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.GOOD" +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.EXCELLENT" +
-            " END FROM CompUser e ORDER BY e.age";
+        String query3 = " select e.name, " + "CASE WHEN e.age = 11 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.POOR"
+                + " WHEN e.age = 35 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.GOOD"
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.EXCELLENT"
+                + " END FROM CompUser e ORDER BY e.age";
         List rs3 = em.createQuery(query3).getResultList();
         Object[] result3 = (Object[]) rs3.get(0);
         assertEquals("Jacob", result3[0], "the name is not Jacob");
         assertEquals(CompUser.CreditRating.POOR, result3[1], "the credit rating is not 'POOR'");
 
-        String update2 = "update CompUser c set c.creditRating = " +
-            " CASE WHEN c.name ='Jacob' THEN " +
-            "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.POOR" +
-            " WHEN c.name = 'Ugo' THEN " +
-            "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.GOOD " +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.EXCELLENT " +
-            " END ";
+        String update2 = "update CompUser c set c.creditRating = " + " CASE WHEN c.name ='Jacob' THEN "
+                + "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.POOR"
+                + " WHEN c.name = 'Ugo' THEN "
+                + "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.GOOD "
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps.CompUser$CreditRating.EXCELLENT "
+                + " END ";
         int updateCount = em.createQuery(update2).executeUpdate();
         assertEquals(6, updateCount, "the result is not 6");
 
-
-        String update3 = "update CompUser c set c.creditRating = " +
-            " CASE WHEN c.age > 30 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.POOR" +
-            " WHEN c.age < 15 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.GOOD " +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.EXCELLENT " +
-            " END ";
+        String update3 = "update CompUser c set c.creditRating = " + " CASE WHEN c.age > 30 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.POOR"
+                + " WHEN c.age < 15 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.GOOD "
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.EXCELLENT "
+                + " END ";
         updateCount = em.createQuery(update3).executeUpdate();
         assertEquals(6, updateCount, "the result is not 6");
 
-        String query4 = "select e.name, e.creditRating from CompUser e " +
-            "where e.creditRating = " +
-            "(select " +
-            "CASE WHEN e1.age = 11 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.POOR" +
-            " WHEN e1.age = 35 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.GOOD" +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.EXCELLENT" +
-            " END " +
-            "from CompUser e1" +
-            " where e.userid = e1.userid) ORDER BY e.age";
+        String query4 = "select e.name, e.creditRating from CompUser e " + "where e.creditRating = "
+                + "(select "
+                + "CASE WHEN e1.age = 11 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.POOR"
+                + " WHEN e1.age = 35 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.GOOD"
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.EXCELLENT"
+                + " END "
+                + "from CompUser e1"
+                + " where e.userid = e1.userid) ORDER BY e.age";
         List rs4 = em.createQuery(query4).getResultList();
         Object[] result4 = (Object[]) rs4.get(0);
         assertEquals("Ugo", result4[0], "the name is not Ugo");
-        assertEquals("EXCELLENT", ((org.apache.openjpa.persistence.common.apps.CompUser.CreditRating)
-            result4[1]).name(),
-            "the credit rating is not 'EXCELLENT'");
+        assertEquals(
+                "EXCELLENT",
+                ((org.apache.openjpa.persistence.common.apps.CompUser.CreditRating) result4[1]).name(),
+                "the credit rating is not 'EXCELLENT'");
 
-        String update4 = "update CompUser c set c.creditRating = " +
-            " CASE c.age WHEN 35 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.POOR" +
-            " WHEN 11 THEN " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.GOOD " +
-            " ELSE " +
-            "org.apache.openjpa.persistence.common.apps." +
-            "CompUser$CreditRating.EXCELLENT " +
-            " END ";
+        String update4 = "update CompUser c set c.creditRating = " + " CASE c.age WHEN 35 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.POOR"
+                + " WHEN 11 THEN "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.GOOD "
+                + " ELSE "
+                + "org.apache.openjpa.persistence.common.apps."
+                + "CompUser$CreditRating.EXCELLENT "
+                + " END ";
         result = em.createQuery(update4).executeUpdate();
         assertEquals(6, result, "the result is not 6");
 
@@ -430,26 +414,26 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         // a - b - c and a / b / c must be evaluated left to right; a right
         // associative parse would yield 19 - (10 - 20) = 29 and 36 / (3 / 2) = 36
         // instead of (19 - 10) - 20 = -11 and (36 / 3) / 2 = 6.
-        List<?> minus = em.createQuery(
-            "SELECT c.age - 10 - 20 FROM CompUser c WHERE c.name = 'Ugo'").getResultList();
+        List<?> minus = em.createQuery("SELECT c.age - 10 - 20 FROM CompUser c WHERE c.name = 'Ugo'")
+                .getResultList();
         assertEquals(1, minus.size());
         assertEquals(-11, ((Number) minus.get(0)).intValue());
 
-        List<?> div = em.createQuery(
-            "SELECT c.age / 3 / 2 FROM CompUser c WHERE c.name = 'Seetha'").getResultList();
+        List<?> div = em.createQuery("SELECT c.age / 3 / 2 FROM CompUser c WHERE c.name = 'Seetha'")
+                .getResultList();
         assertEquals(1, div.size());
         assertEquals(6, ((Number) div.get(0)).intValue());
 
         // the same holds for operators of equal precedence that differ: a - b + c
         // and a / b * c group to the left, not as 19 - (10 + 20) = -11 and
         // 36 / (3 * 2) = 6.
-        List<?> minusPlus = em.createQuery(
-            "SELECT c.age - 10 + 20 FROM CompUser c WHERE c.name = 'Ugo'").getResultList();
+        List<?> minusPlus = em.createQuery("SELECT c.age - 10 + 20 FROM CompUser c WHERE c.name = 'Ugo'")
+                .getResultList();
         assertEquals(1, minusPlus.size());
         assertEquals(29, ((Number) minusPlus.get(0)).intValue());
 
-        List<?> divTimes = em.createQuery(
-            "SELECT c.age / 3 * 2 FROM CompUser c WHERE c.name = 'Seetha'").getResultList();
+        List<?> divTimes = em.createQuery("SELECT c.age / 3 * 2 FROM CompUser c WHERE c.name = 'Seetha'")
+                .getResultList();
         assertEquals(1, divTimes.size());
         assertEquals(24, ((Number) divTimes.get(0)).intValue());
 
@@ -471,8 +455,7 @@ public class TestJPQLScalarExpressions extends AbstractTestCase {
         endEm(em);
     }
 
-    public CompUser createUser(String name, String cName, Address add, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, Address add, int age, boolean isMale) {
         CompUser user = null;
         if (isMale) {
             user = new MaleUser();

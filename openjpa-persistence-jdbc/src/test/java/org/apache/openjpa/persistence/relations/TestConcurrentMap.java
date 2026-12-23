@@ -27,8 +27,7 @@ import org.junit.jupiter.api.Test;
 class TestConcurrentMap extends SingleEMTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(ConcurrentEntityLeft.class, ConcurrentEntityRight.class,
-              CLEAR_TABLES);
+        setUp(ConcurrentEntityLeft.class, ConcurrentEntityRight.class, CLEAR_TABLES);
     }
 
     @Test

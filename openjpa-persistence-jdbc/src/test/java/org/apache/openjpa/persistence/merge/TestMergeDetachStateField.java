@@ -39,10 +39,15 @@ import org.junit.jupiter.api.Test;
 class TestMergeDetachStateField extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(Label.class, ShipPackage.class,
-        	  Label2.class, ShipPackage2.class,
-        	  Car.class, Model.class, Make.class,
-        	  CLEAR_TABLES);
+        setUp(
+                Label.class,
+                ShipPackage.class,
+                Label2.class,
+                ShipPackage2.class,
+                Car.class,
+                Model.class,
+                Make.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -62,7 +67,7 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
 
         try {
             // Create simple bi-di graph
-        	ShipPackage p = new ShipPackage();
+            ShipPackage p = new ShipPackage();
             Label l = new Label(p);
             p.setLabel(l);
 
@@ -91,8 +96,9 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
             em.getTransaction().commit();
         } finally {
             if (em != null) {
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }
@@ -116,7 +122,7 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
 
         try {
             // Create simple bi-di graph
-        	ShipPackage2 p = new ShipPackage2();
+            ShipPackage2 p = new ShipPackage2();
             Label2 l = new Label2(p);
             p.setLabel2(l);
 
@@ -145,8 +151,9 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
             em.getTransaction().commit();
         } finally {
             if (em != null) {
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }
@@ -163,30 +170,30 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         try {
-        	Car c1 = new Car();
-        	Car c2 = new Car();
-        	Make mk1 = new Make();
-        	ArrayList<Model> models = new ArrayList<>();
-        	Model md1 = new Model();
-        	models.add(md1);
-        	Model md2 = new Model();
-        	models.add(md2);
+            Car c1 = new Car();
+            Car c2 = new Car();
+            Make mk1 = new Make();
+            ArrayList<Model> models = new ArrayList<>();
+            Model md1 = new Model();
+            models.add(md1);
+            Model md2 = new Model();
+            models.add(md2);
 
-        	//populate bidirectional relationships
-        	c1.setModel(md1);
-        	c2.setModel(md2);
-        	md1.setCar(c1);
-        	md1.setMake(mk1);
-        	md2.setCar(c2);
-        	md1.setMake(mk1);
-        	mk1.setModels(models);
+            // populate bidirectional relationships
+            c1.setModel(md1);
+            c2.setModel(md2);
+            md1.setCar(c1);
+            md1.setMake(mk1);
+            md2.setCar(c2);
+            md1.setMake(mk1);
+            mk1.setModels(models);
 
             // Persist car1 - will cascade
             em.getTransaction().begin();
             em.persist(c1);
             em.getTransaction().commit();
 
-            Object[] entities = new Object[] { c1, c2, mk1, md1, md2 };
+            Object[] entities = new Object[] {c1, c2, mk1, md1, md2};
             // detach all
             em.clear();
             // verify all entities are detached and references to them
@@ -206,33 +213,31 @@ class TestMergeDetachStateField extends SingleEMFTestCase {
             em.getTransaction().commit();
         } finally {
             if (em != null) {
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }
     }
 
-	private void verifyDetached(EntityManager em, Object[] entities) {
+    private void verifyDetached(EntityManager em, Object[] entities) {
         for (Object entity : entities) {
-        	assertFalse(em.contains(entity));
-        	if (entity instanceof Car) {
-        		Car c = (Car)entity;
-        		assertFalse(em.contains(c.getModel()));
-        	}
-        	else if (entity instanceof Make) {
-        		Make m = (Make)entity;
-        		List<Model> mds = m.getModels();
-        		for (Model md : mds) {
-        			assertFalse(em.contains(md));
-        		}
-        	}
-        	else if (entity instanceof Model) {
-        		Model m = (Model)entity;
-        		assertFalse(em.contains(m.getCar()));
-        		assertFalse(em.contains(m.getMake()));
-        	}
+            assertFalse(em.contains(entity));
+            if (entity instanceof Car) {
+                Car c = (Car) entity;
+                assertFalse(em.contains(c.getModel()));
+            } else if (entity instanceof Make) {
+                Make m = (Make) entity;
+                List<Model> mds = m.getModels();
+                for (Model md : mds) {
+                    assertFalse(em.contains(md));
+                }
+            } else if (entity instanceof Model) {
+                Model m = (Model) entity;
+                assertFalse(em.contains(m.getCar()));
+                assertFalse(em.contains(m.getMake()));
+            }
         }
-	}
-
+    }
 }

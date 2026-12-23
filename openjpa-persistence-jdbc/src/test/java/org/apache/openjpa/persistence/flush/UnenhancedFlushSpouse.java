@@ -39,8 +39,7 @@ public class UnenhancedFlushSpouse {
     private String lastName;
     private UnenhancedFlushCustomer customer;
 
-    public UnenhancedFlushSpouse() {
-    }
+    public UnenhancedFlushSpouse() {}
 
     public UnenhancedFlushSpouse(String id, String firstName, String lastName) {
         this.id = id;

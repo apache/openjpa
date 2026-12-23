@@ -18,8 +18,8 @@
  */
 package org.apache.openjpa.lib.conf.test;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.apache.openjpa.lib.conf.PluginListValue;
 import org.apache.openjpa.lib.conf.PluginValue;
@@ -88,7 +88,7 @@ public class TestPluginValue extends AbstractTestCase {
     }
 
     private void aliasTest(Value val) {
-        val.setAliases(new String[]{ "foo", "bar" });
+        val.setAliases(new String[] {"foo", "bar"});
         val.setDefault("bar");
         assertEquals("bar", val.getDefault());
         val.setString(null);
@@ -100,13 +100,13 @@ public class TestPluginValue extends AbstractTestCase {
         val.setString(null);
         assertEquals("foo", val.getString());
         val.setString("yyy");
-        val.setAliases(new String[]{ "xxx", "yyy" });
+        val.setAliases(new String[] {"xxx", "yyy"});
         assertEquals("xxx", val.getString());
     }
 
     private void emptyAliasTest(Value val) {
         val.setDefault("foo");
-        val.setAliases(new String[]{ "false", null });
+        val.setAliases(new String[] {"false", null});
         val.setString("false");
         assertEquals("false", val.getString());
         val.setString(null);
@@ -117,7 +117,7 @@ public class TestPluginValue extends AbstractTestCase {
         // test plugin name-only aliases
         val.setString("foo(biz=baz)");
         assertEquals("foo(biz=baz)", val.getString());
-        val.setAliases(new String[]{ "xxx", "foo" });
+        val.setAliases(new String[] {"xxx", "foo"});
         assertEquals("xxx(biz=baz)", val.getString());
     }
 
@@ -125,10 +125,10 @@ public class TestPluginValue extends AbstractTestCase {
         // and test on lists
         val.setString("foo(biz=baz), foo(a=b),xxx, foo, yyy");
         assertEquals("foo(biz=baz), foo(a=b), xxx, foo, yyy", val.getString());
-        val.setAliases(new String[]{ "bar", "foo" });
+        val.setAliases(new String[] {"bar", "foo"});
         assertEquals("bar(biz=baz), bar(a=b), xxx, bar, yyy", val.getString());
 
-        val.setAliases(new String[]{ "none", null });
+        val.setAliases(new String[] {"none", null});
         val.setString("none");
         assertEquals(0, ((PluginListValue) val).getClassNames().length);
     }
@@ -175,7 +175,5 @@ public class TestPluginValue extends AbstractTestCase {
     /**
      * Required because we use a 'testKey' dummy property name.
      */
-    public void setTestKey(String key) {
-    }
-
+    public void setTestKey(String key) {}
 }

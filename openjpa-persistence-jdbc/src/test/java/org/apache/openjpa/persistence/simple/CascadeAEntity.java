@@ -43,7 +43,15 @@ public class CascadeAEntity implements java.io.Serializable {
         this.value = value;
     }
 
-    public String getId() { return id; }
-    public String getName() { return name; }
-    public int getValue() { return value; }
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getValue() {
+        return value;
+    }
 }

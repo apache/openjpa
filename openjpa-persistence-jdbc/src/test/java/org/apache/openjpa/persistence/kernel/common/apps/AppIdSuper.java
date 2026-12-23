@@ -38,15 +38,12 @@ public abstract class AppIdSuper {
         return this.superField;
     }
 
-    public static abstract class ID
-        implements Serializable {
+    public abstract static class ID implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         static String DELIMITER = ":";
 
-        public ID() {
-        }
+        public ID() {}
 
         public ID(String str) {
             fromString(str);
@@ -73,4 +70,3 @@ public abstract class AppIdSuper {
         }
     }
 }
-

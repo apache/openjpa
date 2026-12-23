@@ -36,16 +36,13 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(PersonWithRecordAddress.class, AddressRecord.class,
-                CLEAR_TABLES);
+        setUp(PersonWithRecordAddress.class, AddressRecord.class, CLEAR_TABLES);
     }
 
     @Test
     void persistAndLoadRecordEmbeddable() {
-        final AddressRecord addr =
-                new AddressRecord("123 Main St", "Springfield", "62704");
-        final PersonWithRecordAddress person =
-                new PersonWithRecordAddress("John Doe", addr);
+        final AddressRecord addr = new AddressRecord("123 Main St", "Springfield", "62704");
+        final PersonWithRecordAddress person = new PersonWithRecordAddress("John Doe", addr);
 
         // Persist
         final EntityManager em = emf.createEntityManager();
@@ -57,8 +54,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
         // Load in a fresh EM
         final EntityManager em2 = emf.createEntityManager();
-        final PersonWithRecordAddress loaded =
-                em2.find(PersonWithRecordAddress.class, id);
+        final PersonWithRecordAddress loaded = em2.find(PersonWithRecordAddress.class, id);
         assertNotNull(loaded);
         assertEquals("John Doe", loaded.getName());
         final AddressRecord loadedAddr = loaded.getAddress();
@@ -71,8 +67,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void nullRecordEmbeddable() {
-        final PersonWithRecordAddress person =
-                new PersonWithRecordAddress("Jane Doe", null);
+        final PersonWithRecordAddress person = new PersonWithRecordAddress("Jane Doe", null);
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -82,8 +77,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
         em.close();
 
         final EntityManager em2 = emf.createEntityManager();
-        final PersonWithRecordAddress loaded =
-                em2.find(PersonWithRecordAddress.class, id);
+        final PersonWithRecordAddress loaded = em2.find(PersonWithRecordAddress.class, id);
         assertNotNull(loaded);
         assertEquals("Jane Doe", loaded.getName());
         // Embedded record with all-null columns may load as either null
@@ -93,10 +87,8 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void updateRecordEmbeddable() {
-        final AddressRecord addr =
-                new AddressRecord("789 Elm St", "Denver", "80201");
-        final PersonWithRecordAddress person =
-                new PersonWithRecordAddress("Bob Smith", addr);
+        final AddressRecord addr = new AddressRecord("789 Elm St", "Denver", "80201");
+        final PersonWithRecordAddress person = new PersonWithRecordAddress("Bob Smith", addr);
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -108,17 +100,14 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
         // Update the embedded record on a managed entity
         final EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        final PersonWithRecordAddress managed =
-                em2.find(PersonWithRecordAddress.class, id);
-        managed.setAddress(
-                new AddressRecord("999 Pine Rd", "Boulder", "80301"));
+        final PersonWithRecordAddress managed = em2.find(PersonWithRecordAddress.class, id);
+        managed.setAddress(new AddressRecord("999 Pine Rd", "Boulder", "80301"));
         em2.getTransaction().commit();
         em2.close();
 
         // Verify the update in a fresh EM
         final EntityManager em3 = emf.createEntityManager();
-        final PersonWithRecordAddress updated =
-                em3.find(PersonWithRecordAddress.class, id);
+        final PersonWithRecordAddress updated = em3.find(PersonWithRecordAddress.class, id);
         assertNotNull(updated.getAddress());
         assertEquals("999 Pine Rd", updated.getAddress().street());
         assertEquals("Boulder", updated.getAddress().city());
@@ -128,8 +117,8 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void deleteEntityWithRecordEmbeddable() {
-        final PersonWithRecordAddress person = new PersonWithRecordAddress(
-                "DeleteMe", new AddressRecord("X St", "Y City", "00000"));
+        final PersonWithRecordAddress person =
+                new PersonWithRecordAddress("DeleteMe", new AddressRecord("X St", "Y City", "00000"));
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -142,8 +131,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
         // has a known limitation with dirty-check on the embedded SM)
         final EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        em2.createQuery(
-                "DELETE FROM PersonWithRecordAddress p WHERE p.id = :id")
+        em2.createQuery("DELETE FROM PersonWithRecordAddress p WHERE p.id = :id")
                 .setParameter("id", id)
                 .executeUpdate();
         em2.getTransaction().commit();
@@ -157,8 +145,8 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void mergeRecordEmbeddable() {
-        final PersonWithRecordAddress person = new PersonWithRecordAddress(
-                "MergeTest", new AddressRecord("100 First Ave", "Seattle", "98101"));
+        final PersonWithRecordAddress person =
+                new PersonWithRecordAddress("MergeTest", new AddressRecord("100 First Ave", "Seattle", "98101"));
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -169,12 +157,10 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
         // Detach by closing the EM, modify, then merge
         final EntityManager em2 = emf.createEntityManager();
-        PersonWithRecordAddress detached =
-                em2.find(PersonWithRecordAddress.class, id);
+        PersonWithRecordAddress detached = em2.find(PersonWithRecordAddress.class, id);
         em2.close();
 
-        detached.setAddress(
-                new AddressRecord("200 Second Ave", "Portland", "97201"));
+        detached.setAddress(new AddressRecord("200 Second Ave", "Portland", "97201"));
 
         final EntityManager em3 = emf.createEntityManager();
         em3.getTransaction().begin();
@@ -184,8 +170,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
         // Verify merge
         final EntityManager em4 = emf.createEntityManager();
-        final PersonWithRecordAddress merged =
-                em4.find(PersonWithRecordAddress.class, id);
+        final PersonWithRecordAddress merged = em4.find(PersonWithRecordAddress.class, id);
         assertNotNull(merged.getAddress());
         assertEquals("200 Second Ave", merged.getAddress().street());
         assertEquals("Portland", merged.getAddress().city());
@@ -195,8 +180,8 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void removeRecordEmbeddable() {
-        final PersonWithRecordAddress person = new PersonWithRecordAddress(
-                "RemoveTest", new AddressRecord("Del St", "DelCity", "11111"));
+        final PersonWithRecordAddress person =
+                new PersonWithRecordAddress("RemoveTest", new AddressRecord("Del St", "DelCity", "11111"));
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -208,8 +193,7 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
         // Remove via em.remove()
         final EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        final PersonWithRecordAddress toRemove =
-                em2.find(PersonWithRecordAddress.class, id);
+        final PersonWithRecordAddress toRemove = em2.find(PersonWithRecordAddress.class, id);
         em2.remove(toRemove);
         em2.getTransaction().commit();
         em2.close();
@@ -222,7 +206,6 @@ class TestRecordEmbeddable extends SingleEMFTestCase {
 
     @Test
     void recordIsEmbeddableType() {
-        assertTrue(AddressRecord.class.isRecord(),
-                "AddressRecord should be recognized as a record");
+        assertTrue(AddressRecord.class.isRecord(), "AddressRecord should be recognized as a record");
     }
 }

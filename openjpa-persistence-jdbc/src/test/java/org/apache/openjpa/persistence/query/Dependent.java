@@ -28,7 +28,7 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-@Table(name="SUBQ_DEPENDENT")
+@Table(name = "SUBQ_DEPENDENT")
 public class Dependent {
     @EmbeddedId
     private DependentId id;
@@ -72,5 +72,4 @@ public class Dependent {
     public void setEndDate(Date endDate) {
         this.endDate = endDate;
     }
-
 }

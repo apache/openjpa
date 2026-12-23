@@ -28,68 +28,73 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 @Entity
-@Table(name="CONTACT_ANNUITY")
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
+@Table(name = "CONTACT_ANNUITY")
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
 public class Contact extends AnnuityPersistebleObject implements IContact {
-	private static final long serialVersionUID = 4015672780551057807L;
-	private Address theAddress;
-	private String email;
-	private String phone;
-	private ContactType contactType;
+    private static final long serialVersionUID = 4015672780551057807L;
+    private Address theAddress;
+    private String email;
+    private String phone;
+    private ContactType contactType;
 
-	@Override
+    @Override
     @Transient
-	public IAddress getAddress() {
-		return (IAddress) this.getTheAddress();
-	}
-	@Override
+    public IAddress getAddress() {
+        return (IAddress) this.getTheAddress();
+    }
+
+    @Override
     public void setAddress(IAddress address) {
-		if (address instanceof Address){
-			this.setTheAddress((Address)address);
-		}else if(address == null) {
-			this.setTheAddress(null);
-		}
-		else{
-			throw new ClassCastException("Invalid Implementaion of IAddress.  " +
-					"Class must be instance of com.ibm.wssvt.acme.annuity.common.bean.jpa.Address");
-		}
-	}
+        if (address instanceof Address) {
+            this.setTheAddress((Address) address);
+        } else if (address == null) {
+            this.setTheAddress(null);
+        } else {
+            throw new ClassCastException("Invalid Implementaion of IAddress.  "
+                    + "Class must be instance of com.ibm.wssvt.acme.annuity.common.bean.jpa.Address");
+        }
+    }
 
-	@Embedded
-	private  Address getTheAddress() {
-		return theAddress;
-	}
-	private  void setTheAddress(Address address) {
-		this.theAddress = address;
-	}
+    @Embedded
+    private Address getTheAddress() {
+        return theAddress;
+    }
 
-	@Override
-    @Column(name="EMAIL")
-	public String getEmail() {
-		return email;
-	}
-	@Override
+    private void setTheAddress(Address address) {
+        this.theAddress = address;
+    }
+
+    @Override
+    @Column(name = "EMAIL")
+    public String getEmail() {
+        return email;
+    }
+
+    @Override
     public void setEmail(String email) {
-		this.email = email;
-	}
-	@Override
-    @Column(name="PHONE")
-	public String getPhone() {
-		return phone;
-	}
-	@Override
-    public void setPhone(String phone) {
-		this.phone = phone;
-	}
-	@Override
-    @Column(name="TYPE")
-	@Enumerated(EnumType.STRING)
-	public ContactType getContactType() {
-		return contactType;
-	}
-	@Override
-    public void setContactType(ContactType contactType) {
-		this.contactType = contactType;
-	}
+        this.email = email;
+    }
 
+    @Override
+    @Column(name = "PHONE")
+    public String getPhone() {
+        return phone;
+    }
+
+    @Override
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    @Override
+    @Column(name = "TYPE")
+    @Enumerated(EnumType.STRING)
+    public ContactType getContactType() {
+        return contactType;
+    }
+
+    @Override
+    public void setContactType(ContactType contactType) {
+        this.contactType = contactType;
+    }
 }

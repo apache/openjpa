@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.Filters;
 /**
  * Take the sign of a number.
  */
-class Sign
-    extends UnaryMathVal {
+class Sign extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -51,12 +49,13 @@ class Sign
         }
         c = Filters.wrap(c);
         float value = 0;
-        if (c == Integer.class || c == Float.class || c == Double.class || c == Long.class)
+        if (c == Integer.class || c == Float.class || c == Double.class || c == Long.class) {
             value = ((Number) o).floatValue();
-        else if (c == BigDecimal.class)
+        } else if (c == BigDecimal.class) {
             value = ((BigDecimal) o).floatValue();
-        else if (c == BigInteger.class)
+        } else if (c == BigInteger.class) {
             value = ((BigInteger) o).floatValue();
+        }
         return Math.round(Math.signum(value));
     }
 }

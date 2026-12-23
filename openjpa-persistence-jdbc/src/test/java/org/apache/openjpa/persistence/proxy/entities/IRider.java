@@ -22,16 +22,15 @@ import java.util.Date;
 
 public interface IRider extends IAnnuityObject {
 
-	Date getEffectiveDate();
+    Date getEffectiveDate();
 
-	void setEffectiveDate(Date date);
+    void setEffectiveDate(Date date);
 
-	String getRule();
+    String getRule();
 
-	void setRule(String rule);
+    void setRule(String rule);
 
-	RiderType getType();
+    RiderType getType();
 
-	void setType(RiderType type);
-
+    void setType(RiderType type);
 }

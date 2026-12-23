@@ -30,6 +30,5 @@ public interface ProductCode {
         return new SimpleProductCode(value);
     }
 
-    record SimpleProductCode(String value) implements ProductCode {
-    }
+    record SimpleProductCode(String value) implements ProductCode {}
 }

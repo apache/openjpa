@@ -78,8 +78,9 @@ public class XMLFileHandler {
      */
     public Collection load(ClassMetaData meta) {
         File f = getFile(meta);
-        if (!f.exists() || f.length() == 0L)
+        if (!f.exists() || f.length() == 0L) {
             return Collections.EMPTY_SET;
+        }
         try {
             return read(f);
         } catch (OpenJPAException ke) {
@@ -93,8 +94,7 @@ public class XMLFileHandler {
      * Read a collection of {@link ObjectData}s from the contents of the
      * given file.
      */
-    private Collection read(File f)
-        throws Exception {
+    private Collection read(File f) throws Exception {
         // parse the file and return the objects it contains
         SAXParser parser = XMLFactory.getSAXParser(false, false);
         ObjectDataHandler handler = new ObjectDataHandler(_conf);
@@ -127,12 +127,14 @@ public class XMLFileHandler {
      * of which represents an object of type <code>meta</code>
      */
     public void store(ClassMetaData meta, Collection datas) {
-        if (meta.getPCSuperclass() != null)
+        if (meta.getPCSuperclass() != null) {
             throw new InternalException();
+        }
 
         File f = getFile(meta);
-        if (!f.getParentFile().exists())
-        	f.getParentFile().mkdirs();
+        if (!f.getParentFile().exists()) {
+            f.getParentFile().mkdirs();
+        }
 
         FileWriter fw = null;
         try {
@@ -143,19 +145,19 @@ public class XMLFileHandler {
         } catch (Exception e) {
             throw new StoreException(e);
         } finally {
-            if (fw != null)
+            if (fw != null) {
                 try {
                     fw.close();
                 } catch (IOException ioe) {
                 }
+            }
         }
     }
 
     /**
      * Write the given collection of {@link ObjectData}s to the given file.
      */
-    private void write(Collection datas, FileWriter fw)
-        throws Exception {
+    private void write(Collection datas, FileWriter fw) throws Exception {
         // create an XML pretty printer to write out the objects
         Writer out = new XMLWriter(fw);
 
@@ -180,8 +182,9 @@ public class XMLFileHandler {
             // run through each field writing out the value
             FieldMetaData[] fmds = meta.getFields();
             for (int i = 0; i < fmds.length; i++) {
-                if (fmds[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+                if (fmds[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                     continue;
+                }
 
                 out.write("<field name=\"");
                 out.write(fmds[i].getName());
@@ -192,8 +195,9 @@ public class XMLFileHandler {
                     case JavaTypes.COLLECTION:
                     case JavaTypes.ARRAY:
                         Collection c = (Collection) obj.getField(i);
-                        if (c == null)
+                        if (c == null) {
                             break;
+                        }
 
                         // write out each of the elements
                         int elemType = fmds[i].getElement().getTypeCode();
@@ -206,8 +210,9 @@ public class XMLFileHandler {
 
                     case JavaTypes.MAP:
                         Map m = (Map) obj.getField(i);
-                        if (m == null)
+                        if (m == null) {
                             break;
+                        }
 
                         // write out each of the map entries
                         Collection entries = m.entrySet();
@@ -225,8 +230,7 @@ public class XMLFileHandler {
                         break;
 
                     default:
-                        writeDataValue(out, fmds[i].getTypeCode(),
-                                obj.getField(i));
+                        writeDataValue(out, fmds[i].getTypeCode(), obj.getField(i));
                 }
                 out.write("</field>");
             }
@@ -241,8 +245,7 @@ public class XMLFileHandler {
      * primitives/boxed primitives and non-persistent types, and writes
      * primitives/boxed primitives and oids using their toString.
      */
-    public void writeDataValue(Writer out, int type, Object val)
-        throws IOException {
+    public void writeDataValue(Writer out, int type, Object val) throws IOException {
         // write nulls as "null"
         if (val == null) {
             out.write("null");
@@ -252,10 +255,10 @@ public class XMLFileHandler {
         switch (type) {
             case JavaTypes.OBJECT:
             case JavaTypes.OID:
-                if (!(val instanceof Serializable))
+                if (!(val instanceof Serializable)) {
                     throw new UnsupportedException(
-                        "Cannot store non-serializable,"
-                            + " non-persistence-capable value: " + val);
+                            "Cannot store non-serializable," + " non-persistence-capable value: " + val);
+                }
 
                 // serialize out the object and encode the result with base16
                 ByteArrayOutputStream baos = new ByteArrayOutputStream(8192);
@@ -271,10 +274,11 @@ public class XMLFileHandler {
                 // case for \0
                 char c = (Character) val;
                 out.write("'");
-                if (c == '\0')
+                if (c == '\0') {
                     out.write("0x0");
-                else
+                } else {
                     out.write(XMLEncoder.encode(val.toString()));
+                }
                 out.write("'");
                 break;
 
@@ -303,10 +307,9 @@ public class XMLFileHandler {
     /**
      * Used to reconstruct {@link ObjectData} instances from SAX events.
      */
-    private static class ObjectDataHandler
-        extends DefaultHandler {
+    private static class ObjectDataHandler extends DefaultHandler {
 
-        private static final Class[] ARGS = new Class[]{ String.class };
+        private static final Class[] ARGS = new Class[] {String.class};
 
         private final XMLConfiguration _conf;
         private final Collection _extent = new ArrayList();
@@ -333,42 +336,36 @@ public class XMLFileHandler {
         }
 
         @Override
-        public void startElement(String uri, String localName, String qName,
-            Attributes attrs)
-            throws SAXException {
+        public void startElement(String uri, String localName, String qName, Attributes attrs) throws SAXException {
             try {
                 startElement(qName, attrs);
             } catch (RuntimeException | SAXException re) {
                 throw re;
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 throw new SAXException(e);
             }
         }
 
-        private void startElement(String qName, Attributes attrs)
-            throws Exception {
+        private void startElement(String qName, Attributes attrs) throws Exception {
 
             if ("object".equals(qName)) { // object
                 // get the metadata for the type we're reading
                 String type = attrs.getValue("class");
-                ClassMetaData meta = _conf.getMetaDataRepositoryInstance().
-                        getMetaData(classForName(type), null, true);
+                ClassMetaData meta = _conf.getMetaDataRepositoryInstance().getMetaData(classForName(type), null, true);
 
                 // construct the oid object
                 Object oid;
-                if (meta.getIdentityType() == ClassMetaData.ID_DATASTORE)
+                if (meta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
                     oid = new Id(attrs.getValue("oid"), _conf, null);
-                else
-                    oid = PCRegistry.newObjectId(meta.getDescribedType(),
-                            attrs.getValue("oid"));
+                } else {
+                    oid = PCRegistry.newObjectId(meta.getDescribedType(), attrs.getValue("oid"));
+                }
 
                 // create an ObjectData that will contain the information
                 // for this instance, and set the version
                 _object = new ObjectData(oid, meta);
                 _object.setVersion(Long.valueOf(attrs.getValue("version")));
-            }
-            else if ("field".equals(qName)) { // field
+            } else if ("field".equals(qName)) { // field
                 // start parsing a field element: for container types,
                 // initialize the container; for other types, initialize a
                 // buffer
@@ -384,37 +381,30 @@ public class XMLFileHandler {
                     default:
                         _buf = new StringBuffer();
                 }
-            }
-            else if ("element".equals(qName) ||
-                     "key".equals(qName)     ||
-                     "value".equals(qName) ) { // field
+            } else if ("element".equals(qName) || "key".equals(qName) || "value".equals(qName)) { // field
 
-                    // initialize a buffer for the element value
-                    _buf = new StringBuffer();
+                // initialize a buffer for the element value
+                _buf = new StringBuffer();
             }
         }
 
         @Override
-        public void endElement(String uri, String localName, String qName)
-            throws SAXException {
+        public void endElement(String uri, String localName, String qName) throws SAXException {
             try {
                 endElement(qName);
-                } catch (RuntimeException | SAXException re) {
+            } catch (RuntimeException | SAXException re) {
                 throw re;
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 throw new SAXException(e);
             }
         }
 
-        private void endElement(String qName)
-            throws Exception {
+        private void endElement(String qName) throws Exception {
             Object val;
             if ("object".equals(qName)) {
                 // add the object to our results
                 _extent.add(_object);
-            }
-            else if ("field".equals(qName)) {
+            } else if ("field".equals(qName)) {
                 switch (_fmd.getTypeCode()) {
                     case JavaTypes.COLLECTION:
                     case JavaTypes.ARRAY:
@@ -424,28 +414,24 @@ public class XMLFileHandler {
                     default:
                         // construct the field value from text within the
                         // element
-                        _fieldVal = fromXMLString(_fmd.getTypeCode(),
-                                _fmd.getTypeMetaData(), _buf.toString());
+                        _fieldVal = fromXMLString(_fmd.getTypeCode(), _fmd.getTypeMetaData(), _buf.toString());
                 }
 
                 // set the field value into the object being parsed
                 _object.setField(_fmd.getIndex(), _fieldVal);
-            }
-            else if ("element".equals(qName)) {
+            } else if ("element".equals(qName)) {
                 // cache element value
-                val = fromXMLString(_fmd.getElement().getTypeCode(),
-                        _fmd.getElement().getTypeMetaData(), _buf.toString());
+                val = fromXMLString(
+                        _fmd.getElement().getTypeCode(), _fmd.getElement().getTypeMetaData(), _buf.toString());
                 ((Collection) _fieldVal).add(val);
-            }
-            else if ("key".equals(qName)) {
+            } else if ("key".equals(qName)) {
                 // cache key value
-                _keyVal = fromXMLString(_fmd.getKey().getTypeCode(),
-                        _fmd.getKey().getTypeMetaData(), _buf.toString());
-            }
-            else if ("value".equals(qName)) {
+                _keyVal =
+                        fromXMLString(_fmd.getKey().getTypeCode(), _fmd.getKey().getTypeMetaData(), _buf.toString());
+            } else if ("value".equals(qName)) {
                 // create value and put cached key and value into map
-                val = fromXMLString(_fmd.getElement().getTypeCode(),
-                    _fmd.getElement().getTypeMetaData(), _buf.toString());
+                val = fromXMLString(
+                        _fmd.getElement().getTypeCode(), _fmd.getElement().getTypeMetaData(), _buf.toString());
                 Map map = (Map) _fieldVal;
                 map.put(_keyVal, val);
             }
@@ -456,18 +442,19 @@ public class XMLFileHandler {
 
         @Override
         public void characters(char[] ch, int start, int length) {
-            if (_buf != null)
+            if (_buf != null) {
                 _buf.append(ch, start, length);
+            }
         }
 
         /**
          * Recreate a field value from its XML string.
          */
-        public Object fromXMLString(int type, ClassMetaData rel, String str)
-            throws Exception {
+        public Object fromXMLString(int type, ClassMetaData rel, String str) throws Exception {
             str = str.trim();
-            if (str.equals("null"))
+            if (str.equals("null")) {
                 return null;
+            }
 
             switch (type) {
                 case JavaTypes.BOOLEAN:
@@ -482,8 +469,9 @@ public class XMLFileHandler {
                 case JavaTypes.CHAR_OBJ:
                     // strip quotes; special case for 0x0
                     str = str.substring(1, str.length() - 1);
-                    if (str.equals("0x0"))
+                    if (str.equals("0x0")) {
                         return '\0';
+                    }
                     return XMLEncoder.decode(str).charAt(0);
 
                 case JavaTypes.DOUBLE:
@@ -539,17 +527,18 @@ public class XMLFileHandler {
                     Class idClass = classForName(str.substring(0, idx));
                     String idStr = XMLEncoder.decode(str.substring(idx + 1));
                     Constructor cons = idClass.getConstructor(ARGS);
-                    return cons.newInstance(new Object[]{ idStr });
+                    return cons.newInstance(new Object[] {idStr});
 
                 case JavaTypes.LOCALE:
                     int under1 = str.indexOf('_');
-                    if (under1 == -1)
+                    if (under1 == -1) {
                         return (new Locale(str, ""));
+                    }
 
                     int under2 = str.indexOf('_', under1 + 1);
-                    if (under2 == -1)
-                        return new Locale(str.substring(0, under1),
-                            str.substring(under1 + 1));
+                    if (under2 == -1) {
+                        return new Locale(str.substring(0, under1), str.substring(under1 + 1));
+                    }
 
                     String lang = str.substring(0, under1);
                     String country = str.substring(under1 + 1, under2);
@@ -564,10 +553,8 @@ public class XMLFileHandler {
         /**
          * Return the class for the specified name.
          */
-        private Class classForName(String name)
-            throws Exception {
-            ClassLoader loader = _conf.getClassResolverInstance().
-                getClassLoader(getClass(), null);
+        private Class classForName(String name) throws Exception {
+            ClassLoader loader = _conf.getClassResolverInstance().getClassLoader(getClass(), null);
             return Class.forName(name, true, loader);
         }
     }
@@ -597,12 +584,14 @@ public class XMLFileHandler {
                         buf.append("&amp;");
                         break;
                     default:
-                        if (buf != null)
+                        if (buf != null) {
                             buf.append(s.charAt(i));
+                        }
                 }
             }
-            if (buf != null)
+            if (buf != null) {
                 return buf.toString();
+            }
             return s;
         }
 
@@ -615,25 +604,30 @@ public class XMLFileHandler {
                 char c = s.charAt(i);
                 if (c == '&' && s.length() > i + 3) {
                     if ((s.charAt(i + 1) == 'l' || s.charAt(i + 1) == 'g')
-                        && s.charAt(i + 2) == 't' && s.charAt(i + 3) == ';') {
+                            && s.charAt(i + 2) == 't'
+                            && s.charAt(i + 3) == ';') {
                         // &lt; or &gt;
                         buf = initializeBuffer(buf, s, i);
                         c = (s.charAt(i) == 'l') ? '<' : '>';
                         i += 3;
-                    } else if (s.length() > i + 4 && s.charAt(i + 1) == 'a'
-                        && s.charAt(i + 2) == 'm' && s.charAt(i + 3) == 'p'
-                        && s.charAt(i + 4) == ';') {
+                    } else if (s.length() > i + 4
+                            && s.charAt(i + 1) == 'a'
+                            && s.charAt(i + 2) == 'm'
+                            && s.charAt(i + 3) == 'p'
+                            && s.charAt(i + 4) == ';') {
                         // &amp;
                         buf = initializeBuffer(buf, s, i);
                         c = '&';
                         i += 4;
                     }
                 }
-                if (buf != null)
+                if (buf != null) {
                     buf.append(c);
+                }
             }
-            if (buf != null)
+            if (buf != null) {
                 return buf.toString();
+            }
             return s;
         }
 
@@ -641,14 +635,14 @@ public class XMLFileHandler {
          * Create and initialize a buffer for the encoded/decoded string if
          * needed.
          */
-        private static StringBuffer initializeBuffer(StringBuffer buf,
-            String s, int i) {
+        private static StringBuffer initializeBuffer(StringBuffer buf, String s, int i) {
             if (buf == null) {
                 buf = new StringBuffer();
-                if (i > 0)
-                    buf.append (s.substring (0, i));
-			}
-			return buf;
-		}
-	}
+                if (i > 0) {
+                    buf.append(s.substring(0, i));
+                }
+            }
+            return buf;
+        }
+    }
 }

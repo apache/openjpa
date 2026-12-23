@@ -39,8 +39,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public interface RemoteCommitProvider
-    extends Closeable {
+public interface RemoteCommitProvider extends Closeable {
 
     /**
      * Set the "owning" remote event manager to notify when remote events
@@ -58,5 +57,6 @@ public interface RemoteCommitProvider
     /**
      * Free the resources used by this provider.
      */
-    @Override void close();
+    @Override
+    void close();
 }

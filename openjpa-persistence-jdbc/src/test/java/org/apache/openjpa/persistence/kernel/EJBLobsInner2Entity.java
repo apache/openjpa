@@ -26,6 +26,7 @@ import jakarta.persistence.Table;
 @Table(name = "Inner2")
 public class EJBLobsInner2Entity implements Serializable {
     private static final long serialVersionUID = 1L;
+
     @Id
     public String string = null;
 

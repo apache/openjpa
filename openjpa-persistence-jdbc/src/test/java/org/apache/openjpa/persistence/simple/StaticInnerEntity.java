@@ -69,8 +69,7 @@ public class StaticInnerEntity {
         private String street;
         private String city;
 
-        public InnerEmbeddable() {
-        }
+        public InnerEmbeddable() {}
 
         public InnerEmbeddable(String street, String city) {
             this.street = street;

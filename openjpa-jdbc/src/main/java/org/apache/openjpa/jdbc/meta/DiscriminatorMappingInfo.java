@@ -60,18 +60,18 @@ public class DiscriminatorMappingInfo extends MappingInfo {
      * Return the discriminator value as an object of the right type.
      */
     public Object getValue(Discriminator discrim, boolean adapt) {
-        if (discrim.getValue() != null)
+        if (discrim.getValue() != null) {
             return discrim.getValue();
+        }
         if (StringUtil.isEmpty(_value)) {
-            return discrim.getMappingRepository().getMappingDefaults().
-                getDiscriminatorValue(discrim, adapt);
+            return discrim.getMappingRepository().getMappingDefaults().getDiscriminatorValue(discrim, adapt);
         }
 
-        switch(discrim.getJavaType()) {
+        switch (discrim.getJavaType()) {
             case JavaTypes.INT:
                 return Integer.valueOf(_value);
             case JavaTypes.CHAR:
-               return _value.charAt(_value.indexOf('\'') + 1);
+                return _value.charAt(_value.indexOf('\'') + 1);
             case JavaTypes.STRING:
             default:
                 return _value;
@@ -82,11 +82,9 @@ public class DiscriminatorMappingInfo extends MappingInfo {
      * Return the columns set for this discriminator, based on the given
      * templates.
      */
-    public Column[] getColumns(Discriminator discrim, Column[] tmplates,
-        boolean adapt) {
+    public Column[] getColumns(Discriminator discrim, Column[] tmplates, boolean adapt) {
         Table table = discrim.getClassMapping().getTable();
-        discrim.getMappingRepository().getMappingDefaults().populateColumns
-            (discrim, table, tmplates);
+        discrim.getMappingRepository().getMappingDefaults().populateColumns(discrim, table, tmplates);
         return createColumns(discrim, null, tmplates, table, adapt);
     }
 
@@ -95,9 +93,9 @@ public class DiscriminatorMappingInfo extends MappingInfo {
      */
     public Index getIndex(Discriminator discrim, Column[] cols, boolean adapt) {
         Index idx = null;
-        if (cols.length > 0)
-            idx = discrim.getMappingRepository().getMappingDefaults().
-                getIndex(discrim, cols[0].getTable(), cols);
+        if (cols.length > 0) {
+            idx = discrim.getMappingRepository().getMappingDefaults().getIndex(discrim, cols[0].getTable(), cols);
+        }
         return createIndex(discrim, null, idx, cols, adapt);
     }
 
@@ -110,17 +108,17 @@ public class DiscriminatorMappingInfo extends MappingInfo {
 
         // set io before syncing cols
         setColumnIO(disc.getColumnIO());
-        syncColumns(disc, disc.getColumns(), disc.getValue() != null
-            && !(disc.getValue() instanceof String));
+        syncColumns(disc, disc.getColumns(), disc.getValue() != null && !(disc.getValue() instanceof String));
         syncIndex(disc, disc.getIndex());
-        if (disc.getValue() == Discriminator.NULL)
+        if (disc.getValue() == Discriminator.NULL) {
             _value = "null";
-        else if (disc.getValue() != null)
+        } else if (disc.getValue() != null) {
             _value = disc.getValue().toString();
+        }
 
-        if (disc.getStrategy() == null
-            || disc.getStrategy() instanceof SuperclassDiscriminatorStrategy)
+        if (disc.getStrategy() == null || disc.getStrategy() instanceof SuperclassDiscriminatorStrategy) {
             return;
+        }
 
         // explicit discriminator strategy if:
         // - unmapped class and discriminator is mapped
@@ -134,18 +132,19 @@ public class DiscriminatorMappingInfo extends MappingInfo {
         boolean sync = false;
 
         if (!cls.isMapped()
-            || (cls.getJoinablePCSuperclassMapping() != null
-            && Modifier.isFinal(cls.getDescribedType().getModifiers()))
-            || (cls.getJoinablePCSuperclassMapping() == null
-            && cls.getMappedPCSuperclassMapping() != null))
+                || (cls.getJoinablePCSuperclassMapping() != null
+                        && Modifier.isFinal(cls.getDescribedType().getModifiers()))
+                || (cls.getJoinablePCSuperclassMapping() == null && cls.getMappedPCSuperclassMapping() != null)) {
             sync = !NoneDiscriminatorStrategy.ALIAS.equals(strat);
-        else
+        } else {
             sync = cls.getJoinablePCSuperclassMapping() != null
-                || _value == null
-                || !ValueMapDiscriminatorStrategy.ALIAS.equals(strat);
+                    || _value == null
+                    || !ValueMapDiscriminatorStrategy.ALIAS.equals(strat);
+        }
 
-        if (sync)
+        if (sync) {
             setStrategy(strat);
+        }
     }
 
     @Override
@@ -157,10 +156,12 @@ public class DiscriminatorMappingInfo extends MappingInfo {
     @Override
     public void copy(MappingInfo info) {
         super.copy(info);
-        if (!(info instanceof DiscriminatorMappingInfo))
+        if (!(info instanceof DiscriminatorMappingInfo)) {
             return;
+        }
 
-        if (_value == null)
+        if (_value == null) {
             _value = ((DiscriminatorMappingInfo) info).getValue();
+        }
     }
 }

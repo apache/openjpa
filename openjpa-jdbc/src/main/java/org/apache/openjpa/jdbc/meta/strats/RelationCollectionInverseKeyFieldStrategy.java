@@ -41,14 +41,11 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public class RelationCollectionInverseKeyFieldStrategy
-    extends RelationToManyInverseKeyFieldStrategy
-    implements LRSCollectionFieldStrategy {
+public class RelationCollectionInverseKeyFieldStrategy extends RelationToManyInverseKeyFieldStrategy
+        implements LRSCollectionFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationCollectionInverseKeyFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationCollectionInverseKeyFieldStrategy.class);
 
     @Override
     public FieldMapping getFieldMapping() {
@@ -71,15 +68,15 @@ public class RelationCollectionInverseKeyFieldStrategy
     }
 
     @Override
-    public void selectElement(Select sel, ClassMapping elem, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
+    public void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
         super.selectElement(sel, elem, store, fetch, eagerMode, joins);
     }
 
     @Override
-    public Object loadElement(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadElement(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return super.loadElement(sm, store, fetch, res, joins);
     }
 
@@ -100,9 +97,9 @@ public class RelationCollectionInverseKeyFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.COLLECTION
-            && field.getTypeCode() != JavaTypes.ARRAY)
+        if (field.getTypeCode() != JavaTypes.COLLECTION && field.getTypeCode() != JavaTypes.ARRAY) {
             throw new MetaDataException(_loc.get("not-coll", field));
+        }
         super.map(adapt);
     }
 }

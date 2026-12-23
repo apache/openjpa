@@ -35,16 +35,16 @@ import openbook.tools.converter.Java2HTMLConverter;
  *
  */
 public class Java2HTMLConverterTask extends MatchingTask {
-    private String sourcepath        = ".";
-    private String destDir           = ".";
-    private String extension         = "";
-    private String stylesheet        = "java.css";
-    private boolean showLineNumber   = true;
+    private String sourcepath = ".";
+    private String destDir = ".";
+    private String extension = "";
+    private String stylesheet = "java.css";
+    private boolean showLineNumber = true;
     private boolean anchorLineNumber = false;
-    private boolean addLineBreak     = true;
+    private boolean addLineBreak = true;
     private boolean addExplicitSpace = true;
-    private String lineNumberFormat  = "%04d";
-    private boolean verbose          = false;
+    private String lineNumberFormat = "%04d";
+    private boolean verbose = false;
 
     private List<Arg> _args = new ArrayList<>();
 
@@ -59,18 +59,29 @@ public class Java2HTMLConverterTask extends MatchingTask {
     @Override
     public void execute() throws BuildException {
         List<String> files = getFiles();
-        List<String> args  = new ArrayList<>();
-        args.add("-sourcepath");       args.add(sourcepath);
-        args.add("-d");                args.add(destDir);
-        args.add("-extension");        args.add(extension);
-        args.add("-verbose");          args.add(""+verbose);
-        args.add("-stylesheet");       args.add(stylesheet);
-        args.add("-showLineNumber");   args.add(""+showLineNumber);
-        args.add("-anchorLineNumber"); args.add(""+anchorLineNumber);
-        args.add("-addLineBreak");     args.add(""+addLineBreak);
-        args.add("-addExplicitSpace"); args.add(""+addExplicitSpace);
-        args.add("-lineNumberFormat"); args.add(lineNumberFormat);
-        args.add("-anchorLineNumber"); args.add(""+anchorLineNumber);
+        List<String> args = new ArrayList<>();
+        args.add("-sourcepath");
+        args.add(sourcepath);
+        args.add("-d");
+        args.add(destDir);
+        args.add("-extension");
+        args.add(extension);
+        args.add("-verbose");
+        args.add("" + verbose);
+        args.add("-stylesheet");
+        args.add(stylesheet);
+        args.add("-showLineNumber");
+        args.add("" + showLineNumber);
+        args.add("-anchorLineNumber");
+        args.add("" + anchorLineNumber);
+        args.add("-addLineBreak");
+        args.add("" + addLineBreak);
+        args.add("-addExplicitSpace");
+        args.add("" + addExplicitSpace);
+        args.add("-lineNumberFormat");
+        args.add(lineNumberFormat);
+        args.add("-anchorLineNumber");
+        args.add("" + anchorLineNumber);
 
         for (Arg a : _args) {
             args.add(a.getName());
@@ -103,7 +114,6 @@ public class Java2HTMLConverterTask extends MatchingTask {
         _args.add(arg);
         return arg;
     }
-
 
     public String getDestDir() {
         return destDir;
@@ -226,12 +236,15 @@ public class Java2HTMLConverterTask extends MatchingTask {
         public String getName() {
             return name;
         }
+
         public void setName(String name) {
             this.name = name;
         }
+
         public String getValue() {
             return value;
         }
+
         public void setValue(String value) {
             this.value = value;
         }

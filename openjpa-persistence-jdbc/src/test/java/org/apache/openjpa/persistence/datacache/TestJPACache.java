@@ -34,8 +34,14 @@ class TestJPACache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CachedPerson.class, CachedManager.class, CachedEmployee.class, "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        super.setUp(
+                CachedPerson.class,
+                CachedManager.class,
+                CachedEmployee.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
     }
 
     private void populate() {
@@ -173,7 +179,6 @@ class TestJPACache extends SingleEMFTestCase {
         assertNotInCache(CachedEmployee.class, 13);
         assertNotInCache(CachedEmployee.class, 14);
         assertNotInCache(CachedManager.class, 12);
-
     }
 
     /**
@@ -237,11 +242,11 @@ class TestJPACache extends SingleEMFTestCase {
 
     @Test
     void containsInvalidPrimaryKeyType() {
-        try{
+        try {
             emf.getCache().contains(CachedPerson.class, "abcd");
             fail();
-        }catch(UserException ue){
-            //expected
+        } catch (UserException ue) {
+            // expected
         }
     }
 
@@ -277,11 +282,11 @@ class TestJPACache extends SingleEMFTestCase {
 
     @Test
     void evictInvalidPrimaryKeyType() {
-        try{
+        try {
             emf.getCache().evict(CachedPerson.class, "abcd");
             fail();
-        }catch(UserException ue){
-            //expected
+        } catch (UserException ue) {
+            // expected
         }
     }
 
@@ -311,21 +316,19 @@ class TestJPACache extends SingleEMFTestCase {
         try {
             emf.getCache();
             fail("Expected IllegalStateException");
-        }
-        catch(IllegalStateException ise) {
+        } catch (IllegalStateException ise) {
             // expected
         }
     }
 
     @Test
     void illegalStateExceptionGetAfterClose() {
-        emf.getCache();  // populate the EntityManagerFactoryImpl's wrapper for the StoreCache.
+        emf.getCache(); // populate the EntityManagerFactoryImpl's wrapper for the StoreCache.
         emf.close();
         try {
             emf.getCache();
             fail("Expected IllegalStateException");
-        }
-        catch(IllegalStateException ise) {
+        } catch (IllegalStateException ise) {
             // expected
         }
     }
@@ -339,8 +342,9 @@ class TestJPACache extends SingleEMFTestCase {
      *            PrimaryKey of the entity.
      */
     private void assertInCache(Class<?> cls, Object primaryKey) {
-        assertTrue(emf.getCache()
-            .contains(cls, primaryKey), String.format("%s:%s should exist in cache", cls.toString(), primaryKey.toString()));
+        assertTrue(
+                emf.getCache().contains(cls, primaryKey),
+                String.format("%s:%s should exist in cache", cls.toString(), primaryKey.toString()));
     }
 
     /**
@@ -352,8 +356,8 @@ class TestJPACache extends SingleEMFTestCase {
      *            PrimaryKey of the entity.
      */
     private void assertNotInCache(Class<?> cls, Object primaryKey) {
-        assertFalse(emf
-            .getCache().contains(cls, primaryKey), String.format("%s:%s should not exist in cache", cls.toString(), primaryKey.toString()));
+        assertFalse(
+                emf.getCache().contains(cls, primaryKey),
+                String.format("%s:%s should not exist in cache", cls.toString(), primaryKey.toString()));
     }
-
 }

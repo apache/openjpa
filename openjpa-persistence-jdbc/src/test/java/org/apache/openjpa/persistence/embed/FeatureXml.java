@@ -22,26 +22,25 @@ import java.util.List;
 
 public class FeatureXml {
 
-	private FeatureIdXml id;
+    private FeatureIdXml id;
 
-	public FeatureIdXml getId() {
-		return id;
-	}
+    public FeatureIdXml getId() {
+        return id;
+    }
 
-	public void setId(FeatureIdXml id) {
-		this.id = id;
-	}
+    public void setId(FeatureIdXml id) {
+        this.id = id;
+    }
 
-	private List<AttributeXml> attributes;
+    private List<AttributeXml> attributes;
 
-	public List<AttributeXml> getAttributes() {
-		return attributes;
-	}
+    public List<AttributeXml> getAttributes() {
+        return attributes;
+    }
 
-	public void setAttributes(List<AttributeXml> attributes) {
-		this.attributes = attributes;
-	}
+    public void setAttributes(List<AttributeXml> attributes) {
+        this.attributes = attributes;
+    }
 
-	public FeatureXml() {
-	}
+    public FeatureXml() {}
 }

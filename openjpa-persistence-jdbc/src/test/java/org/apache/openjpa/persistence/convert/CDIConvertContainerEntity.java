@@ -65,8 +65,7 @@ public class CDIConvertContainerEntity {
     @Convert(converter = FailingConverter.class)
     private List<Integer> codes = new ArrayList<>();
 
-    public CDIConvertContainerEntity() {
-    }
+    public CDIConvertContainerEntity() {}
 
     public CDIConvertContainerEntity(int id) {
         this.id = id;

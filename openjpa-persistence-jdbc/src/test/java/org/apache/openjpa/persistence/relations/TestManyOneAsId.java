@@ -44,9 +44,12 @@ class TestManyOneAsId extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(BasicEntity.class, DataStoreBasicEntity.class,
-            ManyOneIdOwner.class, DataStoreManyOneIdOwner.class,
-            ManyOneCompoundIdOwner.class);
+        setUp(
+                BasicEntity.class,
+                DataStoreBasicEntity.class,
+                ManyOneIdOwner.class,
+                DataStoreManyOneIdOwner.class,
+                ManyOneCompoundIdOwner.class);
 
         BasicEntity id1 = new BasicEntity();
         id1.setName("id1");
@@ -125,8 +128,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         assertNull(child.getSelfRel());
     }
 
-    private void assertDataStoreRelations(OpenJPAEntityManager em,
-        DataStoreManyOneIdOwner dsparent) {
+    private void assertDataStoreRelations(OpenJPAEntityManager em, DataStoreManyOneIdOwner dsparent) {
         assertEquals("dsparent", dsparent.getName());
         DataStoreBasicEntity dsid1 = dsparent.getId();
         assertNotNull(dsid1);
@@ -139,13 +141,11 @@ class TestManyOneAsId extends SingleEMFTestCase {
         DataStoreBasicEntity dsid2 = dschild.getId();
         assertNotNull(dsid2);
         assertEquals("dsid2", dsid2.getName());
-        assertSame(dsid2, em.find(DataStoreBasicEntity.class,
-            em.getObjectId(dsid2)));
+        assertSame(dsid2, em.find(DataStoreBasicEntity.class, em.getObjectId(dsid2)));
         assertNull(dschild.getSelfRel());
     }
 
-    private void assertCompoundRelations(OpenJPAEntityManager em,
-        ManyOneCompoundIdOwner cparent) {
+    private void assertCompoundRelations(OpenJPAEntityManager em, ManyOneCompoundIdOwner cparent) {
         assertEquals("cparent", cparent.getName());
         BasicEntity id1 = cparent.getEntityId();
         assertNotNull(id1);
@@ -160,8 +160,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         assertEquals("id2", id2.getName());
         assertSame(id2, em.find(BasicEntity.class, id2.getId()));
         assertNull(cchild.getSelfRel());
-        ManyOneCompoundIdOwnerId oid = (ManyOneCompoundIdOwnerId)
-            em.getObjectId(cparent);
+        ManyOneCompoundIdOwnerId oid = (ManyOneCompoundIdOwnerId) em.getObjectId(cparent);
         assertEquals(id, oid.entityId);
     }
 
@@ -177,8 +176,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
     @Test
     void retrieveWithDataStoreManyOneId() {
         EntityManager em = emf.createEntityManager();
-        DataStoreManyOneIdOwner dsparent =
-            em.find(DataStoreManyOneIdOwner.class, dsid);
+        DataStoreManyOneIdOwner dsparent = em.find(DataStoreManyOneIdOwner.class, dsid);
         assertNotNull(dsparent);
         assertDataStoreRelations((OpenJPAEntityManager) em, dsparent);
         em.close();
@@ -190,8 +188,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         ManyOneCompoundIdOwnerId oid = new ManyOneCompoundIdOwnerId();
         oid.entityId = id;
         oid.longId = cid;
-        ManyOneCompoundIdOwner cparent =
-            em.find(ManyOneCompoundIdOwner.class, oid);
+        ManyOneCompoundIdOwner cparent = em.find(ManyOneCompoundIdOwner.class, oid);
         assertNotNull(cparent);
         assertCompoundRelations((OpenJPAEntityManager) em, cparent);
         em.close();
@@ -210,8 +207,9 @@ class TestManyOneAsId extends SingleEMFTestCase {
             fail("Successfully changed id relation.");
         } catch (Exception e) {
             // expected
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
         em.close();
     }
@@ -261,8 +259,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        DataStoreManyOneIdOwner dsparent =
-            em.find(DataStoreManyOneIdOwner.class, dsid);
+        DataStoreManyOneIdOwner dsparent = em.find(DataStoreManyOneIdOwner.class, dsid);
         assertNotNull(dsparent);
         em.getTransaction().begin();
         dsparent.setSelfRel(dschild2);
@@ -296,8 +293,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         ManyOneCompoundIdOwnerId oid = new ManyOneCompoundIdOwnerId();
         oid.entityId = id;
         oid.longId = cid;
-        ManyOneCompoundIdOwner cparent = em.find(ManyOneCompoundIdOwner.class,
-            oid);
+        ManyOneCompoundIdOwner cparent = em.find(ManyOneCompoundIdOwner.class, oid);
         assertNotNull(cparent);
         em.getTransaction().begin();
         cparent.setSelfRel(cchild2);
@@ -315,8 +311,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
     @Test
     void query() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from ManyOneIdOwner e "
-            + "where e.id.id = :id");
+        Query q = em.createQuery("select e from ManyOneIdOwner e " + "where e.id.id = :id");
         q.setParameter("id", id);
         ManyOneIdOwner pc = (ManyOneIdOwner) q.getSingleResult();
         assertNotNull(pc);
@@ -341,11 +336,9 @@ class TestManyOneAsId extends SingleEMFTestCase {
         DataStoreBasicEntity dsid1 = em.find(DataStoreBasicEntity.class, dsid);
         assertNotNull(dsid1);
         assertEquals("dsid1", dsid1.getName());
-        Query q = em.createQuery("select e from DataStoreManyOneIdOwner e "
-            + "where e.id = :id");
+        Query q = em.createQuery("select e from DataStoreManyOneIdOwner e " + "where e.id = :id");
         q.setParameter("id", dsid1);
-        DataStoreManyOneIdOwner dspc = (DataStoreManyOneIdOwner)
-            q.getSingleResult();
+        DataStoreManyOneIdOwner dspc = (DataStoreManyOneIdOwner) q.getSingleResult();
         assertNotNull(dspc);
         assertEquals("dsparent", dspc.getName());
         em.close();
@@ -354,12 +347,11 @@ class TestManyOneAsId extends SingleEMFTestCase {
     @Test
     void compoundQuery() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from ManyOneCompoundIdOwner e "
-            + "where e.longId = :cid and e.entityId.id = :id");
+        Query q = em.createQuery(
+                "select e from ManyOneCompoundIdOwner e " + "where e.longId = :cid and e.entityId.id = :id");
         q.setParameter("cid", cid);
         q.setParameter("id", id);
-        ManyOneCompoundIdOwner pc = (ManyOneCompoundIdOwner)
-            q.getSingleResult();
+        ManyOneCompoundIdOwner pc = (ManyOneCompoundIdOwner) q.getSingleResult();
         assertNotNull(pc);
         assertEquals("cparent", pc.getName());
         em.close();
@@ -368,8 +360,7 @@ class TestManyOneAsId extends SingleEMFTestCase {
         BasicEntity id1 = em.find(BasicEntity.class, id);
         assertNotNull(id1);
         assertEquals("id1", id1.getName());
-        q = em.createQuery("select e from ManyOneCompoundIdOwner e "
-            + "where e.longId = :cid and e.entityId = :id");
+        q = em.createQuery("select e from ManyOneCompoundIdOwner e " + "where e.longId = :cid and e.entityId = :id");
         q.setParameter("cid", cid);
         q.setParameter("id", id1);
         pc = (ManyOneCompoundIdOwner) q.getSingleResult();

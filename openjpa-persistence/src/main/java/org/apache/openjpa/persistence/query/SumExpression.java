@@ -24,11 +24,11 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class SumExpression extends UnaryOperatorExpression  {
-	
+public class SumExpression extends UnaryOperatorExpression {
+
     private static final long serialVersionUID = 1L;
 
     public SumExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.SUM);
-	}
+        super(op, UnaryFunctionalOperator.SUM);
+    }
 }

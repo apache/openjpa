@@ -18,11 +18,11 @@
  */
 package org.apache.openjpa.lib.util;
 
-import org.apache.openjpa.lib.util.collections.AbstractReferenceMap;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+
+import org.apache.openjpa.lib.util.collections.AbstractReferenceMap;
 
 /**
  * Map in which the key, value, or both may be weak/soft references.
@@ -30,11 +30,9 @@ import java.io.ObjectOutputStream;
  * @author Abe White
  * @since 0.4.0
  */
-public class ReferenceHashMap
-    extends org.apache.openjpa.lib.util.collections.ReferenceMap
-    implements ReferenceMap, SizedMap {
+public class ReferenceHashMap extends org.apache.openjpa.lib.util.collections.ReferenceMap
+        implements ReferenceMap, SizedMap {
 
-    
     private static final long serialVersionUID = 1L;
     private int _maxSize = Integer.MAX_VALUE;
 
@@ -42,8 +40,7 @@ public class ReferenceHashMap
         super(keyType, valueType);
     }
 
-    public ReferenceHashMap(ReferenceStrength keyType, ReferenceStrength valueType, int capacity,
-        float loadFactor) {
+    public ReferenceHashMap(ReferenceStrength keyType, ReferenceStrength valueType, int capacity, float loadFactor) {
         super(keyType, valueType, capacity, loadFactor);
     }
 
@@ -55,8 +52,9 @@ public class ReferenceHashMap
     @Override
     public void setMaxSize(int maxSize) {
         _maxSize = (maxSize < 0) ? Integer.MAX_VALUE : maxSize;
-        if (_maxSize != Integer.MAX_VALUE)
+        if (_maxSize != Integer.MAX_VALUE) {
             removeOverflow(_maxSize);
+        }
     }
 
     @Override
@@ -65,16 +63,13 @@ public class ReferenceHashMap
     }
 
     @Override
-    public void overflowRemoved(Object key, Object value) {
-    }
+    public void overflowRemoved(Object key, Object value) {}
 
     @Override
-    public void valueExpired(Object key) {
-    }
+    public void valueExpired(Object key) {}
 
     @Override
-    public void keyExpired(Object value) {
-    }
+    public void keyExpired(Object value) {}
 
     @Override
     public void removeExpired() {
@@ -93,16 +88,15 @@ public class ReferenceHashMap
     }
 
     @Override
-    protected void addMapping(int hashIndex, int hashCode, Object key,
-        Object value) {
-        if (_maxSize != Integer.MAX_VALUE)
+    protected void addMapping(int hashIndex, int hashCode, Object key, Object value) {
+        if (_maxSize != Integer.MAX_VALUE) {
             removeOverflow(_maxSize - 1);
+        }
         super.addMapping(hashIndex, hashCode, key, value);
     }
 
     @Override
-    protected ReferenceEntry createEntry(HashEntry next, int hashCode, Object key,
-        Object value) {
+    protected ReferenceEntry createEntry(HashEntry next, int hashCode, Object key, Object value) {
         return new AccessibleEntry(this, next, hashCode, key, value);
     }
 
@@ -113,8 +107,7 @@ public class ReferenceHashMap
     }
 
     @Override
-    protected void doReadObject(ObjectInputStream in)
-        throws ClassNotFoundException, IOException {
+    protected void doReadObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
         _maxSize = in.readInt();
         super.doReadObject(in);
     }
@@ -126,10 +119,9 @@ public class ReferenceHashMap
     private static class AccessibleEntry extends ReferenceEntry {
         private final ReferenceHashMap parent;
 
-        public AccessibleEntry(AbstractReferenceMap map, HashEntry next,
-                               int hashCode, Object key, Object value) {
+        public AccessibleEntry(AbstractReferenceMap map, HashEntry next, int hashCode, Object key, Object value) {
             super(map, next, hashCode, key, value);
-            parent = (ReferenceHashMap)map;
+            parent = (ReferenceHashMap) map;
         }
 
         public Object key() {

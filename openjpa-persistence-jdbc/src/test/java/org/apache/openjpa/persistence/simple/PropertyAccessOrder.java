@@ -37,8 +37,7 @@ public class PropertyAccessOrder implements java.io.Serializable {
     private int total;
     private String description;
 
-    public PropertyAccessOrder() {
-    }
+    public PropertyAccessOrder() {}
 
     public PropertyAccessOrder(int id, int total, String description) {
         this.id = id;
@@ -74,10 +73,13 @@ public class PropertyAccessOrder implements java.io.Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || !(o instanceof PropertyAccessOrder order)) return false;
-        return id == order.id && total == order.total
-            && Objects.equals(description, order.description);
+        if (this == o) {
+            return true;
+        }
+        if (o == null || !(o instanceof PropertyAccessOrder order)) {
+            return false;
+        }
+        return id == order.id && total == order.total && Objects.equals(description, order.description);
     }
 
     @Override
@@ -87,7 +89,6 @@ public class PropertyAccessOrder implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "PropertyAccessOrder id=" + getId() + ", total=" + getTotal()
-            + ", desc=" + getdescription();
+        return "PropertyAccessOrder id=" + getId() + ", total=" + getTotal() + ", desc=" + getdescription();
     }
 }

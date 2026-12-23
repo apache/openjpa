@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.awt.Point;
 
 import jakarta.persistence.Basic;
@@ -27,7 +26,6 @@ import jakarta.persistence.Embeddable;
 
 import org.apache.openjpa.persistence.Persistent;
 import org.apache.openjpa.persistence.jdbc.Strategy;
-
 
 /**
  * Same as EmbedValue but no blobs for suitable use as key/value/element
@@ -46,9 +44,8 @@ public class EmbedValue3 {
 
     @Persistent
     @Strategy("PointHandler")
-    @Column(name="my_point")
+    @Column(name = "my_point")
     private Point point;
-
 
     public void setBasic(String basic) {
         this.basic = basic;
@@ -73,5 +70,4 @@ public class EmbedValue3 {
     public void setPoint(Point point) {
         this.point = point;
     }
-
 }

@@ -34,8 +34,7 @@ public class ImplicitVarDepartment {
     @OneToMany(mappedBy = "department")
     private List<ImplicitVarEmployee> employees;
 
-    public ImplicitVarDepartment() {
-    }
+    public ImplicitVarDepartment() {}
 
     public ImplicitVarDepartment(int id, String name) {
         this.id = id;

@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Subtract
-    extends MathVal {
+class Subtract extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,4 +41,3 @@ class Subtract
         return Filters.subtract(o1, c1, o2, c2);
     }
 }
-

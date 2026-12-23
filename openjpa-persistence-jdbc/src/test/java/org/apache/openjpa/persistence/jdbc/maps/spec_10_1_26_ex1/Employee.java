@@ -25,13 +25,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S26x1Emp")
+@Table(name = "S26x1Emp")
 public class Employee {
     @Id
     int empId;
 
     @ManyToOne
-    @JoinColumn(name="dept_id")
+    @JoinColumn(name = "dept_id")
     Department dept;
 
     public int getEmpId() {

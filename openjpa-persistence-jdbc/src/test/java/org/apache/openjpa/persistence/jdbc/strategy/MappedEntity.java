@@ -30,7 +30,9 @@ import jakarta.persistence.Id;
 public class MappedEntity {
 
     public enum Key {
-        A, B, C
+        A,
+        B,
+        C
     }
 
     @Id
@@ -50,5 +52,4 @@ public class MappedEntity {
     public void setValue(long value) {
         this.value = value;
     }
-
 }

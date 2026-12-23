@@ -67,8 +67,7 @@ class TestConverterElementHandlerCaching {
         CONSTRUCTED.set(0);
         SECOND_CONSTRUCTION = new CountDownLatch(2);
 
-        final ConverterElementHandler handler =
-            new ConverterElementHandler(SlowConverter.class, String.class);
+        final ConverterElementHandler handler = new ConverterElementHandler(SlowConverter.class, String.class);
 
         final CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(THREADS);
@@ -77,9 +76,8 @@ class TestConverterElementHandlerCaching {
             for (int i = 0; i < THREADS; i++) {
                 results.add(pool.submit(() -> {
                     start.await();
-                    return new Object[] {
-                        handler.toDataStoreValue(null, "abc", null),
-                        handler.toObjectValue(null, "ABC") };
+                    return new Object[] {handler.toDataStoreValue(null, "abc", null), handler.toObjectValue(null, "ABC")
+                    };
                 }));
             }
             start.countDown();

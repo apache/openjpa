@@ -48,10 +48,8 @@ import org.junit.jupiter.api.Test;
 public class CacheLoadTest extends AbstractTestCase {
 
     private EntityManagerFactory emf;
-    protected int threadCount =
-            Integer.getInteger("cachetest.threads", 30);
-    protected int interationCount =
-            Integer.getInteger("cachetest.iterations", 1000);
+    protected int threadCount = Integer.getInteger("cachetest.threads", 30);
+    protected int interationCount = Integer.getInteger("cachetest.iterations", 1000);
 
     @BeforeEach
     void setUp() throws Exception {
@@ -70,10 +68,8 @@ public class CacheLoadTest extends AbstractTestCase {
     }
 
     @Test
-    void cacheLoad()
-        throws Exception {
-        mttest(Integer.getInteger("cachetest.threads", 30),
-                Integer.getInteger("cachetest.iterations", 1000));
+    void cacheLoad() throws Exception {
+        mttest(Integer.getInteger("cachetest.threads", 30), Integer.getInteger("cachetest.iterations", 1000));
 
         switch ((int) (Math.random() * 4)) {
             case 0:
@@ -95,8 +91,7 @@ public class CacheLoadTest extends AbstractTestCase {
         return randomInt() % num;
     }
 
-    private void insert()
-        throws Exception {
+    private void insert() throws Exception {
 
         EntityManager em = emf.createEntityManager();
         startTx(em);
@@ -111,10 +106,9 @@ public class CacheLoadTest extends AbstractTestCase {
 
     private void query() {
 
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) emf.createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) emf.createEntityManager();
 
-        String[] filters = new String[]{
+        String[] filters = new String[] {
             "select from " + AttachA.class.getName() + " where aint > 0",
             "select from " + AttachA.class.getName() + " where aint < 0",
             "select from " + AttachB.class.getName() + " where aint > 0",
@@ -125,10 +119,9 @@ public class CacheLoadTest extends AbstractTestCase {
 
         for (int i = 0; i < rnd(50); i++) {
             try {
-                new ArrayList((Collection) em
-                    .createQuery("org.apache.openjpa.kernel.jpql.JPQL",
-                        filters[randomInt() % filters.length]).
-                    getResultList());
+                new ArrayList((Collection)
+                        em.createQuery("org.apache.openjpa.kernel.jpql.JPQL", filters[randomInt() % filters.length])
+                                .getResultList());
             } catch (IllegalStateException e) {
                 e.printStackTrace();
             }
@@ -140,44 +133,36 @@ public class CacheLoadTest extends AbstractTestCase {
     private void delete() {
 
         try {
-            OpenJPAEntityManager em =
-                (OpenJPAEntityManager) emf.createEntityManager();
+            OpenJPAEntityManager em = (OpenJPAEntityManager) emf.createEntityManager();
             startTx(em);
 
             for (Object o : em.createExtent(rndclass(), Math.random() > 0.5f)) {
-                if (Math.random() > 0.6f)
+                if (Math.random() > 0.6f) {
                     em.remove(o);
+                }
             }
 
             endTx(em);
             endEm(em);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     private void read() {
 
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) emf.createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) emf.createEntityManager();
 
-        for (Object o : em.createExtent(rndclass(), Math.random() > 0.5f)) {
-        }
+        for (Object o : em.createExtent(rndclass(), Math.random() > 0.5f)) {}
 
         endEm(em);
     }
 
     private Class rndclass() {
-        Class[] c = new Class[]{
-            AttachA.class,
-            AttachB.class,
-            AttachC.class,
-            AttachD.class,
-            AttachE.class,
+        Class[] c = new Class[] {
+            AttachA.class, AttachB.class, AttachC.class, AttachD.class, AttachE.class,
         };
 
         return c[(int) (Math.random() * c.length)];
     }
 }
-

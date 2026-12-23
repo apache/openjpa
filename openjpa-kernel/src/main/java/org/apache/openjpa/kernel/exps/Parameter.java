@@ -23,8 +23,7 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-public interface Parameter
-    extends Value, Constant {
+public interface Parameter extends Value, Constant {
 
     /**
      * Set the index of this parameter.

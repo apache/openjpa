@@ -34,13 +34,13 @@ import org.apache.openjpa.persistence.datacache.TestEmbeddedCollection;
 @Entity
 @Embeddable
 public class EmbeddedEntity {
-	private String marker;
+    private String marker;
 
-	public String getMarker() {
-		return marker;
-	}
+    public String getMarker() {
+        return marker;
+    }
 
-	public void setMarker(String marker) {
-		this.marker = marker;
-	}
+    public void setMarker(String marker) {
+        this.marker = marker;
+    }
 }

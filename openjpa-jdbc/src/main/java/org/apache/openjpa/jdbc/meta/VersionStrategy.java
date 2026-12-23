@@ -34,8 +34,7 @@ import org.apache.openjpa.kernel.StoreManager;
  *
  * @author Abe White
  */
-public interface VersionStrategy
-    extends Strategy {
+public interface VersionStrategy extends Strategy {
 
     /**
      * Set the version that uses this strategy. This will be called before use.
@@ -54,14 +53,12 @@ public interface VersionStrategy
     /**
      * Load data.
      */
-    Object load(OpenJPAStateManager sm, JDBCStore store, Result res)
-        throws SQLException;
+    Object load(OpenJPAStateManager sm, JDBCStore store, Result res) throws SQLException;
 
     /**
      * Load data.
      */
-    Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins)
-        throws SQLException;
+    Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins) throws SQLException;
 
     /**
      * This method is called after data is loaded into the instance, in
@@ -75,9 +72,7 @@ public interface VersionStrategy
      *
      * @return true if the in-memory version was up-to-date, false otherwise
      */
-    boolean checkVersion(OpenJPAStateManager sm, JDBCStore store,
-        boolean updateVersion)
-        throws SQLException;
+    boolean checkVersion(OpenJPAStateManager sm, JDBCStore store, boolean updateVersion) throws SQLException;
 
     /**
      * @see StoreManager#compareVersion
@@ -90,5 +85,5 @@ public interface VersionStrategy
      *
      * @since 1.0.0
      */
-    Map<Column,?> getBulkUpdateValues();
+    Map<Column, ?> getBulkUpdateValues();
 }

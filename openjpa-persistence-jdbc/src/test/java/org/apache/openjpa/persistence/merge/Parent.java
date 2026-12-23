@@ -35,61 +35,88 @@ import jakarta.persistence.Table;
 @IdClass(ParentPK.class)
 @Table(name = "MRG_PARENT")
 public class Parent implements Serializable {
-  private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-  @Id
-  @Column(name = "KEY_1")
-  private String key1 = "00000000000000000000000000000000";
+    @Id
+    @Column(name = "KEY_1")
+    private String key1 = "00000000000000000000000000000000";
 
-  @Id
-  @Column(name = "KEY_2")
-  private Integer key2;
+    @Id
+    @Column(name = "KEY_2")
+    private Integer key2;
 
-  @OneToMany(mappedBy = "parent", orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-  private Collection<Child> childs = new ArrayList<>();
-  public Parent() {}
+    @OneToMany(mappedBy = "parent", orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private Collection<Child> childs = new ArrayList<>();
 
-  public String getKey1() { return key1;  }
-  public void setKey1(String key1) { this.key1 = key1;  }
-  public Integer getKey2() { return key2;  }
-  public void setKey2(Integer key2) { this.key2 = key2;  }
-  public Collection<Child> getChilds() { return childs;  }
-  public void setChilds(Collection<Child> childs) { this.childs = childs;  }
-@Override
-public int hashCode() {
-	final int prime = 31;
-	int result = 1;
-	result = prime * result + ((childs == null) ? 0 : childs.hashCode());
-	result = prime * result + ((key1 == null) ? 0 : key1.hashCode());
-	result = prime * result + ((key2 == null) ? 0 : key2.hashCode());
-	return result;
-}
-@Override
-public boolean equals(Object obj) {
-	if (this == obj)
-		return true;
-	if (obj == null)
-		return false;
-	if (getClass() != obj.getClass())
-		return false;
-	Parent other = (Parent) obj;
-	if (childs == null) {
-		if (other.childs != null)
-			return false;
-	} else if (!childs.equals(other.childs))
-		return false;
-	if (key1 == null) {
-		if (other.key1 != null)
-			return false;
-	} else if (!key1.equals(other.key1))
-		return false;
-	if (key2 == null) {
-		if (other.key2 != null)
-			return false;
-	} else if (!key2.equals(other.key2))
-		return false;
-	return true;
-}
+    public Parent() {}
 
+    public String getKey1() {
+        return key1;
+    }
 
+    public void setKey1(String key1) {
+        this.key1 = key1;
+    }
+
+    public Integer getKey2() {
+        return key2;
+    }
+
+    public void setKey2(Integer key2) {
+        this.key2 = key2;
+    }
+
+    public Collection<Child> getChilds() {
+        return childs;
+    }
+
+    public void setChilds(Collection<Child> childs) {
+        this.childs = childs;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((childs == null) ? 0 : childs.hashCode());
+        result = prime * result + ((key1 == null) ? 0 : key1.hashCode());
+        result = prime * result + ((key2 == null) ? 0 : key2.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        Parent other = (Parent) obj;
+        if (childs == null) {
+            if (other.childs != null) {
+                return false;
+            }
+        } else if (!childs.equals(other.childs)) {
+            return false;
+        }
+        if (key1 == null) {
+            if (other.key1 != null) {
+                return false;
+            }
+        } else if (!key1.equals(other.key1)) {
+            return false;
+        }
+        if (key2 == null) {
+            if (other.key2 != null) {
+                return false;
+            }
+        } else if (!key2.equals(other.key2)) {
+            return false;
+        }
+        return true;
+    }
 }

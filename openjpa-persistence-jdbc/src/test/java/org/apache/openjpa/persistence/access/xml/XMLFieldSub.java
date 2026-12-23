@@ -37,10 +37,12 @@ public class XMLFieldSub extends XMLAbstractMappedSuperProperty {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLFieldSub) {
-            XMLFieldSub ps = (XMLFieldSub)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            XMLFieldSub ps = (XMLFieldSub) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;

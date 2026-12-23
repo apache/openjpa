@@ -36,12 +36,14 @@ class TestLifecycleListener extends SingleEMFTestCase {
 
     @Test
     void mutationsInLifecycleListener() {
-        emf.addLifecycleListener(new AbstractLifecycleListener() {
-            @Override
-            public void beforePersist(LifecycleEvent event) {
-                ((AllFieldTypes) event.getSource()).setLongField(17);
-            }
-        }, (Class[]) null);
+        emf.addLifecycleListener(
+                new AbstractLifecycleListener() {
+                    @Override
+                    public void beforePersist(LifecycleEvent event) {
+                        ((AllFieldTypes) event.getSource()).setLongField(17);
+                    }
+                },
+                (Class[]) null);
 
         AllFieldTypes aft = new AllFieldTypes();
         aft.setStringField("foo");
@@ -54,8 +56,7 @@ class TestLifecycleListener extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        aft = (AllFieldTypes) em.createQuery("select o from AllFieldTypes o")
-            .getSingleResult();
+        aft = (AllFieldTypes) em.createQuery("select o from AllFieldTypes o").getSingleResult();
         // is changed in the listener impl
         assertEquals(17, aft.getLongField());
         em.close();

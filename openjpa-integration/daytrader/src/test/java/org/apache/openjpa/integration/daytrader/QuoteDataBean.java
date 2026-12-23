@@ -34,21 +34,28 @@ import jakarta.persistence.Table;
 @Entity(name = "quoteejb")
 @Table(name = "quoteejb")
 @NamedQueries({
-    @NamedQuery(name = "quoteejb.allQuotes",query = "SELECT q FROM quoteejb q"),
-//    @NamedQuery(name = "quoteejb.quotesByChange",query = "SELECT q FROM quoteejb q WHERE q.symbol LIKE 's:1__' ORDER BY q.change1 DESC"),
-    @NamedQuery(name = "quoteejb.quotesByChange",query = "SELECT q FROM quoteejb q WHERE q.symbol LIKE 's:1__' ORDER BY q.change1 "),
+    @NamedQuery(name = "quoteejb.allQuotes", query = "SELECT q FROM quoteejb q"),
+    //    @NamedQuery(name = "quoteejb.quotesByChange",query = "SELECT q FROM quoteejb q WHERE q.symbol LIKE 's:1__'
+    // ORDER BY q.change1 DESC"),
+    @NamedQuery(
+            name = "quoteejb.quotesByChange",
+            query = "SELECT q FROM quoteejb q WHERE q.symbol LIKE 's:1__' ORDER BY q.change1 "),
     @NamedQuery(name = "quoteejb.findByLow", query = "SELECT q FROM quoteejb q WHERE q.low = :low"),
     @NamedQuery(name = "quoteejb.findByOpen1", query = "SELECT q FROM quoteejb q WHERE q.open1 = :open1"),
     @NamedQuery(name = "quoteejb.findByVolume", query = "SELECT q FROM quoteejb q WHERE q.volume = :volume"),
     @NamedQuery(name = "quoteejb.findByPrice", query = "SELECT q FROM quoteejb q WHERE q.price = :price"),
     @NamedQuery(name = "quoteejb.findByHigh", query = "SELECT q FROM quoteejb q WHERE q.high = :high"),
-    @NamedQuery(name = "quoteejb.findByCompanyname", query = "SELECT q FROM quoteejb q WHERE q.companyName = :companyname"),
+    @NamedQuery(
+            name = "quoteejb.findByCompanyname",
+            query = "SELECT q FROM quoteejb q WHERE q.companyName = :companyname"),
     @NamedQuery(name = "quoteejb.findBySymbol", query = "SELECT q FROM quoteejb q WHERE q.symbol = :symbol"),
     @NamedQuery(name = "quoteejb.findByChange1", query = "SELECT q FROM quoteejb q WHERE q.change1 = :change1")
 })
 @NamedNativeQueries({
-    @NamedNativeQuery(name="quoteejb.quoteForUpdate", query="select * from quoteejb q where q.symbol=? for update"
-            , resultClass=org.apache.openjpa.integration.daytrader.QuoteDataBean.class)
+    @NamedNativeQuery(
+            name = "quoteejb.quoteForUpdate",
+            query = "select * from quoteejb q where q.symbol=? for update",
+            resultClass = org.apache.openjpa.integration.daytrader.QuoteDataBean.class)
 })
 public class QuoteDataBean implements Serializable {
 
@@ -58,44 +65,49 @@ public class QuoteDataBean implements Serializable {
 
     @Id
     @Column(name = "SYMBOL", nullable = false)
-    private String symbol;          /* symbol */
+    private String symbol; /* symbol */
 
     @Column(name = "COMPANYNAME")
-    private String companyName;     /* companyName */
+    private String companyName; /* companyName */
 
     @Column(name = "VOLUME", nullable = false)
-    private double volume;          /* volume */
+    private double volume; /* volume */
 
     @Column(name = "PRICE")
-    private BigDecimal price;       /* price */
+    private BigDecimal price; /* price */
 
     @Column(name = "OPEN1")
-    private BigDecimal open1;       /* open1 price */
+    private BigDecimal open1; /* open1 price */
 
     @Column(name = "LOW")
-    private BigDecimal low;         /* low price */
+    private BigDecimal low; /* low price */
 
     @Column(name = "HIGH")
-    private BigDecimal high;        /* high price */
+    private BigDecimal high; /* high price */
 
     @Column(name = "CHANGE1", nullable = false)
-    private double change1;         /* price change */
+    private double change1; /* price change */
 
     /* @OneToMany(mappedBy = "quote")
     private Collection<OrderDataBean> orders;
     */
 
-//    @Version
-//    private Integer optLock;
+    //    @Version
+    //    private Integer optLock;
 
     /* Accessor methods for relationship fields are not kept in the DataBean */
 
-    public QuoteDataBean() {
-    }
+    public QuoteDataBean() {}
 
-    public QuoteDataBean(String symbol, String companyName, double volume,
-            BigDecimal price, BigDecimal open, BigDecimal low,
-            BigDecimal high, double change) {
+    public QuoteDataBean(
+            String symbol,
+            String companyName,
+            double volume,
+            BigDecimal price,
+            BigDecimal open,
+            BigDecimal low,
+            BigDecimal high,
+            double change) {
         setSymbol(symbol);
         setCompanyName(companyName);
         setVolume(volume);
@@ -108,18 +120,18 @@ public class QuoteDataBean implements Serializable {
 
     public static QuoteDataBean getRandomInstance() {
         return new QuoteDataBean(
-                TradeConfig.rndSymbol(),                 //symbol
-                TradeConfig.rndSymbol() + " Incorporated",         //Company Name
-                TradeConfig.rndFloat(100000),            //volume
-                TradeConfig.rndBigDecimal(1000.0f),     //price
-                TradeConfig.rndBigDecimal(1000.0f),     //open1
-                TradeConfig.rndBigDecimal(1000.0f),     //low
-                TradeConfig.rndBigDecimal(1000.0f),     //high
-                TradeConfig.rndFloat(100000)            //volume
-        );
+                TradeConfig.rndSymbol(), // symbol
+                TradeConfig.rndSymbol() + " Incorporated", // Company Name
+                TradeConfig.rndFloat(100000), // volume
+                TradeConfig.rndBigDecimal(1000.0f), // price
+                TradeConfig.rndBigDecimal(1000.0f), // open1
+                TradeConfig.rndBigDecimal(1000.0f), // low
+                TradeConfig.rndBigDecimal(1000.0f), // high
+                TradeConfig.rndFloat(100000) // volume
+                );
     }
 
-    //Create a "zero" value quoteDataBean for the given symbol
+    // Create a "zero" value quoteDataBean for the given symbol
     public QuoteDataBean(String symbol) {
         setSymbol(symbol);
     }
@@ -133,8 +145,7 @@ public class QuoteDataBean implements Serializable {
                 + "\n\t\t        open1: " + getOpen()
                 + "\n\t\t         low: " + getLow()
                 + "\n\t\t        high: " + getHigh()
-                + "\n\t\t      change1: " + getChange()
-                ;
+                + "\n\t\t      change1: " + getChange();
     }
 
     public String toHTML() {
@@ -145,8 +156,7 @@ public class QuoteDataBean implements Serializable {
                 + "<LI>        open1: " + getOpen() + "</LI>"
                 + "<LI>         low: " + getLow() + "</LI>"
                 + "<LI>        high: " + getHigh() + "</LI>"
-                + "<LI>      change1: " + getChange() + "</LI>"
-                ;
+                + "<LI>      change1: " + getChange() + "</LI>";
     }
 
     public void print() {
@@ -230,8 +240,10 @@ public class QuoteDataBean implements Serializable {
         if (!(object instanceof QuoteDataBean)) {
             return false;
         }
-        QuoteDataBean other = (QuoteDataBean)object;
-        if (this.symbol != other.symbol && (this.symbol == null || !this.symbol.equals(other.symbol))) return false;
+        QuoteDataBean other = (QuoteDataBean) object;
+        if (this.symbol != other.symbol && (this.symbol == null || !this.symbol.equals(other.symbol))) {
+            return false;
+        }
         return true;
     }
 }

@@ -85,7 +85,7 @@ class EntityListenerPostLoadTest extends SingleEMFTestCase {
             assertTrue(em.isDetached(entity));
 
             entity.setValue("val2");
-            //X entity.setValue2("val2");
+            // X entity.setValue2("val2");
 
             entity = em.merge(entity);
 
@@ -108,11 +108,12 @@ class EntityListenerPostLoadTest extends SingleEMFTestCase {
             em.getTransaction().commit();
 
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
-
     }
 }

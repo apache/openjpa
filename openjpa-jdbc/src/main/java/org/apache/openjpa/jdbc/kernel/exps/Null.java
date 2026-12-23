@@ -26,10 +26,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-public class Null
-    extends Const {
+public class Null extends Const {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
@@ -38,8 +36,7 @@ public class Null
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public Object getValue(Object[] params) {
@@ -47,13 +44,10 @@ public class Null
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
-    }
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {}
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         sql.appendValue(null);
     }
 }

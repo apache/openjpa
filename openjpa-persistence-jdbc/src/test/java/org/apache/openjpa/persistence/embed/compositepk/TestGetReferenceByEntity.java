@@ -42,8 +42,13 @@ class TestGetReferenceByEntity extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, Subject.class, SubjectKey.class, SubjectWithIdClass.class, Topic.class,
-            SimpleOrderEntity.class);
+        super.setUp(
+                DROP_TABLES,
+                Subject.class,
+                SubjectKey.class,
+                SubjectWithIdClass.class,
+                Topic.class,
+                SimpleOrderEntity.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -124,8 +129,8 @@ class TestGetReferenceByEntity extends SingleEMFTestCase {
     void idClassManaged() {
         EntityManager em = emf.createEntityManager();
         try {
-            SubjectWithIdClass managed = em.createQuery("select s from SubjectWithIdClass s",
-                SubjectWithIdClass.class).getSingleResult();
+            SubjectWithIdClass managed = em.createQuery("select s from SubjectWithIdClass s", SubjectWithIdClass.class)
+                    .getSingleResult();
             assertSame(managed, em.getReference(managed));
         } finally {
             em.close();

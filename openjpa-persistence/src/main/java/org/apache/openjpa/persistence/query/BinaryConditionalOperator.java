@@ -28,29 +28,29 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum BinaryConditionalOperator {
-	BETWEEN("BETWEEN"),
-	BETWEEN_NOT("NOT BETWEEN"),
-	EQUAL("="),
-	EQUAL_NOT("<>"),
-	GREATER(">"),
-	GREATEREQUAL(">="),
-	IN("IN"),
-	IN_NOT("NOT IN"),
-	LESS("<"),
-	LESSEQUAL("<="),
-	LIKE("LIKE"),
-	LIKE_NOT("NOT LIKE"),
-	MEMBER("MEMBER OF"),
-	MEMBER_NOT("NOT MEMBER OF");
+    BETWEEN("BETWEEN"),
+    BETWEEN_NOT("NOT BETWEEN"),
+    EQUAL("="),
+    EQUAL_NOT("<>"),
+    GREATER(">"),
+    GREATEREQUAL(">="),
+    IN("IN"),
+    IN_NOT("NOT IN"),
+    LESS("<"),
+    LESSEQUAL("<="),
+    LIKE("LIKE"),
+    LIKE_NOT("NOT LIKE"),
+    MEMBER("MEMBER OF"),
+    MEMBER_NOT("NOT MEMBER OF");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	BinaryConditionalOperator(String symbol) {
-		_symbol = symbol;
-	}
+    BinaryConditionalOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

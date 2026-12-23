@@ -30,6 +30,7 @@ import jakarta.transaction.Status;
 import jakarta.transaction.Synchronization;
 import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
+
 import javax.transaction.xa.XAResource;
 
 /**
@@ -47,10 +48,12 @@ public class SimpleTransaction implements Transaction {
      * Commits this transaction.
      */
     @Override
-    public void commit() throws HeuristicMixedException, HeuristicRollbackException, RollbackException,
-            SecurityException, SystemException {
-        if (status == Status.STATUS_MARKED_ROLLBACK)
+    public void commit()
+            throws HeuristicMixedException, HeuristicRollbackException, RollbackException, SecurityException,
+                    SystemException {
+        if (status == Status.STATUS_MARKED_ROLLBACK) {
             throw new RuntimeException(this + " can not commit. Marked for rollback");
+        }
         status = Status.STATUS_COMMITTING;
         List<Throwable> errors = new ArrayList<>();
         for (Synchronization synch : synchs) {
@@ -103,13 +106,12 @@ public class SimpleTransaction implements Transaction {
         status = newStatus;
     }
 
-
     /**
      * Registers the given synchronization element.
      */
     @Override
-    public void registerSynchronization(Synchronization synch) throws IllegalStateException, RollbackException,
-            SystemException {
+    public void registerSynchronization(Synchronization synch)
+            throws IllegalStateException, RollbackException, SystemException {
         synchs.add(synch);
     }
 
@@ -136,8 +138,9 @@ public class SimpleTransaction implements Transaction {
             }
         }
         status = errors.isEmpty() ? Status.STATUS_ROLLEDBACK : Status.STATUS_UNKNOWN;
-        if (!errors.isEmpty())
+        if (!errors.isEmpty()) {
             throw new RuntimeException(errors.get(0));
+        }
     }
 
     /**
@@ -162,23 +165,33 @@ public class SimpleTransaction implements Transaction {
 
     @Override
     public String toString() {
-        return "TXN:"+hashCode() +"["+statusCode()+"]";
+        return "TXN:" + hashCode() + "[" + statusCode() + "]";
     }
 
     String statusCode() {
         switch (status) {
-        case Status.STATUS_ACTIVE          : return "active";
-        case Status.STATUS_COMMITTED       : return "committed";
-        case Status.STATUS_COMMITTING      : return "committing";
-        case Status.STATUS_MARKED_ROLLBACK : return "marked rollback";
-        case Status.STATUS_NO_TRANSACTION  : return "none";
-        case Status.STATUS_PREPARED        : return "prepared";
-        case Status.STATUS_PREPARING       : return "preparing";
-        case Status.STATUS_ROLLEDBACK      : return "rolled back";
-        case Status.STATUS_ROLLING_BACK    : return "rolling back";
-        case Status.STATUS_UNKNOWN         : return "unknown";
-        default                            : return "error";
+            case Status.STATUS_ACTIVE:
+                return "active";
+            case Status.STATUS_COMMITTED:
+                return "committed";
+            case Status.STATUS_COMMITTING:
+                return "committing";
+            case Status.STATUS_MARKED_ROLLBACK:
+                return "marked rollback";
+            case Status.STATUS_NO_TRANSACTION:
+                return "none";
+            case Status.STATUS_PREPARED:
+                return "prepared";
+            case Status.STATUS_PREPARING:
+                return "preparing";
+            case Status.STATUS_ROLLEDBACK:
+                return "rolled back";
+            case Status.STATUS_ROLLING_BACK:
+                return "rolling back";
+            case Status.STATUS_UNKNOWN:
+                return "unknown";
+            default:
+                return "error";
         }
     }
-
 }

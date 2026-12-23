@@ -49,5 +49,4 @@ public class DepartmentXml {
     public void removeEmployee(Integer empId) {
         empMap.remove(empId);
     }
-
 }

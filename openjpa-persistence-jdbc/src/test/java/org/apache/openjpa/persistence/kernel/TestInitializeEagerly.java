@@ -29,16 +29,17 @@ class TestInitializeEagerly extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(RuntimeTest1.class,
-            "openjpa.InitializeEagerly", "true",
-            "openjpa.BrokerFactory", DummyBrokerFactory.class.getName()
-            );
+        super.setUp(
+                RuntimeTest1.class,
+                "openjpa.InitializeEagerly",
+                "true",
+                "openjpa.BrokerFactory",
+                DummyBrokerFactory.class.getName());
     }
 
     // Smoke test to ensure that the EMF is created properly when using this property.
     @Test
-    void test(){
+    void test() {
         assertNotNull(emf);
     }
-
 }

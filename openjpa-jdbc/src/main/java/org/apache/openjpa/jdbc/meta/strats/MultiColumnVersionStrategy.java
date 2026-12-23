@@ -23,7 +23,6 @@ import org.apache.openjpa.jdbc.schema.Schemas;
 import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.JavaTypes;
 
-
 /**
  * Uses multiple version numbers spanning multiple columns for optimistic
  * versioning.
@@ -34,7 +33,6 @@ import org.apache.openjpa.meta.JavaTypes;
  */
 public class MultiColumnVersionStrategy extends NumberVersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "version-numbers";
@@ -44,22 +42,22 @@ public class MultiColumnVersionStrategy extends NumberVersionStrategy {
 
     @Override
     public void initialize() {
-    	if (_initials == null) {
-    		Column[] cols = vers.getColumns();
-    		_initials = new Number[cols.length];
-    		for (int i = 0; i < cols.length; i++) {
+        if (_initials == null) {
+            Column[] cols = vers.getColumns();
+            _initials = new Number[cols.length];
+            for (int i = 0; i < cols.length; i++) {
                 _initials[i] = nextValue(0, getJavaType(i));
-    		}
-    	}
-    	super.initialize();
+            }
+        }
+        super.initialize();
     }
 
     /**
      * Set the initial value for version columns. Defaults to 1 for each column.
      */
     public void setInitialValues(Number[] initial) {
-    	_initials = new Number[initial.length];
-    	System.arraycopy(initial, 0, _initials, 0, initial.length);
+        _initials = new Number[initial.length];
+        System.arraycopy(initial, 0, _initials, 0, initial.length);
     }
 
     /**
@@ -67,7 +65,7 @@ public class MultiColumnVersionStrategy extends NumberVersionStrategy {
      * column.
      */
     public Number[] getInitialValues() {
-    	return _initials;
+        return _initials;
     }
 
     @Override
@@ -82,35 +80,36 @@ public class MultiColumnVersionStrategy extends NumberVersionStrategy {
 
     @Override
     protected int getJavaType(int i) {
-    	if (_javaTypes == null) {
+        if (_javaTypes == null) {
             _javaTypes = new Integer[vers.getMappingInfo().getColumns().size()];
-    	}
-    	if (_javaTypes[i] == null) {
-    		Column col = (Column)vers.getMappingInfo().getColumns().get(i);
-    		if (!StringUtil.isEmpty(col.getTypeName())) {
-    			Class javaType = Schemas.getJavaType(col.getType(),
-    					col.getSize(), col.getDecimalDigits());
-    			_javaTypes[i] = JavaTypes.getTypeCode(javaType);
-    		} else {
-    			_javaTypes[i] = JavaTypes.INT;
-    		}
-    	}
-    	return _javaTypes[i];
+        }
+        if (_javaTypes[i] == null) {
+            Column col = (Column) vers.getMappingInfo().getColumns().get(i);
+            if (!StringUtil.isEmpty(col.getTypeName())) {
+                Class javaType = Schemas.getJavaType(col.getType(), col.getSize(), col.getDecimalDigits());
+                _javaTypes[i] = JavaTypes.getTypeCode(javaType);
+            } else {
+                _javaTypes[i] = JavaTypes.INT;
+            }
+        }
+        return _javaTypes[i];
     }
 
     @Override
     protected Object nextVersion(Object version) {
-        if (version == null)
+        if (version == null) {
             return _initials;
-        Object[] values = (Object[])version;
+        }
+        Object[] values = (Object[]) version;
         Number[] result = new Number[values.length];
-        for (int i = 0; i < values.length; i++)
-        	result[i] = nextValue(values[i], getJavaType(i));
+        for (int i = 0; i < values.length; i++) {
+            result[i] = nextValue(values[i], getJavaType(i));
+        }
         return result;
     }
 
     Number nextValue(Object number, int javaTypeCode) {
-    	Number result = (number == null) ? 1 : ((Number)number).intValue() + 1;
-    	return	(Number)JavaTypes.convert(""+result, javaTypeCode);
+        Number result = (number == null) ? 1 : ((Number) number).intValue() + 1;
+        return (Number) JavaTypes.convert("" + result, javaTypeCode);
     }
 }

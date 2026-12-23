@@ -37,48 +37,48 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="J_PERSON")
+@Table(name = "J_PERSON")
 public class Person {
-	@Id
-	private long ssn;
+    @Id
+    private long ssn;
 
-	private String name;
+    private String name;
 
-	@OneToMany(cascade=CascadeType.ALL)
-	@JoinTable(name="J_PERSON_ADDRESSES",
-            joinColumns = @JoinColumn(name="PERSON_SSN",
-                    referencedColumnName="SSN"),
-            inverseJoinColumns = @JoinColumn(name="ADDRESS_PHONE",
-                    referencedColumnName="PHONE"))
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "J_PERSON_ADDRESSES",
+            joinColumns = @JoinColumn(name = "PERSON_SSN", referencedColumnName = "SSN"),
+            inverseJoinColumns = @JoinColumn(name = "ADDRESS_PHONE", referencedColumnName = "PHONE"))
     private Set<Address> addresses = new HashSet<>();
 
-	public long getSsn() {
-		return ssn;
-	}
+    public long getSsn() {
+        return ssn;
+    }
 
-	public Set<Address> getAddresses() {
-		return addresses;
-	}
+    public Set<Address> getAddresses() {
+        return addresses;
+    }
 
-	/**
-	 * Keep bi-directional relation consistent.
-	 */
-	public void addAddress(Address address) {
-		if (addresses == null)
-			addresses = new HashSet<>();
-		addresses.add(address);
-		address.setPerson(this);
-	}
+    /**
+     * Keep bi-directional relation consistent.
+     */
+    public void addAddress(Address address) {
+        if (addresses == null) {
+            addresses = new HashSet<>();
+        }
+        addresses.add(address);
+        address.setPerson(this);
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setSsn(long ssn) {
-		this.ssn = ssn;
-	}
+    public void setSsn(long ssn) {
+        this.ssn = ssn;
+    }
 }

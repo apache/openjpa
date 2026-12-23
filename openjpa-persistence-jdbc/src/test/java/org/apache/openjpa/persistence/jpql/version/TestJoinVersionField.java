@@ -37,21 +37,20 @@ import org.junit.jupiter.api.Test;
 public class TestJoinVersionField extends SingleEMFTestCase {
 
     @BeforeEach
-    public void setUp(){
-        setUp(CLEAR_TABLES, Author.class,Document.class);
+    public void setUp() {
+        setUp(CLEAR_TABLES, Author.class, Document.class);
         createTestData();
     }
 
     @Test
-    void getDocuments(){
+    void getDocuments() {
         EntityManager em = emf.createEntityManager();
         String str = "SELECT doc FROM Document doc JOIN doc.author auth";
         TypedQuery<Document> query = em.createQuery(str, Document.class);
-        List<Document> documentList =  query.getResultList();
+        List<Document> documentList = query.getResultList();
 
         for (Document doc : documentList) {
-            assertEquals(1,
-                doc.getAuthor().getVersion(), "Author version field should have a value of 1.");
+            assertEquals(1, doc.getAuthor().getVersion(), "Author version field should have a value of 1.");
         }
 
         em.close();
@@ -62,14 +61,14 @@ public class TestJoinVersionField extends SingleEMFTestCase {
      * as null.
      */
     @Test
-    void getDocumentsByExplicitAttributeSelection(){
+    void getDocumentsByExplicitAttributeSelection() {
         EntityManager em = emf.createEntityManager();
         String str = "SELECT doc.id, auth.id, auth.version FROM Document doc JOIN doc.author auth";
         Query query = em.createQuery(str);
         List<Object[]> objectList = query.getResultList();
 
         for (Object[] objects : objectList) {
-            assertEquals(1,objects[2],"Author version field should have a value of 1.");
+            assertEquals(1, objects[2], "Author version field should have a value of 1.");
         }
     }
 

@@ -33,7 +33,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
-
 @Entity
 @Table(name = "multilingual_string")
 public class MultilingualString {
@@ -45,7 +44,7 @@ public class MultilingualString {
     @Column(name = "string_id")
     private long id;
 
-    @ElementCollection(fetch=FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER)
     @MapKeyColumn(name = "language_key")
     @CollectionTable(name = "multilingual_string_map", joinColumns = @JoinColumn(name = "string_id"))
     private Map<String, LocalizedString> map = new HashMap<>();

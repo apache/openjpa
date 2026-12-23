@@ -48,8 +48,7 @@ public class RemoveOrder {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<RemoveOrderLine> lines = new ArrayList<>();
 
-    public RemoveOrder() {
-    }
+    public RemoveOrder() {}
 
     public RemoveOrder(long id, RemoveCustomer customer) {
         this.id = id;

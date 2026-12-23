@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestGraph
-    extends AbstractTestCase {
+class TestGraph extends AbstractTestCase {
 
     private Graph _graph = new Graph();
     private Object _node1 = new Object();
@@ -70,8 +69,7 @@ class TestGraph
         Iterator itr = edges.iterator();
         Edge edge0 = (Edge) itr.next();
         Edge edge1 = (Edge) itr.next();
-        assertTrue((edge0 == _edge1 && edge1 == _edge3)
-            || (edge0 == _edge3 && edge1 == _edge1));
+        assertTrue((edge0 == _edge1 && edge1 == _edge3) || (edge0 == _edge3 && edge1 == _edge1));
 
         edges = _graph.getEdgesTo(_node1);
         assertEquals(1, edges.size());
@@ -89,16 +87,14 @@ class TestGraph
         itr = edges.iterator();
         edge0 = (Edge) itr.next();
         edge1 = (Edge) itr.next();
-        assertTrue((edge0 == _edge2 && edge1 == _edge4)
-            || (edge0 == _edge4 && edge1 == _edge2));
+        assertTrue((edge0 == _edge2 && edge1 == _edge4) || (edge0 == _edge4 && edge1 == _edge2));
 
         edges = _graph.getEdgesTo(_node2);
         assertEquals(2, edges.size());
         itr = edges.iterator();
         edge0 = (Edge) itr.next();
         edge1 = (Edge) itr.next();
-        assertTrue((edge0 == _edge1 && edge1 == _edge4)
-            || (edge0 == _edge4 && edge1 == _edge1));
+        assertTrue((edge0 == _edge1 && edge1 == _edge4) || (edge0 == _edge4 && edge1 == _edge1));
 
         edges = _graph.getEdges(_node2, _node2);
         assertEquals(1, edges.size());
@@ -142,13 +138,11 @@ class TestGraph
         Iterator itr = edges.iterator();
         Edge edge0 = (Edge) itr.next();
         Edge edge1 = (Edge) itr.next();
-        assertTrue((edge0 == _edge1 && edge1 == _edge4)
-            || (edge0 == _edge4 && edge1 == _edge1));
+        assertTrue((edge0 == _edge1 && edge1 == _edge4) || (edge0 == _edge4 && edge1 == _edge1));
         edges = _graph.getEdgesFrom(_node1);
         assertEquals(1, edges.size());
         assertEquals(_edge1, edges.iterator().next());
         edges = _graph.getEdgesTo(_node1);
         assertEquals(0, edges.size());
     }
-
 }

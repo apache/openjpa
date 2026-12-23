@@ -32,14 +32,11 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-abstract class CompareEqualExpression
-    implements Exp {
+abstract class CompareEqualExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (CompareEqualExpression.class);
+    private static final Localizer _loc = Localizer.forPackage(CompareEqualExpression.class);
 
     private final Val _val1;
     private final Val _val2;
@@ -51,8 +48,8 @@ abstract class CompareEqualExpression
         _val1 = val1;
         _val2 = val2;
         if (_val1 instanceof Lit && _val2 instanceof Lit) {
-            ((Lit)_val1).setRaw(true);
-            ((Lit)_val2).setRaw(true);
+            ((Lit) _val1).setRaw(true);
+            ((Lit) _val2).setRaw(true);
         }
     }
 
@@ -73,53 +70,53 @@ abstract class CompareEqualExpression
         ExpState s2 = null;
         if (_val1 instanceof Const) {
             s1 = _val1.initialize(sel, ctx, 0);
-            if (direct && ((Const) _val1).getValue(ctx, s1) == null
-                && !isMapKey(_val2))
+            if (direct && ((Const) _val1).getValue(ctx, s1) == null && !isMapKey(_val2)) {
                 flags2 = Val.NULL_CMP;
+            }
         }
         if (_val2 instanceof Const) {
             s2 = _val2.initialize(sel, ctx, 0);
-            if (direct && ((Const) _val2).getValue(ctx, s2) == null
-                && !isMapKey(_val1))
+            if (direct && ((Const) _val2).getValue(ctx, s2) == null && !isMapKey(_val1)) {
                 flags1 = Val.NULL_CMP;
+            }
         }
 
-        if (_val1 instanceof PCPath && _val2 instanceof PCPath &&
-            (((PCPath)_val1).isSubqueryPath() || ((PCPath)_val2).isSubqueryPath())) {
+        if (_val1 instanceof PCPath
+                && _val2 instanceof PCPath
+                && (((PCPath) _val1).isSubqueryPath() || ((PCPath) _val2).isSubqueryPath())) {
             flags1 = flags1 | Val.CMP_EQUAL;
             flags2 = flags2 | Val.CMP_EQUAL;
         }
 
-        if (s1 == null)
+        if (s1 == null) {
             s1 = _val1.initialize(sel, ctx, flags1);
-        if (s2 == null)
+        }
+        if (s2 == null) {
             s2 = _val2.initialize(sel, ctx, flags2);
+        }
         return new BinaryOpExpState(sel.and(s1.joins, s2.joins), s1, s2);
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, _val2, bstate.state2);
         _val2.calculateValue(sel, ctx, bstate.state2, _val1, bstate.state1);
         if (!Filters.canConvert(_val1.getType(), _val2.getType(), false)
-            && !Filters.canConvert(_val2.getType(), _val1.getType(), false))
-            throw new UserException(_loc.get("cant-convert", _val1.getType(),
-                _val2.getType()));
+                && !Filters.canConvert(_val2.getType(), _val1.getType(), false)) {
+            throw new UserException(_loc.get("cant-convert", _val1.getType(), _val2.getType()));
+        }
 
-        boolean val1Null = _val1 instanceof Const
-            && ((Const) _val1).isSQLValueNull(sel, ctx, bstate.state1);
-        boolean val2Null = _val2 instanceof Const
-            && ((Const) _val2).isSQLValueNull(sel, ctx, bstate.state2);
+        boolean val1Null = _val1 instanceof Const && ((Const) _val1).isSQLValueNull(sel, ctx, bstate.state1);
+        boolean val2Null = _val2 instanceof Const && ((Const) _val2).isSQLValueNull(sel, ctx, bstate.state2);
         appendTo(sel, ctx, bstate, buf, val1Null, val2Null);
-        if (sel != null)
+        if (sel != null) {
             sel.append(buf, state.joins);
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);
@@ -128,9 +125,8 @@ abstract class CompareEqualExpression
     /**
      * Append the SQL for the comparison.
      */
-    protected abstract void appendTo(Select sel, ExpContext ctx,
-        BinaryOpExpState state, SQLBuffer buf, boolean val1Null,
-        boolean val2Null);
+    protected abstract void appendTo(
+            Select sel, ExpContext ctx, BinaryOpExpState state, SQLBuffer buf, boolean val1Null, boolean val2Null);
 
     /**
      * Subclasses can override this method if, when they compare to another,
@@ -147,8 +143,7 @@ abstract class CompareEqualExpression
      * needs the join to the map.
      */
     private static boolean isMapKey(Val val) {
-        return val instanceof MapKey
-            || val instanceof PCPath path && path.isKey();
+        return val instanceof MapKey || val instanceof PCPath path && path.isKey();
     }
 
     @Override

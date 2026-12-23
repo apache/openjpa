@@ -42,15 +42,12 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @since 0.3.0
  */
-public class RemoteCommitEventManager
-    extends AbstractConcurrentEventManager
-    implements EndTransactionListener, Closeable {
+public class RemoteCommitEventManager extends AbstractConcurrentEventManager
+        implements EndTransactionListener, Closeable {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (RemoteCommitEventManager.class);
+    private static final Localizer _loc = Localizer.forPackage(RemoteCommitEventManager.class);
 
     private final RemoteCommitProvider _provider;
     private boolean _transmitPersIds = false;
@@ -105,14 +102,16 @@ public class RemoteCommitEventManager
      * @since 1.0.0
      */
     public void addInternalListener(RemoteCommitListener listen) {
-        if (_provider == null)
+        if (_provider == null) {
             throw new UserException(_loc.get("no-provider"));
+        }
         ((List) _listeners).add(0, listen);
     }
 
     public void addListener(RemoteCommitListener listen) {
-        if (_provider == null)
+        if (_provider == null) {
             throw new UserException(_loc.get("no-provider"));
+        }
         super.addListener(listen);
     }
 
@@ -145,8 +144,7 @@ public class RemoteCommitEventManager
      */
     public void fireLocalStaleNotification(Object oid) {
         RemoteCommitEvent ev = new RemoteCommitEvent(
-            RemoteCommitEvent.PAYLOAD_LOCAL_STALE_DETECTION,
-            null, null, Collections.singleton(oid), null);
+                RemoteCommitEvent.PAYLOAD_LOCAL_STALE_DETECTION, null, null, Collections.singleton(oid), null);
         fireEvent(ev);
     }
 
@@ -158,8 +156,9 @@ public class RemoteCommitEventManager
     public void afterCommit(TransactionEvent event) {
         if (_provider != null) {
             RemoteCommitEvent rce = createRemoteCommitEvent(event);
-            if (rce != null)
+            if (rce != null) {
                 _provider.broadcast(rce);
+            }
         }
     }
 
@@ -179,16 +178,16 @@ public class RemoteCommitEventManager
             addClassNames = toClassNames(event.getPersistedTypes());
             updates = toClassNames(event.getUpdatedTypes());
             deletes = toClassNames(event.getDeletedTypes());
-            if (addClassNames == null && updates == null && deletes == null)
+            if (addClassNames == null && updates == null && deletes == null) {
                 return null;
+            }
         } else {
             Collection trans = event.getTransactionalObjects();
-            if (trans.isEmpty())
+            if (trans.isEmpty()) {
                 return null;
+            }
 
-            payload = (_transmitPersIds)
-                ? RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS
-                : RemoteCommitEvent.PAYLOAD_OIDS;
+            payload = (_transmitPersIds) ? RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS : RemoteCommitEvent.PAYLOAD_OIDS;
             Object oid;
             Object obj;
             OpenJPAStateManager sm;
@@ -196,71 +195,71 @@ public class RemoteCommitEventManager
                 obj = tran;
                 sm = broker.getStateManager(obj);
 
-                if (sm == null || !sm.isPersistent() || !sm.isDirty())
+                if (sm == null || !sm.isPersistent() || !sm.isDirty()) {
                     continue;
-                if (sm.isNew() && sm.isDeleted())
+                }
+                if (sm.isNew() && sm.isDeleted()) {
                     continue;
+                }
 
                 oid = sm.fetchObjectId();
                 if (sm.isNew()) {
                     if (_transmitPersIds) {
-                        if (persIds == null)
+                        if (persIds == null) {
                             persIds = new ArrayList();
+                        }
                         persIds.add(oid);
                     }
-                    if (addClassNames == null)
+                    if (addClassNames == null) {
                         addClassNames = new HashSet();
+                    }
                     addClassNames.add(obj.getClass().getName());
-                }
-                else if (sm.isDeleted()) {
-                    if (deletes == null)
+                } else if (sm.isDeleted()) {
+                    if (deletes == null) {
                         deletes = new ArrayList();
+                    }
                     deletes.add(oid);
-                }
-                else {
-                    if (updates == null)
+                } else {
+                    if (updates == null) {
                         updates = new ArrayList();
+                    }
                     updates.add(oid);
                 }
             }
-            if (addClassNames == null && updates == null && deletes == null)
+            if (addClassNames == null && updates == null && deletes == null) {
                 return null;
+            }
         }
-        return new RemoteCommitEvent(payload, persIds, addClassNames, updates,
-            deletes);
+        return new RemoteCommitEvent(payload, persIds, addClassNames, updates, deletes);
     }
 
     /**
      * Transform a collection of classes to class names.
      */
     private static Collection toClassNames(Collection clss) {
-        if (clss.isEmpty())
+        if (clss.isEmpty()) {
             return null;
+        }
 
         List names = new ArrayList(clss);
-        for (int i = 0; i < names.size(); i++)
+        for (int i = 0; i < names.size(); i++) {
             names.set(i, ((Class) names.get(i)).getName());
+        }
         return names;
     }
 
     @Override
-    public void beforeCommit(TransactionEvent event) {
-    }
+    public void beforeCommit(TransactionEvent event) {}
 
     @Override
-    public void afterRollback(TransactionEvent event) {
-    }
+    public void afterRollback(TransactionEvent event) {}
 
     @Override
-    public void afterCommitComplete(TransactionEvent event) {
-    }
+    public void afterCommitComplete(TransactionEvent event) {}
 
     @Override
-    public void afterRollbackComplete(TransactionEvent event) {
-    }
+    public void afterRollbackComplete(TransactionEvent event) {}
 
     @Override
-    public void afterStateTransitions(TransactionEvent event)
-	{
-	}
+    public void afterStateTransitions(TransactionEvent event) {}
 }

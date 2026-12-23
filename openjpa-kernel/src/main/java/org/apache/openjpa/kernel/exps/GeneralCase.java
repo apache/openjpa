@@ -27,14 +27,11 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @author Catalina Wei
  */
-class GeneralCase
-    extends Val {
+class GeneralCase extends Val {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage(
-        GeneralCase.class);
+    private static final Localizer _loc = Localizer.forPackage(GeneralCase.class);
 
     private final Exp[] _exp;
     private final Val _val;
@@ -45,33 +42,29 @@ class GeneralCase
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig, StoreContext ctx,
-        Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         for (Exp exp : _exp) {
-            boolean compare = ((WhenCondition) exp).getExp().
-                    eval(candidate, orig, ctx, params);
+            boolean compare = ((WhenCondition) exp).getExp().eval(candidate, orig, ctx, params);
 
-            if (compare)
-                return ((WhenCondition) exp).getVal().
-                        eval(candidate, orig, ctx, params);
-            else
+            if (compare) {
+                return ((WhenCondition) exp).getVal().eval(candidate, orig, ctx, params);
+            } else {
                 continue;
+            }
         }
         return _val.eval(candidate, orig, ctx, params);
     }
 
-    protected Object eval(Object candidate,StoreContext ctx,
-        Object[] params) {
+    protected Object eval(Object candidate, StoreContext ctx, Object[] params) {
 
         for (Exp exp : _exp) {
-            boolean compare = ((WhenCondition) exp).getExp().
-                    eval(candidate, null, ctx, params);
+            boolean compare = ((WhenCondition) exp).getExp().eval(candidate, null, ctx, params);
 
-            if (compare)
-                return ((WhenCondition) exp).getVal().
-                        eval(candidate, null, ctx, params);
-            else
+            if (compare) {
+                return ((WhenCondition) exp).getVal().eval(candidate, null, ctx, params);
+            } else {
                 continue;
+            }
         }
         return _val.eval(candidate, null, ctx, params);
     }
@@ -87,8 +80,7 @@ class GeneralCase
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

@@ -40,12 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 public class TestDelayedVectorProxy extends DelayedProxyCollectionsTestCase {
 
-    public static Object[] _pcList = {
-        Employee.class,
-        Department.class,
-        UserIdentity.class,
-        Member.class,
-        Account.class
+    public static Object[] _pcList = {Employee.class, Department.class, UserIdentity.class, Member.class, Account.class
     };
 
     @BeforeEach
@@ -54,7 +49,7 @@ public class TestDelayedVectorProxy extends DelayedProxyCollectionsTestCase {
     }
 
     @Override
-    public void setUp(Object... props){
+    public void setUp(Object... props) {
         List<Object> parms = new ArrayList<>();
         // Add package-specific types
         parms.addAll(Arrays.asList(_pcList));
@@ -136,11 +131,11 @@ public class TestDelayedVectorProxy extends DelayedProxyCollectionsTestCase {
 
     @Override
     public IEmployee getEmployee(Collection<IEmployee> emps, int idx) {
-        return ((Vector<IEmployee>)emps).get(idx);
+        return ((Vector<IEmployee>) emps).get(idx);
     }
 
     @Override
     public Product getProduct(Collection<Product> products, int idx) {
-        return ((Vector<Product>)products).get(idx);
+        return ((Vector<Product>) products).get(idx);
     }
 }

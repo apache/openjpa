@@ -33,8 +33,12 @@ public class TestDetachNoStateField extends SingleEMFTestCase {
 
     @Override
     public void setUp(Object... props) {
-        super.setUp(DROP_TABLES, "openjpa.DetachState", "loaded(DetachedStateField=false)",
-            NoDetachedStateEntityPropertyAccess.class, NoDetachedStateEntityFieldAccess.class);
+        super.setUp(
+                DROP_TABLES,
+                "openjpa.DetachState",
+                "loaded(DetachedStateField=false)",
+                NoDetachedStateEntityPropertyAccess.class,
+                NoDetachedStateEntityFieldAccess.class);
         loadDB();
     }
 
@@ -79,7 +83,6 @@ public class TestDetachNoStateField extends SingleEMFTestCase {
         property = field.getRelationship();
         assertNotNull(property);
         assertEquals(1, property.getId());
-
     }
 
     /**
@@ -95,9 +98,9 @@ public class TestDetachNoStateField extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
         em.getTransaction().begin();
         em.createNativeQuery("INSERT INTO PropertyAccessNoDetachedState (ID,VERSION) VALUES (1,0)")
-            .executeUpdate();
+                .executeUpdate();
         em.createNativeQuery("INSERT INTO FieldAccessNoDetachedState (ID,VERSION) VALUES (1,0)")
-            .executeUpdate();
+                .executeUpdate();
         em.getTransaction().commit();
         em.close();
     }

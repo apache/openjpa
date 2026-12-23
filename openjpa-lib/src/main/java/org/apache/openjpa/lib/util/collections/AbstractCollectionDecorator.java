@@ -55,8 +55,7 @@ import java.util.function.Predicate;
  * @param <E> the type of the elements in the collection
  * @since 3.0
  */
-public abstract class AbstractCollectionDecorator<E>
-        implements Collection<E>, Serializable {
+public abstract class AbstractCollectionDecorator<E> implements Collection<E>, Serializable {
 
     /** Serialization version */
     private static final long serialVersionUID = 6249888059822088500L;
@@ -106,7 +105,7 @@ public abstract class AbstractCollectionDecorator<E>
         this.collection = coll;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public boolean add(final E object) {
@@ -185,5 +184,4 @@ public abstract class AbstractCollectionDecorator<E>
     public String toString() {
         return decorated().toString();
     }
-
 }

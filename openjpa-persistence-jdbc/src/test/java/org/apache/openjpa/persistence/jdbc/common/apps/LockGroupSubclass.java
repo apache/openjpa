@@ -21,10 +21,8 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class LockGroupSubclass
-    extends HorizB {
+public class LockGroupSubclass extends HorizB {
 
-    
     private static final long serialVersionUID = 1L;
     private String nonDefaultLockGroupField;
     private String defaultLockGroupField;

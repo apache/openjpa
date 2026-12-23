@@ -108,8 +108,8 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
      * @param reverseMap  the reverse direction map
      * @param inverseBidiMap  the inverse BidiMap
      */
-    protected AbstractDualBidiMap(final Map<K, V> normalMap, final Map<V, K> reverseMap,
-                                  final BidiMap<V, K> inverseBidiMap) {
+    protected AbstractDualBidiMap(
+            final Map<K, V> normalMap, final Map<V, K> reverseMap, final BidiMap<V, K> inverseBidiMap) {
         super();
         this.normalMap = normalMap;
         this.reverseMap = reverseMap;
@@ -127,7 +127,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
     protected abstract BidiMap<V, K> createBidiMap(Map<V, K> normalMap, Map<K, V> reverseMap, BidiMap<K, V> inverseMap);
 
     // Map delegation
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public V get(final Object key) {
@@ -165,7 +165,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
     }
 
     // BidiMap changes
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public V put(final K key, final V value) {
@@ -209,7 +209,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
     }
 
     // BidiMap
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Obtains a <code>MapIterator</code> over the map.
      * The iterator implements <code>ResetableMapIterator</code>.
@@ -250,7 +250,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
     }
 
     // Map views
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets a keySet view of the map.
      * Changes made on the view are reflected in the map.
@@ -333,11 +333,11 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
         return new EntrySetIterator<>(iterator, this);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Inner class View.
      */
-    protected static abstract class View<K, V, E> extends AbstractCollectionDecorator<E> {
+    protected abstract static class View<K, V, E> extends AbstractCollectionDecorator<E> {
 
         /** Generated serial version ID. */
         private static final long serialVersionUID = 4621510560119690639L;
@@ -435,7 +435,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Inner class KeySet.
      */
@@ -519,7 +519,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Inner class Values.
      */
@@ -603,7 +603,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Inner class EntrySet.
      */
@@ -711,8 +711,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
         @Override
         public V setValue(final V value) {
             final K key = MapEntry.this.getKey();
-            if (parent.reverseMap.containsKey(value) &&
-                parent.reverseMap.get(value) != key) {
+            if (parent.reverseMap.containsKey(value) && parent.reverseMap.get(value) != key) {
                 throw new IllegalArgumentException(
                         "Cannot use setValue() when the object being set is already in the map");
             }
@@ -797,8 +796,7 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
                 throw new IllegalStateException(
                         "Iterator setValue() can only be called after next() and before remove()");
             }
-            if (parent.reverseMap.containsKey(value) &&
-                parent.reverseMap.get(value) != last.getKey()) {
+            if (parent.reverseMap.containsKey(value) && parent.reverseMap.get(value) != last.getKey()) {
                 throw new IllegalArgumentException(
                         "Cannot use setValue() when the object being set is already in the map");
             }
@@ -820,5 +818,4 @@ public abstract class AbstractDualBidiMap<K, V> implements BidiMap<K, V> {
             return "MapIterator[]";
         }
     }
-
 }

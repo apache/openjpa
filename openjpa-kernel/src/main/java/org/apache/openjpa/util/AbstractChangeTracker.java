@@ -18,21 +18,20 @@
  */
 package org.apache.openjpa.util;
 
-import org.apache.openjpa.lib.util.collections.MapBackedSet;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Set;
 
+import org.apache.openjpa.lib.util.collections.MapBackedSet;
+
 /**
  * Base class that provides utilities to change trackers.
  *
  * @author Abe White
  */
-public abstract class AbstractChangeTracker
-    implements ChangeTracker {
+public abstract class AbstractChangeTracker implements ChangeTracker {
 
     /**
      * Collection of added items. May be null.
@@ -57,8 +56,7 @@ public abstract class AbstractChangeTracker
     /**
      * Constructor; supply configuration.
      */
-    public AbstractChangeTracker() {
-    }
+    public AbstractChangeTracker() {}
 
     /**
      * Whether to automatically stop tracking when the number of changes
@@ -84,8 +82,9 @@ public abstract class AbstractChangeTracker
     @Override
     public void startTracking() {
         _track = true;
-        if (_seq == -1)
+        if (_seq == -1) {
             _seq = initialSequence();
+        }
         reset();
     }
 
@@ -109,12 +108,15 @@ public abstract class AbstractChangeTracker
      * Reset the state of the tracker.
      */
     protected void reset() {
-        if (add != null)
+        if (add != null) {
             add.clear();
-        if (rem != null)
+        }
+        if (rem != null) {
             rem.clear();
-        if (change != null)
+        }
+        if (change != null) {
             change.clear();
+        }
         _identity = null;
     }
 
@@ -137,8 +139,9 @@ public abstract class AbstractChangeTracker
      * Notify the tracker that the given object was added.
      */
     protected void added(Object val) {
-        if (!_track)
+        if (!_track) {
             return;
+        }
         setIdentity(val);
         add(val);
     }
@@ -152,8 +155,9 @@ public abstract class AbstractChangeTracker
      * Notify the tracker that the given object was removed.
      */
     protected void removed(Object val) {
-        if (!_track)
+        if (!_track) {
             return;
+        }
         setIdentity(val);
         remove(val);
     }
@@ -167,8 +171,9 @@ public abstract class AbstractChangeTracker
      * Notify the tracker that the given object was changed.
      */
     protected void changed(Object val) {
-        if (!_track)
+        if (!_track) {
             return;
+        }
         setIdentity(val);
         change(val);
     }
@@ -193,8 +198,9 @@ public abstract class AbstractChangeTracker
      * whether we need to use an identity set or standard set.
      */
     protected Set newSet() {
-        if (_identity == Boolean.TRUE)
+        if (_identity == Boolean.TRUE) {
             return MapBackedSet.mapBackedSet(new IdentityHashMap());
+        }
         return new HashSet();
     }
 
@@ -205,13 +211,15 @@ public abstract class AbstractChangeTracker
      * different identities can compare equals().
      */
     private void setIdentity(Object val) {
-        if (val == null || _identity != null)
+        if (val == null || _identity != null) {
             return;
+        }
 
-        if (ImplHelper.isManagedType(null, val.getClass()))
+        if (ImplHelper.isManagedType(null, val.getClass())) {
             _identity = Boolean.TRUE;
-        else
+        } else {
             _identity = Boolean.FALSE;
+        }
 
         add = switchStructure(add, _identity);
         rem = switchStructure(rem, _identity);
@@ -221,23 +229,24 @@ public abstract class AbstractChangeTracker
     /**
      * Switch from an identity structure to a standard one, or vice versa.
      */
-    private static Collection switchStructure(Collection cur,
-        boolean identity) {
-        if (cur == null)
+    private static Collection switchStructure(Collection cur, boolean identity) {
+        if (cur == null) {
             return null;
+        }
         if (identity && cur instanceof HashSet) {
-            if (cur.isEmpty())
+            if (cur.isEmpty()) {
                 return null;
+            }
             Set replace = MapBackedSet.mapBackedSet(new IdentityHashMap());
             replace.addAll(cur);
             return replace;
         }
         if (!identity && !(cur instanceof HashSet) && cur instanceof Set) {
-            if (cur.isEmpty())
+            if (cur.isEmpty()) {
                 return null;
+            }
             return new HashSet(cur);
-		}
-		return cur;
-	}
+        }
+        return cur;
+    }
 }
-

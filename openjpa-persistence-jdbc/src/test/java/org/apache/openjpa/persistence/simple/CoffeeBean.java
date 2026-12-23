@@ -42,8 +42,7 @@ public class CoffeeBean {
     @Column(name = "PRICE")
     private Float price;
 
-    public CoffeeBean() {
-    }
+    public CoffeeBean() {}
 
     public CoffeeBean(Integer id, String brandName, float price) {
         this.id = id;

@@ -34,8 +34,7 @@ public class ConvertAddress implements java.io.Serializable {
     protected String city;
     protected int state;
 
-    public ConvertAddress() {
-    }
+    public ConvertAddress() {}
 
     public ConvertAddress(String street, String city, int state) {
         this.street = street;
@@ -69,7 +68,6 @@ public class ConvertAddress implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "ConvertAddress[street=" + street
-            + ", city=" + city + ", state=" + state + "]";
+        return "ConvertAddress[street=" + street + ", city=" + city + ", state=" + state + "]";
     }
 }

@@ -43,5 +43,4 @@ public class LocationDetails {
     public void setParkingSpot(ParkingSpot parkingSpot) {
         this.parkingSpot = parkingSpot;
     }
-
 }

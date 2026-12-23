@@ -41,15 +41,19 @@ import org.apache.openjpa.persistence.OpenJPAEntityManager;
  *
  */
 class QueryCommand extends AbstractCommand {
-    private static final String ARG_QUERY    = "q";
-    public static final String QUALIFIER_MAXRESULT   = "max";
+    private static final String ARG_QUERY = "q";
+    public static final String QUALIFIER_MAXRESULT = "max";
     public static final String QUALIFIER_FIRSTRESULT = "first";
-    public static final String QUALIFIER_NAMED       = "named";
-    public static final String QUALIFIER_SINGLE      = "single";
-    private static final List<String> _mandatoryArgs   = Arrays.asList(ARG_QUERY);
+    public static final String QUALIFIER_NAMED = "named";
+    public static final String QUALIFIER_SINGLE = "single";
+    private static final List<String> _mandatoryArgs = Arrays.asList(ARG_QUERY);
     private static final List<String> _validQualifiers = Arrays.asList(
-        QUALIFIER_FORMAT, QUALIFIER_PLAN, QUALIFIER_NAMED, QUALIFIER_SINGLE,
-        QUALIFIER_FIRSTRESULT, QUALIFIER_MAXRESULT);
+            QUALIFIER_FORMAT,
+            QUALIFIER_PLAN,
+            QUALIFIER_NAMED,
+            QUALIFIER_SINGLE,
+            QUALIFIER_FIRSTRESULT,
+            QUALIFIER_MAXRESULT);
 
     public QueryCommand(JPAServletContext ctx) {
         super(ctx);
@@ -77,10 +81,12 @@ class QueryCommand extends AbstractCommand {
         OpenJPAEntityManager em = ctx.getPersistenceContext();
         try {
             Query query = isBooleanQualifier(QUALIFIER_NAMED) ? em.createNamedQuery(spec) : em.createQuery(spec);
-            if (hasQualifier(QUALIFIER_FIRSTRESULT))
+            if (hasQualifier(QUALIFIER_FIRSTRESULT)) {
                 query.setFirstResult(Integer.parseInt(getQualifier(QUALIFIER_FIRSTRESULT)));
-            if (hasQualifier(QUALIFIER_MAXRESULT))
+            }
+            if (hasQualifier(QUALIFIER_MAXRESULT)) {
                 query.setMaxResults(Integer.parseInt(getQualifier(QUALIFIER_MAXRESULT)));
+            }
             pushFetchPlan(query);
 
             Map<String, String> args = getArguments();
@@ -88,11 +94,16 @@ class QueryCommand extends AbstractCommand {
                 query.setParameter(entry.getKey(), entry.getValue());
             }
             getObjectFormatter()
-                .writeOut(toStateManager(isBooleanQualifier(QUALIFIER_SINGLE)
-                 ? Collections.singleton(query.getSingleResult()) : query.getResultList()),
-                 em.getMetamodel(),
-                 _loc.get("query-title").toString(), _loc.get("query-desc").toString(), ctx.getRequestURI(),
-                 ctx.getResponse().getOutputStream());
+                    .writeOut(
+                            toStateManager(
+                                    isBooleanQualifier(QUALIFIER_SINGLE)
+                                            ? Collections.singleton(query.getSingleResult())
+                                            : query.getResultList()),
+                            em.getMetamodel(),
+                            _loc.get("query-title").toString(),
+                            _loc.get("query-desc").toString(),
+                            ctx.getRequestURI(),
+                            ctx.getResponse().getOutputStream());
         } catch (ArgumentException e1) {
             throw new ProcessingException(ctx, e1, _loc.get("query-execution-error", spec), HTTP_BAD_REQUEST);
         } catch (Exception e) {

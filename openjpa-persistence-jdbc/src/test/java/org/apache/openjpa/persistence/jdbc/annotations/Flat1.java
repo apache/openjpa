@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -29,10 +28,10 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-@Entity(name="Flat1")
-@Table(name="Flat1")
+@Entity(name = "Flat1")
+@Table(name = "Flat1")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "EJB_CLS", length=100)
+@DiscriminatorColumn(name = "EJB_CLS", length = 100)
 public class Flat1 {
 
     @Id
@@ -46,8 +45,7 @@ public class Flat1 {
     @Basic
     protected int basic;
 
-    public Flat1() {
-    }
+    public Flat1() {}
 
     public Flat1(int pk) {
         this.pk = pk;
@@ -73,4 +71,3 @@ public class Flat1 {
         return basic;
     }
 }
-

@@ -35,7 +35,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 
-
 /**
  * An internal viewer for HTML formatted source code.
  * The input to this viewer is a root URL.
@@ -48,7 +47,7 @@ import javax.swing.ScrollPaneConstants;
 public class SourceCodeViewer extends JPanel {
     private static final long serialVersionUID = 1L;
     private final JEditorPane _editor;
-    private final JComboBox   _bookmarks;
+    private final JComboBox _bookmarks;
     private IndexedMap<String, URI> _anchors = new IndexedMap<>();
     private LinkedList<String> _visited = new LinkedList<>();
 
@@ -67,23 +66,24 @@ public class SourceCodeViewer extends JPanel {
         _bookmarks = new JComboBox(model);
         _bookmarks.setEditable(false);
 
-        _bookmarks.addActionListener(new ActionListener(){
+        _bookmarks.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                showAnchor((String)_bookmarks.getSelectedItem());
+                showAnchor((String) _bookmarks.getSelectedItem());
             }
         });
 
         JPanel topPanel = new JPanel();
-        ((FlowLayout)topPanel.getLayout()).setAlignment(FlowLayout.LEADING);
+        ((FlowLayout) topPanel.getLayout()).setAlignment(FlowLayout.LEADING);
         topPanel.add(new JLabel("Go to "));
         topPanel.add(_bookmarks);
         topPanel.add(Box.createHorizontalGlue());
 
-
-        add(new JScrollPane(_editor,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS),
+        add(
+                new JScrollPane(
+                        _editor,
+                        ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
+                        ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS),
                 BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
     }
@@ -96,7 +96,7 @@ public class SourceCodeViewer extends JPanel {
      */
     public void addPage(String anchor, URI url) {
         _anchors.put(anchor, url);
-        ((DefaultComboBoxModel)_bookmarks.getModel()).addElement(anchor);
+        ((DefaultComboBoxModel) _bookmarks.getModel()).addElement(anchor);
     }
 
     /**
@@ -106,8 +106,9 @@ public class SourceCodeViewer extends JPanel {
      */
     public void showAnchor(String anchor) {
         int i = _anchors.indexOf(anchor);
-        if (i == -1)
+        if (i == -1) {
             return;
+        }
         showPage(anchor, _anchors.get(anchor));
     }
 
@@ -117,8 +118,9 @@ public class SourceCodeViewer extends JPanel {
      * @param uri the URI of the anchor
      */
     public void showPage(String anchor, URI uri) {
-        if (anchor == null || uri == null)
+        if (anchor == null || uri == null) {
             return;
+        }
         try {
             URL url = uri.toURL();
             _editor.setPage(url);

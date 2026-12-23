@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.persistence.kernel.common.apps;
 
-
-
 import jakarta.persistence.Entity;
 
 import org.apache.openjpa.util.ByteId;

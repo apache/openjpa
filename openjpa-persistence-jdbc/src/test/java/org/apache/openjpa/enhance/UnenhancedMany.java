@@ -33,8 +33,7 @@ public class UnenhancedMany implements Serializable, Cloneable {
     @ManyToOne
     private UnenhancedOne one;
 
-    public UnenhancedMany() {
-    }
+    public UnenhancedMany() {}
 
     public UnenhancedMany(int id) {
         this.id = id;
@@ -54,9 +53,15 @@ public class UnenhancedMany implements Serializable, Cloneable {
 
     @Override
     public boolean equals(Object o) {
-        if (o == this) return true;
-        if (o == null) return false;
-        if (!getClass().isAssignableFrom(o.getClass())) return false;
+        if (o == this) {
+            return true;
+        }
+        if (o == null) {
+            return false;
+        }
+        if (!getClass().isAssignableFrom(o.getClass())) {
+            return false;
+        }
 
         return id == ((UnenhancedMany) o).id;
     }

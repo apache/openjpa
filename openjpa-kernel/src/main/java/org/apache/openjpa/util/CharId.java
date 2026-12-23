@@ -25,7 +25,6 @@ package org.apache.openjpa.util;
  */
 public final class CharId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final char key;
 

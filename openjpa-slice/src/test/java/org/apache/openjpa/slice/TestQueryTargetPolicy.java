@@ -26,6 +26,7 @@ import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,28 +48,31 @@ public class TestQueryTargetPolicy extends SliceTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, Person.class, Address.class, Country.class,
-                Car.class, Manufacturer.class,
+        super.setUp(
+                PObject.class,
+                Person.class,
+                Address.class,
+                Country.class,
+                Car.class,
+                Manufacturer.class,
                 "openjpa.slice.QueryTargetPolicy",
                 "org.apache.openjpa.slice.policy.SampleQueryTargetPolicy",
-        		CLEAR_TABLES);
+                CLEAR_TABLES);
         int count = count(PObject.class);
         if (count == 0) {
             create(POBJECT_COUNT);
         }
     }
 
-
-
     void create(int N) {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        for (int i=0;i < POBJECT_COUNT;i++) {
+        for (int i = 0; i < POBJECT_COUNT; i++) {
             PObject pc = new PObject();
             pc.setValue(VALUE_MIN + i);
             em.persist(pc);
             String slice = SlicePersistence.getSlice(pc);
-            String expected = (pc.getValue()%2 == 0) ? "Even" : "Odd";
+            String expected = (pc.getValue() % 2 == 0) ? "Even" : "Odd";
             assertEquals(expected, slice);
         }
         Person p1 = new Person();
@@ -99,22 +103,22 @@ public class TestQueryTargetPolicy extends SliceTestCase {
         Query q1 = em.createQuery(QueryPersonByName);
         List<?> result1 = q1.setParameter("name", "Even").getResultList();
         String[] targets1 = getTargetSlices(q1);
-        assertArrayEquals(new String[]{"Even"}, targets1);
+        assertArrayEquals(new String[] {"Even"}, targets1);
         assertFalse(result1.isEmpty());
 
         Query q2 = em.createQuery(QueryPersonByNameSwap);
         List<?> result2 = q2.setParameter("name", "Even").getResultList();
         String[] targets2 = getTargetSlices(q2);
-        assertArrayEquals(new String[]{"Odd"}, targets2);
+        assertArrayEquals(new String[] {"Odd"}, targets2);
         assertTrue(result2.isEmpty());
     }
 
     <T> void assertArrayEquals(T[] a, T[] b) {
         assertEquals(a.length, b.length);
-        for (int i = 0; i < a.length; i++)
+        for (int i = 0; i < a.length; i++) {
             assertEquals(a[i], b[i]);
+        }
     }
-
 
     /**
      * Gets the slice names on which the given query is targeted.
@@ -122,16 +126,17 @@ public class TestQueryTargetPolicy extends SliceTestCase {
      */
     public static String[] getTargetSlices(Query q) {
         Object targets = q.unwrap(org.apache.openjpa.kernel.Query.class)
-         .getFetchConfiguration()
-         .getHint(SlicePersistence.HINT_TARGET);
-        if (targets == null)
+                .getFetchConfiguration()
+                .getHint(SlicePersistence.HINT_TARGET);
+        if (targets == null) {
             return null;
-        if (targets instanceof String)
-            return new String[]{targets.toString()};
+        }
+        if (targets instanceof String) {
+            return new String[] {targets.toString()};
+        }
         if (targets instanceof String[]) {
-            return (String[])targets;
+            return (String[]) targets;
         }
         return null;
     }
-
 }

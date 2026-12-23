@@ -23,10 +23,8 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-class Sqrt
-    extends UnaryMathVal {
+class Sqrt extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

@@ -43,8 +43,7 @@ public class UnenhancedMKEDept implements java.io.Serializable {
     private String name;
     private Map<UnenhancedMKEOffices, UnenhancedMKEEmp> lastNameEmployees;
 
-    public UnenhancedMKEDept() {
-    }
+    public UnenhancedMKEDept() {}
 
     public UnenhancedMKEDept(int id, String name) {
         this.id = id;
@@ -77,8 +76,7 @@ public class UnenhancedMKEDept implements java.io.Serializable {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<UnenhancedMKEOffices, UnenhancedMKEEmp> lastNameEmployees) {
+    public void setLastNameEmployees(Map<UnenhancedMKEOffices, UnenhancedMKEEmp> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

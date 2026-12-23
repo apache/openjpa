@@ -39,12 +39,16 @@ class TestRuntimeEnhanceWithEmbeddable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedProductEntity.class,
-            UnenhancedShelfLife.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false",
-            "openjpa.Compatibility", "StrictIdentityValues=true");
+        setUp(
+                DROP_TABLES,
+                UnenhancedProductEntity.class,
+                UnenhancedShelfLife.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                "openjpa.Compatibility",
+                "StrictIdentityValues=true");
     }
 
     /**
@@ -60,8 +64,7 @@ class TestRuntimeEnhanceWithEmbeddable extends SingleEMFTestCase {
         product.setId("P1");
         product.setName("Widget");
         product.setPrice(10.0);
-        product.setShelfLife(new UnenhancedShelfLife(
-            Date.valueOf("2025-01-01"), Date.valueOf("2026-01-01")));
+        product.setShelfLife(new UnenhancedShelfLife(Date.valueOf("2025-01-01"), Date.valueOf("2026-01-01")));
         em.persist(product);
         em.flush();
 
@@ -79,8 +82,7 @@ class TestRuntimeEnhanceWithEmbeddable extends SingleEMFTestCase {
         assertNotNull(found, "Product should be found");
         assertEquals(25.0, found.getPrice(), 0.001, "Price should be 25.0");
         assertNotNull(found.getShelfLife(), "ShelfLife should not be null");
-        assertEquals(Date.valueOf("2025-01-01"),
-            found.getShelfLife().getInceptionDate(), "InceptionDate should match");
+        assertEquals(Date.valueOf("2025-01-01"), found.getShelfLife().getInceptionDate(), "InceptionDate should match");
         em.close();
     }
 
@@ -120,8 +122,8 @@ class TestRuntimeEnhanceWithEmbeddable extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        List<?> results = em.createQuery(
-            "SELECT p FROM UnenhancedProductEntity p WHERE p.price > 150").getResultList();
+        List<?> results = em.createQuery("SELECT p FROM UnenhancedProductEntity p WHERE p.price > 150")
+                .getResultList();
         assertEquals(1, results.size(), "Should find 1 product with price > 150");
 
         em.getTransaction().commit();

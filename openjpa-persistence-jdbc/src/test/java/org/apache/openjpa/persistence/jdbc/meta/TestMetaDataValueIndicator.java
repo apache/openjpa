@@ -42,7 +42,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestMetaDataValueIndicator extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     private OpenJPAEntityManager pm;
 
@@ -55,40 +54,42 @@ class TestMetaDataValueIndicator extends org.apache.openjpa.persistence.jdbc.ker
         Class c = MultiE.class;
         c = MultiF.class;
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
 
-        eMapping =
-            (ClassMapping) ((OpenJPAEntityManagerSPI) pm).getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(MultiE.class,
-            pm.getClassLoader(), true);
-        fMapping =
-            (ClassMapping) ((OpenJPAEntityManagerSPI) pm).getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(MultiF.class,
-            pm.getClassLoader(), true);
+        eMapping = (ClassMapping) ((OpenJPAEntityManagerSPI) pm)
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(MultiE.class, pm.getClassLoader(), true);
+        fMapping = (ClassMapping) ((OpenJPAEntityManagerSPI) pm)
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(MultiF.class, pm.getClassLoader(), true);
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
-        if (pm.getTransaction().isActive())
+    public void tearDown() throws Exception {
+        if (pm.getTransaction().isActive()) {
             pm.getTransaction().rollback();
+        }
         pm.close();
         super.tearDown();
     }
 
     @Test
     void metaData() {
-        assertEquals(ValueMapDiscriminatorStrategy.class,
+        assertEquals(
+                ValueMapDiscriminatorStrategy.class,
                 eMapping.getDiscriminator().getStrategy().getClass());
-        assertEquals(SuperclassDiscriminatorStrategy.class,
+        assertEquals(
+                SuperclassDiscriminatorStrategy.class,
                 fMapping.getDiscriminator().getStrategy().getClass());
     }
 
     @Test
     void operations() {
-       deleteAll(MultiE.class);
+        deleteAll(MultiE.class);
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
 
         MultiE e = new MultiE();
@@ -101,8 +102,8 @@ class TestMetaDataValueIndicator extends org.apache.openjpa.persistence.jdbc.ker
 
         pm.getTransaction().commit();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
-        //FIXME jthomas
+        pm = (OpenJPAEntityManager) currentEntityManager();
+        // FIXME jthomas
         /* Cant find equivalent of getExtent()
         assertEquals(2, countExtent(pm.getExtent(MultiE.class, true)));
         assertEquals(1, countExtent(pm.getExtent(MultiE.class, false)));
@@ -112,13 +113,13 @@ class TestMetaDataValueIndicator extends org.apache.openjpa.persistence.jdbc.ker
         Object oid = pm.getObjectId
             (pm.getExtent(MultiE.class, true).iterator().next());
          */
-        //FIXME remove the next line once the above block is fixed
-        Object oid =null;
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        // FIXME remove the next line once the above block is fixed
+        Object oid = null;
+        pm = (OpenJPAEntityManager) currentEntityManager();
         assertNotNull(pm.getObjectId(oid));
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         assertNotNull(pm.getObjectId(oid));
     }
 
@@ -129,6 +130,4 @@ class TestMetaDataValueIndicator extends org.apache.openjpa.persistence.jdbc.ker
         }
         return count;
     }
-
-
 }

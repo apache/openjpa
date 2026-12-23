@@ -43,8 +43,7 @@ public class Blobs implements Serializable {
     @Id
     public int id;
 
-    public Blobs() {
-    }
+    public Blobs() {}
 
     public Blobs(int key) {
         id = key;
@@ -67,7 +66,7 @@ public class Blobs implements Serializable {
     }
 
     public byte[] getLobNotNullable() {
-        return (byte[])lobNotNullable;
+        return (byte[]) lobNotNullable;
     }
 
     public void setLobNotNullable(byte[] lob) {

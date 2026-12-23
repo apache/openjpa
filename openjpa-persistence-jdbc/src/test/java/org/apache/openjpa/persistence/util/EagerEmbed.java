@@ -48,5 +48,4 @@ public class EagerEmbed {
     public Date getEndDate() {
         return endDate;
     }
-
 }

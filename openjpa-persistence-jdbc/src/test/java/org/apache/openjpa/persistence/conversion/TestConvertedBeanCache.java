@@ -38,9 +38,14 @@ class TestConvertedBeanCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(ConvertedBeanEntity.class, SettingsHolder.class, CLEAR_TABLES,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        setUp(
+                ConvertedBeanEntity.class,
+                SettingsHolder.class,
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             ConvertedBeanEntity e = new ConvertedBeanEntity();
@@ -73,7 +78,7 @@ class TestConvertedBeanCache extends SingleEMFTestCase {
             em.find(ConvertedBeanEntity.class, 1L);
         }
         try (EntityManager em1 = emf.createEntityManager();
-             EntityManager em2 = emf.createEntityManager()) {
+                EntityManager em2 = emf.createEntityManager()) {
             ConvertedBeanEntity e1 = em1.find(ConvertedBeanEntity.class, 1L);
             ConvertedBeanEntity e2 = em2.find(ConvertedBeanEntity.class, 1L);
             assertNotSame(e1.getSettings(), e2.getSettings());
@@ -101,8 +106,11 @@ class TestConvertedBeanCache extends SingleEMFTestCase {
         }
         assertTrue(emf.getCache().contains(ConvertedBeanEntity.class, 1L));
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(2,
-                ((StaticSettings) em.find(ConvertedBeanEntity.class, 1L).getSettings()).getUsers().size());
+            assertEquals(
+                    2,
+                    ((StaticSettings) em.find(ConvertedBeanEntity.class, 1L).getSettings())
+                            .getUsers()
+                            .size());
         }
     }
 }

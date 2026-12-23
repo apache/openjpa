@@ -31,14 +31,14 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
  * Caching is off when shared cache mode is set to NONE no matter
  * dataCache is set to true or not.
  * */
-public class TestCacheModeNoneDataCacheTrue extends TestCacheModeNone{
+public class TestCacheModeNoneDataCacheTrue extends TestCacheModeNone {
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
-        Map<String,Object> props = new HashMap<>();
+        Map<String, Object> props = new HashMap<>();
         props.put("openjpa.DataCache", "true");
         props.put("openjpa.RemoteCommitProvider", "sjvm");
         if (emf == null) {
-            emf = createEntityManagerFactory("cache-mode-none",props);
+            emf = createEntityManagerFactory("cache-mode-none", props);
             assertNotNull(emf);
             assertEquals("true", emf.getConfiguration().getDataCache());
             cache = emf.getCache();
@@ -46,5 +46,4 @@ public class TestCacheModeNoneDataCacheTrue extends TestCacheModeNone{
         }
         return emf;
     }
-
 }

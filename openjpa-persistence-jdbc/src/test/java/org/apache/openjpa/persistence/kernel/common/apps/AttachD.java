@@ -46,18 +46,19 @@ import org.apache.openjpa.persistence.jdbc.KeyColumn;
 
 @Entity
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "bs", recursionDepth = 0),
-@FetchAttribute(name = "pcStringMap"),
-@FetchAttribute(name = "bigIntegerPCMap", recursionDepth = 0),
-@FetchAttribute(name = "embeddedE", recursionDepth = 0),
-@FetchAttribute(name = "embeddedA", recursionDepth = 0)
-    })
-    })
-@Table(name="K_ATTACHD")
+    @FetchGroup(
+            name = "all",
+            attributes = {
+                @FetchAttribute(name = "bs", recursionDepth = 0),
+                @FetchAttribute(name = "pcStringMap"),
+                @FetchAttribute(name = "bigIntegerPCMap", recursionDepth = 0),
+                @FetchAttribute(name = "embeddedE", recursionDepth = 0),
+                @FetchAttribute(name = "embeddedA", recursionDepth = 0)
+            })
+})
+@Table(name = "K_ATTACHD")
 public class AttachD implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -69,26 +70,28 @@ public class AttachD implements Serializable {
 
     @Basic
     private String dstr;
+
     @Basic
     private int dint;
+
     @Basic
     private double ddbl;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private AttachA a;
 
-    @ManyToMany(mappedBy = "ds",
-        cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(
+            mappedBy = "ds",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<AttachB> bs = new HashSet();
 
-    @PersistentMap(keyCascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @PersistentMap(keyCascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @KeyColumn(name = "strngmap")
     private Map<AttachA, String> pcStringMap = new HashMap();
 
-    @PersistentMap(elementCascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @PersistentMap(elementCascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @KeyColumn(name = "intmap")
-    private TreeMap<BigInteger, AttachF> bigIntegerPCMap =
-        new TreeMap<>();
+    private TreeMap<BigInteger, AttachF> bigIntegerPCMap = new TreeMap<>();
 
     @Embedded
     private AttachE embeddedE;

@@ -26,9 +26,7 @@ import jakarta.persistence.Table;
 public class Issue428Entity {
     protected double doubleField;
 
-    public Issue428Entity() {
-
-    }
+    public Issue428Entity() {}
 
     public Issue428Entity(double df) {
         doubleField = df;

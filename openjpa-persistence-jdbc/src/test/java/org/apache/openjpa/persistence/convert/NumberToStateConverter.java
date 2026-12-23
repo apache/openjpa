@@ -27,8 +27,7 @@ import jakarta.persistence.Converter;
  * Mirrors TCK NumberToStateConverter.
  */
 @Converter
-public class NumberToStateConverter
-        implements AttributeConverter<Integer, String> {
+public class NumberToStateConverter implements AttributeConverter<Integer, String> {
 
     @Override
     public String convertToDatabaseColumn(Integer attribute) {
@@ -40,8 +39,7 @@ public class NumberToStateConverter
         } else if (attribute.equals(2)) {
             return "CA";
         } else if (attribute.equals(-1)) {
-            throw new RuntimeException(
-                "Exception was thrown from convertToDatabaseColumn");
+            throw new RuntimeException("Exception was thrown from convertToDatabaseColumn");
         }
         return attribute.toString();
     }
@@ -58,8 +56,7 @@ public class NumberToStateConverter
         } else if (dbData.equals("CA")) {
             return 2;
         } else if (dbData.equals("-2")) {
-            throw new RuntimeException(
-                "Exception was thrown from convertToEntityAttribute");
+            throw new RuntimeException("Exception was thrown from convertToEntityAttribute");
         }
         return Integer.valueOf(dbData);
     }

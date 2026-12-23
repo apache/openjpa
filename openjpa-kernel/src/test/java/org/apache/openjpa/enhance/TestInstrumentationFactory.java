@@ -70,7 +70,7 @@ class TestInstrumentationFactory {
 
         CapturingLog log = new CapturingLog();
         assertNull(InstrumentationFactory.getInstrumentation(log));
-        assertEquals( 1, log.messages.size(), log.messages.toString());
+        assertEquals(1, log.messages.size(), log.messages.toString());
         String msg = log.messages.get(0);
         assertTrue(msg.contains("-D" + ALLOW_ATTACH_SELF + "=true"), msg);
         assertTrue(msg.contains("-javaagent"), msg);

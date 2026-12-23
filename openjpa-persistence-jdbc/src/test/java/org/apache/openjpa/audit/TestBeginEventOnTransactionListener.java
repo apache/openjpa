@@ -46,7 +46,6 @@ class TestBeginEventOnTransactionListener extends SingleEMFTestCase {
         return "auditjta";
     }
 
-
     @Test
     void test() throws Exception {
         doTest(emf);
@@ -54,8 +53,10 @@ class TestBeginEventOnTransactionListener extends SingleEMFTestCase {
     }
 
     private void doTest(final EntityManagerFactory emf) throws Exception {
-        final ManagedRuntime runtime = OpenJPAEntityManagerFactorySPI.class.cast(emf)
-                .getConfiguration().getManagedRuntimeInstance();
+        final ManagedRuntime runtime = OpenJPAEntityManagerFactorySPI.class
+                .cast(emf)
+                .getConfiguration()
+                .getManagedRuntimeInstance();
 
         runtime.getTransactionManager().begin();
         try {
@@ -65,20 +66,20 @@ class TestBeginEventOnTransactionListener extends SingleEMFTestCase {
             final X x = new X();
             em.persist(x);
             runtime.getTransactionManager().commit();
-        }
-        finally {
+        } finally {
             emf.close();
         }
     }
 
-
-    public static class MockAuditor implements Auditor
-    {
+    public static class MockAuditor implements Auditor {
         public static boolean called = false;
 
         @Override
-        public void audit(Broker broker, Collection<Audited> newObjects,
-                          Collection<Audited> updates, Collection<Audited> deletes) {
+        public void audit(
+                Broker broker,
+                Collection<Audited> newObjects,
+                Collection<Audited> updates,
+                Collection<Audited> deletes) {
             called = true;
         }
 
@@ -88,24 +89,15 @@ class TestBeginEventOnTransactionListener extends SingleEMFTestCase {
         }
 
         @Override
-        public void close() throws Exception {
-
-        }
+        public void close() throws Exception {}
 
         @Override
-        public void setConfiguration(Configuration conf) {
-
-        }
+        public void setConfiguration(Configuration conf) {}
 
         @Override
-        public void startConfiguration() {
-
-        }
+        public void startConfiguration() {}
 
         @Override
-        public void endConfiguration() {
-
-        }
+        public void endConfiguration() {}
     }
-
 }

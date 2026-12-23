@@ -48,9 +48,9 @@ class TestConstraintViolation extends AbstractPersistenceTestCase {
         props.put("jakarta.persistence.validation.group.pre-remove", "jakarta.validation.groups.Default");
 
         // This test case uses a different persistence xml file because validation require 2.0 xsd.
-        emf2 = OpenJPAPersistence.createEntityManagerFactory("ConstraintViolationTestPU",
-                "org/apache/openjpa/integration/validation/persistence.xml", props);
-        log = ((OpenJPAEntityManagerFactorySPI)emf2).getConfiguration().getLog("Tests");
+        emf2 = OpenJPAPersistence.createEntityManagerFactory(
+                "ConstraintViolationTestPU", "org/apache/openjpa/integration/validation/persistence.xml", props);
+        log = ((OpenJPAEntityManagerFactorySPI) emf2).getConfiguration().getLog("Tests");
 
         EntityManager em = emf2.createEntityManager();
         Image img = em.find(Image.class, 1);
@@ -170,7 +170,7 @@ class TestConstraintViolation extends AbstractPersistenceTestCase {
         try {
             em.getTransaction().begin();
             log.trace("------------------------------------------------");
-            log.trace("** Persist with null city name in location" );
+            log.trace("** Persist with null city name in location");
             em.persist(img);
             fail();
         } catch (ConstraintViolationException cve) {
@@ -226,7 +226,7 @@ class TestConstraintViolation extends AbstractPersistenceTestCase {
 
         try {
             em.getTransaction().begin();
-            log.trace("** set null city name in location and remove" );
+            log.trace("** set null city name in location and remove");
             img.getLocation().setCity(null);
             em.remove(img);
             fail();
@@ -284,7 +284,7 @@ class TestConstraintViolation extends AbstractPersistenceTestCase {
 
         try {
             em.getTransaction().begin();
-            log.trace("** set invalid zipCode and flush testing pre-update" );
+            log.trace("** set invalid zipCode and flush testing pre-update");
             img.getLocation().setZipCode("abcde");
             em.flush();
             fail();

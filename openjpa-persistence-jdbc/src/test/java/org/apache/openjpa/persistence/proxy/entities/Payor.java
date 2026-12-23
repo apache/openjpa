@@ -23,20 +23,19 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 @Entity
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
 public class Payor extends AnnuityPersistebleObject implements IPayor {
-	private static final long serialVersionUID = 3462390122289537362L;
-	private String name;
+    private static final long serialVersionUID = 3462390122289537362L;
+    private String name;
 
-	@Override
-    @Column(name="NAME")
-	public String getName() {
-		return this.name;
-	}
+    @Override
+    @Column(name = "NAME")
+    public String getName() {
+        return this.name;
+    }
 
-	@Override
+    @Override
     public void setName(String name) {
-		this.name = name;
-	}
-
+        this.name = name;
+    }
 }

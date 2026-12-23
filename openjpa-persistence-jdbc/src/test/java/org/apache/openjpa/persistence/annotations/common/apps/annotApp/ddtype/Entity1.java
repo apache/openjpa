@@ -33,88 +33,67 @@ import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-
 @Entity
-@Table(name="ddtypeentity_1")
-@Inheritance(strategy=InheritanceType.JOINED)
-@SqlResultSetMapping(name="NativeTestResult",
-        entities=@EntityResult(entityClass=Entity1.class))
-public class Entity1 implements Serializable
-{
-	private static final long serialVersionUID = 2882935803066041165L;
+@Table(name = "ddtypeentity_1")
+@Inheritance(strategy = InheritanceType.JOINED)
+@SqlResultSetMapping(name = "NativeTestResult", entities = @EntityResult(entityClass = Entity1.class))
+public class Entity1 implements Serializable {
+    private static final long serialVersionUID = 2882935803066041165L;
 
-	@Id
-	protected long pk;
+    @Id
+    protected long pk;
 
-	@Basic
-	@Column(length=35)
-	protected String stringField;
+    @Basic
+    @Column(length = 35)
+    protected String stringField;
 
-	@Basic
-	protected int intField;
+    @Basic
+    protected int intField;
 
-	@OneToOne(cascade={CascadeType.REMOVE, CascadeType.PERSIST})
-	protected Entity2 entity2Field;
+    @OneToOne(cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
+    protected Entity2 entity2Field;
 
-	@Version
-	protected int versionField;
+    @Version
+    protected int versionField;
 
-	public Entity1()
-	{}
+    public Entity1() {}
 
-	public Entity1 (long pk, String stringField, int intField)
-	{
-		this.pk = pk;
-		this.stringField = stringField;
-		this.intField = intField;
-	}
+    public Entity1(long pk, String stringField, int intField) {
+        this.pk = pk;
+        this.stringField = stringField;
+        this.intField = intField;
+    }
 
+    public long getPk() {
+        return pk;
+    }
 
-	public long getPk ()
-	{
-		return pk;
-	}
+    public void setStringField(String val) {
+        stringField = val;
+    }
 
+    public String getStringField() {
+        return stringField;
+    }
 
-	public void setStringField (String val)
-	{
-		stringField = val;
-	}
+    public void setIntField(int val) {
+        intField = val;
+    }
 
+    public int getIntField() {
+        return intField;
+    }
 
-	public String getStringField ()
-	{
-		return stringField;
-	}
+    public void setEntity2Field(Entity2 val) {
+        entity2Field = val;
+    }
 
+    public Entity2 getEntity2Field() {
+        return entity2Field;
+    }
 
-	public void setIntField (int val)
-	{
-		intField = val;
-	}
-
-
-	public int getIntField ()
-	{
-		return intField;
-	}
-
-
-	public void setEntity2Field (Entity2 val)
-	{
-		entity2Field = val;
-	}
-
-
-	public Entity2 getEntity2Field ()
-	{
-		return entity2Field;
-	}
-
-	@Override
-    public String toString()
-	{
-        return("PK: " + pk + " StringField: " + stringField
-                + " IntField: " + intField);
-	}
+    @Override
+    public String toString() {
+        return ("PK: " + pk + " StringField: " + stringField + " IntField: " + intField);
+    }
 }

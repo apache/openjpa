@@ -23,25 +23,28 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class CDIStringPrefixConverter
-        implements AttributeConverter<String, String> {
-	
-	@Inject
-	private CDISpy spy;
-	
-	protected static int calls = 0; 
+public class CDIStringPrefixConverter implements AttributeConverter<String, String> {
+
+    @Inject
+    private CDISpy spy;
+
+    protected static int calls = 0;
 
     @Override
     public String convertToDatabaseColumn(String attribute) {
-    	countCalls();
-        if (attribute == null) return null;
+        countCalls();
+        if (attribute == null) {
+            return null;
+        }
         return "DB_" + attribute;
     }
 
     @Override
     public String convertToEntityAttribute(String dbData) {
-    	countCalls();
-        if (dbData == null) return null;
+        countCalls();
+        if (dbData == null) {
+            return null;
+        }
         if (dbData.startsWith("DB_")) {
             return dbData.substring(3);
         }
@@ -49,9 +52,9 @@ public class CDIStringPrefixConverter
     }
 
     private void countCalls() {
-    	calls++;
-    	if (spy != null) {
-    		spy.count();
-    	}
+        calls++;
+        if (spy != null) {
+            spy.count();
+        }
     }
 }

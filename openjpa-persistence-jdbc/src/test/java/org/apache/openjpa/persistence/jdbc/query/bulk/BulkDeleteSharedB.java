@@ -43,11 +43,12 @@ public class BulkDeleteSharedB {
     private String name;
 
     @PersistentCollection
-    @ContainerTable(name = "BULK_SHARED_COLL",
-        joinColumns = {
-            @XJoinColumn(name = "OWNER_ID", referencedColumnName = "ID"),
-            @XJoinColumn(name = "DISC", referencedColumnName = "'B'",
-                columnDefinition = "VARCHAR(1)") })
+    @ContainerTable(
+            name = "BULK_SHARED_COLL",
+            joinColumns = {
+                @XJoinColumn(name = "OWNER_ID", referencedColumnName = "ID"),
+                @XJoinColumn(name = "DISC", referencedColumnName = "'B'", columnDefinition = "VARCHAR(1)")
+            })
     @ElementColumn(name = "VAL")
     private Set<String> values = new HashSet<>();
 

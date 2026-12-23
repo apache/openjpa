@@ -36,8 +36,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestQueryIdOfRelationDoesNotJoin
-    extends SingleEMFTestCase {
+class TestQueryIdOfRelationDoesNotJoin extends SingleEMFTestCase {
 
     private long e3Id;
 
@@ -70,8 +69,8 @@ class TestQueryIdOfRelationDoesNotJoin
     @Test
     void query() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from ManyOneEntity e "
-            + "where e.rel.id = :id").setParameter("id", e3Id);
+        Query q = em.createQuery("select e from ManyOneEntity e " + "where e.rel.id = :id")
+                .setParameter("id", e3Id);
         List res = q.getResultList();
         assertEquals(1, res.size());
 

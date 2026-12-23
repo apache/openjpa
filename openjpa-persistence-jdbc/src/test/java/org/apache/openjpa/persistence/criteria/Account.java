@@ -30,7 +30,7 @@ import jakarta.persistence.Table;
  * Persistent class used in testing QueryDefinition API.
  */
 @Entity
-@Table(name="CR_ACCT")
+@Table(name = "CR_ACCT")
 public class Account {
     @Id
     @GeneratedValue

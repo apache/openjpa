@@ -57,15 +57,19 @@ class TestTemporalConditionalExpressions extends SingleEMFTestCase {
     @Test
     void date() {
         assertResult(DATE, "SELECT COALESCE(e.sqlDateField, e.sqlDateField) FROM AllFieldTypes e");
-        assertResult(DATE, "SELECT CASE WHEN e.intField = 0 THEN e.sqlDateField ELSE e.sqlDateField END "
-            + "FROM AllFieldTypes e");
+        assertResult(
+                DATE,
+                "SELECT CASE WHEN e.intField = 0 THEN e.sqlDateField ELSE e.sqlDateField END "
+                        + "FROM AllFieldTypes e");
     }
 
     @Test
     void time() {
         assertResult(TIME, "SELECT COALESCE(e.sqlTimeField, e.sqlTimeField) FROM AllFieldTypes e");
-        assertResult(TIME, "SELECT CASE WHEN e.intField = 0 THEN e.sqlTimeField ELSE e.sqlTimeField END "
-            + "FROM AllFieldTypes e");
+        assertResult(
+                TIME,
+                "SELECT CASE WHEN e.intField = 0 THEN e.sqlTimeField ELSE e.sqlTimeField END "
+                        + "FROM AllFieldTypes e");
     }
 
     private void assertResult(Object expected, String jpql) {

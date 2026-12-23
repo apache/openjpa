@@ -23,29 +23,32 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class CDIStringToIntConverter
-        implements AttributeConverter<String, Integer> {
-	
-	@Inject
-	private CDISpy spy;
+public class CDIStringToIntConverter implements AttributeConverter<String, Integer> {
+
+    @Inject
+    private CDISpy spy;
 
     @Override
     public Integer convertToDatabaseColumn(String attribute) {
-    	countCalls();
-        if (attribute == null) return null;
+        countCalls();
+        if (attribute == null) {
+            return null;
+        }
         return Integer.parseInt(attribute);
     }
 
     @Override
     public String convertToEntityAttribute(Integer dbData) {
-    	countCalls();
-        if (dbData == null) return null;
+        countCalls();
+        if (dbData == null) {
+            return null;
+        }
         return dbData.toString();
     }
-    
+
     private void countCalls() {
-    	if (spy != null) {
-    		spy.count();
-    	}
+        if (spy != null) {
+            spy.count();
+        }
     }
 }

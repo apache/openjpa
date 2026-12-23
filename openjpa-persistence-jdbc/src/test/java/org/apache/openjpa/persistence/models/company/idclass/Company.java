@@ -33,7 +33,7 @@ import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IEmployee;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="IDC_Company")
+@Entity(name = "IDC_Company")
 public class Company implements ICompany {
     private static int ids = 1;
 
@@ -46,10 +46,10 @@ public class Company implements ICompany {
     @OneToOne
     private Address address;
 
-    @OneToMany(mappedBy="company")
+    @OneToMany(mappedBy = "company")
     private Set<Employee> employees = new HashSet<>();
 
-    @ManyToMany(mappedBy="distributors")
+    @ManyToMany(mappedBy = "distributors")
     private Set<Product> products = new HashSet<>();
 
     @Override
@@ -62,7 +62,6 @@ public class Company implements ICompany {
         return this.name;
     }
 
-
     @Override
     public void setAddress(IAddress address) {
         this.address = (Address) address;
@@ -73,7 +72,6 @@ public class Company implements ICompany {
         return this.address;
     }
 
-
     @Override
     public void setEmployees(Set<? extends IEmployee> employees) {
         this.employees = (Set<Employee>) employees;
@@ -83,7 +81,6 @@ public class Company implements ICompany {
     public Set<Employee> getEmployees() {
         return this.employees;
     }
-
 
     @Override
     public void setProducts(Set<? extends IProduct> products) {

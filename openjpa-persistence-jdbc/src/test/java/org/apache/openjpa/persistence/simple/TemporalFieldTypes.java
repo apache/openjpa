@@ -53,8 +53,7 @@ public class TemporalFieldTypes {
     @Temporal(TemporalType.TIMESTAMP)
     private Calendar calendarTimestampField;
 
-    private Calendar calendarTimeZoneField =
-        Calendar.getInstance(TimeZone.getTimeZone("Europe/Budapest"));
+    private Calendar calendarTimeZoneField = Calendar.getInstance(TimeZone.getTimeZone("Europe/Budapest"));
 
     public void setDateDefaultField(Date date) {
         this.dateDefaultField = date;
@@ -127,5 +126,4 @@ public class TemporalFieldTypes {
     public Calendar getCalendarTimeZoneField() {
         return this.calendarTimeZoneField;
     }
-
 }

@@ -24,23 +24,23 @@ import jakarta.persistence.PostUpdate;
 import jakarta.persistence.PrePersist;
 
 public class LongNameValidator {
-	
-	private static final Logger logger = Logger.getLogger(LongNameValidator.class.getCanonicalName());
-	
-	@PrePersist
-	public void validateName(NamedEntity obj) {
-		logger.finest(String.format("LongNameValidator is running on %s", obj));
-		if(obj.getName().equals("") || obj.getName() == null)
-			throw new NullPointerException();
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("longnamevalidatorprr");
-	}
+    private static final Logger logger = Logger.getLogger(LongNameValidator.class.getCanonicalName());
 
-	@PostUpdate
-	public void testpost(NamedEntity obj) {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("longnamevalidatorpou");
-	}
+    @PrePersist
+    public void validateName(NamedEntity obj) {
+        logger.finest(String.format("LongNameValidator is running on %s", obj));
+        if (obj.getName().equals("") || obj.getName() == null) {
+            throw new NullPointerException();
+        }
 
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("longnamevalidatorprr");
+    }
+
+    @PostUpdate
+    public void testpost(NamedEntity obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("longnamevalidatorpou");
+    }
 }

@@ -26,6 +26,7 @@ public class XMLBase extends XMLSuper {
     public void setId(int id) {
         this.id = id;
     }
+
     public int getId() {
         return id;
     }
@@ -33,6 +34,7 @@ public class XMLBase extends XMLSuper {
     public void setStrValue(String strValue) {
         this.strValue = strValue;
     }
+
     public String getStrValue() {
         return strValue;
     }

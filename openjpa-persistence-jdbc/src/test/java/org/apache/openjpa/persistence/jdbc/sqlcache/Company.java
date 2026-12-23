@@ -31,57 +31,57 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="COMPANY_PQC")
-
+@Table(name = "COMPANY_PQC")
 @NamedQueries({
-	@NamedQuery(name="Company.PreparedQueryWithNoParameter",
-	    query="select x from Company x"),
-	@NamedQuery(name="Company.PreparedQueryWithNamedParameter",
-        query="select x from Company x "
-            + "where x.name=:name and x.startYear=:startYear"),
-	@NamedQuery(name="Company.PreparedQueryWithPositionalParameter",
-	    query="select x from Company x where x.name=?1 and x.startYear=?2"),
-	@NamedQuery(name="Company.PreparedQueryWithLiteral",
-        query="select x from Company x where x.name='IBM' and x.startYear=1900")
+    @NamedQuery(name = "Company.PreparedQueryWithNoParameter", query = "select x from Company x"),
+    @NamedQuery(
+            name = "Company.PreparedQueryWithNamedParameter",
+            query = "select x from Company x " + "where x.name=:name and x.startYear=:startYear"),
+    @NamedQuery(
+            name = "Company.PreparedQueryWithPositionalParameter",
+            query = "select x from Company x where x.name=?1 and x.startYear=?2"),
+    @NamedQuery(
+            name = "Company.PreparedQueryWithLiteral",
+            query = "select x from Company x where x.name='IBM' and x.startYear=1900")
 })
 public class Company {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	private int startYear;
+    private int startYear;
 
-	@OneToMany(mappedBy="company", cascade=CascadeType.ALL)
-	private Collection<Department> departments = new HashSet<>();
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
+    private Collection<Department> departments = new HashSet<>();
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Collection<Department> getDepartments() {
-		return departments;
-	}
+    public Collection<Department> getDepartments() {
+        return departments;
+    }
 
-	public void addDepartment(Department dept) {
-		this.departments.add(dept);
-		dept.setCompany(this);
-	}
+    public void addDepartment(Department dept) {
+        this.departments.add(dept);
+        dept.setCompany(this);
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public int getStartYear() {
-		return startYear;
-	}
+    public int getStartYear() {
+        return startYear;
+    }
 
-	public void setStartYear(int startYear) {
-		this.startYear = startYear;
-	}
+    public void setStartYear(int startYear) {
+        this.startYear = startYear;
+    }
 }

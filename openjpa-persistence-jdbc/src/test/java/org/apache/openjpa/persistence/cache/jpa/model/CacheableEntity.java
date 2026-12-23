@@ -26,13 +26,13 @@ import jakarta.persistence.Version;
 
 @Entity
 @Cacheable(true)
-public class CacheableEntity  implements CacheEntity {
+public class CacheableEntity implements CacheEntity {
     @Id
-    @Column(name="ID")
+    @Column(name = "ID")
     private int id;
 
     @Version
-    @Column(name="VERSN")
+    @Column(name = "VERSN")
     private int version;
 
     private String name;

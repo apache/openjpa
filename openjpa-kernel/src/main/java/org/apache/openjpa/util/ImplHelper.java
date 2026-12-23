@@ -59,7 +59,7 @@ public class ImplHelper {
 
     // Cache for from/to type assignments
     private static final Map _assignableTypes =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
 
     /**
      * Map of all new unenhanced instances active in this classloader, keyed
@@ -70,28 +70,30 @@ public class ImplHelper {
      * resolve through {@link #toPersistenceCapable(Object, Object)}.
      */
     static final Map _unenhancedInstanceMap =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD) {
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD) {
 
-            @Override
-            protected boolean eq(Object x, Object y) {
-                // the Entries in ConcurrentReferenceHashMap delegate back to
-                // eq() in their equals() impls
-                if (x instanceof Map.Entry)
-                    return super.eq(x, y);
-                else
-                    return x == y;
-            }
+                @Override
+                protected boolean eq(Object x, Object y) {
+                    // the Entries in ConcurrentReferenceHashMap delegate back to
+                    // eq() in their equals() impls
+                    if (x instanceof Map.Entry) {
+                        return super.eq(x, y);
+                    } else {
+                        return x == y;
+                    }
+                }
 
-            @Override
-            protected int hc(Object o) {
-                // the Entries in ConcurrentReferenceHashMap delegate back to
-                // hc() in their hashCode() impls
-                if (o instanceof Map.Entry)
-                    return super.hc(o);
-                else
-                    return System.identityHashCode(o);
-            }
-        };
+                @Override
+                protected int hc(Object o) {
+                    // the Entries in ConcurrentReferenceHashMap delegate back to
+                    // hc() in their hashCode() impls
+                    if (o instanceof Map.Entry) {
+                        return super.hc(o);
+                    } else {
+                        return System.identityHashCode(o);
+                    }
+                }
+            };
 
     /**
      * Helper for store manager implementations. This method simply delegates
@@ -100,26 +102,25 @@ public class ImplHelper {
      * @see StoreManager#loadAll
      * @since 0.4.0
      */
-    public static Collection loadAll(Collection sms, StoreManager store,
-        PCState state, int load, FetchConfiguration fetch, Object context) {
+    public static Collection loadAll(
+            Collection sms, StoreManager store, PCState state, int load, FetchConfiguration fetch, Object context) {
         Collection failed = null;
         OpenJPAStateManager sm;
         LockManager lm;
         for (Object o : sms) {
             sm = (OpenJPAStateManager) o;
             if (sm.getManagedInstance() == null) {
-                if (!store.initialize(sm, state, fetch, context))
+                if (!store.initialize(sm, state, fetch, context)) {
                     failed = addFailedId(sm, failed);
-            }
-            else if (load != StoreManager.FORCE_LOAD_NONE
-                    || sm.getPCState() == PCState.HOLLOW) {
+                }
+            } else if (load != StoreManager.FORCE_LOAD_NONE || sm.getPCState() == PCState.HOLLOW) {
                 lm = sm.getContext().getLockManager();
-                if (!store.load(sm, sm.getUnloaded(fetch), fetch,
-                        lm.getLockLevel(sm), context))
+                if (!store.load(sm, sm.getUnloaded(fetch), fetch, lm.getLockLevel(sm), context)) {
                     failed = addFailedId(sm, failed);
-            }
-            else if (!store.exists(sm, context))
+                }
+            } else if (!store.exists(sm, context)) {
                 failed = addFailedId(sm, failed);
+            }
         }
         return (failed == null) ? Collections.EMPTY_LIST : failed;
     }
@@ -127,10 +128,10 @@ public class ImplHelper {
     /**
      * Add identity of given instance to collection.
      */
-    private static Collection addFailedId(OpenJPAStateManager sm,
-        Collection failed) {
-        if (failed == null)
+    private static Collection addFailedId(OpenJPAStateManager sm, Collection failed) {
+        if (failed == null) {
             failed = new ArrayList();
+        }
         failed.add(sm.getId());
         return failed;
     }
@@ -140,8 +141,7 @@ public class ImplHelper {
      * values for hte following strategies: {@link ValueStrategies#SEQUENCE},
      * {@link ValueStrategies#UUID_STRING}, {@link ValueStrategies#UUID_HEX}
      */
-    public static Object generateIdentityValue(StoreContext ctx,
-        ClassMetaData meta, int typeCode) {
+    public static Object generateIdentityValue(StoreContext ctx, ClassMetaData meta, int typeCode) {
         return generateValue(ctx, meta, null, typeCode);
     }
 
@@ -150,26 +150,20 @@ public class ImplHelper {
      * values for hte following strategies: {@link ValueStrategies#SEQUENCE},
      * {@link ValueStrategies#UUID_STRING}, {@link ValueStrategies#UUID_HEX}
      */
-    public static Object generateFieldValue(StoreContext ctx,
-        FieldMetaData fmd) {
-        return generateValue(ctx, fmd.getDefiningMetaData(), fmd,
-            fmd.getDeclaredTypeCode());
+    public static Object generateFieldValue(StoreContext ctx, FieldMetaData fmd) {
+        return generateValue(ctx, fmd.getDefiningMetaData(), fmd, fmd.getDeclaredTypeCode());
     }
 
     /**
      * Generate a value for the given metadaa.
      */
-    private static Object generateValue(StoreContext ctx,
-        ClassMetaData meta, FieldMetaData fmd, int typeCode) {
-        int strategy = (fmd == null) ? meta.getIdentityStrategy()
-            : fmd.getValueStrategy();
+    private static Object generateValue(StoreContext ctx, ClassMetaData meta, FieldMetaData fmd, int typeCode) {
+        int strategy = (fmd == null) ? meta.getIdentityStrategy() : fmd.getValueStrategy();
         switch (strategy) {
             case ValueStrategies.SEQUENCE:
-                SequenceMetaData smd = (fmd == null)
-                    ? meta.getIdentitySequenceMetaData()
-                    : fmd.getValueSequenceMetaData();
-                return JavaTypes.convert(smd.getInstance(ctx.getClassLoader()).
-                    next(ctx, meta), typeCode);
+                SequenceMetaData smd =
+                        (fmd == null) ? meta.getIdentitySequenceMetaData() : fmd.getValueSequenceMetaData();
+                return JavaTypes.convert(smd.getInstance(ctx.getClassLoader()).next(ctx, meta), typeCode);
             case ValueStrategies.UUID_STRING:
                 return UUIDGenerator.nextString(UUIDGenerator.TYPE1);
             case ValueStrategies.UUID_HEX:
@@ -194,16 +188,16 @@ public class ImplHelper {
      * @return the BitSet of fields that need update, or null if none
      */
     public static BitSet getUpdateFields(OpenJPAStateManager sm) {
-        if ((sm.getPCState() == PCState.PDIRTY
-            && (!sm.isFlushed() || sm.isFlushedDirty()))
-            || (sm.getPCState() == PCState.PNEW && sm.isFlushedDirty())) {
+        if ((sm.getPCState() == PCState.PDIRTY && (!sm.isFlushed() || sm.isFlushedDirty()))
+                || (sm.getPCState() == PCState.PNEW && sm.isFlushedDirty())) {
             BitSet dirty = sm.getDirty();
             if (sm.isFlushed()) {
                 dirty = (BitSet) dirty.clone();
                 dirty.andNot(sm.getFlushed());
             }
-            if (dirty.length() > 0)
+            if (dirty.length() > 0) {
                 return dirty;
+            }
         }
         return null;
     }
@@ -215,8 +209,9 @@ public class ImplHelper {
      */
     public static void close(Object o) {
         try {
-            if (o instanceof Closeable)
+            if (o instanceof Closeable) {
                 ((Closeable) o).close();
+            }
         } catch (RuntimeException re) {
             throw re;
         } catch (Exception e) {
@@ -235,12 +230,13 @@ public class ImplHelper {
      */
     public static boolean isManagedType(OpenJPAConfiguration conf, Class type) {
         return (PersistenceCapable.class.isAssignableFrom(type)
-            // JPA 3.2: records are embeddable without enhancement
-            || (type != null && type.isRecord())
-            || (type != null
-                && (conf == null || conf.getRuntimeUnenhancedClassesConstant()
-                    == RuntimeUnenhancedClassesModes.SUPPORTED)
-                && PCRegistry.isRegistered(type)));
+                // JPA 3.2: records are embeddable without enhancement
+                || (type != null && type.isRecord())
+                || (type != null
+                        && (conf == null
+                                || conf.getRuntimeUnenhancedClassesConstant()
+                                        == RuntimeUnenhancedClassesModes.SUPPORTED)
+                        && PCRegistry.isRegistered(type)));
     }
 
     /**
@@ -251,7 +247,7 @@ public class ImplHelper {
      */
     public static boolean isManageable(Object instance) {
         return instance instanceof PersistenceCapable
-            || instance != null && PCRegistry.isRegistered(instance.getClass());
+                || instance != null && PCRegistry.isRegistered(instance.getClass());
     }
 
     /**
@@ -264,20 +260,20 @@ public class ImplHelper {
      * @return true if the "to" class is assignable to the "from" class
      */
     public static boolean isAssignable(Class from, Class to) {
-        if (from == null || to == null)
+        if (from == null || to == null) {
             return false;
+        }
 
         Boolean isAssignable = null;
         Map assignableTo = (Map) _assignableTypes.get(from);
         if (assignableTo == null) { // "to" cache doesn't exist, so create it...
-            assignableTo = new ConcurrentReferenceHashMap(ReferenceStrength.WEAK,
-                ReferenceStrength.HARD);
+            assignableTo = new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
             _assignableTypes.put(from, assignableTo);
         } else { // "to" cache exists...
             isAssignable = (Boolean) assignableTo.get(to);
         }
 
-        if (isAssignable == null) {// we don't have a record of this pair...
+        if (isAssignable == null) { // we don't have a record of this pair...
             isAssignable = from.isAssignableFrom(to);
             assignableTo.put(to, isAssignable);
         }
@@ -290,34 +286,36 @@ public class ImplHelper {
      * <code>o</code>, or <code>null</code> if <code>o</code> is not manageable.
      * @since 1.0.0
      */
-    public static PersistenceCapable toPersistenceCapable(Object o, Object ctx){
-        if (o instanceof PersistenceCapable)
+    public static PersistenceCapable toPersistenceCapable(Object o, Object ctx) {
+        if (o instanceof PersistenceCapable) {
             return (PersistenceCapable) o;
+        }
 
         OpenJPAConfiguration conf = null;
-        if (ctx instanceof OpenJPAConfiguration)
+        if (ctx instanceof OpenJPAConfiguration) {
             conf = (OpenJPAConfiguration) ctx;
-        else if (ctx instanceof StateManager
-            && ((StateManager) ctx).getGenericContext() instanceof StoreContext)
-            conf = ((StoreContext) ((StateManager) ctx).getGenericContext())
-                .getConfiguration();
+        } else if (ctx instanceof StateManager && ((StateManager) ctx).getGenericContext() instanceof StoreContext) {
+            conf = ((StoreContext) ((StateManager) ctx).getGenericContext()).getConfiguration();
+        }
 
-        if (!isManageable(o))
+        if (!isManageable(o)) {
             return null;
+        }
 
         // if we had a putIfAbsent() method, we wouldn't need to sync here
         synchronized (o) {
-            PersistenceCapable pc = (PersistenceCapable)
-                _unenhancedInstanceMap.get(o);
+            PersistenceCapable pc = (PersistenceCapable) _unenhancedInstanceMap.get(o);
 
-            if (pc != null)
+            if (pc != null) {
                 return pc;
+            }
 
             // if we don't have a conf passed in, then we can't create a new
             // ReflectingPC; this will only be the case when invoked from a
             // context outside of OpenJPA.
-            if (conf == null)
+            if (conf == null) {
                 return null;
+            }
 
             pc = new ReflectingPersistenceCapable(o, conf);
             registerUnenhancedInstance(o, pc);
@@ -342,8 +340,7 @@ public class ImplHelper {
      * @param pc the persistence-capable instance to resolve it to
      * @since 4.2.0
      */
-    public static void registerUnenhancedInstance(Object instance,
-        PersistenceCapable pc) {
+    public static void registerUnenhancedInstance(Object instance, PersistenceCapable pc) {
         _unenhancedInstanceMap.put(instance, pc);
     }
 
@@ -354,8 +351,7 @@ public class ImplHelper {
      * @param pc the persistence-capable instance to register
      * @see #registerUnenhancedInstance(Object, PersistenceCapable)
      */
-    public static void registerPersistenceCapable(
-        ReflectingPersistenceCapable pc) {
+    public static void registerPersistenceCapable(ReflectingPersistenceCapable pc) {
         registerUnenhancedInstance(pc.getManagedInstance(), pc);
     }
 
@@ -364,10 +360,11 @@ public class ImplHelper {
      * @since 1.0.0
      */
     public static Object getManagedInstance(Object o) {
-        if (o instanceof ManagedInstanceProvider)
+        if (o instanceof ManagedInstanceProvider) {
             return ((ManagedInstanceProvider) o).getManagedInstance();
-        else
+        } else {
             return o;
+        }
     }
 
     /**

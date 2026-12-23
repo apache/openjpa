@@ -38,9 +38,7 @@ public class TestNoSchemaManualDelimId extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
 
-        super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityF.class,
-            DROP_TABLES);
+        super.setUp(org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityF.class, DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -79,7 +77,6 @@ public class TestNoSchemaManualDelimId extends SQLListenerTestCase {
         em.getTransaction().commit();
 
         runQueries();
-
     }
 
     // Run a second time to re-create a situation that initially caused a problem when running this
@@ -103,31 +100,23 @@ public class TestNoSchemaManualDelimId extends SQLListenerTestCase {
     }
 
     private void queryOnEntityOnly() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryOnColumnValue() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f " +
-            "WHERE f.name = 'fName'";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f " + "WHERE f.name = 'fName'";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryCollection() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f, IN(f.nscds) s " +
-            "WHERE s = 'aaa'";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f, IN(f.nscds) s " + "WHERE s = 'aaa'";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 }

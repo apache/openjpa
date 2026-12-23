@@ -43,7 +43,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Tests the {@link ConfigurationImpl} type. This needs to be placed
  * in a sub-package so that it can have its own localizer.properties
@@ -193,19 +192,19 @@ class TestConfigurationImpl extends AbstractTestCase {
             Class param = pd.getReadMethod().getReturnType();
 
             Object setVal = null;
-            if (param == int.class)
+            if (param == int.class) {
                 setVal = randomInt();
-            else if (param == long.class)
+            } else if (param == long.class) {
                 setVal = randomLong();
-            else if (param == String.class)
+            } else if (param == String.class) {
                 setVal = randomString();
-            else if (param == boolean.class)
-                setVal = !(((Boolean) getter.invoke(_conf,
-                        (Object[]) null)).booleanValue());
-            else
+            } else if (param == boolean.class) {
+                setVal = !(((Boolean) getter.invoke(_conf, (Object[]) null)).booleanValue());
+            } else {
                 continue;
+            }
 
-            setter.invoke(_conf, new Object[]{setVal});
+            setter.invoke(_conf, new Object[] {setVal});
             assertEquals(setVal, getter.invoke(_conf, (Object[]) null));
         }
     }
@@ -302,7 +301,7 @@ class TestConfigurationImpl extends AbstractTestCase {
         }
 
         public void setSysKey(String val) {
-             _sysKey.set(val);
+            _sysKey.set(val);
         }
 
         public String getPluginKey() {
@@ -314,8 +313,9 @@ class TestConfigurationImpl extends AbstractTestCase {
         }
 
         public Object getPluginKeyInstance() {
-            if (_pluginKey.get() == null)
+            if (_pluginKey.get() == null) {
                 return _pluginKey.instantiate(Object.class, this);
+            }
             return _pluginKey.get();
         }
 
@@ -337,10 +337,11 @@ class TestConfigurationImpl extends AbstractTestCase {
 
         @Override
         protected boolean isInvalidProperty(String s) {
-            if ("openjpatest.properties".equals(s))
+            if ("openjpatest.properties".equals(s)) {
                 return false;
-            else
+            } else {
                 return super.isInvalidProperty(s);
+            }
         }
     }
 }

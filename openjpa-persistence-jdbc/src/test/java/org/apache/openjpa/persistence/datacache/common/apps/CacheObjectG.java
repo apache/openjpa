@@ -27,11 +27,9 @@ import org.apache.openjpa.persistence.DataCache;
  */
 @Entity
 @DataCache(timeout = 5000)
-public class CacheObjectG
-    extends CacheObjectF {
+public class CacheObjectG extends CacheObjectF {
 
-    public CacheObjectG() {
-    }
+    public CacheObjectG() {}
 
     public CacheObjectG(String s) {
         super(s);

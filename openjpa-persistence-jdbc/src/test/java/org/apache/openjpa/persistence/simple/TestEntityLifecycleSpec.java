@@ -42,8 +42,7 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(MxOneParent.class, MxOneChild.class, CoffeeBean.class,
-            DROP_TABLES);
+        setUp(MxOneParent.class, MxOneChild.class, CoffeeBean.class, DROP_TABLES);
     }
 
     /**
@@ -56,8 +55,7 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             em.find(CoffeeBean.class, 55L);
-            fail("Expected IllegalArgumentException for wrong PK type "
-                + "(Long instead of Integer)");
+            fail("Expected IllegalArgumentException for wrong PK type " + "(Long instead of Integer)");
         } catch (IllegalArgumentException e) {
             // expected
         } finally {
@@ -87,8 +85,7 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
         // new EM - entity should be detached
         em = emf.createEntityManager();
         em.getTransaction().begin();
-        assertFalse(em.contains(a),
-            "Entity should be detached (not in new EM context)");
+        assertFalse(em.contains(a), "Entity should be detached (not in new EM context)");
 
         boolean pass = false;
         try {
@@ -111,8 +108,7 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
             }
         }
 
-        assertTrue(pass, "remove() on detached entity should throw IAE "
-            + "or cause transaction failure");
+        assertTrue(pass, "remove() on detached entity should throw IAE " + "or cause transaction failure");
         em.close();
     }
 
@@ -147,10 +143,8 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
         em.persist(b);
         em.flush();
 
-        assertTrue(em.contains(b),
-            "B should be managed after re-persist");
-        assertNotNull(b.getParent(),
-            "B should still reference parent");
+        assertTrue(em.contains(b), "B should be managed after re-persist");
+        assertNotNull(b.getParent(), "B should still reference parent");
 
         em.getTransaction().commit();
         em.close();
@@ -181,8 +175,7 @@ class TestEntityLifecycleSpec extends SingleEMFTestCase {
         em.persist(a);
         em.flush();
 
-        assertTrue(em.contains(a),
-            "Entity should be managed after re-persist");
+        assertTrue(em.contains(a), "Entity should be managed after re-persist");
 
         em.getTransaction().commit();
         em.close();

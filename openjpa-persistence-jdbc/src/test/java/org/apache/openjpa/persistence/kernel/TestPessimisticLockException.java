@@ -74,13 +74,13 @@ public class TestPessimisticLockException extends SQLListenerTestCase {
             // One, and only one, thread should get a PersistenceException
             if (t1.gotPLEx && t2.gotPLEx) {
                 fail("Both threads got a PersistenceLockException!  "
-                    + "Only one thread should have received a PersistenceLockException");
+                        + "Only one thread should have received a PersistenceLockException");
             } else if (!t1.gotPLEx && !t2.gotPLEx) {
                 fail("Neither thread got a PersistenceLockException!  "
-                    + "One thread should have received a PersistenceLockException");
+                        + "One thread should have received a PersistenceLockException");
             } else if (t1.count < 2 && t2.count < 2) {
                 fail("PersistenceLockException was received, but not the expected number of times!  "
-                    + "One thread should have received a PersistenceLockException at least twice.");
+                        + "One thread should have received a PersistenceLockException at least twice.");
             }
         }
     }

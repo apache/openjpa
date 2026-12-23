@@ -49,16 +49,16 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 @SuppressWarnings("unchecked")
 public class TestMultipleLevelDerivedIdentity extends SingleEMFTestCase {
-	private static String LIBRARY_NAME = "LIB";
-	private static String BOOK_NAME    = "foo";
-	private static int    NUM_PAGES    = 3;
+    private static String LIBRARY_NAME = "LIB";
+    private static String BOOK_NAME = "foo";
+    private static int NUM_PAGES = 3;
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES, Library.class, Book.class, Page.class,
-                "openjpa.RuntimeUnenhancedClasses", "unsupported");
-		create();
-	}
+        super.setUp(
+                CLEAR_TABLES, Library.class, Book.class, Page.class, "openjpa.RuntimeUnenhancedClasses", "unsupported");
+        create();
+    }
 
     @Test
     void merge() {
@@ -83,188 +83,185 @@ public class TestMultipleLevelDerivedIdentity extends SingleEMFTestCase {
             fail("Fail to merge twice: " + e.getMessage());
         }
         em.close();
-	}
+    }
 
     @Test
     void persist() {
-		create();
-	}
+        create();
+    }
 
     @Test
     void queryRootLevel() {
-		EntityManager em = emf.createEntityManager();
-		List<Library> list = em.createQuery("SELECT p FROM Library p")
-							   .getResultList();
-		assertFalse(list.isEmpty());
-		Library lib = (Library) list.get(0);
-		assertNotNull(lib.getBook(BOOK_NAME));
-		assertNotNull(lib.getBook(BOOK_NAME).getPage(1));
-		em.close();
-	}
+        EntityManager em = emf.createEntityManager();
+        List<Library> list = em.createQuery("SELECT p FROM Library p").getResultList();
+        assertFalse(list.isEmpty());
+        Library lib = (Library) list.get(0);
+        assertNotNull(lib.getBook(BOOK_NAME));
+        assertNotNull(lib.getBook(BOOK_NAME).getPage(1));
+        em.close();
+    }
 
     @Test
     void queryIntermediateLevel() {
-		EntityManager em = emf.createEntityManager();
-		List<Book> list = em.createQuery("SELECT p FROM Book p")
-							   .getResultList();
-		assertFalse(list.isEmpty());
-		Book book = list.get(0);
-		Library lib = book.getLibrary();
-		for (int i=1; i<=NUM_PAGES; i++) {
-			Page page = book.getPage(i);
-			assertNotNull(page);
-			assertEquals(book, page.getBook());
-			assertEquals(lib, page.getBook().getLibrary());
+        EntityManager em = emf.createEntityManager();
+        List<Book> list = em.createQuery("SELECT p FROM Book p").getResultList();
+        assertFalse(list.isEmpty());
+        Book book = list.get(0);
+        Library lib = book.getLibrary();
+        for (int i = 1; i <= NUM_PAGES; i++) {
+            Page page = book.getPage(i);
+            assertNotNull(page);
+            assertEquals(book, page.getBook());
+            assertEquals(lib, page.getBook().getLibrary());
             assertEquals(page, page.getBook().getPage(page.getNumber()));
-		}
-		em.close();
-	}
+        }
+        em.close();
+    }
 
     @Test
     void queryLeafLevel() {
-		EntityManager em = emf.createEntityManager();
-		List<Page> list = em.createQuery("SELECT p FROM Page p")
-							   .getResultList();
-		assertFalse(list.isEmpty());
-		Book book = list.get(0).getBook();
-		Library lib = book.getLibrary();
-		for (Page page : list) {
-			assertEquals(book, page.getBook());
-			assertEquals(lib, page.getBook().getLibrary());
+        EntityManager em = emf.createEntityManager();
+        List<Page> list = em.createQuery("SELECT p FROM Page p").getResultList();
+        assertFalse(list.isEmpty());
+        Book book = list.get(0).getBook();
+        Library lib = book.getLibrary();
+        for (Page page : list) {
+            assertEquals(book, page.getBook());
+            assertEquals(lib, page.getBook().getLibrary());
             assertEquals(page, page.getBook().getPage(page.getNumber()));
-		}
-		em.close();
-	}
+        }
+        em.close();
+    }
 
     @Test
     void findRootNode() {
-		EntityManager em = emf.createEntityManager();
-		Library lib = em.find(Library.class, LIBRARY_NAME);
-		assertNotNull(lib);
-		assertNotNull(lib.getBook(BOOK_NAME));
-		assertNotNull(lib.getBook(BOOK_NAME).getPage(1));
-		em.close();
-	}
+        EntityManager em = emf.createEntityManager();
+        Library lib = em.find(Library.class, LIBRARY_NAME);
+        assertNotNull(lib);
+        assertNotNull(lib.getBook(BOOK_NAME));
+        assertNotNull(lib.getBook(BOOK_NAME).getPage(1));
+        em.close();
+    }
 
     @Test
     void findIntermediateNode() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		BookId bookId = new BookId();
-		bookId.setLibrary(LIBRARY_NAME);
-		bookId.setName(BOOK_NAME);
-		Book book = em.find(Book.class, bookId);
-		assertNotNull(book);
-		em.close();
-	}
+        BookId bookId = new BookId();
+        bookId.setLibrary(LIBRARY_NAME);
+        bookId.setName(BOOK_NAME);
+        Book book = em.find(Book.class, bookId);
+        assertNotNull(book);
+        em.close();
+    }
 
     @Test
     void findLeafNode() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		BookId bookId = new BookId();
-		bookId.setLibrary(LIBRARY_NAME);
-		bookId.setName(BOOK_NAME);
-		PageId pageId = new PageId();
-		pageId.setBook(bookId);
-		pageId.setNumber(2);
-		Page page = em.find(Page.class, pageId);
-		assertNotNull(page);
-		em.close();
-	}
+        BookId bookId = new BookId();
+        bookId.setLibrary(LIBRARY_NAME);
+        bookId.setName(BOOK_NAME);
+        PageId pageId = new PageId();
+        pageId.setBook(bookId);
+        pageId.setNumber(2);
+        Page page = em.find(Page.class, pageId);
+        assertNotNull(page);
+        em.close();
+    }
 
     @Test
     void update() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		BookId bookId = new BookId();
-		bookId.setLibrary(LIBRARY_NAME);
-		bookId.setName(BOOK_NAME);
-		Book book = em.find(Book.class, bookId);
-		assertNotNull(book);
-		book.setAuthor("modifiy Author");
-		em.getTransaction().commit();
-		em.close();
-	}
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        BookId bookId = new BookId();
+        bookId.setLibrary(LIBRARY_NAME);
+        bookId.setName(BOOK_NAME);
+        Book book = em.find(Book.class, bookId);
+        assertNotNull(book);
+        book.setAuthor("modifiy Author");
+        em.getTransaction().commit();
+        em.close();
+    }
 
     @Test
     void deleteRoot() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		Library lib = em.find(Library.class, LIBRARY_NAME);
-		em.remove(lib);
-		em.getTransaction().commit();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        Library lib = em.find(Library.class, LIBRARY_NAME);
+        em.remove(lib);
+        em.getTransaction().commit();
 
-	    assertEquals(0, count(Library.class));
-	    assertEquals(0, count(Book.class));
-	    assertEquals(0, count(Page.class));
-	    em.close();
-	}
+        assertEquals(0, count(Library.class));
+        assertEquals(0, count(Book.class));
+        assertEquals(0, count(Page.class));
+        em.close();
+    }
 
     @Test
     void deleteLeafObtainedByQuery() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-        Page page = (Page)em.createQuery(
-                "SELECT p FROM Page p WHERE p.number=2").getSingleResult();
-		assertNotNull(page);
-		em.remove(page);
-		em.getTransaction().commit();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        Page page =
+                (Page) em.createQuery("SELECT p FROM Page p WHERE p.number=2").getSingleResult();
+        assertNotNull(page);
+        em.remove(page);
+        em.getTransaction().commit();
 
-	    assertEquals(1, count(Library.class));
-	    assertEquals(1, count(Book.class));
-	    assertEquals(NUM_PAGES-1, count(Page.class));
-	    em.close();
-	}
+        assertEquals(1, count(Library.class));
+        assertEquals(1, count(Book.class));
+        assertEquals(NUM_PAGES - 1, count(Page.class));
+        em.close();
+    }
 
     @Test
     void deleteLeafObtainedByFind() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		BookId bookId = new BookId();
-		bookId.setLibrary(LIBRARY_NAME);
-		bookId.setName(BOOK_NAME);
-		PageId pageId = new PageId();
-		pageId.setBook(bookId);
-		pageId.setNumber(2);
-		Page page = em.find(Page.class, pageId);
-		assertNotNull(page);
-		em.remove(page);
-		em.getTransaction().commit();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        BookId bookId = new BookId();
+        bookId.setLibrary(LIBRARY_NAME);
+        bookId.setName(BOOK_NAME);
+        PageId pageId = new PageId();
+        pageId.setBook(bookId);
+        pageId.setNumber(2);
+        Page page = em.find(Page.class, pageId);
+        assertNotNull(page);
+        em.remove(page);
+        em.getTransaction().commit();
 
-	    assertEquals(1, count(Library.class));
-	    assertEquals(1, count(Book.class));
-	    assertEquals(NUM_PAGES-1, count(Page.class));
-	    em.close();
-	}
+        assertEquals(1, count(Library.class));
+        assertEquals(1, count(Book.class));
+        assertEquals(NUM_PAGES - 1, count(Page.class));
+        em.close();
+    }
 
+    /**
+     * Create a Library with a Book and three Pages.
+     */
+    public void create() {
+        if (count(Library.class) > 0) {
+            return;
+        }
 
-	/**
-	 * Create a Library with a Book and three Pages.
-	 */
-	public void create() {
-		if (count(Library.class) > 0)
-			return;
+        EntityManager em = null;
+        em = emf.createEntityManager();
+        em.getTransaction().begin();
 
-		EntityManager em = null;
-		em = emf.createEntityManager();
-		em.getTransaction().begin();
+        Library lib = new Library();
+        lib.setName(LIBRARY_NAME);
 
-		Library lib = new Library();
-		lib.setName(LIBRARY_NAME);
+        Book book = new Book();
+        book.setName(BOOK_NAME);
+        lib.addBook(book);
+        for (int i = 1; i <= NUM_PAGES; i++) {
+            Page page = new Page();
+            page.setNumber(i);
+            book.addPage(page);
+        }
+        em.persist(lib);
+        em.getTransaction().commit();
 
-		Book book = new Book();
-		book.setName(BOOK_NAME);
-		lib.addBook(book);
-		for (int i = 1; i <= NUM_PAGES; i++) {
-			Page page = new Page();
-			page.setNumber(i);
-			book.addPage(page);
-		}
-		em.persist(lib);
-		em.getTransaction().commit();
-
-		em.clear();
-		em.close();
-	}
+        em.clear();
+        em.close();
+    }
 }

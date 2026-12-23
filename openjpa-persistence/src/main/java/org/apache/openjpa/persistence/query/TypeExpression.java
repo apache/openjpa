@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class TypeExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public TypeExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.TYPE);
-	}
+        super(op, UnaryFunctionalOperator.TYPE);
+    }
 }

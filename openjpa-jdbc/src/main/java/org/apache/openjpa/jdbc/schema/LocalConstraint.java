@@ -35,8 +35,7 @@ import org.apache.openjpa.util.InvalidStateException;
 public abstract class LocalConstraint extends Constraint {
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (LocalConstraint.class);
+    private static final Localizer _loc = Localizer.forPackage(LocalConstraint.class);
 
     private List<Column> _colList = null;
     private Column[] _cols = null;
@@ -44,8 +43,7 @@ public abstract class LocalConstraint extends Constraint {
     /**
      * Default constructor.
      */
-    public LocalConstraint() {
-    }
+    public LocalConstraint() {}
 
     /**
      * Constructor.
@@ -62,7 +60,7 @@ public abstract class LocalConstraint extends Constraint {
     public LocalConstraint(DBIdentifier name, Table table) {
         super(name, table);
     }
-/**
+    /**
      * Called when the constraint is removed from its table.
      */
     @Override
@@ -79,9 +77,11 @@ public abstract class LocalConstraint extends Constraint {
      * Return all the columns the constraint spans.
      */
     public Column[] getColumns() {
-        if (_cols == null)
-            _cols = (_colList == null) ? Schemas.EMPTY_COLUMNS
-                : (Column[]) _colList.toArray(new Column[_colList.size()]);
+        if (_cols == null) {
+            _cols = (_colList == null)
+                    ? Schemas.EMPTY_COLUMNS
+                    : (Column[]) _colList.toArray(new Column[_colList.size()]);
+        }
         return _cols;
     }
 
@@ -94,25 +94,27 @@ public abstract class LocalConstraint extends Constraint {
             removeColumn(column);
         }
 
-        if (cols != null)
+        if (cols != null) {
             for (Column col : cols) {
                 addColumn(col);
             }
+        }
     }
 
     /**
      * Add a column to the constraint.
      */
     public void addColumn(Column col) {
-    	if (col == null)
-            throw new InvalidStateException(_loc.get("table-mismatch",
-                col == null ? null : col.getTable(),
-                col == null ? null : getTable()));
+        if (col == null) {
+            throw new InvalidStateException(
+                    _loc.get("table-mismatch", col == null ? null : col.getTable(), col == null ? null : getTable()));
+        }
 
-        if (_colList == null)
+        if (_colList == null) {
             _colList = new ArrayList<>(3);
-        else if (_colList.contains(col))
+        } else if (_colList.contains(col)) {
             return;
+        }
 
         _colList.add(col);
         _cols = null;
@@ -126,8 +128,9 @@ public abstract class LocalConstraint extends Constraint {
      * primary key
      */
     public boolean removeColumn(Column col) {
-        if (col == null || _colList == null)
+        if (col == null || _colList == null) {
             return false;
+        }
         if (_colList.remove(col)) {
             _cols = null;
             col.removeConstraint(this);
@@ -140,8 +143,9 @@ public abstract class LocalConstraint extends Constraint {
      * Return true if the pk includes the given column.
      */
     public boolean containsColumn(Column col) {
-        if (col == null || _colList == null)
+        if (col == null || _colList == null) {
             return false;
+        }
         return _colList.contains(col);
     }
 
@@ -170,11 +174,14 @@ public abstract class LocalConstraint extends Constraint {
      */
     public boolean columnsMatch(Column[] ocols) {
         Column[] cols = getColumns();
-        if (cols.length != ocols.length)
+        if (cols.length != ocols.length) {
             return false;
-        for (Column ocol : ocols)
-            if (!hasColumn(cols, ocol))
+        }
+        for (Column ocol : ocols) {
+            if (!hasColumn(cols, ocol)) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -182,9 +189,11 @@ public abstract class LocalConstraint extends Constraint {
      * Return whether the given column exists in the array.
      */
     private static boolean hasColumn(Column[] cols, Column col) {
-        for (Column column : cols)
-            if (column.getQualifiedPath().equals(col.getQualifiedPath()))
+        for (Column column : cols) {
+            if (column.getQualifiedPath().equals(col.getQualifiedPath())) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -193,10 +202,12 @@ public abstract class LocalConstraint extends Constraint {
      * the given one. The constraints are not compared on name.
      */
     protected boolean equalsLocalConstraint(LocalConstraint lc) {
-        if (lc == this)
+        if (lc == this) {
             return true;
-        if (lc == null)
+        }
+        if (lc == null) {
             return false;
+        }
         return columnsMatch(lc.getColumns());
     }
 }

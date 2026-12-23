@@ -36,11 +36,8 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
  *
  * @author Abe White
  */
-public abstract class AbstractClassStrategy
-    extends AbstractStrategy
-    implements ClassStrategy {
+public abstract class AbstractClassStrategy extends AbstractStrategy implements ClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
     /**
      * The owning class mapping.
@@ -63,29 +60,27 @@ public abstract class AbstractClassStrategy
     }
 
     @Override
-    public boolean supportsEagerSelect(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
+    public boolean supportsEagerSelect(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
         return true;
     }
 
     @Override
-    public ResultObjectProvider customLoad(JDBCStore store, boolean subclasses,
-        JDBCFetchConfiguration fetch, long startIdx, long endIdx)
-        throws SQLException {
+    public ResultObjectProvider customLoad(
+            JDBCStore store, boolean subclasses, JDBCFetchConfiguration fetch, long startIdx, long endIdx)
+            throws SQLException {
         return null;
     }
 
     @Override
-    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        PCState state, JDBCFetchConfiguration fetch)
-        throws SQLException, ClassNotFoundException {
+    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store, PCState state, JDBCFetchConfiguration fetch)
+            throws SQLException, ClassNotFoundException {
         return false;
     }
 
     @Override
-    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result result)
-        throws SQLException {
+    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result result)
+            throws SQLException {
         return false;
     }
 }

@@ -34,47 +34,46 @@ import jakarta.persistence.OneToOne;
  */
 @Entity
 public class Hardware implements Serializable {
-   private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-   @Id
-   private int id;
+    @Id
+    private int id;
 
-   @Column(length = 20)
-   private String empNo;
+    @Column(length = 20)
+    private String empNo;
 
-   @OneToOne(cascade = CascadeType.REFRESH, fetch = FetchType.EAGER)
-   @JoinColumn(referencedColumnName = "EmpNo")
-   private Person techOwner;
+    @OneToOne(cascade = CascadeType.REFRESH, fetch = FetchType.EAGER)
+    @JoinColumn(referencedColumnName = "EmpNo")
+    private Person techOwner;
 
-   public Hardware() {
-   }
+    public Hardware() {}
 
-   public Hardware(int id, String empNo) {
-       this.id = id;
-       this.empNo = empNo;
-   }
+    public Hardware(int id, String empNo) {
+        this.id = id;
+        this.empNo = empNo;
+    }
 
-   public int getId() {
-       return this.id;
-   }
+    public int getId() {
+        return this.id;
+    }
 
-   public void setId(int id) {
-       this.id = id;
-   }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-   public String getEmpNo() {
-       return this.empNo;
-   }
+    public String getEmpNo() {
+        return this.empNo;
+    }
 
-   public void setEmpNo(String empNo) {
-       this.empNo = empNo;
-   }
+    public void setEmpNo(String empNo) {
+        this.empNo = empNo;
+    }
 
-   public Person getTechOwner() {
-       return techOwner;
-   }
+    public Person getTechOwner() {
+        return techOwner;
+    }
 
-   public void setTechOwner(Person techOwner) {
-       this.techOwner = techOwner;
-   }
+    public void setTechOwner(Person techOwner) {
+        this.techOwner = techOwner;
+    }
 }

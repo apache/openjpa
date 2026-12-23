@@ -23,7 +23,6 @@ import jakarta.persistence.Entity;
 @Entity
 public class Employee extends Person {
 
-    
     private static final long serialVersionUID = 1L;
     private float salary;
 
@@ -45,17 +44,19 @@ public class Employee extends Person {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (!super.equals(obj))
+        }
+        if (!super.equals(obj)) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         final Employee other = (Employee) obj;
-        if (Float.floatToIntBits(getSalary()) != Float.floatToIntBits(other
-                .getSalary()))
+        if (Float.floatToIntBits(getSalary()) != Float.floatToIntBits(other.getSalary())) {
             return false;
+        }
         return true;
     }
-
 }

@@ -34,8 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
-    private Class[] entityClassTypes = { Part.class, PartBase.class,
-            PartComposite.class, Supplier.class, Usage.class};
+    private Class[] entityClassTypes = {Part.class, PartBase.class, PartComposite.class, Supplier.class, Usage.class};
 
     protected boolean deleteData = false;
     protected boolean recreateData = true;
@@ -136,7 +135,7 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         String qry = "select p from PartBase p where p.cost > ?1";
-        for (int i=120; i<155; i++) {
+        for (int i = 120; i < 155; i++) {
             Query q = em.createQuery(qry);
             q.setParameter(1, (double) i);
             q.getResultList();
@@ -155,7 +154,7 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         // Update entity
-        PartBase p = em.find(PartBase.class,11);
+        PartBase p = em.find(PartBase.class, 11);
         double oldcost = p.getCost();
         if (p != null) {
             p.setCost((oldcost + 10.0));
@@ -172,8 +171,7 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
      */
     protected ConcurrentQueryCache getQueryCache() {
         OpenJPAEntityManagerFactory oemf = OpenJPAPersistence.cast(emf);
-        QueryResultCacheImpl scache =
-            (QueryResultCacheImpl) oemf.getQueryResultCache();
+        QueryResultCacheImpl scache = (QueryResultCacheImpl) oemf.getQueryResultCache();
 
         return (ConcurrentQueryCache) scache.getDelegate();
     }
@@ -195,8 +193,7 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
      *
      */
     protected boolean checkSupportsIdentityGenerationType() {
-        return (((JDBCConfiguration) emf.getConfiguration()).
-                getDBDictionaryInstance().supportsAutoAssign);
+        return (((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign);
     }
 
     /*
@@ -242,12 +239,9 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         String insert1 =
-            "insert into Part(partno,parttype,name,cost,mass)" +
-            " values(13,'PartBase','breakes',1000.0,100.0)";
+                "insert into Part(partno,parttype,name,cost,mass)" + " values(13,'PartBase','breakes',1000.0,100.0)";
         em.createNativeQuery(insert1).executeUpdate();
-        String insert2 =
-            "insert into Supplier_Part(suppliers_sid,supplies_partno)" +
-            " values(1,13)";
+        String insert2 = "insert into Supplier_Part(suppliers_sid,supplies_partno)" + " values(1,13)";
         em.createNativeQuery(insert2).executeUpdate();
 
         em.getTransaction().commit();
@@ -274,7 +268,7 @@ public abstract class AbstractQueryCacheTest extends SingleEMFTestCase {
 
         // The resultlist of nativelist and jpalist should be the same
         // in both eviction policies(dafault/timestamp)
-        assertEquals(nativelistSize,jpalistSize);
+        assertEquals(nativelistSize, jpalistSize);
 
         this.deleteData = true;
         this.recreateData = true;

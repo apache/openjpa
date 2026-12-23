@@ -35,8 +35,8 @@ public class OneManyEagerChild {
 
     private String name;
 
-    @ManyToOne(fetch=FetchType.EAGER)
-    @JoinColumn(name="PARENT_ID")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "PARENT_ID")
     private OneManyEagerParent parent;
 
     @Version

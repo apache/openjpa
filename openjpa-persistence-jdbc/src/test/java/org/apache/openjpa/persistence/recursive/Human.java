@@ -32,6 +32,7 @@ public class Human {
     @Id
     @GeneratedValue
     private int id;
+
     private String name;
 
     @OneToMany(mappedBy = "human", fetch = FetchType.EAGER)

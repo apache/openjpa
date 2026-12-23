@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.jdbc.query.cache;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -26,27 +27,26 @@ import jakarta.persistence.ManyToMany;
 
 import org.apache.openjpa.persistence.DataCache;
 
-
 @Entity
 @DataCache
-public class PartBase extends Part  {
+public class PartBase extends Part {
 
     double cost;
     double mass;
     int backOrder;
 
-    @ManyToMany(mappedBy="supplies")
+    @ManyToMany(mappedBy = "supplies")
     protected List<Supplier> suppliers = new ArrayList<>();
 
     public PartBase() {}
 
-    public PartBase(int partno, String name, double cost, double mass){
-        this.partno=partno;
+    public PartBase(int partno, String name, double cost, double mass) {
+        this.partno = partno;
         this.name = name;
         this.cost = cost;
-        this.mass= mass;
-        this.backOrder=0;
-        this.inventory=0;
+        this.mass = mass;
+        this.backOrder = 0;
+        this.inventory = 0;
     }
 
     public double getCost() {
@@ -75,13 +75,13 @@ public class PartBase extends Part  {
 
     @Override
     public String toString() {
-        StringBuilder sup= new StringBuilder();
-        if (getSuppliers()!=null)
-            for (Supplier s : getSuppliers()){
+        StringBuilder sup = new StringBuilder();
+        if (getSuppliers() != null) {
+            for (Supplier s : getSuppliers()) {
                 sup.append(s.sid).append(",");
             }
-        return "PartBase:"+partno+" name:+"+name+" cost:"+cost+" mass:"+
-            mass+" supplies=["+sup+"]";
+        }
+        return "PartBase:" + partno + " name:+" + name + " cost:" + cost + " mass:" + mass + " supplies=[" + sup + "]";
     }
 
     public int getBackOrder() {

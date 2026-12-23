@@ -30,16 +30,16 @@ public class ContainsMultSimpleEntity implements Serializable {
 
     private static final long serialVersionUID = -8576236113079133657L;
 
-    @ManyToOne(cascade=CascadeType.ALL)
-    @JoinColumn(nullable=false)
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(nullable = false)
     private SimpleEntity simpleEntity1;
 
-    @ManyToOne(cascade=CascadeType.ALL)
-    @JoinColumn(nullable=false)
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(nullable = false)
     private SimpleEntity simpleEntity2;
 
-    @ManyToOne(cascade=CascadeType.ALL)
-    @JoinColumn(nullable=false)
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(nullable = false)
     private SimpleEntity simpleEntity3;
 
     public SimpleEntity getSimpleEntity1() {
@@ -65,5 +65,4 @@ public class ContainsMultSimpleEntity implements Serializable {
     public void setSimpleEntity3(SimpleEntity simpleEntity3) {
         this.simpleEntity3 = simpleEntity3;
     }
-
 }

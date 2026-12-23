@@ -26,8 +26,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEnumSets
-    extends SingleEMTestCase {
+class TestEnumSets extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {

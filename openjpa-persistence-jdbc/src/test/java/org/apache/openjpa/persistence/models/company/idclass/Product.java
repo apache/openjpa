@@ -29,7 +29,7 @@ import jakarta.persistence.ManyToMany;
 import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="IDC_Product")
+@Entity(name = "IDC_Product")
 public class Product implements IProduct {
     private static int ids = 1;
 
@@ -58,7 +58,6 @@ public class Product implements IProduct {
         return this.name;
     }
 
-
     @Override
     public void setImage(byte[] image) {
         this.image = image;
@@ -69,7 +68,6 @@ public class Product implements IProduct {
         return this.image;
     }
 
-
     @Override
     public void setPrice(float price) {
         this.price = price;
@@ -79,7 +77,6 @@ public class Product implements IProduct {
     public float getPrice() {
         return this.price;
     }
-
 
     @Override
     public void setDistributors(Set<? extends ICompany> distributors) {

@@ -32,30 +32,28 @@ import jakarta.persistence.Version;
  */
 @Entity
 public class NumericVersionedEntity {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public int getVersion() {
-	    return version;
-	}
-
+    public int getVersion() {
+        return version;
+    }
 }

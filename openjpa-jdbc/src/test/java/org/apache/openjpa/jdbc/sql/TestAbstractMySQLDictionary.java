@@ -44,26 +44,71 @@ import org.junit.jupiter.api.Test;
  */
 class TestAbstractMySQLDictionary {
 
-    private static final List<String> MYSQL_8_WORDS = List.of("RANK", "DENSE_RANK", "ROW_NUMBER", "LAG",
-        "LEAD", "GROUPS", "WINDOW", "OVER", "CUME_DIST", "PERCENT_RANK", "NTILE", "FIRST_VALUE", "LAST_VALUE",
-        "NTH_VALUE", "RECURSIVE", "LATERAL", "SYSTEM", "EMPTY", "JSON_TABLE", "ROW", "ROWS", "OF", "FUNCTION",
-        "CUBE", "GROUPING", "EXCEPT", "INTERSECT", "QUALIFY", "TABLESAMPLE", "EXTERNAL", "LIBRARY");
+    private static final List<String> MYSQL_8_WORDS = List.of(
+            "RANK",
+            "DENSE_RANK",
+            "ROW_NUMBER",
+            "LAG",
+            "LEAD",
+            "GROUPS",
+            "WINDOW",
+            "OVER",
+            "CUME_DIST",
+            "PERCENT_RANK",
+            "NTILE",
+            "FIRST_VALUE",
+            "LAST_VALUE",
+            "NTH_VALUE",
+            "RECURSIVE",
+            "LATERAL",
+            "SYSTEM",
+            "EMPTY",
+            "JSON_TABLE",
+            "ROW",
+            "ROWS",
+            "OF",
+            "FUNCTION",
+            "CUBE",
+            "GROUPING",
+            "EXCEPT",
+            "INTERSECT",
+            "QUALIFY",
+            "TABLESAMPLE",
+            "EXTERNAL",
+            "LIBRARY");
 
     /**
      * Words that only MariaDB reserves.
      */
-    private static final List<String> MARIADB_WORDS = List.of("OFFSET", "RETURNING", "PORTION", "PAGE_CHECKSUM",
-        "STATS_AUTO_RECALC", "STATS_PERSISTENT", "STATS_SAMPLE_PAGES", "REF_SYSTEM_ID", "DELETE_DOMAIN_ID",
-        "DO_DOMAIN_IDS", "IGNORE_DOMAIN_IDS", "MASTER_DEMOTE_TO_REPLICA", "MASTER_DEMOTE_TO_SLAVE", "PARSE_VCOL_EXPR",
-        "MASTER_SSL_VERIFY_SERVER_CERT", "VECTOR", "TO_DATE", "CONVERSION", "CURRENT_PATH", "SQL_AFTER_GTIDS",
-        "SQL_BEFORE_GTIDS");
+    private static final List<String> MARIADB_WORDS = List.of(
+            "OFFSET",
+            "RETURNING",
+            "PORTION",
+            "PAGE_CHECKSUM",
+            "STATS_AUTO_RECALC",
+            "STATS_PERSISTENT",
+            "STATS_SAMPLE_PAGES",
+            "REF_SYSTEM_ID",
+            "DELETE_DOMAIN_ID",
+            "DO_DOMAIN_IDS",
+            "IGNORE_DOMAIN_IDS",
+            "MASTER_DEMOTE_TO_REPLICA",
+            "MASTER_DEMOTE_TO_SLAVE",
+            "PARSE_VCOL_EXPR",
+            "MASTER_SSL_VERIFY_SERVER_CERT",
+            "VECTOR",
+            "TO_DATE",
+            "CONVERSION",
+            "CURRENT_PATH",
+            "SQL_AFTER_GTIDS",
+            "SQL_BEFORE_GTIDS");
 
     /**
      * Some of the invalid column words that MySQL and MariaDB reserve for
      * table names too.
      */
-    private static final List<String> TABLE_WORDS = List.of("DUAL", "KEYS", "LIMIT", "RANGE", "LOCK", "RELEASE",
-        "SHOW", "USE", "LONG", "SIGNAL");
+    private static final List<String> TABLE_WORDS =
+            List.of("DUAL", "KEYS", "LIMIT", "RANGE", "LOCK", "RELEASE", "SHOW", "USE", "LONG", "SIGNAL");
 
     @Test
     void sharedDefaults() {
@@ -126,7 +171,7 @@ class TestAbstractMySQLDictionary {
         for (AbstractMySQLDictionary dict : List.of(new MySQLDictionary(), new MariaDBDictionary())) {
             String name = dict.getClass().getSimpleName();
             Configurations.configureInstance(dict, new JDBCConfigurationImpl(), props, "DBDictionary");
-            assertEquals( "MyISAM", dict.tableType, name);
+            assertEquals("MyISAM", dict.tableType, name);
             assertFalse(dict.useClobs, name);
             assertTrue(dict.driverDeserializesBlobs, name);
             assertTrue(dict.optimizeMultiTableDeletes, name);
@@ -187,8 +232,8 @@ class TestAbstractMySQLDictionary {
      */
     @Test
     void invalidColumnWordsAreReservedForTables() {
-        for (AbstractMySQLDictionary dict : List.of(configure(new MySQLDictionary(), null),
-            configure(new MariaDBDictionary(), null))) {
+        for (AbstractMySQLDictionary dict :
+                List.of(configure(new MySQLDictionary(), null), configure(new MariaDBDictionary(), null))) {
             String name = dict.getClass().getSimpleName();
             for (String word : TABLE_WORDS) {
                 assertTrue(dict.getInvalidColumnWordSet().contains(word), name + " " + word);
@@ -402,17 +447,21 @@ class TestAbstractMySQLDictionary {
         DBIdentifier normalized = mysql.normalize(path);
         assertEquals("\"Current\".\"Window\"", normalized.getName());
         assertEquals("Current.Window", path.getName());
-        QualifiedDBIdentifier column = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("Item"),
-            DBIdentifier.newColumn("Rank"));
+        QualifiedDBIdentifier column =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("Item"), DBIdentifier.newColumn("Rank"));
         normalized = mysql.normalize(column);
         assertEquals("Item.\"Rank\"", normalized.getName());
-        assertEquals("Item", ((QualifiedDBIdentifier) normalized).getObjectTableName().getName());
+        assertEquals(
+                "Item",
+                ((QualifiedDBIdentifier) normalized).getObjectTableName().getName());
         QualifiedDBIdentifier items = QualifiedDBIdentifier.getPath(DBIdentifier.newTable("Shop.Item"));
         assertSame(items, mysql.normalize(items));
 
         // the same name is normalized the same way again
         for (int i = 0; i < 2; i++) {
-            assertEquals("\"Window\"", mysql.normalize(DBIdentifier.newTable("Window")).getName());
+            assertEquals(
+                    "\"Window\"",
+                    mysql.normalize(DBIdentifier.newTable("Window")).getName());
             assertEquals("Item", mysql.normalize(DBIdentifier.newTable("Item")).getName());
         }
         // a dictionary that does not delimit reserved words leaves them alone
@@ -437,6 +486,7 @@ class TestAbstractMySQLDictionary {
     }
 
     private static String validColumnName(DBDictionary dict, String name) {
-        return dict.getValidColumnName(DBIdentifier.newColumn(name), new Table()).getName();
+        return dict.getValidColumnName(DBIdentifier.newColumn(name), new Table())
+                .getName();
     }
 }

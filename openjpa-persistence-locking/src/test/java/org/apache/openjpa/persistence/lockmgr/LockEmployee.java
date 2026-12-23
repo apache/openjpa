@@ -30,13 +30,17 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Version;
 
-@NamedQueries( {
-    @NamedQuery(name = "findEmployeeById",
-        query = "SELECT c FROM LockEmployee c WHERE c.id = :id"),
-    @NamedQuery(name = "findEmployeeByIdWithLock",
-        query = "SELECT c FROM LockEmployee c WHERE c.id = :id", lockMode = LockModeType.PESSIMISTIC_WRITE),
-    @NamedQuery(name = "findEmployeeByIdWithNoLock",
-        query = "SELECT c FROM LockEmployee c WHERE c.id = :id", lockMode = LockModeType.NONE) })
+@NamedQueries({
+    @NamedQuery(name = "findEmployeeById", query = "SELECT c FROM LockEmployee c WHERE c.id = :id"),
+    @NamedQuery(
+            name = "findEmployeeByIdWithLock",
+            query = "SELECT c FROM LockEmployee c WHERE c.id = :id",
+            lockMode = LockModeType.PESSIMISTIC_WRITE),
+    @NamedQuery(
+            name = "findEmployeeByIdWithNoLock",
+            query = "SELECT c FROM LockEmployee c WHERE c.id = :id",
+            lockMode = LockModeType.NONE)
+})
 @Entity
 public class LockEmployee implements Externalizable {
 
@@ -82,14 +86,13 @@ public class LockEmployee implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + "] first=" + getFirstName()
-            + ", last=" + getLastName();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + "] first=" + getFirstName()
+                + ", last=" + getLastName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = (String) in.readObject();

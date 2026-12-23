@@ -31,10 +31,8 @@ class TestTemporaryClassLoader {
     void temporaryClassLoader() throws Exception {
         Set s = new HashSet();
         for (int i = 0; i < 2; i++) {
-            ClassLoader loader = new TemporaryClassLoader
-                (getClass().getClassLoader());
-            Class cls = Class.forName("org.apache.openjpa.lib.util.TempClass",
-                true, loader);
+            ClassLoader loader = new TemporaryClassLoader(getClass().getClassLoader());
+            Class cls = Class.forName("org.apache.openjpa.lib.util.TempClass", true, loader);
             s.add(cls);
             assertEquals(loader, cls.getClassLoader());
             assertEquals(i + 1, s.size());
@@ -42,6 +40,4 @@ class TestTemporaryClassLoader {
     }
 }
 
-class TempClass {
-
-}
+class TempClass {}

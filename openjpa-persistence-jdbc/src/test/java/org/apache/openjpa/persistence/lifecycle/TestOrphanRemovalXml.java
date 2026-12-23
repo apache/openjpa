@@ -53,17 +53,15 @@ class TestOrphanRemovalXml extends SingleEMFTestCase {
 
     @Test
     void orphanRemovalKeptWithCascadeRemove() {
-        ClassMetaData meta = emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData(OrphanXmlParent.class, null, true);
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            meta.getField("children").getElement().getCascadeDelete());
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            meta.getField("items").getElement().getCascadeDelete());
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            meta.getField("detail").getCascadeDelete());
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            meta.getField("extra").getCascadeDelete());
+        ClassMetaData meta =
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(OrphanXmlParent.class, null, true);
+        assertEquals(
+                ValueMetaData.CASCADE_AUTO,
+                meta.getField("children").getElement().getCascadeDelete());
+        assertEquals(
+                ValueMetaData.CASCADE_AUTO, meta.getField("items").getElement().getCascadeDelete());
+        assertEquals(ValueMetaData.CASCADE_AUTO, meta.getField("detail").getCascadeDelete());
+        assertEquals(ValueMetaData.CASCADE_AUTO, meta.getField("extra").getCascadeDelete());
     }
 
     @Test

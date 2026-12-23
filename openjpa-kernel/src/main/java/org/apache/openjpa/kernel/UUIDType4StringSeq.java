@@ -26,11 +26,9 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Jeremy Bauer
  */
-public class UUIDType4StringSeq
-    implements Seq {
+public class UUIDType4StringSeq implements Seq {
 
-    private static final UUIDType4StringSeq _instance =
-        new UUIDType4StringSeq();
+    private static final UUIDType4StringSeq _instance = new UUIDType4StringSeq();
 
     private String _last = null;
 
@@ -44,12 +42,10 @@ public class UUIDType4StringSeq
     /**
      * Hide constructor.
      */
-    private UUIDType4StringSeq() {
-    }
+    private UUIDType4StringSeq() {}
 
     @Override
-    public void setType(int type) {
-    }
+    public void setType(int type) {}
 
     @Override
     public synchronized Object next(StoreContext ctx, ClassMetaData meta) {
@@ -63,10 +59,8 @@ public class UUIDType4StringSeq
     }
 
     @Override
-    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {
-    }
+    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {}
 
     @Override
-    public void close() {
-	}
+    public void close() {}
 }

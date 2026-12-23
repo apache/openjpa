@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.common.apps;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,55 +26,42 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
 
-
 /**
  *	<p>Embedded type used in testing.</p>
  *
  *	@author		Abe White
  */
 @Entity
-public class ComplexEmbeddedPC
-{
-	@Basic
-	private String 				stringField;
+public class ComplexEmbeddedPC {
+    @Basic
+    private String stringField;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private EmbeddedOwnerPC		ownerField;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private EmbeddedOwnerPC ownerField;
 
-    private Set                 stringSet = new HashSet ();
+    private Set stringSet = new HashSet();
 
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
+    public EmbeddedOwnerPC getOwnerField() {
+        return this.ownerField;
+    }
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public void setOwnerField(EmbeddedOwnerPC ownerField) {
+        this.ownerField = ownerField;
+    }
 
+    public Set getStringSet() {
+        return this.stringSet;
+    }
 
-	public EmbeddedOwnerPC getOwnerField ()
-	{
-		return this.ownerField;
-	}
-
-
-	public void setOwnerField (EmbeddedOwnerPC ownerField)
-	{
-		this.ownerField = ownerField;
-	}
-
-
-	public Set getStringSet ()
-	{
-		return this.stringSet;
-	}
-
-	public void setStringSet (Set stringSet)
-	{
-		this.stringSet = stringSet;
-	}
+    public void setStringSet(Set stringSet) {
+        this.stringSet = stringSet;
+    }
 }

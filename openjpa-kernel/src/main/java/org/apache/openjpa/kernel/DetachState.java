@@ -36,7 +36,8 @@ public interface DetachState {
     /**
      * @deprecated
      */
-    @Deprecated int DETACH_FGS = 0;
+    @Deprecated
+    int DETACH_FGS = 0;
 
     /**
      * Mode to detach all currently-loaded fields.

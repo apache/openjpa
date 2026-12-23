@@ -46,22 +46,22 @@ public class TestArrayValues2 extends BaseKernelTest {
     public static float FLOAT_PRECISION = 0.01F;
 
     @Test
-    void stringArray()
-        throws Exception {
+    void stringArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         String[] array = new String[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomString();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void longArray()
-        throws Exception {
+    void longArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Long[] array = new Long[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomLong();
+        }
         try {
             saveArray(array, false, false);
         } catch (AssertionFailedError afe) {
@@ -69,12 +69,12 @@ public class TestArrayValues2 extends BaseKernelTest {
     }
 
     @Test
-    void longPrimitiveArray()
-        throws Exception {
+    void longPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         long[] array = new long[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomLong();
+        }
         try {
             saveArray(array, true, false);
         } catch (AssertionFailedError afe) {
@@ -82,46 +82,46 @@ public class TestArrayValues2 extends BaseKernelTest {
     }
 
     @Test
-    void shortArray()
-        throws Exception {
+    void shortArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Short[] array = new Short[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomShort();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void shortPrimitiveArray()
-        throws Exception {
+    void shortPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         short[] array = new short[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomShort();
+        }
         saveArray(array, true, false);
     }
 
     @Test
-    void intArray()
-        throws Exception {
+    void intArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Integer[] array = new Integer[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomInt();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void intPrimitiveArray()
-        throws Exception {
+    void intPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         int[] array = new int[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomInt();
+        }
         saveArray(array, true, false);
     }
 
-// FixMe: Both tests hangs on Mysql
+    // FixMe: Both tests hangs on Mysql
     /*@Test void byteArray()
         throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
@@ -141,141 +141,138 @@ public class TestArrayValues2 extends BaseKernelTest {
     }*/
 
     @Test
-    void booleanArray()
-        throws Exception {
+    void booleanArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Boolean[] array = new Boolean[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomBoolean();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void characterArray()
-        throws Exception {
+    void characterArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Character[] array = new Character[max];
         array[0] = (char) 1;
-        for (int i = 1; i < max; i++)
+        for (int i = 1; i < max; i++) {
             array[i] = randomChar();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void characterPrimitiveArray()
-        throws Exception {
+    void characterPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         char[] array = new char[max];
         array[0] = 1;
-        for (int i = 1; i < max; i++)
+        for (int i = 1; i < max; i++) {
             array[i] = randomChar();
+        }
         saveArray(array, true, false);
     }
 
     @Test
-    void characterPrimitiveClobArray()
-        throws Exception {
+    void characterPrimitiveClobArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         char[] array = new char[max];
         array[0] = 1;
-        for (int i = 1; i < max; i++)
+        for (int i = 1; i < max; i++) {
             array[i] = randomChar();
+        }
         saveArray(array, true, true);
     }
 
     @Test
-    void booleanPrimitiveArray()
-        throws Exception {
+    void booleanPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         boolean[] array = new boolean[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomBoolean();
+        }
         saveArray(array, true, false);
     }
 
     @Test
-    void floatArray()
-        throws Exception {
+    void floatArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Float[] array = new Float[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomFloat();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void floatPrimitiveArray()
-        throws Exception {
+    void floatPrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         float[] array = new float[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomFloat();
+        }
         saveArray(array, true, false);
     }
 
     @Test
-    void doubleArray()
-        throws Exception {
+    void doubleArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Double[] array = new Double[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomDouble();
+        }
         saveArray(array, false, false);
     }
 
     @Test
-    void doublePrimitiveArray()
-        throws Exception {
+    void doublePrimitiveArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         double[] array = new double[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomDouble();
+        }
         saveArray(array, true, false);
     }
 
     @Test
-    void dateArray()
-        throws Exception {
+    void dateArray() throws Exception {
         int max = ((int) (Math.random() * 20)) + 5;
         Date[] array = new Date[max];
-        for (int i = 0; i < max; i++)
+        for (int i = 0; i < max; i++) {
             array[i] = randomDate();
+        }
         saveArray(array, false, false);
     }
 
     /*Fix Me aokeke - Takes a lot of time to run */
-//    @Test void firstClassObjectArray()throws Exception
-//    {
-//        int max = ((int) (Math.random() * 20)) + 5;
-//        ArraysTest[] array = new ArraysTest[max];
-//        for (int i = 0; i < max; i++)
-//            array[i] = new ArraysTest();
-//        saveArray(array, false, false);
-//    }
+    //    @Test void firstClassObjectArray()throws Exception
+    //    {
+    //        int max = ((int) (Math.random() * 20)) + 5;
+    //        ArraysTest[] array = new ArraysTest[max];
+    //        for (int i = 0; i < max; i++)
+    //            array[i] = new ArraysTest();
+    //        saveArray(array, false, false);
+    //    }
 
-    private void saveArray(Object array, boolean primitive, boolean lob)
-        throws Exception {
+    private void saveArray(Object array, boolean primitive, boolean lob) throws Exception {
         try {
             saveArrayInternal(array, primitive, lob);
         } catch (Exception | Error e) {
             throw e;
-        }
-        finally {
+        } finally {
             //
         }
     }
 
-    private void saveArrayInternal(Object vals, boolean primitive, boolean lob)
-        throws Exception {
+    private void saveArrayInternal(Object vals, boolean primitive, boolean lob) throws Exception {
         Object[] array;
-        if (primitive)
+        if (primitive) {
             array = convertPrimitiveArray(vals);
-        else
+        } else {
             array = (Object[]) vals;
+        }
         Arrays.sort(array, new TestArraySorter());
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         ArraysTest test = new ArraysTest();
@@ -289,13 +286,13 @@ public class TestArrayValues2 extends BaseKernelTest {
         startTx(pm);
         ArraysTest retrievedObject = pm.find(ArraysTest.class, testID);
 
-        Object retrievedVals = setGetTestArray(retrievedObject, vals,
-            primitive, lob, false);
+        Object retrievedVals = setGetTestArray(retrievedObject, vals, primitive, lob, false);
         Object[] retrievedArray;
-        if (primitive)
+        if (primitive) {
             retrievedArray = convertPrimitiveArray(retrievedVals);
-        else
+        } else {
             retrievedArray = (Object[]) retrievedVals;
+        }
 
         assertNotNull(retrievedArray);
         assertTrue(array.length != 0);
@@ -306,8 +303,9 @@ public class TestArrayValues2 extends BaseKernelTest {
         // make sure the classes of the keys are the same.
         assertEquals(array[0].getClass(), retrievedArray[0].getClass());
         Arrays.sort(retrievedArray, new TestArraySorter());
-        for (int i = 0; i < array.length; i++)
+        for (int i = 0; i < array.length; i++) {
             assertClassAndValueEquals(array[i], retrievedArray[i]);
+        }
 
         pm.remove(retrievedObject);
         endTx(pm);
@@ -318,8 +316,9 @@ public class TestArrayValues2 extends BaseKernelTest {
         Class type = Array.get(array, 0).getClass();
 
         Object[] copy = (Object[]) Array.newInstance(type, length);
-        for (int i = 0; i < length; i++)
+        for (int i = 0; i < length; i++) {
             copy[i] = Array.get(array, i);
+        }
 
         return copy;
     }
@@ -328,134 +327,145 @@ public class TestArrayValues2 extends BaseKernelTest {
         assertTrue(o1 != null, "First object was null");
         assertTrue(o2 != null, "Second object was null");
 
-        assertTrue(o1.getClass().isAssignableFrom(o2.getClass()),
-            "Types did not match (class1="
-            + o1.getClass().getName() + ", class2="
-            + o2.getClass().getName() + ")");
+        assertTrue(
+                o1.getClass().isAssignableFrom(o2.getClass()),
+                "Types did not match (class1="
+                        + o1.getClass().getName() + ", class2="
+                        + o2.getClass().getName() + ")");
 
         // floats and doubles are a little special: we only
         // compare them to a certain precision, after which
         // we give up.
-        if (o1 instanceof Double)
-            assertEquals((Double) o1,
-                    (Double) o2,
-                DOUBLE_PRECISION);
-        else if (o1 instanceof Float)
-            assertEquals((Float) o1,
-                    (Float) o2,
-                FLOAT_PRECISION);
-        else
-            assertEquals(o1,
-                o2, "Object did not match (class1="
-                + o1.getClass().getName() + ", class2="
-                + o2.getClass().getName() + ")");
+        if (o1 instanceof Double) {
+            assertEquals((Double) o1, (Double) o2, DOUBLE_PRECISION);
+        } else if (o1 instanceof Float) {
+            assertEquals((Float) o1, (Float) o2, FLOAT_PRECISION);
+        } else {
+            assertEquals(
+                    o1,
+                    o2,
+                    "Object did not match (class1="
+                            + o1.getClass().getName() + ", class2="
+                            + o2.getClass().getName() + ")");
+        }
     }
 
     /**
      * Generic setter/getter for setting the array.
      */
-    private Object setGetTestArray(ArraysTest test, Object array,
-        boolean primitive, boolean lob, boolean doSet)
-        throws Exception {
-        if (array == null)
+    private Object setGetTestArray(ArraysTest test, Object array, boolean primitive, boolean lob, boolean doSet)
+            throws Exception {
+        if (array == null) {
             return null;
+        }
 
         Object first = Array.get(array, 0);
         if (first instanceof Date) {
-            if (doSet)
+            if (doSet) {
                 test.setDate((Date[]) array);
+            }
             return test.getDate();
         } else if (first instanceof String) {
-            if (doSet)
+            if (doSet) {
                 test.setString((String[]) array);
+            }
             return test.getString();
         } else if (first instanceof Character) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setCharacter((Character[]) array);
-            else if (doSet && !lob)
+            } else if (doSet && !lob) {
                 test.setCharacterP((char[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setCharacterPClob((char[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getCharacter();
-            else if (!lob)
+            } else if (!lob) {
                 return test.getCharacterP();
-            else
+            } else {
                 return test.getCharacterPClob();
+            }
             return null;
         } else if (first instanceof Double) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setDouble((Double[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setDoubleP((double[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getDouble();
-            else
+            } else {
                 return test.getDoubleP();
+            }
             return null;
         } else if (first instanceof Byte) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setByte((Byte[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setByteP((byte[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getByte();
-            else
+            } else {
                 return test.getByteP();
+            }
             return null;
         } else if (first instanceof Float) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setFloat((Float[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setFloatP((float[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getFloat();
-            else
+            } else {
                 return test.getFloatP();
+            }
             return null;
         } else if (first instanceof Long) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setLong((Long[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setLongP((long[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getLong();
-            else
+            } else {
                 return test.getLongP();
+            }
             return null;
         } else if (first instanceof Integer) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setInt((Integer[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setIntP((int[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getInt();
-            else
+            } else {
                 return test.getIntP();
+            }
             return null;
         } else if (first instanceof Short) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setShort((Short[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setShortP((short[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getShort();
-            else
+            } else {
                 return test.getShortP();
+            }
             return null;
         } else if (first instanceof Boolean) {
-            if (doSet && !primitive)
+            if (doSet && !primitive) {
                 test.setBoolean((Boolean[]) array);
-            else if (doSet)
+            } else if (doSet) {
                 test.setBooleanP((boolean[]) array);
-            else if (!primitive)
+            } else if (!primitive) {
                 return test.getBoolean();
-            else
+            } else {
                 return test.getBooleanP();
+            }
             return null;
         } else if (first instanceof ArraysTest) {
-            if (doSet)
+            if (doSet) {
                 test.setArraysTest((ArraysTest[]) array);
+            }
             return test.getArraysTest();
         }
 
@@ -463,19 +473,18 @@ public class TestArrayValues2 extends BaseKernelTest {
         return null;
     }
 
-    private static class TestArraySorter
-        implements Comparator {
+    private static class TestArraySorter implements Comparator {
 
         private Collator collator = Collator.getInstance();
 
         @Override
         public int compare(Object o1, Object o2) {
-            if (o1.equals(o2))
+            if (o1.equals(o2)) {
                 return 0;
+            }
 
             if (o1 instanceof Number) {
-                return ((Number) o1).doubleValue() >
-                    ((Number) o2).doubleValue() ? 1 : -1;
+                return ((Number) o1).doubleValue() > ((Number) o2).doubleValue() ? 1 : -1;
             } else if (o1 instanceof Date) {
                 return ((Date) o1).before((Date) o2) ? 1 : -1;
             } else if (o1 instanceof ArraysTest) {
@@ -485,4 +494,3 @@ public class TestArrayValues2 extends BaseKernelTest {
         }
     }
 }
-

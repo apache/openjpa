@@ -36,10 +36,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Catalina Wei
  */
-public class SimpleCaseExpression
-    extends AbstractVal {
+public class SimpleCaseExpression extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _caseOperand;
     private final Exp[] _exp;
@@ -72,44 +70,48 @@ public class SimpleCaseExpression
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Class type = _val.getType();
-        for (Exp exp : _exp)
-            type = Filters.promote(type,
-                    ((WhenScalar) exp).getVal2().getType());
-        if (type == Raw.class)
+        for (Exp exp : _exp) {
+            type = Filters.promote(type, ((WhenScalar) exp).getVal2().getType());
+        }
+        if (type == Raw.class) {
             return String.class;
+        }
         return type;
     }
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState[] states = new ExpState[_exp.length+2];
+        ExpState[] states = new ExpState[_exp.length + 2];
         Joins joins = null;
 
         states[0] = _caseOperand.initialize(sel, ctx, 0);
-        if (joins == null)
+        if (joins == null) {
             joins = states[0].joins;
-        else
+        } else {
             joins = sel.and(joins, states[0].joins);
-        for (int i = 0; i < _exp.length; i++) {
-            states[i+1] = _exp[i].initialize(sel, ctx, null);
-            if (joins == null)
-                joins = states[i+1].joins;
-            else
-                joins = sel.and(joins, states[i+1].joins);
         }
-        states[_exp.length+1] = _val.initialize(sel, ctx, 0);
-        if (joins == null)
-            joins = states[_exp.length+1].joins;
-        else
-            joins = sel.and(joins, states[_exp.length+1].joins);
+        for (int i = 0; i < _exp.length; i++) {
+            states[i + 1] = _exp[i].initialize(sel, ctx, null);
+            if (joins == null) {
+                joins = states[i + 1].joins;
+            } else {
+                joins = sel.and(joins, states[i + 1].joins);
+            }
+        }
+        states[_exp.length + 1] = _val.initialize(sel, ctx, 0);
+        if (joins == null) {
+            joins = states[_exp.length + 1].joins;
+        } else {
+            joins = sel.and(joins, states[_exp.length + 1].joins);
+        }
         return new SimpleCaseExpState(joins, states);
     }
 
-    private static class SimpleCaseExpState
-        extends ExpState {
+    private static class SimpleCaseExpState extends ExpState {
 
         public ExpState[] states;
 
@@ -120,8 +122,7 @@ public class SimpleCaseExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
         SimpleCaseExpState cstate = (SimpleCaseExpState) state;
 
         DBDictionary dict = ctx.store.getDBDictionary();
@@ -132,34 +133,37 @@ public class SimpleCaseExpression
             // if back-end does not support simple case expression,
             // pushdown sql as general case expression.
 
-            if (!dict.supportsSimpleCaseExpression)
+            if (!dict.supportsSimpleCaseExpression) {
                 buf.append(" WHEN ");
+            }
 
-            if (i == 0 || !dict.supportsSimpleCaseExpression)
+            if (i == 0 || !dict.supportsSimpleCaseExpression) {
                 _caseOperand.appendTo(sel, ctx, cstate.states[0], buf, 0);
+            }
 
-            if (!dict.supportsSimpleCaseExpression)
+            if (!dict.supportsSimpleCaseExpression) {
                 buf.append(" = ");
-            else
+            } else {
                 buf.append(" WHEN ");
+            }
 
-            _exp[i].appendTo(sel, ctx, cstate.states[i+1], buf);
+            _exp[i].appendTo(sel, ctx, cstate.states[i + 1], buf);
         }
         buf.append(" ELSE ");
-        GeneralCaseExpression.appendResult(sel, ctx, cstate.states[_exp.length+1], buf, _val);
+        GeneralCaseExpression.appendResult(sel, ctx, cstate.states[_exp.length + 1], buf, _val);
 
         buf.append(" END ");
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         SimpleCaseExpState cstate = (SimpleCaseExpState) state;
 
         _caseOperand.selectColumns(sel, ctx, cstate.states[0], pks);
-        for (int i = 0; i < _exp.length; i++)
-            _exp[i].selectColumns(sel, ctx, cstate.states[i+1], pks);
-        _val.selectColumns(sel, ctx, cstate.states[_exp.length+1], pks);
+        for (int i = 0; i < _exp.length; i++) {
+            _exp[i].selectColumns(sel, ctx, cstate.states[i + 1], pks);
+        }
+        _val.selectColumns(sel, ctx, cstate.states[_exp.length + 1], pks);
     }
 
     @Override
@@ -179,20 +183,15 @@ public class SimpleCaseExpression
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         SimpleCaseExpState cstate = (SimpleCaseExpState) state;
-        _caseOperand.calculateValue(sel, ctx, cstate.states[0], other,
-            otherState);
+        _caseOperand.calculateValue(sel, ctx, cstate.states[0], other, otherState);
         for (int i = 0; i < _exp.length; i++) {
-            BinaryOpExpState bstate = (BinaryOpExpState) cstate.states[i+1];
-            ((WhenScalar) _exp[i]).getVal1().calculateValue(sel, ctx,
-                bstate.state1, null, null);
-            ((WhenScalar) _exp[i]).getVal2().calculateValue(sel, ctx,
-                bstate.state2, other, otherState);
+            BinaryOpExpState bstate = (BinaryOpExpState) cstate.states[i + 1];
+            ((WhenScalar) _exp[i]).getVal1().calculateValue(sel, ctx, bstate.state1, null, null);
+            ((WhenScalar) _exp[i]).getVal2().calculateValue(sel, ctx, bstate.state2, other, otherState);
         }
-        _val.calculateValue(sel, ctx, cstate.states[_exp.length+1], other,
-            otherState);
+        _val.calculateValue(sel, ctx, cstate.states[_exp.length + 1], other, otherState);
     }
 
     @Override
@@ -206,26 +205,24 @@ public class SimpleCaseExpression
     }
 
     private SQLBuffer newSQLBuffer(Select sel, ExpContext ctx, ExpState state) {
-        calculateValue(sel, ctx, state, (Val)other, otherState);
+        calculateValue(sel, ctx, state, (Val) other, otherState);
         SQLBuffer buf = new SQLBuffer(ctx.store.getDBDictionary());
         appendTo(sel, ctx, state, buf, 0);
         return buf;
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return Filters.convert(res.getObject(this, getLoadTypeCode(), null), getType());
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks){
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -243,6 +240,7 @@ public class SimpleCaseExpression
     public void setMetaData(ClassMetaData meta) {
         _meta = meta;
     }
+
     public void setOtherPath(Value other) {
         this.other = other;
     }
@@ -259,4 +257,3 @@ public class SimpleCaseExpression
         return otherState;
     }
 }
-

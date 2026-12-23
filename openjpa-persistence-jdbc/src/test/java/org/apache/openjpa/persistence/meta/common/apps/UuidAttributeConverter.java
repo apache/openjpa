@@ -19,23 +19,20 @@
 package org.apache.openjpa.persistence.meta.common.apps;
 
 import java.util.UUID;
+
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class UuidAttributeConverter implements AttributeConverter<UUID, String>
-{
+public class UuidAttributeConverter implements AttributeConverter<UUID, String> {
     @Override
-    public String convertToDatabaseColumn(UUID attribute)
-    {
+    public String convertToDatabaseColumn(UUID attribute) {
         // a converter is consulted for null values as well
         return attribute == null ? null : attribute.toString();
     }
 
     @Override
-    public UUID convertToEntityAttribute(String dbData)
-    {
+    public UUID convertToEntityAttribute(String dbData) {
         return dbData == null ? null : UUID.fromString(dbData);
     }
-    
 }

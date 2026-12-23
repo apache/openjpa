@@ -59,5 +59,4 @@ public class SerializingConcurrentQueryCache extends ConcurrentQueryCache {
             throw new RuntimeException(e);
         }
     }
-
 }

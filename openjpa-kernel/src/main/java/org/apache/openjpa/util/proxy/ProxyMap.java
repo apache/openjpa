@@ -28,8 +28,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public interface ProxyMap
-    extends Proxy, Map {
+public interface ProxyMap extends Proxy, Map {
 
     /**
      * The map key type.
@@ -44,6 +43,5 @@ public interface ProxyMap
     /**
      * Create a new instance of this proxy type.
      */
-    ProxyMap newInstance(Class keyType, Class valueType,
-        Comparator compare, boolean trackChanges, boolean autoOff);
+    ProxyMap newInstance(Class keyType, Class valueType, Comparator compare, boolean trackChanges, boolean autoOff);
 }

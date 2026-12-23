@@ -36,7 +36,6 @@ public abstract class BaseTimestampedEntity {
     @Version
     private Timestamp version;
 
-
     public long getId() {
         return id;
     }

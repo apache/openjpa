@@ -26,44 +26,41 @@ import jakarta.persistence.Id;
 @Entity
 public class ColDefTestElement {
 
-  @Id
-  @GeneratedValue
-  private int id;
+    @Id
+    @GeneratedValue
+    private int id;
 
-  @Basic
-  private String name;
+    @Basic
+    private String name;
 
+    public ColDefTestElement() {}
 
-  public ColDefTestElement() {
-  }
+    public ColDefTestElement(String name) {
+        this.name = name;
+    }
 
-  public ColDefTestElement(String name) {
-      this.name = name;
-  }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-  public void setName(String name) {
-      this.name = name;
-  }
+    public String getName() {
+        return name;
+    }
 
-  public String getName() {
-      return name;
-  }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-  public void setId(int id) {
-      this.id = id;
-  }
+    public int getId() {
+        return id;
+    }
 
-  public int getId() {
-      return id;
-  }
-
-  @Override
-public boolean equals(Object obj) {
-      if (obj instanceof ColDefTestElement) {
-          ColDefTestElement bte = (ColDefTestElement)obj;
-          return getId() == bte.getId() &&
-             bte.getName().equalsIgnoreCase(bte.getName());
-      }
-      return false;
-  }
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof ColDefTestElement) {
+            ColDefTestElement bte = (ColDefTestElement) obj;
+            return getId() == bte.getId() && bte.getName().equalsIgnoreCase(bte.getName());
+        }
+        return false;
+    }
 }

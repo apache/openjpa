@@ -22,8 +22,7 @@ public class DependentId5 {
     String name;
     EmployeeId5 emp;
 
-    public DependentId5() {
-    }
+    public DependentId5() {}
 
     public DependentId5(String name, EmployeeId5 emp) {
         this.name = name;
@@ -53,10 +52,16 @@ public class DependentId5 {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof DependentId5)) return false;
+        if (!(o instanceof DependentId5)) {
+            return false;
+        }
         DependentId5 d = (DependentId5) o;
-        if (!emp.equals(d.emp)) return false;
-        if (!name.equals(d.name)) return false;
+        if (!emp.equals(d.emp)) {
+            return false;
+        }
+        if (!name.equals(d.name)) {
+            return false;
+        }
         return true;
     }
 }

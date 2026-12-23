@@ -33,9 +33,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public class Math
-    extends AbstractVal {
-
+public class Math extends AbstractVal {
 
     private static final long serialVersionUID = 1L;
     public static final String ADD = "+";
@@ -89,8 +87,9 @@ public class Math
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         if (POWER.equals(_op)) {
             // POWER returns a double, whatever the types of its arguments
             return Double.class;
@@ -113,14 +112,12 @@ public class Math
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);
@@ -132,8 +129,7 @@ public class Math
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -145,10 +141,8 @@ public class Math
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT,
-            null), getType(ctx));
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType(ctx));
     }
 
     /**
@@ -177,8 +171,7 @@ public class Math
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, _val2, bstate.state2);
         _val2.calculateValue(sel, ctx, bstate.state2, _val1, bstate.state1);
@@ -190,12 +183,15 @@ public class Math
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
-        ctx.store.getDBDictionary().mathFunction(sql, _op,
-            new FilterValueImpl(sel, ctx, bstate.state1, _val1),
-            new FilterValueImpl(sel, ctx, bstate.state2, _val2));
+        ctx.store
+                .getDBDictionary()
+                .mathFunction(
+                        sql,
+                        _op,
+                        new FilterValueImpl(sel, ctx, bstate.state1, _val1),
+                        new FilterValueImpl(sel, ctx, bstate.state2, _val2));
     }
 
     @Override
@@ -211,4 +207,3 @@ public class Math
         return Val.MATH_VAL;
     }
 }
-

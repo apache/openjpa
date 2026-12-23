@@ -33,23 +33,20 @@ import jakarta.persistence.QueryHint;
 import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSESecTblNormal"
-            , query="SELECT c FROM LSESecTbl c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSESecTblExtended"
-            , query="SELECT c FROM LSESecTbl c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSESecTblNormal",
+                    query = "SELECT c FROM LSESecTbl c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSESecTblExtended",
+                    query = "SELECT c FROM LSESecTbl c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
-@SecondaryTable(name="LSESecTblDtl")
+@SecondaryTable(name = "LSESecTblDtl")
 public class LSESecTbl implements Externalizable {
 
     @Id
@@ -59,7 +56,8 @@ public class LSESecTbl implements Externalizable {
     private int version;
 
     private String firstName;
-    @Column(table="LSESecTblDtl")
+
+    @Column(table = "LSESecTblDtl")
     private String lastName;
 
     public int getId() {
@@ -97,8 +95,7 @@ public class LSESecTbl implements Externalizable {
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = (String) in.readObject();

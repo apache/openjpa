@@ -39,16 +39,14 @@ public class TestJointableOneToMany extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UMLType.class, UMLPrimitiveType.class, UMLClass.class,
-            UMLPackage.class, UMLNamed.class, CLEAR_TABLES);
+        setUp(UMLType.class, UMLPrimitiveType.class, UMLClass.class, UMLPackage.class, UMLNamed.class, CLEAR_TABLES);
         initialize();
     }
 
     public void initialize() {
         EntityManager em = emf.createEntityManager();
         try {
-            UMLPackage aPackage =
-                em.find(UMLPackage.class, "org.apache.openjpa");
+            UMLPackage aPackage = em.find(UMLPackage.class, "org.apache.openjpa");
             if (null == aPackage) {
                 EntityTransaction tx = em.getTransaction();
                 tx.begin();
@@ -98,23 +96,18 @@ public class TestJointableOneToMany extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             // Verify the Class exists, and that from it we can get the Package.
-            UMLClass aClass =
-                em.find(UMLClass.class, "org.apache.openjpa.ATestClass");
+            UMLClass aClass = em.find(UMLClass.class, "org.apache.openjpa.ATestClass");
             assertNotNull(aClass);
-            assertEquals("org.apache.openjpa", aClass.getOwnerPackage()
-                .getName());
+            assertEquals("org.apache.openjpa", aClass.getOwnerPackage().getName());
 
             // Verify the PrimitiveType exists, and that from it we can get the
             // Package.
-            UMLPrimitiveType aPrimitiveType =
-                em.find(UMLPrimitiveType.class, "String");
+            UMLPrimitiveType aPrimitiveType = em.find(UMLPrimitiveType.class, "String");
             assertNotNull(aPrimitiveType);
-            assertEquals("org.apache.openjpa", aPrimitiveType.getOwnerPackage()
-                .getName());
+            assertEquals("org.apache.openjpa", aPrimitiveType.getOwnerPackage().getName());
 
             // Verify the Package exists.
-            UMLPackage aPackage =
-                em.find(UMLPackage.class, "org.apache.openjpa");
+            UMLPackage aPackage = em.find(UMLPackage.class, "org.apache.openjpa");
             assertNotNull(aPackage);
 
             // From the Package, lets get the Type.....there should be two
@@ -125,7 +118,6 @@ public class TestJointableOneToMany extends SingleEMFTestCase {
 
         } finally {
             em.close();
-
         }
     }
 }

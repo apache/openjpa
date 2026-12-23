@@ -42,12 +42,10 @@ public class EagerParentEntity {
 
     private String name;
 
-    @OneToMany(mappedBy = "parent", fetch = FetchType.EAGER,
-               cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<EagerChildEntity> children = new ArrayList<>();
 
-    public EagerParentEntity() {
-    }
+    public EagerParentEntity() {}
 
     public EagerParentEntity(long id, String name) {
         this.id = id;

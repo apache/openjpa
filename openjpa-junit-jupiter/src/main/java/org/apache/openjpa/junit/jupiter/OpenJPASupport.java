@@ -18,15 +18,15 @@
  */
 package org.apache.openjpa.junit.jupiter;
 
-import org.apache.openjpa.junit.jupiter.internal.OpenJPAExtension;
-import org.apache.openjpa.lib.log.LogFactory;
-import org.junit.jupiter.api.extension.ExtendWith;
+import static java.lang.annotation.ElementType.TYPE;
+import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
-import static java.lang.annotation.ElementType.TYPE;
-import static java.lang.annotation.RetentionPolicy.RUNTIME;
+import org.apache.openjpa.junit.jupiter.internal.OpenJPAExtension;
+import org.apache.openjpa.lib.log.LogFactory;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Enables <b>in place</b> enhancement for entities listed or found by scanning in test classpath.

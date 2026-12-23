@@ -35,7 +35,7 @@ import org.apache.openjpa.util.UserException;
  */
 public class Specification {
     private String _name = "";
-    private int    _major = 1;
+    private int _major = 1;
     private String _minor = "0";
     private String _description = "";
     private Compatibility _compatibility;
@@ -55,8 +55,7 @@ public class Specification {
         try {
             Object[] tokens = parse(fullName);
             _name = tokens[0].toString();
-            _major = tokens.length > 1 ?
-                Integer.parseInt(tokens[1].toString()) : 1;
+            _major = tokens.length > 1 ? Integer.parseInt(tokens[1].toString()) : 1;
             _minor = tokens.length > 2 ? tokens[2].toString() : "0";
         } catch (Exception e) {
             throw new UserException(_loc.get("spec-wrong-format", fullName));
@@ -89,13 +88,14 @@ public class Specification {
      */
     @Override
     public boolean equals(Object other) {
-        if (this == other)
+        if (this == other) {
             return true;
-        if (other == null || !this.getClass().isInstance(other))
+        }
+        if (other == null || !this.getClass().isInstance(other)) {
             return false;
-        Specification that = (Specification)other;
-        return Objects.equals(_name, that._name) && _major == that._major
-            && Objects.equals(_minor, that._minor);
+        }
+        Specification that = (Specification) other;
+        return Objects.equals(_name, that._name) && _major == that._major && Objects.equals(_minor, that._minor);
     }
 
     /**
@@ -103,8 +103,7 @@ public class Specification {
      * ignoring the case.
      */
     public boolean isSame(Specification other) {
-        return this == other
-            || (other != null && _name.equalsIgnoreCase(other._name));
+        return this == other || (other != null && _name.equalsIgnoreCase(other._name));
     }
 
     /**
@@ -118,7 +117,7 @@ public class Specification {
     /**
      * Compares major version number of the given Specification with this
      * receiver.
-
+     *
      * @return 0 if they are equal.
      *  {@code >} 0 if this receiver is higher version.
      *  {@code <} 0 if this receiver is lower version.
@@ -135,15 +134,16 @@ public class Specification {
     private Object[] parse(String str) {
         int space = str.indexOf(' ');
 
-        if (space == -1)
-            return new Object[]{str};
-        String name = str.substring(0,space);
-        String version = str.substring(space+1);
+        if (space == -1) {
+            return new Object[] {str};
+        }
+        String name = str.substring(0, space);
+        String version = str.substring(space + 1);
         int dot = version.indexOf('.');
-        if (dot == -1)
+        if (dot == -1) {
             return new Object[] {name, version};
-        return new Object[] {name,
-            version.substring(0,dot), version.substring(dot+1)};
+        }
+        return new Object[] {name, version.substring(0, dot), version.substring(dot + 1)};
     }
 
     /**

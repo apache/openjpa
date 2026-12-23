@@ -36,8 +36,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestDataCacheOptimisticLockRecovery
-    extends SingleEMFTestCase {
+class TestDataCacheOptimisticLockRecovery extends SingleEMFTestCase {
 
     private int pk;
     private int remoteCommitEventStaleCount = 0;
@@ -45,26 +44,20 @@ class TestDataCacheOptimisticLockRecovery
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            OptimisticLockInstance.class);
+        setUp("openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm", OptimisticLockInstance.class);
 
-        emf.getConfiguration().getRemoteCommitEventManager().addListener(
-            new RemoteCommitListener() {
-                @Override
-                public void afterCommit(RemoteCommitEvent e) {
-                    if (e.getPayloadType() ==
-                        RemoteCommitEvent.PAYLOAD_LOCAL_STALE_DETECTION) {
-                        remoteCommitEventStaleCount++;
-                        staleOid = e.getUpdatedObjectIds().iterator().next();
-                    }
-                }
-
-                @Override
-                public void close() {
+        emf.getConfiguration().getRemoteCommitEventManager().addListener(new RemoteCommitListener() {
+            @Override
+            public void afterCommit(RemoteCommitEvent e) {
+                if (e.getPayloadType() == RemoteCommitEvent.PAYLOAD_LOCAL_STALE_DETECTION) {
+                    remoteCommitEventStaleCount++;
+                    staleOid = e.getUpdatedObjectIds().iterator().next();
                 }
             }
-        );
+
+            @Override
+            public void close() {}
+        });
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -76,8 +69,7 @@ class TestDataCacheOptimisticLockRecovery
     }
 
     @Test
-    void optimisticLockRecovery()
-        throws Exception {
+    void optimisticLockRecovery() throws Exception {
 
         EntityManager em;
 
@@ -88,8 +80,7 @@ class TestDataCacheOptimisticLockRecovery
         em.getTransaction().begin();
         OptimisticLockInstance oli = em.find(OptimisticLockInstance.class, pk);
         Object oid = JPAFacadeHelper.toOpenJPAObjectId(
-            JPAFacadeHelper.getMetaData(oli),
-            OpenJPAPersistence.cast(em).getObjectId(oli));
+                JPAFacadeHelper.getMetaData(oli), OpenJPAPersistence.cast(em).getObjectId(oli));
         int firstOpLockValue = oli.getOpLock();
         em.lock(oli, LockModeType.READ);
 
@@ -97,10 +88,9 @@ class TestDataCacheOptimisticLockRecovery
         // via direct SQL in a separate transaction
         int secondOpLockValue = firstOpLockValue + 1;
 
-        Connection c = (Connection)OpenJPAPersistence.cast(em).getConnection();
+        Connection c = (Connection) OpenJPAPersistence.cast(em).getConnection();
         c.setAutoCommit(false);
-        PreparedStatement ps = c.prepareStatement(
-            "UPDATE OPTIMISTIC_LOCK_INSTANCE SET OPLOCK = ? WHERE PK = ?");
+        PreparedStatement ps = c.prepareStatement("UPDATE OPTIMISTIC_LOCK_INSTANCE SET OPLOCK = ? WHERE PK = ?");
         ps.setInt(1, secondOpLockValue);
         ps.setInt(2, pk);
         assertEquals(1, ps.executeUpdate());
@@ -114,8 +104,9 @@ class TestDataCacheOptimisticLockRecovery
         } catch (RollbackException re) {
             // expected
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
 
         // 4. check that the corresponding remote commit event was fired
@@ -131,8 +122,10 @@ class TestDataCacheOptimisticLockRecovery
 
         // If this fails, then the data cache has the wrong value.
         // This is what this test case is designed to exercise.
-        assertEquals(secondOpLockValue, oli.getOpLock(), "data cache is not being cleared when oplock "
-            + "violations occur");
+        assertEquals(
+                secondOpLockValue,
+                oli.getOpLock(),
+                "data cache is not being cleared when oplock " + "violations occur");
 
         // 6. get a read lock on the instance and commit the tx; this
         // time it should go through
@@ -143,8 +136,9 @@ class TestDataCacheOptimisticLockRecovery
         } catch (RollbackException e) {
             throw e;
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
         em.close();
     }
@@ -161,8 +155,7 @@ class TestDataCacheOptimisticLockRecovery
         // 2. start another tx, and cause a version increment
         EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        em2.lock(em2.find(OptimisticLockInstance.class, pk),
-            LockModeType.WRITE);
+        em2.lock(em2.find(OptimisticLockInstance.class, pk), LockModeType.WRITE);
         em2.getTransaction().commit();
         em2.close();
 

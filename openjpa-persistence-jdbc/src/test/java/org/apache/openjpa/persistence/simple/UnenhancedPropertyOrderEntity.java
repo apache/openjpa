@@ -38,8 +38,7 @@ public class UnenhancedPropertyOrderEntity implements java.io.Serializable {
     private double totalPrice;
     private String customerName;
 
-    public UnenhancedPropertyOrderEntity() {
-    }
+    public UnenhancedPropertyOrderEntity() {}
 
     @Id
     @Column(name = "ID")

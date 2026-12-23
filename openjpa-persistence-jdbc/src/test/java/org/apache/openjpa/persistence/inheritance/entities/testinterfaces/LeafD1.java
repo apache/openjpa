@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface LeafD1 {
     String getLeafD1Data();
+
     void setLeafD1Data(String leafD1Data);
 }

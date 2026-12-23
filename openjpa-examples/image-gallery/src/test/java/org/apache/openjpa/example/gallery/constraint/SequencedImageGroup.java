@@ -27,6 +27,4 @@ import jakarta.validation.groups.Default;
  * successful, constraints within the ImageGroup will validate next.
  */
 @GroupSequence({Default.class, ImageGroup.class})
-public interface SequencedImageGroup {
-
-}
+public interface SequencedImageGroup {}

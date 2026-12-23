@@ -51,7 +51,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestQuerySQLCache extends SingleEMFTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestQuerySQLCache.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestQuerySQLCache.class.getCanonicalName());
 
     final int nThreads = 5;
     final int nPeople = 100;
@@ -70,24 +70,23 @@ class TestQuerySQLCache extends SingleEMFTestCase {
     void badCustomCacheSetting() {
         Map props = new HashMap(System.getProperties());
         props.put("openjpa.MetaDataFactory", "jpa(Types=" + Person.class.getName() + ")");
-        props.put("openjpa.jdbc.QuerySQLCache",
-                  "org.apache.openjpa.persistence.compatible.TestQuerySQLCache.BadCacheMap");
+        props.put(
+                "openjpa.jdbc.QuerySQLCache",
+                "org.apache.openjpa.persistence.compatible.TestQuerySQLCache.BadCacheMap");
 
         OpenJPAEntityManagerFactorySPI emf1 = null;
         try {
-            emf1 = (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-                                                 cast(Persistence.createEntityManagerFactory("test", props));
+            emf1 = (OpenJPAEntityManagerFactorySPI)
+                    OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", props));
             //
             // EMF creation must throw an exception because the cache implementation class will not be found
             //
             fail("EMF creation must throw an exception because the cache implementation class will not be found");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         } finally {
             closeEMF(emf1);
         }
     }
-
 
     /*
      * Verify multi-threaded multi-entity manager finder works with the QuerySQLCache set to "all"
@@ -101,7 +100,6 @@ class TestQuerySQLCache extends SingleEMFTestCase {
         runMultiEMCaching(props);
     }
 
-
     /*
      * Verify multi-threaded multi-entity manager finder works with the QuerySQLCache set to "true"
      */
@@ -113,7 +111,6 @@ class TestQuerySQLCache extends SingleEMFTestCase {
         runMultiEMCaching(props);
     }
 
-
     /*
      * Verify QuerySQLCacheValue setting "true" uses the expected cache implementation and is caching
      */
@@ -121,15 +118,17 @@ class TestQuerySQLCache extends SingleEMFTestCase {
     @Test
     void eagerFetch() {
         Map props = new HashMap(System.getProperties());
-        props.put("openjpa.MetaDataFactory", "jpa(Types=" + TblChild.class.getName() + ";"
-                                                          + TblGrandChild.class.getName() + ";"
-                                                          + TblParent.class.getName() + ")");
+        props.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types=" + TblChild.class.getName() + ";"
+                        + TblGrandChild.class.getName() + ";"
+                        + TblParent.class.getName() + ")");
         props.put("openjpa.jdbc.QuerySQLCache", "true");
 
-        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.
-                                             cast(Persistence.createEntityManagerFactory("test", props));
+        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI)
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", props));
         try {
-            EntityManagerImpl em = (EntityManagerImpl)emf1.createEntityManager();
+            EntityManagerImpl em = (EntityManagerImpl) emf1.createEntityManager();
 
             em.getTransaction().begin();
 
@@ -183,7 +182,6 @@ class TestQuerySQLCache extends SingleEMFTestCase {
         }
     }
 
-
     private void runMultiEMCaching(Map props) {
         EntityManagerFactory emfac = Persistence.createEntityManagerFactory("test", props);
         try {
@@ -204,7 +202,7 @@ class TestQuerySQLCache extends SingleEMFTestCase {
 
             Thread[] newThreads = new Thread[nThreads];
             FindPeople[] customer = new FindPeople[nThreads];
-            for (int i=0; i < nThreads; i++) {
+            for (int i = 0; i < nThreads; i++) {
                 customer[i] = new FindPeople(emfac, 0, nPeople, nIterations, i);
                 newThreads[i] = new Thread(customer[i]);
                 newThreads[i].start();
@@ -215,9 +213,11 @@ class TestQuerySQLCache extends SingleEMFTestCase {
             //
             for (int i = 0; i < nThreads; ++i) {
                 final int threadNum = i;
-                Assertions.assertDoesNotThrow(() -> {
-                    newThreads[threadNum].join();
-                }, "Caught Interrupted Exception: ");
+                Assertions.assertDoesNotThrow(
+                        () -> {
+                            newThreads[threadNum].join();
+                        },
+                        "Caught Interrupted Exception: ");
             }
 
             //
@@ -243,7 +243,6 @@ class TestQuerySQLCache extends SingleEMFTestCase {
             closeEMF(emfac);
         }
     }
-
 
     /*
      * Simple runnable to test finder in a tight loop.  Multiple instances of this runnable will run simultaneously
@@ -288,7 +287,7 @@ class TestQuerySQLCache extends SingleEMFTestCase {
                 em.close();
             } catch (Exception e) {
                 failures = true;
-                logger.warning("Thread " + thread + " exception :" + e );
+                logger.warning("Thread " + thread + " exception :" + e);
             }
         }
     }

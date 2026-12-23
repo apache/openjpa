@@ -25,12 +25,12 @@ import org.apache.openjpa.jdbc.sql.Select;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
 
 public class InnerJoinStrategy extends RelationFieldStrategy {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Override
-    public void selectEagerJoin(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
+    public void selectEagerJoin(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
 
         // add field to inner join to make sure that "inner join" is made
         // rather than default "left outer join"
@@ -38,4 +38,3 @@ public class InnerJoinStrategy extends RelationFieldStrategy {
         super.selectEagerJoin(sel, sm, store, fetch, eagerMode);
     }
 }
-

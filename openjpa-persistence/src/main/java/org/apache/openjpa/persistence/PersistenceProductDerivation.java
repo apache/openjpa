@@ -63,7 +63,6 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
-
 /**
  * Sets JPA specification defaults and parses JPA specification XML files.
  *
@@ -78,9 +77,7 @@ import org.xml.sax.SAXException;
  *
  * @author Abe White
  */
-public class PersistenceProductDerivation
-    extends AbstractProductDerivation
-    implements OpenJPAProductDerivation {
+public class PersistenceProductDerivation extends AbstractProductDerivation implements OpenJPAProductDerivation {
 
     public static final Specification SPEC_JPA = new Specification("jpa 2");
     public static final Specification ALIAS_EJB = new Specification("ejb 3");
@@ -88,17 +85,15 @@ public class PersistenceProductDerivation
     public static final String RSRC_DEFAULT = "META-INF/persistence.xml";
     public static final BigDecimal VERSION_1_0 = BigDecimal.valueOf(1.0);
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PersistenceProductDerivation.class);
+    private static final Localizer _loc = Localizer.forPackage(PersistenceProductDerivation.class);
 
-    private final HashMap<String, PUNameCollision> _puNameCollisions
-        = new HashMap<>();
+    private final HashMap<String, PUNameCollision> _puNameCollisions = new HashMap<>();
 
     public static final String PREFIX = "jakarta.persistence";
 
     // These are properties that are invalid to be configured at the provider level.
     private static final String[] _invalidPersistenceProperties =
-        new String[] { PREFIX + ".cache.storeMode", PREFIX + ".cache.retrieveMode" };
+            new String[] {PREFIX + ".cache.storeMode", PREFIX + ".cache.retrieveMode"};
 
     private static Set<String> _hints = new HashSet<>();
 
@@ -153,13 +148,12 @@ public class PersistenceProductDerivation
         _hints = Collections.unmodifiableSet(_hints);
     }
 
-	public PersistenceProductDerivation() {
-		_providerImplName = PersistenceProviderImpl.class.getName();
-	}
+    public PersistenceProductDerivation() {
+        _providerImplName = PersistenceProviderImpl.class.getName();
+    }
 
     @Override
-    public void putBrokerFactoryAliases(Map<String, String> m) {
-    }
+    public void putBrokerFactoryAliases(Map<String, String> m) {}
 
     @Override
     public int getType() {
@@ -179,40 +173,35 @@ public class PersistenceProductDerivation
     @Override
     public void validate() throws Exception {
         // make sure JPA is available
-    	jakarta.persistence.EntityManagerFactory.class.getClassLoader();
+        jakarta.persistence.EntityManagerFactory.class.getClassLoader();
     }
 
     @Override
     public boolean beforeConfigurationLoad(Configuration c) {
-        if (!(c instanceof OpenJPAConfigurationImpl conf))
+        if (!(c instanceof OpenJPAConfigurationImpl conf)) {
             return false;
+        }
 
         conf.metaFactoryPlugin.setAlias(ALIAS_EJB.getName(), PersistenceMetaDataFactory.class.getName());
-        conf.metaFactoryPlugin.setAlias(SPEC_JPA.getName(),  PersistenceMetaDataFactory.class.getName());
+        conf.metaFactoryPlugin.setAlias(SPEC_JPA.getName(), PersistenceMetaDataFactory.class.getName());
 
         conf.addValue(new EntityManagerFactoryValue());
 
         conf.readLockLevel.setAlias("optimistic", String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC));
-        conf.readLockLevel.setAlias("optimistic-force-increment", String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT));
-        conf.readLockLevel.setAlias("pessimistic-read", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ));
-        conf.readLockLevel.setAlias("pessimistic-write", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE));
-        conf.readLockLevel.setAlias("pessimistic-force-increment", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT));
+        conf.readLockLevel.setAlias(
+                "optimistic-force-increment", String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT));
+        conf.readLockLevel.setAlias("pessimistic-read", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ));
+        conf.readLockLevel.setAlias("pessimistic-write", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE));
+        conf.readLockLevel.setAlias(
+                "pessimistic-force-increment", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT));
 
-        conf.writeLockLevel.setAlias("optimistic", String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC));
-        conf.writeLockLevel.setAlias("optimistic-force-increment", String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT));
-        conf.writeLockLevel.setAlias("pessimistic-read", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ));
-        conf.writeLockLevel.setAlias("pessimistic-write", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE));
-        conf.writeLockLevel.setAlias("pessimistic-force-increment", String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT));
-
+        conf.writeLockLevel.setAlias("optimistic", String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC));
+        conf.writeLockLevel.setAlias(
+                "optimistic-force-increment", String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT));
+        conf.writeLockLevel.setAlias("pessimistic-read", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ));
+        conf.writeLockLevel.setAlias("pessimistic-write", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE));
+        conf.writeLockLevel.setAlias(
+                "pessimistic-force-increment", String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT));
 
         configureBeanValidation(conf);
 
@@ -237,21 +226,21 @@ public class PersistenceProductDerivation
      */
     private void configureBeanValidation(OpenJPAConfigurationImpl conf) {
         // Validation defines/adds the following plugins to OpenJPA Configuration
-        conf.validationFactory         = conf.addObject(JPAProperties.VALIDATE_FACTORY);
-        conf.validator                 = conf.addObject("Validator");
-        conf.validationMode            = conf.addString(JPAProperties.VALIDATE_MODE);
+        conf.validationFactory = conf.addObject(JPAProperties.VALIDATE_FACTORY);
+        conf.validator = conf.addObject("Validator");
+        conf.validationMode = conf.addString(JPAProperties.VALIDATE_MODE);
         conf.validationGroupPrePersist = conf.addString(JPAProperties.VALIDATE_PRE_PERSIST);
-        conf.validationGroupPreUpdate  = conf.addString(JPAProperties.VALIDATE_PRE_UPDATE);
-        conf.validationGroupPreRemove  = conf.addString(JPAProperties.VALIDATE_PRE_REMOVE);
+        conf.validationGroupPreUpdate = conf.addString(JPAProperties.VALIDATE_PRE_UPDATE);
+        conf.validationGroupPreRemove = conf.addString(JPAProperties.VALIDATE_PRE_REMOVE);
 
         conf.validationMode.setDynamic(true);
         String[] aliases = new String[] {
-                String.valueOf(ValidationMode.AUTO),
-                String.valueOf(ValidationMode.AUTO).toLowerCase(Locale.ENGLISH),
-                String.valueOf(ValidationMode.CALLBACK),
-                String.valueOf(ValidationMode.CALLBACK).toLowerCase(Locale.ENGLISH),
-                String.valueOf(ValidationMode.NONE),
-                String.valueOf(ValidationMode.NONE).toLowerCase(Locale.ENGLISH)
+            String.valueOf(ValidationMode.AUTO),
+            String.valueOf(ValidationMode.AUTO).toLowerCase(Locale.ENGLISH),
+            String.valueOf(ValidationMode.CALLBACK),
+            String.valueOf(ValidationMode.CALLBACK).toLowerCase(Locale.ENGLISH),
+            String.valueOf(ValidationMode.NONE),
+            String.valueOf(ValidationMode.NONE).toLowerCase(Locale.ENGLISH)
         };
         conf.validationMode.setAliases(aliases);
         conf.validationMode.setAliasListComprehensive(true);
@@ -279,8 +268,9 @@ public class PersistenceProductDerivation
     @Override
     public boolean afterSpecificationSet(Configuration c) {
         if (!(c instanceof OpenJPAConfigurationImpl)
-         && !SPEC_JPA.isSame(((OpenJPAConfiguration) c).getSpecification()))
+                && !SPEC_JPA.isSame(((OpenJPAConfiguration) c).getSpecification())) {
             return false;
+        }
 
         OpenJPAConfigurationImpl conf = (OpenJPAConfigurationImpl) c;
         conf.metaFactoryPlugin.setDefault(SPEC_JPA.getName());
@@ -309,10 +299,10 @@ public class PersistenceProductDerivation
      * Load configuration from the given persistence unit with the specified
      * user properties.
      */
-    public ConfigurationProvider load(PersistenceUnitInfo pinfo, Map m)
-        throws IOException {
-        if (pinfo == null)
+    public ConfigurationProvider load(PersistenceUnitInfo pinfo, Map m) throws IOException {
+        if (pinfo == null) {
             return null;
+        }
         if (!isOpenJPAPersistenceProvider(pinfo, null)) {
             warnUnknownProvider(pinfo);
             return null;
@@ -322,35 +312,38 @@ public class PersistenceProductDerivation
         cp.addProperties(PersistenceUnitInfoImpl.toOpenJPAProperties(pinfo));
         cp.addProperties(m);
         if (pinfo instanceof PersistenceUnitInfoImpl impl) {
-            if (impl.getPersistenceXmlFileUrl() != null)
+            if (impl.getPersistenceXmlFileUrl() != null) {
                 cp.setSource(impl.getPersistenceXmlFileUrl().toString());
+            }
         }
         return cp;
     }
 
     public ConfigurationProvider load(PersistenceConfiguration config, Map props) throws IOException {
-    	ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
-    	// convert config into pinfo
-    	PersistenceUnitInfoImpl pinfo = PersistenceUnitInfoImpl.convert(config);
-    	return load(pinfo, props);
+        ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
+        // convert config into pinfo
+        PersistenceUnitInfoImpl pinfo = PersistenceUnitInfoImpl.convert(config);
+        return load(pinfo, props);
     }
 
     /**
      * Load configuration from the given resource and unit names, which may
      * be null.
      */
-    public ConfigurationProvider load(String rsrc, String name, Map m)
-        throws IOException {
+    public ConfigurationProvider load(String rsrc, String name, Map m) throws IOException {
         boolean explicit = !StringUtil.isEmpty(rsrc);
-        if (!explicit)
+        if (!explicit) {
             rsrc = RSRC_DEFAULT;
+        }
 
         ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
         Boolean ret = load(cp, rsrc, name, m, null, explicit);
-        if (ret != null)
+        if (ret != null) {
             return (ret) ? cp : null;
-        if (explicit)
+        }
+        if (explicit) {
             return null;
+        }
 
         // persistence.xml does not exist; just load map
         PersistenceUnitInfoImpl pinfo = new PersistenceUnitInfoImpl();
@@ -364,27 +357,26 @@ public class PersistenceProductDerivation
     }
 
     @Override
-    public ConfigurationProvider load(String rsrc, String anchor,
-        ClassLoader loader)
-        throws IOException {
-        if (rsrc != null && !rsrc.endsWith(".xml"))
+    public ConfigurationProvider load(String rsrc, String anchor, ClassLoader loader) throws IOException {
+        if (rsrc != null && !rsrc.endsWith(".xml")) {
             return null;
+        }
         ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
-        if (load(cp, rsrc, anchor, null, loader, true) == Boolean.TRUE)
+        if (load(cp, rsrc, anchor, null, loader, true) == Boolean.TRUE) {
             return cp;
+        }
         return null;
     }
 
     @Override
-    public ConfigurationProvider load(File file, String anchor)
-        throws IOException {
-        if (!file.getName().endsWith(".xml"))
+    public ConfigurationProvider load(File file, String anchor) throws IOException {
+        if (!file.getName().endsWith(".xml")) {
             return null;
+        }
 
         ConfigurationParser parser = new ConfigurationParser(null);
         parser.parse(file);
-        return load(findUnit((List<PersistenceUnitInfoImpl>)
-            parser.getResults(), anchor, null), null);
+        return load(findUnit((List<PersistenceUnitInfoImpl>) parser.getResults(), anchor, null), null);
     }
 
     @Override
@@ -407,15 +399,15 @@ public class PersistenceProductDerivation
     private List<String> getUnitNames(ConfigurationParser parser) {
         List<PersistenceUnitInfoImpl> units = parser.getResults();
         List<String> names = new ArrayList<>();
-        for (PersistenceUnitInfoImpl unit : units){
-        	String provider = unit.getPersistenceProviderClassName();
-			// Only add the PU name if the provider it is ours or not specified.
-			if (provider == null || provider.equals(_providerImplName)) {
-				names.add(unit.getPersistenceUnitName());
-			} else {
-				// Should trace something, but logging isn't configured yet.
-				// Swallow.
-			}
+        for (PersistenceUnitInfoImpl unit : units) {
+            String provider = unit.getPersistenceProviderClassName();
+            // Only add the PU name if the provider it is ours or not specified.
+            if (provider == null || provider.equals(_providerImplName)) {
+                names.add(unit.getPersistenceUnitName());
+            } else {
+                // Should trace something, but logging isn't configured yet.
+                // Swallow.
+            }
         }
         return names;
     }
@@ -424,7 +416,7 @@ public class PersistenceProductDerivation
     public List<String> getAnchorsInResource(String resource) throws Exception {
         ConfigurationParser parser = new ConfigurationParser(null);
         try {
-        	List<String> results = new ArrayList<>();
+            List<String> results = new ArrayList<>();
             ClassLoader loader = Thread.currentThread().getContextClassLoader();
             List<URL> urls = getResourceURLs(resource, loader);
             if (urls != null) {
@@ -441,65 +433,69 @@ public class PersistenceProductDerivation
     }
 
     @Override
-    public ConfigurationProvider loadGlobals(ClassLoader loader)
-        throws IOException {
+    public ConfigurationProvider loadGlobals(ClassLoader loader) throws IOException {
         String[] prefixes = ProductDerivations.getConfigurationPrefixes();
         String rsrc = null;
-        for (int i = 0; i < prefixes.length && StringUtil.isEmpty(rsrc); i++)
-           rsrc = System.getProperty(prefixes[i] + ".properties");
+        for (int i = 0; i < prefixes.length && StringUtil.isEmpty(rsrc); i++) {
+            rsrc = System.getProperty(prefixes[i] + ".properties");
+        }
         boolean explicit = !StringUtil.isEmpty(rsrc);
         String anchor = null;
         int idx = (!explicit) ? -1 : rsrc.lastIndexOf('#');
         if (idx != -1) {
             // separate name from <resrouce>#<name> string
-            if (idx < rsrc.length() - 1)
+            if (idx < rsrc.length() - 1) {
                 anchor = rsrc.substring(idx + 1);
+            }
             rsrc = rsrc.substring(0, idx);
         }
-        if (StringUtil.isEmpty(rsrc))
+        if (StringUtil.isEmpty(rsrc)) {
             rsrc = RSRC_GLOBAL;
-        else if (!rsrc.endsWith(".xml"))
+        } else if (!rsrc.endsWith(".xml")) {
             return null;
+        }
 
         ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
-        if (load(cp, rsrc, anchor, null, loader, explicit) == Boolean.TRUE)
+        if (load(cp, rsrc, anchor, null, loader, explicit) == Boolean.TRUE) {
             return cp;
+        }
         return null;
     }
 
     @Override
-    public ConfigurationProvider loadDefaults(ClassLoader loader)
-        throws IOException {
+    public ConfigurationProvider loadDefaults(ClassLoader loader) throws IOException {
         ConfigurationProviderImpl cp = new ConfigurationProviderImpl();
-        if (load(cp, RSRC_DEFAULT, null, null, loader, false) == Boolean.TRUE)
+        if (load(cp, RSRC_DEFAULT, null, null, loader, false) == Boolean.TRUE) {
             return cp;
+        }
         return null;
     }
 
-      /**
-      * This method checks to see if the provided <code>puName</code> was
-      * detected in multiple resources. If a collision is detected, a warning
-      * will be logged and this method will return <code>true</code>.
-      * <p>
-      */
-     public boolean checkPuNameCollisions(Log logger,String puName){
-         PUNameCollision p = _puNameCollisions.get(puName);
-         if (p != null){
-             p.logCollision(logger);
-             return true;
-         }
-         return false;
-     }
+    /**
+     * This method checks to see if the provided <code>puName</code> was
+     * detected in multiple resources. If a collision is detected, a warning
+     * will be logged and this method will return <code>true</code>.
+     * <p>
+     */
+    public boolean checkPuNameCollisions(Log logger, String puName) {
+        PUNameCollision p = _puNameCollisions.get(puName);
+        if (p != null) {
+            p.logCollision(logger);
+            return true;
+        }
+        return false;
+    }
 
-    private static List<URL> getResourceURLs(String rsrc, ClassLoader loader)
-        throws IOException {
+    private static List<URL> getResourceURLs(String rsrc, ClassLoader loader) throws IOException {
         Enumeration<URL> urls = null;
         urls = loader.getResources(rsrc);
         if (!urls.hasMoreElements()) {
-            if (!rsrc.startsWith("META-INF"))
-              urls = loader.getResources("META-INF/" + rsrc);
-            if (!urls.hasMoreElements())
+            if (!rsrc.startsWith("META-INF")) {
+                urls = loader.getResources("META-INF/" + rsrc);
+            }
+            if (!urls.hasMoreElements()) {
                 return null;
+            }
         }
 
         return Collections.list(urls);
@@ -515,9 +511,9 @@ public class PersistenceProductDerivation
      * @return {@link Boolean#TRUE} if the resource was loaded, null if it
      * does not exist, or {@link Boolean#FALSE} if it is not for OpenJPA
      */
-    private Boolean load(ConfigurationProviderImpl cp, String rsrc,
-        String name, Map m, ClassLoader loader, boolean explicit)
-        throws IOException {
+    private Boolean load(
+            ConfigurationProviderImpl cp, String rsrc, String name, Map m, ClassLoader loader, boolean explicit)
+            throws IOException {
         ClassLoader contextLoader = null;
         if (loader == null) {
             contextLoader = Thread.currentThread().getContextClassLoader();
@@ -525,39 +521,47 @@ public class PersistenceProductDerivation
         }
 
         List<URL> urls = getResourceURLs(rsrc, loader);
-        if (urls == null || urls.size() == 0)
+        if (urls == null || urls.isEmpty()) {
             return null;
+        }
 
         ConfigurationParser parser = new ConfigurationParser(m);
         PersistenceUnitInfoImpl pinfo = parseResources(parser, urls, name, loader);
         if (pinfo == null) {
-            if (!explicit)
+            if (!explicit) {
                 return Boolean.FALSE;
-            throw new MissingResourceException(_loc.get("missing-xml-config",
-                rsrc, String.valueOf(name)).getMessage(), getClass().getName(), rsrc);
+            }
+            throw new MissingResourceException(
+                    _loc.get("missing-xml-config", rsrc, String.valueOf(name)).getMessage(),
+                    getClass().getName(),
+                    rsrc);
         } else if (!isOpenJPAPersistenceProvider(pinfo, loader)) {
             if (!explicit) {
                 warnUnknownProvider(pinfo);
                 return Boolean.FALSE;
             }
-            throw new MissingResourceException(_loc.get("unknown-provider",
-                rsrc, name, pinfo.getPersistenceProviderClassName()).
-                getMessage(), getClass().getName(), rsrc);
+            throw new MissingResourceException(
+                    _loc.get("unknown-provider", rsrc, name, pinfo.getPersistenceProviderClassName())
+                            .getMessage(),
+                    getClass().getName(),
+                    rsrc);
         }
 
         // Process jar-file references after confirming OpenJPA is the desired JPA provider.
-        if ( loader != contextLoader && loader instanceof MultiClassLoader multiClassLoader) {
+        if (loader != contextLoader && loader instanceof MultiClassLoader multiClassLoader) {
             // combine the MultiClassLoader and set to the context
             // so that it could be used in the jar validation
-            contextLoader = (contextLoader != null) ? contextLoader : Thread.currentThread().getContextClassLoader();
+            contextLoader = (contextLoader != null)
+                    ? contextLoader
+                    : Thread.currentThread().getContextClassLoader();
             multiClassLoader.addClassLoader(contextLoader);
             Thread.currentThread().setContextClassLoader(multiClassLoader);
         }
         pinfo.processJarFileNames();
 
         if (contextLoader != null) {
-            //restore the context loader
-        	Thread.currentThread().setContextClassLoader(contextLoader);
+            // restore the context loader
+            Thread.currentThread().setContextClassLoader(contextLoader);
         }
 
         cp.addProperties(pinfo.toOpenJPAProperties());
@@ -570,9 +574,8 @@ public class PersistenceProductDerivation
      * PersistenceUnitInfo with the requested name, or an OpenJPA unit if
      * no name given (preferring an unnamed OpenJPA unit to a named one).
      */
-    private PersistenceUnitInfoImpl parseResources(ConfigurationParser parser,
-        List<URL> urls, String name, ClassLoader loader)
-        throws IOException {
+    private PersistenceUnitInfoImpl parseResources(
+            ConfigurationParser parser, List<URL> urls, String name, ClassLoader loader) throws IOException {
         List<PersistenceUnitInfoImpl> pinfos = new ArrayList<>();
         for (URL url : urls) {
             try {
@@ -585,7 +588,8 @@ public class PersistenceProductDerivation
                 if (ioe.getCause() instanceof org.xml.sax.SAXException) {
                     throw ioe;
                 }
-                log(_loc.get("unreadable-persistence-xml", url.toString(), ioe.toString()).getMessage());
+                log(_loc.get("unreadable-persistence-xml", url.toString(), ioe.toString())
+                        .getMessage());
             }
         }
         return findUnit(pinfos, name, loader);
@@ -595,16 +599,17 @@ public class PersistenceProductDerivation
      * Find the unit with the given name, or an OpenJPA unit if no name is
      * given (preferring an unnamed OpenJPA unit to a named one).
      */
-    private PersistenceUnitInfoImpl findUnit(List<PersistenceUnitInfoImpl>
-        pinfos, String name, ClassLoader loader) {
+    private PersistenceUnitInfoImpl findUnit(List<PersistenceUnitInfoImpl> pinfos, String name, ClassLoader loader) {
         PersistenceUnitInfoImpl ojpa = null;
         PersistenceUnitInfoImpl result = null;
         for (PersistenceUnitInfoImpl pinfo : pinfos) {
             // found named unit?
             if (name != null) {
-                if (name.equals(pinfo.getPersistenceUnitName())){
-                    if (result != null){
-                        this.addPuNameCollision(name, result.getPersistenceXmlFileUrl().toString(),
+                if (name.equals(pinfo.getPersistenceUnitName())) {
+                    if (result != null) {
+                        this.addPuNameCollision(
+                                name,
+                                result.getPersistenceXmlFileUrl().toString(),
                                 pinfo.getPersistenceXmlFileUrl().toString());
 
                     } else {
@@ -619,13 +624,15 @@ public class PersistenceProductDerivation
             if (isOpenJPAPersistenceProvider(pinfo, loader)) {
                 // if no name given and found unnamed unit, return it.
                 // otherwise record as default unit unless we find a better match later
-                if (StringUtil.isEmpty(pinfo.getPersistenceUnitName()))
+                if (StringUtil.isEmpty(pinfo.getPersistenceUnitName())) {
                     return pinfo;
-                if (ojpa == null)
+                }
+                if (ojpa == null) {
                     ojpa = pinfo;
+                }
             }
         }
-        if(result!=null){
+        if (result != null) {
             return result;
         }
         return ojpa;
@@ -636,14 +643,18 @@ public class PersistenceProductDerivation
      */
     private static boolean isOpenJPAPersistenceProvider(PersistenceUnitInfo pinfo, ClassLoader loader) {
         String provider = pinfo.getPersistenceProviderClassName();
-        if (StringUtil.isEmpty(provider) || PersistenceProviderImpl.class.getName().equals(provider))
+        if (StringUtil.isEmpty(provider)
+                || PersistenceProviderImpl.class.getName().equals(provider)) {
             return true;
+        }
 
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         try {
-            if (PersistenceProviderImpl.class.isAssignableFrom(Class.forName(provider, false, loader)))
+            if (PersistenceProviderImpl.class.isAssignableFrom(Class.forName(provider, false, loader))) {
                 return true;
+            }
         } catch (Throwable t) {
             log(_loc.get("unloadable-provider", provider, t).getMessage());
             return false;
@@ -656,7 +667,8 @@ public class PersistenceProductDerivation
      * provider.
      */
     private static void warnUnknownProvider(PersistenceUnitInfo pinfo) {
-        log(_loc.get("unrecognized-provider", pinfo.getPersistenceProviderClassName()).getMessage());
+        log(_loc.get("unrecognized-provider", pinfo.getPersistenceProviderClassName())
+                .getMessage());
     }
 
     /**
@@ -669,9 +681,9 @@ public class PersistenceProductDerivation
         // STOP - ALLOW PRINT STATEMENTS
     }
 
-    private void addPuNameCollision(String puName, String file1, String file2){
+    private void addPuNameCollision(String puName, String file1, String file2) {
         PUNameCollision pun = _puNameCollisions.get(puName);
-        if (pun != null){
+        if (pun != null) {
             pun.addCollision(file1, file2);
         } else {
             _puNameCollisions.put(puName, new PUNameCollision(puName, file1, file2));
@@ -681,13 +693,11 @@ public class PersistenceProductDerivation
     /**
      * Custom configuration provider.
      */
-    public static class ConfigurationProviderImpl
-        extends MapConfigurationProvider {
+    public static class ConfigurationProviderImpl extends MapConfigurationProvider {
 
         private String _source;
 
-        public ConfigurationProviderImpl() {
-        }
+        public ConfigurationProviderImpl() {}
 
         public ConfigurationProviderImpl(Map props) {
             super(props);
@@ -711,7 +721,6 @@ public class PersistenceProductDerivation
                     oconf.setSpecification("jpa " + persistenceVersion);
                 }
 
-
                 // we merge several persistence.xml elements into the
                 // MetaDataFactory property implicitly.  if the user has a
                 // global openjpa.xml with this property set, its value will
@@ -721,8 +730,9 @@ public class PersistenceProductDerivation
                 if (!StringUtil.isEmpty(orig)) {
                     String key = ProductDerivations.getConfigurationKey("MetaDataFactory", getProperties());
                     Object override = getProperties().get(key);
-                    if (override instanceof String)
+                    if (override instanceof String) {
                         addProperty(key, Configurations.combinePlugins(orig, (String) override));
+                    }
                 }
             }
             super.setInto(conf, null);
@@ -734,7 +744,8 @@ public class PersistenceProductDerivation
                 String sharedDataCacheMode = oconf.getDataCacheMode();
 
                 if (DataCacheMode.NONE.toString().equals(sharedDataCacheMode)
-                        && dataCache != null && !"false".equals(dataCache)) {
+                        && dataCache != null
+                        && !"false".equals(dataCache)) {
                     Log log = conf.getConfigurationLog();
                     if (log.isWarnEnabled()) {
                         log.warn(_loc.get("shared-cache-mode-take-precedence", dataCache));
@@ -743,7 +754,7 @@ public class PersistenceProductDerivation
 
                 if ((dataCache == null || "false".equals(dataCache))
                         && !DataCacheMode.NONE.toString().equals(sharedDataCacheMode)
-                        && !DataCacheMode.UNSPECIFIED.toString().equals(sharedDataCacheMode)){
+                        && !DataCacheMode.UNSPECIFIED.toString().equals(sharedDataCacheMode)) {
                     oconf.setDataCache("true");
                 }
 
@@ -765,7 +776,7 @@ public class PersistenceProductDerivation
                 for (String propKey : _invalidPersistenceProperties) {
                     Object propValue = props.get(propKey);
                     if (propValue != null) {
-                        log.warn(_loc.get("invalid-persistence-property", new Object[] { propKey, propValue }));
+                        log.warn(_loc.get("invalid-persistence-property", new Object[] {propKey, propValue}));
                     }
                 }
             }
@@ -780,8 +791,7 @@ public class PersistenceProductDerivation
      * SAX handler capable of parsing an JPA persistence.xml file.
      * Package-protected for testing.
      */
-    public static class ConfigurationParser
-        extends XMLMetaDataParser {
+    public static class ConfigurationParser extends XMLMetaDataParser {
 
         private static final String PERSISTENCE_XSD_2_0 = "persistence_2_0.xsd";
         private static final String PERSISTENCE_XSD_2_1 = "persistence_2_1.xsd";
@@ -789,8 +799,7 @@ public class PersistenceProductDerivation
         private static final String PERSISTENCE_XSD_3_0 = "persistence_3_0.xsd";
         private static final String PERSISTENCE_XSD_3_2 = "persistence_3_2.xsd";
 
-        private static final Localizer _loc = Localizer.forPackage
-            (ConfigurationParser.class);
+        private static final Localizer _loc = Localizer.forPackage(ConfigurationParser.class);
 
         private final Map _map;
         private PersistenceUnitInfoImpl _info = null;
@@ -809,8 +818,7 @@ public class PersistenceProductDerivation
         }
 
         @Override
-        public void parse(URL url)
-            throws IOException {
+        public void parse(URL url) throws IOException {
             _source = url;
 
             // peek at the doc to determine the version
@@ -820,8 +828,7 @@ public class PersistenceProductDerivation
                 _persistenceVersion = vp.getVersion();
                 _schemaLocation = vp.getSchemaLocation();
             } catch (Throwable t) {
-                    log(_loc.get("version-check-error",
-                        _source.toString()).toString());
+                log(_loc.get("version-check-error", _source.toString()).toString());
             }
             super.parse(url);
         }
@@ -854,16 +861,13 @@ public class PersistenceProductDerivation
             if (XMLVersionParser.VERSION_2_0.equals(_persistenceVersion)
                     || (_schemaLocation != null && _schemaLocation.indexOf(PERSISTENCE_XSD_2_0) != -1)) {
                 persistencexsd = "persistence_2_0.xsd.rsrc";
-            }
-            else if (XMLVersionParser.VERSION_2_1.equals(_persistenceVersion)
+            } else if (XMLVersionParser.VERSION_2_1.equals(_persistenceVersion)
                     || (_schemaLocation != null && _schemaLocation.indexOf(PERSISTENCE_XSD_2_1) != -1)) {
                 persistencexsd = "persistence_2_1.xsd.rsrc";
-            }
-            else if (XMLVersionParser.VERSION_2_2.equals(_persistenceVersion)
+            } else if (XMLVersionParser.VERSION_2_2.equals(_persistenceVersion)
                     || (_schemaLocation != null && _schemaLocation.indexOf(PERSISTENCE_XSD_2_2) != -1)) {
                 persistencexsd = "persistence_2_2.xsd.rsrc";
-            }
-            else if (XMLVersionParser.VERSION_3_0.equals(_persistenceVersion)
+            } else if (XMLVersionParser.VERSION_3_0.equals(_persistenceVersion)
                     || (_schemaLocation != null && _schemaLocation.indexOf(PERSISTENCE_XSD_3_0) != -1)) {
                 persistencexsd = "persistence_3_0.xsd.rsrc";
             }
@@ -892,8 +896,7 @@ public class PersistenceProductDerivation
          * (xsd:any ##other) and are not read.
          */
         @Override
-        public void startElement(String uri, String name, String qName,
-            Attributes attrs) throws SAXException {
+        public void startElement(String uri, String name, String qName, Attributes attrs) throws SAXException {
             if (currentDepth() == -1) {
                 _namespace = uri;
                 _otherNamespace = false;
@@ -904,28 +907,28 @@ public class PersistenceProductDerivation
         }
 
         @Override
-        protected boolean startElement(String name, Attributes attrs)
-            throws SAXException {
+        protected boolean startElement(String name, Attributes attrs) throws SAXException {
             if (_otherNamespace) {
                 return false;
             }
-            if (currentDepth() == 1)
+            if (currentDepth() == 1) {
                 startPersistenceUnit(attrs);
-            else if (currentDepth() == 3 && "property".equals(name))
+            } else if (currentDepth() == 3 && "property".equals(name)) {
                 _info.setProperty(attrs.getValue("name"), attrs.getValue("value"));
+            }
             return true;
         }
 
         @Override
-        protected void endElement(String name)
-            throws SAXException {
+        protected void endElement(String name) throws SAXException {
             if (currentDepth() == 1) {
                 endPersistenceUnit();
                 _info.fromUserProperties(_map);
                 addResult(_info);
             }
-            if (currentDepth() != 2)
+            if (currentDepth() != 2) {
                 return;
+            }
 
             switch (name.charAt(0)) {
                 // cases 'name' and 'transaction-type' are handled in
@@ -938,9 +941,9 @@ public class PersistenceProductDerivation
                     setExcludeUnlistedClasses(currentText());
                     break;
                 case 'j':
-                    if ("jta-data-source".equals(name))
+                    if ("jta-data-source".equals(name)) {
                         _info.setJtaDataSourceName(currentText());
-                    else { // jar-file
+                    } else { // jar-file
                         try {
                             _info.addJarFileName(currentText());
                         } catch (IllegalArgumentException iae) {
@@ -955,20 +958,21 @@ public class PersistenceProductDerivation
                     _info.setNonJtaDataSourceName(currentText());
                     break;
                 case 'p':
-                    if ("provider".equals(name))
+                    if ("provider".equals(name)) {
                         _info.setPersistenceProviderClassName(currentText());
+                    }
                     break;
                 case 'q':
-                	if (("qualifier").equals(name)) {
-                		_info.addQualifierAnnotationNames(currentText());
-                	}
-                	break;
-                case 's' :
-                	if ("shared-cache-mode".equals(name)) {
-                		_info.setSharedCacheMode(JPAProperties.getEnumValue(SharedCacheMode.class, currentText()));
-                	} else if ("scope".equals(name)) {
-                		_info.setScopeAnnotationName(currentText());
-                	}
+                    if (("qualifier").equals(name)) {
+                        _info.addQualifierAnnotationNames(currentText());
+                    }
+                    break;
+                case 's':
+                    if ("shared-cache-mode".equals(name)) {
+                        _info.setSharedCacheMode(JPAProperties.getEnumValue(SharedCacheMode.class, currentText()));
+                    } else if ("scope".equals(name)) {
+                        _info.setScopeAnnotationName(currentText());
+                    }
                     break;
                 case 'v': // validation-mode
                     _info.setValidationMode(JPAProperties.getEnumValue(ValidationMode.class, currentText()));
@@ -997,8 +1001,7 @@ public class PersistenceProductDerivation
         /**
          * Parse persistence-unit element.
          */
-        private void startPersistenceUnit(Attributes attrs)
-            throws SAXException {
+        private void startPersistenceUnit(Attributes attrs) throws SAXException {
             _excludeUnlistedSet = false;
             _info = new PersistenceUnitInfoImpl();
             _info.setPersistenceUnitName(attrs.getValue("name"));
@@ -1007,13 +1010,15 @@ public class PersistenceProductDerivation
             // we only parse this ourselves outside a container, so default
             // transaction type to local
             String val = attrs.getValue("transaction-type");
-            if (val == null)
+            if (val == null) {
                 _info.setTransactionType(PersistenceUnitTransactionType.RESOURCE_LOCAL);
-            else
+            } else {
                 _info.setTransactionType(Enum.valueOf(PersistenceUnitTransactionType.class, val));
+            }
 
-            if (_source != null)
+            if (_source != null) {
                 _info.setPersistenceXmlFileUrl(_source);
+            }
         }
 
         private void endPersistenceUnit() {
@@ -1026,11 +1031,12 @@ public class PersistenceProductDerivation
             if (_info.getPersistenceXMLSchemaVersion() != null) {
                 try {
                     return new BigDecimal(_info.getPersistenceXMLSchemaVersion());
-                }
-                catch (Throwable t) {
-                    log(_loc.get("invalid-version-attribute",
-                        _info.getPersistenceXMLSchemaVersion(),
-                        VERSION_1_0.toString()).toString());
+                } catch (Throwable t) {
+                    log(_loc.get(
+                                    "invalid-version-attribute",
+                                    _info.getPersistenceXMLSchemaVersion(),
+                                    VERSION_1_0.toString())
+                            .toString());
                 }
             }
             // OpenJPA supports persistence files without a version attribute.
@@ -1041,12 +1047,11 @@ public class PersistenceProductDerivation
         }
     }
 
-
     /**
      * This private class is used to hold onto information regarding
      * PersistentUnit name collisions.
      */
-    private static class PUNameCollision{
+    private static class PUNameCollision {
         private final String _puName;
         private final Set<String> _resources;
 
@@ -1055,20 +1060,20 @@ public class PersistenceProductDerivation
             _resources.add(file1);
             _resources.add(file2);
 
-            _puName=puName;
+            _puName = puName;
         }
 
-        void logCollision(Log logger){
-            if(logger.isWarnEnabled()){
-                logger.warn(_loc.getFatal("dup-pu", new Object[]{_puName,_resources.toString(),
-                    _resources.iterator().next()}));
+        void logCollision(Log logger) {
+            if (logger.isWarnEnabled()) {
+                logger.warn(_loc.getFatal("dup-pu", new Object[] {
+                    _puName, _resources.toString(), _resources.iterator().next()
+                }));
             }
         }
 
-        void addCollision(String file1, String file2){
+        void addCollision(String file1, String file2) {
             _resources.add(file1);
             _resources.add(file2);
         }
-
     }
 }

@@ -34,11 +34,11 @@ public class Embed_Coll_Embed {
     protected int intVal3;
 
     @ElementCollection // use default table name
-    //@CollectionTable(name="TableA")
+    // @CollectionTable(name="TableA")
     @AttributeOverrides({
-        @AttributeOverride(name="intVal1", column=@Column(name="A1")),
-        @AttributeOverride(name="intVal2", column=@Column(name="A2")),
-        @AttributeOverride(name="intVal3", column=@Column(name="A3"))
+        @AttributeOverride(name = "intVal1", column = @Column(name = "A1")),
+        @AttributeOverride(name = "intVal2", column = @Column(name = "A2")),
+        @AttributeOverride(name = "intVal3", column = @Column(name = "A3"))
     })
     protected List<Embed> embeds = new ArrayList<>();
 

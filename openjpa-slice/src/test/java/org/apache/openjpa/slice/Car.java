@@ -50,7 +50,7 @@ public class Car {
         this.model = model;
     }
 
-    @ManyToOne(fetch=FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     public Manufacturer getMaker() {
         return maker;
     }

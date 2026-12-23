@@ -27,10 +27,8 @@ import java.util.List;
 import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.persistence.inheritance.entities.EntityMapping;
-import org.apache.openjpa.persistence.inheritance.entities.EntityMapping.
-    InheritanceEntityMapping;
-import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.
-    RootEntity;
+import org.apache.openjpa.persistence.inheritance.entities.EntityMapping.InheritanceEntityMapping;
+import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.RootEntity;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,8 +41,7 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
          * All entities used by this test are defined in the enumeration
          * EntityMapping.InheritanceEntityMapping.
          */
-        EntityMapping.InheritanceEntityMapping[] entityClassEnums =
-            EntityMapping.InheritanceEntityMapping.values();
+        EntityMapping.InheritanceEntityMapping[] entityClassEnums = EntityMapping.InheritanceEntityMapping.values();
 
         Class[] entityClassTypes = new Class[entityClassEnums.length];
         int idx = 0;
@@ -57,13 +54,12 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
     }
 
     private InheritanceEntityMapping[][] allEntityGroups = {
-            EntityMapping.PIdJTIDMSC,
-            EntityMapping.PIdJTCDMSC,
-            EntityMapping.PIdJTSDMSC,
-
-            EntityMapping.PIdSTIDMSC,
-            EntityMapping.PIdSTCDMSC,
-            EntityMapping.PIdSTSDMSC
+        EntityMapping.PIdJTIDMSC,
+        EntityMapping.PIdJTCDMSC,
+        EntityMapping.PIdJTSDMSC,
+        EntityMapping.PIdSTIDMSC,
+        EntityMapping.PIdSTCDMSC,
+        EntityMapping.PIdSTSDMSC
     };
 
     /**
@@ -76,13 +72,12 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
     void persistableWithEntitiesInL1Cache() {
         EntityManager em = emf.createEntityManager();
 
-        for (InheritanceEntityMapping[] tEntities : allEntityGroups ) {
+        for (InheritanceEntityMapping[] tEntities : allEntityGroups) {
             int idx = 0;
 
             try {
                 for (InheritanceEntityMapping tEntity : tEntities) {
-                    RootEntity entity = (RootEntity)
-                        EntityMapping.createEntityObjectInstance(tEntity);
+                    RootEntity entity = (RootEntity) EntityMapping.createEntityObjectInstance(tEntity);
                     entity.updateId(idx++);
                     entity.setRootEntityData("Root " + (idx - 1));
 
@@ -94,21 +89,19 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
                 fail("Test failed with Exception\n" + e);
             }
 
-            List<RootEntity> resultList = (List<RootEntity>) em.createQuery(
-                    "SELECT e FROM " + tEntities[0].getEntityName() +
-                    " e ORDER BY e.id").getResultList();
+            List<RootEntity> resultList = (List<RootEntity>)
+                    em.createQuery("SELECT e FROM " + tEntities[0].getEntityName() + " e ORDER BY e.id")
+                            .getResultList();
             assertEquals(tEntities.length, resultList.size());
 
             idx = 0;
             for (Object obj : resultList) {
                 RootEntity entity = (RootEntity) obj;
                 Class<? extends RootEntity> actualType = entity.getClass();
-                Class<? extends RootEntity> expectedType =
-                    tEntities[idx].getEntityClass();
+                Class<? extends RootEntity> expectedType = tEntities[idx].getEntityClass();
 
                 assertEquals(
-                        expectedType, actualType, "Assert Entity " + (idx + 1) + "is entity of type " +
-                        expectedType);
+                        expectedType, actualType, "Assert Entity " + (idx + 1) + "is entity of type " + expectedType);
 
                 idx++;
             }
@@ -127,13 +120,12 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
     void persistableWithEntitiesClearedFromL1Cache() {
         EntityManager em = emf.createEntityManager();
 
-        for (InheritanceEntityMapping[] tEntities : allEntityGroups ) {
+        for (InheritanceEntityMapping[] tEntities : allEntityGroups) {
             int idx = 0;
 
             try {
                 for (InheritanceEntityMapping tEntity : tEntities) {
-                    RootEntity entity = (RootEntity)
-                        EntityMapping.createEntityObjectInstance(tEntity);
+                    RootEntity entity = (RootEntity) EntityMapping.createEntityObjectInstance(tEntity);
                     entity.updateId(idx++);
                     entity.setRootEntityData("Root " + (idx - 1));
 
@@ -146,21 +138,19 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
                 fail("Test failed with Exception\n" + e);
             }
 
-            List<RootEntity>  resultList = (List<RootEntity>) em.createQuery(
-                    "SELECT e FROM " + tEntities[0].getEntityName() +
-                    " e ORDER BY e.id").getResultList();
+            List<RootEntity> resultList = (List<RootEntity>)
+                    em.createQuery("SELECT e FROM " + tEntities[0].getEntityName() + " e ORDER BY e.id")
+                            .getResultList();
             assertEquals(tEntities.length, resultList.size());
 
             idx = 0;
             for (Object obj : resultList) {
                 RootEntity entity = (RootEntity) obj;
                 Class<? extends RootEntity> actualType = entity.getClass();
-                Class<? extends RootEntity> expectedType =
-                    tEntities[idx].getEntityClass();
+                Class<? extends RootEntity> expectedType = tEntities[idx].getEntityClass();
 
                 assertEquals(
-                        expectedType, actualType, "Assert Entity " + (idx + 1) + "is entity of type " +
-                        expectedType);
+                        expectedType, actualType, "Assert Entity " + (idx + 1) + "is entity of type " + expectedType);
 
                 idx++;
             }
@@ -168,8 +158,6 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
 
         em.close();
     }
-
-
 
     /*
      * The following tests exercise the following scenario:
@@ -185,33 +173,25 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
      */
 
     private boolean[][] queryLogic001AcceptenceMapping = new boolean[][] {
-            // RootEntity
-            new boolean[] { true, true, true, true, true, true, true, true,
-                    true },
-            // Leaf A
-            new boolean[] { false, true, false, false, false, false, false,
-                    false, false },
-            // EntityB
-            new boolean[] { false, false, true, true, true, false, false,
-                    false, false },
-            // Leaf B1
-            new boolean[] { false, false, false, true, false, false, false,
-                    false, false },
-            // Leaf B2
-            new boolean[] { false, false, false, false, true, false, false,
-                    false, false },
-            // Leaf C
-            new boolean[] { false, false, false, false, false, true, false,
-                    false, false },
-            // Entity D
-            new boolean[] { false, false, false, false, false, false, true,
-                    true, true },
-            // Leaf D1
-            new boolean[] { false, false, false, false, false, false, false,
-                    true, false },
-            // Leaf D2
-            new boolean[] { false, false, false, false, false, false, false,
-                    false, true } };
+        // RootEntity
+        new boolean[] {true, true, true, true, true, true, true, true, true},
+        // Leaf A
+        new boolean[] {false, true, false, false, false, false, false, false, false},
+        // EntityB
+        new boolean[] {false, false, true, true, true, false, false, false, false},
+        // Leaf B1
+        new boolean[] {false, false, false, true, false, false, false, false, false},
+        // Leaf B2
+        new boolean[] {false, false, false, false, true, false, false, false, false},
+        // Leaf C
+        new boolean[] {false, false, false, false, false, true, false, false, false},
+        // Entity D
+        new boolean[] {false, false, false, false, false, false, true, true, true},
+        // Leaf D1
+        new boolean[] {false, false, false, false, false, false, false, true, false},
+        // Leaf D2
+        new boolean[] {false, false, false, false, false, false, false, false, true}
+    };
 
     @SuppressWarnings("unchecked")
     private void query001TestLogic(boolean clearL1Cache) {
@@ -219,13 +199,12 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
 
         boolean[][] acceptenceMapping = queryLogic001AcceptenceMapping;
 
-        for (InheritanceEntityMapping[] tEntities : allEntityGroups ) {
+        for (InheritanceEntityMapping[] tEntities : allEntityGroups) {
             // Populate Database
             int idx = 0;
             try {
                 for (InheritanceEntityMapping tEntity : tEntities) {
-                    RootEntity entity = (RootEntity)
-                        EntityMapping.createEntityObjectInstance(tEntity);
+                    RootEntity entity = (RootEntity) EntityMapping.createEntityObjectInstance(tEntity);
                     entity.updateId(idx++);
                     entity.setRootEntityData("Root " + (idx - 1));
 
@@ -233,8 +212,9 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
                     em.persist(entity);
                     em.getTransaction().commit();
 
-                    if (clearL1Cache)
+                    if (clearL1Cache) {
                         em.clear();
+                    }
                 }
             } catch (Exception e) {
                 fail("Test failed with Exception\n" + e);
@@ -245,24 +225,25 @@ class TestInheritanceWithMSCID extends SingleEMFTestCase {
             for (boolean[] acceptenceMap : acceptenceMapping) {
                 int expectedQueryResultListSize = 0;
                 for (boolean acceptence : acceptenceMap) {
-                    if (acceptence)
+                    if (acceptence) {
                         expectedQueryResultListSize++;
+                    }
                 }
-                String queryStr = "SELECT e FROM " +
-                    tEntities[idx].getEntityName() + " e";
-                List<RootEntity> resultList = (List<RootEntity>)
-                    em.createQuery(queryStr).getResultList();
+                String queryStr = "SELECT e FROM " + tEntities[idx].getEntityName() + " e";
+                List<RootEntity> resultList =
+                        (List<RootEntity>) em.createQuery(queryStr).getResultList();
 
                 assertEquals(
                         expectedQueryResultListSize,
                         resultList.size(),
-                        "Assert the following query creates a result list " +
-                        "with " + expectedQueryResultListSize + " entities: " +
-                        "\"" + queryStr + "\".  ");
+                        "Assert the following query creates a result list " + "with "
+                                + expectedQueryResultListSize + " entities: " + "\""
+                                + queryStr + "\".  ");
                 idx++;
 
-                if (clearL1Cache)
+                if (clearL1Cache) {
                     em.clear();
+                }
             }
         }
 

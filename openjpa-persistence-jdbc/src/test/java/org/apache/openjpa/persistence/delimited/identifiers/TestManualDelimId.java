@@ -25,9 +25,9 @@ import java.util.List;
 
 import jakarta.persistence.Query;
 
+import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
-import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.AfterEach;
@@ -48,9 +48,7 @@ public class TestManualDelimId extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.EntityF.class,
-            DROP_TABLES);
+        super.setUp(org.apache.openjpa.persistence.delimited.identifiers.EntityF.class, DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -89,7 +87,6 @@ public class TestManualDelimId extends SQLListenerTestCase {
         em.getTransaction().commit();
 
         runQueries();
-
     }
 
     // Run a second time to re-create a situation that initially caused a problem when running this
@@ -113,31 +110,23 @@ public class TestManualDelimId extends SQLListenerTestCase {
     }
 
     private void queryOnEntityOnly() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryOnColumnValue() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f " +
-            "WHERE f.name = 'fName'";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f " + "WHERE f.name = 'fName'";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryCollection() {
-        String query =
-            "SELECT DISTINCT f " +
-            "FROM EntityF f, IN(f.collectionDelimSet) s " +
-            "WHERE s = 'aaa'";
+        String query = "SELECT DISTINCT f " + "FROM EntityF f, IN(f.collectionDelimSet) s " + "WHERE s = 'aaa'";
         Query q = em.createQuery(query);
-        List<EntityF> results = (List<EntityF>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityF> results = (List<EntityF>) q.getResultList();
+        assertEquals(1, results.size());
     }
 }

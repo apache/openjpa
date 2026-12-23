@@ -32,16 +32,15 @@ public class ReportingSQLException extends SQLException {
     private static final long serialVersionUID = 1L;
     private final transient Statement _stmnt;
     private final SQLException _sqle;
-    private final String       _sql;
+    private final String _sql;
     // When batching is used, and an object/row in the batch causes an
     // exception, this variable will hold the index of the first failing object.
-    private int indexOfFirstFailedObject=-1;
+    private int indexOfFirstFailedObject = -1;
 
     /**
      * Supply original exception and non-null Statement and/or SQL string.
      */
-    public ReportingSQLException(SQLException sqle, Statement stmnt,
-        String sql) {
+    public ReportingSQLException(SQLException sqle, Statement stmnt, String sql) {
         super(getExceptionMessage(sqle, stmnt, sql));
         this._sqle = sqle;
         this._stmnt = stmnt;
@@ -79,32 +78,29 @@ public class ReportingSQLException extends SQLException {
         return _stmnt;
     }
 
-    public int getIndexOfFirstFailedObject(){
+    public int getIndexOfFirstFailedObject() {
         return indexOfFirstFailedObject;
     }
 
-    public void setIndexOfFirstFailedObject(int index){
-        indexOfFirstFailedObject=index;
+    public void setIndexOfFirstFailedObject(int index) {
+        indexOfFirstFailedObject = index;
     }
 
-    private static String getExceptionMessage(SQLException sqle,
-        Statement stmnt, String sql) {
+    private static String getExceptionMessage(SQLException sqle, Statement stmnt, String sql) {
         try {
-            if (stmnt != null)
+            if (stmnt != null) {
                 return sqle.getMessage() + " {" + stmnt + "} "
-                    + "[code=" + sqle.getErrorCode() + ", state="
-                    + sqle.getSQLState() + "]";
-            else if (sql != null)
+                        + "[code=" + sqle.getErrorCode() + ", state="
+                        + sqle.getSQLState() + "]";
+            } else if (sql != null) {
                 return sqle.getMessage() + " {" + sql + "} "
-                    + "[code=" + sqle.getErrorCode() + ", state="
-                    + sqle.getSQLState() + "]";
-            else
-                return sqle.getMessage() + " "
-                    + "[code=" + sqle.getErrorCode() + ", state="
-                    + sqle.getSQLState() + "]";
+                        + "[code=" + sqle.getErrorCode() + ", state="
+                        + sqle.getSQLState() + "]";
+            } else {
+                return sqle.getMessage() + " " + "[code=" + sqle.getErrorCode() + ", state=" + sqle.getSQLState() + "]";
+            }
         } catch (Throwable t) {
             return sqle.getMessage();
         }
     }
 }
-

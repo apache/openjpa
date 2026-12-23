@@ -25,6 +25,4 @@ import jakarta.persistence.MappedSuperclass;
  * org.apache.openjpa.persistence.inheritance.entity.SharedName1}
  */
 @MappedSuperclass
-public class SharedName1 {
-
-}
+public class SharedName1 {}

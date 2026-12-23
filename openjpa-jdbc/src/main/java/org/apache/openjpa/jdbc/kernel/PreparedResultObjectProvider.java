@@ -40,9 +40,8 @@ public class PreparedResultObjectProvider extends InstanceResultObjectProvider {
      * @param fetch the fetch configuration, or null for the default
      * @param res the result of the given select
      */
-    public PreparedResultObjectProvider(SelectExecutor sel,
-        ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res) {
+    public PreparedResultObjectProvider(
+            SelectExecutor sel, ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
         super(sel, mapping, store, fetch);
         _res = res;
     }

@@ -38,18 +38,20 @@ public class IdentityGenerationType {
     private String someData;
 
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long getOrderId() {
         return orderId;
     }
+
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
+
     public String getSomeData() {
         return someData;
     }
+
     public void setSomeData(String someData) {
         this.someData = someData;
     }
 }
-

@@ -108,13 +108,14 @@ public interface FetchPlan {
     /**
      * @deprecated use {@link #getQueryResultCacheEnabled()} instead.
      */
-    @Deprecated boolean getQueryResultCache();
+    @Deprecated
+    boolean getQueryResultCache();
 
     /**
      * @deprecated use {@link #setQueryResultCacheEnabled} instead.
      */
-    @Deprecated FetchPlan setQueryResultCache(boolean cache);
-
+    @Deprecated
+    FetchPlan setQueryResultCache(boolean cache);
 
     /**
      * Returns the names of the fetch groups that this component will use
@@ -323,7 +324,8 @@ public interface FetchPlan {
      * method pierces the published-API boundary, as does the SPI cast.
      */
     @Deprecated
-    @Reflectable(false) org.apache.openjpa.kernel.FetchConfiguration getDelegate();
+    @Reflectable(false)
+    org.apache.openjpa.kernel.FetchConfiguration getDelegate();
 
     /**
      * Affirms if extended path lookup feature is active.

@@ -26,7 +26,6 @@ import java.util.MissingResourceException;
 
 import org.apache.openjpa.lib.util.Localizer.Message;
 import org.apache.openjpa.lib.util.testlocalizer.LocalizerTestHelper;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -49,8 +48,8 @@ public class TestLocalizer {
      */
     @Test
     void forClass() {
-        assertEqualsMSg(Locale.getDefault().equals(Locale.GERMANY)
-            ? "value1_de" : "value1", _locals.get("test.local1"));
+        assertEqualsMSg(
+                Locale.getDefault().equals(Locale.GERMANY) ? "value1_de" : "value1", _locals.get("test.local1"));
     }
 
     /**
@@ -58,8 +57,7 @@ public class TestLocalizer {
      */
     @Test
     void forLocale() {
-        Localizer locl = Localizer.forPackage(LocalizerTestHelper.class,
-            Locale.GERMANY);
+        Localizer locl = Localizer.forPackage(LocalizerTestHelper.class, Locale.GERMANY);
         assertEqualsMSg("value1_de", locl.get("test.local1"));
     }
 
@@ -68,10 +66,8 @@ public class TestLocalizer {
      */
     @Test
     void fallbackLocale() {
-        Localizer locl = Localizer.forPackage(LocalizerTestHelper.class,
-            Locale.FRANCE);
-        assertEqualsMSg(Locale.getDefault().equals(Locale.GERMANY)
-            ? "value1_de" : "value1", locl.get("test.local1"));
+        Localizer locl = Localizer.forPackage(LocalizerTestHelper.class, Locale.FRANCE);
+        assertEqualsMSg(Locale.getDefault().equals(Locale.GERMANY) ? "value1_de" : "value1", locl.get("test.local1"));
     }
 
     /**
@@ -91,12 +87,10 @@ public class TestLocalizer {
     void messageFormat() {
         String suffix = Locale.getDefault().equals(Locale.GERMANY) ? "_de" : "";
 
-        assertEqualsMSg("value2" + suffix + " x sep y", _locals.get("test.local2",
-            new String[]{ "x", "y" }));
+        assertEqualsMSg("value2" + suffix + " x sep y", _locals.get("test.local2", new String[] {"x", "y"}));
 
         // test that it treates single objects as single-element arrays
-        assertEqualsMSg("value2" + suffix + " x sep {1}",
-            _locals.get("test.local2", "x"));
+        assertEqualsMSg("value2" + suffix + " x sep {1}", _locals.get("test.local2", "x"));
     }
 
     /**
@@ -132,5 +126,4 @@ public class TestLocalizer {
     public static void assertEqualsMSg(String s, Message m) {
         assertEquals(s, m.getMessage());
     }
-
 }

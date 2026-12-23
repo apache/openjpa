@@ -22,17 +22,19 @@ import java.sql.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+
 @Entity
 public class ESQLDateID {
     @Id
-    private Date  id;
+    private Date id;
+
     private String name;
 
     public ESQLDateID() {}
 
     public ESQLDateID(Date id) {
         this.id = id;
-        this.name = "SQLDateID "+id;
+        this.name = "SQLDateID " + id;
     }
 
     public Date getId() {

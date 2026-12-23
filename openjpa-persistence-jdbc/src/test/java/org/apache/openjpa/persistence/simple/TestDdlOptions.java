@@ -45,9 +45,8 @@ class TestDdlOptions extends SingleEMFTestCase {
 
     @Test
     void columnOptionsInMetadata() {
-        ClassMapping mapping = (ClassMapping) emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData(OptionsEntity.class, null, true);
+        ClassMapping mapping = (ClassMapping)
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(OptionsEntity.class, null, true);
         assertNotNull(mapping);
 
         FieldMapping nameMapping = mapping.getFieldMapping("name");
@@ -58,11 +57,9 @@ class TestDdlOptions extends SingleEMFTestCase {
 
     @Test
     void columnOptionsInDdl() {
-        ClassMapping mapping = (ClassMapping) emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData(OptionsEntity.class, null, true);
-        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance();
+        ClassMapping mapping = (ClassMapping)
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(OptionsEntity.class, null, true);
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
 
         org.apache.openjpa.jdbc.schema.Table table = mapping.getTable();
         String[] ddl = dict.getCreateTableSQL(table);
@@ -70,8 +67,7 @@ class TestDdlOptions extends SingleEMFTestCase {
         assertEquals(1, ddl.length);
 
         // The column DDL should contain the options string
-        assertTrue(ddl[0].contains("CHECK (name IS NOT NULL)"),
-            "DDL should contain column options: " + ddl[0]);
+        assertTrue(ddl[0].contains("CHECK (name IS NOT NULL)"), "DDL should contain column options: " + ddl[0]);
     }
 
     @Test

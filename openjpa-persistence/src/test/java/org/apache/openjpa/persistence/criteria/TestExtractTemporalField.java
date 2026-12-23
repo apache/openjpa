@@ -89,16 +89,19 @@ class TestExtractTemporalField {
 
     @Test
     void unsupportedFieldIsRejected() {
-        assertThrows(IllegalArgumentException.class,
-            () -> extract(new TemporalField<Integer, LocalDate>() { }, LocalDate.class));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> extract(new TemporalField<Integer, LocalDate>() {}, LocalDate.class));
     }
 
-    private <N, T extends Temporal> void assertExtracts(DateTimeExtractField expected,
-            TemporalField<N, T> field, Class<T> temporalType) {
+    private <N, T extends Temporal> void assertExtracts(
+            DateTimeExtractField expected, TemporalField<N, T> field, Class<T> temporalType) {
         Expression<N> e = extract(field, temporalType);
         assertSame(expected, ((Expressions.ExtractField<N>) e).getField(), field.toString());
-        assertEquals(expected == DateTimeExtractField.SECOND ? Double.class : Integer.class,
-            e.getJavaType(), field.toString());
+        assertEquals(
+                expected == DateTimeExtractField.SECOND ? Double.class : Integer.class,
+                e.getJavaType(),
+                field.toString());
     }
 
     private <N, T extends Temporal> Expression<N> extract(TemporalField<N, T> field, Class<T> temporalType) {

@@ -45,8 +45,7 @@ public class BulkRangeLine {
     @Column(name = "QUANTITY")
     private int quantity;
 
-    public BulkRangeLine() {
-    }
+    public BulkRangeLine() {}
 
     public BulkRangeLine(long id, BulkRangeOrder order, int quantity) {
         this.id = id;

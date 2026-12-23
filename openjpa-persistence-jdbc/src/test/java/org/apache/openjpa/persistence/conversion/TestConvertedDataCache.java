@@ -54,10 +54,14 @@ class TestConvertedDataCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(ConvertedListEntity.class, ConvertedCacheEntity.class,
-            DROP_TABLES,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        setUp(
+                ConvertedListEntity.class,
+                ConvertedCacheEntity.class,
+                DROP_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             ConvertedListEntity e = new ConvertedListEntity();
@@ -73,8 +77,7 @@ class TestConvertedDataCache extends SingleEMFTestCase {
             c.getElements().add(new Item("first"));
             c.getElements().add(new Item("second"));
             c.setLabel(new Label("label"));
-            c.setBytes(new Buffer(
-                "bytes".getBytes(StandardCharsets.UTF_8), null));
+            c.setBytes(new Buffer("bytes".getBytes(StandardCharsets.UTF_8), null));
             c.setDate(new Buffer(null, new Date(TIME)));
             em.persist(c);
             em.getTransaction().commit();
@@ -94,8 +97,7 @@ class TestConvertedDataCache extends SingleEMFTestCase {
     void anElementChangedInPlaceDoesNotReachOtherContexts() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.find(ConvertedListEntity.class, 1L).getItems().get(0)
-                .setName("changed");
+            em.find(ConvertedListEntity.class, 1L).getItems().get(0).setName("changed");
             em.getTransaction().rollback();
         }
         try (EntityManager em = emf.createEntityManager()) {
@@ -110,13 +112,11 @@ class TestConvertedDataCache extends SingleEMFTestCase {
     void anElementConvertedOnItsOwnDoesNotReachOtherContexts() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.find(ConvertedCacheEntity.class, 1L).getElements().get(0)
-                .setName("changed");
+            em.find(ConvertedCacheEntity.class, 1L).getElements().get(0).setName("changed");
             em.getTransaction().rollback();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            ConvertedCacheEntity found =
-                em.find(ConvertedCacheEntity.class, 1L);
+            ConvertedCacheEntity found = em.find(ConvertedCacheEntity.class, 1L);
             assertEquals(2, found.getElements().size());
             assertEquals("first", found.getElements().get(0).getName());
             assertEquals("second", found.getElements().get(1).getName());
@@ -127,13 +127,12 @@ class TestConvertedDataCache extends SingleEMFTestCase {
     void aSingleValueChangedInPlaceDoesNotReachOtherContexts() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.find(ConvertedCacheEntity.class, 1L).getLabel()
-                .setName("changed");
+            em.find(ConvertedCacheEntity.class, 1L).getLabel().setName("changed");
             em.getTransaction().rollback();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("label",
-                em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
+            assertEquals(
+                    "label", em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
         }
     }
 
@@ -141,14 +140,14 @@ class TestConvertedDataCache extends SingleEMFTestCase {
     void aDatabaseArrayChangedInPlaceDoesNotReachOtherContexts() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.find(ConvertedCacheEntity.class, 1L).getBytes().getBytes()[0] =
-                'X';
+            em.find(ConvertedCacheEntity.class, 1L).getBytes().getBytes()[0] = 'X';
             em.getTransaction().rollback();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("bytes", new String(
-                em.find(ConvertedCacheEntity.class, 1L).getBytes().getBytes(),
-                StandardCharsets.UTF_8));
+            assertEquals(
+                    "bytes",
+                    new String(
+                            em.find(ConvertedCacheEntity.class, 1L).getBytes().getBytes(), StandardCharsets.UTF_8));
         }
     }
 
@@ -156,20 +155,20 @@ class TestConvertedDataCache extends SingleEMFTestCase {
     void aDatabaseDateChangedInPlaceDoesNotReachOtherContexts() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.find(ConvertedCacheEntity.class, 1L).getDate().getDate()
-                .setTime(0L);
+            em.find(ConvertedCacheEntity.class, 1L).getDate().getDate().setTime(0L);
             em.getTransaction().rollback();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(TIME, em.find(ConvertedCacheEntity.class, 1L)
-                .getDate().getDate().getTime());
+            assertEquals(
+                    TIME,
+                    em.find(ConvertedCacheEntity.class, 1L).getDate().getDate().getTime());
         }
     }
 
     @Test
     void eachContextGetsItsOwnValues() {
         try (EntityManager em1 = emf.createEntityManager();
-             EntityManager em2 = emf.createEntityManager()) {
+                EntityManager em2 = emf.createEntityManager()) {
             ConvertedListEntity e1 = em1.find(ConvertedListEntity.class, 1L);
             ConvertedListEntity e2 = em2.find(ConvertedListEntity.class, 1L);
             assertNotSame(e1.getItems().get(0), e2.getItems().get(0));
@@ -196,8 +195,7 @@ class TestConvertedDataCache extends SingleEMFTestCase {
         }
         assertTrue(emf.getCache().contains(ConvertedListEntity.class, 1L));
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("new",
-                em.find(ConvertedListEntity.class, 1L).getItem().getName());
+            assertEquals("new", em.find(ConvertedListEntity.class, 1L).getItem().getName());
         }
     }
 
@@ -220,8 +218,8 @@ class TestConvertedDataCache extends SingleEMFTestCase {
         emf.getCache().evictAll();
         LabelConverter.failToDatabase = true;
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("label",
-                em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
+            assertEquals(
+                    "label", em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
         }
         LabelConverter.failToDatabase = false;
 
@@ -230,36 +228,31 @@ class TestConvertedDataCache extends SingleEMFTestCase {
         assertFalse(data.isLoaded(getFieldIndex("label")));
         assertTrue(data.isLoaded(getFieldIndex("elements")));
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("label",
-                em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
+            assertEquals(
+                    "label", em.find(ConvertedCacheEntity.class, 1L).getLabel().getName());
         }
     }
 
     @Test
     void aConverterThatFailsOnACacheHitFailsTheFind() {
-        assertTrue(getCachedData(ConvertedCacheEntity.class, 1L)
-            .isLoaded(getFieldIndex("label")));
+        assertTrue(getCachedData(ConvertedCacheEntity.class, 1L).isLoaded(getFieldIndex("label")));
         LabelConverter.failToEntity = true;
         try (EntityManager em = emf.createEntityManager()) {
             em.find(ConvertedCacheEntity.class, 1L).getLabel();
             fail("expected the converter failure");
         } catch (PersistenceException pe) {
-            assertTrue(pe.getMessage().contains("convertToEntityAttribute"),
-                pe.getMessage());
+            assertTrue(pe.getMessage().contains("convertToEntityAttribute"), pe.getMessage());
         }
     }
 
     private PCData getCachedData(Class<?> cls, Object id) {
-        Object oid = JPAFacadeHelper.toOpenJPAObjectId(
-            JPAFacadeHelper.getMetaData(emf, cls), id);
-        DataCache cache = ((StoreCacheImpl) OpenJPAPersistence.cast(emf)
-            .getStoreCache()).getDelegate();
+        Object oid = JPAFacadeHelper.toOpenJPAObjectId(JPAFacadeHelper.getMetaData(emf, cls), id);
+        DataCache cache = ((StoreCacheImpl) OpenJPAPersistence.cast(emf).getStoreCache()).getDelegate();
         return cache.get(oid);
     }
 
     private int getFieldIndex(String name) {
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            ConvertedCacheEntity.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, ConvertedCacheEntity.class);
         return meta.getField(name).getIndex();
     }
 }

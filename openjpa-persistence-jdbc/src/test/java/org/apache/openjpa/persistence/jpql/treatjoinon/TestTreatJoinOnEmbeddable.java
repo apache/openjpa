@@ -25,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collections;
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
@@ -48,9 +47,14 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TProduct.class, TSoftwareProduct.class,
-                TCustomSoftwareProduct.class, TLineItem.class,
-                TOrder.class, TCustomer.class, TCountry.class,
+        setUp(
+                TProduct.class,
+                TSoftwareProduct.class,
+                TCustomSoftwareProduct.class,
+                TLineItem.class,
+                TOrder.class,
+                TCustomer.class,
+                TCountry.class,
                 DROP_TABLES);
         createTestData();
     }
@@ -143,8 +147,9 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1.0",
-            String.class).getResultList();
+                        "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1.0",
+                        String.class)
+                .getResultList();
 
         assertEquals(3, results.size());
         assertTrue(results.contains("Software A"));
@@ -161,8 +166,9 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TCustomSoftwareProduct).revisionNumber = 1.0",
-            String.class).getResultList();
+                        "SELECT p.name FROM TProduct p WHERE TREAT(p AS TCustomSoftwareProduct).revisionNumber = 1.0",
+                        String.class)
+                .getResultList();
 
         assertEquals(1, results.size());
         assertTrue(results.contains("Custom Software A"));
@@ -181,8 +187,9 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1.0D",
-            String.class).getResultList();
+                        "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1.0D",
+                        String.class)
+                .getResultList();
 
         assertEquals(3, results.size());
         assertTrue(results.contains("Software A"));
@@ -203,8 +210,9 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1E0",
-            String.class).getResultList();
+                        "SELECT p.name FROM TProduct p WHERE TREAT(p AS TSoftwareProduct).revisionNumber = 1E0",
+                        String.class)
+                .getResultList();
 
         assertEquals(3, results.size());
         assertTrue(results.contains("Software A"));
@@ -225,8 +233,8 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s",
-            String.class).getResultList();
+                        "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s", String.class)
+                .getResultList();
 
         // TREAT join should only return software products (not hardware)
         // We have 3 line items with software products (sp1, sp2, cp1) and 1 with hardware
@@ -252,8 +260,8 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<TOrder> results = em.createQuery(
-            "SELECT o FROM TOrder o INNER JOIN o.lineItems l ON (l.quantity > 5)",
-            TOrder.class).getResultList();
+                        "SELECT o FROM TOrder o INNER JOIN o.lineItems l ON (l.quantity > 5)", TOrder.class)
+                .getResultList();
 
         // Only order1 has a line item with quantity > 5 (li2 has quantity 10)
         assertEquals(1, results.size());
@@ -269,33 +277,51 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
     void joinOnExpressionWithoutParentheses() {
         EntityManager em = emf.createEntityManager();
 
-        assertEquals(1, em.createQuery(
-            "SELECT o FROM TOrder o INNER JOIN o.lineItems l ON l.quantity > 5",
-            TOrder.class).getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery("SELECT o FROM TOrder o INNER JOIN o.lineItems l ON l.quantity > 5", TOrder.class)
+                        .getResultList()
+                        .size());
 
-        assertEquals(List.of(3), em.createQuery(
-            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity > 2 AND l.quantity < 5"
-                + " WHERE o.id IS NOT NULL",
-            Integer.class).getResultList());
+        assertEquals(
+                List.of(3),
+                em.createQuery(
+                                "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity > 2 AND l.quantity < 5"
+                                        + " WHERE o.id IS NOT NULL",
+                                Integer.class)
+                        .getResultList());
 
-        assertEquals(List.of(3), em.createQuery(
-            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON (l.quantity > 2) AND l.quantity < 5",
-            Integer.class).getResultList());
+        assertEquals(
+                List.of(3),
+                em.createQuery(
+                                "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON (l.quantity > 2) AND l.quantity < 5",
+                                Integer.class)
+                        .getResultList());
 
-        assertEquals(List.of(1), em.createQuery(
-            "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity < 5"
-                + " JOIN l.product p ON p.name = 'Hardware X' OR p.name = 'Software B'",
-            Integer.class).getResultList());
+        assertEquals(
+                List.of(1),
+                em.createQuery(
+                                "SELECT l.quantity FROM TOrder o JOIN o.lineItems l ON l.quantity < 5"
+                                        + " JOIN l.product p ON p.name = 'Hardware X' OR p.name = 'Software B'",
+                                Integer.class)
+                        .getResultList());
 
-        assertEquals(List.of(1), em.createQuery(
-            "SELECT l.quantity FROM TOrder o LEFT JOIN o.lineItems l ON l.quantity < 5"
-                + " JOIN l.product p ON p.name = 'Hardware X' ORDER BY l.quantity",
-            Integer.class).getResultList());
+        assertEquals(
+                List.of(1),
+                em.createQuery(
+                                "SELECT l.quantity FROM TOrder o LEFT JOIN o.lineItems l ON l.quantity < 5"
+                                        + " JOIN l.product p ON p.name = 'Hardware X' ORDER BY l.quantity",
+                                Integer.class)
+                        .getResultList());
 
-        assertEquals(1, em.createQuery(
-            "SELECT o FROM TOrder o WHERE EXISTS (SELECT l FROM TOrder o2 JOIN o2.lineItems l"
-                + " ON l.quantity = 10 WHERE o2 = o)",
-            TOrder.class).getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery(
+                                "SELECT o FROM TOrder o WHERE EXISTS (SELECT l FROM TOrder o2 JOIN o2.lineItems l"
+                                        + " ON l.quantity = 10 WHERE o2 = o)",
+                                TOrder.class)
+                        .getResultList()
+                        .size());
 
         em.close();
     }
@@ -309,10 +335,9 @@ class TestTreatJoinOnEmbeddable extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        List<Object[]> results = em.createQuery(
-            "SELECT c, c.country FROM TCustomer c WHERE c.name = :name")
-            .setParameter("name", "John")
-            .getResultList();
+        List<Object[]> results = em.createQuery("SELECT c, c.country FROM TCustomer c WHERE c.name = :name")
+                .setParameter("name", "John")
+                .getResultList();
 
         assertEquals(1, results.size());
         Object[] row = results.get(0);

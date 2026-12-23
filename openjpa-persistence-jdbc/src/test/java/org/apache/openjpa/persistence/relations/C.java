@@ -33,23 +33,22 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
 @Entity
 @IdClass(C.CId.class)
-@Table(name="C4_REL")
+@Table(name = "C4_REL")
 public class C {
 
-	@Id
-	@Column(length = 64)
-	private String cId;
+    @Id
+    @Column(length = 64)
+    private String cId;
 
-	@ManyToOne
-	@ForeignKey
-	@Id
+    @ManyToOne
+    @ForeignKey
+    @Id
     private CM cm;
 
-	@OneToMany(mappedBy="c")
-	private Set<D> ds = new HashSet<>();
+    @OneToMany(mappedBy = "c")
+    private Set<D> ds = new HashSet<>();
 
-    public C() {
-    }
+    public C() {}
 
     public String getCId() {
         return cId;
@@ -60,57 +59,62 @@ public class C {
     }
 
     public CM getCm() {
-		return cm;
-	}
+        return cm;
+    }
 
-	public void setCm(CM cm) {
-		this.cm = cm;
-	}
+    public void setCm(CM cm) {
+        this.cm = cm;
+    }
 
-	public Set<D> getDs() {
-		return ds;
-	}
+    public Set<D> getDs() {
+        return ds;
+    }
 
-	public void setDs(Set<D> ds) {
-		this.ds = ds;
-	}
+    public void setDs(Set<D> ds) {
+        this.ds = ds;
+    }
 
-    public static class CId{
-    	String cId;
-    	CM.CMId  cm;
+    public static class CId {
+        String cId;
+        CM.CMId cm;
 
-		public String getCId() {
-			return cId;
-		}
-		public void setCId(String id) {
-			cId = id;
-		}
+        public String getCId() {
+            return cId;
+        }
 
+        public void setCId(String id) {
+            cId = id;
+        }
 
-		public CM.CMId getCm() {
-			return cm;
-		}
-		public void setCm(CM.CMId cm) {
-			this.cm = cm;
-		}
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj) return true;
-			if (obj == null || !(obj instanceof CId))
-				return false;
+        public CM.CMId getCm() {
+            return cm;
+        }
 
-			CId id = (CId) obj;
+        public void setCm(CM.CMId cm) {
+            this.cm = cm;
+        }
 
-            return (this.getCId() == id.getCId() || (this.getCId() != null &&
-                this.getCId().equals(id.getCId())))
-                && (this.getCm() == id.getCm() || (this.getCm() != null &&
-                this.getCm().equals(id.getCm())));
-		}
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || !(obj instanceof CId)) {
+                return false;
+            }
 
-		@Override
-		public int hashCode() {
-            return ((this.getCId() != null) ? this.getCId().hashCode():0)
-                    ^ ((this.getCm() != null)? this.getCm().hashCode():0);
-		}
+            CId id = (CId) obj;
+
+            return (this.getCId() == id.getCId()
+                            || (this.getCId() != null && this.getCId().equals(id.getCId())))
+                    && (this.getCm() == id.getCm()
+                            || (this.getCm() != null && this.getCm().equals(id.getCm())));
+        }
+
+        @Override
+        public int hashCode() {
+            return ((this.getCId() != null) ? this.getCId().hashCode() : 0)
+                    ^ ((this.getCm() != null) ? this.getCm().hashCode() : 0);
+        }
     }
 }

@@ -27,7 +27,7 @@ public class XMLSuperCallback {
 
     private String name;
 
-    public transient static int postPersistCount = 0;
+    public static transient int postPersistCount = 0;
 
     public void superPostPersist() {
         postPersistCount++;

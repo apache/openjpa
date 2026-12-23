@@ -34,15 +34,14 @@ public class Inner {
     private Integer none = null;
 
     @Basic(optional = false)
-    @Column(name="exception_col")
+    @Column(name = "exception_col")
     private Integer exception = null;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int Id;
 
-    public Inner() {
-    }
+    public Inner() {}
 
     public int getId() {
         return Id;

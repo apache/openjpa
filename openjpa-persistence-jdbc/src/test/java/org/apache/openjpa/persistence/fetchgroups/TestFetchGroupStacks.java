@@ -34,8 +34,7 @@ public class TestFetchGroupStacks extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(FGManager.class, FGDepartment.class, FGEmployee.class,
-            FGAddress.class);
+        setUp(FGManager.class, FGDepartment.class, FGEmployee.class, FGAddress.class);
     }
 
     @Test
@@ -78,8 +77,9 @@ public class TestFetchGroupStacks extends SingleEMTestCase {
 
     private void assertFetchGroups(String... fgs) {
         Set s = new HashSet();
-        if (fgs != null)
+        if (fgs != null) {
             s.addAll(Arrays.asList(fgs));
+        }
         s.add("default");
         assertEquals(s, em.getFetchPlan().getFetchGroups());
     }

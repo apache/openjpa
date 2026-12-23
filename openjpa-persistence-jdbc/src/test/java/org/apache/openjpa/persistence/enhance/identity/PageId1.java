@@ -26,7 +26,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
 
-
 /**
  * Entity identity used to test compound primary keys using entity as
  * relationship to more than one level.
@@ -38,28 +37,26 @@ import jakarta.persistence.Embedded;
  * @author Pinaki Poddar
  *
  */
-
 @Embeddable
 public final class PageId1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     private int number;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name="name", column=@Column(name="BOOK_NAME")),
-        @AttributeOverride(name="library", column=@Column(name="LIBRARY_NAME"))
+        @AttributeOverride(name = "name", column = @Column(name = "BOOK_NAME")),
+        @AttributeOverride(name = "library", column = @Column(name = "LIBRARY_NAME"))
     })
     private BookId1 book;
 
     public PageId1() {}
 
     public PageId1(int number, BookId1 book) {
-    	this.number = number;
-    	this.book = book;
+        this.number = number;
+        this.book = book;
     }
-
 
     public int getNumber() {
         return number;
@@ -75,7 +72,7 @@ public final class PageId1 implements Serializable {
             return false;
         }
 
-        PageId1 other = (PageId1)o;
+        PageId1 other = (PageId1) o;
 
         if (!(getNumber() == other.getNumber())) {
             return false;
@@ -92,7 +89,6 @@ public final class PageId1 implements Serializable {
     public int hashCode() {
         return number * (book != null ? getBook().hashCode() : 31);
     }
-
 
     public BookId1 getBook() {
         return book;

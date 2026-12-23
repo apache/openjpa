@@ -22,9 +22,7 @@ class CustomProxyDefaultScopeType {
 
     int data;
 
-    public CustomProxyDefaultScopeType() {
-
-    }
+    public CustomProxyDefaultScopeType() {}
 
     public CustomProxyDefaultScopeType(CustomProxyDefaultScopeType c) {
         data = c.data;

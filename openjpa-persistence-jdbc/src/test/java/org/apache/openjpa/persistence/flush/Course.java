@@ -35,21 +35,21 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.ElementDependent;
 
 @Entity
-@Table(name="FL_COURSE")
+@Table(name = "FL_COURSE")
 public class Course implements Serializable {
 
     private static final long serialVersionUID = -5351948190722744801L;
 
     @Id
-    @Column(name="COURSE_ID")
-    @SequenceGenerator(name="courseIdSeq", sequenceName="FL_COURSE_SEQ")
-    @GeneratedValue(generator="courseIdSeq", strategy=GenerationType.SEQUENCE)
+    @Column(name = "COURSE_ID")
+    @SequenceGenerator(name = "courseIdSeq", sequenceName = "FL_COURSE_SEQ")
+    @GeneratedValue(generator = "courseIdSeq", strategy = GenerationType.SEQUENCE)
     protected Long courseId;
 
-    @Column(name="COURSE_TEXT")
+    @Column(name = "COURSE_TEXT")
     protected String courseText;
 
-    @OneToMany(mappedBy="course", cascade=CascadeType.ALL, fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @ElementDependent(true)
     protected Set<ClassPeriod> classPeriods;
 

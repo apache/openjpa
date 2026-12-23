@@ -29,7 +29,6 @@ import java.util.Properties;
  */
 public class TypedProperties extends Properties {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -62,8 +61,9 @@ public class TypedProperties extends Properties {
      */
     public boolean getBooleanProperty(String key, boolean def) {
         String val = getProperty(key);
-        if (val == null)
+        if (val == null) {
             return def;
+        }
         return "t".equalsIgnoreCase(val) || "true".equalsIgnoreCase(val);
     }
 
@@ -159,8 +159,9 @@ public class TypedProperties extends Properties {
      */
     @Override
     public Object setProperty(String key, String val) {
-        if (val == null)
+        if (val == null) {
             return remove(key);
+        }
         return super.setProperty(key, val);
     }
 
@@ -222,8 +223,9 @@ public class TypedProperties extends Properties {
      * not exist.
      */
     public String removeProperty(String key, String def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeProperty(key);
     }
 
@@ -240,8 +242,9 @@ public class TypedProperties extends Properties {
      * given default if it does not exist.
      */
     public boolean removeBooleanProperty(String key, boolean def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeBooleanProperty(key);
     }
 
@@ -262,8 +265,9 @@ public class TypedProperties extends Properties {
      * @throws NumberFormatException on parse error
      */
     public double removeDoubleProperty(String key, double def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeDoubleProperty(key);
     }
 
@@ -284,8 +288,9 @@ public class TypedProperties extends Properties {
      * @throws NumberFormatException on parse error
      */
     public float removeFloatProperty(String key, float def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeFloatProperty(key);
     }
 
@@ -306,8 +311,9 @@ public class TypedProperties extends Properties {
      * @throws NumberFormatException on parse error
      */
     public int removeIntProperty(String key, int def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeIntProperty(key);
     }
 
@@ -328,8 +334,9 @@ public class TypedProperties extends Properties {
      * @throws NumberFormatException on parse error
      */
     public long removeLongProperty(String key, long def) {
-        if (!containsKey(key))
+        if (!containsKey(key)) {
             return def;
+        }
         return removeLongProperty(key);
     }
 }

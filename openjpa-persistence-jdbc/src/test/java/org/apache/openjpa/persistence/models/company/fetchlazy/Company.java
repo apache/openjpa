@@ -34,23 +34,23 @@ import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IEmployee;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="LAZ_Company")
+@Entity(name = "LAZ_Company")
 public class Company implements ICompany {
     private static long idCounter = System.currentTimeMillis();
 
     @Id
     private long id = idCounter++;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String name;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address address;
 
-    @OneToMany(mappedBy="company", fetch=FetchType.LAZY)
+    @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
     private Set<Employee> employees = new HashSet<>();
 
-    @ManyToMany(mappedBy="distributors", fetch=FetchType.LAZY)
+    @ManyToMany(mappedBy = "distributors", fetch = FetchType.LAZY)
     private Set<Product> products = new HashSet<>();
 
     @Override
@@ -63,7 +63,6 @@ public class Company implements ICompany {
         return this.name;
     }
 
-
     @Override
     public void setAddress(IAddress address) {
         this.address = (Address) address;
@@ -73,7 +72,6 @@ public class Company implements ICompany {
     public IAddress getAddress() {
         return this.address;
     }
-
 
     @Override
     public void setEmployees(Set<? extends IEmployee> employees) {
@@ -85,7 +83,6 @@ public class Company implements ICompany {
         return this.employees;
     }
 
-
     @Override
     public void setProducts(Set<? extends IProduct> products) {
         this.products = (Set<Product>) products;
@@ -96,7 +93,6 @@ public class Company implements ICompany {
         return this.products;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -104,5 +100,4 @@ public class Company implements ICompany {
     public long getId() {
         return this.id;
     }
-
 }

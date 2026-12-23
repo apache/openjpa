@@ -25,24 +25,22 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ID_DEVTBL")
+@Table(name = "ID_DEVTBL")
 @IdClass(DeviceId.class)
 public class Device {
 
     @Id
-    @Column(name="DEV_ID")
+    @Column(name = "DEV_ID")
     private int id;
 
     @Id
-    @Column(name="DEV_TYPE")
+    @Column(name = "DEV_TYPE")
     private int type;
 
-    @Column(name="DEV_DESC")
+    @Column(name = "DEV_DESC")
     private String description;
 
-    public Device() {
-
-    }
+    public Device() {}
 
     public void setId(int id) {
         this.id = id;

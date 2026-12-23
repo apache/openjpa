@@ -25,7 +25,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MED2_MBI")
+@Table(name = "MED2_MBI")
 public class MedicalHistory2 {
     @Id
     long id;
@@ -33,7 +33,8 @@ public class MedicalHistory2 {
     String name;
 
     @MapsId
-    @OneToOne Person2 patient;
+    @OneToOne
+    Person2 patient;
 
     public Person2 getPatient() {
         return patient;
@@ -61,19 +62,34 @@ public class MedicalHistory2 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof MedicalHistory2)) return false;
-        MedicalHistory2 m0 = (MedicalHistory2)o;
-        String name0 = m0.getName();
-        if (name != null && !name.equals(name0)) return false;
-        if (name == null && name0 != null) return false;
-        long id0 = m0.getId();
-        if (id != id0) return false;
-        Person2 p0 = m0.getPatient();
-        if (patient != null && p0 != null && patient.ssn != p0.ssn)
+        if (o == null) {
             return false;
-        if (patient == null && p0 != null) return false;
-        if (patient != null && p0 == null) return false;
+        }
+        if (!(o instanceof MedicalHistory2)) {
+            return false;
+        }
+        MedicalHistory2 m0 = (MedicalHistory2) o;
+        String name0 = m0.getName();
+        if (name != null && !name.equals(name0)) {
+            return false;
+        }
+        if (name == null && name0 != null) {
+            return false;
+        }
+        long id0 = m0.getId();
+        if (id != id0) {
+            return false;
+        }
+        Person2 p0 = m0.getPatient();
+        if (patient != null && p0 != null && patient.ssn != p0.ssn) {
+            return false;
+        }
+        if (patient == null && p0 != null) {
+            return false;
+        }
+        if (patient != null && p0 == null) {
+            return false;
+        }
         return true;
     }
 
@@ -85,5 +101,4 @@ public class MedicalHistory2 {
         ret = ret * 31 + (int) patient.ssn;
         return ret;
     }
-
 }

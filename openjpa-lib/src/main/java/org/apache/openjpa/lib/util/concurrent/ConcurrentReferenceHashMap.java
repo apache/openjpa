@@ -46,7 +46,7 @@ import org.apache.openjpa.lib.util.collections.AbstractReferenceMap;
  * collections package.
  */
 public class ConcurrentReferenceHashMap extends AbstractMap
-    implements ConcurrentMap, ReferenceMap, SizedMap, Cloneable {
+        implements ConcurrentMap, ReferenceMap, SizedMap, Cloneable {
 
     /**
      * Cache of random numbers used in "random" methods, since generating them
@@ -57,8 +57,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
     static {
         Random random = new Random();
-        for (int i = 0; i < RANDOMS.length; i++)
+        for (int i = 0; i < RANDOMS.length; i++) {
             RANDOMS[i] = random.nextDouble();
+        }
     }
 
     /**
@@ -139,21 +140,20 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      * references, if the initial capacity is less than or equal to zero, or if
      * the load factor is less than or equal to zero
      */
-    public ConcurrentReferenceHashMap(AbstractReferenceMap.ReferenceStrength keyType,
-                                      AbstractReferenceMap.ReferenceStrength valueType,
-                                      int initialCapacity, float loadFactor) {
+    public ConcurrentReferenceHashMap(
+            AbstractReferenceMap.ReferenceStrength keyType,
+            AbstractReferenceMap.ReferenceStrength valueType,
+            int initialCapacity,
+            float loadFactor) {
         if (initialCapacity < 0) {
-            throw new IllegalArgumentException("Illegal Initial Capacity: " +
-                initialCapacity);
+            throw new IllegalArgumentException("Illegal Initial Capacity: " + initialCapacity);
         }
         if ((loadFactor > 1) || (loadFactor <= 0)) {
-            throw new IllegalArgumentException("Illegal Load factor: " +
-                loadFactor);
+            throw new IllegalArgumentException("Illegal Load factor: " + loadFactor);
         }
-        if (keyType != AbstractReferenceMap.ReferenceStrength.HARD &&
-                valueType != AbstractReferenceMap.ReferenceStrength.HARD) {
-            throw new IllegalArgumentException("Either keys or values must " +
-                "use hard references.");
+        if (keyType != AbstractReferenceMap.ReferenceStrength.HARD
+                && valueType != AbstractReferenceMap.ReferenceStrength.HARD) {
+            throw new IllegalArgumentException("Either keys or values must " + "use hard references.");
         }
         this.keyType = keyType;
         this.valueType = valueType;
@@ -170,9 +170,10 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      * @param valueType the reference type of map values
      * @param initialCapacity the initial capacity of the HashMap.
      */
-    public ConcurrentReferenceHashMap(AbstractReferenceMap.ReferenceStrength keyType,
-                                      AbstractReferenceMap.ReferenceStrength valueType,
-        int initialCapacity) {
+    public ConcurrentReferenceHashMap(
+            AbstractReferenceMap.ReferenceStrength keyType,
+            AbstractReferenceMap.ReferenceStrength valueType,
+            int initialCapacity) {
         this(keyType, valueType, initialCapacity, 0.75f);
     }
 
@@ -182,8 +183,8 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      * @param keyType the reference type of map keys
      * @param valueType the reference type of map values
      */
-    public ConcurrentReferenceHashMap(AbstractReferenceMap.ReferenceStrength keyType,
-                                      AbstractReferenceMap.ReferenceStrength valueType) {
+    public ConcurrentReferenceHashMap(
+            AbstractReferenceMap.ReferenceStrength keyType, AbstractReferenceMap.ReferenceStrength valueType) {
         this(keyType, valueType, 11, 0.75f);
     }
 
@@ -196,8 +197,8 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      * @param keyType the reference type of map keys
      * @param valueType the reference type of map values
      */
-    public ConcurrentReferenceHashMap(AbstractReferenceMap.ReferenceStrength keyType,
-                                      AbstractReferenceMap.ReferenceStrength valueType, Map t) {
+    public ConcurrentReferenceHashMap(
+            AbstractReferenceMap.ReferenceStrength keyType, AbstractReferenceMap.ReferenceStrength valueType, Map t) {
         this(keyType, valueType, Math.max(3 * t.size(), 11), 0.75f);
         putAll(t);
     }
@@ -210,8 +211,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     @Override
     public void setMaxSize(int maxSize) {
         this.maxSize = (maxSize < 0) ? Integer.MAX_VALUE : maxSize;
-        if (this.maxSize != Integer.MAX_VALUE)
+        if (this.maxSize != Integer.MAX_VALUE) {
             removeOverflow(this.maxSize);
+        }
     }
 
     @Override
@@ -220,8 +222,7 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     }
 
     @Override
-    public void overflowRemoved(Object key, Object value) {
-    }
+    public void overflowRemoved(Object key, Object value) {}
 
     /**
      * Returns the number of key-value mappings in this Map. This
@@ -256,17 +257,24 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         Entry[] tab = table;
 
         if (value == null) {
-            if (valueType != AbstractReferenceMap.ReferenceStrength.HARD)
+            if (valueType != AbstractReferenceMap.ReferenceStrength.HARD) {
                 return false;
-            for (int i = tab.length; i-- > 0;)
-                for (Entry e = tab[i]; e != null; e = e.getNext())
-                    if (e.getValue() == null)
+            }
+            for (int i = tab.length; i-- > 0; ) {
+                for (Entry e = tab[i]; e != null; e = e.getNext()) {
+                    if (e.getValue() == null) {
                         return true;
+                    }
+                }
+            }
         } else {
-            for (int i = tab.length; i-- > 0;)
-                for (Entry e = tab[i]; e != null; e = e.getNext())
-                    if (eq(value, e.getValue()))
+            for (int i = tab.length; i-- > 0; ) {
+                for (Entry e = tab[i]; e != null; e = e.getNext()) {
+                    if (eq(value, e.getValue())) {
                         return true;
+                    }
+                }
+            }
         }
         return false;
     }
@@ -278,15 +286,18 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      */
     @Override
     public boolean containsKey(Object key) {
-        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD)
+        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD) {
             return false;
+        }
 
         Entry[] tab = table;
         int hash = hc(key);
         int index = (hash & 0x7FFFFFFF) % tab.length;
-        for (Entry e = tab[index]; e != null; e = e.getNext())
-            if (e.getHash() == hash && eq(key, e.getKey()))
+        for (Entry e = tab[index]; e != null; e = e.getNext()) {
+            if (e.getHash() == hash && eq(key, e.getKey())) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -298,15 +309,18 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      */
     @Override
     public Object get(Object key) {
-        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD)
+        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD) {
             return null;
+        }
 
         Entry[] tab = table;
         int hash = hc(key);
         int index = (hash & 0x7FFFFFFF) % tab.length;
-        for (Entry e = tab[index]; e != null; e = e.getNext())
-            if ((e.getHash() == hash) && eq(key, e.getKey()))
+        for (Entry e = tab[index]; e != null; e = e.getNext()) {
+            if ((e.getHash() == hash) && eq(key, e.getKey())) {
                 return e.getValue();
+            }
+        }
 
         return null;
     }
@@ -324,10 +338,10 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         int newCapacity = oldCapacity * 2 + 1;
         Entry newMap[] = new Entry[newCapacity];
 
-        for (int i = oldCapacity; i-- > 0;) {
-            for (Entry old = oldMap[i]; old != null;) {
+        for (int i = oldCapacity; i-- > 0; ) {
+            for (Entry old = oldMap[i]; old != null; ) {
                 if ((keyType != AbstractReferenceMap.ReferenceStrength.HARD && old.getKey() == null)
-                    || valueType != AbstractReferenceMap.ReferenceStrength.HARD && old.getValue() == null) {
+                        || valueType != AbstractReferenceMap.ReferenceStrength.HARD && old.getValue() == null) {
                     Entry e = old;
                     old = old.getNext();
                     e.setNext(null);
@@ -361,8 +375,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     @Override
     public Object put(Object key, Object value) {
         if ((key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD)
-            || (value == null && valueType != AbstractReferenceMap.ReferenceStrength.HARD))
+                || (value == null && valueType != AbstractReferenceMap.ReferenceStrength.HARD)) {
             throw new IllegalArgumentException("Null references not supported");
+        }
 
         int hash = hc(key);
         synchronized (this) {
@@ -372,18 +387,18 @@ public class ConcurrentReferenceHashMap extends AbstractMap
             int index = 0;
 
             index = (hash & 0x7FFFFFFF) % tab.length;
-            for (Entry e = tab[index], prev = null; e != null; prev = e,
-                e = e.getNext()) {
+            for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.getNext()) {
                 if ((e.getHash() == hash) && eq(key, e.getKey())) {
                     Object old = e.getValue();
-                    if (valueType == AbstractReferenceMap.ReferenceStrength.HARD)
+                    if (valueType == AbstractReferenceMap.ReferenceStrength.HARD) {
                         e.setValue(value);
-                    else {
+                    } else {
                         e = newEntry(hash, e.getKey(), value, e.getNext());
-                        if (prev == null)
+                        if (prev == null) {
                             tab[index] = e;
-                        else
+                        } else {
                             prev.setNext(e);
+                        }
                     }
                     return old;
                 }
@@ -397,8 +412,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
                 index = (hash & 0x7FFFFFFF) % tab.length;
             }
 
-            if (maxSize != Integer.MAX_VALUE)
+            if (maxSize != Integer.MAX_VALUE) {
                 removeOverflow(maxSize - 1);
+            }
             tab[index] = newEntry(hash, key, value, tab[index]);
             count++;
         }
@@ -409,14 +425,13 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      * Creates a new entry.
      */
     private Entry newEntry(int hash, Object key, Object value, Entry next) {
-        AbstractReferenceMap.ReferenceStrength refType = (keyType != AbstractReferenceMap.ReferenceStrength.HARD) ? keyType : valueType;
+        AbstractReferenceMap.ReferenceStrength refType =
+                (keyType != AbstractReferenceMap.ReferenceStrength.HARD) ? keyType : valueType;
         switch (refType) {
             case WEAK:
-                return new WeakEntry(hash, key, value, refType == keyType, next,
-                    queue);
+                return new WeakEntry(hash, key, value, refType == keyType, next, queue);
             case SOFT:
-                return new SoftEntry(hash, key, value, refType == keyType, next,
-                    queue);
+                return new SoftEntry(hash, key, value, refType == keyType, next, queue);
             default:
                 return new HardEntry(hash, key, value, next);
         }
@@ -428,8 +443,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     private void removeOverflow(int maxSize) {
         while (count > maxSize) {
             Map.Entry entry = removeRandom();
-            if (entry == null)
+            if (entry == null) {
                 break;
+            }
             overflowRemoved(entry.getKey(), entry.getValue());
         }
     }
@@ -444,8 +460,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      */
     @Override
     public Object remove(Object key) {
-        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD)
+        if (key == null && keyType != AbstractReferenceMap.ReferenceStrength.HARD) {
             return null;
+        }
 
         int hash = hc(key);
         synchronized (this) {
@@ -454,14 +471,14 @@ public class ConcurrentReferenceHashMap extends AbstractMap
             Entry[] tab = table;
 
             int index = (hash & 0x7FFFFFFF) % tab.length;
-            for (Entry e = tab[index], prev = null; e != null;
-                prev = e, e = e.getNext()) {
+            for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.getNext()) {
                 if ((e.getHash() == hash) && eq(key, e.getKey())) {
-                    if (prev != null)
+                    if (prev != null) {
                         prev.setNext(e.getNext());
+                    } else {
                         // otherwise put the bucket after us
-                    else
                         tab[index] = e.getNext();
+                    }
 
                     count--;
                     return e.getValue();
@@ -479,19 +496,18 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     }
 
     @Override
-    public void keyExpired(Object value) {
-    }
+    public void keyExpired(Object value) {}
 
     @Override
-    public void valueExpired(Object key) {
-    }
+    public void valueExpired(Object key) {}
 
     /**
      * Return an arbitrary entry index.
      */
     private int randomEntryIndex() {
-        if (randomEntry == RANDOMS.length)
+        if (randomEntry == RANDOMS.length) {
             randomEntry = 0;
+        }
         return (int) (RANDOMS[randomEntry++] * table.length);
     }
 
@@ -499,13 +515,15 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     public Map.Entry removeRandom() {
         synchronized (this) {
             expungeStaleEntries();
-            if (count == 0)
+            if (count == 0) {
                 return null;
+            }
 
             int random = randomEntryIndex();
             int index = findEntry(random, random % 2 == 0, false);
-            if (index == -1)
+            if (index == -1) {
                 return null;
+            }
             Entry rem = table[index];
             table[index] = rem.getNext();
             count--;
@@ -519,17 +537,19 @@ public class ConcurrentReferenceHashMap extends AbstractMap
      */
     private int findEntry(int start, boolean forward, boolean searchedOther) {
         if (forward) {
-            for (int i = start; i < table.length; i++)
-                if (table[i] != null)
+            for (int i = start; i < table.length; i++) {
+                if (table[i] != null) {
                     return i;
-            return (searchedOther || start == 0) ? -1
-                : findEntry(start - 1, false, true);
+                }
+            }
+            return (searchedOther || start == 0) ? -1 : findEntry(start - 1, false, true);
         } else {
-            for (int i = start; i >= 0; i--)
-                if (table[i] != null)
+            for (int i = start; i >= 0; i--) {
+                if (table[i] != null) {
                     return i;
-            return (searchedOther || start == table.length - 1) ? -1
-                : findEntry(start + 1, true, true);
+                }
+            }
+            return (searchedOther || start == table.length - 1) ? -1 : findEntry(start + 1, true, true);
         }
     }
 
@@ -563,15 +583,13 @@ public class ConcurrentReferenceHashMap extends AbstractMap
     public synchronized void clear() {
         // clear out ref queue. We don't need to expunge entries
         // since table is getting cleared.
-        while (queue.poll() != null)
-            ;
+        while (queue.poll() != null) {}
         table = new Entry[table.length];
         count = 0;
         // Allocation of array may have caused GC, which may have caused
         // additional entries to go stale.    Removing these entries from
         // the reference queue will make them eligible for reclamation.
-        while (queue.poll() != null)
-            ;
+        while (queue.poll() != null) {}
     }
 
     /**
@@ -583,10 +601,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         try {
             expungeStaleEntries();
 
-            ConcurrentReferenceHashMap t = (ConcurrentReferenceHashMap)
-                super.clone();
+            ConcurrentReferenceHashMap t = (ConcurrentReferenceHashMap) super.clone();
             t.table = new Entry[table.length];
-            for (int i = table.length; i-- > 0;) {
+            for (int i = table.length; i-- > 0; ) {
                 Entry e = table[i];
                 if (e != null) {
                     t.table[i] = (Entry) e.clone(t.queue);
@@ -713,24 +730,28 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
                 @Override
                 public boolean contains(Object o) {
-                    if (!(o instanceof Map.Entry))
+                    if (!(o instanceof Map.Entry)) {
                         return false;
+                    }
                     Map.Entry entry = (Map.Entry) o;
                     Object key = entry.getKey();
                     Entry[] tab = table;
                     int hash = hc(key);
                     int index = (hash & 0x7FFFFFFF) % tab.length;
 
-                    for (Entry e = tab[index]; e != null; e = e.getNext())
-                        if (e.getHash() == hash && eq(e, entry))
+                    for (Entry e = tab[index]; e != null; e = e.getNext()) {
+                        if (e.getHash() == hash && eq(e, entry)) {
                             return true;
+                        }
+                    }
                     return false;
                 }
 
                 @Override
                 public boolean remove(Object o) {
-                    if (!(o instanceof Map.Entry))
+                    if (!(o instanceof Map.Entry)) {
                         return false;
+                    }
                     Map.Entry entry = (Map.Entry) o;
                     Object key = entry.getKey();
                     synchronized (ConcurrentReferenceHashMap.this) {
@@ -738,13 +759,13 @@ public class ConcurrentReferenceHashMap extends AbstractMap
                         int hash = hc(key);
                         int index = (hash & 0x7FFFFFFF) % tab.length;
 
-                        for (Entry e = tab[index], prev = null; e != null;
-                            prev = e, e = e.getNext()) {
+                        for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.getNext()) {
                             if (e.getHash() == hash && eq(e, entry)) {
-                                if (prev != null)
+                                if (prev != null) {
                                     prev.setNext(e.getNext());
-                                else
+                                } else {
                                     tab[index] = e.getNext();
+                                }
 
                                 count--;
                                 return true;
@@ -780,20 +801,21 @@ public class ConcurrentReferenceHashMap extends AbstractMap
             Entry[] tab = table;
             int index = (hash & 0x7FFFFFFF) % tab.length;
 
-            for (Entry e = tab[index], prev = null; e != null;
-                prev = e, e = e.getNext()) {
+            for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.getNext()) {
                 if (e == entry) {
-                    if (prev != null)
+                    if (prev != null) {
                         prev.setNext(e.getNext());
+                    } else {
                         // otherwise put the bucket after us
-                    else
                         tab[index] = e.getNext();
+                    }
 
                     count--;
-                    if (keyType == AbstractReferenceMap.ReferenceStrength.HARD)
+                    if (keyType == AbstractReferenceMap.ReferenceStrength.HARD) {
                         valueExpired(e.getKey());
-                    else
+                    } else {
                         keyExpired(e.getValue());
+                    }
                 }
             }
         }
@@ -873,15 +895,16 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Map.Entry)) return false;
+            if (!(o instanceof Map.Entry)) {
+                return false;
+            }
             Map.Entry e = (Map.Entry) o;
 
             Object k1 = key;
             Object k2 = e.getKey();
 
-            return (k1 == null ? k2 == null : eq(k1, k2)) &&
-                (value == null ? e.getValue() == null
-                    : eq(value, e.getValue()));
+            return (k1 == null ? k2 == null : eq(k1, k2))
+                    && (value == null ? e.getValue() == null : eq(value, e.getValue()));
         }
 
         @Override
@@ -905,8 +928,7 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         private boolean keyRef;
         private Entry next;
 
-        WeakEntry(int hash, Object key, Object value, boolean keyRef,
-            Entry next, ReferenceQueue queue) {
+        WeakEntry(int hash, Object key, Object value, boolean keyRef, Entry next, ReferenceQueue queue) {
             super((keyRef) ? key : value, queue);
             this.hash = hash;
             this.hard = (keyRef) ? value : key;
@@ -933,8 +955,7 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         public Object clone(ReferenceQueue queue) {
             // It is the callers responsibility to set the next field
             // correctly.
-            return new WeakEntry(hash, getKey(), getValue(), keyRef, null,
-                queue);
+            return new WeakEntry(hash, getKey(), getValue(), keyRef, null, queue);
         }
 
         // Map.Entry Ops
@@ -951,8 +972,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public Object setValue(Object value) {
-            if (!keyRef)
+            if (!keyRef) {
                 throw new Error("Attempt to reset reference value.");
+            }
 
             Object oldValue = hard;
             hard = value;
@@ -961,7 +983,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Map.Entry)) return false;
+            if (!(o instanceof Map.Entry)) {
+                return false;
+            }
             Map.Entry e = (Map.Entry) o;
             return eq(getKey(), e.getKey()) && eq(getValue(), e.getValue());
         }
@@ -988,8 +1012,7 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         private boolean keyRef;
         private Entry next;
 
-        SoftEntry(int hash, Object key, Object value, boolean keyRef,
-            Entry next, ReferenceQueue queue) {
+        SoftEntry(int hash, Object key, Object value, boolean keyRef, Entry next, ReferenceQueue queue) {
             super((keyRef) ? key : value, queue);
             this.hash = hash;
             this.hard = (keyRef) ? value : key;
@@ -1016,8 +1039,7 @@ public class ConcurrentReferenceHashMap extends AbstractMap
         public Object clone(ReferenceQueue queue) {
             // It is the callers responsibility to set the next field
             // correctly.
-            return new SoftEntry(hash, getKey(), getValue(), keyRef, null,
-                queue);
+            return new SoftEntry(hash, getKey(), getValue(), keyRef, null, queue);
         }
 
         // Map.Entry Ops
@@ -1034,8 +1056,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public Object setValue(Object value) {
-            if (!keyRef)
+            if (!keyRef) {
                 throw new Error("Attempt to reset reference value.");
+            }
 
             Object oldValue = hard;
             hard = value;
@@ -1044,7 +1067,9 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Map.Entry)) return false;
+            if (!(o instanceof Map.Entry)) {
+                return false;
+            }
             Map.Entry e = (Map.Entry) o;
             return eq(getKey(), e.getKey()) && eq(getValue(), e.getValue());
         }
@@ -1109,29 +1134,30 @@ public class ConcurrentReferenceHashMap extends AbstractMap
 
         @Override
         public Object next() {
-            if (!hasNext())
+            if (!hasNext()) {
                 throw new NoSuchElementException();
+            }
             Entry e = lastReturned = entry;
             entry = e.getNext();
-            return type == KEYS ? e.getKey()
-                : (type == VALUES ? e.getValue() : e);
+            return type == KEYS ? e.getKey() : (type == VALUES ? e.getValue() : e);
         }
 
         @Override
         public void remove() {
-            if (lastReturned == null)
+            if (lastReturned == null) {
                 throw new IllegalStateException();
+            }
             synchronized (ConcurrentReferenceHashMap.this) {
                 Entry[] tab = ConcurrentReferenceHashMap.this.table;
                 int index = (lastReturned.getHash() & 0x7FFFFFFF) % tab.length;
 
-                for (Entry e = tab[index], prev = null; e != null;
-                    prev = e, e = e.getNext()) {
+                for (Entry e = tab[index], prev = null; e != null; prev = e, e = e.getNext()) {
                     if (e == lastReturned) {
-                        if (prev == null)
+                        if (prev == null) {
                             tab[index] = e.getNext();
-                        else
+                        } else {
                             prev.setNext(e.getNext());
+                        }
                         count--;
                         lastReturned = null;
                         return;

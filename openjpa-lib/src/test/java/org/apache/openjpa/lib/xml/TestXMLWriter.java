@@ -31,7 +31,6 @@ import javax.xml.transform.stream.StreamSource;
 import org.apache.openjpa.lib.util.StringUtil;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Tests the {@link XMLWriter} by comparing the results of passing the
  * raw-source.xml file in this package through the writer to the correct
@@ -47,8 +46,7 @@ class TestXMLWriter {
     @Test
     void prettyPrint() throws Exception {
         // get the raw xml from a file
-        StreamSource source = new StreamSource
-            (getClass().getResourceAsStream("raw-source.xml"));
+        StreamSource source = new StreamSource(getClass().getResourceAsStream("raw-source.xml"));
 
         // and write the formatted result to a string
         StringWriter formatted = new StringWriter();
@@ -59,17 +57,16 @@ class TestXMLWriter {
 
         // read the correct output into a buffer
         StringBuilder correct = new StringBuilder();
-        InputStreamReader reader = new InputStreamReader
-            (getClass().getResourceAsStream("formatted-result.xml"));
-        for (int c; (c = reader.read()) != -1; correct.append((char) c)) ;
+        InputStreamReader reader = new InputStreamReader(getClass().getResourceAsStream("formatted-result.xml"));
+        for (int c; (c = reader.read()) != -1; correct.append((char) c)) {}
 
         // assertTrue the formatted result and buffer are equal
-        assertEquals(fixNewline(correct.toString().trim()),
-            fixNewline(formatted.toString().trim()));
+        assertEquals(
+                fixNewline(correct.toString().trim()),
+                fixNewline(formatted.toString().trim()));
     }
 
     private String fixNewline(String str) {
         return StringUtil.join(StringUtil.split(str, "\r\n", -1), "\n");
     }
-
 }

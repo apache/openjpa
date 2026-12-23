@@ -28,15 +28,13 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
-import org.apache.openjpa.persistence.datacache.common.apps.
-        FlushDataCacheObject;
+import org.apache.openjpa.persistence.datacache.common.apps.FlushDataCacheObject;
 import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
-public class TestFlushDataCache
-    extends AbstractTestCase {
+@AllowFailure(message = "surefire excluded")
+public class TestFlushDataCache extends AbstractTestCase {
 
     public TestFlushDataCache() {
         super("datacachecactusapp");
@@ -53,22 +51,22 @@ public class TestFlushDataCache
         propsMap.put("openjpa.DataCache", "true");
         propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
         propsMap.put("openjpa.FlushBeforeQueries", "true");
-        //propsMap.put("javax.jdo.option.IgnoreCache", "false");
-        //propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
-        //CacheTestBroker.class.getName ());
+        // propsMap.put("javax.jdo.option.IgnoreCache", "false");
+        // propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
+        // CacheTestBroker.class.getName ());
         EntityManagerFactory emf = getEmf(propsMap);
 
         try {
 
-            //assertEquals(Class.forName("openjpa.datacache.CacheTestBroker",
+            // assertEquals(Class.forName("openjpa.datacache.CacheTestBroker",
             //    true,emf.getClass().getClassLoader()).getClassLoader(),
             //    emf.getClass().getClassLoader());
-            //Thread.currentThread().setContextClassLoader(
+            // Thread.currentThread().setContextClassLoader(
             //    emf.getClass().getClassLoader());
             Class.forName(
                     "org.apache.openjpa.persistence.datacache.CacheTestBroker",
                     true,
-                Thread.currentThread().getContextClassLoader());
+                    Thread.currentThread().getContextClassLoader());
         } catch (Exception e) {
 
         }
@@ -79,22 +77,22 @@ public class TestFlushDataCache
         o.setString("foo");
         em.persist(o);
         endTx(em);
-        //Object oid = JDOHelper.getObjectId (o);
+        // Object oid = JDOHelper.getObjectId (o);
         endEm(em);
 
         em = emf.createEntityManager();
         startTx(em);
 
         Collection c = (Collection) em.createQuery(
-            "select a FROM " + FlushDataCacheObject.class.getSimpleName() +
-                " a where a.string = 'foo'").getResultList();
+                        "select a FROM " + FlushDataCacheObject.class.getSimpleName() + " a where a.string = 'foo'")
+                .getResultList();
 
         assertEquals(1, c.size());
         em.remove(c.iterator().next());
 
         c = (Collection) em.createQuery(
-            "select a FROM " + FlushDataCacheObject.class.getSimpleName() +
-                " a where a.string = 'foo'").getResultList();
+                        "select a FROM " + FlushDataCacheObject.class.getSimpleName() + " a where a.string = 'foo'")
+                .getResultList();
         assertEquals(0, c.size());
 
         endTx(em);
@@ -107,7 +105,7 @@ public class TestFlushDataCache
         propsMap.put("openjpa.DataCache", "true");
         propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
         propsMap.put("openjpa.FlushBeforeQueries", "true");
-        //propsMap.put("javax.jdo.option.IgnoreCache", "false");
+        // propsMap.put("javax.jdo.option.IgnoreCache", "false");
         propsMap.put("openjpa.BrokerImpl", CacheTestBroker.class.getName());
         EntityManagerFactory emf = getEmf(propsMap);
         EntityManager em = emf.createEntityManager();

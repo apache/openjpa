@@ -24,7 +24,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEx1Division")
+@Table(name = "MEx1Division")
 public class Division {
     @Id
     int id;
@@ -60,12 +60,13 @@ public class Division {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Division))
+        if (!(o instanceof Division)) {
             return false;
+        }
         Division other = (Division) o;
-        if (name.equals(other.name) &&
-            id == other.id)
+        if (name.equals(other.name) && id == other.id) {
             return true;
+        }
         return false;
     }
 
@@ -73,7 +74,7 @@ public class Division {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

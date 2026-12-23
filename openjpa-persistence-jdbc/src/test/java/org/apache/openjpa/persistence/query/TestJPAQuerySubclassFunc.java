@@ -55,14 +55,12 @@ class TestJPAQuerySubclassFunc extends BaseQueryTest {
         OpenJPAEntityManager pm = getEM();
         startTx(pm);
 
-        OpenJPAQuery query =
-            pm.createQuery("SELECT r.stringField FROM RuntimeTest1 r");
+        OpenJPAQuery query = pm.createQuery("SELECT r.stringField FROM RuntimeTest1 r");
         query.setSubclasses(true);
 
         List list = query.getResultList();
 
-        assertEquals(6, list.size(),
-            "I expect size to be 6 since subclasses are included");
+        assertEquals(6, list.size(), "I expect size to be 6 since subclasses are included");
         assertTrue(list.contains("TestQueryResults1"));
         assertTrue(list.contains("TestQueryResults2"));
 
@@ -75,14 +73,12 @@ class TestJPAQuerySubclassFunc extends BaseQueryTest {
         OpenJPAEntityManager pm = getEM();
         startTx(pm);
 
-        OpenJPAQuery query =
-            pm.createQuery("SELECT r.stringField FROM RuntimeTest1 r");
+        OpenJPAQuery query = pm.createQuery("SELECT r.stringField FROM RuntimeTest1 r");
         query.setSubclasses(false);
 
         List list = query.getResultList();
 
-        assertEquals(3,
-            list.size(), "I expect size to be 3 since subclasses are not included");
+        assertEquals(3, list.size(), "I expect size to be 3 since subclasses are not included");
         assertTrue(list.contains("TestQueryResults1"));
         assertTrue(list.contains("TestQueryResults3"));
         assertTrue(list.contains("TestQueryResults5"));

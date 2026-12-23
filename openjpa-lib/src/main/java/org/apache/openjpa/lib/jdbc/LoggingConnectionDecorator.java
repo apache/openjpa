@@ -98,8 +98,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         if (_formatter == null && _prettyPrint) {
             _formatter = new SQLFormatter();
             _formatter.setLineLength(_prettyPrintLineLength);
-        } else if (!_prettyPrint)
+        } else if (!_prettyPrint) {
             _formatter = null;
+        }
     }
 
     /**
@@ -117,8 +118,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
      */
     public void setPrettyPrintLineLength(int length) {
         _prettyPrintLineLength = length;
-        if (_formatter != null)
+        if (_formatter != null) {
             _formatter.setLineLength(length);
+        }
     }
 
     /**
@@ -148,8 +150,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
      */
     public void setWarningAction(String warningAction) {
         int index = Arrays.asList(WARNING_ACTIONS).indexOf(warningAction);
-        if (index < 0)
+        if (index < 0) {
             index = WARN_IGNORE;
+        }
         _warningAction = index;
     }
 
@@ -186,8 +189,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         return newLoggingConnection(conn);
     }
 
-    private LoggingConnection newLoggingConnection(Connection conn)
-        throws SQLException {
+    private LoggingConnection newLoggingConnection(Connection conn) throws SQLException {
         return new LoggingConnection(conn);
     }
 
@@ -242,8 +244,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, boolean wrap)
-            throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, boolean wrap) throws SQLException {
             SQLException err = null;
             try {
                 PreparedStatement stmnt = super.prepareStatement(sql, false);
@@ -251,21 +252,20 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             } catch (SQLException se) {
                 err = wrap(se, sql);
                 throw err;
-            }  finally {
+            } finally {
                 handleSQLErrors(err);
             }
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, int rsType,
-            int rsConcur, boolean wrap) throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, int rsType, int rsConcur, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                PreparedStatement stmnt = super.prepareStatement
-                    (sql, rsType, rsConcur, false);
+                PreparedStatement stmnt = super.prepareStatement(sql, rsType, rsConcur, false);
                 return newLoggingPreparedStatement(stmnt, sql);
             } catch (SQLException se) {
-                err =  wrap(se, sql);
+                err = wrap(se, sql);
                 throw err;
             } finally {
                 handleSQLErrors(err);
@@ -278,7 +278,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             try {
                 Statement stmnt = super.createStatement(false);
                 return newLoggingStatement(stmnt);
-            }catch (SQLException se) {
+            } catch (SQLException se) {
                 err = se;
                 throw se;
             } finally {
@@ -287,12 +287,10 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected Statement createStatement(int type, int concurrency,
-            boolean wrap) throws SQLException {
+        protected Statement createStatement(int type, int concurrency, boolean wrap) throws SQLException {
             SQLException err = null;
             try {
-                Statement stmnt = super.createStatement(type, concurrency,
-                    false);
+                Statement stmnt = super.createStatement(type, concurrency, false);
                 return newLoggingStatement(stmnt);
             } catch (SQLException se) {
                 err = se;
@@ -303,8 +301,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected CallableStatement prepareCall(String sql, boolean wrap)
-            throws SQLException {
+        protected CallableStatement prepareCall(String sql, boolean wrap) throws SQLException {
             SQLException err = null;
             try {
                 CallableStatement stmt = super.prepareCall(sql, wrap);
@@ -317,27 +314,22 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
         }
 
-        private LoggingPreparedStatement newLoggingPreparedStatement
-            (PreparedStatement stmnt, String sql) throws SQLException {
+        private LoggingPreparedStatement newLoggingPreparedStatement(PreparedStatement stmnt, String sql)
+                throws SQLException {
             return new LoggingPreparedStatement(stmnt, sql);
         }
 
-        private CallableStatement newLoggingCallableStatement(
-            CallableStatement stmnt, String sql) throws SQLException {
+        private CallableStatement newLoggingCallableStatement(CallableStatement stmnt, String sql) throws SQLException {
             return new LoggingCallableStatement(stmnt, sql);
         }
 
-        private LoggingStatement newLoggingStatement(Statement stmnt)
-            throws SQLException {
+        private LoggingStatement newLoggingStatement(Statement stmnt) throws SQLException {
             return new LoggingStatement(stmnt);
         }
 
-        private LoggingDatabaseMetaData newLoggingDatabaseMetaData
-            (DatabaseMetaData meta) throws SQLException {
+        private LoggingDatabaseMetaData newLoggingDatabaseMetaData(DatabaseMetaData meta) throws SQLException {
             return new LoggingDatabaseMetaData(meta);
         }
-
-
 
         @Override
         public void commit() throws SQLException {
@@ -349,8 +341,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 err = se;
                 throw se;
             } finally {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("commit", start, this);
+                }
                 handleSQLErrors(err);
             }
         }
@@ -365,8 +358,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 err = se;
                 throw se;
             } finally {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("rollback", start, this);
+                }
                 handleSQLErrors(err);
             }
         }
@@ -377,8 +371,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             try {
                 super.close();
             } finally {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("close", start, this);
+                }
             }
         }
 
@@ -392,8 +387,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 err = se;
                 throw se;
             } finally {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("savepoint", start, this);
+                }
                 handleSQLErrors(err);
             }
         }
@@ -408,8 +404,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 err = se;
                 throw se;
             } finally {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("savepoint: " + name, start, this);
+                }
                 handleSQLErrors(err);
             }
         }
@@ -461,15 +458,15 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected Statement createStatement(int resultSetType,
-            int resultSetConcurrency, int resultSetHoldability, boolean wrap)
-            throws SQLException {
+        protected Statement createStatement(
+                int resultSetType, int resultSetConcurrency, int resultSetHoldability, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                Statement stmnt = super.createStatement(resultSetType,
-                    resultSetConcurrency, resultSetHoldability, false);
+                Statement stmnt =
+                        super.createStatement(resultSetType, resultSetConcurrency, resultSetHoldability, false);
                 return newLoggingStatement(stmnt);
-            }catch (SQLException se) {
+            } catch (SQLException se) {
                 err = se;
                 throw se;
             } finally {
@@ -478,14 +475,13 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql,
-            int resultSetType, int resultSetConcurrency,
-            int resultSetHoldability, boolean wrap) throws SQLException {
+        protected PreparedStatement prepareStatement(
+                String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                PreparedStatement stmnt = super.prepareStatement
-                    (sql, resultSetType, resultSetConcurrency,
-                        resultSetHoldability, false);
+                PreparedStatement stmnt =
+                        super.prepareStatement(sql, resultSetType, resultSetConcurrency, resultSetHoldability, false);
                 return newLoggingPreparedStatement(stmnt, sql);
             } catch (SQLException se) {
                 err = wrap(se, sql);
@@ -496,12 +492,11 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql,
-            int autoGeneratedKeys, boolean wrap) throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, int autoGeneratedKeys, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                PreparedStatement stmnt = super.prepareStatement
-                    (sql, autoGeneratedKeys, false);
+                PreparedStatement stmnt = super.prepareStatement(sql, autoGeneratedKeys, false);
                 return newLoggingPreparedStatement(stmnt, sql);
             } catch (SQLException se) {
                 err = wrap(se, sql);
@@ -512,12 +507,11 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql,
-            int[] columnIndexes, boolean wrap) throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, int[] columnIndexes, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                PreparedStatement stmnt = super.prepareStatement
-                    (sql, columnIndexes, false);
+                PreparedStatement stmnt = super.prepareStatement(sql, columnIndexes, false);
                 return newLoggingPreparedStatement(stmnt, sql);
             } catch (SQLException se) {
                 err = wrap(se, sql);
@@ -528,12 +522,11 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql,
-            String[] columnNames, boolean wrap) throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, String[] columnNames, boolean wrap)
+                throws SQLException {
             SQLException err = null;
             try {
-                PreparedStatement stmnt = super.prepareStatement
-                    (sql, columnNames, false);
+                PreparedStatement stmnt = super.prepareStatement(sql, columnNames, false);
                 return newLoggingPreparedStatement(stmnt, sql);
             } catch (SQLException se) {
                 err = wrap(se, sql);
@@ -544,8 +537,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         }
 
         @Override
-        protected DatabaseMetaData getMetaData(boolean wrap)
-            throws SQLException {
+        protected DatabaseMetaData getMetaData(boolean wrap) throws SQLException {
             return newLoggingDatabaseMetaData(super.getMetaData(false));
         }
 
@@ -553,24 +545,27 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          * Log time elapsed since given start.
          */
         private void logTime(long startTime) throws SQLException {
-            if (_logs.isSQLEnabled())
+            if (_logs.isSQLEnabled()) {
                 _logs.logSQL("spent", startTime, this);
+            }
         }
 
         /**
          * Log time elapsed since given start.
          */
         private void logSQL(Statement stmnt) throws SQLException {
-            if (_logs.isSQLEnabled())
+            if (_logs.isSQLEnabled()) {
                 _logs.logSQL("executing " + stmnt, this);
+            }
         }
 
         /**
          * Log time elapsed since given start.
          */
         private void logBatchSQL(Statement stmnt) throws SQLException {
-            if (_logs.isSQLEnabled())
+            if (_logs.isSQLEnabled()) {
                 _logs.logSQL("executing batch " + stmnt, this);
+            }
         }
 
         /**
@@ -579,16 +574,18 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          * @see #handleSQLWarning(SQLWarning)
          */
         private void handleSQLErrors(SQLException err) throws SQLException {
-            if (_warningAction == WARN_IGNORE)
+            if (_warningAction == WARN_IGNORE) {
                 return;
+            }
 
             try {
                 handleSQLWarning(getWarnings());
             } catch (SQLException warning) {
-                if (err != null)
+                if (err != null) {
                     err.setNextException(warning);
-                else
+                } else {
                     throw warning;
+                }
             } finally {
                 clearWarnings();
             }
@@ -600,18 +597,19 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          *
          * @see #handleSQLWarning(SQLWarning)
          */
-        private void handleSQLErrors(Statement stmnt, SQLException err)
-            throws SQLException {
-            if (_warningAction == WARN_IGNORE)
+        private void handleSQLErrors(Statement stmnt, SQLException err) throws SQLException {
+            if (_warningAction == WARN_IGNORE) {
                 return;
+            }
 
             try {
                 handleSQLWarning(stmnt.getWarnings());
             } catch (SQLException warning) {
-                if (err != null)
+                if (err != null) {
                     err.setNextException(warning);
-                else
+                } else {
                     throw warning;
+                }
             } finally {
                 stmnt.clearWarnings();
             }
@@ -623,18 +621,19 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          *
          * @see #handleSQLWarning(SQLWarning)
          */
-        private void handleSQLErrors(ResultSet rs, SQLException err)
-            throws SQLException {
-            if (_warningAction == WARN_IGNORE)
+        private void handleSQLErrors(ResultSet rs, SQLException err) throws SQLException {
+            if (_warningAction == WARN_IGNORE) {
                 return;
+            }
 
             try {
                 handleSQLWarning(rs.getWarnings());
-            } catch (SQLException warning){
-                if (err != null)
+            } catch (SQLException warning) {
+                if (err != null) {
                     err.setNextException(warning);
-                else
+                } else {
                     throw warning;
+                }
             } finally {
                 rs.clearWarnings();
             }
@@ -647,36 +646,43 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          * @param warning the warning to handle
          */
         private void handleSQLWarning(SQLWarning warning) throws SQLException {
-            if (warning == null)
+            if (warning == null) {
                 return;
-            if (_warningAction == WARN_IGNORE)
+            }
+            if (_warningAction == WARN_IGNORE) {
                 return;
+            }
 
             Log log = _logs.getJDBCLog();
             for (; warning != null; warning = warning.getNextWarning()) {
                 switch (_warningAction) {
                     case WARN_LOG_TRACE:
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(warning);
+                        }
                         break;
                     case WARN_LOG_INFO:
-                        if (log.isInfoEnabled())
+                        if (log.isInfoEnabled()) {
                             log.info(warning);
+                        }
                         break;
                     case WARN_LOG_WARN:
-                        if (log.isWarnEnabled())
+                        if (log.isWarnEnabled()) {
                             log.warn(warning);
+                        }
                         break;
                     case WARN_LOG_ERROR:
-                        if (log.isErrorEnabled())
+                        if (log.isErrorEnabled()) {
                             log.error(warning);
+                        }
                         break;
                     case WARN_THROW:
                         // just throw it as if it were a SQLException
                         throw warning;
                     case WARN_HANDLE:
-                        if (_warningHandler != null)
+                        if (_warningHandler != null) {
                             _warningHandler.handleWarning(warning);
+                        }
                         break;
                     default:
                         // ignore
@@ -688,196 +694,193 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
         /**
          * Metadata wrapper that logs actions.
          */
-        protected class LoggingDatabaseMetaData
-            extends DelegatingDatabaseMetaData {
+        protected class LoggingDatabaseMetaData extends DelegatingDatabaseMetaData {
 
             public LoggingDatabaseMetaData(DatabaseMetaData meta) {
                 super(meta, LoggingConnection.this);
             }
 
             @Override
-            public ResultSet getBestRowIdentifier(String catalog,
-                String schema, String table, int scope, boolean nullable)
-                throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getBestRowIdentifier: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
-                return super.getBestRowIdentifier(catalog, schema,
-                    table, scope, nullable);
+            public ResultSet getBestRowIdentifier(
+                    String catalog, String schema, String table, int scope, boolean nullable) throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getBestRowIdentifier: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
+                return super.getBestRowIdentifier(catalog, schema, table, scope, nullable);
             }
 
             @Override
             public ResultSet getCatalogs() throws SQLException {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getCatalogs", LoggingConnection.this);
+                }
                 return super.getCatalogs();
             }
 
             @Override
-            public ResultSet getColumnPrivileges(String catalog, String schema,
-                String table, String columnNamePattern) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getColumnPrivileges: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
-                return super.getColumnPrivileges(catalog, schema,
-                    table, columnNamePattern);
+            public ResultSet getColumnPrivileges(String catalog, String schema, String table, String columnNamePattern)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getColumnPrivileges: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
+                return super.getColumnPrivileges(catalog, schema, table, columnNamePattern);
             }
 
             @Override
-            public ResultSet getColumns(String catalog, String schemaPattern,
-                String tableNamePattern, String columnNamePattern)
-                throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getColumns: "
-                        + catalog + ", " + schemaPattern + ", "
-                        + tableNamePattern + ", " + columnNamePattern,
-                        LoggingConnection.this);
-                return super.getColumns(catalog, schemaPattern,
-                    tableNamePattern, columnNamePattern);
+            public ResultSet getColumns(
+                    String catalog, String schemaPattern, String tableNamePattern, String columnNamePattern)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getColumns: "
+                                    + catalog + ", " + schemaPattern + ", "
+                                    + tableNamePattern + ", " + columnNamePattern,
+                            LoggingConnection.this);
+                }
+                return super.getColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern);
             }
 
             @Override
-            public ResultSet getCrossReference(String primaryCatalog,
-                String primarySchema, String primaryTable,
-                String foreignCatalog, String foreignSchema,
-                String foreignTable) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getCrossReference: "
-                        + primaryCatalog + ", " + primarySchema + ", "
-                        + primaryTable + ", " + foreignCatalog + ", "
-                        + foreignSchema + ", " + foreignSchema,
-                        LoggingConnection.this);
-                return super.getCrossReference(primaryCatalog, primarySchema,
-                    primaryTable, foreignCatalog, foreignSchema, foreignTable);
+            public ResultSet getCrossReference(
+                    String primaryCatalog,
+                    String primarySchema,
+                    String primaryTable,
+                    String foreignCatalog,
+                    String foreignSchema,
+                    String foreignTable)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getCrossReference: "
+                                    + primaryCatalog + ", " + primarySchema + ", "
+                                    + primaryTable + ", " + foreignCatalog + ", "
+                                    + foreignSchema + ", " + foreignSchema,
+                            LoggingConnection.this);
+                }
+                return super.getCrossReference(
+                        primaryCatalog, primarySchema, primaryTable, foreignCatalog, foreignSchema, foreignTable);
             }
 
             @Override
-            public ResultSet getExportedKeys(String catalog, String schema,
-                String table) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getExportedKeys: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
+            public ResultSet getExportedKeys(String catalog, String schema, String table) throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("getExportedKeys: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
                 return super.getExportedKeys(catalog, schema, table);
             }
 
             @Override
-            public ResultSet getImportedKeys(String catalog, String schema,
-                String table) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getImportedKeys: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
+            public ResultSet getImportedKeys(String catalog, String schema, String table) throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("getImportedKeys: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
                 return super.getImportedKeys(catalog, schema, table);
             }
 
             @Override
-            public ResultSet getIndexInfo(String catalog, String schema,
-                String table, boolean unique, boolean approximate)
-                throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getIndexInfo: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
-                return super.getIndexInfo(catalog, schema, table, unique,
-                    approximate);
+            public ResultSet getIndexInfo(
+                    String catalog, String schema, String table, boolean unique, boolean approximate)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("getIndexInfo: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
+                return super.getIndexInfo(catalog, schema, table, unique, approximate);
             }
 
             @Override
-            public ResultSet getPrimaryKeys(String catalog, String schema,
-                String table) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getPrimaryKeys: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
+            public ResultSet getPrimaryKeys(String catalog, String schema, String table) throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("getPrimaryKeys: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
                 return super.getPrimaryKeys(catalog, schema, table);
             }
 
             @Override
-            public ResultSet getProcedureColumns(String catalog,
-                String schemaPattern, String procedureNamePattern,
-                String columnNamePattern) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getProcedureColumns: "
-                        + catalog + ", " + schemaPattern + ", "
-                        + procedureNamePattern + ", " + columnNamePattern,
-                        LoggingConnection.this);
-                return super.getProcedureColumns(catalog, schemaPattern,
-                    procedureNamePattern, columnNamePattern);
+            public ResultSet getProcedureColumns(
+                    String catalog, String schemaPattern, String procedureNamePattern, String columnNamePattern)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getProcedureColumns: "
+                                    + catalog + ", " + schemaPattern + ", "
+                                    + procedureNamePattern + ", " + columnNamePattern,
+                            LoggingConnection.this);
+                }
+                return super.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern);
             }
 
             @Override
-            public ResultSet getProcedures(String catalog,
-                String schemaPattern, String procedureNamePattern)
-                throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getProcedures: "
-                        + catalog + ", " + schemaPattern + ", "
-                        + procedureNamePattern, LoggingConnection.this);
-                return super.getProcedures(catalog, schemaPattern,
-                    procedureNamePattern);
+            public ResultSet getProcedures(String catalog, String schemaPattern, String procedureNamePattern)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getProcedures: " + catalog + ", " + schemaPattern + ", " + procedureNamePattern,
+                            LoggingConnection.this);
+                }
+                return super.getProcedures(catalog, schemaPattern, procedureNamePattern);
             }
 
             @Override
             public ResultSet getSchemas() throws SQLException {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getSchemas", LoggingConnection.this);
+                }
                 return super.getSchemas();
             }
 
             @Override
-            public ResultSet getTablePrivileges(String catalog,
-                String schemaPattern, String tableNamePattern)
-                throws SQLException {
-                if (_logs.isJDBCEnabled())
+            public ResultSet getTablePrivileges(String catalog, String schemaPattern, String tableNamePattern)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getTablePrivileges", LoggingConnection.this);
-                return super.getTablePrivileges(catalog, schemaPattern,
-                    tableNamePattern);
+                }
+                return super.getTablePrivileges(catalog, schemaPattern, tableNamePattern);
             }
 
             @Override
-            public ResultSet getTables(String catalog, String schemaPattern,
-                String tableNamePattern, String[] types) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getTables: "
-                        + catalog + ", " + schemaPattern + ", "
-                        + tableNamePattern, LoggingConnection.this);
-                return super.getTables(catalog, schemaPattern,
-                    tableNamePattern, types);
+            public ResultSet getTables(String catalog, String schemaPattern, String tableNamePattern, String[] types)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getTables: " + catalog + ", " + schemaPattern + ", " + tableNamePattern,
+                            LoggingConnection.this);
+                }
+                return super.getTables(catalog, schemaPattern, tableNamePattern, types);
             }
 
             @Override
             public ResultSet getTableTypes() throws SQLException {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getTableTypes", LoggingConnection.this);
+                }
                 return super.getTableTypes();
             }
 
             @Override
             public ResultSet getTypeInfo() throws SQLException {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getTypeInfo", LoggingConnection.this);
+                }
                 return super.getTypeInfo();
             }
 
             @Override
-            public ResultSet getUDTs(String catalog, String schemaPattern,
-                String typeNamePattern, int[] types) throws SQLException {
-                if (_logs.isJDBCEnabled())
+            public ResultSet getUDTs(String catalog, String schemaPattern, String typeNamePattern, int[] types)
+                    throws SQLException {
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("getUDTs", LoggingConnection.this);
-                return super.getUDTs(catalog, schemaPattern,
-                    typeNamePattern, types);
+                }
+                return super.getUDTs(catalog, schemaPattern, typeNamePattern, types);
             }
 
             @Override
-            public ResultSet getVersionColumns(String catalog,
-                String schema, String table) throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("getVersionColumns: "
-                        + catalog + ", " + schema + ", " + table,
-                        LoggingConnection.this);
+            public ResultSet getVersionColumns(String catalog, String schema, String table) throws SQLException {
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC(
+                            "getVersionColumns: " + catalog + ", " + schema + ", " + table, LoggingConnection.this);
+                }
                 return super.getVersionColumns(catalog, schema, table);
             }
         }
@@ -913,21 +916,22 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
 
             @Override
             protected ResultSet wrapResult(ResultSet rs, boolean wrap) {
-                if (!wrap || rs == null)
+                if (!wrap || rs == null) {
                     return super.wrapResult(rs, wrap);
+                }
                 return newLoggingResultSet(rs, this);
             }
 
             @Override
             public void cancel() throws SQLException {
-                if (_logs.isJDBCEnabled())
+                if (_logs.isJDBCEnabled()) {
                     _logs.logJDBC("cancel " + this, LoggingConnection.this);
+                }
                 super.cancel();
             }
 
             @Override
-            protected ResultSet executeQuery(String sql, boolean wrap)
-                throws SQLException {
+            protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
                 _sql = sql;
                 logSQL(this);
                 long start = System.currentTimeMillis();
@@ -1080,8 +1084,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
         }
 
-        protected class LoggingPreparedStatement
-            extends DelegatingPreparedStatement {
+        protected class LoggingPreparedStatement extends DelegatingPreparedStatement {
 
             private final String _sql;
             private List<String> _params = null;
@@ -1090,27 +1093,25 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             // last successfully executed batched statement.
             int batchedRowsBaseIndex = 0;
 
-            public LoggingPreparedStatement(PreparedStatement stmnt, String sql)
-                throws SQLException {
+            public LoggingPreparedStatement(PreparedStatement stmnt, String sql) throws SQLException {
                 super(stmnt, LoggingConnection.this);
                 _sql = sql;
             }
 
-            private LoggingResultSet newLoggingResultSet(ResultSet rs,
-                PreparedStatement stmnt) {
+            private LoggingResultSet newLoggingResultSet(ResultSet rs, PreparedStatement stmnt) {
                 return new LoggingResultSet(rs, stmnt);
             }
 
             @Override
             protected ResultSet wrapResult(ResultSet rs, boolean wrap) {
-                if (!wrap || rs == null)
+                if (!wrap || rs == null) {
                     return super.wrapResult(rs, wrap);
+                }
                 return newLoggingResultSet(rs, this);
             }
 
             @Override
-            protected ResultSet executeQuery(String sql, boolean wrap)
-                throws SQLException {
+            protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
                 logSQL(this);
                 long start = System.currentTimeMillis();
                 SQLException err = null;
@@ -1134,7 +1135,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 try {
                     return super.executeUpdate(sql);
                 } catch (SQLException se) {
-                    err =  wrap(se, LoggingPreparedStatement.this, sql);
+                    err = wrap(se, LoggingPreparedStatement.this, sql);
                     throw err;
                 } finally {
                     logTime(start);
@@ -1203,19 +1204,19 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 SQLException err = null;
                 try {
                     int[] toReturn = super.executeBatch();
-                    //executeBatch is called any time the number of batched statements
-                    //is equal to, or less than, batchLimit.  In the 'catch' block below,
-                    //the logic seeks to find an index based on the current executeBatch
-                    //results.  This is fine when executeBatch is only called once, but
-                    //if executeBatch is called many times, the _paramsBatch will continue
-                    //to grow, as such, to index into _paramsBatch, we need to take into
-                    //account the number of times executeBatch is called in or der to
-                    //correctly index into _paramsBatch.  To that end, each time executeBatch
-                    //is called, lets get the size of _paramBatch.  This will effectively
-                    //tell us the index of the last successfully executed batch statement.
-                    //If an exception is caused, then we know that _paramBatch.size was
-                    //the index of the LAST row to successfully execute.
-                    if (_paramBatch != null){
+                    // executeBatch is called any time the number of batched statements
+                    // is equal to, or less than, batchLimit.  In the 'catch' block below,
+                    // the logic seeks to find an index based on the current executeBatch
+                    // results.  This is fine when executeBatch is only called once, but
+                    // if executeBatch is called many times, the _paramsBatch will continue
+                    // to grow, as such, to index into _paramsBatch, we need to take into
+                    // account the number of times executeBatch is called in or der to
+                    // correctly index into _paramsBatch.  To that end, each time executeBatch
+                    // is called, lets get the size of _paramBatch.  This will effectively
+                    // tell us the index of the last successfully executed batch statement.
+                    // If an exception is caused, then we know that _paramBatch.size was
+                    // the index of the LAST row to successfully execute.
+                    if (_paramBatch != null) {
                         batchedRowsBaseIndex = _paramBatch.size();
                     }
                     return toReturn;
@@ -1225,12 +1226,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                     // parameter set to be the index of the failed
                     // statement so that the ReportingSQLException will
                     // show the correct param(s)
-                    if (se instanceof BatchUpdateException
-                        && _paramBatch != null && shouldTrackParameters()) {
-                        int[] count = ((BatchUpdateException) se).
-                            getUpdateCounts();
-                        if (count != null && count.length <= _paramBatch.size())
-                        {
+                    if (se instanceof BatchUpdateException && _paramBatch != null && shouldTrackParameters()) {
+                        int[] count = ((BatchUpdateException) se).getUpdateCounts();
+                        if (count != null && count.length <= _paramBatch.size()) {
                             for (int i = 0; i < count.length; i++) {
                                 // -3 is Statement.STATEMENT_FAILED, but is
                                 // only available in JDK 1.4+
@@ -1243,28 +1241,29 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                             // no -3 element: it may be that the server stopped
                             // processing, so the size of the count will be
                             // the index
-                            //See the Javadoc for 'getUpdateCounts'; a provider
-                            //may stop processing when the first failure occurs,
-                            //as such, it may only return 'UpdateCounts' for the
-                            //first few which pass.  As such, the failed
-                            //index is 'count.length', NOT count.length+1.  That
-                            //is, if the provider ONLY returns the first few that
-                            //passes (i.e. say an array of [1,1] is returned) then
-                            //length is 2, and since _paramBatch starts at 0, we
-                            //don't want to use length+1 as that will give us the
-                            //wrong index.
-                            if (indexOfFirstFailedObject == -1){
+                            // See the Javadoc for 'getUpdateCounts'; a provider
+                            // may stop processing when the first failure occurs,
+                            // as such, it may only return 'UpdateCounts' for the
+                            // first few which pass.  As such, the failed
+                            // index is 'count.length', NOT count.length+1.  That
+                            // is, if the provider ONLY returns the first few that
+                            // passes (i.e. say an array of [1,1] is returned) then
+                            // length is 2, and since _paramBatch starts at 0, we
+                            // don't want to use length+1 as that will give us the
+                            // wrong index.
+                            if (indexOfFirstFailedObject == -1) {
                                 indexOfFirstFailedObject = count.length;
                             }
 
-                            //Finally, whatever the index is at this point, add batchedRowsBaseIndex
-                            //to it to get the final index.  Recall, we need to start our index from the
-                            //last batch which successfully executed.
+                            // Finally, whatever the index is at this point, add batchedRowsBaseIndex
+                            // to it to get the final index.  Recall, we need to start our index from the
+                            // last batch which successfully executed.
                             indexOfFirstFailedObject += batchedRowsBaseIndex;
 
                             // set the current params to the saved values
-                            if (indexOfFirstFailedObject < _paramBatch.size())
+                            if (indexOfFirstFailedObject < _paramBatch.size()) {
                                 _params = (List<String>) _paramBatch.get(indexOfFirstFailedObject);
+                            }
                         }
                     }
                     err = wrap(se, LoggingPreparedStatement.this, indexOfFirstFailedObject);
@@ -1396,9 +1395,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
 
             @Override
             public void cancel() throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("cancel " + this + ": " + _sql,
-                        LoggingConnection.this);
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("cancel " + this + ": " + _sql, LoggingConnection.this);
+                }
 
                 super.cancel();
             }
@@ -1452,8 +1451,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setBigDecimal(int i, BigDecimal bd)
-                throws SQLException {
+            public void setBigDecimal(int i, BigDecimal bd) throws SQLException {
                 setLogParameter(i, "BigDecimal", bd);
                 super.setBigDecimal(i, bd);
             }
@@ -1489,32 +1487,28 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setAsciiStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setAsciiStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setAsciiStream(i1, is, i2);
             }
 
             @Override
             @Deprecated
-            public void setUnicodeStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setUnicodeStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setUnicodeStream(i2, is, i2);
             }
 
             @Override
-            public void setBinaryStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setBinaryStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setBinaryStream(i1, is, i2);
             }
 
             @Override
-            public void setBinaryStream(int i1, InputStream is)
-            throws SQLException {
-            	setLogParameter(i1, "InputStream", is);
-            	super.setBinaryStream(i1, is);
+            public void setBinaryStream(int i1, InputStream is) throws SQLException {
+                setLogParameter(i1, "InputStream", is);
+                super.setBinaryStream(i1, is);
             }
 
             @Override
@@ -1524,15 +1518,13 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setObject(int i1, Object o, int i2, int i3)
-                throws SQLException {
+            public void setObject(int i1, Object o, int i2, int i3) throws SQLException {
                 setLogParameter(i1, "Object", o);
                 super.setObject(i1, o, i2, i3);
             }
 
             @Override
-            public void setObject(int i1, Object o, int i2)
-                throws SQLException {
+            public void setObject(int i1, Object o, int i2) throws SQLException {
                 setLogParameter(i1, "Object", o);
                 super.setObject(i1, o, i2);
             }
@@ -1545,33 +1537,32 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
 
             @Override
             public void addBatch() throws SQLException {
-                if (_logs.isSQLEnabled())
+                if (_logs.isSQLEnabled()) {
                     _logs.logSQL("batching " + this, LoggingConnection.this);
+                }
                 long start = System.currentTimeMillis();
                 try {
                     super.addBatch();
                     if (shouldTrackParameters()) {
                         // make sure our list is initialized
-                        if (_paramBatch == null)
+                        if (_paramBatch == null) {
                             _paramBatch = new ArrayList<>();
+                        }
                         // copy parameters since they will be re-used
                         if (_params != null) {
-                            List<String> copyParms =
-                                    new ArrayList<>(_params);
+                            List<String> copyParms = new ArrayList<>(_params);
                             _paramBatch.add(copyParms);
-                        }
-                        else
+                        } else {
                             _paramBatch.add(null);
+                        }
                     }
-                }
-                finally {
+                } finally {
                     logTime(start);
                 }
             }
 
             @Override
-            public void setCharacterStream(int i1, Reader r, int i2)
-                throws SQLException {
+            public void setCharacterStream(int i1, Reader r, int i2) throws SQLException {
                 setLogParameter(i1, "Reader", r);
                 super.setCharacterStream(i1, r, i2);
             }
@@ -1618,8 +1609,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setTimestamp(int i, Timestamp t, Calendar c)
-                throws SQLException {
+            public void setTimestamp(int i, Timestamp t, Calendar c) throws SQLException {
                 setLogParameter(i, "Timestamp", t);
                 super.setTimestamp(i, t, c);
             }
@@ -1650,8 +1640,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 StringBuilder paramBuf = null;
                 if (_params != null && !_params.isEmpty()) {
                     paramBuf = new StringBuilder();
-                    for (Iterator<String> itr = _params.iterator(); itr
-                        .hasNext();) {
+                    for (Iterator<String> itr = _params.iterator(); itr.hasNext(); ) {
                         if (_printParameters) {
                             paramBuf.append(itr.next());
                         } else {
@@ -1688,52 +1677,63 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             private void setLogParameter(int index, boolean val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(boolean) " + val);
+                }
             }
 
             private void setLogParameter(int index, byte val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(byte) " + val);
+                }
             }
 
             private void setLogParameter(int index, double val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(double) " + val);
+                }
             }
 
             private void setLogParameter(int index, float val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(float) " + val);
+                }
             }
 
             private void setLogParameter(int index, int val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(int) " + val);
+                }
             }
 
             private void setLogParameter(int index, long val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(long) " + val);
+                }
             }
 
             private void setLogParameter(int index, short val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(short) " + val);
+                }
             }
 
             private void setLogParameter(int index, String type, Object val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(" + type + ") " + val);
+                }
             }
 
             private void setLogParameter(int index, String val) {
-                if (_params == null)
+                if (_params == null) {
                     _params = new ArrayList<>();
-                while (_params.size() < index)
+                }
+                while (_params.size() < index) {
                     _params.add(null);
-                if (val.length() > 80)
+                }
+                if (val.length() > 80) {
                     val = val.substring(0, 77) + "...";
+                }
                 _params.set(index - 1, val);
             }
         }
@@ -1870,35 +1870,32 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
          * Similar to {@link LoggingPreparedStatement} but can not be extended
          * due to the existing delegation hierarchy.
          */
-        protected class LoggingCallableStatement extends
-            DelegatingCallableStatement {
+        protected class LoggingCallableStatement extends DelegatingCallableStatement {
             private final String _sql;
             private List<String> _params = null;
             private List<List<String>> _paramBatch = null;
-            //When batching is used, this variable contains the index into the last
-            //successfully executed batched statement.
+            // When batching is used, this variable contains the index into the last
+            // successfully executed batched statement.
             int batchedRowsBaseIndex = 0;
 
-            public LoggingCallableStatement(CallableStatement stmt, String sql)
-                throws SQLException {
-        		super(stmt, LoggingConnection.this);
-        		_sql = sql;
-        	}
+            public LoggingCallableStatement(CallableStatement stmt, String sql) throws SQLException {
+                super(stmt, LoggingConnection.this);
+                _sql = sql;
+            }
 
-            private LoggingResultSet newLoggingResultSet(ResultSet rs,
-                CallableStatement stmnt) {
+            private LoggingResultSet newLoggingResultSet(ResultSet rs, CallableStatement stmnt) {
                 return new LoggingResultSet(rs, stmnt);
             }
 
             protected ResultSet wrapResult(ResultSet rs, boolean wrap) {
-                if (!wrap || rs == null)
+                if (!wrap || rs == null) {
                     return super.wrapResult(wrap, rs);
+                }
                 return newLoggingResultSet(rs, this);
             }
 
             @Override
-            protected ResultSet executeQuery(String sql, boolean wrap)
-                throws SQLException {
+            protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
                 logSQL(this);
                 long start = System.currentTimeMillis();
                 SQLException err = null;
@@ -1991,19 +1988,19 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 SQLException err = null;
                 try {
                     int[] toReturn = super.executeBatch();
-                    //executeBatch is called any time the number of batched statements
-                    //is equal to, or less than, batchLimit.  In the 'catch' block below,
-                    //the logic seeks to find an index based on the current executeBatch
-                    //results.  This is fine when executeBatch is only called once, but
-                    //if executeBatch is called many times, the _paramsBatch will continue
-                    //to grow, as such, to index into _paramsBatch, we need to take into
-                    //account the number of times executeBatch is called in order to
-                    //correctly index into _paramsBatch.  To that end, each time executeBatch
-                    //is called, lets get the size of _paramBatch.  This will effectively
-                    //tell us the index of the last successfully executed batch statement.
-                    //If an exception is caused, then we know that _paramBatch.size was
-                    //the index of the LAST row to successfully execute.
-                    if (_paramBatch != null){
+                    // executeBatch is called any time the number of batched statements
+                    // is equal to, or less than, batchLimit.  In the 'catch' block below,
+                    // the logic seeks to find an index based on the current executeBatch
+                    // results.  This is fine when executeBatch is only called once, but
+                    // if executeBatch is called many times, the _paramsBatch will continue
+                    // to grow, as such, to index into _paramsBatch, we need to take into
+                    // account the number of times executeBatch is called in order to
+                    // correctly index into _paramsBatch.  To that end, each time executeBatch
+                    // is called, lets get the size of _paramBatch.  This will effectively
+                    // tell us the index of the last successfully executed batch statement.
+                    // If an exception is caused, then we know that _paramBatch.size was
+                    // the index of the LAST row to successfully execute.
+                    if (_paramBatch != null) {
                         batchedRowsBaseIndex = _paramBatch.size();
                     }
                     return toReturn;
@@ -2013,12 +2010,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                     // parameter set to be the index of the failed
                     // statement so that the ReportingSQLException will
                     // show the correct param
-                    if (se instanceof BatchUpdateException
-                        && _paramBatch != null && shouldTrackParameters()) {
-                        int[] count = ((BatchUpdateException) se).
-                            getUpdateCounts();
-                        if (count != null && count.length <= _paramBatch.size())
-                        {
+                    if (se instanceof BatchUpdateException && _paramBatch != null && shouldTrackParameters()) {
+                        int[] count = ((BatchUpdateException) se).getUpdateCounts();
+                        if (count != null && count.length <= _paramBatch.size()) {
                             for (int i = 0; i < count.length; i++) {
                                 // -3 is Statement.STATEMENT_FAILED, but is
                                 // only available in JDK 1.4+
@@ -2031,27 +2025,27 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                             // no -3 element: it may be that the server stopped
                             // processing, so the size of the count will be
                             // the index
-                            //See the Javadoc for 'getUpdateCounts'; a provider
-                            //may stop processing when the first failure occurs,
-                            //as such, it may only return 'UpdateCounts' for the
-                            //first few which pass.  As such, the failed
-                            //index is 'count.length', NOT count.length+1.  That
-                            //is, if the provider ONLY returns the first few that
-                            //passes (i.e. say an array of [1,1] is returned) then
-                            //length is 2, and since _paramBatch starts at 0, we
-                            //don't want to use length+1 as that will give us the
-                            //wrong index.
-                            if (indexOfFirstFailedObject == -1){
+                            // See the Javadoc for 'getUpdateCounts'; a provider
+                            // may stop processing when the first failure occurs,
+                            // as such, it may only return 'UpdateCounts' for the
+                            // first few which pass.  As such, the failed
+                            // index is 'count.length', NOT count.length+1.  That
+                            // is, if the provider ONLY returns the first few that
+                            // passes (i.e. say an array of [1,1] is returned) then
+                            // length is 2, and since _paramBatch starts at 0, we
+                            // don't want to use length+1 as that will give us the
+                            // wrong index.
+                            if (indexOfFirstFailedObject == -1) {
                                 indexOfFirstFailedObject = count.length;
                             }
 
-                            //Finally, whatever the index is at this point, add batchedRowsBaseIndex
-                            //to it to get the final index.  Recall, we need to start our index from the
-                            //last batch which successfully executed.
+                            // Finally, whatever the index is at this point, add batchedRowsBaseIndex
+                            // to it to get the final index.  Recall, we need to start our index from the
+                            // last batch which successfully executed.
                             indexOfFirstFailedObject += batchedRowsBaseIndex;
 
                             // set the current params to the saved values
-                            if (indexOfFirstFailedObject < _paramBatch.size()){
+                            if (indexOfFirstFailedObject < _paramBatch.size()) {
                                 _params = (List<String>) _paramBatch.get(indexOfFirstFailedObject);
                             }
                         }
@@ -2185,9 +2179,9 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
 
             @Override
             public void cancel() throws SQLException {
-                if (_logs.isJDBCEnabled())
-                    _logs.logJDBC("cancel " + this + ": " + _sql,
-                        LoggingConnection.this);
+                if (_logs.isJDBCEnabled()) {
+                    _logs.logJDBC("cancel " + this + ": " + _sql, LoggingConnection.this);
+                }
 
                 super.cancel();
             }
@@ -2241,8 +2235,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setBigDecimal(int i, BigDecimal bd)
-                throws SQLException {
+            public void setBigDecimal(int i, BigDecimal bd) throws SQLException {
                 setLogParameter(i, "BigDecimal", bd);
                 super.setBigDecimal(i, bd);
             }
@@ -2278,23 +2271,20 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setAsciiStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setAsciiStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setAsciiStream(i1, is, i2);
             }
 
             @Override
             @Deprecated
-            public void setUnicodeStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setUnicodeStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setUnicodeStream(i2, is, i2);
             }
 
             @Override
-            public void setBinaryStream(int i1, InputStream is, int i2)
-                throws SQLException {
+            public void setBinaryStream(int i1, InputStream is, int i2) throws SQLException {
                 setLogParameter(i1, "InputStream", is);
                 super.setBinaryStream(i1, is, i2);
             }
@@ -2306,15 +2296,13 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setObject(int i1, Object o, int i2, int i3)
-                throws SQLException {
+            public void setObject(int i1, Object o, int i2, int i3) throws SQLException {
                 setLogParameter(i1, "Object", o);
                 super.setObject(i1, o, i2, i3);
             }
 
             @Override
-            public void setObject(int i1, Object o, int i2)
-                throws SQLException {
+            public void setObject(int i1, Object o, int i2) throws SQLException {
                 setLogParameter(i1, "Object", o);
                 super.setObject(i1, o, i2);
             }
@@ -2327,33 +2315,32 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
 
             @Override
             public void addBatch() throws SQLException {
-                if (_logs.isSQLEnabled())
+                if (_logs.isSQLEnabled()) {
                     _logs.logSQL("batching " + this, LoggingConnection.this);
+                }
                 long start = System.currentTimeMillis();
                 try {
                     super.addBatch();
                     if (shouldTrackParameters()) {
                         // make sure our list is initialized
-                        if (_paramBatch == null)
+                        if (_paramBatch == null) {
                             _paramBatch = new ArrayList<>();
+                        }
                         // copy parameters since they will be re-used
                         if (_params != null) {
-                            List<String> copyParams =
-                                new ArrayList<>(_params);
+                            List<String> copyParams = new ArrayList<>(_params);
                             _paramBatch.add(copyParams);
-                        }
-                        else
+                        } else {
                             _paramBatch.add(null);
+                        }
                     }
-                }
-                finally {
+                } finally {
                     logTime(start);
                 }
             }
 
             @Override
-            public void setCharacterStream(int i1, Reader r, int i2)
-                throws SQLException {
+            public void setCharacterStream(int i1, Reader r, int i2) throws SQLException {
                 setLogParameter(i1, "Reader", r);
                 super.setCharacterStream(i1, r, i2);
             }
@@ -2400,8 +2387,7 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             @Override
-            public void setTimestamp(int i, Timestamp t, Calendar c)
-                throws SQLException {
+            public void setTimestamp(int i, Timestamp t, Calendar c) throws SQLException {
                 setLogParameter(i, "Timestamp", t);
                 super.setTimestamp(i, t, c);
             }
@@ -2432,28 +2418,30 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
                 StringBuilder paramBuf = null;
                 if (_params != null && !_params.isEmpty()) {
                     paramBuf = new StringBuilder();
-                    for (Iterator<String> itr = _params.iterator(); itr
-                        .hasNext();) {
+                    for (Iterator<String> itr = _params.iterator(); itr.hasNext(); ) {
                         paramBuf.append(itr.next());
-                        if (itr.hasNext())
+                        if (itr.hasNext()) {
                             paramBuf.append(", ");
+                        }
                     }
                 }
 
                 if (paramBuf != null) {
-                    if (!_prettyPrint)
+                    if (!_prettyPrint) {
                         buf.append(" ");
-                    buf.append("[params=").
-                        append(paramBuf.toString()).append("]");
+                    }
+                    buf.append("[params=").append(paramBuf.toString()).append("]");
                 }
                 super.appendInfo(buf);
             }
 
             protected void clearLogParameters(boolean batch) {
-                if (_params != null)
+                if (_params != null) {
                     _params.clear();
-                if (batch && _paramBatch != null)
+                }
+                if (batch && _paramBatch != null) {
                     _paramBatch.clear();
+                }
             }
 
             private boolean shouldTrackParameters() {
@@ -2461,52 +2449,63 @@ public class LoggingConnectionDecorator implements ConnectionDecorator {
             }
 
             private void setLogParameter(int index, boolean val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(boolean) " + val);
+                }
             }
 
             private void setLogParameter(int index, byte val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(byte) " + val);
+                }
             }
 
             private void setLogParameter(int index, double val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(double) " + val);
+                }
             }
 
             private void setLogParameter(int index, float val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(float) " + val);
+                }
             }
 
             private void setLogParameter(int index, int val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(int) " + val);
+                }
             }
 
             private void setLogParameter(int index, long val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(long) " + val);
+                }
             }
 
             private void setLogParameter(int index, short val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(short) " + val);
+                }
             }
 
             private void setLogParameter(int index, String type, Object val) {
-                if (shouldTrackParameters())
+                if (shouldTrackParameters()) {
                     setLogParameter(index, "(" + type + ") " + val);
+                }
             }
 
             private void setLogParameter(int index, String val) {
-                if (_params == null)
+                if (_params == null) {
                     _params = new ArrayList<>();
-                while (_params.size() < index)
+                }
+                while (_params.size() < index) {
                     _params.add(null);
-                if (val.length() > 80)
+                }
+                if (val.length() > 80) {
                     val = val.substring(0, 77) + "...";
+                }
                 _params.set(index - 1, val);
             }
         }

@@ -18,19 +18,16 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Basic;
 import jakarta.persistence.Entity;
 
-@Entity(name="Flat2")
-public class Flat2
-    extends Flat1 {
+@Entity(name = "Flat2")
+public class Flat2 extends Flat1 {
 
     @Basic
     protected String basic2;
 
-    public Flat2() {
-    }
+    public Flat2() {}
 
     public Flat2(int pk) {
         super(pk);
@@ -44,4 +41,3 @@ public class Flat2
         return basic2;
     }
 }
-

@@ -42,8 +42,7 @@ public class LocalizedString implements Serializable {
 
     private String string;
 
-    public LocalizedString() {
-    }
+    public LocalizedString() {}
 
     public LocalizedString(String language, String text) {
         this.language = language;
@@ -70,31 +69,37 @@ public class LocalizedString implements Serializable {
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result
-                + ((language == null) ? 0 : language.hashCode());
+        result = prime * result + ((language == null) ? 0 : language.hashCode());
         result = prime * result + ((string == null) ? 0 : string.hashCode());
         return result;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         LocalizedString other = (LocalizedString) obj;
         if (language == null) {
-            if (other.language != null)
+            if (other.language != null) {
                 return false;
-        } else if (!language.equals(other.language))
+            }
+        } else if (!language.equals(other.language)) {
             return false;
+        }
         if (string == null) {
-            if (other.string != null)
+            if (other.string != null) {
                 return false;
-        } else if (!string.equals(other.string))
+            }
+        } else if (!string.equals(other.string)) {
             return false;
+        }
         return true;
     }
 

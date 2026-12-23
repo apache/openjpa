@@ -25,11 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class MemberOfExpression extends BinaryExpressionPredicate {
-	
+
     private static final long serialVersionUID = 1L;
 
     public MemberOfExpression(Expression op, Expression op2) {
-		super(op, BinaryConditionalOperator.MEMBER,
-			BinaryConditionalOperator.MEMBER_NOT, op2);
-	}
+        super(op, BinaryConditionalOperator.MEMBER, BinaryConditionalOperator.MEMBER_NOT, op2);
+    }
 }

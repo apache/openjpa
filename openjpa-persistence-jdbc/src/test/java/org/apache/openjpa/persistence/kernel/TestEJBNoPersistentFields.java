@@ -59,5 +59,4 @@ public class TestEJBNoPersistentFields extends AbstractTestCase {
 
         endEm(em);
     }
-
 }

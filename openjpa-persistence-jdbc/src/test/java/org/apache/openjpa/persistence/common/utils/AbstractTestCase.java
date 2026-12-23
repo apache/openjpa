@@ -71,10 +71,11 @@ import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 
-import javax.management.IntrospectionException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Query;
+
+import javax.management.IntrospectionException;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.kernel.BrokerFactory;
@@ -100,7 +101,7 @@ import org.junit.jupiter.api.AfterEach;
 public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
 
     private String persistenceXmlResource;
-    private Map<Map,OpenJPAEntityManagerFactory> emfs = new HashMap<>();
+    private Map<Map, OpenJPAEntityManagerFactory> emfs = new HashMap<>();
     private OpenJPAEntityManager currentEntityManager;
     private Object[] props;
 
@@ -163,40 +164,39 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     }
 
     protected String computePersistenceXmlResource(String s) {
-        String resourceName = getClass().getPackage().getName()
-            .replaceAll("\\.", "/");
+        String resourceName = getClass().getPackage().getName().replaceAll("\\.", "/");
         resourceName += "/common/apps/META-INF/persistence.xml";
         URL resource = getClass().getClassLoader().getResource(resourceName);
-        if (resource != null)
+        if (resource != null) {
             return resourceName;
+        }
         return defaultPersistenceXmlResource();
     }
 
     protected String defaultPersistenceXmlResource() {
-        return "org/apache/openjpa/persistence/" +
-            "common/apps/META-INF/persistence.xml";
+        return "org/apache/openjpa/persistence/" + "common/apps/META-INF/persistence.xml";
     }
 
-    protected OpenJPAStateManager getStateManager(Object obj,
-        EntityManager em) {
+    protected OpenJPAStateManager getStateManager(Object obj, EntityManager em) {
         return JPAFacadeHelper.toBroker(em).getStateManager(obj);
     }
 
     protected int deleteAll(Class type, EntityManager em) {
         ClassMetaData meta = JPAFacadeHelper.getMetaData(em, type);
-        if (meta != null)
-            return em.createQuery("delete from " + meta.getTypeAlias())
-                .executeUpdate();
-        else
+        if (meta != null) {
+            return em.createQuery("delete from " + meta.getTypeAlias()).executeUpdate();
+        } else {
             return -1;
+        }
     }
 
     protected int deleteAll(Class... types) {
         EntityManager em = getEmf().createEntityManager();
         em.getTransaction().begin();
         int ret = 0;
-        for (Class type : types)
+        for (Class type : types) {
             ret += deleteAll(type, em);
+        }
         em.getTransaction().commit();
         em.close();
         return ret;
@@ -208,16 +208,19 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * @param map
      */
     protected OpenJPAEntityManagerFactory getEmf(Map map) {
-        if (map == null)
+        if (map == null) {
             map = new HashMap();
+        }
         Collection keys = new ArrayList();
-        for (Object key : map.keySet())
-            if (key.toString().startsWith("kodo"))
+        for (Object key : map.keySet()) {
+            if (key.toString().startsWith("kodo")) {
                 keys.add(key);
-        if (keys.size() > 0)
+            }
+        }
+        if (keys.size() > 0) {
             throw new IllegalArgumentException(
-                "kodo-prefixed properties must be converted to openjpa. " +
-                    "Properties: " + keys);
+                    "kodo-prefixed properties must be converted to openjpa. " + "Properties: " + keys);
+        }
 
         addProperties(map);
 
@@ -245,10 +248,11 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     }
 
     protected void addProperties(Map map) {
-        if (!map.containsKey("openjpa.jdbc.SynchronizeMappings"))
-            map.put("openjpa.jdbc.SynchronizeMappings",
-                "buildSchema(ForeignKeys=true," +
-                    "SchemaAction='add,deleteTableContents')");
+        if (!map.containsKey("openjpa.jdbc.SynchronizeMappings")) {
+            map.put(
+                    "openjpa.jdbc.SynchronizeMappings",
+                    "buildSchema(ForeignKeys=true," + "SchemaAction='add,deleteTableContents')");
+        }
     }
 
     /**
@@ -265,18 +269,20 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     }
 
     protected BrokerFactory getBrokerFactory(String[] args) {
-        if (args.length % 2 != 0)
-            throw new IllegalArgumentException(
-                "odd number of elements in arg array");
+        if (args.length % 2 != 0) {
+            throw new IllegalArgumentException("odd number of elements in arg array");
+        }
         Map map = new HashMap();
-        for (int i = 0; i < args.length; i = i + 2)
-            map.put(args[i], args[i+1]);
+        for (int i = 0; i < args.length; i += 2) {
+            map.put(args[i], args[i + 1]);
+        }
         return JPAFacadeHelper.toBrokerFactory(getEmf(map));
     }
 
     protected OpenJPAEntityManager currentEntityManager() {
-        if (currentEntityManager == null || !currentEntityManager.isOpen())
+        if (currentEntityManager == null || !currentEntityManager.isOpen()) {
             currentEntityManager = getEmf().createEntityManager();
+        }
         return currentEntityManager;
     }
 
@@ -290,10 +296,11 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
 
     protected void endTx(EntityManager em) {
         if (em.getTransaction().isActive()) {
-            if (em.getTransaction().getRollbackOnly())
+            if (em.getTransaction().getRollbackOnly()) {
                 em.getTransaction().rollback();
-            else
+            } else {
                 em.getTransaction().commit();
+            }
         }
     }
 
@@ -302,10 +309,12 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     }
 
     protected void endEm(EntityManager em) {
-        if (em != null && em.isOpen())
+        if (em != null && em.isOpen()) {
             em.close();
-        if (em == currentEntityManager)
+        }
+        if (em == currentEntityManager) {
             currentEntityManager = null;
+        }
     }
 
     protected Object getStackTrace(Throwable t) {
@@ -328,22 +337,21 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         bug(EnumSet.of(platform), id, t, s);
     }
 
-    protected void bug(EnumSet<Platform> platforms, int id, Throwable t,
-            String s) {
-        if (platforms.contains(getCurrentPlatform()))
+    protected void bug(EnumSet<Platform> platforms, int id, Throwable t, String s) {
+        if (platforms.contains(getCurrentPlatform())) {
             bug(id, t, s);
-        else
-            fail(String.format(
-                "bug %s is unexpectedly occurring on platform %s",
-                id, getCurrentPlatform()));
+        } else {
+            fail(String.format("bug %s is unexpectedly occurring on platform %s", id, getCurrentPlatform()));
+        }
     }
 
     protected void bug(int id, Throwable t, String s) {
         if (t != null) {
-            if (t instanceof RuntimeException)
+            if (t instanceof RuntimeException) {
                 throw (RuntimeException) t;
-            else
+            } else {
                 throw new RuntimeException(t);
+            }
         } else {
             fail(s);
         }
@@ -360,14 +368,14 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * Support method to get a random Character for testing.
      */
     public static Character randomChar() {
-        char [] TEST_CHAR_ARRAY = new char []{
+        char[] TEST_CHAR_ARRAY = new char[] {
             'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
             'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r',
             's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1',
-            '2', '3', '4', '5', '6', '7', '8', '9' };
+            '2', '3', '4', '5', '6', '7', '8', '9'
+        };
 
-        return TEST_CHAR_ARRAY[
-                (int) (Math.random() * TEST_CHAR_ARRAY.length)];
+        return TEST_CHAR_ARRAY[(int) (Math.random() * TEST_CHAR_ARRAY.length)];
     }
 
     /**
@@ -440,8 +448,9 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      */
     public static String randomString(int len) {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < (int) (Math.random() * len) + 1; i++)
+        for (int i = 0; i < (int) (Math.random() * len) + 1; i++) {
             buf.append(randomChar());
+        }
         return buf.toString();
     }
 
@@ -464,13 +473,13 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     public static BigInteger randomBigInteger() {
         // too many of our test databases don't support bigints > MAX_LONG:
         // I don't like it, but for now, let's only test below MAX_LONG
-        BigInteger lng = new BigInteger(
-                ((long) (Math.random() * Long.MAX_VALUE)) + "");
+        BigInteger lng = new BigInteger(((long) (Math.random() * Long.MAX_VALUE)) + "");
 
         BigInteger multiplier = new BigInteger("1");
         // (1 + (int)(Math.random () * 10000)) + "");
-        if (Math.random() < 0.5)
+        if (Math.random() < 0.5) {
             multiplier = multiplier.multiply(new BigInteger("-1"));
+        }
 
         return lng.multiply(multiplier);
     }
@@ -483,9 +492,11 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         String str = start.toString();
         // truncate off the last 8 digits: we still get some
         // overflows with lame databases.
-        for (int i = 0; i < 8; i++)
-            if (str.length() > 2)
+        for (int i = 0; i < 8; i++) {
+            if (str.length() > 2) {
                 str = str.substring(0, str.length() - 1);
+            }
+        }
         start = new BigInteger(str);
 
         String val = start + "."
@@ -508,9 +519,10 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      */
     public static byte[] randomBlob() {
         // up to 100K blob
-        byte [] blob = new byte [(int) (Math.random() * 1024 * 100)];
-        for (int i = 0; i < blob.length; i++)
+        byte[] blob = new byte[(int) (Math.random() * 1024 * 100)];
+        for (int i = 0; i < blob.length; i++) {
             blob[i] = randomByte();
+        }
 
         return blob;
     }
@@ -520,49 +532,53 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * specified object.
      */
     public static Object randomizeBean(Object bean)
-    throws IntrospectionException, IllegalAccessException,
-        InvocationTargetException, java.beans.IntrospectionException {
+            throws IntrospectionException, IllegalAccessException, InvocationTargetException,
+                    java.beans.IntrospectionException {
         BeanInfo info = Introspector.getBeanInfo(bean.getClass());
         PropertyDescriptor[] props = info.getPropertyDescriptors();
         for (PropertyDescriptor prop : props) {
             Method write = prop.getWriteMethod();
-            if (write == null)
+            if (write == null) {
                 continue;
+            }
 
             Class[] params = write.getParameterTypes();
-            if (params == null || params.length != 1)
+            if (params == null || params.length != 1) {
                 continue;
+            }
 
             Class paramType = params[0];
             Object arg = null;
 
-            if (paramType == boolean.class || paramType == Boolean.class)
+            if (paramType == boolean.class || paramType == Boolean.class) {
                 arg = randomBoolean();
-            else if (paramType == byte.class || paramType == Byte.class)
+            } else if (paramType == byte.class || paramType == Byte.class) {
                 arg = randomByte();
-            else if (paramType == char.class || paramType == Character.class)
+            } else if (paramType == char.class || paramType == Character.class) {
                 arg = randomChar();
-            else if (paramType == short.class || paramType == Short.class)
+            } else if (paramType == short.class || paramType == Short.class) {
                 arg = randomShort();
-            else if (paramType == int.class || paramType == Integer.class)
+            } else if (paramType == int.class || paramType == Integer.class) {
                 arg = randomInt();
-            else if (paramType == long.class || paramType == Long.class)
+            } else if (paramType == long.class || paramType == Long.class) {
                 arg = randomLong();
-            else if (paramType == double.class || paramType == Double.class)
+            } else if (paramType == double.class || paramType == Double.class) {
                 arg = randomDouble();
-            else if (paramType == float.class || paramType == Float.class)
+            } else if (paramType == float.class || paramType == Float.class) {
                 arg = randomFloat();
-            else if (paramType == String.class)
+            } else if (paramType == String.class) {
                 arg = randomString();
-            else if (paramType == BigInteger.class)
+            } else if (paramType == BigInteger.class) {
                 arg = randomBigInteger();
-            else if (paramType == BigDecimal.class)
+            } else if (paramType == BigDecimal.class) {
                 arg = randomBigDecimal();
-            else if (paramType == Date.class)
+            } else if (paramType == Date.class) {
                 arg = randomDate();
+            }
 
-            if (arg != null)
-                write.invoke(bean, new Object[]{arg});
+            if (arg != null) {
+                write.invoke(bean, new Object[] {arg});
+            }
         }
 
         return bean;
@@ -582,15 +598,13 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * @param validateEquality make sure the hashCode and equals
      * methods hold true
      */
-    public static Object roundtrip(Object orig, boolean validateEquality)
-        throws IOException, ClassNotFoundException {
+    public static Object roundtrip(Object orig, boolean validateEquality) throws IOException, ClassNotFoundException {
         assertNotNull(orig);
 
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         ObjectOutputStream out = new ObjectOutputStream(bout);
         out.writeObject(orig);
-        ByteArrayInputStream bin = new ByteArrayInputStream(
-            bout.toByteArray());
+        ByteArrayInputStream bin = new ByteArrayInputStream(bout.toByteArray());
         ObjectInputStream in = new ObjectInputStream(bin);
         Object result = in.readObject();
 
@@ -610,17 +624,16 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     /**
      * @return true if the specified input matches the regular expression regex.
      */
-    public static boolean matches(String regex, String input)
-        throws RESyntaxException {
+    public static boolean matches(String regex, String input) throws RESyntaxException {
         RE re = REUtil.createRE(regex);
         return re.match(input);
     }
 
     public static void assertMatches(String regex, String input) {
         try {
-            if (!(matches(regex, input)))
-                fail("Expected regular expression: <" + regex + ">"
-                    + " did not match: <" + input + ">");
+            if (!(matches(regex, input))) {
+                fail("Expected regular expression: <" + regex + ">" + " did not match: <" + input + ">");
+            }
         } catch (RESyntaxException e) {
             throw new IllegalArgumentException(e.toString());
         }
@@ -628,9 +641,9 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
 
     public static void assertNotMatches(String regex, String input) {
         try {
-            if (matches(regex, input))
-                fail("Regular expression: <" + regex + ">"
-                    + " should not match: <" + input + ">");
+            if (matches(regex, input)) {
+                fail("Regular expression: <" + regex + ">" + " should not match: <" + input + ">");
+            }
         } catch (RESyntaxException e) {
             throw new IllegalArgumentException(e.toString());
         }
@@ -640,13 +653,13 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * Check the list if strings and return the ones that match
      * the specified match.
      */
-    public static List matches(String regex, Collection input)
-        throws RESyntaxException {
+    public static List matches(String regex, Collection input) throws RESyntaxException {
         List matches = new ArrayList();
         for (Object o : input) {
             String check = (String) o;
-            if (matches(regex, check))
+            if (matches(regex, check)) {
                 matches.add(check);
+            }
         }
 
         return matches;
@@ -658,10 +671,11 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      */
     public static void assertMatches(String regex, Collection input) {
         try {
-            if (matches(regex, input).size() == 0)
+            if (matches(regex, input).size() == 0) {
                 fail("The specified list of size " + input.size()
-                    + " did not contain any strings that match the"
-                    + " specified regular expression(\"" + regex + "\")");
+                        + " did not contain any strings that match the"
+                        + " specified regular expression(\"" + regex + "\")");
+            }
         } catch (RESyntaxException e) {
             throw new IllegalArgumentException(e.toString());
         }
@@ -675,13 +689,14 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         try {
             List matches;
 
-            if (((matches = matches(regex, input))).size() > 0)
+            if (((matches = matches(regex, input))).size() > 0) {
                 fail("The specified list of size " + input.size()
-                    + " did contain one or more strings that matchs the"
-                    + " specified illegal regular expression"
-                    + " (\"" + regex + "\")."
-                    + " First example of a matching message is: "
-                    + matches.iterator().next());
+                        + " did contain one or more strings that matchs the"
+                        + " specified illegal regular expression"
+                        + " (\"" + regex + "\")."
+                        + " First example of a matching message is: "
+                        + matches.iterator().next());
+            }
         } catch (RESyntaxException e) {
             throw new IllegalArgumentException(e.toString());
         }
@@ -717,10 +732,9 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         mttest(0, threads, iterations);
     }
 
-    public void mttest(int serialCount, int threads, int iterations)
-        throws ThreadingException {
+    public void mttest(int serialCount, int threads, int iterations) throws ThreadingException {
         String methodName = callingMethod("mttest");
-        mttest(serialCount, threads, iterations, methodName, new Object [0]);
+        mttest(serialCount, threads, iterations, methodName, new Object[0]);
     }
 
     /**
@@ -738,16 +752,14 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * treated as errors rather than warnings.
      * @author Marc Prud'hommeaux
      */
-    public void mttest(int threads, int iterations, final String method,
-        final Object [] args) throws ThreadingException {
+    public void mttest(int threads, int iterations, final String method, final Object[] args)
+            throws ThreadingException {
         mttest(0, threads, iterations, method, args);
     }
 
-    public void mttest(int serialCount,
-        int threads, int iterations, final String method, final Object [] args)
-        throws ThreadingException {
-        if (multiThreadExecuting != null && multiThreadExecuting.equals(method))
-        {
+    public void mttest(int serialCount, int threads, int iterations, final String method, final Object[] args)
+            throws ThreadingException {
+        if (multiThreadExecuting != null && multiThreadExecuting.equals(method)) {
             // we are currently executing in multi-threaded mode:
             // don't deadlock!
             return;
@@ -756,9 +768,10 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         multiThreadExecuting = method;
 
         try {
-            Class [] paramClasses = new Class [args.length];
-            for (int i = 0; i < paramClasses.length; i++)
+            Class[] paramClasses = new Class[args.length];
+            for (int i = 0; i < paramClasses.length; i++) {
                 paramClasses[i] = args[i].getClass();
+            }
 
             final Method meth;
 
@@ -770,8 +783,7 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
 
             final Object thiz = this;
 
-            mttest("reflection invocation: (" + method + ")",
-                serialCount, threads, iterations, new VolatileRunnable() {
+            mttest("reflection invocation: (" + method + ")", serialCount, threads, iterations, new VolatileRunnable() {
                 @Override
                 public void run() throws Exception {
                     meth.invoke(thiz, args);
@@ -782,8 +794,8 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         }
     }
 
-    public void mttest(String title, final int threads, final int iterations,
-        final VolatileRunnable runner) throws ThreadingException {
+    public void mttest(String title, final int threads, final int iterations, final VolatileRunnable runner)
+            throws ThreadingException {
         mttest(title, 0, threads, iterations, runner);
     }
 
@@ -806,51 +818,52 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * @author Marc Prud'hommeaux be execute in a single Thread
      * @author Marc Prud'hommeaux
      */
-    public void mttest(String title, final int serialCount,
-        final int threads, final int iterations, final VolatileRunnable runner)
-        throws ThreadingException {
+    public void mttest(
+            String title, final int serialCount, final int threads, final int iterations, final VolatileRunnable runner)
+            throws ThreadingException {
         final List exceptions = Collections.synchronizedList(new LinkedList());
 
-        Thread [] runners = new Thread [threads];
+        Thread[] runners = new Thread[threads];
 
         final long startMillis = System.currentTimeMillis() + 1000;
 
         for (int i = 1; i <= threads; i++) {
             final int thisThread = i;
 
-            runners[i - 1] =
-                new Thread(title + " [" + i + " of " + threads + "]") {
-                    @Override
-                    public void run() {
-                        // do our best to have all threads start at the exact
-                        // same time. This is imperfect, but the closer we
-                        // get to everyone starting at the same time, the
-                        // better chance we have for identifying MT problems.
-                        while (System.currentTimeMillis() < startMillis)
-                            Thread.yield();
+            runners[i - 1] = new Thread(title + " [" + i + " of " + threads + "]") {
+                @Override
+                public void run() {
+                    // do our best to have all threads start at the exact
+                    // same time. This is imperfect, but the closer we
+                    // get to everyone starting at the same time, the
+                    // better chance we have for identifying MT problems.
+                    while (System.currentTimeMillis() < startMillis) {
+                        Thread.yield();
+                    }
 
-                        int thisIteration = 1;
-                        try {
-                            for (; thisIteration <= iterations; thisIteration++)
-                            {
-                                // go go go!
-                                runner.run();
-                            }
-                        } catch (Throwable error) {
-                            synchronized (exceptions) {
-                                // embed the exception into something that gives
-                                // us some more information about the threading
-                                // environment
-                                exceptions.add(new ThreadingException("thread="
-                                    + this.toString()
-                                    + ";threadNum=" + thisThread
-                                    + ";maxThreads=" + threads
-                                    + ";iteration=" + thisIteration
-                                    + ";maxIterations=" + iterations, error));
-                            }
+                    int thisIteration = 1;
+                    try {
+                        for (; thisIteration <= iterations; thisIteration++) {
+                            // go go go!
+                            runner.run();
+                        }
+                    } catch (Throwable error) {
+                        synchronized (exceptions) {
+                            // embed the exception into something that gives
+                            // us some more information about the threading
+                            // environment
+                            exceptions.add(new ThreadingException(
+                                    "thread="
+                                            + this.toString()
+                                            + ";threadNum=" + thisThread
+                                            + ";maxThreads=" + threads
+                                            + ";iteration=" + thisIteration
+                                            + ";maxIterations=" + iterations,
+                                    error));
                         }
                     }
-                };
+                }
+            };
         }
 
         // start the serial tests(does not spawn the threads)
@@ -871,17 +884,19 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
             }
         }
 
-        if (exceptions.size() == 0)
+        if (exceptions.isEmpty()) {
             return; // sweeeeeeeet: no errors
 
-        // embed all the exceptions that were throws into a
-        // ThreadingException
-        Throwable [] errors = (Throwable []) exceptions.toArray(
-            new Throwable [0]);
-        throw new ThreadingException("The "
-            + errors.length + " embedded errors "
-            + "occured in the execution of " + iterations + " iterations "
-            + "of " + threads + " threads: [" + title + "]", errors);
+            // embed all the exceptions that were throws into a
+            // ThreadingException
+        }
+        Throwable[] errors = (Throwable[]) exceptions.toArray(new Throwable[0]);
+        throw new ThreadingException(
+                "The "
+                        + errors.length + " embedded errors "
+                        + "occured in the execution of " + iterations + " iterations "
+                        + "of " + threads + " threads: [" + title + "]",
+                errors);
     }
 
     /**
@@ -904,24 +919,25 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      */
     public class ThreadingException extends RuntimeException {
 
-
         private static final long serialVersionUID = 1L;
         private final Throwable[] _nested;
 
         public ThreadingException(String msg, Throwable nested) {
             super(msg);
-            if (nested == null)
+            if (nested == null) {
                 _nested = new Throwable[0];
-            else
-                _nested = new Throwable[]{ nested };
+            } else {
+                _nested = new Throwable[] {nested};
+            }
         }
 
         public ThreadingException(String msg, Throwable[] nested) {
             super(msg);
-            if (nested == null)
+            if (nested == null) {
                 _nested = new Throwable[0];
-            else
+            } else {
                 _nested = nested;
+            }
         }
 
         @Override
@@ -958,31 +974,31 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         // looking at the stack track. Hackish, but convenient.
         StringWriter sw = new StringWriter();
         new Exception().printStackTrace(new PrintWriter(sw));
-        for (StringTokenizer stackTrace = new StringTokenizer(sw.toString(),
-            System.getProperty("line.separator"));
-            stackTrace.hasMoreTokens();) {
+        for (StringTokenizer stackTrace = new StringTokenizer(sw.toString(), System.getProperty("line.separator"));
+                stackTrace.hasMoreTokens(); ) {
             String line = stackTrace.nextToken().trim();
 
             // not a stack trace element
-            if (!(line.startsWith("at ")))
+            if (!(line.startsWith("at "))) {
                 continue;
+            }
 
-            String fullMethodName = line.substring(0, line.indexOf("("));
+            String fullMethodName = line.substring(0, line.indexOf('('));
 
-            String shortMethodName = fullMethodName.substring(
-                fullMethodName.lastIndexOf(".") + 1);
+            String shortMethodName = fullMethodName.substring(fullMethodName.lastIndexOf('.') + 1);
 
             // skip our own methods!
-            if (shortMethodName.equals("callingMethod"))
+            if (shortMethodName.equals("callingMethod")) {
                 continue;
-            if (shortMethodName.equals(exclude))
+            }
+            if (shortMethodName.equals(exclude)) {
                 continue;
+            }
 
             return shortMethodName;
         }
 
-        throw new IllegalStateException("Could not identify calling "
-            + "method in stack trace");
+        throw new IllegalStateException("Could not identify calling " + "method in stack trace");
     }
 
     //////////
@@ -1040,20 +1056,19 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
     public boolean timeout(long millis, String methodName) throws Throwable {
         // we are in the timing out-thread: do nothing so the
         // actual test method can run
-        if (inTimeoutThread)
+        if (inTimeoutThread) {
             return false;
+        }
 
         inTimeoutThread = true;
         long endTime = System.currentTimeMillis() + millis;
 
         try {
-            final Method method = getClass().
-                getMethod(methodName, (Class[]) null);
+            final Method method = getClass().getMethod(methodName, (Class[]) null);
             final Object thz = this;
 
             // spawn thread
-            TimeOutThread tot = new TimeOutThread("TimeOutThread ["
-                + methodName + "] (" + millis + "ms)") {
+            TimeOutThread tot = new TimeOutThread("TimeOutThread [" + methodName + "] (" + millis + "ms)") {
                 @Override
                 public void run() {
                     try {
@@ -1090,14 +1105,15 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
                 Thread.currentThread();
                 Thread.sleep(500);
 
-                throw new OperationTimedOutException("Execution of \""
-                    + methodName + "\" timed out after "
-                    + millis + " milliseconds", tot.throwable);
+                throw new OperationTimedOutException(
+                        "Execution of \"" + methodName + "\" timed out after " + millis + " milliseconds",
+                        tot.throwable);
             }
 
             // throw any exceptions that may have occured
-            if (tot.throwable != null)
+            if (tot.throwable != null) {
                 throw tot.throwable;
+            }
 
             // I guess everything was OK
             return true;
@@ -1121,7 +1137,6 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * Indicates that a timeout occured.
      */
     public static class OperationTimedOutException extends RuntimeException {
-
 
         private static final long serialVersionUID = 1L;
         private final Throwable _err;
@@ -1175,8 +1190,9 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         // also validate the list
         if (collection instanceof List) {
             List ll = new ArrayList();
-            for (int i = 0; i < 100; i++)
+            for (int i = 0; i < 100; i++) {
                 ll.add(i);
+            }
             validateList((List) ll);
             validateList((List) collection);
         }
@@ -1189,20 +1205,21 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      * <strong>Note</strong>: does not validate mutable operations
      */
     public static void validateList(List list) {
-        Object [] coreValues = list.toArray();
-        Object [] values1 = new Object [list.size()];
-        Object [] values2 = new Object [list.size()];
-        Object [] values3 = new Object [list.size()];
-        Object [] values4 = new Object [list.size()];
+        Object[] coreValues = list.toArray();
+        Object[] values1 = new Object[list.size()];
+        Object[] values2 = new Object[list.size()];
+        Object[] values3 = new Object[list.size()];
+        Object[] values4 = new Object[list.size()];
 
         // fill sequential index access list
-        for (int i = 0; i < list.size(); i++)
+        for (int i = 0; i < list.size(); i++) {
             values1[i] = list.get(i);
+        }
 
         // fill sequential list
         int index = 0;
         ListIterator iter;
-        for (iter = list.listIterator(0); iter.hasNext();) {
+        for (iter = list.listIterator(0); iter.hasNext(); ) {
             assertEquals(index, iter.nextIndex());
             assertEquals(index, iter.previousIndex() + 1);
             values2[index] = iter.next();
@@ -1219,7 +1236,7 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
 
         // fill reverse sequential list
         int back = 0;
-        for (iter = list.listIterator(list.size()); iter.hasPrevious();) {
+        for (iter = list.listIterator(list.size()); iter.hasPrevious(); ) {
             assertEquals(index, iter.previousIndex() + 1);
             assertEquals(index, iter.nextIndex());
             values3[--index] = iter.previous();
@@ -1230,15 +1247,15 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
         // ensure NoSuchElementException is thrown as appropriate
         try {
             iter.previous();
-            fail("previous() should have resulted in a "
-                + "NoSuchElementException");
+            fail("previous() should have resulted in a " + "NoSuchElementException");
         } catch (NoSuchElementException e) {
         } // as expected
 
         // fill random access list
         List indices = new LinkedList();
-        for (int i = 0; i < list.size(); i++)
+        for (int i = 0; i < list.size(); i++) {
             indices.add(i);
+        }
 
         for (int i = 0; i < list.size(); i++) {
             int rand = (int) (Math.random() * indices.size());
@@ -1264,9 +1281,9 @@ public abstract class AbstractTestCase extends AbstractCachedEMFTestCase {
      */
     public static void assertIdentical(List c1, List c2) {
         assertEquals(c1.size(), c2.size());
-        for (Iterator i1 = c1.iterator(), i2 = c2.iterator();
-            i1.hasNext() && i2.hasNext();)
+        for (Iterator i1 = c1.iterator(), i2 = c2.iterator(); i1.hasNext() && i2.hasNext(); ) {
             assertSame(i1.next(), i2.next());
+        }
     }
 
     /**

@@ -63,71 +63,80 @@ public abstract class AbstractDataCacheInstrument extends AbstractInstrument imp
     @Override
     public long getHitCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getHitCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getReadCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getReadCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalHitCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalHitCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalReadCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalReadCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalWriteCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalWriteCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getWriteCount() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getWriteCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public void reset() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             stats.reset();
+        }
     }
 
     @Override
     public Date sinceDate() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.since();
+        }
         return null;
     }
 
     @Override
     public Date startDate() {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.start();
+        }
         return null;
     }
 
@@ -141,8 +150,9 @@ public abstract class AbstractDataCacheInstrument extends AbstractInstrument imp
 
     @Override
     public String getCacheName() {
-        if (_dc != null)
+        if (_dc != null) {
             return _dc.getName();
+        }
         return null;
     }
 
@@ -156,48 +166,54 @@ public abstract class AbstractDataCacheInstrument extends AbstractInstrument imp
     @Override
     public long getWriteCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getWriteCount(c);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalWriteCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalWriteCount(c);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalReadCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalReadCount(c);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalHitCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalHitCount(c);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getReadCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getReadCount(c);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getHitCount(String c) {
         CacheStatistics stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getHitCount(c);
+        }
         return NO_STATS;
     }
 
@@ -219,6 +235,7 @@ public abstract class AbstractDataCacheInstrument extends AbstractInstrument imp
     public Map<String, Boolean> listKnownTypes() {
         return _dcm.listKnownTypes();
     }
+
     @Override
     public void collectStatistics(boolean enable) {
         CacheStatisticsSPI stats = (CacheStatisticsSPI) _dc.getStatistics();
@@ -239,6 +256,7 @@ public abstract class AbstractDataCacheInstrument extends AbstractInstrument imp
     public Map<String, long[]> getCacheStatistics() {
         return _dc.getStatistics().toMap();
     }
+
     @Override
     public void clear() {
         _dc.clear();

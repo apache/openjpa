@@ -29,18 +29,18 @@ import org.apache.openjpa.conf.OpenJPAConfiguration;
  * @author Pinaki Poddar
  *
  */
-public class Slice implements Comparable<Slice>,Serializable {
+public class Slice implements Comparable<Slice>, Serializable {
     private static final long serialVersionUID = 1L;
 
     public enum Status {
         NOT_INITIALIZED,
         ACTIVE,
         INACTIVE, // configured but not available
-        EXCLUDED  // configured but not used
+        EXCLUDED // configured but not used
     }
 
     private final String name;
-    private transient final OpenJPAConfiguration conf;
+    private final transient OpenJPAConfiguration conf;
     private transient Status status;
 
     /**
@@ -90,10 +90,14 @@ public class Slice implements Comparable<Slice>,Serializable {
      */
     @Override
     public boolean equals(Object other) {
-        if (this == other) return true;
-        if (other == null) return false;
+        if (this == other) {
+            return true;
+        }
+        if (other == null) {
+            return false;
+        }
         if (other instanceof Slice) {
-            return name.equals(((Slice)other).getName());
+            return name.equals(((Slice) other).getName());
         }
         return false;
     }

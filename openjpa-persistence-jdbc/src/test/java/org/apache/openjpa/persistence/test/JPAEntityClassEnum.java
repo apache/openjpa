@@ -20,6 +20,6 @@ package org.apache.openjpa.persistence.test;
 
 public interface JPAEntityClassEnum {
     String getEntityClassName();
+
     String getEntityName();
 }
-

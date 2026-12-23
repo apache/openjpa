@@ -33,8 +33,7 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@NamedQuery(name = "setParam1",
-    query = "SELECT o FROM Entity1 o WHERE o.pk = :pk")
+@NamedQuery(name = "setParam1", query = "SELECT o FROM Entity1 o WHERE o.pk = :pk")
 class TestQueryCache extends SQLListenerTestCase {
 
     EntityManager em;
@@ -43,16 +42,19 @@ class TestQueryCache extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
         super.setUp(
-            DROP_TABLES,
-            "openjpa.QueryCache", "true(name="+CACHE_NAME+")",
-            "openjpa.RemoteCommitProvider","sjvm",
-            Entity1.class,Entity2.class
-        // ,"openjpa.Log","SQL=trace"
-            );
+                DROP_TABLES,
+                "openjpa.QueryCache",
+                "true(name=" + CACHE_NAME + ")",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                Entity1.class,
+                Entity2.class
+                // ,"openjpa.Log","SQL=trace"
+                );
         em = emf.createEntityManager();
 
         em.getTransaction().begin();
-        //create and persist multiple entity1 instances
+        // create and persist multiple entity1 instances
         for (int i = 0; i < 10; i++) {
             Entity1 ent = new Entity1(i, "string" + i, i + 2);
             Entity2 ent2 = new Entity2(i * 2, "ent2" + i, i);
@@ -63,23 +65,20 @@ class TestQueryCache extends SQLListenerTestCase {
     }
 
     @Test
-    void cachedQuery(){
+    void cachedQuery() {
         em.createQuery("Select object(o) from Entity1 o").getResultList().get(0);
         resetSQL();
         em.createQuery("Select object(o) from Entity1 o").getResultList().get(0);
         em.createQuery("Select object(o) from Entity1 o").getResultList().get(0);
 
         assertEquals(0, getSQLCount());
-
     }
 
     @Test
     void resultList() {
-        List list = em.createQuery("Select object(o) from Entity1 o")
-            .getResultList();
+        List list = em.createQuery("Select object(o) from Entity1 o").getResultList();
 
         assertEquals(10, list.size());
-
     }
 
     @Test
@@ -87,16 +86,13 @@ class TestQueryCache extends SQLListenerTestCase {
 
         String curr = 2 + "";
 
-        Entity1 ret = (Entity1) em
-            .createQuery("SELECT o FROM Entity1 o WHERE o.pk = :pk")
-            .setParameter("pk", Long.valueOf(curr))
-            .getSingleResult();
+        Entity1 ret = (Entity1) em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = :pk")
+                .setParameter("pk", Long.valueOf(curr))
+                .getSingleResult();
 
         assertNotNull(ret);
         assertEquals("string2", ret.getStringField());
         assertEquals(4, ret.getIntField());
-
-
     }
 
     @Test
@@ -104,69 +100,60 @@ class TestQueryCache extends SQLListenerTestCase {
         String curr = 2 + "";
         String curr2 = 22 + "";
 
-
         startTx(em);
 
-        Entity1 entity1 = (Entity1) em
-            .createQuery("SELECT o FROM Entity1 o WHERE o.pk = :pk")
-            .setParameter("pk", Long.valueOf(curr))
-            .getSingleResult();
+        Entity1 entity1 = (Entity1) em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = :pk")
+                .setParameter("pk", Long.valueOf(curr))
+                .getSingleResult();
 
         int ret = em.createQuery("Delete FROM Entity1 o WHERE o.pk = :pk")
-            .setParameter("pk", Long.valueOf(curr))
-            .executeUpdate();
+                .setParameter("pk", Long.valueOf(curr))
+                .executeUpdate();
         assertEquals(1, ret);
 
         // cascade remove doesn't remove the entity2
         int retTmp = em.createQuery("Delete FROM Entity2 o WHERE o.pk = :pk")
-            .setParameter("pk", entity1.getEntity2Field().getPk())
-            .executeUpdate();
+                .setParameter("pk", entity1.getEntity2Field().getPk())
+                .executeUpdate();
 
         int ret2 = em.createQuery("Delete FROM Entity1 o WHERE o.pk = :pk")
-            .setParameter("pk", Long.valueOf(curr2))
-            .executeUpdate();
+                .setParameter("pk", Long.valueOf(curr2))
+                .executeUpdate();
 
         assertEquals(0, ret2);
 
         endTx(em);
-
     }
 
     @Test
     void setMaxResults() {
 
-
         List l = em.createQuery("Select object(o) from Entity1 o")
-            .setMaxResults(5)
-            .getResultList();
+                .setMaxResults(5)
+                .getResultList();
 
         assertNotNull(l);
         assertEquals(5, l.size());
-
-
     }
 
     @Test
     void setFirstResults() {
 
-
         List l = em.createQuery("Select object(o) from Entity1 o")
-            .setFirstResult(3)
-            .getResultList();
+                .setFirstResult(3)
+                .getResultList();
 
         Entity1 ent = (Entity1) l.get(0);
 
         assertNotNull(ent);
         assertEquals("string3", ent.getStringField());
         assertEquals(5, ent.getIntField());
-
-
     }
 
     @Test
     void name() {
-        ConcurrentQueryCache qCache =
-            (ConcurrentQueryCache) emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
+        ConcurrentQueryCache qCache = (ConcurrentQueryCache)
+                emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
         assertNotNull(qCache);
         assertEquals(CACHE_NAME, qCache.getName());
     }
@@ -181,10 +168,11 @@ class TestQueryCache extends SQLListenerTestCase {
 
     protected void endTx(EntityManager em) {
         if (em.getTransaction().isActive()) {
-            if (em.getTransaction().getRollbackOnly())
+            if (em.getTransaction().getRollbackOnly()) {
                 em.getTransaction().rollback();
-            else
+            } else {
                 em.getTransaction().commit();
+            }
         }
     }
 }

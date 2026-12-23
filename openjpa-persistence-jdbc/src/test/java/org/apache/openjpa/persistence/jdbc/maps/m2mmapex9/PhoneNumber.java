@@ -28,15 +28,16 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEx9Phone")
+@Table(name = "MEx9Phone")
 public class PhoneNumber {
-    @Id int number;
+    @Id
+    int number;
 
-    @ManyToMany(mappedBy="phones")
-    //@AttributeOverrides({
+    @ManyToMany(mappedBy = "phones")
+    // @AttributeOverrides({
     //    @AttributeOverride(name="fName", column=@Column(name="fName_phone")),
     //    @AttributeOverride(name="lName", column=@Column(name="lName_phone"))
-    //})
+    // })
     Map<FullName, Employee> emps = new HashMap<>();
 
     public int getNumber() {
@@ -47,7 +48,7 @@ public class PhoneNumber {
         this.number = number;
     }
 
-    public Map<FullName, Employee>  getEmployees() {
+    public Map<FullName, Employee> getEmployees() {
         return emps;
     }
 
@@ -63,16 +64,17 @@ public class PhoneNumber {
     public boolean equals(Object o) {
         PhoneNumber p = (PhoneNumber) o;
         Map<FullName, Employee> map = p.getEmployees();
-        if (p.getEmployees().size() != emps.size())
+        if (p.getEmployees().size() != emps.size()) {
             return false;
-        Collection<Map.Entry<FullName, Employee>> entries =
-            (Collection<Map.Entry<FullName, Employee>>) emps.entrySet();
+        }
+        Collection<Map.Entry<FullName, Employee>> entries = (Collection<Map.Entry<FullName, Employee>>) emps.entrySet();
         for (Map.Entry<FullName, Employee> entry : entries) {
             FullName key = entry.getKey();
             Employee e = map.get(key);
             Employee e0 = entry.getValue();
-            if (e.getEmpId() != e0.getEmpId())
+            if (e.getEmpId() != e0.getEmpId()) {
                 return false;
+            }
         }
         return true;
     }

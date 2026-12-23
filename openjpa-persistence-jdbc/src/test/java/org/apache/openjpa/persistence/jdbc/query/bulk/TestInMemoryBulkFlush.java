@@ -38,8 +38,7 @@ class TestInMemoryBulkFlush extends AbstractInMemoryBulkFlushTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteCompositeOwner.class,
-            BulkDeleteItem.class);
+        super.setUp(CLEAR_TABLES, BulkDeleteCompositeOwner.class, BulkDeleteItem.class);
         createData();
         sql.clear();
     }
@@ -56,8 +55,7 @@ class TestInMemoryBulkFlush extends AbstractInMemoryBulkFlushTestCase {
             assertEquals(1, deleteInMemory(em));
             // the candidate SELECT proves the operation took the in-memory
             // path; the DELETE that follows it is the trailing flush
-            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*",
-                "DELETE FROM .*BULK_CID_OWNER WHERE .*");
+            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*", "DELETE FROM .*BULK_CID_OWNER WHERE .*");
             em.clear();
             assertNull(em.find(BulkDeleteCompositeOwner.class, ownerId()));
             em.getTransaction().commit();
@@ -77,11 +75,11 @@ class TestInMemoryBulkFlush extends AbstractInMemoryBulkFlushTestCase {
             // the candidate was loaded by the find() of updateInMemory(), so
             // a single-statement bulk UPDATE would have emitted no SELECT of
             // its own; the UPDATE that follows it is the trailing flush
-            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*",
-                "UPDATE .*BULK_CID_OWNER SET .*");
+            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*", "UPDATE .*BULK_CID_OWNER SET .*");
             em.clear();
-            assertEquals("changed", em.find(BulkDeleteCompositeOwner.class,
-                ownerId()).getName());
+            assertEquals(
+                    "changed",
+                    em.find(BulkDeleteCompositeOwner.class, ownerId()).getName());
             em.getTransaction().commit();
         }
         assertEquals("changed", ownerName());
@@ -128,8 +126,7 @@ class TestInMemoryBulkFlush extends AbstractInMemoryBulkFlushTestCase {
             em.find(BulkDeleteItem.class, 1L).setName("dirty");
             sql.clear();
             assertEquals(1, deleteInMemory(em));
-            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*",
-                "UPDATE .*BULK_ITEM SET .*");
+            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*", "UPDATE .*BULK_ITEM SET .*");
             em.getTransaction().rollback();
         }
     }
@@ -152,8 +149,7 @@ class TestInMemoryBulkFlush extends AbstractInMemoryBulkFlushTestCase {
             em.find(BulkDeleteItem.class, 1L).setName("dirty");
             sql.clear();
             assertEquals(1, updateInMemory(em));
-            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*",
-                "UPDATE .*BULK_ITEM SET .*");
+            assertAllSQLInOrder("SELECT .*FROM .*BULK_CID_OWNER.*", "UPDATE .*BULK_ITEM SET .*");
             em.getTransaction().rollback();
         }
     }

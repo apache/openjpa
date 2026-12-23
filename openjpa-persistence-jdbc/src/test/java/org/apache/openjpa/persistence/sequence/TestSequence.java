@@ -48,8 +48,7 @@ class TestSequence extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EntityPerson.class, EntityEmployee.class, CLEAR_TABLES,
-            "openjpa.Multithreaded", "true");
+        setUp(EntityPerson.class, EntityEmployee.class, CLEAR_TABLES, "openjpa.Multithreaded", "true");
     }
 
     @Test
@@ -57,9 +56,8 @@ class TestSequence extends SingleEMFTestCase {
         boolean supportsNativeSequence = false;
 
         try {
-            supportsNativeSequence = ((JDBCConfiguration) emf
-                .getConfiguration()).getDBDictionaryInstance()
-                .nextSequenceQuery != null;
+            supportsNativeSequence =
+                    ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().nextSequenceQuery != null;
         } catch (Throwable t) {
             supportsNativeSequence = false;
         }
@@ -67,27 +65,27 @@ class TestSequence extends SingleEMFTestCase {
         if (supportsNativeSequence) {
             mttest(6, 8);
             switch ((int) (Math.random() * 7)) {
-            case 0:
-                createAndRemove();
-                break;
-            case 1:
-                createManyPersonsInSeparateTransactions();
-                break;
-            case 2:
-                createManyEmployeesInSeparateTransactions();
-                break;
-            case 3:
-                createManyPersonsAndEmployeesInSeparateTransactions();
-                break;
-            case 4:
-                createManyPersonsInSingleTransaction();
-                break;
-            case 5:
-                createManyEmployeesInSingleTransaction();
-                break;
-            case 6:
-                createManyPersonsAndEmployeesInSingleTransaction();
-                break;
+                case 0:
+                    createAndRemove();
+                    break;
+                case 1:
+                    createManyPersonsInSeparateTransactions();
+                    break;
+                case 2:
+                    createManyEmployeesInSeparateTransactions();
+                    break;
+                case 3:
+                    createManyPersonsAndEmployeesInSeparateTransactions();
+                    break;
+                case 4:
+                    createManyPersonsInSingleTransaction();
+                    break;
+                case 5:
+                    createManyEmployeesInSingleTransaction();
+                    break;
+                case 6:
+                    createManyPersonsAndEmployeesInSingleTransaction();
+                    break;
             }
         }
     }
@@ -277,8 +275,7 @@ class TestSequence extends SingleEMFTestCase {
         mttest(0, threads, iterations);
     }
 
-    public void mttest(int serialCount, int threads, int iterations)
-        throws ThreadingException {
+    public void mttest(int serialCount, int threads, int iterations) throws ThreadingException {
         String methodName = callingMethod("mttest");
         mttest(serialCount, threads, iterations, methodName, new Object[0]);
     }
@@ -302,15 +299,14 @@ class TestSequence extends SingleEMFTestCase {
      *             than warnings.
      * @author Marc Prud'hommeaux
      */
-    public void mttest(int threads, int iterations, final String method,
-        final Object[] args) throws ThreadingException {
+    public void mttest(int threads, int iterations, final String method, final Object[] args)
+            throws ThreadingException {
         mttest(0, threads, iterations, method, args);
     }
 
-    public void mttest(int serialCount, int threads, int iterations,
-        final String method, final Object[] args) throws ThreadingException {
-        if (multiThreadExecuting != null
-            && multiThreadExecuting.equals(method)) {
+    public void mttest(int serialCount, int threads, int iterations, final String method, final Object[] args)
+            throws ThreadingException {
+        if (multiThreadExecuting != null && multiThreadExecuting.equals(method)) {
             // we are currently executing in multi-threaded mode:
             // don't deadlock!
             return;
@@ -320,8 +316,9 @@ class TestSequence extends SingleEMFTestCase {
 
         try {
             Class<?>[] paramClasses = new Class[args.length];
-            for (int i = 0; i < paramClasses.length; i++)
+            for (int i = 0; i < paramClasses.length; i++) {
                 paramClasses[i] = args[i].getClass();
+            }
 
             final Method meth;
 
@@ -333,20 +330,19 @@ class TestSequence extends SingleEMFTestCase {
 
             final Object thiz = this;
 
-            mttest("reflection invocation: (" + method + ")", serialCount,
-                threads, iterations, new VolatileRunnable() {
-                    @Override
-                    public void run() throws Exception {
-                        meth.invoke(thiz, args);
-                    }
-                });
+            mttest("reflection invocation: (" + method + ")", serialCount, threads, iterations, new VolatileRunnable() {
+                @Override
+                public void run() throws Exception {
+                    meth.invoke(thiz, args);
+                }
+            });
         } finally {
             multiThreadExecuting = null;
         }
     }
 
-    public void mttest(String title, final int threads, final int iterations,
-        final VolatileRunnable runner) throws ThreadingException {
+    public void mttest(String title, final int threads, final int iterations, final VolatileRunnable runner)
+            throws ThreadingException {
         mttest(title, 0, threads, iterations, runner);
     }
 
@@ -372,9 +368,9 @@ class TestSequence extends SingleEMFTestCase {
      *             than warnings.
      * @author Marc Prud'hommeaux
      */
-    public void mttest(String title, final int serialCount, final int threads,
-        final int iterations, final VolatileRunnable runner)
-        throws ThreadingException {
+    public void mttest(
+            String title, final int serialCount, final int threads, final int iterations, final VolatileRunnable runner)
+            throws ThreadingException {
         final List exceptions = Collections.synchronizedList(new LinkedList());
 
         Thread[] runners = new Thread[threads];
@@ -384,16 +380,16 @@ class TestSequence extends SingleEMFTestCase {
         for (int i = 1; i <= threads; i++) {
             final int thisThread = i;
 
-            runners[i - 1] = new Thread(title + " [" + i + " of " + threads
-                + "]") {
+            runners[i - 1] = new Thread(title + " [" + i + " of " + threads + "]") {
                 @Override
                 public void run() {
                     // do our best to have all threads start at the exact
                     // same time. This is imperfect, but the closer we
                     // get to everyone starting at the same time, the
                     // better chance we have for identifying MT problems.
-                    while (System.currentTimeMillis() < startMillis)
+                    while (System.currentTimeMillis() < startMillis) {
                         Thread.yield();
+                    }
 
                     int thisIteration = 1;
                     try {
@@ -406,11 +402,13 @@ class TestSequence extends SingleEMFTestCase {
                             // embed the exception into something that gives
                             // us some more information about the threading
                             // environment
-                            exceptions.add(new ThreadingException("thread="
-                                + this.toString() + ";threadNum=" + thisThread
-                                + ";maxThreads=" + threads + ";iteration="
-                                + thisIteration + ";maxIterations="
-                                + iterations, error));
+                            exceptions.add(new ThreadingException(
+                                    "thread="
+                                            + this.toString() + ";threadNum=" + thisThread
+                                            + ";maxThreads=" + threads + ";iteration="
+                                            + thisIteration + ";maxIterations="
+                                            + iterations,
+                                    error));
                         }
                     }
                 }
@@ -435,16 +433,18 @@ class TestSequence extends SingleEMFTestCase {
             }
         }
 
-        if (exceptions.size() == 0)
+        if (exceptions.isEmpty()) {
             return; // sweeeeeeeet: no errors
 
-        // embed all the exceptions that were throws into a
-        // ThreadingException
+            // embed all the exceptions that were throws into a
+            // ThreadingException
+        }
         Throwable[] errors = (Throwable[]) exceptions.toArray(new Throwable[0]);
-        throw new ThreadingException("The " + errors.length
-            + " embedded errors " + "occured in the execution of " + iterations
-            + " iterations " + "of " + threads + " threads: [" + title + "]",
-            errors);
+        throw new ThreadingException(
+                "The " + errors.length
+                        + " embedded errors " + "occured in the execution of " + iterations
+                        + " iterations " + "of " + threads + " threads: [" + title + "]",
+                errors);
     }
 
     /**
@@ -472,18 +472,20 @@ class TestSequence extends SingleEMFTestCase {
 
         public ThreadingException(String msg, Throwable nested) {
             super(msg);
-            if (nested == null)
+            if (nested == null) {
                 _nested = new Throwable[0];
-            else
-                _nested = new Throwable[] { nested };
+            } else {
+                _nested = new Throwable[] {nested};
+            }
         }
 
         public ThreadingException(String msg, Throwable[] nested) {
             super(msg);
-            if (nested == null)
+            if (nested == null) {
                 _nested = new Throwable[0];
-            else
+            } else {
                 _nested = nested;
+            }
         }
 
         @Override
@@ -521,25 +523,26 @@ class TestSequence extends SingleEMFTestCase {
         // looking at the stack track. Hackish, but convenient.
         StringWriter sw = new StringWriter();
         new Exception().printStackTrace(new PrintWriter(sw));
-        for (StringTokenizer stackTrace = new StringTokenizer(sw.toString(),
-            System.getProperty("line.separator"))
-            ; stackTrace.hasMoreTokens() ; ) {
+        for (StringTokenizer stackTrace = new StringTokenizer(sw.toString(), System.getProperty("line.separator"));
+                stackTrace.hasMoreTokens(); ) {
             String line = stackTrace.nextToken().trim();
 
             // not a stack trace element
-            if (!(line.startsWith("at ")))
+            if (!(line.startsWith("at "))) {
                 continue;
+            }
 
-            String fullMethodName = line.substring(0, line.indexOf("("));
+            String fullMethodName = line.substring(0, line.indexOf('('));
 
-            String shortMethodName = fullMethodName.substring(fullMethodName
-                .lastIndexOf(".") + 1);
+            String shortMethodName = fullMethodName.substring(fullMethodName.lastIndexOf('.') + 1);
 
             // skip our own methods!
-            if (shortMethodName.equals("callingMethod"))
+            if (shortMethodName.equals("callingMethod")) {
                 continue;
-            if (exclude != null && shortMethodName.equals(exclude))
+            }
+            if (exclude != null && shortMethodName.equals(exclude)) {
                 continue;
+            }
 
             return shortMethodName;
         }

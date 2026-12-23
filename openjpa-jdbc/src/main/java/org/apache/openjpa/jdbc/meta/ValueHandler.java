@@ -34,8 +34,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  * @author Abe White
  * @since 0.4.0
  */
-public interface ValueHandler
-    extends Serializable {
+public interface ValueHandler extends Serializable {
 
     /**
      * Map the given value and return all mapped columns, or simply return an
@@ -49,8 +48,7 @@ public interface ValueHandler
      * have to set this information if returning templates
      * @param adapt whether to adapt the mapping or schema
      */
-    Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt);
+    Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt);
 
     /**
      * Return whether the values managed by this handler can be used in
@@ -78,8 +76,7 @@ public interface ValueHandler
      * per column. For relation id columns, return the state manager
      * the column depends on.
      */
-    Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store);
+    Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store);
 
     /**
      * Translate the given datastore value into its Java equivalent. If
@@ -98,7 +95,7 @@ public interface ValueHandler
      * @param sm the state manager that owns the value; may be null if
      * loading a projection
      */
-    Object toObjectValue(ValueMapping vm, Object val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException;
+    Object toObjectValue(
+            ValueMapping vm, Object val, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
+            throws SQLException;
 }

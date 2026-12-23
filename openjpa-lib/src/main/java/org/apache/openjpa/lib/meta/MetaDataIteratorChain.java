@@ -39,8 +39,7 @@ public class MetaDataIteratorChain implements MetaDataIterator {
     /**
      * Default constructor.
      */
-    public MetaDataIteratorChain() {
-    }
+    public MetaDataIteratorChain() {}
 
     /**
      * Combine two iterators.
@@ -55,19 +54,23 @@ public class MetaDataIteratorChain implements MetaDataIterator {
      * Add an iterator to the chain.
      */
     public void addIterator(MetaDataIterator itr) {
-        if (_cur != -1)
+        if (_cur != -1) {
             throw new IllegalStateException();
-        if (_itrs == null)
+        }
+        if (_itrs == null) {
             _itrs = new ArrayList<>(4);
+        }
         _itrs.add(itr);
     }
 
     @Override
     public boolean hasNext() throws IOException {
-        if (_itrs == null)
+        if (_itrs == null) {
             return false;
-        if (_cur == -1)
+        }
+        if (_cur == -1) {
             _cur = 0;
+        }
 
         MetaDataIterator itr;
         for (; _cur < _itrs.size(); _cur++) {
@@ -83,29 +86,32 @@ public class MetaDataIteratorChain implements MetaDataIterator {
 
     @Override
     public Object next() throws IOException {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         return _itr.next();
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_itr == null)
+        if (_itr == null) {
             throw new IllegalStateException();
+        }
         return _itr.getInputStream();
     }
 
     @Override
     public File getFile() throws IOException {
-        if (_itr == null)
+        if (_itr == null) {
             throw new IllegalStateException();
+        }
         return _itr.getFile();
     }
 
     @Override
     public void close() {
         if (_itrs != null) {
-            for(MetaDataIterator mdi: _itrs) {
+            for (MetaDataIterator mdi : _itrs) {
                 mdi.close();
             }
         }

@@ -62,9 +62,10 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
     @ParameterizedTest
     @EnumSource(SynchronizationType.class)
     void createEMSyncTypeThrowsIllegalState(SynchronizationType type) {
-    	assertThrows(IllegalStateException.class, 
-    			() -> emf.createEntityManager(type),
-    			"createEntityManager(" + type + ") on RESOURCE_LOCAL EMF should throw IllegalStateException");
+        assertThrows(
+                IllegalStateException.class,
+                () -> emf.createEntityManager(type),
+                "createEntityManager(" + type + ") on RESOURCE_LOCAL EMF should throw IllegalStateException");
     }
 
     /**
@@ -78,7 +79,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
         assertThrows(
                 IllegalStateException.class,
                 () -> emf.createEntityManager(SynchronizationType.UNSYNCHRONIZED, props),
-    			"createEntityManager(" + type + ", Map) on RESOURCE_LOCAL EMF should throw IllegalStateException");
+                "createEntityManager(" + type + ", Map) on RESOURCE_LOCAL EMF should throw IllegalStateException");
     }
 
     /**
@@ -87,11 +88,14 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
      */
     @Test
     void createEMSyncTypeSynchronizedOnJta() throws Exception {
-        OpenJPAEntityManagerFactorySPI jtaEmf = createEMF(AllFieldTypes.class,
-            "openjpa.TransactionMode", "managed",
-            "openjpa.ManagedRuntime", JTAManagedRuntime.class.getName());
-        TransactionManager tm = jtaEmf.getConfiguration()
-            .getManagedRuntimeInstance().getTransactionManager();
+        OpenJPAEntityManagerFactorySPI jtaEmf = createEMF(
+                AllFieldTypes.class,
+                "openjpa.TransactionMode",
+                "managed",
+                "openjpa.ManagedRuntime",
+                JTAManagedRuntime.class.getName());
+        TransactionManager tm =
+                jtaEmf.getConfiguration().getManagedRuntimeInstance().getTransactionManager();
         tm.begin();
         try {
             EntityManager em = jtaEmf.createEntityManager(SynchronizationType.SYNCHRONIZED);
@@ -113,7 +117,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
     @Test
     void createEMWithMapOnResourceLocal() {
         try (EntityManager em = emf.createEntityManager(new HashMap<>())) {
-        	assertTrue(em.isOpen());
+            assertTrue(em.isOpen());
         }
     }
 
@@ -131,8 +135,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
         try {
             separateEmf.getProperties();
-            fail("getProperties() on closed EMF should throw "
-                + "IllegalStateException");
+            fail("getProperties() on closed EMF should throw " + "IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }
@@ -153,8 +156,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
         try {
             separateEmf.getPersistenceUnitUtil();
-            fail("getPersistenceUnitUtil() on closed EMF should throw "
-                + "IllegalStateException");
+            fail("getPersistenceUnitUtil() on closed EMF should throw " + "IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }
@@ -174,8 +176,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
         try {
             separateEmf.close();
-            fail("close() on already-closed EMF should throw "
-                + "IllegalStateException");
+            fail("close() on already-closed EMF should throw " + "IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }
@@ -195,8 +196,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
         try {
             separateEmf.getCriteriaBuilder();
-            fail("getCriteriaBuilder() on closed EMF should throw "
-                + "IllegalStateException");
+            fail("getCriteriaBuilder() on closed EMF should throw " + "IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }
@@ -216,8 +216,7 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
 
         try {
             separateEmf.createEntityManager();
-            fail("createEntityManager() on closed EMF should throw "
-                + "IllegalStateException");
+            fail("createEntityManager() on closed EMF should throw " + "IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }
@@ -237,10 +236,8 @@ class TestEntityManagerFactoryLifecycle extends SingleEMFTestCase {
         assertFalse(separateEmf.isOpen());
 
         try {
-            separateEmf.createEntityManager(
-                SynchronizationType.UNSYNCHRONIZED);
-            fail("createEntityManager(SynchronizationType) on closed EMF "
-                + "should throw IllegalStateException");
+            separateEmf.createEntityManager(SynchronizationType.UNSYNCHRONIZED);
+            fail("createEntityManager(SynchronizationType) on closed EMF " + "should throw IllegalStateException");
         } catch (IllegalStateException e) {
             // expected
         }

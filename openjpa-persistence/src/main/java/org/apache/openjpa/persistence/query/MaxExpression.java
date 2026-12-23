@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class MaxExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public MaxExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.MAX);
-	}
+        super(op, UnaryFunctionalOperator.MAX);
+    }
 }

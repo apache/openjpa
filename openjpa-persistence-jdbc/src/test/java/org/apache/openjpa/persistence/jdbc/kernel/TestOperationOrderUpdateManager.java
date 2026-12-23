@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,7 +34,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.OpOrder;
 import org.apache.openjpa.persistence.jdbc.common.apps.OpOrderPCSub;
 import org.junit.jupiter.api.Test;
 
-
 class TestOperationOrderUpdateManager extends AbstractTestCase {
     private static boolean _mapped = false;
 
@@ -47,24 +44,23 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
 
         EntityManager em = currentEntityManager();
 
-        OpOrder pc = (OpOrder) em.find(OpOrder.class,oid.getId());
+        OpOrder pc = (OpOrder) em.find(OpOrder.class, oid.getId());
         assertEquals("pc", pc.getSecondary());
         assertEquals("pcsub", pc.getSub());
         assertNotNull(pc.getRel());
         assertEquals("rel", pc.getRel().getSecondary());
         assertEquals(2, pc.getRelList().size());
-        assertTrue(((OpOrder) pc.getRelList().iterator().next()).
-            getSecondary().startsWith("child"));
+        assertTrue(((OpOrder) pc.getRelList().iterator().next()).getSecondary().startsWith("child"));
         assertEquals(2, pc.getMappedRelList().size());
-        assertTrue(((OpOrder) pc.getMappedRelList().iterator().next()).
-            getSecondary().startsWith("mapped"));
+        assertTrue(((OpOrder) pc.getMappedRelList().iterator().next())
+                .getSecondary()
+                .startsWith("mapped"));
         assertEquals(2, pc.getInverseKeyRelList().size());
-        assertTrue(((OpOrder) pc.getInverseKeyRelList().iterator().
-            next()).getSecondary().startsWith("inverse"));
+        assertTrue(((OpOrder) pc.getInverseKeyRelList().iterator().next())
+                .getSecondary()
+                .startsWith("inverse"));
         em.close();
     }
-
-
 
     private OpOrder insert() {
         OpOrderPCSub pc = new OpOrderPCSub();
@@ -89,13 +85,13 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         }
 
         EntityManager em = currentEntityManager();
-		startTx(em);
+        startTx(em);
         em.persist(rel);
-        persistAll(em,pc.getInverseKeyRelList());
+        persistAll(em, pc.getInverseKeyRelList());
         em.persist(pc);
         endTx(em);
-        OpOrder oid = em.find(OpOrder.class,pc.getId());
-        //em.getObjectId(pc);
+        OpOrder oid = em.find(OpOrder.class, pc.getId());
+        // em.getObjectId(pc);
         em.close();
         return oid;
     }
@@ -125,21 +121,19 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         startTx(em);
         em.persist(rel);
-        persistAll(em,pc.getInverseKeyRelList());
+        persistAll(em, pc.getInverseKeyRelList());
         em.persist(pc);
         endTx(em);
-        OpOrder oid = em.find(AutoIncrementOpOrderPCSub.class,pc.getId());
+        OpOrder oid = em.find(AutoIncrementOpOrderPCSub.class, pc.getId());
         em.close();
         return oid;
     }
 
-
     private void insertCircularConstraintTest(boolean autoAssign) {
-        OpOrder oid = (autoAssign) ? insertCircularAutoAssign()
-            : insertCircular();
+        OpOrder oid = (autoAssign) ? insertCircularAutoAssign() : insertCircular();
 
         EntityManager em = currentEntityManager();
-        OpOrder pc1 = (OpOrder) em.find(OpOrder.class,oid.getId());
+        OpOrder pc1 = (OpOrder) em.find(OpOrder.class, oid.getId());
         assertEquals("pc1", pc1.getSecondary());
         assertNotNull(pc1.getRel());
         assertEquals("pc2", pc1.getRel().getSecondary());
@@ -162,7 +156,7 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         em.persist(pc1);
         em.persist(pc2);
         endTx(em);
-        OpOrder oid = em.find(OpOrder.class,pc1.getId());
+        OpOrder oid = em.find(OpOrder.class, pc1.getId());
         em.close();
         return oid;
     }
@@ -181,33 +175,31 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         em.persist(pc1);
         em.persist(pc2);
         endTx(em);
-        OpOrder oid = em.find(OpOrder.class,pc1.getId());
+        OpOrder oid = em.find(OpOrder.class, pc1.getId());
         em.close();
         return oid;
     }
 
-
     private void deleteCircularTest(boolean autoAssign) {
-        OpOrder oid = (autoAssign) ? insertCircularAutoAssign()
-            : insertCircular();
+        OpOrder oid = (autoAssign) ? insertCircularAutoAssign() : insertCircular();
 
         EntityManager em = currentEntityManager();
         startTx(em);
-        OpOrder pc1 = (OpOrder) em.find(OpOrder.class,oid.getId());
+        OpOrder pc1 = (OpOrder) em.find(OpOrder.class, oid.getId());
         em.remove(pc1.getRel());
         em.remove(pc1);
         endTx(em);
         em.close();
 
-/*        pm = _pmf.getPersistenceManager();
-        if (autoAssign)
-            assertEquals(0, ((KodoExtent) pm.getExtent
-                (AutoIncrementOpOrderPCSub.class, true)).list().size());
-        else
-            assertEquals(0, ((KodoExtent) pm.getExtent(OpOrderPC.class,
-                true)).list().size());
-        pm.close();
-*/
+        /*        pm = _pmf.getPersistenceManager();
+                if (autoAssign)
+                    assertEquals(0, ((KodoExtent) pm.getExtent
+                        (AutoIncrementOpOrderPCSub.class, true)).list().size());
+                else
+                    assertEquals(0, ((KodoExtent) pm.getExtent(OpOrderPC.class,
+                        true)).list().size());
+                pm.close();
+        */
     }
 
     private void deleteTest(boolean autoAssign) {
@@ -215,26 +207,25 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
 
         EntityManager em = currentEntityManager();
         startTx(em);
-        OpOrder pc = (OpOrder) em.find(OpOrder.class,oid.getId());
-        removeAll(em,pc.getMappedRelList());
-        removeAll(em,pc.getInverseKeyRelList());
-        removeAll(em,pc.getRelList());
+        OpOrder pc = (OpOrder) em.find(OpOrder.class, oid.getId());
+        removeAll(em, pc.getMappedRelList());
+        removeAll(em, pc.getInverseKeyRelList());
+        removeAll(em, pc.getRelList());
         em.remove(pc.getRel());
         em.remove(pc);
         endTx(em);
         em.close();
-/*
-        pm = _pmf.getPersistenceManager();
-        if (autoAssign)
-            assertEquals(0, ((KodoExtent) pm.getExtent
-                (AutoIncrementOpOrderPCSub.class, true)).list().size());
-        else
-            assertEquals(0, ((KodoExtent) pm.getExtent(OpOrderPC.class,
-                true)).list().size());
-        pm.close();
-*/
+        /*
+                pm = _pmf.getPersistenceManager();
+                if (autoAssign)
+                    assertEquals(0, ((KodoExtent) pm.getExtent
+                        (AutoIncrementOpOrderPCSub.class, true)).list().size());
+                else
+                    assertEquals(0, ((KodoExtent) pm.getExtent(OpOrderPC.class,
+                        true)).list().size());
+                pm.close();
+        */
     }
-
 
     @Test
     void testInsert() {
@@ -245,7 +236,6 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
     void autoAssignInsert() {
         insertTest(true);
     }
-
 
     @Test
     void deleteCircular() {
@@ -267,7 +257,6 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         deleteTest(true);
     }
 
-
     @Test
     void insertCircularConstraint() {
         insertCircularConstraintTest(false);
@@ -278,31 +267,21 @@ class TestOperationOrderUpdateManager extends AbstractTestCase {
         insertCircularConstraintTest(true);
     }
 
-
-
     private void persistAll(EntityManager em, List list) {
 
-		Iterator i = list.iterator();
-		while(i.hasNext()) {
-			Object o = i.next();
-			em.persist(o);
-		}
-	}
+        Iterator i = list.iterator();
+        while (i.hasNext()) {
+            Object o = i.next();
+            em.persist(o);
+        }
+    }
 
+    private void removeAll(EntityManager em, List list) {
 
-	private void removeAll(EntityManager em, List list) {
-
-		Iterator i = list.iterator();
-		while(i.hasNext()) {
-			Object o = i.next();
-			em.remove(o);
-		}
-	}
-
-
-
-
-
-
-
+        Iterator i = list.iterator();
+        while (i.hasNext()) {
+            Object o = i.next();
+            em.remove(o);
+        }
+    }
 }

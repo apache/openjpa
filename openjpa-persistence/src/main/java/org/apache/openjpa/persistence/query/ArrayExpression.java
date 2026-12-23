@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.query;
 
-
 /**
  * A single expression that holds an array of values. Used as the second operand
  * in e1 IN(e2) expression, for example. Different than
@@ -28,29 +27,28 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class ArrayExpression extends ExpressionImpl {
-	
+
     private static final long serialVersionUID = 1L;
     private final Object[] _values;
 
-	public ArrayExpression(Object[] values) {
-		_values = values;
-	}
+    public ArrayExpression(Object[] values) {
+        _values = values;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		StringBuilder tmp = new StringBuilder(OPEN_BRACE);
-		for (int i = 0; i < _values.length; i++) {
-			Object v = _values[i];
-			tmp.append((v instanceof Visitable ?
-                ((Visitable)v).asExpression(ctx) : JPQLHelper.toJPQL(ctx, v)))
-                .append(i == _values.length-1 ? EMPTY : COMMA + SPACE);
-		}
-		tmp.append(CLOSE_BRACE);
-		return tmp.toString();
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        StringBuilder tmp = new StringBuilder(OPEN_BRACE);
+        for (int i = 0; i < _values.length; i++) {
+            Object v = _values[i];
+            tmp.append((v instanceof Visitable ? ((Visitable) v).asExpression(ctx) : JPQLHelper.toJPQL(ctx, v)))
+                    .append(i == _values.length - 1 ? EMPTY : COMMA + SPACE);
+        }
+        tmp.append(CLOSE_BRACE);
+        return tmp.toString();
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		return asExpression(ctx);
-	}
+    @Override
+    public String asProjection(AliasContext ctx) {
+        return asExpression(ctx);
+    }
 }

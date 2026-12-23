@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
@@ -73,16 +72,16 @@ public class AnnoTest2 {
     protected AnnoTest1 oneManyOwner;
 
     @ManyToMany
-    @JoinTable(name = "ANNOTEST2_MANYMANY",
-        joinColumns = {
-        @JoinColumn(name = "MANY_PK1", referencedColumnName = "PK1"),
-        @JoinColumn(name = "MANY_PK2", referencedColumnName = "PK2") },
-        inverseJoinColumns =
-        @JoinColumn(name = "MANYE_PK", referencedColumnName = "PK"))
+    @JoinTable(
+            name = "ANNOTEST2_MANYMANY",
+            joinColumns = {
+                @JoinColumn(name = "MANY_PK1", referencedColumnName = "PK1"),
+                @JoinColumn(name = "MANY_PK2", referencedColumnName = "PK2")
+            },
+            inverseJoinColumns = @JoinColumn(name = "MANYE_PK", referencedColumnName = "PK"))
     protected Set<AnnoTest1> manyMany = new HashSet();
 
-    public AnnoTest2() {
-    }
+    public AnnoTest2() {}
 
     public AnnoTest2(long pk1, String pk2) {
         this.pk1 = pk1;
@@ -142,8 +141,7 @@ public class AnnoTest2 {
         public long pk1;
         public String pk2;
 
-        public Oid() {
-        }
+        public Oid() {}
 
         public Oid(long pk1, String pk2) {
             this.pk1 = pk1;
@@ -152,25 +150,30 @@ public class AnnoTest2 {
 
         public Oid(String str) {
             if (str != null) {
-                int index = str.indexOf(",");
+                int index = str.indexOf(',');
                 pk1 = Long.parseLong(str.substring(0, index));
                 pk2 = str.substring(index + 1);
-                if ("null".equals(pk2))
+                if ("null".equals(pk2)) {
                     pk2 = null;
+                }
             }
         }
 
         @Override
         public boolean equals(Object o) {
-            if (o == this)
+            if (o == this) {
                 return true;
-            if (!(o instanceof Oid))
+            }
+            if (!(o instanceof Oid)) {
                 return false;
+            }
             Oid other = (Oid) o;
-            if (pk1 != other.pk1)
+            if (pk1 != other.pk1) {
                 return false;
-            if (pk2 == null)
+            }
+            if (pk2 == null) {
                 return other.pk2 == null;
+            }
             return pk2.equals(other.pk2);
         }
 

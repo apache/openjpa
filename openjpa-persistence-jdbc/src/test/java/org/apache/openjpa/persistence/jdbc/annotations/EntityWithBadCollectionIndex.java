@@ -38,8 +38,7 @@ public class EntityWithBadCollectionIndex {
     private long id;
 
     @ElementCollection
-    @CollectionTable(name = "IDX_BAD_COLL",
-        indexes = @Index(name = "IDX_BAD_COLL_COL", columnList = "NO_SUCH_COL"))
+    @CollectionTable(name = "IDX_BAD_COLL", indexes = @Index(name = "IDX_BAD_COLL_COL", columnList = "NO_SUCH_COL"))
     @Column(name = "TAG")
     private Set<String> tags;
 

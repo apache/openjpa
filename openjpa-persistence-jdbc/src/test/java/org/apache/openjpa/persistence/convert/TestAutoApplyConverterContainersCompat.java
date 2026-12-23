@@ -39,18 +39,25 @@ class TestAutoApplyConverterContainersCompat extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, ConvertAutoApplyHolder.class, ConvertAutoApplyChild.class,
-            AutoApplyStringConverter.class, AutoApplyIntegerConverter.class,
-            AutoApplyColorConverter.class, StringPrefixConverter.class,
-            "openjpa.Compatibility", "AutoApplyToPrimitivesAndCollections=false");
+        setUp(
+                DROP_TABLES,
+                ConvertAutoApplyHolder.class,
+                ConvertAutoApplyChild.class,
+                AutoApplyStringConverter.class,
+                AutoApplyIntegerConverter.class,
+                AutoApplyColorConverter.class,
+                StringPrefixConverter.class,
+                "openjpa.Compatibility",
+                "AutoApplyToPrimitivesAndCollections=false");
     }
 
     @Test
     void converterIsAppliedToBoxedAttributesOnly() {
         ClassMapping cm = getMapping(ConvertAutoApplyHolder.class);
         assertNull(cm.getFieldMapping("primitiveCount").getConverter());
-        assertEquals(AutoApplyIntegerConverter.class,
-            cm.getFieldMapping("boxedCount").getConverter());
+        assertEquals(
+                AutoApplyIntegerConverter.class,
+                cm.getFieldMapping("boxedCount").getConverter());
         for (String name : List.of("tags", "counts", "attrs", "colorKeys", "children")) {
             assertNull(cm.getFieldMapping(name).getConverter(), name);
             assertNull(cm.getFieldMapping(name).getKeyConverter(), name);
@@ -68,18 +75,24 @@ class TestAutoApplyConverterContainersCompat extends SingleEMFTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(5, ((Number) em.createNativeQuery(
-                "SELECT PRIMITIVECOUNT FROM CONV_AA_HOLDER").getSingleResult()).intValue());
-            assertEquals("t", em.createNativeQuery("SELECT TAG FROM CONV_AA_TAGS")
-                .getSingleResult());
-            assertEquals(List.of("k", "v"), List.of((Object[]) em.createNativeQuery(
-                "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_ATTRS").getSingleResult()));
+            assertEquals(
+                    5,
+                    ((Number) em.createNativeQuery("SELECT PRIMITIVECOUNT FROM CONV_AA_HOLDER")
+                                    .getSingleResult())
+                            .intValue());
+            assertEquals(
+                    "t", em.createNativeQuery("SELECT TAG FROM CONV_AA_TAGS").getSingleResult());
+            assertEquals(List.of("k", "v"), List.of((Object[])
+                    em.createNativeQuery("SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_ATTRS")
+                            .getSingleResult()));
             // nor is a @Convert converter of the values of a map element collection
-            assertEquals(List.of("k", "v"), List.of((Object[]) em.createNativeQuery(
-                "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_VALUES").getSingleResult()));
+            assertEquals(List.of("k", "v"), List.of((Object[])
+                    em.createNativeQuery("SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_VALUES")
+                            .getSingleResult()));
             // @Convert(attributeName = "key") depends on ConvertBasicMapKeyAndValue
-            assertEquals(List.of("DB_k", "v"), List.of((Object[]) em.createNativeQuery(
-                "SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_KEYS").getSingleResult()));
+            assertEquals(List.of("DB_k", "v"), List.of((Object[])
+                    em.createNativeQuery("SELECT ATTR_KEY, ATTR_VALUE FROM CONV_AA_EXPLICIT_KEYS")
+                            .getSingleResult()));
         }
     }
 }

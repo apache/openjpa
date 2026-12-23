@@ -66,11 +66,8 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
 
         OpenJPAEntityManagerFactorySPI emf1 = null;
         try {
-          emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("persistence2_0",
-            "org/apache/openjpa/conf/META-INF/" +
-            "persistence-2_0-config.xml");
+            emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "persistence2_0", "org/apache/openjpa/conf/META-INF/" + "persistence-2_0-config.xml");
 
             Specification spec = emf1.getConfiguration().getSpecificationInstance();
             int major = spec.getVersion();
@@ -86,9 +83,8 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
     void specificationVersionIsJPA30() {
         OpenJPAEntityManagerFactorySPI emf1 = null;
         try {
-          emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("persistence3_0", "org/apache/openjpa/conf/META-INF/persistence-3_0-config.xml");
+            emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "persistence3_0", "org/apache/openjpa/conf/META-INF/persistence-3_0-config.xml");
 
             Specification spec = emf1.getConfiguration().getSpecificationInstance();
             int major = spec.getVersion();
@@ -106,9 +102,8 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
 
         OpenJPAEntityManagerFactorySPI emf1 = null;
         try {
-          emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("persistence3_1", "org/apache/openjpa/conf/META-INF/persistence-3_1-config.xml");
+            emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "persistence3_1", "org/apache/openjpa/conf/META-INF/persistence-3_1-config.xml");
 
             Specification spec = emf1.getConfiguration().getSpecificationInstance();
             int major = spec.getVersion();
@@ -125,9 +120,8 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
     void specificationVersionIsJPA32() {
         OpenJPAEntityManagerFactorySPI emf1 = null;
         try {
-          emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("persistence3_2", "org/apache/openjpa/conf/META-INF/persistence-3_2-config.xml");
+            emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                    "persistence3_2", "org/apache/openjpa/conf/META-INF/persistence-3_2-config.xml");
 
             Specification spec = emf1.getConfiguration().getSpecificationInstance();
             int major = spec.getVersion();
@@ -156,17 +150,14 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
     @Test
     void higherVersionCanNotBeSet() {
         try {
-            super.setUp("openjpa.Specification", "jpa 3.0",
-                "openjpa.Log", "DefaultLevel=WARN");
+            super.setUp("openjpa.Specification", "jpa 3.0", "openjpa.Log", "DefaultLevel=WARN");
             fail("Expected to fail with higher Spec version");
         } catch (IllegalArgumentException ex) {
             // prior behavior - spec api returned runtime exceptions as-is
-            emf.getConfiguration().getLog("Tests").trace(
-                "Caught expected IllegalArgumentException = " + ex);
+            emf.getConfiguration().getLog("Tests").trace("Caught expected IllegalArgumentException = " + ex);
         } catch (PersistenceException pe) {
             // new 2.0 behavior - Geronimo spec api wraps exceptions and tries all providers
-            emf.getConfiguration().getLog("Tests").trace(
-                "Caught expected PersistenceException = " + pe);
+            emf.getConfiguration().getLog("Tests").trace("Caught expected PersistenceException = " + pe);
         }
     }
 
@@ -179,7 +170,7 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
     void specCanBeSetToNullString() {
         Specification spec = getSpecifcation();
         assertNotNull(spec);
-        emf.getConfiguration().setSpecification((String)null);
+        emf.getConfiguration().setSpecification((String) null);
         assertNull(getSpecifcation());
     }
 
@@ -187,7 +178,7 @@ public class TestSpecificationConfiguration extends SingleEMFTestCase {
     void specCanBeSetToNullSpecification() {
         Specification spec = getSpecifcation();
         assertNotNull(spec);
-        emf.getConfiguration().setSpecification((Specification)null);
+        emf.getConfiguration().setSpecification((Specification) null);
         assertNull(getSpecifcation());
     }
 

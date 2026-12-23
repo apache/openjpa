@@ -21,16 +21,13 @@ package org.apache.openjpa.kernel.exps;
 import java.util.Collection;
 import java.util.Map;
 
-
 /**
  * Returns the count of a collection.
  *
  * @author Marc Prud'hommeaux
  */
-class Size
-    extends UnaryMathVal {
+class Size extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     public Size(Val val) {
@@ -44,10 +41,12 @@ class Size
 
     @Override
     protected Object operate(Object o, Class c) {
-        if (o instanceof Collection)
+        if (o instanceof Collection) {
             return ((Collection) o).size();
-        if (o instanceof Map)
+        }
+        if (o instanceof Map) {
             return ((Map) o).size();
+        }
         return (o == null) ? 0 : 1;
     }
 }

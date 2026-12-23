@@ -32,58 +32,57 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.jdbc.Strategy;
 
 @Entity
-@Table(name="PERSON_STR")
+@Table(name = "PERSON_STR")
 public class Person {
 
-	private long idPerson;
+    private long idPerson;
 
-	private String name;
+    private String name;
 
-	private int age;
+    private int age;
 
-	private Address address;
+    private Address address;
 
-	public Person() {}
+    public Person() {}
 
-	@Basic
-	@Column(nullable = false)
-	public int getAge() {
-		return age;
-	}
+    @Basic
+    @Column(nullable = false)
+    public int getAge() {
+        return age;
+    }
 
-	public void setAge(int age) {
-		this.age = age;
-	}
+    public void setAge(int age) {
+        this.age = age;
+    }
 
-	@Basic
-	@Column(nullable = false, length = 30)
-	public String getName() {
-		return name;
-	}
+    @Basic
+    @Column(nullable = false, length = 30)
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
-	@Column(name = "id_person")
-	public long getIdPerson() {
-		return idPerson;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id_person")
+    public long getIdPerson() {
+        return idPerson;
+    }
 
-	public void setIdPerson(long idPerson) {
-		this.idPerson = idPerson;
-	}
+    public void setIdPerson(long idPerson) {
+        this.idPerson = idPerson;
+    }
 
-	@OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@Strategy(value = "org.apache.openjpa.persistence.jdbc.strategy.InnerJoinStrategy" )
-	public Address getAddress() {
-		return address;
-	}
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @Strategy(value = "org.apache.openjpa.persistence.jdbc.strategy.InnerJoinStrategy")
+    public Address getAddress() {
+        return address;
+    }
 
-	public void setAddress(Address address) {
-		this.address = address;
-	}
+    public void setAddress(Address address) {
+        this.address = address;
+    }
 }
-

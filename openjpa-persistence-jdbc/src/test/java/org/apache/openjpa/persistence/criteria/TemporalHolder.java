@@ -60,8 +60,7 @@ public class TemporalHolder {
 
     private Character code;
 
-    public TemporalHolder() {
-    }
+    public TemporalHolder() {}
 
     public TemporalHolder(int id, String name) {
         this.id = id;

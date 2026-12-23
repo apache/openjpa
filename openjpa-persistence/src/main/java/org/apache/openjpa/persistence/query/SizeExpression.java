@@ -24,11 +24,11 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class SizeExpression extends UnaryOperatorExpression  {
-	
+public class SizeExpression extends UnaryOperatorExpression {
+
     private static final long serialVersionUID = 1L;
 
     public SizeExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.SIZE);
-	}
+        super(op, UnaryFunctionalOperator.SIZE);
+    }
 }

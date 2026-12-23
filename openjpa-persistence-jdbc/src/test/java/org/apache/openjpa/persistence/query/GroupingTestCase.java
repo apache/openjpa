@@ -47,8 +47,7 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(AllFieldTypes.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "JPQL=warn");
+        super.setUp(AllFieldTypes.class, CLEAR_TABLES, "openjpa.Compatibility", "JPQL=warn");
 
         AllFieldTypes pc1 = new AllFieldTypes();
         AllFieldTypes pc2 = new AllFieldTypes();
@@ -114,8 +113,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void simpleGroup() {
-        Query q = em.createQuery("select o.intField from AllFieldTypes o " +
-            "group by o.intField order by o.intField asc");
+        Query q = em.createQuery(
+                "select o.intField from AllFieldTypes o " + "group by o.intField order by o.intField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -128,9 +127,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
     @Test
     void orderByAggregate() {
         // this is an extension of JPQL
-        Query q = em.createQuery("select sum(o.shortField) " +
-            "from AllFieldTypes o"
-            + " group by o.intField order by sum(o.shortField) asc");
+        Query q = em.createQuery("select sum(o.shortField) " + "from AllFieldTypes o"
+                + " group by o.intField order by sum(o.shortField) asc");
         prepareQuery(q);
         // this might fail in MySQL/MariaDB
         List res = q.getResultList();
@@ -143,8 +141,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void compoundGroupSame() {
-        Query q = em.createQuery("select o.intField from AllFieldTypes o " +
-            "group by o.intField, o.shortField order by o.shortField asc");
+        Query q = em.createQuery("select o.intField from AllFieldTypes o "
+                + "group by o.intField, o.shortField order by o.shortField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -156,8 +154,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void compoundGroupDifferent() {
-        Query q = em.createQuery("select o.intField from AllFieldTypes o " +
-            "group by o.intField, o.byteField order by o.intField asc");
+        Query q = em.createQuery(
+                "select o.intField from AllFieldTypes o " + "group by o.intField, o.byteField order by o.intField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(4, res.size());
@@ -171,8 +169,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void differentGroupLengths() {
-        Query q = em.createQuery("select o.byteField from AllFieldTypes o"
-            + " group by o.byteField order by o.byteField asc");
+        Query q = em.createQuery(
+                "select o.byteField from AllFieldTypes o" + " group by o.byteField order by o.byteField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(3, res.size());
@@ -185,9 +183,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void groupRelationField() {
-        Query q = em.createQuery("select o.selfOneOne.intField " +
-            "from AllFieldTypes o group by o.selfOneOne.intField " +
-            "order by o.selfOneOne.intField asc");
+        Query q = em.createQuery("select o.selfOneOne.intField "
+                + "from AllFieldTypes o group by o.selfOneOne.intField " + "order by o.selfOneOne.intField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -199,20 +196,20 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void substringInGroupBy() {
-        DBDictionary dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
-        if (dict instanceof SolidDBDictionary)
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
+        if (dict instanceof SolidDBDictionary) {
             return;
+        }
 
         // this is an extension of JPQL
-        Query q = em.createQuery("select substring(o.stringField, 1, 1), " +
-            "count(o) from AllFieldTypes o " +
-            "group by substring(o.stringField, 1, 1)");
+        Query q = em.createQuery("select substring(o.stringField, 1, 1), " + "count(o) from AllFieldTypes o "
+                + "group by substring(o.stringField, 1, 1)");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(3, res.size());
 
-        q = em.createQuery("select substring(o.stringField, 1, 2), count(o) " +
-            "from AllFieldTypes o group by substring(o.stringField, 1, 2)");
+        q = em.createQuery("select substring(o.stringField, 1, 2), count(o) "
+                + "from AllFieldTypes o group by substring(o.stringField, 1, 2)");
         prepareQuery(q);
         res = q.getResultList();
         assertEquals(4, res.size());
@@ -220,8 +217,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void groupedAggregate() {
-        Query q = em.createQuery("select count(o) from AllFieldTypes o " +
-            "group by o.byteField order by o.byteField asc");
+        Query q = em.createQuery(
+                "select count(o) from AllFieldTypes o " + "group by o.byteField order by o.byteField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(3, res.size());
@@ -235,8 +232,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
     @Test
     void groupedRelationAggregate() {
         Query q = em.createQuery("select count(o), max(o.selfOneOne.longField)"
-            + " from AllFieldTypes o group by o.intField"
-            + " order by o.intField asc");
+                + " from AllFieldTypes o group by o.intField"
+                + " order by o.intField asc");
         List res = q.getResultList();
         assertEquals(2, res.size());
         Iterator itr = res.iterator();
@@ -251,9 +248,8 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void groupedMixedProjection() {
-        Query q = em.createQuery("select count(o), o.shortField " +
-            "from AllFieldTypes o group by o.intField, o.shortField " +
-            "order by o.intField asc");
+        Query q = em.createQuery("select count(o), o.shortField "
+                + "from AllFieldTypes o group by o.intField, o.shortField " + "order by o.intField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -269,25 +265,25 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void simpleHaving() {
-        Query q = em.createQuery("select o.intField from AllFieldTypes o " +
-            "group by o.intField having o.intField < 2");
+        Query q =
+                em.createQuery("select o.intField from AllFieldTypes o " + "group by o.intField having o.intField < 2");
         prepareQuery(q);
         assertEquals(1, q.getSingleResult());
     }
 
     @Test
     void aggregateHaving() {
-        Query q = em.createQuery("select o.byteField from AllFieldTypes o " +
-            "group by o.byteField having count(o) > 1");
+        Query q =
+                em.createQuery("select o.byteField from AllFieldTypes o " + "group by o.byteField having count(o) > 1");
         prepareQuery(q);
         assertEquals((byte) 1, q.getSingleResult());
     }
 
     @Test
     void mixedHaving() {
-        Query q = em.createQuery("select o.byteField from AllFieldTypes o " +
-            "group by o.byteField having count(o) > 1 or o.byteField = 0 " +
-            "order by o.byteField asc");
+        Query q = em.createQuery("select o.byteField from AllFieldTypes o "
+                + "group by o.byteField having count(o) > 1 or o.byteField = 0 "
+                + "order by o.byteField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -299,10 +295,9 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
 
     @Test
     void variableGroup() {
-        Query q = em.createQuery("select max(other.longField) " +
-            "from AllFieldTypes o, AllFieldTypes other " +
-            "where other member of o.selfOneMany " +
-            "group by other.intField order by other.intField asc");
+        Query q = em.createQuery("select max(other.longField) " + "from AllFieldTypes o, AllFieldTypes other "
+                + "where other member of o.selfOneMany "
+                + "group by other.intField order by other.intField asc");
         prepareQuery(q);
         List res = q.getResultList();
         assertEquals(2, res.size());
@@ -321,11 +316,11 @@ public abstract class GroupingTestCase extends SingleEMTestCase {
             return;
         }
 
-        Query q = em.createQuery("select max(o.longField), other.byteField " +
-            "from AllFieldTypes o, AllFieldTypes other " +
-            "where other member of o.selfOneMany " +
-            "group by other.byteField having sum(other.intField) = 2");
+        Query q = em.createQuery(
+                "select max(o.longField), other.byteField " + "from AllFieldTypes o, AllFieldTypes other "
+                        + "where other member of o.selfOneMany "
+                        + "group by other.byteField having sum(other.intField) = 2");
         prepareQuery(q);
-        assertEquals(3L, ((Object[])q.getSingleResult())[0]);
+        assertEquals(3L, ((Object[]) q.getSingleResult())[0]);
     }
 }

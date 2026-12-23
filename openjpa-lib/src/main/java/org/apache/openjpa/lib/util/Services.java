@@ -64,8 +64,7 @@ public class Services {
      * Return an array of Strings of class names of all known service
      * implementors of the specified interface or class.
      */
-    public static String[] getImplementors(Class serviceClass,
-        ClassLoader loader) {
+    public static String[] getImplementors(Class serviceClass, ClassLoader loader) {
         return getImplementors(serviceClass.getName(), loader);
     }
 
@@ -83,19 +82,19 @@ public class Services {
      * implementors of the specified class name, as resolved by the specified
      * {@link ClassLoader}.
      */
-    public static String[] getImplementors(String serviceName,
-        ClassLoader loader) {
-        if (loader == null)
+    public static String[] getImplementors(String serviceName, ClassLoader loader) {
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         try {
             Set resourceList = new TreeSet();
             Enumeration resources = loader.getResources(PREFIX + serviceName);
-            while (resources.hasMoreElements())
+            while (resources.hasMoreElements()) {
                 addResources((URL) resources.nextElement(), resourceList);
+            }
 
-            return (String[]) resourceList.toArray(new String[resourceList
-                .size()]);
+            return (String[]) resourceList.toArray(new String[resourceList.size()]);
         } catch (IOException pae) {
             // silently swallow all exceptions.
         }
@@ -120,17 +119,18 @@ public class Services {
 
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.trim().startsWith("#")
-                    || line.trim().length() == 0)
+                if (line.trim().startsWith("#") || line.trim().isEmpty()) {
                     continue;
+                }
 
                 StringTokenizer tok = new StringTokenizer(line, "# \t");
                 if (tok.hasMoreTokens()) {
                     String next = tok.nextToken();
                     if (next != null) {
                         next = next.trim();
-                        if (next.length() > 0 && !next.startsWith("#"))
+                        if (next.length() > 0 && !next.startsWith("#")) {
                             set.add(next);
+                        }
                     }
                 }
             }
@@ -152,16 +152,17 @@ public class Services {
         return getImplementorClasses(serviceClass.getName(), null);
     }
 
-    public static Class[] getImplementorClasses(Class serviceClass,
-        ClassLoader loader) {
+    public static Class[] getImplementorClasses(Class serviceClass, ClassLoader loader) {
         Set invalid = new HashSet();
         Class[] classes = getImplementorClasses(serviceClass.getName(), loader);
 
         // filter out any classes that have any classloader issues wrt.
         // the specified service class.
-        for (Class aClass : classes)
-            if (!serviceClass.isAssignableFrom(aClass))
+        for (Class aClass : classes) {
+            if (!serviceClass.isAssignableFrom(aClass)) {
                 invalid.add(aClass);
+            }
+        }
         if (invalid.size() != 0) {
             List list = new ArrayList(Arrays.asList(classes));
             list.removeAll(invalid);
@@ -180,8 +181,7 @@ public class Services {
         return getImplementorClasses(serviceName, null);
     }
 
-    public static Class[] getImplementorClasses(String serviceName,
-        ClassLoader loader) {
+    public static Class[] getImplementorClasses(String serviceName, ClassLoader loader) {
         try {
             return getImplementorClasses(serviceName, loader, true);
         } catch (Exception cnfe) {
@@ -198,27 +198,29 @@ public class Services {
      * the classloader; otherwise, resolution failures will throw a
      * {@link ClassNotFoundException}.
      */
-    public static Class[] getImplementorClasses(String serviceName,
-        ClassLoader loader, boolean skipMissing) throws ClassNotFoundException {
-        if (loader == null)
+    public static Class[] getImplementorClasses(String serviceName, ClassLoader loader, boolean skipMissing)
+            throws ClassNotFoundException {
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         String[] names = getImplementors(serviceName, loader);
-        if (names == null)
+        if (names == null) {
             return new Class[0];
+        }
 
         List classes = new ArrayList(names.length);
         for (String name : names) {
             try {
                 classes.add(Class.forName(name, false, loader));
-            }
-            catch (UnsupportedClassVersionError ecve) {
-                if (!skipMissing)
+            } catch (UnsupportedClassVersionError ecve) {
+                if (!skipMissing) {
                     throw ecve;
-            }
-            catch (ClassNotFoundException | LinkageError e) {
-                if (!skipMissing)
+                }
+            } catch (ClassNotFoundException | LinkageError e) {
+                if (!skipMissing) {
                     throw e;
+                }
             }
         }
         return (Class[]) classes.toArray(new Class[classes.size()]);

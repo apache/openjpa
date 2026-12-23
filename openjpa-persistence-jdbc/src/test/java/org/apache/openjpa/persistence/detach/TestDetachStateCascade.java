@@ -61,11 +61,12 @@ class TestDetachStateCascade extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(org.apache.openjpa.persistence.detach.EntityA.class,
-            org.apache.openjpa.persistence.detach.EntityB.class,
-            org.apache.openjpa.persistence.detach.EntityC.class,
-            org.apache.openjpa.persistence.detach.EntityD.class,
-            org.apache.openjpa.persistence.detach.EntityE.class);
+        setUp(
+                org.apache.openjpa.persistence.detach.EntityA.class,
+                org.apache.openjpa.persistence.detach.EntityB.class,
+                org.apache.openjpa.persistence.detach.EntityC.class,
+                org.apache.openjpa.persistence.detach.EntityD.class,
+                org.apache.openjpa.persistence.detach.EntityE.class);
         assertNotNull(emf);
         em = emf.createEntityManager();
         assertNotNull(em);
@@ -94,7 +95,6 @@ class TestDetachStateCascade extends SingleEMFTestCase {
         entityA.setEntityD(entityD);
         entityA.setEntityE(entityE);
     }
-
 
     /**
      * The default DetachState of LOADED is tested. In this scenario:
@@ -199,5 +199,4 @@ class TestDetachStateCascade extends SingleEMFTestCase {
         assertFalse(em.isDetached(eE));
         em.getTransaction().commit();
     }
-
 }

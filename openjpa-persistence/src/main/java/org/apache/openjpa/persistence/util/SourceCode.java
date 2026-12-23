@@ -30,7 +30,6 @@ import java.util.TreeSet;
 
 import org.apache.openjpa.lib.util.Localizer;
 
-
 /**
  * A utility to help writing Java Source code dynamically.
  *
@@ -51,26 +50,26 @@ public class SourceCode {
      * List of Java Keywords and primitive types. Populated statically.
      */
     private static final ArrayList<String> reserved = new ArrayList<>();
+
     private static final ArrayList<String> knownTypes = new ArrayList<>();
 
-    private static int TABSIZE                = 4;
-    private static final String SPACE         = " ";
-    private static final String BLANK         = "";
-    private static final String SEMICOLON     = ";";
-    public static final String  COMMA         = ",";
-    public static final String  DOT           = ".";
-    public static final String  EQUAL         = "=";
-    public static final String  QUOTE         = "\"";
+    private static int TABSIZE = 4;
+    private static final String SPACE = " ";
+    private static final String BLANK = "";
+    private static final String SEMICOLON = ";";
+    public static final String COMMA = ",";
+    public static final String DOT = ".";
+    public static final String EQUAL = "=";
+    public static final String QUOTE = "\"";
 
-    private static final Delimiter BLOCK_DELIMITER  = new Delimiter("{}");
-    private static final Delimiter ARGS_DELIMITER   = new Delimiter("()");
+    private static final Delimiter BLOCK_DELIMITER = new Delimiter("{}");
+    private static final Delimiter ARGS_DELIMITER = new Delimiter("()");
     private static final Delimiter PARAMS_DELIMITER = new Delimiter("<>");
 
     private List<Comment> comments;
     private final Package pkg;
-    private final Class   cls;
+    private final Class cls;
     private final Set<Import> imports = new TreeSet<>();
-
 
     /**
      * Create source code for a top-level class with given fully-qualified
@@ -97,7 +96,9 @@ public class SourceCode {
      * Sets the tab size. Tabs are always written as spaces.
      */
     public SourceCode setTabSize(int t) {
-        if (t>0) TABSIZE = Math.max(t, 8);
+        if (t > 0) {
+            TABSIZE = Math.max(t, 8);
+        }
         return this;
     }
 
@@ -133,28 +134,30 @@ public class SourceCode {
      */
     public ClassName getOrCreateImport(String name) {
         for (Import i : imports) {
-            if (i.name.getFullName().equals(name))
+            if (i.name.getFullName().equals(name)) {
                 return i.name;
+            }
         }
         ClassName imp = new ClassName(name);
         addImport(imp);
         return imp;
     }
 
-
     public SourceCode addComment(boolean inline, String... lines) {
-        if (lines == null)
+        if (lines == null) {
             return this;
-        if (comments == null)
+        }
+        if (comments == null) {
             comments = new ArrayList<>();
+        }
         Comment comment = new Comment();
         comments.add(comment);
         comment.makeInline(inline);
-        for (String line:lines) {
+        for (String line : lines) {
             // Handle long header comment lines...
-            if (line.length() > 120-4) {
-                String[] wrappedLines = wrap(line, 120-4);
-                for (String w:wrappedLines) {
+            if (line.length() > 120 - 4) {
+                String[] wrappedLines = wrap(line, 120 - 4);
+                for (String w : wrappedLines) {
                     comment.append(w);
                 }
             } else {
@@ -176,10 +179,10 @@ public class SourceCode {
             }
         }
         if (pkg != null) {
-            pkg.write(out,0);
+            pkg.write(out, 0);
             out.println();
         }
-        for (Import imp:imports) {
+        for (Import imp : imports) {
             imp.write(out, 0);
         }
         out.println();
@@ -191,7 +194,7 @@ public class SourceCode {
      * Outputs <code>tab</code> number of spaces.
      */
     static void tab(PrintWriter out, int tab) {
-        for (int i=0; i<tab*TABSIZE; i++) {
+        for (int i = 0; i < tab * TABSIZE; i++) {
             out.print(SPACE);
         }
     }
@@ -205,10 +208,11 @@ public class SourceCode {
         StringBuilder line = new StringBuilder();
         for (String w : words) {
             if (line.length() + w.length() < width) {
-                if (line.length() > 0) line.append(" ");
+                if (line.length() > 0) {
+                    line.append(" ");
+                }
                 line.append(w);
-            }
-            else {
+            } else {
                 lines.add(line.toString());
                 line.setLength(0);
                 line.append(w);
@@ -222,30 +226,30 @@ public class SourceCode {
         writeList(out, header, list, new Delimiter(), false);
     }
 
-    static void writeList(PrintWriter out, String header, List<?> list,
-                          Delimiter bracket, boolean writeEmpty) {
+    static void writeList(PrintWriter out, String header, List<?> list, Delimiter bracket, boolean writeEmpty) {
         if (list == null || list.isEmpty()) {
-            if (writeEmpty)
-                out.append(bracket.start)
-                        .append(bracket.end);
+            if (writeEmpty) {
+                out.append(bracket.start).append(bracket.end);
+            }
             return;
         }
         out.append(header);
         out.append(bracket.start);
-        for (int i=0; i<list.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             out.append(list.get(i).toString());
-            if (i!=list.size()-1) out.append(COMMA);
+            if (i != list.size() - 1) {
+                out.append(COMMA);
+            }
         }
         out.append(bracket.end);
     }
 
     static String capitalize(String s) {
-        return Character.toUpperCase(s.charAt(0))+s.substring(1);
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     static boolean isValidToken(String s) {
-        return s != null && s.length() > 0 &&
-                !reserved.contains(s) && isJavaIdentifier(s);
+        return s != null && s.length() > 0 && !reserved.contains(s) && isJavaIdentifier(s);
     }
 
     public static boolean isKnownType(String s) {
@@ -253,23 +257,23 @@ public class SourceCode {
     }
 
     static boolean isEmpty(String s) {
-        return s == null || s.length()==0;
+        return s == null || s.isEmpty();
     }
 
     static LinkedList<String> tokenize(String s, String delim) {
         StringTokenizer tokenizer = new StringTokenizer(s, delim, false);
         LinkedList<String> tokens = new LinkedList<>();
-        while (tokenizer.hasMoreTokens())
+        while (tokenizer.hasMoreTokens()) {
             tokens.add(tokenizer.nextToken());
+        }
         return tokens;
     }
 
     public static boolean isJavaIdentifier(String s) {
-        if (s == null || s.length() == 0 ||
-                !Character.isJavaIdentifierStart(s.charAt(0))) {
+        if (s == null || s.isEmpty() || !Character.isJavaIdentifierStart(s.charAt(0))) {
             return false;
         }
-        for (int i=1; i<s.length(); i++) {
+        for (int i = 1; i < s.length(); i++) {
             if (!Character.isJavaIdentifierPart(s.charAt(i))) {
                 return false;
             }
@@ -277,8 +281,11 @@ public class SourceCode {
         return true;
     }
 
-
-    public enum ACCESS {PUBLIC, PROTECTED, PRIVATE}
+    public enum ACCESS {
+        PUBLIC,
+        PROTECTED,
+        PRIVATE
+    }
 
     /**
      * Abstract element has a name, optional list of modifiers, annotations
@@ -324,48 +331,54 @@ public class SourceCode {
                 comment = new Comment();
             }
             comment.makeInline(inline);
-            for (String line:lines) {
+            for (String line : lines) {
                 comment.append(line);
             }
-            return (T)this;
+            return (T) this;
         }
 
         public T makePublic() {
             access = ACCESS.PUBLIC;
-            return (T)this;
+            return (T) this;
         }
 
         public T makeProtected() {
             access = ACCESS.PROTECTED;
-            return (T)this;
+            return (T) this;
         }
 
         public T makePrivate() {
             access = ACCESS.PRIVATE;
-            return (T)this;
+            return (T) this;
         }
 
         public T makeStatic() {
             isStatic = true;
-            return (T)this;
+            return (T) this;
         }
 
         public T makeFinal() {
             isFinal = true;
-            return (T)this;
+            return (T) this;
         }
 
         public void write(PrintWriter out, int tab) {
-            if (comment != null) comment.write(out, tab);
-            for (Annotation a:annos)
+            if (comment != null) {
+                comment.write(out, tab);
+            }
+            for (Annotation a : annos) {
                 a.write(out, tab);
+            }
             tab(out, tab);
-            if (access != null)
+            if (access != null) {
                 out.append(access.toString().toLowerCase(Locale.ENGLISH) + SPACE);
-            if (isStatic)
+            }
+            if (isStatic) {
                 out.append("static" + SPACE);
-            if (isFinal)
+            }
+            if (isFinal) {
                 out.append("final" + SPACE);
+            }
         }
     }
 
@@ -378,7 +391,7 @@ public class SourceCode {
         private boolean isFinal;
         private ClassName superCls;
         private List<ClassName> interfaces = new ArrayList<>();
-        private Set<Field> fields   = new TreeSet<>();
+        private Set<Field> fields = new TreeSet<>();
         private Set<Method> methods = new TreeSet<>();
         private Set<Constructor> constructors = new TreeSet<>();
 
@@ -398,8 +411,10 @@ public class SourceCode {
         }
 
         public Class makeAbstract() {
-            if (isFinal)
-                throw new IllegalArgumentException(_loc.get("src-invalid-modifier").toString());
+            if (isFinal) {
+                throw new IllegalArgumentException(
+                        _loc.get("src-invalid-modifier").toString());
+            }
 
             isAbstract = true;
             return this;
@@ -407,8 +422,10 @@ public class SourceCode {
 
         @Override
         public Class makeFinal() {
-            if (isAbstract)
-                throw new IllegalArgumentException(_loc.get("src-invalid-modifier").toString());
+            if (isAbstract) {
+                throw new IllegalArgumentException(
+                        _loc.get("src-invalid-modifier").toString());
+            }
             isFinal = true;
             return this;
         }
@@ -417,8 +434,9 @@ public class SourceCode {
          * Adds getters and setters to every non-public field.
          */
         public Class markAsBean() {
-            for (Field f:fields)
+            for (Field f : fields) {
                 f.markAsBean();
+            }
             return this;
         }
 
@@ -437,13 +455,14 @@ public class SourceCode {
         public Field addField(String f, ClassName type) {
             if (!isValidToken(f)) {
                 throw new IllegalArgumentException(
-                        _loc.get("src-invalid-field",f).toString());
+                        _loc.get("src-invalid-field", f).toString());
             }
             Field field = new Field(this, f, type);
 
-            if (!fields.add(field))
-                throw new IllegalArgumentException(_loc.get(
-                        "src-duplicate-field", field, this).toString());
+            if (!fields.add(field)) {
+                throw new IllegalArgumentException(
+                        _loc.get("src-duplicate-field", field, this).toString());
+            }
             return field;
         }
 
@@ -453,44 +472,52 @@ public class SourceCode {
 
         protected Method addMethod(String m, ClassName retType) {
             if (isEmpty(m) || !isValidToken(m)) {
-                throw new IllegalArgumentException(_loc.get(
-                        "src-invalid-method",m).toString());
+                throw new IllegalArgumentException(
+                        _loc.get("src-invalid-method", m).toString());
             }
             Method method = new Method(m, retType);
-            if (!methods.add(method))
-                throw new IllegalArgumentException(_loc.get(
-                        "src-duplicate-method", method, this).toString());
+            if (!methods.add(method)) {
+                throw new IllegalArgumentException(
+                        _loc.get("src-duplicate-method", method, this).toString());
+            }
             return method;
         }
 
-        public Constructor addConstructor(){
+        public Constructor addConstructor() {
             Constructor c = new Constructor(type.simpleName);
-            if (!constructors.add(c))
-                throw new IllegalArgumentException(_loc.get(
-                        "src-duplicate-constructor", c, this).toString());
+            if (!constructors.add(c)) {
+                throw new IllegalArgumentException(
+                        _loc.get("src-duplicate-constructor", c, this).toString());
+            }
             return c;
         }
+
         @Override
         public void write(PrintWriter out, int tab) {
             super.write(out, tab);
-            if (isAbstract)
+            if (isAbstract) {
                 out.append("abstract ");
-            if(isFinal)
+            }
+            if (isFinal) {
                 out.append("final ");
+            }
             out.print("class ");
             out.print(type.simpleName);
             writeList(out, BLANK, params, PARAMS_DELIMITER, false);
-            if (superCls != null)
+            if (superCls != null) {
                 out.print(" extends " + superCls + SPACE);
+            }
             writeList(out, "implements ", interfaces);
             out.println(SPACE + BLOCK_DELIMITER.start);
-            for (Field field:fields)
+            for (Field field : fields) {
                 field.write(out, 1);
-            for(Constructor ctor : constructors){
+            }
+            for (Constructor ctor : constructors) {
                 ctor.write(out, 1);
             }
-            for (Method method:methods)
+            for (Method method : methods) {
                 method.write(out, 1);
+            }
             out.println(BLOCK_DELIMITER.end);
         }
 
@@ -531,17 +558,15 @@ public class SourceCode {
         }
 
         public Field addGetter() {
-            owner.addMethod("get"+ capitalize(name), type)
-                    .makePublic()
-                    .addCodeLine("return "+ name);
+            owner.addMethod("get" + capitalize(name), type).makePublic().addCodeLine("return " + name);
             return this;
         }
 
         public Field addSetter() {
-            owner.addMethod("set"+ capitalize(name), "void")
+            owner.addMethod("set" + capitalize(name), "void")
                     .makePublic()
-                    .addArgument(new Argument<>(type, name,SPACE))
-                    .addCodeLine("this."+ name + " = " + name);
+                    .addArgument(new Argument<>(type, name, SPACE))
+                    .addCodeLine("this." + name + " = " + name);
             return this;
         }
 
@@ -561,8 +586,12 @@ public class SourceCode {
         @Override
         public void write(PrintWriter out, int tab) {
             super.write(out, tab);
-            if (isVolatile) out.print("volatile ");
-            if (isTransient) out.print("transient ");
+            if (isVolatile) {
+                out.print("volatile ");
+            }
+            if (isTransient) {
+                out.print("transient ");
+            }
             out.print(type);
             writeList(out, BLANK, params, PARAMS_DELIMITER, false);
             if (initialValue != null) {
@@ -575,7 +604,7 @@ public class SourceCode {
         @Override
         public boolean equals(Object other) {
             if (other instanceof Field) {
-                Field that = (Field)other;
+                Field that = (Field) other;
                 return name.equals(that.name);
             }
             return false;
@@ -589,7 +618,7 @@ public class SourceCode {
      */
     public class Method extends Element<Method> {
         private boolean isAbstract;
-        private List<Argument<ClassName,String>> args = new ArrayList<>();
+        private List<Argument<ClassName, String>> args = new ArrayList<>();
         private List<String> codeLines = new ArrayList<>();
         int tabCount = 0;
         String tab = "";
@@ -603,22 +632,23 @@ public class SourceCode {
             makePublic();
         }
 
-        public Method addArgument(Argument<ClassName,String> arg) {
+        public Method addArgument(Argument<ClassName, String> arg) {
             args.add(arg);
             return this;
         }
 
-        public Method addArgument(String className, String argName){
+        public Method addArgument(String className, String argName) {
             ClassName cn = getOrCreateImport(className);
-            args.add(new Argument<>(cn, argName," "));
+            args.add(new Argument<>(cn, argName, " "));
             return this;
         }
 
         public void setTab(boolean inc) {
-            if (inc)
+            if (inc) {
                 tabCount++;
-            else
+            } else {
                 tabCount--;
+            }
             tab = "";
             for (int i = 0; i < tabCount * TABSIZE; i++) {
                 tab += SPACE;
@@ -626,15 +656,16 @@ public class SourceCode {
         }
 
         public Method addCodeLine(String line) {
-            if (isAbstract)
+            if (isAbstract) {
                 throw new IllegalStateException("abstract method " + name + " can not have body");
-            // This doesn't handle try{ ... catch(){ if{
-            if (line.endsWith("{") || line.endsWith("}")) {
-
             }
+            // This doesn't handle try{ ... catch(){ if{
+            if (line.endsWith("{") || line.endsWith("}")) {}
+
             if (!line.endsWith(SEMICOLON)
-                    && !(line.isEmpty() || line.endsWith("{") || line.endsWith("}") || line.startsWith("if")))
-                line = line + SEMICOLON;
+                    && !(line.isEmpty() || line.endsWith("{") || line.endsWith("}") || line.startsWith("if"))) {
+                line += SEMICOLON;
+            }
             codeLines.add(tab + line);
             return this;
         }
@@ -649,14 +680,13 @@ public class SourceCode {
         }
 
         public Method makeAbstract() {
-            if (codeLines.isEmpty())
+            if (codeLines.isEmpty()) {
                 isAbstract = true;
-            else
-                throw new IllegalStateException("method " + name +
-                        " can not be abstract. It has a body");
+            } else {
+                throw new IllegalStateException("method " + name + " can not be abstract. It has a body");
+            }
             return this;
         }
-
 
         @Override
         public String toString() {
@@ -667,7 +697,9 @@ public class SourceCode {
         public void write(PrintWriter out, int tab) {
             out.println(BLANK);
             super.write(out, tab);
-            if (isAbstract) out.append("abstract ");
+            if (isAbstract) {
+                out.append("abstract ");
+            }
             out.print(type + SPACE + name);
             writeList(out, BLANK, args, ARGS_DELIMITER, true);
             if (isAbstract) {
@@ -676,7 +708,7 @@ public class SourceCode {
             }
             out.println(SPACE + BLOCK_DELIMITER.start);
             for (String line : codeLines) {
-                tab(out, tab+1);
+                tab(out, tab + 1);
                 out.println(line);
             }
             tab(out, tab);
@@ -686,7 +718,7 @@ public class SourceCode {
         @Override
         public boolean equals(Object other) {
             if (other instanceof Method) {
-                Method that = (Method)other;
+                Method that = (Method) other;
                 return name.equals(that.name) && args.equals(that.args);
             }
             return false;
@@ -694,7 +726,7 @@ public class SourceCode {
     }
 
     public class Constructor extends Element<Constructor> {
-        private List<Argument<ClassName,String>> args = new ArrayList<>();
+        private List<Argument<ClassName, String>> args = new ArrayList<>();
         private List<String> codeLines = new ArrayList<>();
         int tabCount = 0;
         String tab = "";
@@ -704,7 +736,7 @@ public class SourceCode {
             makePublic();
         }
 
-        public Constructor addArgument(Argument<ClassName,String> arg) {
+        public Constructor addArgument(Argument<ClassName, String> arg) {
             args.add(arg);
             return this;
         }
@@ -717,12 +749,12 @@ public class SourceCode {
 
         public Constructor addCodeLine(String line) {
             // This doesn't handle try{ ... catch(){ if{
-            if (line.endsWith("{") || line.endsWith("}")) {
+            if (line.endsWith("{") || line.endsWith("}")) {}
 
-            }
             if (!line.endsWith(SEMICOLON)
-                    && !(line.isEmpty() || line.endsWith("{") || line.endsWith("}") || line.startsWith("if")))
-                line = line + SEMICOLON;
+                    && !(line.isEmpty() || line.endsWith("{") || line.endsWith("}") || line.startsWith("if"))) {
+                line += SEMICOLON;
+            }
             codeLines.add(tab + line);
             return this;
         }
@@ -735,10 +767,11 @@ public class SourceCode {
         }
 
         public void setTab(boolean inc) {
-            if (inc)
+            if (inc) {
                 tabCount++;
-            else
+            } else {
                 tabCount--;
+            }
             tab = "";
             for (int i = 0; i < tabCount * TABSIZE; i++) {
                 tab += SPACE;
@@ -754,13 +787,12 @@ public class SourceCode {
 
             out.println(SPACE + BLOCK_DELIMITER.start);
             for (String line : codeLines) {
-                tab(out, tab+1);
+                tab(out, tab + 1);
                 out.println(line);
             }
             tab(out, tab);
             out.println(BLOCK_DELIMITER.end);
         }
-
     }
     /**
      * Represents <code>import</code> statement.
@@ -779,18 +811,20 @@ public class SourceCode {
         }
 
         public void write(PrintWriter out, int tab) {
-            if (name.usingFullName())
+            if (name.usingFullName()) {
                 return;
+            }
             String pkg = name.getPackageName();
-            if (pkg.length() == 0 || pkg.equals(getPackage().name))
+            if (pkg.isEmpty() || pkg.equals(getPackage().name)) {
                 return;
-            out.println("import "+ name.fullName + SEMICOLON);
+            }
+            out.println("import " + name.fullName + SEMICOLON);
         }
 
         @Override
         public boolean equals(Object other) {
             if (other instanceof Import) {
-                Import that = (Import)other;
+                Import that = (Import) other;
                 return name.equals(that.name);
             }
             return false;
@@ -805,10 +839,10 @@ public class SourceCode {
      * Represents method argument.
      *
      */
-    public class Argument<K,V> {
-        final private K key;
-        final private V value;
-        final private String connector;
+    public class Argument<K, V> {
+        private final K key;
+        private final V value;
+        private final String connector;
 
         Argument(K key, V value, String connector) {
             this.key = key;
@@ -828,15 +862,14 @@ public class SourceCode {
      */
     public class Annotation {
         private String name;
-        private List<Argument<?,?>> args = new ArrayList<>();
+        private List<Argument<?, ?>> args = new ArrayList<>();
 
         Annotation(String n) {
             name = n;
         }
 
         public Annotation addArgument(String key, String v, boolean quote) {
-            return addArgument(new Argument<>(key,
-                    quote ? quote(v) : v, EQUAL));
+            return addArgument(new Argument<>(key, quote ? quote(v) : v, EQUAL));
         }
 
         public Annotation addArgument(String key, String v) {
@@ -845,22 +878,22 @@ public class SourceCode {
 
         public Annotation addArgument(String key, String[] vs) {
             StringBuilder tmp = new StringBuilder(BLOCK_DELIMITER.start);
-            for (int i=0; i < vs.length; i++) {
+            for (int i = 0; i < vs.length; i++) {
                 tmp.append(quote(vs[i]));
-                tmp.append(i != vs.length-1 ? COMMA : BLANK);
+                tmp.append(i != vs.length - 1 ? COMMA : BLANK);
             }
             tmp.append(BLOCK_DELIMITER.end);
             return addArgument(key, tmp.toString(), false);
         }
 
-        public <K,V> Annotation addArgument(Argument<K,V> arg) {
+        public <K, V> Annotation addArgument(Argument<K, V> arg) {
             args.add(arg);
             return this;
         }
 
         public void write(PrintWriter out, int tab) {
             tab(out, tab);
-            out.println("@"+name);
+            out.println("@" + name);
             writeList(out, BLANK, args, ARGS_DELIMITER, false);
             out.println();
         }
@@ -878,8 +911,9 @@ public class SourceCode {
         }
 
         public void write(PrintWriter out, int tab) {
-            if (name != null && !name.isEmpty())
+            if (name != null && !name.isEmpty()) {
                 out.println("package " + name + SEMICOLON);
+            }
         }
     }
 
@@ -898,15 +932,16 @@ public class SourceCode {
         void makeInline(boolean flag) {
             inline = flag;
         }
+
         public void write(PrintWriter out, int tab) {
             if (inline) {
-                for (String l:lines) {
+                for (String l : lines) {
                     tab(out, tab);
                     out.println("// " + l);
                 }
             } else {
                 int i = 0;
-                for (String l:lines) {
+                for (String l : lines) {
                     tab(out, tab);
                     if (i == 0) {
                         out.println("/** ");
@@ -931,26 +966,26 @@ public class SourceCode {
         public final String fullName;
         public final String simpleName;
         public final String pkgName;
-        private String  arrayMarker = BLANK;
+        private String arrayMarker = BLANK;
         private boolean useFullName = false;
 
         ClassName(String name) {
             while (isArray(name)) {
-                arrayMarker = arrayMarker + "[]";
+                arrayMarker += "[]";
                 name = getComponentName(name);
             }
-            int start = name.indexOf("<");
-            int stop = name.lastIndexOf(">");
+            int start = name.indexOf('<');
+            int stop = name.lastIndexOf('>');
             if (start != -1 && stop != -1) {
                 name = name.substring(0, start) + name.substring(stop + 1);
             }
             this.fullName = name;
             int dot = fullName.lastIndexOf(DOT);
-            simpleName = (dot == -1) ? fullName : fullName.substring(dot+1);
-            pkgName = (dot == -1) ? BLANK : fullName.substring(0,dot);
+            simpleName = (dot == -1) ? fullName : fullName.substring(dot + 1);
+            pkgName = (dot == -1) ? BLANK : fullName.substring(0, dot);
             if (!isValidTypeName(name)) {
-                throw new IllegalArgumentException(_loc.get("src-invalid-type",
-                        name).toString());
+                throw new IllegalArgumentException(
+                        _loc.get("src-invalid-type", name).toString());
             }
         }
 
@@ -993,16 +1028,18 @@ public class SourceCode {
         }
 
         public boolean isValidTypeName(String s) {
-            return isValidPackageName(pkgName)
-                    && (isKnownType(s) || isValidToken(simpleName));
+            return isValidPackageName(pkgName) && (isKnownType(s) || isValidToken(simpleName));
         }
 
         boolean isValidPackageName(String s) {
-            if (isEmpty(s)) return true;
+            if (isEmpty(s)) {
+                return true;
+            }
             LinkedList<String> tokens = tokenize(s, DOT);
             for (String token : tokens) {
-                if (!isValidToken(token))
+                if (!isValidToken(token)) {
                     return false;
+                }
             }
             return !s.endsWith(DOT);
         }
@@ -1012,13 +1049,11 @@ public class SourceCode {
         }
 
         String getComponentName(String name) {
-            return (!isArray(name)) ? name :
-                    name.substring(0, name.length()-"[]".length());
+            return (!isArray(name)) ? name : name.substring(0, name.length() - "[]".length());
         }
 
         boolean hides(ClassName other) {
-            return this.getSimpleName().equals(other.getSimpleName())
-                    && !this.fullName.equals(other.fullName);
+            return this.getSimpleName().equals(other.getSimpleName()) && !this.fullName.equals(other.fullName);
         }
 
         void useFullName() {
@@ -1028,7 +1063,6 @@ public class SourceCode {
         boolean usingFullName() {
             return useFullName;
         }
-
     }
 
     static class Delimiter {
@@ -1036,7 +1070,7 @@ public class SourceCode {
         final char end;
 
         public Delimiter() {
-            this((char)' ', (char)' ');
+            this((char) ' ', (char) ' ');
         }
 
         public Delimiter(String pair) {

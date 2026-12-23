@@ -22,48 +22,38 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestUnenhancedCompoundPK
-    extends SingleEMTestCase {
+class TestUnenhancedCompoundPK extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedCompoundPKFieldAccess.class,
-            UnenhancedCompoundPKPropertyAccess.class, CLEAR_TABLES);
+        setUp(UnenhancedCompoundPKFieldAccess.class, UnenhancedCompoundPKPropertyAccess.class, CLEAR_TABLES);
     }
 
     @Test
     void compoundPKFieldAccessUserDefined() {
-        UnenhancedCompoundPKFieldAccess un
-            = new UnenhancedCompoundPKFieldAccess(17, 31);
-        UnenhancedCompoundPKFieldAccess.PK oid
-            = new UnenhancedCompoundPKFieldAccess.PK(17, 31);
+        UnenhancedCompoundPKFieldAccess un = new UnenhancedCompoundPKFieldAccess(17, 31);
+        UnenhancedCompoundPKFieldAccess.PK oid = new UnenhancedCompoundPKFieldAccess.PK(17, 31);
         compoundPKHelper(un, oid, true);
     }
 
     @Test
     void compoundPKFieldAccessOpenJPADefined() {
-        UnenhancedCompoundPKFieldAccess un
-            = new UnenhancedCompoundPKFieldAccess(17, 31);
-        UnenhancedCompoundPKFieldAccess.PK oid
-            = new UnenhancedCompoundPKFieldAccess.PK(17, 31);
+        UnenhancedCompoundPKFieldAccess un = new UnenhancedCompoundPKFieldAccess(17, 31);
+        UnenhancedCompoundPKFieldAccess.PK oid = new UnenhancedCompoundPKFieldAccess.PK(17, 31);
         compoundPKHelper(un, oid, false);
     }
 
     @Test
     void compoundPKPropertyAccessUserDefined() {
-        UnenhancedCompoundPKPropertyAccess un
-            = new UnenhancedCompoundPKPropertyAccess(17, 31);
-        UnenhancedCompoundPKPropertyAccess.PK oid
-            = new UnenhancedCompoundPKPropertyAccess.PK(17, 31);
+        UnenhancedCompoundPKPropertyAccess un = new UnenhancedCompoundPKPropertyAccess(17, 31);
+        UnenhancedCompoundPKPropertyAccess.PK oid = new UnenhancedCompoundPKPropertyAccess.PK(17, 31);
         compoundPKHelper(un, oid, true);
     }
 
     @Test
     void compoundPKPropertyAccessOpenJPADefined() {
-        UnenhancedCompoundPKPropertyAccess un
-            = new UnenhancedCompoundPKPropertyAccess(17, 31);
-        UnenhancedCompoundPKPropertyAccess.PK oid
-            = new UnenhancedCompoundPKPropertyAccess.PK(17, 31);
+        UnenhancedCompoundPKPropertyAccess un = new UnenhancedCompoundPKPropertyAccess(17, 31);
+        UnenhancedCompoundPKPropertyAccess.PK oid = new UnenhancedCompoundPKPropertyAccess.PK(17, 31);
         compoundPKHelper(un, oid, false);
     }
 

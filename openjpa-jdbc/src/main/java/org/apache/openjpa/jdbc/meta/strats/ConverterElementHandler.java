@@ -60,22 +60,19 @@ public class ConverterElementHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-            boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
-        DBIdentifier colName = DBIdentifier.newColumn(name,
-            dict != null ? dict.delimitAll() : false);
+        DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
 
         ConverterValueHandler.adjustLobColumns(vm, _dbType);
         Column col = new Column();
         col.setIdentifier(colName);
         col.setJavaType(ConverterValueHandler.getColumnJavaType(_dbType));
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-            JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         if (val == null) {
             return null;
         }
@@ -158,10 +155,12 @@ public class ConverterElementHandler extends AbstractValueHandler {
     private Method findMethod(String methodName) {
         Method bridge = null;
         for (Method m : _converterClass.getMethods()) {
-            if (!m.getName().equals(methodName))
+            if (!m.getName().equals(methodName)) {
                 continue;
-            if (m.getParameterCount() != 1)
+            }
+            if (m.getParameterCount() != 1) {
                 continue;
+            }
             if (m.isBridge()) {
                 bridge = m;
                 continue;
@@ -173,7 +172,6 @@ public class ConverterElementHandler extends AbstractValueHandler {
             bridge.setAccessible(true);
             return bridge;
         }
-        throw new MetaDataException("No method " + methodName
-            + " found on converter " + _converterClass.getName());
+        throw new MetaDataException("No method " + methodName + " found on converter " + _converterClass.getName());
     }
 }

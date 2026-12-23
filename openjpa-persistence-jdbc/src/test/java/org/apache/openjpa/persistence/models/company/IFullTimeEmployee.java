@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.models.company;
 public interface IFullTimeEmployee extends IEmployee {
 
     void setSalary(float salary);
+
     float getSalary();
 }

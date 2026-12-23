@@ -31,8 +31,6 @@ public class TestListResultList extends ResultListTest {
 
     @Override
     protected ResultList getResultList(ResultObjectProvider provider) {
-        return new ListResultList(((ListResultObjectProvider) provider).
-            getDelegate());
+        return new ListResultList(((ListResultObjectProvider) provider).getDelegate());
     }
-
 }

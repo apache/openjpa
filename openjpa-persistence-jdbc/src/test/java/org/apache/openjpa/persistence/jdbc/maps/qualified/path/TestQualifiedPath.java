@@ -55,8 +55,7 @@ class TestQualifiedPath extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            Division.class, Employee.class, Phone.class, PersonalInfo.class);
+        super.setUp(CLEAR_TABLES, Division.class, Employee.class, Phone.class, PersonalInfo.class);
         assertNotNull(emf);
         em = emf.createEntityManager();
         assertNotNull(em);
@@ -66,39 +65,34 @@ class TestQualifiedPath extends SQLListenerTestCase {
     @Test
     void queries() {
         em.clear();
-        String query = "select p " +
-            " from Division d, in(d.employees) e, in(KEY(e).personalInfo.phones) p";
+        String query = "select p " + " from Division d, in(d.employees) e, in(KEY(e).personalInfo.phones) p";
         Query q = em.createQuery(query);
         List<?> rs = q.getResultList();
-        assertEquals(numDivisions*numEmployeesPerDivision*(2 + numMobilePhonesPerEmployee), rs.size());
+        assertEquals(numDivisions * numEmployeesPerDivision * (2 + numMobilePhonesPerEmployee), rs.size());
 
         em.clear();
-        query = "select KEY(e) " +
-            "from Division d, in(d.employees) e " +
-            "where KEY(e).personalInfo.lastName = 'lName2'";
+        query = "select KEY(e) " + "from Division d, in(d.employees) e "
+                + "where KEY(e).personalInfo.lastName = 'lName2'";
         q = em.createQuery(query);
         rs = q.getResultList();
         assertEquals(1, rs.size());
-        Employee employee = (Employee)rs.get(0);
+        Employee employee = (Employee) rs.get(0);
         assertEquals("lName2", employee.getPersonalInfo().getLastName());
 
         em.clear();
-        query = "select KEY(e) " +
-            "from Division d, in(d.employees) e " +
-            "order by KEY(e).personalInfo.lastName";
+        query = "select KEY(e) " + "from Division d, in(d.employees) e " + "order by KEY(e).personalInfo.lastName";
         q = em.createQuery(query);
         rs = q.getResultList();
         assertEquals(numDivisions * numEmployeesPerDivision, rs.size());
-        employee = (Employee)rs.get(0);
+        employee = (Employee) rs.get(0);
         assertEquals("lName1", employee.getPersonalInfo().getLastName());
-        employee = (Employee)rs.get(1);
+        employee = (Employee) rs.get(1);
         assertEquals("lName2", employee.getPersonalInfo().getLastName());
 
         em.clear();
-        query = "select KEY(e).personalInfo.lastName " +
-            "from Division d, in (d.employees) e " +
-            "group by KEY(e).personalInfo.lastName " +
-            "having KEY(e).personalInfo.lastName = 'lName3'";
+        query = "select KEY(e).personalInfo.lastName " + "from Division d, in (d.employees) e "
+                + "group by KEY(e).personalInfo.lastName "
+                + "having KEY(e).personalInfo.lastName = 'lName3'";
         q = em.createQuery(query);
         rs = q.getResultList();
         assertEquals(1, rs.size());
@@ -150,5 +144,4 @@ class TestQualifiedPath extends SQLListenerTestCase {
 
         return employee;
     }
-
 }

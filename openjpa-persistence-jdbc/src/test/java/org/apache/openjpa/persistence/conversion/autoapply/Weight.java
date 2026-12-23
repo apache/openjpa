@@ -22,5 +22,4 @@ package org.apache.openjpa.persistence.conversion.autoapply;
  * A record that is not {@link java.io.Serializable}, converted to a number
  * by its auto-apply converter.
  */
-public record Weight(long grams) {
-}
+public record Weight(long grams) {}

@@ -34,8 +34,7 @@ public class XgDepartment {
     @Basic(fetch = FetchType.LAZY)
     private String title;
 
-    public XgDepartment() {
-    }
+    public XgDepartment() {}
 
     public XgDepartment(long id, String title) {
         this.id = id;

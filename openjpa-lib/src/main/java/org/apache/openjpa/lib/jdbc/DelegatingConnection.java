@@ -40,7 +40,6 @@ import java.util.concurrent.Executor;
 
 import org.apache.openjpa.lib.util.Closeable;
 
-
 /**
  * Wrapper around an existing connection. Subclasses can override the
  * methods whose behavior they mean to change. The <code>equals</code> and
@@ -56,10 +55,11 @@ public class DelegatingConnection implements Connection, Closeable {
 
     public DelegatingConnection(Connection conn) {
         _conn = conn;
-        if (conn instanceof DelegatingConnection)
+        if (conn instanceof DelegatingConnection) {
             _del = (DelegatingConnection) _conn;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -83,10 +83,12 @@ public class DelegatingConnection implements Connection, Closeable {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingConnection)
+        }
+        if (other instanceof DelegatingConnection) {
             other = ((DelegatingConnection) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -98,8 +100,9 @@ public class DelegatingConnection implements Connection, Closeable {
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -113,12 +116,14 @@ public class DelegatingConnection implements Connection, Closeable {
      */
     protected Statement createStatement(boolean wrap) throws SQLException {
         Statement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.createStatement(false);
-        else
+        } else {
             stmnt = _conn.createStatement();
-        if (wrap)
+        }
+        if (wrap) {
             stmnt = new DelegatingStatement(stmnt, this);
+        }
         return stmnt;
     }
 
@@ -131,16 +136,16 @@ public class DelegatingConnection implements Connection, Closeable {
      * Prepare a statement, with the option of not wrapping it in a
      * {@link DelegatingPreparedStatement}, which is the default.
      */
-    protected PreparedStatement prepareStatement(String str, boolean wrap)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(String str, boolean wrap) throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareStatement(str, false);
-        else
-            stmnt = _conn.prepareStatement(str, ResultSet.TYPE_FORWARD_ONLY,
-                ResultSet.CONCUR_READ_ONLY);
-        if (wrap)
+        } else {
+            stmnt = _conn.prepareStatement(str, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
+        }
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
@@ -153,15 +158,16 @@ public class DelegatingConnection implements Connection, Closeable {
      * Prepare a call, with the option of not wrapping it in a
      * {@link DelegatingCallableStatement}, which is the default.
      */
-    protected CallableStatement prepareCall(String str, boolean wrap)
-        throws SQLException {
+    protected CallableStatement prepareCall(String str, boolean wrap) throws SQLException {
         CallableStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareCall(str, false);
-        else
+        } else {
             stmnt = _conn.prepareCall(str);
-        if (wrap)
+        }
+        if (wrap) {
             stmnt = new DelegatingCallableStatement(stmnt, this);
+        }
         return stmnt;
     }
 
@@ -211,12 +217,14 @@ public class DelegatingConnection implements Connection, Closeable {
      */
     protected DatabaseMetaData getMetaData(boolean wrap) throws SQLException {
         DatabaseMetaData meta;
-        if (_del != null)
+        if (_del != null) {
             meta = _del.getMetaData(false);
-        else
+        } else {
             meta = _conn.getMetaData();
-        if (wrap)
+        }
+        if (wrap) {
             meta = new DelegatingDatabaseMetaData(meta, this);
+        }
         return meta;
     }
 
@@ -269,21 +277,21 @@ public class DelegatingConnection implements Connection, Closeable {
      * Create a statement, with the option of not wrapping it in a
      * {@link DelegatingStatement}, which is the default.
      */
-    protected Statement createStatement(int type, int concur, boolean wrap)
-        throws SQLException {
+    protected Statement createStatement(int type, int concur, boolean wrap) throws SQLException {
         Statement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.createStatement(type, concur, false);
-        else
+        } else {
             stmnt = _conn.createStatement(type, concur);
-        if (wrap)
+        }
+        if (wrap) {
             stmnt = new DelegatingStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public PreparedStatement prepareStatement(String str, int type, int concur)
-        throws SQLException {
+    public PreparedStatement prepareStatement(String str, int type, int concur) throws SQLException {
         return prepareStatement(str, type, concur, true);
     }
 
@@ -291,21 +299,21 @@ public class DelegatingConnection implements Connection, Closeable {
      * Prepare a statement, with the option of not wrapping it in a
      * {@link DelegatingPreparedStatement}, which is the default.
      */
-    protected PreparedStatement prepareStatement(String str, int type,
-        int concur, boolean wrap) throws SQLException {
+    protected PreparedStatement prepareStatement(String str, int type, int concur, boolean wrap) throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareStatement(str, type, concur, false);
-        else
+        } else {
             stmnt = _conn.prepareStatement(str, type, concur);
-        if (wrap)
+        }
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public CallableStatement prepareCall(String str, int type, int concur)
-        throws SQLException {
+    public CallableStatement prepareCall(String str, int type, int concur) throws SQLException {
         return prepareCall(str, type, concur, true);
     }
 
@@ -313,15 +321,16 @@ public class DelegatingConnection implements Connection, Closeable {
      * Prepare a call, with the option of not wrapping it in a
      * {@link DelegatingCallableStatement}, which is the default.
      */
-    protected CallableStatement prepareCall(String str, int type, int concur,
-        boolean wrap) throws SQLException {
+    protected CallableStatement prepareCall(String str, int type, int concur, boolean wrap) throws SQLException {
         CallableStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareCall(str, type, concur, false);
-        else
+        } else {
             stmnt = _conn.prepareCall(str, type, concur);
-        if (wrap)
+        }
+        if (wrap) {
             stmnt = new DelegatingCallableStatement(stmnt, this);
+        }
         return stmnt;
     }
 
@@ -368,128 +377,118 @@ public class DelegatingConnection implements Connection, Closeable {
     }
 
     @Override
-    public Statement createStatement(int resultSetType,
-        int resultSetConcurrency, int resultSetHoldability)
-        throws SQLException {
-        return createStatement(resultSetType, resultSetConcurrency,
-            resultSetHoldability, true);
+    public Statement createStatement(int resultSetType, int resultSetConcurrency, int resultSetHoldability)
+            throws SQLException {
+        return createStatement(resultSetType, resultSetConcurrency, resultSetHoldability, true);
     }
 
-    protected Statement createStatement(int resultSetType,
-        int resultSetConcurrency, int resultSetHoldability, boolean wrap)
-        throws SQLException {
+    protected Statement createStatement(
+            int resultSetType, int resultSetConcurrency, int resultSetHoldability, boolean wrap) throws SQLException {
         Statement stmnt;
-        if (_del != null)
-            stmnt = _del.createStatement(resultSetType, resultSetConcurrency,
-                resultSetHoldability, false);
-        else {
+        if (_del != null) {
+            stmnt = _del.createStatement(resultSetType, resultSetConcurrency, resultSetHoldability, false);
+        } else {
             stmnt = _conn.createStatement(resultSetType, resultSetConcurrency, resultSetHoldability);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public PreparedStatement prepareStatement(String sql,
-        int resultSetType, int resultSetConcurrency, int resultSetHoldability)
-        throws SQLException {
-        return prepareStatement(sql, resultSetType, resultSetConcurrency,
-            resultSetHoldability, true);
+    public PreparedStatement prepareStatement(
+            String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability) throws SQLException {
+        return prepareStatement(sql, resultSetType, resultSetConcurrency, resultSetHoldability, true);
     }
 
-    protected PreparedStatement prepareStatement(String sql,
-        int resultSetType, int resultSetConcurrency, int resultSetHoldability,
-        boolean wrap) throws SQLException {
+    protected PreparedStatement prepareStatement(
+            String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability, boolean wrap)
+            throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
-            stmnt = _del.prepareStatement(sql, resultSetType,
-                resultSetConcurrency, resultSetHoldability, false);
-        else {
+        if (_del != null) {
+            stmnt = _del.prepareStatement(sql, resultSetType, resultSetConcurrency, resultSetHoldability, false);
+        } else {
             stmnt = _conn.prepareStatement(sql, resultSetType, resultSetConcurrency, resultSetHoldability);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public CallableStatement prepareCall(String sql,
-        int resultSetType, int resultSetConcurrency, int resultSetHoldability)
-        throws SQLException {
-        return prepareCall(sql, resultSetType, resultSetConcurrency,
-            resultSetHoldability, true);
+    public CallableStatement prepareCall(
+            String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability) throws SQLException {
+        return prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability, true);
     }
 
-    protected CallableStatement prepareCall(String sql, int resultSetType,
-        int resultSetConcurrency, int resultSetHoldability, boolean wrap)
-        throws SQLException {
+    protected CallableStatement prepareCall(
+            String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability, boolean wrap)
+            throws SQLException {
         CallableStatement stmnt;
-        if (_del != null)
-            stmnt = _del.prepareCall(sql, resultSetType,
-                resultSetConcurrency, resultSetHoldability, false);
-        else {
+        if (_del != null) {
+            stmnt = _del.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability, false);
+        } else {
             stmnt = _conn.prepareCall(sql, resultSetType, resultSetConcurrency, resultSetHoldability);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingCallableStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys)
-        throws SQLException {
+    public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys) throws SQLException {
         return prepareStatement(sql, autoGeneratedKeys, true);
     }
 
-    protected PreparedStatement prepareStatement(String sql,
-        int autoGeneratedKeys, boolean wrap) throws SQLException {
+    protected PreparedStatement prepareStatement(String sql, int autoGeneratedKeys, boolean wrap) throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareStatement(sql, autoGeneratedKeys);
-        else {
+        } else {
             stmnt = _conn.prepareStatement(sql, autoGeneratedKeys);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public PreparedStatement prepareStatement(String sql, int[] columnIndexes)
-        throws SQLException {
+    public PreparedStatement prepareStatement(String sql, int[] columnIndexes) throws SQLException {
         return prepareStatement(sql, columnIndexes, true);
     }
 
-    protected PreparedStatement prepareStatement(String sql,
-        int[] columnIndexes, boolean wrap) throws SQLException {
+    protected PreparedStatement prepareStatement(String sql, int[] columnIndexes, boolean wrap) throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareStatement(sql, columnIndexes, wrap);
-        else {
+        } else {
             stmnt = _conn.prepareStatement(sql, columnIndexes);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
     @Override
-    public PreparedStatement prepareStatement(String sql, String[] columnNames)
-        throws SQLException {
+    public PreparedStatement prepareStatement(String sql, String[] columnNames) throws SQLException {
         return prepareStatement(sql, columnNames, true);
     }
 
-    protected PreparedStatement prepareStatement(String sql,
-        String[] columnNames, boolean wrap) throws SQLException {
+    protected PreparedStatement prepareStatement(String sql, String[] columnNames, boolean wrap) throws SQLException {
         PreparedStatement stmnt;
-        if (_del != null)
+        if (_del != null) {
             stmnt = _del.prepareStatement(sql, columnNames, wrap);
-        else {
+        } else {
             stmnt = _conn.prepareStatement(sql, columnNames);
         }
-        if (wrap)
+        if (wrap) {
             stmnt = new DelegatingPreparedStatement(stmnt, this);
+        }
         return stmnt;
     }
 
@@ -582,26 +581,26 @@ public class DelegatingConnection implements Connection, Closeable {
 
     @Override
     public void abort(Executor executor) throws SQLException {
-    	throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public int getNetworkTimeout() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public int getNetworkTimeout() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException{
-    	throw new UnsupportedOperationException();
+    public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public String getSchema() throws SQLException {
-    	throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void setSchema(String schema)throws SQLException {
-    	throw new UnsupportedOperationException();
+    public void setSchema(String schema) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }

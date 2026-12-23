@@ -41,8 +41,10 @@ public class Child implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @JoinColumns({ @JoinColumn(name = "KEY_1", referencedColumnName = "KEY_1"),
-            @JoinColumn(name = "KEY_2", referencedColumnName = "KEY_2") })
+    @JoinColumns({
+        @JoinColumn(name = "KEY_1", referencedColumnName = "KEY_1"),
+        @JoinColumn(name = "KEY_2", referencedColumnName = "KEY_2")
+    })
     @ManyToOne
     private Parent parent;
 
@@ -82,36 +84,44 @@ public class Child implements Serializable {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((childKey == null) ? 0 : childKey.hashCode());
-        result = prime * result
-                + ((grandChilds == null) ? 0 : grandChilds.hashCode());
+        result = prime * result + ((grandChilds == null) ? 0 : grandChilds.hashCode());
         result = prime * result + ((parent == null) ? 0 : parent.hashCode());
         return result;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Child other = (Child) obj;
         if (childKey == null) {
-            if (other.childKey != null)
+            if (other.childKey != null) {
                 return false;
-        } else if (!childKey.equals(other.childKey))
+            }
+        } else if (!childKey.equals(other.childKey)) {
             return false;
+        }
         if (grandChilds == null) {
-            if (other.grandChilds != null)
+            if (other.grandChilds != null) {
                 return false;
-        } else if (!grandChilds.equals(other.grandChilds))
+            }
+        } else if (!grandChilds.equals(other.grandChilds)) {
             return false;
+        }
         if (parent == null) {
-            if (other.parent != null)
+            if (other.parent != null) {
                 return false;
-        } else if (!parent.equals(other.parent))
+            }
+        } else if (!parent.equals(other.parent)) {
             return false;
+        }
         return true;
     }
 }

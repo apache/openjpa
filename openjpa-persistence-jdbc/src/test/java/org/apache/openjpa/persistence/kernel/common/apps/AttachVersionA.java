@@ -34,8 +34,7 @@ public class AttachVersionA {
     private AttachVersionC embedded;
     private Set many;
 
-    public AttachVersionA() {
-    }
+    public AttachVersionA() {}
 
     public AttachVersionA(int pk) {
         this.pk = pk;

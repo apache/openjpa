@@ -56,10 +56,8 @@ import org.xml.sax.helpers.AttributesImpl;
  */
 public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLMetaDataSerializer.class);
-    private static final SAXTransformerFactory _factory =
-        (SAXTransformerFactory) TransformerFactory.newInstance();
+    private static final Localizer _loc = Localizer.forPackage(XMLMetaDataSerializer.class);
+    private static final SAXTransformerFactory _factory = (SAXTransformerFactory) TransformerFactory.newInstance();
 
     private Log _log = null;
 
@@ -89,18 +87,19 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
     }
 
     @Override
-    public void serialize(Map output, int flags)
-        throws IOException {
+    public void serialize(Map output, int flags) throws IOException {
         Map<File, Collection<Object>> files = getFileMap();
-        if (files == null)
+        if (files == null) {
             return;
+        }
 
         // for each file, serialize objects
         for (Entry<File, Collection<Object>> entry : files.entrySet()) {
             File file = entry.getKey();
             Collection<Object> fileObjs = entry.getValue();
-            if (_log != null && _log.isInfoEnabled())
+            if (_log != null && _log.isInfoEnabled()) {
                 _log.info(_loc.get("ser-file", file));
+            }
 
             try {
                 TransformerHandler trans = _factory.newTransformerHandler();
@@ -108,17 +107,20 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
                 if (output == null) {
                     _backup = prepareWrite(file);
                     writer = new FileWriter(file);
-                } else
+                } else {
                     writer = new StringWriter();
+                }
 
                 Writer xml = writer;
-                if ((flags & PRETTY) > 0)
+                if ((flags & PRETTY) > 0) {
                     xml = new XMLWriter(writer);
+                }
                 trans.setResult(new StreamResult(xml));
                 serialize(fileObjs, trans, flags);
 
-                if (output != null)
+                if (output != null) {
                     output.put(file, ((StringWriter) writer).toString());
+                }
             } catch (SAXException | TransformerConfigurationException se) {
                 throw new IOException(se.toString());
             }
@@ -133,8 +135,9 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
         File backup = Files.backup(file, false);
         if (backup == null) {
             File parent = file.getParentFile();
-            if (parent != null && !parent.exists())
+            if (parent != null && !parent.exists()) {
                 parent.mkdirs();
+            }
         }
         return backup;
     }
@@ -146,19 +149,20 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
      */
     protected Map<File, Collection<Object>> getFileMap() {
         Collection<Object> objs = getObjects();
-        if (objs == null || objs.isEmpty())
+        if (objs == null || objs.isEmpty()) {
             return null;
+        }
 
         // create a map of files to lists of objects
-        Map<File, Collection<Object>> files =
-            new HashMap<>();
+        Map<File, Collection<Object>> files = new HashMap<>();
         File file;
         Collection<Object> fileObjs;
-        for(Object obj : objs) {
+        for (Object obj : objs) {
             file = getSourceFile(obj);
             if (file == null) {
-                if (_log != null && _log.isTraceEnabled())
+                if (_log != null && _log.isTraceEnabled()) {
                     _log.trace(_loc.get("no-file", obj));
+                }
                 continue;
             }
 
@@ -178,15 +182,17 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
      * to see if the instance implements {@link SourceTracker}.
      */
     protected File getSourceFile(Object obj) {
-        if (obj instanceof SourceTracker)
+        if (obj instanceof SourceTracker) {
             return ((SourceTracker) obj).getSourceFile();
+        }
         return null;
     }
 
     @Override
     public void serialize(File file, int flags) throws IOException {
-        if (_log != null)
+        if (_log != null) {
             _log.info(_loc.get("ser-file", file));
+        }
 
         _backup = prepareWrite(file);
         FileWriter out = new FileWriter(file.getCanonicalPath(), (flags & APPEND) > 0);
@@ -197,10 +203,11 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
     @Override
     public void serialize(Writer out, int flags) throws IOException {
         try {
-            if ((flags & PRETTY) > 0)
+            if ((flags & PRETTY) > 0) {
                 serialize(new StreamResult(new XMLWriter(out)), flags);
-            else
+            } else {
                 serialize(new StreamResult(out), flags);
+            }
         } catch (SAXException se) {
             throw new IOException(se.toString());
         }
@@ -223,18 +230,17 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
      * Serilize the current set of objects to a series of SAX events on the
      * given handler.
      */
-    public void serialize(ContentHandler handler, int flags)
-        throws SAXException {
+    public void serialize(ContentHandler handler, int flags) throws SAXException {
         serialize(getObjects(), handler, flags);
     }
 
     /**
      * Serialize the given collection of objects to the given handler.
      */
-    private void serialize(Collection<Object> objs, ContentHandler handler,
-        int flags) throws SAXException {
-        if (_log != null && _log.isTraceEnabled())
+    private void serialize(Collection<Object> objs, ContentHandler handler, int flags) throws SAXException {
+        if (_log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("ser-objs", objs));
+        }
 
         _handler = handler;
         _flags = flags;
@@ -244,8 +250,7 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
                 serialize(objs);
                 handler.endDocument();
             }
-        }
-        finally {
+        } finally {
             reset();
         }
     }
@@ -305,9 +310,9 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
      * Add a comment to the stream.
      */
     protected void addComments(String[] comments) throws SAXException {
-        if (comments == null || comments.length == 0
-            || !(_handler instanceof LexicalHandler))
+        if (comments == null || comments.length == 0 || !(_handler instanceof LexicalHandler)) {
             return;
+        }
 
         LexicalHandler lh = (LexicalHandler) _handler;
         char[] chars;
@@ -322,8 +327,9 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
      * {@link Commentable}.
      */
     protected void addComments(Object obj) throws SAXException {
-        if (obj instanceof Commentable)
+        if (obj instanceof Commentable) {
             addComments(((Commentable) obj).getComments());
+        }
     }
 
     /**
@@ -339,8 +345,7 @@ public abstract class XMLMetaDataSerializer implements MetaDataSerializer {
     /**
      * Serialize the given set of objects.
      */
-    protected abstract void serialize(Collection<Object> objs) throws
-            SAXException;
+    protected abstract void serialize(Collection<Object> objs) throws SAXException;
 
     /**
      * Return the current set of objects for serialization.

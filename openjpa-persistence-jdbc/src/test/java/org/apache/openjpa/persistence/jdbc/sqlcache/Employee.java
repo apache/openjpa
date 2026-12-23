@@ -30,35 +30,38 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EMPLOYEE_PQC")
-
+@Table(name = "EMPLOYEE_PQC")
 public class Employee {
-    public enum Category {PERMANENT, CONTRACTOR, TEMP}
+    public enum Category {
+        PERMANENT,
+        CONTRACTOR,
+        TEMP
+    }
 
     @Id
-	@GeneratedValue
-	private long id;
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@ManyToOne
-	private Department department;
+    @ManyToOne
+    private Department department;
 
-	@OneToOne
-	private Address address;
+    @OneToOne
+    private Address address;
 
-	private boolean isManager;
+    private boolean isManager;
 
-	private Category status;
+    private Category status;
 
-	@Enumerated(EnumType.ORDINAL)
-	private Category hireStatus;
+    @Enumerated(EnumType.ORDINAL)
+    private Category hireStatus;
 
-	private Date startDate;
+    private Date startDate;
 
-	private Date endDate;
+    private Date endDate;
 
-	public boolean isManager() {
+    public boolean isManager() {
         return isManager;
     }
 
@@ -67,32 +70,32 @@ public class Employee {
     }
 
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Department getDepartment() {
-		return department;
-	}
+    public Department getDepartment() {
+        return department;
+    }
 
-	public void setDepartment(Department department) {
-		this.department = department;
-	}
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
 
-	public Address getAddress() {
-		return address;
-	}
+    public Address getAddress() {
+        return address;
+    }
 
-	public void setAddress(Address address) {
-		this.address = address;
-	}
+    public void setAddress(Address address) {
+        this.address = address;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
     public Category getHireStatus() {
         return hireStatus;
@@ -110,19 +113,19 @@ public class Employee {
         return status;
     }
 
-	public Date getStartDate() {
-		return startDate;
-	}
+    public Date getStartDate() {
+        return startDate;
+    }
 
-	public void setStartDate(Date startDate) {
-		this.startDate = startDate;
-	}
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
 
-	public Date getEndDate() {
-		return endDate;
-	}
+    public Date getEndDate() {
+        return endDate;
+    }
 
-	public void setEndDate(Date endDate) {
-		this.endDate = endDate;
-	}
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
+    }
 }

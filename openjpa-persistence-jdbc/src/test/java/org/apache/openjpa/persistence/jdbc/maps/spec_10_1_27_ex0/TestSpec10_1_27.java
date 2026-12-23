@@ -49,10 +49,14 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                Compny1.class, Compny2.class,
-                Item1.class, Item2.class,
-                Division.class, VicePresident.class);
+        super.setUp(
+                CLEAR_TABLES,
+                Compny1.class,
+                Compny2.class,
+                Item1.class,
+                Item2.class,
+                Division.class,
+                VicePresident.class);
         createObj(emf);
         rsAllCompny1 = getAll(Compny1.class);
         rsAllCompny2 = getAll(Compny2.class);
@@ -69,56 +73,55 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class<?> clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl<?> q1 =
-            (org.apache.openjpa.persistence.QueryImpl<?>) q;
+    public void setCandidate(Query q, Class<?> clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl<?> q1 = (org.apache.openjpa.persistence.QueryImpl<?>) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == Compny1.class)
+        if (clz == Compny1.class) {
             qi.setCandidateCollection(rsAllCompny1);
-        else if (clz == Compny2.class)
+        } else if (clz == Compny2.class) {
             qi.setCandidateCollection(rsAllCompny2);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
 
-        String query = "select KEY(e) from Compny1 c, " +
-            " in (c.orgs) e order by c.id";
+        String query = "select KEY(e) from Compny1 c, " + " in (c.orgs) e order by c.id";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Compny1.class);
+        }
         List<?> rs = q.getResultList();
         Division d = (Division) rs.get(0);
         Division d2 = (Division) rs.get(1);
 
         em.clear();
-        query = "select ENTRY(e) from Compny1 c, " +
-        " in (c.orgs) e order by c.id";
+        query = "select ENTRY(e) from Compny1 c, " + " in (c.orgs) e order by c.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Compny1.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
         assertTrue(d.equals(me.getKey()) || d2.equals(me.getKey()));
 
-        query = "select KEY(e) from Compny2 c, " +
-            " in (c.orgs) e order by c.id";
+        query = "select KEY(e) from Compny2 c, " + " in (c.orgs) e order by c.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Compny2.class);
+        }
         rs = q.getResultList();
         d = (Division) rs.get(0);
         d2 = (Division) rs.get(1);
 
         em.clear();
-        query = "select ENTRY(e) from Compny2 c, " +
-            " in (c.orgs) e order by c.id";
+        query = "select ENTRY(e) from Compny2 c, " + " in (c.orgs) e order by c.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Compny2.class);
+        }
         rs = q.getResultList();
         me = (Map.Entry) rs.get(0);
 
@@ -126,30 +129,29 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
 
         // new tests for element collection
         em.clear();
-        query = "select im from Item1 i, in (i.images) im " +
-            " order by VALUE(im)";
+        query = "select im from Item1 i, in (i.images) im " + " order by VALUE(im)";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Item1.class);
+        }
         rs = q.getResultList();
         assertEquals(numItems * numImagesPerItem, rs.size());
 
         em.clear();
-        query = "select im from Item1 i, in (i.images) im " +
-            " where VALUE(im) = 'file11'";
+        query = "select im from Item1 i, in (i.images) im " + " where VALUE(im) = 'file11'";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Item1.class);
+        }
         rs = q.getResultList();
         assertEquals(1, rs.size());
 
         em.clear();
-        query = "select im from Item1 i, in (i.images) im " +
-            " group by im " +
-            " having VALUE(im) like 'file1%'";
+        query = "select im from Item1 i, in (i.images) im " + " group by im " + " having VALUE(im) like 'file1%'";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Item1.class);
+        }
         rs = q.getResultList();
         assertEquals(numImagesPerItem, rs.size());
 
@@ -282,13 +284,13 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
     public void assertCompany1(Compny1 c) {
         int id = c.getId();
         Map<Division, VicePresident> organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertCompany2(Compny2 c) {
         int id = c.getId();
         Map<Division, VicePresident> organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertDivision(Division d) {
@@ -314,13 +316,13 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select i from Item1 i");
         List<Item1> is1 = q1.getResultList();
-        for (Item1 item : is1){
+        for (Item1 item : is1) {
             assertItem1(item);
         }
 
         Query q2 = em.createQuery("select i from Item2 i");
         List<Item2> is2 = q2.getResultList();
-        for (Item2 item : is2){
+        for (Item2 item : is2) {
             assertItem2(item);
         }
         tran.commit();
@@ -333,12 +335,12 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
         tran.begin();
         Query q1 = em.createQuery("select c from Compny1 c");
         List<Compny1> cs1 = q1.getResultList();
-        for (Compny1 c : cs1){
+        for (Compny1 c : cs1) {
             assertCompany1(c);
         }
         Query q2 = em.createQuery("select c from Compny2 c");
         List<Compny2> cs2 = q2.getResultList();
-        for (Compny2 c : cs2){
+        for (Compny2 c : cs2) {
             assertCompany2(c);
         }
         tran.commit();
@@ -351,7 +353,7 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Division d");
         List<Division> ds = q.getResultList();
-        for (Division d : ds){
+        for (Division d : ds) {
             assertDivision(d);
         }
         tran.commit();
@@ -364,7 +366,7 @@ public class TestSpec10_1_27 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select vp from VicePresident vp");
         List<VicePresident> vps = q.getResultList();
-        for (VicePresident vp : vps){
+        for (VicePresident vp : vps) {
             assertVicePresident(vp);
         }
         tran.commit();

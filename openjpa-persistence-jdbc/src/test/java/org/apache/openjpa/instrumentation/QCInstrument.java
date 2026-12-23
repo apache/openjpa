@@ -31,7 +31,7 @@ public class QCInstrument extends AbstractQueryCacheInstrument {
 
     @Override
     public void initialize() {
-        OpenJPAConfiguration config = (OpenJPAConfiguration)getProvider().getConfiguration();
+        OpenJPAConfiguration config = (OpenJPAConfiguration) getProvider().getConfiguration();
         setQueryCache(config.getDataCacheManagerInstance().getSystemQueryCache());
     }
 

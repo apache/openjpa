@@ -37,9 +37,8 @@ class TestEagerInit extends AbstractPersistenceTestCase {
     void setUp() throws Exception {
         Map<String, String> props = new HashMap<>();
         props.put("openjpa.InitializeEagerly", "true");
-        _emf =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory("simple-callback-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml", props);
+        _emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                "simple-callback-mode", "org/apache/openjpa/integration/validation/persistence.xml", props);
     }
 
     @AfterEach

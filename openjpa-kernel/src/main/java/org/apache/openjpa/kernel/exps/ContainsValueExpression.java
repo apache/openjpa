@@ -26,10 +26,8 @@ import java.util.Map;
  *
  * @author Abe White
  */
-class ContainsValueExpression
-    extends ContainsExpression {
+class ContainsValueExpression extends ContainsExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -47,4 +45,3 @@ class ContainsValueExpression
         return (obj == null) ? null : ((Map) obj).values();
     }
 }
-

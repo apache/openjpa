@@ -41,10 +41,10 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestTCPRemoteClassChanges extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestTCPRemoteClassChanges.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestTCPRemoteClassChanges.class.getCanonicalName());
 
     public TestTCPRemoteClassChanges() {
         super("eventcactusapp");
@@ -55,9 +55,8 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         deleteAll(RuntimeTest1.class);
     }
 
-    public void tearDownTestClass()
-        throws Exception {
-        //super.tearDownTestClass();
+    public void tearDownTestClass() throws Exception {
+        // super.tearDownTestClass();
     }
 
     private static final int NUM_OBJECTS = 4;
@@ -76,30 +75,26 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
     void addedClasses() {
         // Create two pmfs in a cluster that are using RCPTCP.
         OpenJPAEntityManagerFactory pmfSender = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
+                TCPRemoteCommitProvider.class, "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
         OpenJPAEntityManagerFactory pmfReceiver = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
+                TCPRemoteCommitProvider.class, "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
 
         // Register a RCEListener with the RCEM. Our RCEListener will
         // record the total number of a,d, and u recevied from each
         // RCE as the sending PM performs commits.
-        RemoteCommitListenerTestImpl listenerAtReceiver
-            = new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) pmfReceiver).getConfiguration()
-            .getRemoteCommitEventManager().
-            addListener(listenerAtReceiver);
+        RemoteCommitListenerTestImpl listenerAtReceiver = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) pmfReceiver)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listenerAtReceiver);
 
-        OpenJPAEntityManager pmSender = (OpenJPAEntityManager)
-            pmfSender.createEntityManager();
+        OpenJPAEntityManager pmSender = (OpenJPAEntityManager) pmfSender.createEntityManager();
 
         logger.fine("-------------------");
         logger.fine("2 PMFs created, acting as a cluster using ports 5636 and 6636");
         logger.fine("Testing scenario:");
-        logger.fine("  - tx of inserts (normal trans)\n" +
-                "  - tx of inserts (large trans)\n" +
-                "  - tx of inserts,updates, dels (large trans)");
+        logger.fine("  - tx of inserts (normal trans)\n" + "  - tx of inserts (large trans)\n"
+                + "  - tx of inserts,updates, dels (large trans)");
         logger.fine("Remote commit event will transmit classes.");
 
         // Perform transaction that adds objects.
@@ -111,7 +106,7 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         assertEquals(NUM_OBJECTS, listenerAtReceiver.totalAddedClasses);
 
         // largeTransaction
-        //pmSender.setLargeTransaction(true);
+        // pmSender.setLargeTransaction(true);
         pmSender.setTrackChangesByType(true);
         performAdds(pmSender, NUM_OBJECTS);
         pause(1);
@@ -123,7 +118,7 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         // Still in large trans mode, perform updates and deletes of
         // check that class names are communicated
 
-        //pmSender.setLargeTransaction(true);
+        // pmSender.setLargeTransaction(true);
         pmSender.setTrackChangesByType(true);
         performAddsModifiesDeletes(pmSender, NUM_OBJECTS);
         pause(1);
@@ -131,8 +126,7 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         assertEquals(NUM_OBJECTS, listenerAtReceiver.totalUpdatedClasses);
         // all deletes then a commit
         assertEquals(NUM_OBJECTS, listenerAtReceiver.totalDeletedClasses);
-        assertEquals(4 * NUM_OBJECTS,
-            listenerAtReceiver.receivedExtentEvCount);
+        assertEquals(4 * NUM_OBJECTS, listenerAtReceiver.receivedExtentEvCount);
         assertEquals(0, listenerAtReceiver.totalOidUpdated);
         assertEquals(0, listenerAtReceiver.totalOidDeleted);
         assertEquals(0, listenerAtReceiver.totalOidAdded);
@@ -143,11 +137,9 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         pmfReceiver.close();
     }
 
-    protected double performAdds(EntityManager pm,
-        int numObjects) {
+    protected double performAdds(EntityManager pm, int numObjects) {
         // Perform a transaction that will trigger adds
-        Duration timeToAMD = new Duration(
-            "Adds, " + numObjects + " objects.");
+        Duration timeToAMD = new Duration("Adds, " + numObjects + " objects.");
         timeToAMD.start();
 
         // create objects
@@ -167,8 +159,7 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         return timeToAMD.getDurationAsSeconds();
     }
 
-    protected void performAddsModifiesDeletes(EntityManager pm,
-        int numObjects) {
+    protected void performAddsModifiesDeletes(EntityManager pm, int numObjects) {
         // Perform a series of transactions that will trigger adds,
         // deletes, and udpates
 
@@ -202,31 +193,27 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
 
     static int _fetchGroupSerial = 0;
 
-    protected OpenJPAEntityManagerFactory createDistinctFactory(
-        Class providerClass, String classProps1) {
+    protected OpenJPAEntityManagerFactory createDistinctFactory(Class providerClass, String classProps1) {
         Map propsMap;
 
         if (providerClass != null) {
 
             propsMap = new HashMap();
-            propsMap.put("openjpa.RemoteCommitProvider", Configurations.
-                getPlugin(providerClass.getName(), classProps1));
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put(
+                    "openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps1));
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         } else {
             // No RCP
             propsMap = new HashMap();
             propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         }
         _fetchGroupSerial += 1;
 
         return (OpenJPAEntityManagerFactory) getEmf(propsMap);
     }
 
-    protected static class RemoteCommitListenerTestImpl
-        implements RemoteCommitListener {
+    protected static class RemoteCommitListenerTestImpl implements RemoteCommitListener {
 
         Collection updated;
         Collection deleted;
@@ -248,9 +235,9 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
                 totalUpdatedClasses += event.getUpdatedTypeNames().size();
                 totalDeletedClasses += event.getDeletedTypeNames().size();
             } else {
-                if (event.getPayloadType() ==
-                    RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS)
+                if (event.getPayloadType() == RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS) {
                     totalOidAdded = event.getPersistedObjectIds().size();
+                }
                 this.updated = event.getUpdatedObjectIds();
                 this.deleted = event.getDeletedObjectIds();
                 totalOidUpdated += updated.size();
@@ -268,15 +255,14 @@ public class TestTCPRemoteClassChanges extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
 
         @Override
         public String toString() {
-            String returnString = "Clsses add=" + totalAddedClasses + " dels=" +
-                totalDeletedClasses + " ups=" + totalUpdatedClasses;
-            returnString = returnString + "Oids add=" + totalAddedClasses +
-                " dels=" + totalDeletedClasses + " ups=" + totalUpdatedClasses;
+            String returnString =
+                    "Clsses add=" + totalAddedClasses + " dels=" + totalDeletedClasses + " ups=" + totalUpdatedClasses;
+            returnString = returnString + "Oids add=" + totalAddedClasses + " dels=" + totalDeletedClasses + " ups="
+                    + totalUpdatedClasses;
             return returnString;
         }
     }

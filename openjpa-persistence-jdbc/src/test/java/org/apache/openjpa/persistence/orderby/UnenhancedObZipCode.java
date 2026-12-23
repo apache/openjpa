@@ -26,8 +26,7 @@ public class UnenhancedObZipCode implements java.io.Serializable {
 
     protected String zip;
 
-    public UnenhancedObZipCode() {
-    }
+    public UnenhancedObZipCode() {}
 
     public UnenhancedObZipCode(String zip) {
         this.zip = zip;

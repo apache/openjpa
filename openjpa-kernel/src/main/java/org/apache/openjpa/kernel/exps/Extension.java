@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Extension
-    extends Val {
+class Extension extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final FilterListener _listener;
     private final Val _target;
@@ -51,12 +49,10 @@ class Extension
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object target = null;
         Class targetClass = null;
         if (_target != null) {
@@ -64,36 +60,41 @@ class Extension
             targetClass = _target.getType();
         }
         Object arg = null;
-        if (_arg != null)
+        if (_arg != null) {
             arg = _arg.eval(candidate, orig, ctx, params);
-        return _listener.evaluate(target, targetClass, getArgs(arg),
-            getArgTypes(), candidate, ctx);
+        }
+        return _listener.evaluate(target, targetClass, getArgs(arg), getArgTypes(), candidate, ctx);
     }
 
     private Class[] getArgTypes() {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).getTypes();
-        return new Class[]{ _arg.getType() };
+        }
+        return new Class[] {_arg.getType()};
     }
 
     private Object[] getArgs(Object arg) {
-        if (arg == null)
+        if (arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return (Object[]) arg;
-        return new Object[]{ arg };
+        }
+        return new Object[] {arg};
     }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter(this);
-        if (_target != null)
+        if (_target != null) {
             _target.acceptVisit(visitor);
-        if (_arg != null)
+        }
+        if (_arg != null) {
             _arg.acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }
-

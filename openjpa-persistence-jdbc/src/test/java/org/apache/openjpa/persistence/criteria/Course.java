@@ -28,8 +28,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_CRSE")
-
+@Table(name = "CR_CRSE")
 public class Course {
     @Id
     @GeneratedValue

@@ -65,9 +65,9 @@ class TestOrderByScalarExpression extends SingleEMFTestCase {
     @Test
     void orderByPathWithParameter() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery(
-                    "SELECT e.id FROM OrderByItem e ORDER BY e.salary * :f", Integer.class)
-                .setParameter("f", -1).getResultList();
+            List<Integer> ids = em.createQuery("SELECT e.id FROM OrderByItem e ORDER BY e.salary * :f", Integer.class)
+                    .setParameter("f", -1)
+                    .getResultList();
             assertEquals(List.of(3, 1, 2), ids);
         }
     }
@@ -93,7 +93,8 @@ class TestOrderByScalarExpression extends SingleEMFTestCase {
     private void assertOrder(String jpql, Integer... expected) {
         try (EntityManager em = emf.createEntityManager()) {
             List<Integer> ids = em.createQuery(jpql, OrderByItem.class).getResultList().stream()
-                .map(OrderByItem::getId).toList();
+                    .map(OrderByItem::getId)
+                    .toList();
             assertEquals(List.of(expected), ids, jpql);
         }
     }

@@ -18,19 +18,18 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-
 @Entity
 public class AutoIncrementOpOrderPC {
 
-	@Id
+    @Id
     private long id;
+
     private AutoIncrementOpOrderPC rel;
     private AutoIncrementOpOrderPC owner;
     private String secondary;

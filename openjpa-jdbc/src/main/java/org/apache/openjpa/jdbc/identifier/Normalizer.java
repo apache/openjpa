@@ -31,8 +31,7 @@ import org.apache.openjpa.lib.util.StringUtil;
  */
 public class Normalizer {
 
-    private static IdentifierUtil normalizer =
-        new DBIdentifierUtilImpl(new DefaultIdentifierConfiguration());
+    private static IdentifierUtil normalizer = new DBIdentifierUtilImpl(new DefaultIdentifierConfiguration());
 
     private static IdentifierRule defaultRule;
 
@@ -119,11 +118,11 @@ public class Normalizer {
         }
         for (int i = 0; i < names1.length; i++) {
             if (normalizer.isDelimited(defaultRule, names1[i])) {
-                if (!Objects.equals(names1[i],names2[i])) {
+                if (!Objects.equals(names1[i], names2[i])) {
                     return false;
                 }
             } else {
-                if (!StringUtil.equalsIgnoreCase(names1[i],names2[i])) {
+                if (!StringUtil.equalsIgnoreCase(names1[i], names2[i])) {
                     return false;
                 }
             }
@@ -176,7 +175,6 @@ public class Normalizer {
         return normalizer.splitName(defaultRule, name);
     }
 
-
     /**
      * Splits a name into normalized components using the specified
      * name delimiter (ex. schema:table, delim = : --> { schema, table }
@@ -208,9 +206,8 @@ public class Normalizer {
      * @param name2
      */
     public static String joinNames(String name1, String name2) {
-        return joinNames(new String[] { name1, name2});
+        return joinNames(new String[] {name1, name2});
     }
-
 
     /**
      * Truncates a name to the specified length while maintaining
@@ -247,10 +244,9 @@ public class Normalizer {
      * Combines multiple names using default identifier rules.
      * @param names
      */
-    public static String combine(String...names) {
+    public static String combine(String... names) {
         return normalizer.combineNames(defaultRule, names);
     }
-
 
     /**
      * Appends one string to another using default identifier rules.

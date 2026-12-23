@@ -45,8 +45,9 @@ public class MappingStrategyInstaller extends StrategyInstaller {
     @Override
     public void installStrategy(ClassMapping cls) {
         ClassStrategy strat = repos.namedStrategy(cls);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(cls, true);
+        }
         cls.setStrategy(strat, Boolean.TRUE);
         cls.setSourceMode(MetaDataModes.MODE_MAPPING, true);
     }
@@ -54,24 +55,27 @@ public class MappingStrategyInstaller extends StrategyInstaller {
     @Override
     public void installStrategy(FieldMapping field) {
         FieldStrategy strategy = repos.namedStrategy(field, true);
-        if (strategy == null)
+        if (strategy == null) {
             strategy = repos.defaultStrategy(field, true, true);
+        }
         field.setStrategy(strategy, Boolean.TRUE);
     }
 
     @Override
     public void installStrategy(Version version) {
         VersionStrategy strat = repos.namedStrategy(version);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(version, true);
+        }
         version.setStrategy(strat, Boolean.TRUE);
     }
 
     @Override
     public void installStrategy(Discriminator discrim) {
         DiscriminatorStrategy strat = repos.namedStrategy(discrim);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(discrim, true);
+        }
         discrim.setStrategy(strat, Boolean.TRUE);
     }
 }

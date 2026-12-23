@@ -31,7 +31,6 @@ import org.apache.openjpa.lib.util.StringUtil;
  */
 public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifier, Serializable {
 
-
     private static final long serialVersionUID = 1L;
 
     /**
@@ -84,8 +83,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
 
     // All constructors are protected or private.  Static factory operations
     // should be used to construct new identifiers.
-    protected DBIdentifier() {
-    }
+    protected DBIdentifier() {}
 
     /**
      * Returns whether case is ignored during equality operations.
@@ -115,7 +113,6 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
     protected DBIdentifier(String name, boolean delimit) {
         setName(name, delimit);
     }
-
 
     /**
      * Set the name of the identifier.
@@ -150,9 +147,9 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
             if (delimit) {
                 name = Normalizer.delimit(name, true);
                 setNameDelimited(true);
-             } else {
-                 name = Normalizer.normalizeString(name);
-             }
+            } else {
+                name = Normalizer.normalizeString(name);
+            }
         }
         super.setName(name);
     }
@@ -172,7 +169,6 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         return _type;
     }
 
-
     /**
      * Splits a string delimited by the specified delimiter of a given name type
      * into an array of DBIdentifier objects.
@@ -181,15 +177,15 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
     public static DBIdentifier[] split(String name, DBIdentifierType id, String delim) {
 
         if (!Normalizer.canSplit(name, delim)) {
-            return new DBIdentifier[] { new DBIdentifier(name, id) };
+            return new DBIdentifier[] {new DBIdentifier(name, id)};
         }
 
         String[] names = Normalizer.splitName(name, delim);
         if (names.length == 0) {
-            return new DBIdentifier[] { };
+            return new DBIdentifier[] {};
         }
         DBIdentifier[] sNames = new DBIdentifier[names.length];
-        for (int i = 0; i < names.length ; i++) {
+        for (int i = 0; i < names.length; i++) {
             sNames[i] = new DBIdentifier(names[i], id);
         }
         return sNames;
@@ -199,7 +195,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
      * Joins the list of identifiers using the appropriate delimiters and
      * returns a string based identifier.
      */
-    public static String join(DBIdentifier...names) {
+    public static String join(DBIdentifier... names) {
         if (names == null || names.length == 0) {
             return null;
         }
@@ -226,7 +222,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
             case 4:
                 return getFourPartIdentifier(names, resultType);
             default:
-                return new DBIdentifier[] { new DBIdentifier(name, resultType) };
+                return new DBIdentifier[] {new DBIdentifier(name, resultType)};
         }
     }
 
@@ -237,15 +233,12 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         DBIdentifier[] sNames = new DBIdentifier[2];
         DBIdentifierType id0 = DBIdentifierType.DEFAULT;
         DBIdentifierType id1 = baseId;
-        if (baseId != DBIdentifierType.COLUMN &&
-                baseId != DBIdentifierType.SCHEMA) {
+        if (baseId != DBIdentifierType.COLUMN && baseId != DBIdentifierType.SCHEMA) {
             id0 = DBIdentifierType.SCHEMA;
-        }
-        else if (baseId == DBIdentifierType.COLUMN) {
+        } else if (baseId == DBIdentifierType.COLUMN) {
             // Length 2, base name column
             id0 = DBIdentifierType.TABLE;
-        }
-        else if (baseId == DBIdentifierType.SCHEMA) {
+        } else if (baseId == DBIdentifierType.SCHEMA) {
             id0 = DBIdentifierType.DATABASE;
         }
         sNames[0] = new DBIdentifier(names[0], id0);
@@ -261,12 +254,10 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         DBIdentifierType id0 = DBIdentifierType.DEFAULT;
         DBIdentifierType id1 = DBIdentifierType.DEFAULT;
         DBIdentifierType id2 = baseId;
-        if (baseId != DBIdentifierType.SCHEMA &&
-            baseId != DBIdentifierType.COLUMN) {
+        if (baseId != DBIdentifierType.SCHEMA && baseId != DBIdentifierType.COLUMN) {
             id0 = DBIdentifierType.DATABASE;
             id1 = DBIdentifierType.SCHEMA;
-        }
-        else if (baseId == DBIdentifierType.COLUMN) {
+        } else if (baseId == DBIdentifierType.COLUMN) {
             // Length 2, base name column
             id0 = DBIdentifierType.SCHEMA;
             id1 = DBIdentifierType.TABLE;
@@ -308,7 +299,6 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         }
         return StringUtil.isEmpty(name.getName());
     }
-
 
     /**
      * Returns true if the identifier is null.
@@ -375,12 +365,13 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
             return true;
         }
         if (obj instanceof DBIdentifier) {
-            DBIdentifier sName = (DBIdentifier)obj;
+            DBIdentifier sName = (DBIdentifier) obj;
             return this.equals(sName, getIgnoreCase() || sName.getIgnoreCase());
         } else if (obj instanceof String) {
             return obj.equals(this.getNameInternal());
         }
-        throw new IllegalArgumentException("Unsupported type comparison: " + obj.getClass().getName());
+        throw new IllegalArgumentException(
+                "Unsupported type comparison: " + obj.getClass().getName());
     }
 
     /**
@@ -399,14 +390,15 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
             if (this == DBIdentifier.NULL && (o == null || o == DBIdentifier.NULL)) {
                 return 0;
             }
-            if (this == DBIdentifier.NULL)
+            if (this == DBIdentifier.NULL) {
                 return 1;
-            if (o == null || o == DBIdentifier.NULL)
+            }
+            if (o == null || o == DBIdentifier.NULL) {
                 return -1;
+            }
         }
         return super.compareTo(o);
     }
-
 
     /**
      * Converts the provided set of names to an array of identifiers of the
@@ -603,7 +595,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
      * converting the name to upper case.
      */
     public static DBIdentifier newIdentifier(String name, DBIdentifierType id, boolean toUpper) {
-        return newIdentifier(name, id, toUpper, false );
+        return newIdentifier(name, id, toUpper, false);
     }
 
     /**
@@ -611,7 +603,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
      * name an type. Optionally, converting the name to upper case and delimiting it.
      */
     protected static DBIdentifier newIdentifier(String name, DBIdentifierType id, boolean toUpper, boolean delimit) {
-        return newIdentifier(name,id, toUpper, delimit, false);
+        return newIdentifier(name, id, toUpper, delimit, false);
     }
 
     public static DBIdentifier newProcedure(String name) {
@@ -622,8 +614,8 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
      * Constructs a new identifier (potentially a compound QualifiedDBIdentifier) with the provided
      * name an type. Optionally, converting the name to upper case and delimiting it.
      */
-    protected static DBIdentifier newIdentifier(String name, DBIdentifierType id, boolean toUpper, boolean delimit,
-        boolean ignoreCase) {
+    protected static DBIdentifier newIdentifier(
+            String name, DBIdentifierType id, boolean toUpper, boolean delimit, boolean ignoreCase) {
         if (name == null) {
             return DBIdentifier.NULL;
         }
@@ -658,9 +650,8 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         if (name1Null) {
             return false;
         }
-        return ((DBIdentifier)name1).equals(name2, false);
+        return ((DBIdentifier) name1).equals(name2, false);
     }
-
 
     private void assertNotNull() {
         if (this == DBIdentifier.NULL || getType() == DBIdentifierType.NULL) {
@@ -806,13 +797,13 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
     /**
      * Equality operator which ignores case.
      */
-   public boolean equalsIgnoreCase(DBIdentifier name) {
-       return equals(name, true);
-   }
+    public boolean equalsIgnoreCase(DBIdentifier name) {
+        return equals(name, true);
+    }
 
-   /**
-    * Static equality operator which ignores case.
-    */
+    /**
+     * Static equality operator which ignores case.
+     */
     public static boolean equalsIgnoreCase(DBIdentifier name1, DBIdentifier name2) {
         boolean name1Null = DBIdentifier.isNull(name1);
         if (name1Null && DBIdentifier.isNull(name2)) {
@@ -831,8 +822,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
         if (getNameInternal() == null) {
             return false;
         }
-        if (getIgnoreCase() || sName.getIgnoreCase() ||
-            ignoreCase || !Normalizer.isDelimited(getNameInternal())) {
+        if (getIgnoreCase() || sName.getIgnoreCase() || ignoreCase || !Normalizer.isDelimited(getNameInternal())) {
             return getNameInternal().equalsIgnoreCase(sName.getNameInternal());
         }
         return getNameInternal().equals(sName.getNameInternal());
@@ -929,7 +919,7 @@ public class DBIdentifier extends IdentifierImpl implements Cloneable, Identifie
      * Combines an array of names names using standard combining rules and
      * returns an identifier of the specified type.
      */
-    public static DBIdentifier combine(DBIdentifierType id, String...names) {
+    public static DBIdentifier combine(DBIdentifierType id, String... names) {
         return newIdentifier(Normalizer.combine(names), id);
     }
 

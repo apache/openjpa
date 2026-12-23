@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.generationtype;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -30,16 +29,19 @@ import jakarta.persistence.TableGenerator;
 
 @Entity(name = "DogTable")
 @Table(name = "DOGTABLES", schema = "SCHEMA1")
-public class DogTable implements Serializable
+public class DogTable implements Serializable {
 
-{
-    
     private static final long serialVersionUID = 1L;
 
     @Id
-    @TableGenerator(name = "Dog_Gen1", table = "ID_Gen1",
-            pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL",
-            pkColumnValue = "ID2", initialValue = 20, allocationSize = 10)
+    @TableGenerator(
+            name = "Dog_Gen1",
+            table = "ID_Gen1",
+            pkColumnName = "GEN_NAME",
+            valueColumnName = "GEN_VAL",
+            pkColumnValue = "ID2",
+            initialValue = 20,
+            allocationSize = 10)
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "Dog_Gen1")
     private int id2;
 
@@ -51,12 +53,10 @@ public class DogTable implements Serializable
 
     public DogTable() {
         super();
-
     }
 
     public DogTable(String name) {
         this.name = name;
-
     }
 
     public int getId2() {
@@ -91,5 +91,4 @@ public class DogTable implements Serializable
     public void setDomestic(boolean domestic) {
         this.domestic = domestic;
     }
-
 }

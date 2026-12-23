@@ -59,7 +59,7 @@ class TestDynamicEnhancementAgent {
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         assertTrue(p.waitFor(120, TimeUnit.SECONDS), "child JVM did not finish");
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertEquals( 0, p.exitValue(), out);
+        assertEquals(0, p.exitValue(), out);
         assertTrue(out.contains(AgentMain.SUCCESS), out);
     }
 

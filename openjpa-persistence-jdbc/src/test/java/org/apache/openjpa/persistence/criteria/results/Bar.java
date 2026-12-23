@@ -31,42 +31,48 @@ import jakarta.persistence.Id;
 public class Bar {
     @Id
     private long bid;
+
     private short bshort;
     private String bstring;
     private int bint;
 
-    protected Bar() {
-
-    }
+    protected Bar() {}
 
     public Bar(long bid, String bstring) {
         super();
         this.bid = bid;
         this.bstring = bstring;
     }
+
     public long getBid() {
         return bid;
     }
+
     public void setBid(long bid) {
         this.bid = bid;
     }
+
     public short getBshort() {
         return bshort;
     }
+
     public void setBshort(short bshort) {
         this.bshort = bshort;
     }
+
     public String getBstring() {
         return bstring;
     }
+
     public void setBstring(String bstring) {
         this.bstring = bstring;
     }
+
     public int getBint() {
         return bint;
     }
+
     public void setBint(int bint) {
         this.bint = bint;
     }
-
 }

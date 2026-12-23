@@ -40,14 +40,15 @@ class TestAttributeConverter extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-            ConvertEntity.class,
-            ConvertFailEntity.class,
-            ConvertCollectionEntity.class,
-            StringPrefixConverter.class,
-            StringToIntConverter.class,
-            CommaSepConverter.class,
-            FailingConverter.class);
+        setUp(
+                CLEAR_TABLES,
+                ConvertEntity.class,
+                ConvertFailEntity.class,
+                ConvertCollectionEntity.class,
+                StringPrefixConverter.class,
+                StringToIntConverter.class,
+                CommaSepConverter.class,
+                FailingConverter.class);
     }
 
     /**
@@ -106,8 +107,8 @@ class TestAttributeConverter extends SingleEMFTestCase {
 
         em.getTransaction().begin();
         List<ConvertEntity> results = em.createQuery(
-            "SELECT e FROM ConvertEntity e WHERE e.id = 3",
-            ConvertEntity.class).getResultList();
+                        "SELECT e FROM ConvertEntity e WHERE e.id = 3", ConvertEntity.class)
+                .getResultList();
         assertEquals(1, results.size());
         assertEquals("jpql-test", results.get(0).getName());
         assertEquals("999", results.get(0).getCode());
@@ -161,8 +162,7 @@ class TestAttributeConverter extends SingleEMFTestCase {
         em.clear();
 
         em.getTransaction().begin();
-        ConvertCollectionEntity found =
-            em.find(ConvertCollectionEntity.class, "coll1");
+        ConvertCollectionEntity found = em.find(ConvertCollectionEntity.class, "coll1");
         assertNotNull(found);
         // CommaSepConverter: toDB replaces "," with "-"
         // fromDB replaces "-" with ","

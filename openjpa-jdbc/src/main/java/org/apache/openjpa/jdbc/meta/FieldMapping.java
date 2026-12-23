@@ -48,9 +48,9 @@ import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
-import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.ApplicationIds;
+import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.MetaDataException;
 import org.apache.openjpa.util.ObjectId;
@@ -60,14 +60,11 @@ import org.apache.openjpa.util.ObjectId;
  *
  * @author Abe White
  */
-public class FieldMapping
-    extends FieldMetaData
-    implements ValueMapping, FieldStrategy {
+public class FieldMapping extends FieldMetaData implements ValueMapping, FieldStrategy {
 
     private static final long serialVersionUID = 142185362294762433L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FieldMapping.class);
+    private static final Localizer _loc = Localizer.forPackage(FieldMapping.class);
 
     private final ValueMapping _val;
     private final ValueMapping _key;
@@ -156,8 +153,9 @@ public class FieldMapping
             }
 
             // if set to unmapped, clear defined field cache in parent
-            if (!isMapped())
+            if (!isMapped()) {
                 getDefiningMapping().clearDefinedFieldCache();
+            }
         }
     }
 
@@ -165,25 +163,29 @@ public class FieldMapping
      * The mapping's primary table.
      */
     public Table getTable() {
-        if (_fk != null)
+        if (_fk != null) {
             return _fk.getTable();
-        if (_val.getForeignKey() != null)
+        }
+        if (_val.getForeignKey() != null) {
             return _val.getForeignKey().getTable();
+        }
 
         // if this is a map of bi-directional relation,
         // the column of this field should be in the table
         // of the entity that is the value of the map
         if (_val.getDeclaredTypeCode() == JavaTypes.MAP) {
             ClassMapping meta = _elem.getDeclaredTypeMapping();
-            if (meta != null)
+            if (meta != null) {
                 return meta.getTable();
+            }
         }
 
-        ValueMappingImpl vm = (ValueMappingImpl)getDefiningMapping().
-            getEmbeddingMetaData();
+        ValueMappingImpl vm = (ValueMappingImpl) getDefiningMapping().getEmbeddingMetaData();
         if (vm != null && vm.getValueMappedBy() != null) {
-            return vm.getFieldMapping().getElementMapping().
-                getDeclaredTypeMapping().getTable();
+            return vm.getFieldMapping()
+                    .getElementMapping()
+                    .getDeclaredTypeMapping()
+                    .getTable();
         }
 
         return getDefiningMapping().getTable();
@@ -232,11 +234,11 @@ public class FieldMapping
     }
 
     public Unique[] getJoinTableUniques() {
-    	return _joinTableUniques;
+        return _joinTableUniques;
     }
 
     public void setJoinTableUniques(Unique[] unqs) {
-    	_joinTableUniques = unqs;
+        _joinTableUniques = unqs;
     }
 
     /**
@@ -304,17 +306,18 @@ public class FieldMapping
             _fk.ref();
             _fk.refColumns();
         }
-        if (_orderCol.getColumn() != null)
+        if (_orderCol.getColumn() != null) {
             _orderCol.getColumn().ref();
+        }
         _val.refSchemaComponents();
         _key.refSchemaComponents();
         _elem.refSchemaComponents();
         if (_joinTableUniques != null) {
-        	for (Unique joinUnique : _joinTableUniques) {
-        		for (Column col : joinUnique.getColumns()) {
-        			col.ref();
-        		}
-        	}
+            for (Unique joinUnique : _joinTableUniques) {
+                for (Column col : joinUnique.getColumns()) {
+                    col.ref();
+                }
+            }
         }
     }
 
@@ -352,15 +355,12 @@ public class FieldMapping
 
             FieldMapping mapped = getMappedByMapping();
             _info.syncStrategy(this);
-            if (_orderCol.getColumn() != null
-                && mapped.getOrderColumn() == null)
+            if (_orderCol.getColumn() != null && mapped.getOrderColumn() == null) {
                 _info.syncOrderColumn(this);
-            _val.getValueInfo().setUseClassCriteria
-                (_val.getUseClassCriteria());
-            _key.getValueInfo().setUseClassCriteria
-                (_key.getUseClassCriteria());
-            _elem.getValueInfo().setUseClassCriteria
-                (_elem.getUseClassCriteria());
+            }
+            _val.getValueInfo().setUseClassCriteria(_val.getUseClassCriteria());
+            _key.getValueInfo().setUseClassCriteria(_key.getUseClassCriteria());
+            _elem.getValueInfo().setUseClassCriteria(_elem.getUseClassCriteria());
         } else {
             _info.syncWith(this);
             _val.syncMappingInfo();
@@ -388,8 +388,9 @@ public class FieldMapping
      * {@link JDBCFetchConfiguration}.
      */
     public int getEagerFetchMode() {
-        if (_fetchMode == Integer.MAX_VALUE)
+        if (_fetchMode == Integer.MAX_VALUE) {
             _fetchMode = FetchConfiguration.DEFAULT;
+        }
         return _fetchMode;
     }
 
@@ -487,8 +488,7 @@ public class FieldMapping
             // copy embedded template mapping info
             ClassMapping cls = getDefiningMapping();
             if (cls.getEmbeddingMapping() != null) {
-                ClassMapping orig = repos.getMapping(cls.getDescribedType(),
-                    cls.getEnvClassLoader(), true);
+                ClassMapping orig = repos.getMapping(cls.getDescribedType(), cls.getEnvClassLoader(), true);
                 FieldMapping tmplate = orig.getFieldMapping(getName());
                 // Skip copying mapping info from template if this
                 // embedded field has a converter that changes the
@@ -498,49 +498,51 @@ public class FieldMapping
                     // Skip copying mapping info if this embedded
                     // field has a converter that differs from the
                     // template (the converter changes column types)
-                    if (getConverter() == null
-                            || getConverter().equals(
-                                tmplate.getConverter())) {
+                    if (getConverter() == null || getConverter().equals(tmplate.getConverter())) {
                         copyMappingInfo(tmplate);
                     }
                 }
             }
             // copy superclass field info
-            else if (cls.isMapped() && cls.getPCSuperclass() != null
-                && cls.getDescribedType() != getDeclaringType()) {
-                FieldMapping sup = cls.getPCSuperclassMapping().
-                    getFieldMapping(getName());
-                if (sup != null)
+            else if (cls.isMapped() && cls.getPCSuperclass() != null && cls.getDescribedType() != getDeclaringType()) {
+                FieldMapping sup = cls.getPCSuperclassMapping().getFieldMapping(getName());
+                if (sup != null) {
                     copyMappingInfo(sup);
+                }
             }
         }
 
         if (_strategy == null) {
-            if (isVersion())
+            if (isVersion()) {
                 _strategy = NoneFieldStrategy.getInstance();
-            else
+            } else {
                 repos.getStrategyInstaller().installStrategy(this);
+            }
         }
         Log log = getRepository().getLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get("field-strategy", getName(),
-                _strategy.getAlias()));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("field-strategy", getName(), _strategy.getAlias()));
+        }
 
         // mark mapped columns
         if (_orderCol.getColumn() != null) {
-            if (getOrderColumnIO().isInsertable(0, false))
+            if (getOrderColumnIO().isInsertable(0, false)) {
                 _orderCol.getColumn().setFlag(Column.FLAG_DIRECT_INSERT, true);
-            if (getOrderColumnIO().isUpdatable(0, false))
+            }
+            if (getOrderColumnIO().isUpdatable(0, false)) {
                 _orderCol.getColumn().setFlag(Column.FLAG_DIRECT_UPDATE, true);
+            }
         }
         if (_fk != null) {
             Column[] cols = _fk.getColumns();
             ColumnIO io = getJoinColumnIO();
             for (int i = 0; i < cols.length; i++) {
-                if (io.isInsertable(i, false))
+                if (io.isInsertable(i, false)) {
                     cols[i].setFlag(Column.FLAG_FK_INSERT, true);
-                if (io.isUpdatable(i, false))
+                }
+                if (io.isUpdatable(i, false)) {
                     cols[i].setFlag(Column.FLAG_FK_UPDATE, true);
+                }
             }
         }
 
@@ -567,15 +569,17 @@ public class FieldMapping
         _val.resolve(MODE_MAPPING_INIT);
         _key.resolve(MODE_MAPPING_INIT);
         _elem.resolve(MODE_MAPPING_INIT);
-        if (_strategy != null)
+        if (_strategy != null) {
             _strategy.initialize();
+        }
     }
 
     @Override
     public void copy(FieldMetaData fmd) {
         super.copy(fmd);
-        if (_fetchMode == Integer.MAX_VALUE)
+        if (_fetchMode == Integer.MAX_VALUE) {
             _fetchMode = ((FieldMapping) fmd).getEagerFetchMode();
+        }
     }
 
     @Override
@@ -604,17 +608,19 @@ public class FieldMapping
     public void mapJoin(boolean adapt, boolean joinRequired) {
         Table table = _info.getTable(this, joinRequired, adapt);
 
-        if(table != null && table.equals(getDefiningMapping().getTable())) {
+        if (table != null && table.equals(getDefiningMapping().getTable())) {
             // Don't create a join if the field's table is the same as the
             // class's table.
             table = null;
         }
 
         ForeignKey join = null;
-        if (table != null)
+        if (table != null) {
             join = _info.getJoin(this, table, adapt);
-        if (join == null && joinRequired)
+        }
+        if (join == null && joinRequired) {
             throw new MetaDataException(_loc.get("join-required", this));
+        }
 
         if (join == null) {
             _info.assertNoJoin(this, true);
@@ -638,9 +644,9 @@ public class FieldMapping
      * this field is mapped so that it's table has its columns set.
      */
     public void mapPrimaryKey(boolean adapt) {
-        if (adapt && _fk != null && _fk.getTable().getPrimaryKey() == null)
-            getMappingRepository().getMappingDefaults().
-                installPrimaryKey(this, _fk.getTable());
+        if (adapt && _fk != null && _fk.getTable().getPrimaryKey() == null) {
+            getMappingRepository().getMappingDefaults().installPrimaryKey(this, _fk.getTable());
+        }
     }
 
     @Override
@@ -649,35 +655,34 @@ public class FieldMapping
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    	setPKValueFromMappedByIdField(sm);
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        setPKValueFromMappedByIdField(sm);
         assertStrategy().insert(sm, store, rm);
     }
 
     private void setPKValueFromMappedByIdField(OpenJPAStateManager sm) {
         if (sm instanceof StateManagerImpl) {
-            List<FieldMetaData> mappedByIdFields = ((StateManagerImpl)sm).
-                getMappedByIdFields();
-            if (mappedByIdFields == null)
+            List<FieldMetaData> mappedByIdFields = ((StateManagerImpl) sm).getMappedByIdFields();
+            if (mappedByIdFields == null) {
                 return;
-            if (!mappedByIdFields.contains(this))
+            }
+            if (!mappedByIdFields.contains(this)) {
                 return;
-            if (!isMappedById())
+            }
+            if (!isMappedById()) {
                 return;
-            PersistenceCapable pc = ImplHelper.toPersistenceCapable(
-                sm.fetchObject(getIndex()), null);
-            if (pc == null)
+            }
+            PersistenceCapable pc = ImplHelper.toPersistenceCapable(sm.fetchObject(getIndex()), null);
+            if (pc == null) {
                 return;
-            StateManagerImpl pkSm = (StateManagerImpl)pc.
-                pcGetStateManager();
+            }
+            StateManagerImpl pkSm = (StateManagerImpl) pc.pcGetStateManager();
             Object pkVal = getPKValue(pkSm);
-            if (pkVal == null)
+            if (pkVal == null) {
                 return;
-            setPKValue((StateManagerImpl)sm, pkVal);
-            sm.setObjectId(
-            ApplicationIds.create(sm.getPersistenceCapable(),
-                sm.getMetaData()));
+            }
+            setPKValue((StateManagerImpl) sm, pkVal);
+            sm.setObjectId(ApplicationIds.create(sm.getPersistenceCapable(), sm.getMetaData()));
         }
     }
 
@@ -685,33 +690,34 @@ public class FieldMapping
         ClassMetaData pkMeta = pkSm.getMetaData();
         FieldMetaData[] fmds = pkMeta.getPrimaryKeyFields();
         // MappedById is for single value primary key or embeddable id
-        if (fmds.length == 0)
+        if (fmds.length == 0) {
             return null;
-        else
+        } else {
             return ApplicationIds.getKey(pkSm.getObjectId(), pkMeta);
+        }
     }
 
     private void setPKValue(StateManagerImpl sm, Object pkVal) {
         ClassMetaData meta = sm.getMetaData();
         FieldMetaData[] fmds = meta.getPrimaryKeyFields();
-        if (fmds.length == 0)
+        if (fmds.length == 0) {
             return;
+        }
 
-        Strategy strat = ((FieldMapping)fmds[0]).getStrategy();
+        Strategy strat = ((FieldMapping) fmds[0]).getStrategy();
         // single value primary key
-        if (strat instanceof PrimitiveFieldStrategy)
-            ((PrimitiveFieldStrategy)strat).setAutoAssignedValue(sm, null, null,
-            pkVal);
-        else {
-            //composite key
+        if (strat instanceof PrimitiveFieldStrategy) {
+            ((PrimitiveFieldStrategy) strat).setAutoAssignedValue(sm, null, null, pkVal);
+        } else {
+            // composite key
             String mappedByIdFieldName = getMappedByIdValue();
-            if (mappedByIdFieldName != null &&
-                mappedByIdFieldName.length() > 0) {
-                //The name of the attribute within the composite key to which
-                //the relationship attribute corresponds.
-                Object target = ((ObjectId)sm.getObjectId()).getId();
-                if (target == null)
+            if (mappedByIdFieldName != null && mappedByIdFieldName.length() > 0) {
+                // The name of the attribute within the composite key to which
+                // the relationship attribute corresponds.
+                Object target = ((ObjectId) sm.getObjectId()).getId();
+                if (target == null) {
                     return;
+                }
                 setMappedByIdValue(target, pkVal, mappedByIdFieldName);
                 pkVal = target;
             }
@@ -719,22 +725,17 @@ public class FieldMapping
         }
     }
 
-    public void setMappedByIdValue(Object target,
-        Object val, String mappedByIdFieldName) {
-        Reflection.set(target,
-            Reflection.findField(target.getClass(), mappedByIdFieldName, true),
-            val);
+    public void setMappedByIdValue(Object target, Object val, String mappedByIdFieldName) {
+        Reflection.set(target, Reflection.findField(target.getClass(), mappedByIdFieldName, true), val);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().update(sm, store, rm);
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().delete(sm, store, rm);
     }
 
@@ -742,9 +743,7 @@ public class FieldMapping
      * Delete the row for this object if the reference foreign key exists.
      * Utility method for use by mapping strategies.
      */
-    public void deleteRow(OpenJPAStateManager sm, JDBCStore store,
-        RowManager rm)
-        throws SQLException {
+    public void deleteRow(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         if (_fk != null) {
             Row row = rm.getRow(getTable(), Row.ACTION_DELETE, sm, true);
             row.whereForeignKey(_fk, sm);
@@ -762,9 +761,7 @@ public class FieldMapping
      * the returned row; mapping strategies just need to set their own values.
      * Utility method for use by mapping strategies.
      */
-    public Row getRow(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        int action)
-        throws SQLException {
+    public Row getRow(OpenJPAStateManager sm, JDBCStore store, RowManager rm, int action) throws SQLException {
         Row row = null;
         boolean newOuterRow = false;
         if (_fk != null && _outer && action != Row.ACTION_DELETE) {
@@ -774,12 +771,12 @@ public class FieldMapping
                 // maybe some other field already is updating?
                 row = rm.getRow(getTable(), Row.ACTION_UPDATE, sm, false);
                 if (row == null) {
-                    Row del = rm.getRow(getTable(), Row.ACTION_DELETE, sm,
-                        true);
+                    Row del = rm.getRow(getTable(), Row.ACTION_DELETE, sm, true);
                     del.whereForeignKey(_fk, sm);
                 }
-            } else
+            } else {
                 row = rm.getRow(getTable(), Row.ACTION_INSERT, sm, false);
+            }
 
             // only update/insert if the row exists already or the value is
             // not null/default
@@ -787,20 +784,23 @@ public class FieldMapping
                 row = rm.getRow(getTable(), Row.ACTION_INSERT, sm, true);
                 newOuterRow = true;
             }
-        } else
+        } else {
             row = rm.getRow(getTable(), action, sm, true);
+        }
 
         // setup fk
         if (row != null && _fk != null) {
-            if (row.getAction() == Row.ACTION_INSERT)
+            if (row.getAction() == Row.ACTION_INSERT) {
                 row.setForeignKey(_fk, _io, sm);
-            else
+            } else {
                 row.whereForeignKey(_fk, sm);
+            }
 
             // if this is a new outer joined row, mark it invalid until
             // some mapping actually sets information on it
-            if (newOuterRow)
+            if (newOuterRow) {
                 row.setValid(false);
+            }
         }
         return row;
     }
@@ -849,20 +849,17 @@ public class FieldMapping
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customInsert(sm, store);
     }
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customUpdate(sm, store);
     }
 
     @Override
-    public void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customDelete(sm, store);
     }
 
@@ -872,20 +869,20 @@ public class FieldMapping
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
         return assertStrategy().supportsSelect(sel, type, sm, store, fetch);
     }
 
     @Override
-    public void selectEagerParallel(SelectExecutor sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
+    public void selectEagerParallel(
+            SelectExecutor sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         assertStrategy().selectEagerParallel(sel, sm, store, fetch, eagerMode);
     }
 
     @Override
-    public void selectEagerJoin(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
+    public void selectEagerJoin(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         assertStrategy().selectEagerJoin(sel, sm, store, fetch, eagerMode);
     }
 
@@ -895,8 +892,8 @@ public class FieldMapping
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         return assertStrategy().select(sel, sm, store, fetch, eagerMode);
     }
 
@@ -904,12 +901,14 @@ public class FieldMapping
      * Return any joins needed to get from the primary table to this table.
      */
     public Joins join(Select sel) {
-        if (_fk == null)
+        if (_fk == null) {
             return null;
+        }
 
         Joins joins = sel.newJoins();
-        if (_outer)
+        if (_outer) {
             return joins.outerJoin(_fk, true, false);
+        }
         return joins.join(_fk, true, false);
     }
 
@@ -918,14 +917,12 @@ public class FieldMapping
      * condition to the given select, depending on whether we have a join
      * foreign key.
      */
-    public void wherePrimaryKey(Select sel, OpenJPAStateManager sm,
-        JDBCStore store) {
-        if (_fk != null)
-            sel.whereForeignKey(_fk, sm.getObjectId(), getDefiningMapping(),
-                store);
-        else
-            sel.wherePrimaryKey(sm.getObjectId(), getDefiningMapping(),
-                store);
+    public void wherePrimaryKey(Select sel, OpenJPAStateManager sm, JDBCStore store) {
+        if (_fk != null) {
+            sel.whereForeignKey(_fk, sm.getObjectId(), getDefiningMapping(), store);
+        } else {
+            sel.wherePrimaryKey(sm.getObjectId(), getDefiningMapping(), store);
+        }
     }
 
     /**
@@ -938,9 +935,11 @@ public class FieldMapping
     public void orderLocal(Select sel, ClassMapping elem, Joins joins) {
         _orderCol.order(sel, elem, joins);
         JDBCOrder[] orders = (JDBCOrder[]) getOrders();
-        for (JDBCOrder order : orders)
-            if (!order.isInRelation())
+        for (JDBCOrder order : orders) {
+            if (!order.isInRelation()) {
                 order.order(sel, elem, joins);
+            }
+        }
     }
 
     /**
@@ -951,36 +950,33 @@ public class FieldMapping
      */
     public void orderRelation(Select sel, ClassMapping elem, Joins joins) {
         JDBCOrder[] orders = (JDBCOrder[]) getOrders();
-        for (JDBCOrder order : orders)
-            if (order.isInRelation())
+        for (JDBCOrder order : orders) {
+            if (order.isInRelation()) {
                 order.order(sel, elem, joins);
+            }
+        }
     }
 
     @Override
-    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object res)
-        throws SQLException {
+    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object res)
+            throws SQLException {
         return assertStrategy().loadEagerParallel(sm, store, fetch, res);
     }
 
     @Override
-    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         assertStrategy().loadEagerJoin(sm, store, fetch, res);
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         assertStrategy().load(sm, store, fetch, res);
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
         assertStrategy().load(sm, store, fetch);
     }
 
@@ -1040,14 +1036,12 @@ public class FieldMapping
     }
 
     @Override
-    public Joins joinRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinRelation(Joins joins, boolean forceOuter, boolean traverse) {
         return assertStrategy().joinRelation(joins, forceOuter, traverse);
     }
 
     @Override
-    public Joins joinKeyRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinKeyRelation(Joins joins, boolean forceOuter, boolean traverse) {
         return assertStrategy().joinKeyRelation(joins, forceOuter, traverse);
     }
 
@@ -1056,31 +1050,30 @@ public class FieldMapping
      * using the join foreign key. Utility method for use by mapping strategies.
      */
     public Joins join(Joins joins, boolean forceOuter, boolean toMany) {
-        if (_fk == null)
+        if (_fk == null) {
             return joins;
-        if (_outer || forceOuter)
+        }
+        if (_outer || forceOuter) {
             return joins.outerJoin(_fk, true, toMany);
+        }
         return joins.join(_fk, true, toMany);
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
-    	// OPENJPA-662: Version fields have NoneFieldStrategy -- hence they
-    	// need special treatment
-    	if (isVersion()) {
-    		return getDefiningMapping().getVersion().load(null, store, res, joins);
-    	}
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
+        // OPENJPA-662: Version fields have NoneFieldStrategy -- hence they
+        // need special treatment
+        if (isVersion()) {
+            return getDefiningMapping().getVersion().load(null, store, res, joins);
+        }
         return assertStrategy().loadProjection(store, fetch, res, joins);
     }
 
     @Override
-    public Object loadKeyProjection(JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
-        return assertStrategy()
-            .loadKeyProjection(store, fetch, res, joins);
+    public Object loadKeyProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
+        return assertStrategy().loadKeyProjection(store, fetch, res, joins);
     }
 
     @Override
@@ -1089,15 +1082,14 @@ public class FieldMapping
     }
 
     @Override
-    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException {
+    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException {
         assertStrategy().where(sm, store, rm, prevValue);
     }
 
     private FieldStrategy assertStrategy() {
-        if (_strategy == null)
+        if (_strategy == null) {
             throw new InternalException();
+        }
         return _strategy;
     }
 
@@ -1155,11 +1147,12 @@ public class FieldMapping
         // rgc : 2 March 2011 : Still hacky. If the version field is in a mapped super class we need to look
         // at the defining metadata to find the correct Version. Not sure why the version for the declaring metadata
         // is different than the defining metadata.
-        if (isVersion()){
+        if (isVersion()) {
             ClassMapping cm = (ClassMapping) this.getDefiningMetaData();
             return cm.getVersion().getColumns();
-        }else
+        } else {
             return _val.getColumns();
+        }
     }
 
     @Override
@@ -1203,20 +1196,17 @@ public class FieldMapping
     }
 
     @Override
-    public void setForeignKey(Row row, OpenJPAStateManager sm)
-        throws SQLException {
+    public void setForeignKey(Row row, OpenJPAStateManager sm) throws SQLException {
         _val.setForeignKey(row, sm);
     }
 
     @Override
-    public void setForeignKey(Row row, OpenJPAStateManager sm, int targetNumber)
-        throws SQLException {
+    public void setForeignKey(Row row, OpenJPAStateManager sm, int targetNumber) throws SQLException {
         _val.setForeignKey(row, sm, targetNumber);
     }
 
     @Override
-    public void whereForeignKey(Row row, OpenJPAStateManager sm)
-        throws SQLException {
+    public void whereForeignKey(Row row, OpenJPAStateManager sm) throws SQLException {
         _val.whereForeignKey(row, sm);
     }
 
@@ -1295,34 +1285,40 @@ public class FieldMapping
      * subsequent call. Hence must be called after resolution.
      */
     public boolean isBidirectionalJoinTableMappingOwner() {
-    	if (_bidirectionalJoinTableOwner != null)
-    		return _bidirectionalJoinTableOwner;
+        if (_bidirectionalJoinTableOwner != null) {
+            return _bidirectionalJoinTableOwner;
+        }
 
-    	_bidirectionalJoinTableOwner = false;
+        _bidirectionalJoinTableOwner = false;
         ForeignKey fk = getForeignKey();
-        if (fk != null)
-        	return false;
+        if (fk != null) {
+            return false;
+        }
         ForeignKey jfk = getJoinForeignKey();
-        if (jfk == null)
-        	return false;
+        if (jfk == null) {
+            return false;
+        }
         FieldMapping mappedBy = getValueMappedByMapping();
-        if (mappedBy != null)
-        	return false;
+        if (mappedBy != null) {
+            return false;
+        }
         ValueMapping elem = getElementMapping();
-        if (elem == null)
-        	return false;
+        if (elem == null) {
+            return false;
+        }
         ClassMapping relType = elem.getDeclaredTypeMapping();
-        if (relType == null)
-        	return false;
+        if (relType == null) {
+            return false;
+        }
         FieldMapping[] relFmds = relType.getFieldMappings();
         for (FieldMapping rfm : relFmds) {
             if (rfm.getDeclaredTypeMetaData() == getDeclaringMapping()) {
                 ForeignKey rjfk = rfm.getJoinForeignKey();
-                if (rjfk == null)
+                if (rjfk == null) {
                     continue;
-                if (rjfk.getTable() == jfk.getTable() &&
-                        jfk.getTable().getColumns().length ==
-                                jfk.getColumns().length + rjfk.getColumns().length) {
+                }
+                if (rjfk.getTable() == jfk.getTable()
+                        && jfk.getTable().getColumns().length == jfk.getColumns().length + rjfk.getColumns().length) {
                     _bidirectionalJoinTableOwner = true;
                     break;
                 }
@@ -1337,36 +1333,41 @@ public class FieldMapping
      * subsequent call. Hence must be called after resolution.
      */
     public boolean isBidirectionalJoinTableMappingNonOwner() {
-    	if (_bidirectionalJoinTableNonOwner != null)
-    		return _bidirectionalJoinTableNonOwner;
+        if (_bidirectionalJoinTableNonOwner != null) {
+            return _bidirectionalJoinTableNonOwner;
+        }
 
-    	_bidirectionalJoinTableNonOwner = false;
+        _bidirectionalJoinTableNonOwner = false;
         ForeignKey fk = getForeignKey();
-        if (fk == null)
-        	return false;
+        if (fk == null) {
+            return false;
+        }
         ForeignKey jfk = getJoinForeignKey();
-        if (jfk == null)
-        	return false;
+        if (jfk == null) {
+            return false;
+        }
         FieldMapping mappedBy = getValueMappedByMapping();
-        if (mappedBy != null)
-        	return false;
+        if (mappedBy != null) {
+            return false;
+        }
         ValueMapping elem = getElementMapping();
-        if (elem == null)
-        	return false;
+        if (elem == null) {
+            return false;
+        }
         ClassMapping relType = getDeclaredTypeMapping();
-        if (relType == null)
-        	return false;
+        if (relType == null) {
+            return false;
+        }
         FieldMapping[] relFmds = relType.getFieldMappings();
         for (FieldMapping rfm : relFmds) {
             ValueMapping relem = rfm.getElementMapping();
-            if (relem != null && relem.getDeclaredTypeMapping() ==
-                    getDeclaringMapping()) {
+            if (relem != null && relem.getDeclaredTypeMapping() == getDeclaringMapping()) {
                 ForeignKey rjfk = rfm.getJoinForeignKey();
-                if (rjfk == null)
+                if (rjfk == null) {
                     continue;
-                if (rjfk.getTable() == jfk.getTable() &&
-                        jfk.getTable().getColumns().length ==
-                                jfk.getColumns().length + rjfk.getColumns().length) {
+                }
+                if (rjfk.getTable() == jfk.getTable()
+                        && jfk.getTable().getColumns().length == jfk.getColumns().length + rjfk.getColumns().length) {
                     _bidirectionalJoinTableNonOwner = true;
                     break;
                 }
@@ -1383,26 +1384,30 @@ public class FieldMapping
     }
 
     public boolean isUni1ToMFK() {
-        if (_uni_1ToM_FK == null)
+        if (_uni_1ToM_FK == null) {
             _uni_1ToM_FK = getMappingRepository().isUni1ToMFK(this);
+        }
         return _uni_1ToM_FK;
     }
 
     public boolean isUniMTo1JT() {
-        if (_uni_MTo1_JT == null)
+        if (_uni_MTo1_JT == null) {
             _uni_MTo1_JT = getMappingRepository().isUniMTo1JT(this);
+        }
         return _uni_MTo1_JT;
     }
 
     public boolean isUni1To1JT() {
-        if (_uni_1To1_JT == null)
+        if (_uni_1To1_JT == null) {
             _uni_1To1_JT = getMappingRepository().isUni1To1JT(this);
+        }
         return _uni_1To1_JT;
     }
 
     public boolean isBi1To1JT() {
-        if (_bi_1To1_JT == null)
+        if (_bi_1To1_JT == null) {
             _bi_1To1_JT = getMappingRepository().isBi1To1JT(this);
+        }
         return _bi_1To1_JT;
     }
 
@@ -1423,8 +1428,9 @@ public class FieldMapping
     public ForeignKey getBi1ToMJoinFK() {
         if (_bi_1ToM_Join_FK == null) {
             getBi_1ToM_JTField();
-            if (_bi_1ToM_JT_Field != null)
+            if (_bi_1ToM_JT_Field != null) {
                 _bi_1ToM_Join_FK = _bi_1ToM_JT_Field.getJoinForeignKey();
+            }
         }
         return _bi_1ToM_Join_FK;
     }
@@ -1432,8 +1438,9 @@ public class FieldMapping
     public ForeignKey getBi1ToMElemFK() {
         if (_bi_1ToM_Elem_FK == null) {
             getBi_1ToM_JTField();
-            if (_bi_1ToM_JT_Field != null)
+            if (_bi_1ToM_JT_Field != null) {
                 _bi_1ToM_Elem_FK = _bi_1ToM_JT_Field.getElementMapping().getForeignKey();
+            }
         }
         return _bi_1ToM_Elem_FK;
     }
@@ -1446,8 +1453,7 @@ public class FieldMapping
                 FieldMappingInfo mappedInfo = mapped.getMappingInfo();
                 info.setTableIdentifier(mappedInfo.getTableIdentifier());
                 info.setColumns(mapped.getElementMapping().getValueInfo().getColumns());
-                getElementMapping().getValueInfo().setColumns(
-                    mappedInfo.getColumns());
+                getElementMapping().getValueInfo().setColumns(mappedInfo.getColumns());
             }
         }
     }

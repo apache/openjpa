@@ -36,37 +36,38 @@ import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="\"entity c\"", schema="\"delim id\"")
-@SecondaryTable(name="\"sec join table\"", schema="\"delim id\"",
-    pkJoinColumns=@PrimaryKeyJoinColumn(name="\"entity c\"",
-        referencedColumnName="\"c id\""))
+@Table(name = "\"entity c\"", schema = "\"delim id\"")
+@SecondaryTable(
+        name = "\"sec join table\"",
+        schema = "\"delim id\"",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "\"entity c\"", referencedColumnName = "\"c id\""))
 public class EntityC {
     @Id
-    @Column(name="\"c id\"")
+    @Column(name = "\"c id\"")
     private int id;
+
     private String name;
 
-    @Column(table="\"sec join table\"")
+    @Column(table = "\"sec join table\"")
     private String secName;
 
     @ManyToMany
-    @JoinTable(name="\"c d\"", schema="\"delim id\"")
+    @JoinTable(name = "\"c d\"", schema = "\"delim id\"")
     private Collection<EntityD> entityDs = new HashSet<>();
 
     @OneToOne
-    @JoinColumn(name="\"entd2 id\"", referencedColumnName="\"entityD2 id\"")
+    @JoinColumn(name = "\"entd2 id\"", referencedColumnName = "\"entityD2 id\"")
     private EntityD2 entityD2;
 
     @ManyToMany
-    @JoinTable(name="\"m jtbl\"", schema="\"delim id\"")
-    @MapKeyJoinColumn(name="map_ed3", referencedColumnName="\"entityD3 id\"")
-    Map<EntityD3,EntityD4> map = new HashMap<>();
+    @JoinTable(name = "\"m jtbl\"", schema = "\"delim id\"")
+    @MapKeyJoinColumn(name = "map_ed3", referencedColumnName = "\"entityD3 id\"")
+    Map<EntityD3, EntityD4> map = new HashMap<>();
 
     @ManyToMany
-    @JoinTable(name="\"m2 jtbl\"", schema="\"delim id\"")
-    @MapKeyJoinColumn(name="\"map ed4\"",
-        referencedColumnName="\"entityD4 id\"")
-    Map<EntityD4,EntityD3> map2 = new HashMap<>();
+    @JoinTable(name = "\"m2 jtbl\"", schema = "\"delim id\"")
+    @MapKeyJoinColumn(name = "\"map ed4\"", referencedColumnName = "\"entityD4 id\"")
+    Map<EntityD4, EntityD3> map2 = new HashMap<>();
 
     public EntityC() {}
 

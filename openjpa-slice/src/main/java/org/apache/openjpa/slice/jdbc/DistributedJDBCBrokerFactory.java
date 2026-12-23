@@ -40,77 +40,78 @@ import org.apache.openjpa.slice.Slice;
  * @author Pinaki Poddar
  *
  */
-public class DistributedJDBCBrokerFactory extends JDBCBrokerFactory
-    implements DistributedBrokerFactory {
+public class DistributedJDBCBrokerFactory extends JDBCBrokerFactory implements DistributedBrokerFactory {
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(DistributedJDBCBrokerFactory.class);
 
-	/**
+    /**
      * Factory method for constructing a factory from properties. Invoked from
-	 * {@link Bootstrap#newBrokerFactory}.
-	 */
-	public static DistributedJDBCBrokerFactory newInstance(ConfigurationProvider cp) {
-		DistributedJDBCConfigurationImpl conf =	new DistributedJDBCConfigurationImpl();
-		cp.setInto(conf);
-		return new DistributedJDBCBrokerFactory(conf);
-	}
+     * {@link Bootstrap#newBrokerFactory}.
+     */
+    public static DistributedJDBCBrokerFactory newInstance(ConfigurationProvider cp) {
+        DistributedJDBCConfigurationImpl conf = new DistributedJDBCConfigurationImpl();
+        cp.setInto(conf);
+        return new DistributedJDBCBrokerFactory(conf);
+    }
 
-	/**
+    /**
      * Factory method for obtaining a possibly-pooled factory from properties.
-	 * Invoked from {@link Bootstrap#getBrokerFactory}.
-	 */
-	public static JDBCBrokerFactory getInstance(ConfigurationProvider cp) {
-	    Map<String,Object> properties = cp.getProperties();
-	    Object key = toPoolKey(properties);
-		DistributedJDBCBrokerFactory factory = (DistributedJDBCBrokerFactory) getPooledFactoryForKey(key);
-		if (factory != null)
-			return factory;
+     * Invoked from {@link Bootstrap#getBrokerFactory}.
+     */
+    public static JDBCBrokerFactory getInstance(ConfigurationProvider cp) {
+        Map<String, Object> properties = cp.getProperties();
+        Object key = toPoolKey(properties);
+        DistributedJDBCBrokerFactory factory = (DistributedJDBCBrokerFactory) getPooledFactoryForKey(key);
+        if (factory != null) {
+            return factory;
+        }
 
-		factory = newInstance(cp);
-		pool(key, factory);
-		return factory;
-	}
+        factory = newInstance(cp);
+        pool(key, factory);
+        return factory;
+    }
 
-	/**
-	 * Factory method for constructing a factory from a configuration.
-	 */
-	public static synchronized JDBCBrokerFactory getInstance(DistributedJDBCConfiguration conf) {
-	    Map<String,Object> properties = conf.toProperties(false);
-	    Object key = toPoolKey(properties);
-		DistributedJDBCBrokerFactory factory = (DistributedJDBCBrokerFactory) getPooledFactoryForKey(key);
-		if (factory != null)
-			return factory;
+    /**
+     * Factory method for constructing a factory from a configuration.
+     */
+    public static synchronized JDBCBrokerFactory getInstance(DistributedJDBCConfiguration conf) {
+        Map<String, Object> properties = conf.toProperties(false);
+        Object key = toPoolKey(properties);
+        DistributedJDBCBrokerFactory factory = (DistributedJDBCBrokerFactory) getPooledFactoryForKey(key);
+        if (factory != null) {
+            return factory;
+        }
 
-		factory = new DistributedJDBCBrokerFactory(conf);
-		pool(key, factory);
-		return factory;
-	}
+        factory = new DistributedJDBCBrokerFactory(conf);
+        pool(key, factory);
+        return factory;
+    }
 
-	public DistributedJDBCBrokerFactory(DistributedJDBCConfiguration conf) {
-		super(conf);
-	}
+    public DistributedJDBCBrokerFactory(DistributedJDBCConfiguration conf) {
+        super(conf);
+    }
 
-	@Override
-	public DistributedJDBCConfiguration getConfiguration() {
-	    return (DistributedJDBCConfiguration)super.getConfiguration();
-	}
+    @Override
+    public DistributedJDBCConfiguration getConfiguration() {
+        return (DistributedJDBCConfiguration) super.getConfiguration();
+    }
 
-	@Override
+    @Override
     public Slice addSlice(String name, Map properties) {
-	    Slice slice = ((DistributedJDBCConfigurationImpl)getConfiguration()).addSlice(name, properties);
+        Slice slice = ((DistributedJDBCConfigurationImpl) getConfiguration()).addSlice(name, properties);
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        synchronizeMappings(loader, (JDBCConfiguration)slice.getConfiguration());
+        synchronizeMappings(loader, (JDBCConfiguration) slice.getConfiguration());
         Collection<Broker> brokers = getOpenBrokers();
         for (Broker broker : brokers) {
-            ((DistributedBroker)broker).getDistributedStoreManager().addSlice(slice);
+            ((DistributedBroker) broker).getDistributedStoreManager().addSlice(slice);
         }
-	    return slice;
-	}
+        return slice;
+    }
 
-	@Override
-	protected DistributedJDBCStoreManager newStoreManager() {
-		return new DistributedJDBCStoreManager(getConfiguration());
-	}
+    @Override
+    protected DistributedJDBCStoreManager newStoreManager() {
+        return new DistributedJDBCStoreManager(getConfiguration());
+    }
 
     @Override
     public DistributedBroker newBroker() {

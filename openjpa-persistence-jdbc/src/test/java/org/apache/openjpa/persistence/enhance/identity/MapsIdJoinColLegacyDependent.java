@@ -38,8 +38,7 @@ public class MapsIdJoinColLegacyDependent {
     @ManyToOne
     private MapsIdJoinColLegacyEmployee emp;
 
-    public MapsIdJoinColLegacyDependent() {
-    }
+    public MapsIdJoinColLegacyDependent() {}
 
     public MapsIdJoinColLegacyDependent(MapsIdJoinColDependentId id, MapsIdJoinColLegacyEmployee emp) {
         this.id = id;

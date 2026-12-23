@@ -27,8 +27,7 @@ import java.util.Set;
  *
  * @author Abe White
  */
-public interface LRSPCIntf
-    extends Comparable {
+public interface LRSPCIntf extends Comparable {
 
     Set getStringSet();
 

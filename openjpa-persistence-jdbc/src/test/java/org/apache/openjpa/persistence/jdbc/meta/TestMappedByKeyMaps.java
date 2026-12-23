@@ -48,45 +48,38 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MappedByMapPC;
 import org.apache.openjpa.util.AbstractLRSProxyMap;
 import org.junit.jupiter.api.Test;
 
-
 class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @Test
     void inverseKeyMapMapping() {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        ClassMapping pc = conf.getMappingRepositoryInstance().getMapping
-                (InverseKeyMapPC.class, null, true);
+        ClassMapping pc = conf.getMappingRepositoryInstance().getMapping(InverseKeyMapPC.class, null, true);
         FieldMapping map = pc.getFieldMapping("helpers");
 
-        ClassMapping helper = conf.getMappingRepositoryInstance().getMapping
-                (HelperPC.class, null, true);
+        ClassMapping helper = conf.getMappingRepositoryInstance().getMapping(HelperPC.class, null, true);
         FieldMapping str = helper.getFieldMapping("stringField");
 
         assertEquals("stringField", map.getKey().getValueMappedBy());
         assertEquals(str, map.getKey().getValueMappedByMetaData());
         assertInstanceOf(RelationMapInverseKeyFieldStrategy.class, map.getStrategy());
         assertEquals(1, map.getKeyMapping().getColumns().length);
-        assertEquals(map.getKeyMapping().getColumns()[0],
-                str.getColumns()[0]);
+        assertEquals(map.getKeyMapping().getColumns()[0], str.getColumns()[0]);
     }
 
     @Test
     void joinTableMapMapping() {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        ClassMapping pc = conf.getMappingRepositoryInstance().getMapping
-                (JoinTableMapPC.class, null, true);
+        ClassMapping pc = conf.getMappingRepositoryInstance().getMapping(JoinTableMapPC.class, null, true);
         FieldMapping map = pc.getFieldMapping("helpers");
 
-        ClassMapping helper = conf.getMappingRepositoryInstance().getMapping
-                (HelperPC.class, null, true);
+        ClassMapping helper = conf.getMappingRepositoryInstance().getMapping(HelperPC.class, null, true);
         FieldMapping str = helper.getFieldMapping("stringField");
 
         assertEquals("stringField", map.getKey().getValueMappedBy());
         assertEquals(str, map.getKey().getValueMappedByMetaData());
         assertInstanceOf(RelationMapTableFieldStrategy.class, map.getStrategy());
         assertEquals(1, map.getKeyMapping().getColumns().length);
-        assertEquals(map.getKeyMapping().getColumns()[0],
-                str.getColumns()[0]);
+        assertEquals(map.getKeyMapping().getColumns()[0], str.getColumns()[0]);
     }
 
     @Test
@@ -112,8 +105,8 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     }
 
     private void mappedByMap(MappedByMapPC pc, boolean lrs) {
-       deleteAll(HelperPC.class);
-       deleteAll(pc.getClass());
+        deleteAll(HelperPC.class);
+        deleteAll(pc.getClass());
 
         HelperPC h1 = new HelperPC();
         h1.setStringField("h1");
@@ -127,8 +120,7 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
         setLRS(pc.getClass(), lrs);
         try {
-            OpenJPAEntityManager pm =
-                (OpenJPAEntityManager)currentEntityManager();
+            OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
             startTx(pm);
             pm.persist(pc);
             endTx(pm);
@@ -141,17 +133,16 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
             assertEquals(h2, pc.getHelpers().get("h2"));
             pm.close();
 
-            pm = (OpenJPAEntityManager)currentEntityManager();
+            pm = (OpenJPAEntityManager) currentEntityManager();
             pc = (MappedByMapPC) pm.getObjectId(oid);
-            if (lrs)
+            if (lrs) {
                 assertInstanceOf(AbstractLRSProxyMap.class, pc.getHelpers());
+            }
             assertEquals(3, pc.getHelpers().size());
             assertFalse(pc.getHelpers().containsKey("foo"));
             assertNull(pc.getHelpers().get("foo"));
-            assertEquals("h1", ((HelperPC) pc.getHelpers().get("h1")).
-                    getStringField());
-            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).
-                    getStringField());
+            assertEquals("h1", ((HelperPC) pc.getHelpers().get("h1")).getStringField());
+            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).getStringField());
 
             pm.begin();
             pc.getHelpers().remove("h1");
@@ -168,34 +159,30 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
             assertEquals(3, pc.getHelpers().size());
             assertFalse(pc.getHelpers().containsKey("h1"));
             assertNull(pc.getHelpers().get("h1"));
-            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).
-                    getStringField());
-            assertEquals("h4", ((HelperPC) pc.getHelpers().get("h4")).
-                    getStringField());
+            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).getStringField());
+            assertEquals("h4", ((HelperPC) pc.getHelpers().get("h4")).getStringField());
             pm.close();
 
-            pm = (OpenJPAEntityManager)currentEntityManager();
+            pm = (OpenJPAEntityManager) currentEntityManager();
             pc = (MappedByMapPC) pm.getObjectId(oid);
             assertEquals(3, pc.getHelpers().size());
             assertFalse(pc.getHelpers().containsKey("h1"));
             assertNull(pc.getHelpers().get("h1"));
-            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).
-                    getStringField());
-            assertEquals("h4", ((HelperPC) pc.getHelpers().get("h4")).
-                    getStringField());
+            assertEquals("h2", ((HelperPC) pc.getHelpers().get("h2")).getStringField());
+            assertEquals("h4", ((HelperPC) pc.getHelpers().get("h4")).getStringField());
 
             // to test lrs functions
-            assertTrue(pc.getHelpers().containsValue
-                    (pc.getHelpers().get("h2")));
+            assertTrue(pc.getHelpers().containsValue(pc.getHelpers().get("h2")));
 
             Set keySet = pc.getHelpers().keySet();
             Set ordered = new TreeSet();
             assertEquals(3, keySet.size());
             Iterator itr = keySet.iterator();
-            while (itr.hasNext())
+            while (itr.hasNext()) {
                 ordered.add(itr.next());
-            //FIXME jthomas
-            //KodoJDOHelper.close(itr);
+            }
+            // FIXME jthomas
+            // KodoJDOHelper.close(itr);
             assertEquals(3, ordered.size());
             assertTrue(ordered.contains("h2"));
             assertTrue(ordered.contains("h3"));
@@ -210,8 +197,8 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
                 assertInstanceOf(HelperPC.class, next);
                 ordered.add(((HelperPC) next).getStringField());
             }
-            //FIXME jthomas
-            //KodoJDOHelper.close(itr);
+            // FIXME jthomas
+            // KodoJDOHelper.close(itr);
             assertEquals(3, ordered.size());
             assertTrue(ordered.contains("h2"));
             assertTrue(ordered.contains("h3"));
@@ -226,28 +213,28 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         HelperPC h5 = new HelperPC();
         h5.setStringField("h5");
         pc.getHelpers().put("h5", h5);
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.begin();
         pm.persist(pc);
         pm.commit();
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("stringField == 'h2'", HelperPC.class);
-        //FIXME jthomas
-        //q.setUnique(true);
+        // FIXME jthomas
+        // q.setUnique(true);
         HelperPC h2 = (HelperPC) q.getSingleResult();
 
-        q = (OpenJPAQuery) pm.createNativeQuery("helpers.containsKey ('h2')",pc.getClass());
-        //FIXME jthomas
-        //q.setUnique(true);
+        q = (OpenJPAQuery) pm.createNativeQuery("helpers.containsKey ('h2')", pc.getClass());
+        // FIXME jthomas
+        // q.setUnique(true);
         pc = (MappedByMapPC) q.getSingleResult();
         assertEquals(3, pc.getHelpers().size());
         assertEquals(h2, pc.getHelpers().get("h2"));
 
-        q = (OpenJPAQuery) pm.createNativeQuery("helpers.containsValue (:h2)",pc.getClass());
-        //FIXME  jthomas
-        //q.setUnique(true);
+        q = (OpenJPAQuery) pm.createNativeQuery("helpers.containsValue (:h2)", pc.getClass());
+        // FIXME  jthomas
+        // q.setUnique(true);
         pc = (MappedByMapPC) q.getSingleResult();
         assertEquals(3, pc.getHelpers().size());
         assertEquals(h2, pc.getHelpers().get("h2"));
@@ -255,15 +242,16 @@ class TestMappedByKeyMaps extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     }
 
     private void setLRS(Class cls, boolean lrs) {
-        ClassMapping cm = ((JDBCConfiguration) getConfiguration()).
-                getMappingRepositoryInstance().getMapping(cls, null, true);
+        ClassMapping cm = ((JDBCConfiguration) getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(cls, null, true);
         cm.getFieldMapping("helpers").setLRS(lrs);
     }
 
     private void unsetLRS(Class cls) {
-        ClassMapping cm = ((JDBCConfiguration) getConfiguration()).
-                getMappingRepositoryInstance().getMapping(cls, null, true);
+        ClassMapping cm = ((JDBCConfiguration) getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(cls, null, true);
         cm.getFieldMapping("helpers").setLRS(false);
     }
-
 }

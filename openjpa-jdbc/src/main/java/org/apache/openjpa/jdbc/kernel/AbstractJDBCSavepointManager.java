@@ -41,24 +41,20 @@ import org.apache.openjpa.lib.conf.Configuration;
  * @author Steve Kim
  * @since 0.3.4
  */
-public abstract class AbstractJDBCSavepointManager
-    implements SavepointManager, Configurable {
+public abstract class AbstractJDBCSavepointManager implements SavepointManager, Configurable {
 
     private boolean _restore = false;
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void setConfiguration(Configuration conf) {
-        _restore = ((OpenJPAConfiguration) conf).getRestoreStateConstant()
-            != RestoreState.RESTORE_NONE;
+        _restore = ((OpenJPAConfiguration) conf).getRestoreStateConstant() != RestoreState.RESTORE_NONE;
     }
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     /**
      * Return whether to retain in-memory copies of field values for restore
@@ -105,7 +101,6 @@ public abstract class AbstractJDBCSavepointManager
      */
     protected class ConnectionSavepoint extends OpenJPASavepoint {
 
-
         private static final long serialVersionUID = 1L;
         private Object _savepoint;
 
@@ -131,8 +126,7 @@ public abstract class AbstractJDBCSavepointManager
          * Return the current {@link Connection} for this savepoint.
          */
         public Connection getConnection() {
-            return ((JDBCStoreManager) getBroker().getStoreManager().
-                getInnermostDelegate()).getConnection();
+            return ((JDBCStoreManager) getBroker().getStoreManager().getInnermostDelegate()).getConnection();
         }
 
         @Override
@@ -147,8 +141,7 @@ public abstract class AbstractJDBCSavepointManager
             super.save(states);
         }
 
-        private void writeObject(ObjectOutputStream out)
-            throws IOException {
+        private void writeObject(ObjectOutputStream out) throws IOException {
             throw new NotSerializableException();
         }
     }

@@ -42,8 +42,9 @@ public class RedefinitionHelper {
      * {@link StateManagerImpl}.
      */
     public static void dirtyCheck(StateManager sm) {
-        if (sm instanceof StateManagerImpl)
+        if (sm instanceof StateManagerImpl) {
             ((StateManagerImpl) sm).dirtyCheck();
+        }
     }
 
     /**
@@ -52,25 +53,27 @@ public class RedefinitionHelper {
      */
     public static void accessingField(Object o, int absoluteIndex) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
+        if (sm != null) {
             sm.accessingField(absoluteIndex);
+        }
     }
 
     /**
      * Setting state callback.
      */
-    public static void settingField(Object o, int idx, boolean cur,
-        boolean next) {
+    public static void settingField(Object o, int idx, boolean cur, boolean next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingBooleanField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingBooleanField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -78,12 +81,13 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, char cur, char next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingCharField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingCharField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -91,12 +95,13 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, byte cur, byte next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingByteField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingByteField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -104,12 +109,13 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, short cur, short next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingShortField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingShortField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -117,12 +123,13 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, int cur, int next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingIntField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingIntField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -130,12 +137,13 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, long cur, long next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingLongField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingLongField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -143,54 +151,55 @@ public class RedefinitionHelper {
      */
     public static void settingField(Object o, int idx, float cur, float next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingFloatField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingFloatField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
      * Setting state callback.
      */
-    public static void settingField(Object o, int idx, double cur,
-        double next) {
+    public static void settingField(Object o, int idx, double cur, double next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingDoubleField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingDoubleField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
      * Setting state callback.
      */
-    public static void settingField(Object o, int idx, String cur,
-        String next) {
+    public static void settingField(Object o, int idx, String cur, String next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingStringField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingStringField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
      * Setting state callback.
      */
-    public static void settingField(Object o, int idx, Object cur,
-        Object next) {
+    public static void settingField(Object o, int idx, Object cur, Object next) {
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(o, null);
-        if (pc == null)
+        if (pc == null) {
             return;
+        }
         StateManager sm = pc.pcGetStateManager();
-        if (sm != null)
-            sm.settingObjectField(pc, idx, cur, next,
-                OpenJPAStateManager.SET_USER);
+        if (sm != null) {
+            sm.settingObjectField(pc, idx, cur, next, OpenJPAStateManager.SET_USER);
+        }
     }
 
     /**
@@ -210,15 +219,12 @@ public class RedefinitionHelper {
                 case JavaTypes.COLLECTION:
                 case JavaTypes.MAP:
                     PersistenceCapable pc = sm.getPersistenceCapable();
-                    java.lang.reflect.Member member =
-                        fmds[i].getBackingMember();
+                    java.lang.reflect.Member member = fmds[i].getBackingMember();
                     Field backingField = null;
                     if (member instanceof Field) {
                         backingField = (Field) member;
                     } else if (member instanceof Method) {
-                        backingField = Reflection.findField(
-                            fmds[i].getDeclaringType(),
-                            fmds[i].getName(), true);
+                        backingField = Reflection.findField(fmds[i].getDeclaringType(), fmds[i].getName(), true);
                     }
                     if (backingField == null) {
                         break;
@@ -246,13 +252,12 @@ public class RedefinitionHelper {
         }
     }
 
-    private static Object newLazyLoadingProxy(Class type, final int idx,
-        final StateManagerImpl sm) {
+    private static Object newLazyLoadingProxy(Class type, final int idx, final StateManagerImpl sm) {
         // JDK Proxy only works with interfaces.
         // If the declared type is a concrete class, use its interfaces instead.
         Class[] proxyInterfaces;
         if (type.isInterface()) {
-            proxyInterfaces = new Class[] { type };
+            proxyInterfaces = new Class[] {type};
         } else {
             proxyInterfaces = type.getInterfaces();
             if (proxyInterfaces.length == 0) {
@@ -264,8 +269,7 @@ public class RedefinitionHelper {
         InvocationHandler handler = new InvocationHandler() {
 
             @Override
-            public Object invoke(Object proxy, Method method, Object[] args)
-                throws Throwable {
+            public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
                 // this will replace the field in the instance, so the dynamic
                 // proxy should only be called the first time a
                 // lazy-load-proxied field is used in normal usage.
@@ -273,7 +277,6 @@ public class RedefinitionHelper {
                 return method.invoke(delegate, args);
             }
         };
-        return Proxy.newProxyInstance(type.getClassLoader(),
-            proxyInterfaces, handler);
+        return Proxy.newProxyInstance(type.getClassLoader(), proxyInterfaces, handler);
     }
 }

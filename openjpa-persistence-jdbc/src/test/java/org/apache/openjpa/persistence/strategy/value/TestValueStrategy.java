@@ -29,9 +29,8 @@ import org.junit.jupiter.api.Test;
 
 class TestValueStrategy extends SQLListenerTestCase {
     @BeforeEach
-    public void setUp(){
-        setUp(ValueStrategyEntity.class, DROP_TABLES,
-                "openjpa.RuntimeUnenhancedClasses", "supported");
+    public void setUp() {
+        setUp(ValueStrategyEntity.class, DROP_TABLES, "openjpa.RuntimeUnenhancedClasses", "supported");
         assertNotNull(emf);
 
         create();

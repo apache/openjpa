@@ -52,29 +52,25 @@ import org.junit.jupiter.api.Test;
  */
 public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
 
-	private OpenJPAEntityManagerFactory emf;
+    private OpenJPAEntityManagerFactory emf;
 
     @BeforeEach
-    public void setUp() throws Exception{
-		super.setUp();
-		emf = getEmf(getProps());
-    	EntityManager em = currentEntityManager();
+    public void setUp() throws Exception {
+        super.setUp();
+        emf = getEmf(getProps());
+        EntityManager em = currentEntityManager();
     }
 
-
-
     public boolean skipTest() {
-        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.cast(emf))
-                .getConfiguration();
+        JDBCConfiguration conf =
+                (JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf)).getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
         if (dict.joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL) {
             return true;
         }
 
         // skip test case that requires subselect for DBs that don't support it
-        if ("pagingRangeQuery".equals(getTestName())
-            || "nonPagingRangeQuery".equals(getTestName()))
-        {
+        if ("pagingRangeQuery".equals(getTestName()) || "nonPagingRangeQuery".equals(getTestName())) {
             if (!conf.getDBDictionaryInstance().supportsSubselect) {
                 return true;
             }
@@ -83,14 +79,13 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         return false;
     }
 
-
     @Test
     void nonPagingExtent() {
         initializePagingPCs();
 
-        EntityManager em= currentEntityManager();
-        //EntityManager em =currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        // EntityManager em =currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         Extent extent = kem.createExtent(PagingPC.class, true);
 
         extent.getFetchPlan().setFetchBatchSize(0);
@@ -112,18 +107,16 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     }
 
     @Test
-    void nonPagingQuery()
-        throws Exception {
+    void nonPagingQuery() throws Exception {
         initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        String theQuery = "select a FROM " + PagingPC.class.getSimpleName()
-            + " a where a.intField >= 0";
+        String theQuery = "select a FROM " + PagingPC.class.getSimpleName() + " a where a.intField >= 0";
 
-        //OpenJPAQuery q = kem.createQuery(PagingPC.class.getSimpleName(),
-		//    "intField >= 0");
+        // OpenJPAQuery q = kem.createQuery(PagingPC.class.getSimpleName(),
+        //    "intField >= 0");
         OpenJPAQuery q = kem.createQuery(theQuery);
 
         q.getFetchPlan().setFetchBatchSize(0);
@@ -135,10 +128,8 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertEquals(4, list.size());
         assertRel(list, 4);
         assertEquals(2, sql.size(), sql.toString());
-        assertTrue(matches(" >= ", (String) sql.get(0)),
-            (String) sql.get(0));
-        assertTrue(matches(" COUNT", (String) sql.get(1)),
-            (String) sql.get(1));
+        assertTrue(matches(" >= ", (String) sql.get(0)), (String) sql.get(0));
+        assertTrue(matches(" COUNT", (String) sql.get(1)), (String) sql.get(1));
         sql.clear();
 
         // now accessing the rels collection should add selects
@@ -152,7 +143,7 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     /**
      * Check that the rel field was retrieved correctly.
      */
-   private void assertRel(List pcs, int size) {
+    private void assertRel(List pcs, int size) {
         PagingPC pc;
         for (int i = 0; i < size; i++) {
             pc = (PagingPC) pcs.get(i);
@@ -174,10 +165,8 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         for (int i = 0; i < size; i++) {
             pc = (PagingPC) pcs.get(i);
             assertEquals(2, pc.getRels().size());
-            assertEquals(pc.getIntField() + 1, ((PagingHelperPC)
-                pc.getRels().get(0)).getIntField());
-            assertEquals(pc.getIntField() + 2, ((PagingHelperPC)
-                pc.getRels().get(1)).getIntField());
+            assertEquals(pc.getIntField() + 1, ((PagingHelperPC) pc.getRels().get(0)).getIntField());
+            assertEquals(pc.getIntField() + 2, ((PagingHelperPC) pc.getRels().get(1)).getIntField());
         }
         try {
             pcs.get(size + 1);
@@ -187,17 +176,15 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     }
 
     @Test
-    void pagingExtent()
-        throws Exception {
+    void pagingExtent() throws Exception {
         initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         Extent extent = kem.createExtent(PagingPC.class, true);
         extent.getFetchPlan().setFetchBatchSize(0);
         extent.getFetchPlan().addFetchGroup("rel");
         extent.getFetchPlan().addFetchGroup("rels");
-
 
         // we should get two selects: the initial select and the IN eager stmnt
         List list = extent.list();
@@ -205,29 +192,24 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRel(list, 4);
         assertRels(list, 4);
         assertEquals(2, sql.size(), sql.toString());
-        assertTrue(matches(" IN ", (String) sql.get(1)),
-            (String) sql.get(1));
+        assertTrue(matches(" IN ", (String) sql.get(1)), (String) sql.get(1));
         sql.clear();
 
         em.close();
     }
 
     @Test
-    void pagingQuery()
-        throws Exception {
+    void pagingQuery() throws Exception {
         initializePagingPCs();
 
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        EntityManager em =currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
-
-        String theQuery = "select a FROM " + PagingPC.class.getSimpleName()
-            + " a where a.intField >= 0";
+        String theQuery = "select a FROM " + PagingPC.class.getSimpleName() + " a where a.intField >= 0";
         OpenJPAQuery q = kem.createQuery(theQuery);
         q.getFetchPlan().setFetchBatchSize(0);
         q.getFetchPlan().addFetchGroups("rel");
         q.getFetchPlan().addFetchGroups("rels");
-
 
         // we should get three selects: the initial select, the COUNT for the
         // size, and the IN eager stmnt
@@ -236,14 +218,10 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRel(list, 4);
         assertRels(list, 4);
         assertEquals(3, sql.size(), sql.toString());
-        assertTrue(matches(" >= ", (String) sql.get(0)),
-            (String) sql.get(0));
-        assertTrue(matches(" COUNT", (String) sql.get(1)),
-            (String) sql.get(1));
-        assertTrue(matches(" IN ", (String) sql.get(2)),
-            (String) sql.get(2));
-        assertFalse(matches(" >= ", (String) sql.get(2)),
-            (String) sql.get(2));
+        assertTrue(matches(" >= ", (String) sql.get(0)), (String) sql.get(0));
+        assertTrue(matches(" COUNT", (String) sql.get(1)), (String) sql.get(1));
+        assertTrue(matches(" IN ", (String) sql.get(2)), (String) sql.get(2));
+        assertFalse(matches(" >= ", (String) sql.get(2)), (String) sql.get(2));
         sql.clear();
 
         // if we execute and traverse a result before getting the size, we
@@ -255,20 +233,18 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRel(list, 4);
         assertRels(list, 4);
         assertEquals(2, sql.size(), sql.toString());
-        assertTrue(matches(" IN ", (String) sql.get(1)),
-            (String) sql.get(1));
+        assertTrue(matches(" IN ", (String) sql.get(1)), (String) sql.get(1));
         sql.clear();
 
         em.close();
     }
 
     @Test
-    void pagingAppIdExtent()
-        throws Exception {
+    void pagingAppIdExtent() throws Exception {
         initializePagingAppIdPCs();
 
-        EntityManager em =currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         Extent extent = kem.createExtent(PagingAppIdPC.class, true);
 
         extent.getFetchPlan().setFetchBatchSize(0);
@@ -281,25 +257,21 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertAppIdRel(list, 4);
         assertAppIdRels(list, 4);
         assertEquals(2, sql.size(), sql.toString());
-        assertTrue(matches(" OR ", (String) sql.get(1)),
-            (String) sql.get(1));
+        assertTrue(matches(" OR ", (String) sql.get(1)), (String) sql.get(1));
         sql.clear();
 
         em.close();
     }
 
     @Test
-    void pagingAppIdQuery()
-        throws Exception {
+    void pagingAppIdQuery() throws Exception {
         initializePagingAppIdPCs();
 
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        String theQuery = "select a FROM " + PagingAppIdPC.class.getSimpleName()
-            + " a where a.intField >= 0";
+        String theQuery = "select a FROM " + PagingAppIdPC.class.getSimpleName() + " a where a.intField >= 0";
         OpenJPAQuery q = kem.createQuery(theQuery);
-
 
         q.getFetchPlan().setFetchBatchSize(0);
         q.getFetchPlan().addFetchGroups("rel");
@@ -312,14 +284,10 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertAppIdRel(list, 4);
         assertAppIdRels(list, 4);
         assertEquals(3, sql.size(), sql.toString());
-        assertTrue(matches(" >= ", (String) sql.get(0)),
-            (String) sql.get(0));
-        assertTrue(matches(" COUNT", (String) sql.get(1)),
-            (String) sql.get(1));
-        assertTrue(matches(" OR ", (String) sql.get(2)),
-            (String) sql.get(2));
-        assertFalse(matches(" >= ", (String) sql.get(2)),
-            (String) sql.get(2));
+        assertTrue(matches(" >= ", (String) sql.get(0)), (String) sql.get(0));
+        assertTrue(matches(" COUNT", (String) sql.get(1)), (String) sql.get(1));
+        assertTrue(matches(" OR ", (String) sql.get(2)), (String) sql.get(2));
+        assertFalse(matches(" >= ", (String) sql.get(2)), (String) sql.get(2));
         sql.clear();
 
         em.close();
@@ -350,10 +318,8 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         for (int i = 0; i < size; i++) {
             pc = (PagingAppIdPC) pcs.get(i);
             assertEquals(2, pc.getRels().size());
-            assertEquals(pc.getIntField() + 1, ((PagingHelperPC)
-                pc.getRels().get(0)).getIntField());
-            assertEquals(pc.getIntField() + 2, ((PagingHelperPC)
-                pc.getRels().get(1)).getIntField());
+            assertEquals(pc.getIntField() + 1, ((PagingHelperPC) pc.getRels().get(0)).getIntField());
+            assertEquals(pc.getIntField() + 2, ((PagingHelperPC) pc.getRels().get(1)).getIntField());
         }
         try {
             pcs.get(size + 1);
@@ -363,15 +329,14 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     }
 
     @Test
-    void multiPageExtent()
-        throws Exception {
+    void multiPageExtent() throws Exception {
         initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         Extent extent = kem.createExtent(PagingPC.class, true);
 
-        extent.getFetchPlan().setFetchBatchSize(2);    // 2 pages of 2
+        extent.getFetchPlan().setFetchBatchSize(2); // 2 pages of 2
         extent.getFetchPlan().addFetchGroup("rel");
         extent.getFetchPlan().addFetchGroup("rels");
 
@@ -381,31 +346,26 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRel(list, 4);
         assertRels(list, 4);
         assertEquals(3, sql.size(), sql.toString());
-        assertTrue(matches(" IN ", (String) sql.get(1)),
-            (String) sql.get(1));
-        assertTrue(matches(" IN ", (String) sql.get(2)),
-            (String) sql.get(2));
+        assertTrue(matches(" IN ", (String) sql.get(1)), (String) sql.get(1));
+        assertTrue(matches(" IN ", (String) sql.get(2)), (String) sql.get(2));
         sql.clear();
 
         em.close();
     }
 
     @Test
-    void multiPageQuery()
-        throws Exception {
+    void multiPageQuery() throws Exception {
         initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        String theQuery = "select a FROM " + PagingPC.class.getSimpleName()
-            + " a where a.intField >= 0";
+        String theQuery = "select a FROM " + PagingPC.class.getSimpleName() + " a where a.intField >= 0";
         OpenJPAQuery q = kem.createQuery(theQuery);
 
-
-		//FIXME jthomas commenting till we find how ordering can be done
-        //q.setOrdering("intField ascending");
-        q.getFetchPlan().setFetchBatchSize(2);    // 2 pages of 2
+        // FIXME jthomas commenting till we find how ordering can be done
+        // q.setOrdering("intField ascending");
+        q.getFetchPlan().setFetchBatchSize(2); // 2 pages of 2
         q.getFetchPlan().addFetchGroup("rel");
         q.getFetchPlan().addFetchGroup("rels");
 
@@ -419,12 +379,9 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRels(list, 4);
 
         assertEquals(4, sql.size(), sql.toString());
-        assertTrue(matches(" COUNT", (String) sql.get(1)),
-            (String) sql.get(1));
-        assertTrue(matches(" IN ", (String) sql.get(2)),
-            (String) sql.get(2));
-        assertTrue(matches(" IN ", (String) sql.get(3)),
-            (String) sql.get(3));
+        assertTrue(matches(" COUNT", (String) sql.get(1)), (String) sql.get(1));
+        assertTrue(matches(" IN ", (String) sql.get(2)), (String) sql.get(2));
+        assertTrue(matches(" IN ", (String) sql.get(3)), (String) sql.get(3));
         sql.clear();
 
         // if we access a result object on the second page, we should get only
@@ -435,8 +392,7 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         PagingPC pc = (PagingPC) list.get(2);
         assertEquals(2, pc.getIntField());
         assertEquals(3, sql.size(), sql.toString());
-        assertTrue(matches(" IN", (String) sql.get(2)),
-            (String) sql.get(2));
+        assertTrue(matches(" IN", (String) sql.get(2)), (String) sql.get(2));
 
         assertRel(list, 4);
         assertRels(list, 4);
@@ -446,21 +402,18 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     }
 
     @Test
-    void lastPageQuery()
-        throws Exception {
+    void lastPageQuery() throws Exception {
         initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        String theQuery = "select a FROM " + PagingPC.class.getSimpleName()
-            + " a where a.intField >= 0";
+        String theQuery = "select a FROM " + PagingPC.class.getSimpleName() + " a where a.intField >= 0";
         OpenJPAQuery q = kem.createQuery(theQuery);
 
-
-        //FIXME jthomas commenting till we find how ordering can be done
-        //q.setOrdering("intField ascending");
-        q.getFetchPlan().setFetchBatchSize(3);    // 1 on page 2
+        // FIXME jthomas commenting till we find how ordering can be done
+        // q.setOrdering("intField ascending");
+        q.getFetchPlan().setFetchBatchSize(3); // 1 on page 2
         q.getFetchPlan().addFetchGroups("rel");
         q.getFetchPlan().addFetchGroups("rels");
 
@@ -472,22 +425,20 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertEquals(4, list.size(), list.toString());
         assertEquals(2, sql.size(), sql.toString());
         // for single result, should use standard select, not IN
-        assertFalse(matches(" IN ", (String) sql.get(1)),
-            (String) sql.get(1));
+        assertFalse(matches(" IN ", (String) sql.get(1)), (String) sql.get(1));
         sql.clear();
 
         em.close();
     }
 
     @Test
-    void singleResultPage()
-        throws Exception {
+    void singleResultPage() throws Exception {
         initializePagingPCs();
 
-	    EntityManager em =currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
         Extent extent = kem.createExtent(PagingPC.class, true);
-        extent.getFetchPlan().setFetchBatchSize(3);    // 1 on page 2
+        extent.getFetchPlan().setFetchBatchSize(3); // 1 on page 2
         extent.getFetchPlan().addFetchGroup("rel");
         extent.getFetchPlan().addFetchGroup("rels");
 
@@ -497,121 +448,119 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         assertRel(list, 4);
         assertRels(list, 4);
         assertEquals(3, sql.size(), sql.toString());
-        assertTrue(matches(" IN ", (String) sql.get(1)),
-            (String) sql.get(1));
-        assertFalse(matches(" IN ", (String) sql.get(2)),
-            (String) sql.get(2));
+        assertTrue(matches(" IN ", (String) sql.get(1)), (String) sql.get(1));
+        assertFalse(matches(" IN ", (String) sql.get(2)), (String) sql.get(2));
         sql.clear();
 
         em.close();
     }
 
-  /*  @Test void nonPagingRangeQuery()
-        throws Exception {
-        initializePagingPCs();
+    /*  @Test void nonPagingRangeQuery()
+            throws Exception {
+            initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
-        Query q = em.newQuery(PagingPC.class, "intField >= 0");
+            EntityManager em =currentEntityManager();
+            Query q = em.newQuery(PagingPC.class, "intField >= 0");
 
-        //FIXME jthomas commenting till we find how ordering can be done
-        //q.setOrdering("intField ascending");
-        q.setRange(1, 3);
-        q.getFetchPlan().setFetchSize(0);
-        q.getFetchPlan().addGroup("rel");
+            //FIXME jthomas commenting till we find how ordering can be done
+            //q.setOrdering("intField ascending");
+            q.setRange(1, 3);
+            q.getFetchPlan().setFetchSize(0);
+            q.getFetchPlan().addGroup("rel");
 
-        // if we only access the rel field, we should only have used one
-        // select; there won't be a size select since the range will be
-        // greedily consumed as it's so small
-        List list = (List) q.execute();
-        assertEquals(2, list.size());
-        assertRel(list, 2);
-        assertEquals(sql.toString(), 1, sql.size());
-        assertTrue((String) sql.get(0),
-            matches(" >= ", (String) sql.get(0)));
-        sql.clear();
+            // if we only access the rel field, we should only have used one
+            // select; there won't be a size select since the range will be
+            // greedily consumed as it's so small
+            List list = (List) q.execute();
+            assertEquals(2, list.size());
+            assertRel(list, 2);
+            assertEquals(sql.toString(), 1, sql.size());
+            assertTrue((String) sql.get(0),
+                matches(" >= ", (String) sql.get(0)));
+            sql.clear();
 
-        // now accessing the rels collection should add selects
-        assertRels(list, 2);
-        assertEquals(sql.toString(), 2, sql.size());
-        sql.clear();
+            // now accessing the rels collection should add selects
+            assertRels(list, 2);
+            assertEquals(sql.toString(), 2, sql.size());
+            sql.clear();
 
-        // now execute with a big range and small fetch size and bigger range
-        // and this time we should get a select for the size too
-        q.getFetchPlan().setFetchSize(2);
-        q.setRange(1, 4);
-        list = (List) q.execute();
-        assertEquals(3, list.size());
-        // so we don't have to re-execute to move back to beginning
-        list = new ArrayList(list);
-        assertRel(list, 3);
-        assertEquals(sql.toString(), 2, sql.size());
-        assertTrue((String) sql.get(0),
-            matches(" >= ", (String) sql.get(0)));
-        assertTrue((String) sql.get(1),
-            matches(" COUNT", (String) sql.get(1)));
-        sql.clear();
+            // now execute with a big range and small fetch size and bigger range
+            // and this time we should get a select for the size too
+            q.getFetchPlan().setFetchSize(2);
+            q.setRange(1, 4);
+            list = (List) q.execute();
+            assertEquals(3, list.size());
+            // so we don't have to re-execute to move back to beginning
+            list = new ArrayList(list);
+            assertRel(list, 3);
+            assertEquals(sql.toString(), 2, sql.size());
+            assertTrue((String) sql.get(0),
+                matches(" >= ", (String) sql.get(0)));
+            assertTrue((String) sql.get(1),
+                matches(" COUNT", (String) sql.get(1)));
+            sql.clear();
 
-        em.close();
-    }
-/*
-    @Test void pagingRangeQuery()
-        throws Exception {
-        initializePagingPCs();
+            em.close();
+        }
+    /*
+        @Test void pagingRangeQuery()
+            throws Exception {
+            initializePagingPCs();
 
-        EntityManager em =currentEntityManager();
-        Query q = em.newQuery(PagingPC.class, "intField >= 0");
+            EntityManager em =currentEntityManager();
+            Query q = em.newQuery(PagingPC.class, "intField >= 0");
 
-        //FIXME jthomas commenting till we find how ordering can be done
-        //q.setOrdering("intField ascending");
-        q.setRange(1, 3);
-        q.getFetchPlan().setFetchSize(0);
-        q.getFetchPlan().addGroup("rel");
-        q.getFetchPlan().addGroup("rels");
+            //FIXME jthomas commenting till we find how ordering can be done
+            //q.setOrdering("intField ascending");
+            q.setRange(1, 3);
+            q.getFetchPlan().setFetchSize(0);
+            q.getFetchPlan().addGroup("rel");
+            q.getFetchPlan().addGroup("rels");
 
-        // expect two selects: the primary select and the IN select; no size
-        // select expected because the range will be consumed greedily since
-        // it's so small
-        List list = (List) q.execute();
-        assertEquals(2, list.size());
-        assertRel(list, 2);
-        assertRels(list, 2);
-        assertEquals(sql.toString(), 2, sql.size());
-        assertTrue((String) sql.get(0),
-            matches(" >= ", (String) sql.get(0)));
-        assertTrue(sql + "",
-            matches(" IN ", (String) sql.get(1)));
-        sql.clear();
+            // expect two selects: the primary select and the IN select; no size
+            // select expected because the range will be consumed greedily since
+            // it's so small
+            List list = (List) q.execute();
+            assertEquals(2, list.size());
+            assertRel(list, 2);
+            assertRels(list, 2);
+            assertEquals(sql.toString(), 2, sql.size());
+            assertTrue((String) sql.get(0),
+                matches(" >= ", (String) sql.get(0)));
+            assertTrue(sql + "",
+                matches(" IN ", (String) sql.get(1)));
+            sql.clear();
 
-        // now execute with a big range and small fetch size and bigger range
-        // and this time we should get a select for the size too
-        q.getFetchPlan().setFetchSize(2);
-        q.setRange(1, 4);
-        list = (List) q.execute();
-        assertEquals(3, list.size());
-        // so we don't have to re-execute to move back to beginning
-        list = new ArrayList(list);
-        assertRel(list, 3);
-        assertRels(list, 3);
-        assertEquals(sql.toString(), 4, sql.size());
-        assertTrue((String) sql.get(0),
-            matches(" >= ", (String) sql.get(0)));
-        assertTrue((String) sql.get(1),
-            matches(" COUNT", (String) sql.get(1)));
-        assertTrue((String) sql.get(2),
-            matches(" IN ", (String) sql.get(2)));
-        assertFalse((String) sql.get(3),
-            matches(" IN ", (String) sql.get(3)));
-        sql.clear();
+            // now execute with a big range and small fetch size and bigger range
+            // and this time we should get a select for the size too
+            q.getFetchPlan().setFetchSize(2);
+            q.setRange(1, 4);
+            list = (List) q.execute();
+            assertEquals(3, list.size());
+            // so we don't have to re-execute to move back to beginning
+            list = new ArrayList(list);
+            assertRel(list, 3);
+            assertRels(list, 3);
+            assertEquals(sql.toString(), 4, sql.size());
+            assertTrue((String) sql.get(0),
+                matches(" >= ", (String) sql.get(0)));
+            assertTrue((String) sql.get(1),
+                matches(" COUNT", (String) sql.get(1)));
+            assertTrue((String) sql.get(2),
+                matches(" IN ", (String) sql.get(2)));
+            assertFalse((String) sql.get(3),
+                matches(" IN ", (String) sql.get(3)));
+            sql.clear();
 
-        em.close();
-    }
-*/
+            em.close();
+        }
+    */
     private void initializePagingPCs() {
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         startTx(em);
 
-       deleteAll(PagingPC.class,em);
-       deleteAll(PagingHelperPC.class,em);
+        deleteAll(PagingPC.class, em);
+        deleteAll(PagingHelperPC.class, em);
 
         endTx(em);
 
@@ -637,10 +586,10 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
     }
 
     private void initializePagingAppIdPCs() {
-        EntityManager em =currentEntityManager();
+        EntityManager em = currentEntityManager();
         startTx(em);
-        deleteAll(PagingAppIdPC.class,em);
-        deleteAll(PagingHelperPC.class,em);
+        deleteAll(PagingAppIdPC.class, em);
+        deleteAll(PagingHelperPC.class, em);
         startTx(em);
 
         startTx(em);
@@ -661,20 +610,18 @@ public class TestPagingResultObjectProvider extends TestSQLListenerTestCase {
         }
 
         endTx(em);
-     	em.close();
-        sql.clear ();
-	}
+        em.close();
+        sql.clear();
+    }
 
-	private Map getProps() {
-		Map props=new HashMap();
-		props.put("openjpa.DataCache", "true");
-		props.put("openjpa.RemoteCommitProvider", "sjvm");
-		props.put("openjpa.FlushBeforeQueries", "true");
-		props.put("javax.jdo.option.IgnoreCache", "false");
-        //propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
-        //CacheTestBroker.class.getName ());
-		return props;
-	}
-
-
+    private Map getProps() {
+        Map props = new HashMap();
+        props.put("openjpa.DataCache", "true");
+        props.put("openjpa.RemoteCommitProvider", "sjvm");
+        props.put("openjpa.FlushBeforeQueries", "true");
+        props.put("javax.jdo.option.IgnoreCache", "false");
+        // propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
+        // CacheTestBroker.class.getName ());
+        return props;
+    }
 }

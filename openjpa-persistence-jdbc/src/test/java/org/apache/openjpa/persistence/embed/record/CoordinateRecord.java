@@ -28,5 +28,4 @@ import jakarta.persistence.Embeddable;
 public record CoordinateRecord(
         @Column(name = "COORD_LAT") double latitude,
         @Column(name = "COORD_LON") double longitude,
-        @Column(name = "COORD_ALT") long altitude) {
-}
+        @Column(name = "COORD_ALT") long altitude) {}

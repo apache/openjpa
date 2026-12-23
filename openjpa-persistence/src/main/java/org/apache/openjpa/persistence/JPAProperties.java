@@ -45,48 +45,49 @@ import org.apache.openjpa.lib.util.StringUtil;
 public class JPAProperties {
     private static final Localizer _loc = Localizer.forPackage(JPAProperties.class);
 
-    private static final String REGEX_DOT           = "\\.";
-    public static final String PREFIX              = "jakarta.persistence.";
+    private static final String REGEX_DOT = "\\.";
+    public static final String PREFIX = "jakarta.persistence.";
 
-    public static final String PROVIDER            = PREFIX + "provider";
-    public static final String TRANSACTION_TYPE    = PREFIX + "transactionType";
+    public static final String PROVIDER = PREFIX + "provider";
+    public static final String TRANSACTION_TYPE = PREFIX + "transactionType";
 
-    public static final String DATASOURCE          = PREFIX + "dataSource";
-    public static final String DATASOURCE_JTA      = PREFIX + "jtaDataSource";
-    public static final String DATASOURCE_NONJTA   = PREFIX + "nonJtaDataSource";
+    public static final String DATASOURCE = PREFIX + "dataSource";
+    public static final String DATASOURCE_JTA = PREFIX + "jtaDataSource";
+    public static final String DATASOURCE_NONJTA = PREFIX + "nonJtaDataSource";
 
-    public static final String JDBC_DRIVER          = PREFIX + "jdbc.driver";
-    public static final String JDBC_URL             = PREFIX + "jdbc.url";
-    public static final String JDBC_USER            = PREFIX + "jdbc.user";
-    public static final String JDBC_PASSWORD        = PREFIX + "jdbc.password";
+    public static final String JDBC_DRIVER = PREFIX + "jdbc.driver";
+    public static final String JDBC_URL = PREFIX + "jdbc.url";
+    public static final String JDBC_USER = PREFIX + "jdbc.user";
+    public static final String JDBC_PASSWORD = PREFIX + "jdbc.password";
 
-    public static final String LOCK_SCOPE           = PREFIX + "lock.scope";
-    public static final String LOCK_TIMEOUT         = PREFIX + "lock.timeout";
+    public static final String LOCK_SCOPE = PREFIX + "lock.scope";
+    public static final String LOCK_TIMEOUT = PREFIX + "lock.timeout";
 
-    public static final String QUERY_TIMEOUT        = PREFIX + "query.timeout";
+    public static final String QUERY_TIMEOUT = PREFIX + "query.timeout";
 
     /**
      * Names of the two entity graph hints defined by the JPA specification. Both accept a
      * {@link jakarta.persistence.EntityGraph} value, or the name of a named entity graph, either as a query
      * hint or as a property of the {@code find(Class, Object, Map)} operation.
      */
-    public static final String FETCH_GRAPH          = PREFIX + "fetchgraph";
-    public static final String LOAD_GRAPH           = PREFIX + "loadgraph";
+    public static final String FETCH_GRAPH = PREFIX + "fetchgraph";
 
-    public static final String CACHE_MODE           = PREFIX + "sharedCache.mode";
-    public static final String CACHE_STORE_MODE     = PREFIX + "cache.storeMode";
-    public static final String CACHE_RETRIEVE_MODE  = PREFIX + "cache.retrieveMode";
+    public static final String LOAD_GRAPH = PREFIX + "loadgraph";
 
-    public static final String VALIDATE_FACTORY     = PREFIX + "validation.factory";
-    public static final String VALIDATE_MODE        = PREFIX + "validation.mode";
+    public static final String CACHE_MODE = PREFIX + "sharedCache.mode";
+    public static final String CACHE_STORE_MODE = PREFIX + "cache.storeMode";
+    public static final String CACHE_RETRIEVE_MODE = PREFIX + "cache.retrieveMode";
+
+    public static final String VALIDATE_FACTORY = PREFIX + "validation.factory";
+    public static final String VALIDATE_MODE = PREFIX + "validation.mode";
     public static final String VALIDATE_PRE_PERSIST = PREFIX + "validation.group.pre-persist";
-    public static final String VALIDATE_PRE_REMOVE  = PREFIX + "validation.group.pre-remove";
-    public static final String VALIDATE_PRE_UPDATE  = PREFIX + "validation.group.pre-update";
+    public static final String VALIDATE_PRE_REMOVE = PREFIX + "validation.group.pre-remove";
+    public static final String VALIDATE_PRE_UPDATE = PREFIX + "validation.group.pre-update";
     public static final String VALIDATE_GROUP_DEFAULT = "jakarta.validation.groups.Default";
-    
-    public static final String BEAN_MANAGER         = PREFIX + "bean.manager";
 
-    private static Map<String,String> _names = new HashMap<>();
+    public static final String BEAN_MANAGER = PREFIX + "bean.manager";
+
+    private static Map<String, String> _names = new HashMap<>();
 
     /**
      * Record the given kernel property key (which is a bean property name without any suffix)
@@ -123,8 +124,9 @@ public class JPAProperties {
      * Part of string is what appears between DOT character.
      */
     public static String getBeanProperty(String key) {
-        if (!isValidKey(key))
+        if (!isValidKey(key)) {
             throw new IllegalArgumentException("Invalid JPA property " + key);
+        }
         String[] parts = key.split(REGEX_DOT);
         StringBuilder buf = new StringBuilder();
         for (int i = 2; i < parts.length; i++) {
@@ -139,7 +141,7 @@ public class JPAProperties {
      * @return the same value if the given key is not a valid JPA property key or the value is null.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static <T> T  convertToKernelValue(Class<T> resultType, String key, Object value) {
+    public static <T> T convertToKernelValue(Class<T> resultType, String key, Object value) {
         if (value == null) {
             return null;
         }
@@ -173,8 +175,10 @@ public class JPAProperties {
         try {
             return Enum.valueOf((Class<Enum>) type, name.trim().toUpperCase(Locale.ENGLISH));
         } catch (IllegalArgumentException iae) {
-            throw new IllegalArgumentException(_loc.get("bad-jpa-prop-value", name, key,
-                Arrays.toString(type.getEnumConstants())).getMessage(), iae);
+            throw new IllegalArgumentException(
+                    _loc.get("bad-jpa-prop-value", name, key, Arrays.toString(type.getEnumConstants()))
+                            .getMessage(),
+                    iae);
         }
     }
 
@@ -184,8 +188,9 @@ public class JPAProperties {
      * @return the same value if the given key is not a valid JPA property key or the value is null.
      */
     public static Object convertToUserValue(String key, Object value) {
-        if (value == null)
+        if (value == null) {
             return null;
+        }
         if (JPAProperties.isValidKey(key)) {
             // works because enum values are identical String
             if (value instanceof DataCacheRetrieveMode) {
@@ -201,7 +206,7 @@ public class JPAProperties {
      * Get the value of the given key from the given properties after converting it to the given
      * enumerated value.
      */
-    public static <E extends Enum<E>> E getEnumValue(Class<E> type, String key, Map<String,Object> prop) {
+    public static <E extends Enum<E>> E getEnumValue(Class<E> type, String key, Map<String, Object> prop) {
         return getEnumValue(type, null, key, prop);
     }
 
@@ -213,9 +218,10 @@ public class JPAProperties {
      *
      * @return null if the key does not exist in the given properties.
      */
-    public static <E extends Enum<E>> E getEnumValue(Class<E> type, E[] values, String key, Map<String,Object> prop) {
-        if (prop == null)
+    public static <E extends Enum<E>> E getEnumValue(Class<E> type, E[] values, String key, Map<String, Object> prop) {
+        if (prop == null) {
             return null;
+        }
         return getEnumValue(type, values, prop.get(key));
     }
 
@@ -225,7 +231,7 @@ public class JPAProperties {
      *
      * @return null if the key does not exist in the given properties.
      */
-    public static <E extends Enum<E>> E  getEnumValue(Class<E> type, Object val) {
+    public static <E extends Enum<E>> E getEnumValue(Class<E> type, Object val) {
         return getEnumValue(type, null, val);
     }
 
@@ -237,16 +243,18 @@ public class JPAProperties {
      *
      * @return null if the key does not exist in the given properties.
      */
-    public static <E extends Enum<E>> E  getEnumValue(Class<E> type, E[] values, Object val) {
-        if (val == null)
+    public static <E extends Enum<E>> E getEnumValue(Class<E> type, E[] values, Object val) {
+        if (val == null) {
             return null;
-        if (type.isInstance(val))
-            return (E)val;
+        }
+        if (type.isInstance(val)) {
+            return (E) val;
+        }
         if (val instanceof String) {
             return Enum.valueOf(type, val.toString().trim().toUpperCase(Locale.ENGLISH));
         }
         if (values != null && values.length > 0 && val instanceof Number) {
-            return values[((Number)val).intValue()];
+            return values[((Number) val).intValue()];
         }
         return null;
     }

@@ -33,47 +33,49 @@ import jakarta.persistence.Version;
 @Entity
 public class ChainEntityA {
 
-	@Id
-	@GeneratedValue
-	private long aId;
+    @Id
+    @GeneratedValue
+    private long aId;
 
-	@Version
-	private Integer optLock;
+    @Version
+    private Integer optLock;
 
-	@ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	protected Set<ChainEntityB> chainEntityBSet;
+    @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    protected Set<ChainEntityB> chainEntityBSet;
 
-	public ChainEntityA () {
-		super ();
-	}
+    public ChainEntityA() {
+        super();
+    }
 
-	public void addChildEntityB (ChainEntityB bean) {
-		if (null == chainEntityBSet)
-			chainEntityBSet = new LinkedHashSet<> ();
-		chainEntityBSet.add (bean);
-	}
+    public void addChildEntityB(ChainEntityB bean) {
+        if (null == chainEntityBSet) {
+            chainEntityBSet = new LinkedHashSet<>();
+        }
+        chainEntityBSet.add(bean);
+    }
 
-	public Collection<ChainEntityB> getChildren () {
-		if (null == chainEntityBSet)
-			chainEntityBSet = new LinkedHashSet<> ();
-		return chainEntityBSet;
-	}
+    public Collection<ChainEntityB> getChildren() {
+        if (null == chainEntityBSet) {
+            chainEntityBSet = new LinkedHashSet<>();
+        }
+        return chainEntityBSet;
+    }
 
-	private String name;
+    private String name;
 
-	public String getName () {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName (String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public long getId () {
-		return aId;
-	}
+    public long getId() {
+        return aId;
+    }
 
-	public void setId (long id) {
-		this.aId = id;
-	}
+    public void setId(long id) {
+        this.aId = id;
+    }
 }

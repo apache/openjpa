@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -67,7 +66,10 @@ public class PurchaseOrder implements Serializable {
      * Enumerates the status of a Purchase Order.
      *
      */
-    public enum Status {PENDING, DELIVERED};
+    public enum Status {
+        PENDING,
+        DELIVERED
+    };
 
     /**
      * <A name="id">
@@ -77,7 +79,7 @@ public class PurchaseOrder implements Serializable {
     @GeneratedValue
     private long id;
 
-    @OneToOne(optional=false)
+    @OneToOne(optional = false)
     private Customer customer;
 
     /**
@@ -89,7 +91,7 @@ public class PurchaseOrder implements Serializable {
      * and can be termed as <em>persistent garbage collection</em>.
      *
      */
-    @OneToMany(mappedBy="order", fetch=FetchType.EAGER, cascade=CascadeType.ALL, orphanRemoval=true)
+    @OneToMany(mappedBy = "order", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LineItem> items;
 
     private Status status;
@@ -124,10 +126,12 @@ public class PurchaseOrder implements Serializable {
      */
     public PurchaseOrder(ShoppingCart cart) {
         this();
-        if (cart == null)
+        if (cart == null) {
             throw new NullPointerException("Can not create new Purchase Order from null Shopping Cart");
-        if (cart.isEmpty())
+        }
+        if (cart.isEmpty()) {
             throw new IllegalStateException("Can not create new Purchase Order from empty Shopping Cart");
+        }
         customer = cart.getCustomer();
         Map<Book, Integer> items = cart.getItems();
         for (Map.Entry<Book, Integer> entry : items.entrySet()) {
@@ -173,8 +177,9 @@ public class PurchaseOrder implements Serializable {
      * @exception IllegalStateException if this order has already been delivered.
      */
     public void setDelivered() {
-        if (this.status == Status.DELIVERED)
+        if (this.status == Status.DELIVERED) {
             throw new IllegalStateException(this + " has been delivered");
+        }
         this.status = Status.DELIVERED;
         this.deliveredOn = new Timestamp(System.currentTimeMillis());
         this.items = null;
@@ -195,14 +200,17 @@ public class PurchaseOrder implements Serializable {
      * The total is adjusted as a side-effect.
      */
     void addItem(Book book, int quantity) {
-        if (book == null)
+        if (book == null) {
             throw new NullPointerException("Can not add Line Item to Purchase Order for null Book");
-        if (quantity < 1)
-            throw new IllegalArgumentException("Can not add Line Item to Purchase Order for negative (=" +
-                    quantity + ") number of Book " + book);
-        if (items == null)
+        }
+        if (quantity < 1) {
+            throw new IllegalArgumentException(
+                    "Can not add Line Item to Purchase Order for negative (=" + quantity + ") number of Book " + book);
+        }
+        if (items == null) {
             items = new ArrayList<>();
-        items.add(new LineItem(this, items.size()+1, book, quantity));
+        }
+        items.add(new LineItem(this, items.size() + 1, book, quantity));
         total += (book.getPrice() * quantity);
     }
 

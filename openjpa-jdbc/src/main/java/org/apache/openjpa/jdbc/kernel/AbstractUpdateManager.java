@@ -52,8 +52,7 @@ import org.apache.openjpa.util.OptimisticException;
  *
  * @author Abe White
  */
-public abstract class AbstractUpdateManager
-    implements UpdateManager, Configurable {
+public abstract class AbstractUpdateManager implements UpdateManager, Configurable {
 
     protected JDBCConfiguration conf = null;
     protected DBDictionary dict = null;
@@ -65,27 +64,26 @@ public abstract class AbstractUpdateManager
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
     public Collection flush(Collection states, JDBCStore store) {
         Connection conn = store.getConnection();
         try {
-            PreparedStatementManager psMgr = newPreparedStatementManager(store,
-                conn);
+            PreparedStatementManager psMgr = newPreparedStatementManager(store, conn);
             return flush(states, store, psMgr);
         } finally {
-            try { conn.close(); } catch (SQLException se) {}
+            try {
+                conn.close();
+            } catch (SQLException se) {
+            }
         }
     }
 
-    protected Collection flush(Collection states, JDBCStore store,
-        PreparedStatementManager psMgr) {
+    protected Collection flush(Collection states, JDBCStore store, PreparedStatementManager psMgr) {
         // run through all the states and update them as necessary
         RowManager rowMgr = newRowManager();
         Collection customs = new LinkedList();
@@ -95,14 +93,14 @@ public abstract class AbstractUpdateManager
             OpenJPAStateManager obj = (OpenJPAStateManager) state;
             if (obj instanceof StateManagerImpl) {
                 StateManagerImpl sm = (StateManagerImpl) obj;
-                if (sm.getMappedByIdFields() != null)
+                if (sm.getMappedByIdFields() != null) {
                     mappedByIdStates.add(sm);
-                else exceps = populateRowManager(sm, rowMgr, store, exceps,
-                        customs);
+                } else {
+                    exceps = populateRowManager(sm, rowMgr, store, exceps, customs);
+                }
+            } else {
+                exceps = populateRowManager(obj, rowMgr, store, exceps, customs);
             }
-            else
-                exceps = populateRowManager(obj, rowMgr, store, exceps,
-                        customs);
         }
 
         // flush rows
@@ -118,7 +116,7 @@ public abstract class AbstractUpdateManager
         }
 
         // now do any custom mappings
-        for (Iterator itr = customs.iterator(); itr.hasNext();) {
+        for (Iterator itr = customs.iterator(); itr.hasNext(); ) {
             try {
                 ((CustomMapping) itr.next()).execute(store);
             } catch (SQLException se) {
@@ -140,16 +138,14 @@ public abstract class AbstractUpdateManager
     /**
      * Return a new {@link PreparedStatementManager}.
      */
-    protected abstract PreparedStatementManager newPreparedStatementManager(
-        JDBCStore store, Connection conn);
+    protected abstract PreparedStatementManager newPreparedStatementManager(JDBCStore store, Connection conn);
 
     /**
      * Flush all rows of the given row manager. Add exceptions to
      * <code>exceps</code> (which may start as null) using
      * {@link #addException}. Return <code>exceps</code>.
      */
-    protected abstract Collection flush(RowManager rowMgr,
-        PreparedStatementManager psMgr, Collection exceps);
+    protected abstract Collection flush(RowManager rowMgr, PreparedStatementManager psMgr, Collection exceps);
 
     /**
      * Populate the row manager with rows to be flushed for the given state.
@@ -159,37 +155,30 @@ public abstract class AbstractUpdateManager
      * @param customs buffer custom mappings
      * @return the exceptions list
      */
-    protected Collection populateRowManager(OpenJPAStateManager sm,
-        RowManager rowMgr, JDBCStore store, Collection exceps,
-        Collection customs) {
-    	int action = Row.ACTION_UPDATE;
+    protected Collection populateRowManager(
+            OpenJPAStateManager sm, RowManager rowMgr, JDBCStore store, Collection exceps, Collection customs) {
+        int action = Row.ACTION_UPDATE;
         try {
             BitSet dirty;
             if (sm.getPCState() == PCState.PNEW && !sm.isFlushed()) {
-            	action = Row.ACTION_INSERT;
-            	insert(sm, (ClassMapping) sm.getMetaData(), rowMgr, store,
-                    customs);
-            } else if (sm.getPCState() == PCState.PNEWFLUSHEDDELETED
-                || sm.getPCState() == PCState.PDELETED) {
-            	action = Row.ACTION_DELETE;
-            	delete(sm, (ClassMapping) sm.getMetaData(), rowMgr, store,
-                    customs);
+                action = Row.ACTION_INSERT;
+                insert(sm, (ClassMapping) sm.getMetaData(), rowMgr, store, customs);
+            } else if (sm.getPCState() == PCState.PNEWFLUSHEDDELETED || sm.getPCState() == PCState.PDELETED) {
+                action = Row.ACTION_DELETE;
+                delete(sm, (ClassMapping) sm.getMetaData(), rowMgr, store, customs);
             } else if ((dirty = ImplHelper.getUpdateFields(sm)) != null) {
-                update(sm, dirty, (ClassMapping) sm.getMetaData(), rowMgr,
-                    store, customs, false);
+                update(sm, dirty, (ClassMapping) sm.getMetaData(), rowMgr, store, customs, false);
             } else if (sm.isVersionUpdateRequired()) {
-                updateIndicators(sm, (ClassMapping) sm.getMetaData(), rowMgr,
-                    store, customs, true);
+                updateIndicators(sm, (ClassMapping) sm.getMetaData(), rowMgr, store, customs, true);
             } else if (sm.isVersionCheckRequired()) {
-                if (!((ClassMapping) sm.getMetaData()).getVersion().
-                    checkVersion(sm, store, false))
-                    exceps = addException(exceps, new OptimisticException(sm.
-                        getManagedInstance()));
+                if (!((ClassMapping) sm.getMetaData()).getVersion().checkVersion(sm, store, false)) {
+                    exceps = addException(exceps, new OptimisticException(sm.getManagedInstance()));
+                }
             }
         } catch (SQLException se) {
             exceps = addException(exceps, SQLExceptions.getStore(se, dict));
         } catch (OpenJPAException ke) {
-        	RowImpl row = (RowImpl) rowMgr.getRow(((ClassMapping) sm.getMetaData()).getTable(), action, sm, false);
+            RowImpl row = (RowImpl) rowMgr.getRow(((ClassMapping) sm.getMetaData()).getTable(), action, sm, false);
             if (row != null) {
                 row.setFlushed(true);
             }
@@ -202,8 +191,9 @@ public abstract class AbstractUpdateManager
      * Add the given exception to the given list, which may start out as null.
      */
     protected Collection addException(Collection exceps, Exception err) {
-        if (exceps == null)
+        if (exceps == null) {
             exceps = new LinkedList();
+        }
         exceps.add(err);
         return exceps;
     }
@@ -211,22 +201,25 @@ public abstract class AbstractUpdateManager
     /**
      * Recursive method to insert the given instance, base class first.
      */
-    protected void insert(OpenJPAStateManager sm, ClassMapping mapping,
-        RowManager rowMgr, JDBCStore store, Collection customs)
-        throws SQLException {
+    protected void insert(
+            OpenJPAStateManager sm, ClassMapping mapping, RowManager rowMgr, JDBCStore store, Collection customs)
+            throws SQLException {
         Boolean custom = mapping.isCustomInsert(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             mapping.customInsert(sm, store);
-        if (Boolean.TRUE.equals(custom))
+        }
+        if (Boolean.TRUE.equals(custom)) {
             return;
+        }
 
         ClassMapping sup = mapping.getJoinablePCSuperclassMapping();
-        if (sup != null)
+        if (sup != null) {
             insert(sm, sup, rowMgr, store, customs);
+        }
 
         mapping.insert(sm, store, rowMgr);
         FieldMapping[] fields = mapping.getDefinedFieldMappings();
-        if (((StateManagerImpl)sm).getMappedByIdFields() != null) {
+        if (((StateManagerImpl) sm).getMappedByIdFields() != null) {
             // when there is mappedByIdFields, the id field is not
             // fully populated. We need to insert other fields first
             // so that in the process of inserting other fields,
@@ -238,18 +231,19 @@ public abstract class AbstractUpdateManager
 
         BitSet dirty = sm.getDirty();
         for (FieldMapping field : fields) {
-            if (dirty.get(field.getIndex())
-                    && !bufferCustomInsert(field, sm, store, customs)) {
+            if (dirty.get(field.getIndex()) && !bufferCustomInsert(field, sm, store, customs)) {
                 field.insert(sm, store, rowMgr);
             }
         }
         if (sup == null) {
             Version vers = mapping.getVersion();
-            if (!bufferCustomInsert(vers, sm, store, customs))
+            if (!bufferCustomInsert(vers, sm, store, customs)) {
                 vers.insert(sm, store, rowMgr);
+            }
             Discriminator dsc = mapping.getDiscriminator();
-            if (!bufferCustomInsert(dsc, sm, store, customs))
+            if (!bufferCustomInsert(dsc, sm, store, customs)) {
                 dsc.insert(sm, store, rowMgr);
+            }
         }
     }
 
@@ -258,10 +252,11 @@ public abstract class AbstractUpdateManager
         FieldMapping[] ret = new FieldMapping[fields.length];
         int j = 0;
         for (FieldMapping field : fields) {
-            if (!field.isPrimaryKey())
+            if (!field.isPrimaryKey()) {
                 ret[j++] = field;
-            else
+            } else {
                 pkFmds.add(field);
+            }
         }
         for (FieldMapping pkFmd : pkFmds) {
             ret[j++] = pkFmd;
@@ -274,85 +269,96 @@ public abstract class AbstractUpdateManager
      * {@link CustomMapping} struct for it in the given collection and
      * returns true, else returns false.
      */
-    private boolean bufferCustomInsert(Strategy strat, OpenJPAStateManager sm,
-        JDBCStore store, Collection customs) {
+    private boolean bufferCustomInsert(Strategy strat, OpenJPAStateManager sm, JDBCStore store, Collection customs) {
         Boolean custom = strat.isCustomInsert(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             customs.add(new CustomMapping(CustomMapping.INSERT, sm, strat));
+        }
         return Boolean.TRUE.equals(custom);
     }
 
     /**
      * Recursive method to delete the given instance, base class last.
      */
-    protected void delete(OpenJPAStateManager sm, ClassMapping mapping,
-        RowManager rowMgr, JDBCStore store, Collection customs)
-        throws SQLException {
+    protected void delete(
+            OpenJPAStateManager sm, ClassMapping mapping, RowManager rowMgr, JDBCStore store, Collection customs)
+            throws SQLException {
         Boolean custom = mapping.isCustomDelete(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             mapping.customDelete(sm, store);
-        if (Boolean.TRUE.equals(custom))
+        }
+        if (Boolean.TRUE.equals(custom)) {
             return;
+        }
 
         FieldMapping[] fields = mapping.getDefinedFieldMappings();
-        for (FieldMapping field : fields)
-            if (!bufferCustomDelete(field, sm, store, customs))
+        for (FieldMapping field : fields) {
+            if (!bufferCustomDelete(field, sm, store, customs)) {
                 field.delete(sm, store, rowMgr);
+            }
+        }
 
         ClassMapping sup = mapping.getJoinablePCSuperclassMapping();
         if (sup == null) {
             Version vers = mapping.getVersion();
-            if (!bufferCustomDelete(vers, sm, store, customs))
+            if (!bufferCustomDelete(vers, sm, store, customs)) {
                 vers.delete(sm, store, rowMgr);
+            }
             Discriminator dsc = mapping.getDiscriminator();
-            if (!bufferCustomDelete(dsc, sm, store, customs))
+            if (!bufferCustomDelete(dsc, sm, store, customs)) {
                 dsc.delete(sm, store, rowMgr);
+            }
         }
         mapping.delete(sm, store, rowMgr);
 
-        if (sup != null)
+        if (sup != null) {
             delete(sm, sup, rowMgr, store, customs);
+        }
     }
 
     /**
      * @see #bufferCustomInsert
      */
-    private boolean bufferCustomDelete(Strategy strat, OpenJPAStateManager sm,
-        JDBCStore store, Collection customs) {
+    private boolean bufferCustomDelete(Strategy strat, OpenJPAStateManager sm, JDBCStore store, Collection customs) {
         Boolean custom = strat.isCustomDelete(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             customs.add(new CustomMapping(CustomMapping.DELETE, sm, strat));
+        }
         return Boolean.TRUE.equals(custom);
     }
 
     /**
      * Recursive method to update the given instance.
      */
-    protected void update(OpenJPAStateManager sm, BitSet dirty,
-        ClassMapping mapping, RowManager rowMgr, JDBCStore store,
-        Collection customs, boolean updateIndicators) throws SQLException {
+    protected void update(
+            OpenJPAStateManager sm,
+            BitSet dirty,
+            ClassMapping mapping,
+            RowManager rowMgr,
+            JDBCStore store,
+            Collection customs,
+            boolean updateIndicators)
+            throws SQLException {
         Boolean custom = mapping.isCustomUpdate(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             mapping.customUpdate(sm, store);
-        if (Boolean.TRUE.equals(custom))
+        }
+        if (Boolean.TRUE.equals(custom)) {
             return;
+        }
 
         // update all fields before all mappings so that the mappings can
         // detect whether any fields in their rows have been modified
         FieldMapping[] fields = mapping.getDefinedFieldMappings();
         for (FieldMapping field : fields) {
-            if (dirty.get(field.getIndex())
-                    && !bufferCustomUpdate(field, sm, store, customs)) {
+            if (dirty.get(field.getIndex()) && !bufferCustomUpdate(field, sm, store, customs)) {
                 field.update(sm, store, rowMgr);
                 if (!updateIndicators) {
-                    FieldMapping[] inverseFieldMappings =
-                            field.getInverseMappings();
+                    FieldMapping[] inverseFieldMappings = field.getInverseMappings();
                     if (inverseFieldMappings.length == 0) {
                         updateIndicators = true;
-                    }
-                    else {
-                        for (FieldMapping inverseFieldMapping :
-                                inverseFieldMappings) {
+                    } else {
+                        for (FieldMapping inverseFieldMapping : inverseFieldMappings) {
                             if (inverseFieldMapping.getMappedBy() != null) {
                                 updateIndicators = true;
                                 break;
@@ -368,9 +374,9 @@ public abstract class AbstractUpdateManager
             if (updateIndicators) {
                 updateIndicators(sm, mapping, rowMgr, store, customs, false);
             }
-        }
-        else
+        } else {
             update(sm, dirty, sup, rowMgr, store, customs, updateIndicators);
+        }
 
         mapping.update(sm, store, rowMgr);
     }
@@ -378,16 +384,22 @@ public abstract class AbstractUpdateManager
     /**
      * Update version and discriminator indicators.
      */
-    protected void updateIndicators(OpenJPAStateManager sm,
-            ClassMapping mapping, RowManager rowMgr, JDBCStore store,
+    protected void updateIndicators(
+            OpenJPAStateManager sm,
+            ClassMapping mapping,
+            RowManager rowMgr,
+            JDBCStore store,
             Collection customs,
-        boolean versionUpdateOnly) throws SQLException {
-        while (mapping.getJoinablePCSuperclassMapping() != null)
+            boolean versionUpdateOnly)
+            throws SQLException {
+        while (mapping.getJoinablePCSuperclassMapping() != null) {
             mapping = mapping.getJoinablePCSuperclassMapping();
+        }
 
         Version vers = mapping.getVersion();
-        if (!bufferCustomUpdate(vers, sm, store, customs))
+        if (!bufferCustomUpdate(vers, sm, store, customs)) {
             vers.update(sm, store, rowMgr);
+        }
 
         if (versionUpdateOnly) {
             // if we are only updating the version column, we need to add
@@ -396,19 +408,20 @@ public abstract class AbstractUpdateManager
         } else {
             // otherwise we need to make sure we update the discriminator too
             Discriminator dsc = mapping.getDiscriminator();
-            if (!bufferCustomUpdate(dsc, sm, store, customs))
+            if (!bufferCustomUpdate(dsc, sm, store, customs)) {
                 dsc.update(sm, store, rowMgr);
+            }
         }
     }
 
     /**
      * @see #bufferCustomInsert
      */
-    private boolean bufferCustomUpdate(Strategy strat, OpenJPAStateManager sm,
-        JDBCStore store, Collection customs) {
+    private boolean bufferCustomUpdate(Strategy strat, OpenJPAStateManager sm, JDBCStore store, Collection customs) {
         Boolean custom = strat.isCustomUpdate(sm, store);
-        if (!Boolean.FALSE.equals(custom))
+        if (!Boolean.FALSE.equals(custom)) {
             customs.add(new CustomMapping(CustomMapping.UPDATE, sm, strat));
+        }
         return Boolean.TRUE.equals(custom);
     }
 
@@ -425,8 +438,7 @@ public abstract class AbstractUpdateManager
         private final OpenJPAStateManager _sm;
         private final Strategy _strat;
 
-        public CustomMapping(int action, OpenJPAStateManager sm, Strategy strat)
-        {
+        public CustomMapping(int action, OpenJPAStateManager sm, Strategy strat) {
             _action = action;
             _sm = sm;
             _strat = strat;
@@ -434,15 +446,15 @@ public abstract class AbstractUpdateManager
 
         public void execute(JDBCStore store) throws SQLException {
             switch (_action) {
-            case INSERT:
-                _strat.customInsert(_sm, store);
-                break;
-            case UPDATE:
-                _strat.customUpdate(_sm, store);
-                break;
-            case DELETE:
-                _strat.customDelete(_sm, store);
-                break;
+                case INSERT:
+                    _strat.customInsert(_sm, store);
+                    break;
+                case UPDATE:
+                    _strat.customUpdate(_sm, store);
+                    break;
+                case DELETE:
+                    _strat.customDelete(_sm, store);
+                    break;
             }
         }
     }

@@ -28,10 +28,8 @@ import org.apache.openjpa.lib.util.concurrent.AbstractConcurrentEventManager;
  * @author Abe White
  * @since 0.3.0
  */
-public class TransactionEventManager
-    extends AbstractConcurrentEventManager {
+public class TransactionEventManager extends AbstractConcurrentEventManager {
 
-    
     private static final long serialVersionUID = 1L;
     private int _begin = 0;
     private int _flush = 0;
@@ -40,25 +38,32 @@ public class TransactionEventManager
     @Override
     public void addListener(Object listener) {
         super.addListener(listener);
-        if (listener instanceof BeginTransactionListener)
+        if (listener instanceof BeginTransactionListener) {
             _begin++;
-        if (listener instanceof FlushTransactionListener)
+        }
+        if (listener instanceof FlushTransactionListener) {
             _flush++;
-        if (listener instanceof EndTransactionListener)
+        }
+        if (listener instanceof EndTransactionListener) {
             _end++;
+        }
     }
 
     @Override
     public boolean removeListener(Object listener) {
-        if (!super.removeListener(listener))
+        if (!super.removeListener(listener)) {
             return false;
+        }
 
-        if (listener instanceof BeginTransactionListener)
+        if (listener instanceof BeginTransactionListener) {
             _begin--;
-        if (listener instanceof FlushTransactionListener)
+        }
+        if (listener instanceof FlushTransactionListener) {
             _flush--;
-        if (listener instanceof EndTransactionListener)
+        }
+        if (listener instanceof EndTransactionListener) {
             _end--;
+        }
         return true;
     }
 
@@ -91,43 +96,50 @@ public class TransactionEventManager
         TransactionEvent ev = (TransactionEvent) event;
         switch (ev.getType()) {
             case TransactionEvent.AFTER_BEGIN:
-                if (listener instanceof BeginTransactionListener)
+                if (listener instanceof BeginTransactionListener) {
                     ((BeginTransactionListener) listener).afterBegin(ev);
+                }
                 break;
             case TransactionEvent.BEFORE_FLUSH:
-                if (listener instanceof FlushTransactionListener)
+                if (listener instanceof FlushTransactionListener) {
                     ((FlushTransactionListener) listener).beforeFlush(ev);
+                }
                 break;
             case TransactionEvent.AFTER_FLUSH:
-                if (listener instanceof FlushTransactionListener)
+                if (listener instanceof FlushTransactionListener) {
                     ((FlushTransactionListener) listener).afterFlush(ev);
+                }
                 break;
             case TransactionEvent.BEFORE_COMMIT:
-                if (listener instanceof EndTransactionListener)
+                if (listener instanceof EndTransactionListener) {
                     ((EndTransactionListener) listener).beforeCommit(ev);
+                }
                 break;
             case TransactionEvent.AFTER_COMMIT:
-                if (listener instanceof EndTransactionListener)
+                if (listener instanceof EndTransactionListener) {
                     ((EndTransactionListener) listener).afterCommit(ev);
+                }
                 break;
             case TransactionEvent.AFTER_ROLLBACK:
-                if (listener instanceof EndTransactionListener)
+                if (listener instanceof EndTransactionListener) {
                     ((EndTransactionListener) listener).afterRollback(ev);
+                }
                 break;
             case TransactionEvent.AFTER_STATE_TRANSITIONS:
-                if (listener instanceof EndTransactionListener)
-                    ((EndTransactionListener) listener)
-                        .afterStateTransitions(ev);
+                if (listener instanceof EndTransactionListener) {
+                    ((EndTransactionListener) listener).afterStateTransitions(ev);
+                }
                 break;
             case TransactionEvent.AFTER_COMMIT_COMPLETE:
-                if (listener instanceof EndTransactionListener)
+                if (listener instanceof EndTransactionListener) {
                     ((EndTransactionListener) listener).afterCommitComplete(ev);
+                }
                 break;
             case TransactionEvent.AFTER_ROLLBACK_COMPLETE:
-                if (listener instanceof EndTransactionListener)
-                    ((EndTransactionListener) listener)
-                        .afterRollbackComplete(ev);
+                if (listener instanceof EndTransactionListener) {
+                    ((EndTransactionListener) listener).afterRollbackComplete(ev);
+                }
                 break;
         }
-	}
+    }
 }

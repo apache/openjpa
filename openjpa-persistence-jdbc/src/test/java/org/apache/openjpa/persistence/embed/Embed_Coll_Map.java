@@ -57,7 +57,7 @@ public class Embed_Coll_Map {
         this.name3 = name3;
     }
 
-    public Map<Integer,Integer> getMap() {
+    public Map<Integer, Integer> getMap() {
         return mapKeyInteger;
     }
 

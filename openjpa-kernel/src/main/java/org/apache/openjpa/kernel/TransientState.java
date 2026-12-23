@@ -34,8 +34,7 @@ class TransientState extends PCState {
         // mark r/w ok, remove from management
         context.unproxyFields();
         context.getPersistenceCapable().pcReplaceStateManager(null);
-        context.getBroker().setStateManager(context.getId(),
-            context, BrokerImpl.STATUS_TRANSIENT);
+        context.getBroker().setStateManager(context.getId(), context, BrokerImpl.STATUS_TRANSIENT);
     }
 
     @Override

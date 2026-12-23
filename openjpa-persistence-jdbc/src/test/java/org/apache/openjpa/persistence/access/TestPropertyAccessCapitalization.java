@@ -100,7 +100,7 @@ class TestPropertyAccessCapitalization extends SingleEMFTestCase {
 
         em.clear();
         PropertyAccessCapitalizationOldBehavior persistentEntity =
-            em.find(PropertyAccessCapitalizationOldBehavior.class, entity.getId());
+                em.find(PropertyAccessCapitalizationOldBehavior.class, entity.getId());
         assertEquals(entity, persistentEntity);
     }
 
@@ -108,7 +108,7 @@ class TestPropertyAccessCapitalization extends SingleEMFTestCase {
     void bothAccessorSpellingsYieldTheSamePropertyNames() {
         ClassMetaData beanStyle = JPAFacadeHelper.getMetaData(emf, PropertyAccessCapitalization.class);
         ClassMetaData oldStyle = JPAFacadeHelper.getMetaData(emf, PropertyAccessCapitalizationOldBehavior.class);
-        for (ClassMetaData meta : new ClassMetaData[] { beanStyle, oldStyle }) {
+        for (ClassMetaData meta : new ClassMetaData[] {beanStyle, oldStyle}) {
             assertTrue(AccessCode.isProperty(meta.getAccessType()), "Access type should be PROPERTY");
             assertNotNull(meta.getField("aWord"), meta + ": 'aWord' should be persistent");
             assertNotNull(meta.getField("aCAPITAL"), meta + ": 'aCAPITAL' should be persistent");

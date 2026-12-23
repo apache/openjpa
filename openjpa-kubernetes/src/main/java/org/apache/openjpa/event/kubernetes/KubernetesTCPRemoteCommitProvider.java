@@ -18,17 +18,18 @@
  */
 package org.apache.openjpa.event.kubernetes;
 
-import io.fabric8.kubernetes.client.KubernetesClient;
-import io.fabric8.kubernetes.client.KubernetesClientBuilder;
-import io.fabric8.kubernetes.client.KubernetesClientException;
-import io.fabric8.kubernetes.client.readiness.Readiness;
-
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import org.apache.openjpa.event.DynamicTCPRemoteCommitProvider;
 import org.apache.openjpa.lib.util.Localizer;
+
+import io.fabric8.kubernetes.client.KubernetesClient;
+import io.fabric8.kubernetes.client.KubernetesClientBuilder;
+import io.fabric8.kubernetes.client.KubernetesClientException;
+import io.fabric8.kubernetes.client.readiness.Readiness;
 
 public class KubernetesTCPRemoteCommitProvider extends DynamicTCPRemoteCommitProvider {
 
@@ -70,11 +71,10 @@ public class KubernetesTCPRemoteCommitProvider extends DynamicTCPRemoteCommitPro
         List<String> podIPs = new ArrayList<>();
 
         try (KubernetesClient client = kubernetesClient()) {
-            podIPs.addAll(client.pods().inNamespace(_namespace).withLabel(_label).list().
-                    getItems().stream().
-                    filter(Readiness::isPodReady).
-                    map(pod -> pod.getStatus().getPodIP()).
-                    collect(Collectors.toList()));
+            podIPs.addAll(client.pods().inNamespace(_namespace).withLabel(_label).list().getItems().stream()
+                    .filter(Readiness::isPodReady)
+                    .map(pod -> pod.getStatus().getPodIP())
+                    .collect(Collectors.toList()));
 
             if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("kubernetestcp-pods", podIPs));

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.awt.Point;
 
 import jakarta.persistence.Column;
@@ -32,7 +31,7 @@ public abstract class NonstandardMappingMappedSuper4 {
 
     @Persistent
     @Strategy("PointHandler")
-    @Column(name="my_point")
+    @Column(name = "my_point")
     private Point point;
 
     public Point getPoint() {
@@ -42,5 +41,4 @@ public abstract class NonstandardMappingMappedSuper4 {
     public void setPoint(Point point) {
         this.point = point;
     }
-
 }

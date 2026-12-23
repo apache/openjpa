@@ -57,12 +57,12 @@ import org.junit.jupiter.api.Test;
 class TestIndirectRecursion extends SingleEMFTestCase {
     // The connection matrix
     static byte[][] transitions = {
-      //  s1 s2 s3 s4 s5
-        { 0, 1, 0, 0, 0 }, // s1
-        { 1, 0, 1, 1, 0 }, // s2
-        { 1, 1, 0, 1, 0 }, // s3
-        { 0, 0, 0, 0, 1 }, // s4
-        { 0, 0, 0, 0, 0 }  // s5
+        //  s1 s2 s3 s4 s5
+        {0, 1, 0, 0, 0}, // s1
+        {1, 0, 1, 1, 0}, // s2
+        {1, 1, 0, 1, 0}, // s3
+        {0, 0, 0, 0, 1}, // s4
+        {0, 0, 0, 0, 0} // s5
     };
 
     @BeforeEach
@@ -116,21 +116,22 @@ class TestIndirectRecursion extends SingleEMFTestCase {
         byte[][] actualTransitionMatrix = new byte[5][5];
         fillTransitionMatrix(actualTransitionMatrix, new HashSet<>(), qs1);
         assertMatrixEqual(transitions, actualTransitionMatrix);
-
     }
 
     void assertMatrixEqual(byte[][] expected, byte[][] actual) {
         int N = transitions.length;
         for (int i = 0; i < N; i++) {
             for (int j = 0; j < N; j++) {
-                assertEquals(expected[i][j], actual[i][j], "Transition(s" + (i+1) + ", s" + (j+1) + ") does not match");
+                assertEquals(
+                        expected[i][j], actual[i][j], "Transition(s" + (i + 1) + ", s" + (j + 1) + ") does not match");
             }
         }
     }
 
     void fillTransitionMatrix(byte[][] matrix, Set<State> visited, State s) {
-        if (visited.contains(s))
+        if (visited.contains(s)) {
             return;
+        }
         List<Transition> outgoings = s.getOutgoingTransitions();
         if (outgoings != null) {
             for (Transition t : outgoings) {
@@ -144,7 +145,6 @@ class TestIndirectRecursion extends SingleEMFTestCase {
                 fillTransitionMatrix(matrix, visited, t.getToState());
             }
         }
-
     }
 
     void fillTransitionMatrix(byte[][] matrix, Transition t) {
@@ -159,7 +159,7 @@ class TestIndirectRecursion extends SingleEMFTestCase {
         Transition t = new Transition();
         t.setFromState(from);
         t.setToState(to);
-        t.setName(from.getName()+"->"+to.getName());
+        t.setName(from.getName() + "->" + to.getName());
         from.addOutgoingTransitions(t);
         to.addIncomingTransitions(t);
         return t;
@@ -172,8 +172,9 @@ class TestIndirectRecursion extends SingleEMFTestCase {
     State findOutgoingState(String name, State root) {
         List<Transition> transitions = root.getOutgoingTransitions();
         for (Transition t : transitions) {
-            if (t.getToState().getName().equals(name))
+            if (t.getToState().getName().equals(name)) {
                 return t.getToState();
+            }
         }
         return null;
     }
@@ -185,8 +186,9 @@ class TestIndirectRecursion extends SingleEMFTestCase {
     State findIncomingState(String name, State root) {
         List<Transition> transitions = root.getIncomingTransitions();
         for (Transition t : transitions) {
-            if (t.getFromState().getName().equals(name))
+            if (t.getFromState().getName().equals(name)) {
                 return t.getFromState();
+            }
         }
         return null;
     }

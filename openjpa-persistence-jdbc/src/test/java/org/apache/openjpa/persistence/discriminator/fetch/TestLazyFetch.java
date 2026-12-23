@@ -88,7 +88,7 @@ public class TestLazyFetch extends AbstractPersistenceTestCase {
         List<Employee> emps = em.createQuery("Select e from D_F_Employee e").getResultList();
         assertEquals(N_EMPS, emps.size());
 
-        for(Employee e : emps) {
+        for (Employee e : emps) {
             assertNotNull(e.getManager());
             assertTrue(m.getEmployees().contains(e));
             assertEquals(m, e.getManager());
@@ -110,7 +110,7 @@ public class TestLazyFetch extends AbstractPersistenceTestCase {
         assertEquals(1, managers.size());
         Manager m = managers.get(0);
 
-        for(Employee e : emps) {
+        for (Employee e : emps) {
             assertNotNull(e.getManager());
             assertTrue(m.getEmployees().contains(e));
             assertEquals(m, e.getManager());

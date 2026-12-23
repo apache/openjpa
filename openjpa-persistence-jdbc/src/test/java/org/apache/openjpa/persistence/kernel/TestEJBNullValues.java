@@ -46,8 +46,7 @@ public class TestEJBNullValues extends AbstractTestCase {
         try {
             endTx(pm);
             fail("Null value allowed");
-        }
-        catch (Exception jfe) {
+        } catch (Exception jfe) {
             // Exception expected...Null value not allowed...
         }
         endEm(pm);

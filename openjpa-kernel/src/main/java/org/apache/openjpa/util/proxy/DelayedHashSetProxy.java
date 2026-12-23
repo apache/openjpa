@@ -41,7 +41,7 @@ import org.apache.openjpa.util.Proxy;
  * remove operations to occur on an unloaded collection. Operations that require
  * a load will trigger a load.
  */
-@SuppressWarnings({ "rawtypes", "unchecked" })
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyCollection {
 
     private transient OpenJPAStateManager sm;
@@ -69,12 +69,10 @@ public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyC
         super(paramInt);
     }
 
-    public DelayedHashSetProxy() {
-    }
+    public DelayedHashSetProxy() {}
 
     @Override
-    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager,
-            int paramInt) {
+    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
         // If clearing the owner of this proxy, store away what is necessary for
         // delayed loading
         if (sm != null && detaching(paramOpenJPAStateManager, paramInt)) {
@@ -87,8 +85,7 @@ public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyC
 
         this.sm = paramOpenJPAStateManager;
         if (sm != null && sm.getPersistenceCapable() != null) {
-            _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable()
-                    .pcGetStateManager();
+            _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable().pcGetStateManager();
         }
         this.field = paramInt;
         if (sm != null && sm.getContext() != null) {
@@ -96,8 +93,7 @@ public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyC
         }
     }
 
-    private boolean detaching(OpenJPAStateManager paramOpenJPAStateManager,
-            int paramInt) {
+    private boolean detaching(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
         if ((paramOpenJPAStateManager == null && paramInt == -1)
                 || (paramOpenJPAStateManager != null && paramOpenJPAStateManager instanceof DetachedStateManager)) {
             return true;
@@ -139,14 +135,13 @@ public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyC
     }
 
     @Override
-    public ProxyCollection newInstance(Class paramClass,
-            Comparator paramComparator, boolean paramBoolean1,
-            boolean paramBoolean2) {
+    public ProxyCollection newInstance(
+            Class paramClass, Comparator paramComparator, boolean paramBoolean1, boolean paramBoolean2) {
         DelayedHashSetProxy localproxy = new DelayedHashSetProxy();
         localproxy.elementType = paramClass;
-        if (paramBoolean1)
-            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(
-                    localproxy, false, false, paramBoolean2);
+        if (paramBoolean1) {
+            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(localproxy, false, false, paramBoolean2);
+        }
         return localproxy;
     }
 
@@ -297,7 +292,6 @@ public class DelayedHashSetProxy extends HashSet implements DelayedProxy, ProxyC
         }
         return super.containsAll(c);
     }
-
 
     @Override
     public String toString() {

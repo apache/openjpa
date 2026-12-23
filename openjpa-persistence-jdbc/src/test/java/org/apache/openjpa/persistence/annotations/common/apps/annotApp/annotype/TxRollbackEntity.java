@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.ArrayList;
 
@@ -31,47 +30,42 @@ import jakarta.persistence.PostRemove;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TX_ROLLBACK_ENT")
-public class TxRollbackEntity
-{
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Id
-	private int id;
+@Table(name = "TX_ROLLBACK_ENT")
+public class TxRollbackEntity {
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
+    private int id;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	protected TxRollbackEntity() {
-	    this("?");
-	}
+    protected TxRollbackEntity() {
+        this("?");
+    }
 
-	public TxRollbackEntity(String name)
-	{
-		this.name = name;
-	}
+    public TxRollbackEntity(String name) {
+        this.name = name;
+    }
 
-	@PostLoad
-	public void rollBackException()
-	{
-        //should throw a null pointer exception causing the tx to be rolled back
-		ArrayList<Integer> list = null;
-		list.add(1);
-	}
+    @PostLoad
+    public void rollBackException() {
+        // should throw a null pointer exception causing the tx to be rolled back
+        ArrayList<Integer> list = null;
+        list.add(1);
+    }
 
-	@PostRemove
-	public void bomb()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("rollbackpor1");
-	}
+    @PostRemove
+    public void bomb() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("rollbackpor1");
+    }
 
-	public void bomb2()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("rollbackpor");
-	}
+    public void bomb2() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("rollbackpor");
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 }

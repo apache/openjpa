@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class SeqB extends SeqA {
-
-}
+public class SeqB extends SeqA {}

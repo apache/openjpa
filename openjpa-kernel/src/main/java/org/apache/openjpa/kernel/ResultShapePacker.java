@@ -22,7 +22,6 @@ import java.util.Calendar;
 
 import org.apache.openjpa.util.proxy.ProxyCalendar;
 
-
 /**
  * Packs result by delegation to a ResultShape.
  *
@@ -33,6 +32,7 @@ public class ResultShapePacker extends ResultPacker {
     private final ResultShape<?> _shape;
     private final Class<?>[] _types;
     private final String[] _aliases;
+
     public ResultShapePacker(Class<?>[] types, String[] aliases, Class resultClass, ResultShape<?> shape) {
         super(); // bypass superclass implementation
         _shape = shape;
@@ -42,7 +42,7 @@ public class ResultShapePacker extends ResultPacker {
 
     @Override
     public Object pack(Object o) {
-        return pack(new Object[]{o});
+        return pack(new Object[] {o});
     }
 
     @Override
@@ -59,9 +59,9 @@ public class ResultShapePacker extends ResultPacker {
                 }
             }
         }
-        if (_shape == null)
+        if (_shape == null) {
             return super.pack(values);
+        }
         return _shape.pack(values, _types, _aliases);
     }
-
 }

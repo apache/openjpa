@@ -36,20 +36,20 @@ public class BattingOrder {
     @GeneratedValue
     int id;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @OrderColumn
     private List<Player> batters;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.EAGER)
-    @OrderColumn(name="pinch_order")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OrderColumn(name = "pinch_order")
     private List<Player> pinch_hitters;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.EAGER)
-    @OrderColumn(insertable=true, updatable=false)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OrderColumn(insertable = true, updatable = false)
     private List<Player> fixedBatters;
 
     @ElementCollection
-    @OrderColumn(insertable=false)
+    @OrderColumn(insertable = false)
     private List<String> titles;
 
     public void setBatters(List<Player> batters) {

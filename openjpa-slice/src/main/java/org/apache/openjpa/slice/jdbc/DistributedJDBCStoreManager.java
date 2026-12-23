@@ -75,8 +75,7 @@ import org.apache.openjpa.util.UserException;
  * @author Pinaki Poddar
  *
  */
-class DistributedJDBCStoreManager extends JDBCStoreManager
-    implements DistributedStoreManager {
+class DistributedJDBCStoreManager extends JDBCStoreManager implements DistributedStoreManager {
     private final List<SliceStoreManager> _slices;
     private JDBCStoreManager _master;
     private final DistributedJDBCConfiguration _conf;
@@ -111,13 +110,13 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     }
 
     public SliceStoreManager getSlice(int i) {
-    	return _slices.get(i);
+        return _slices.get(i);
     }
 
     @Override
     public SliceStoreManager addSlice(Slice slice) {
         SliceStoreManager result = new SliceStoreManager(slice);
-        result.setContext(getContext(), (JDBCConfiguration)slice.getConfiguration());
+        result.setContext(getContext(), (JDBCConfiguration) slice.getConfiguration());
         _slices.add(result);
         return result;
     }
@@ -129,8 +128,9 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
      * connection info then calls back to user-defined policy.
      */
     protected SliceInfo findSliceNames(OpenJPAStateManager sm, Object edata) {
-        if (SliceImplHelper.isSliceAssigned(sm))
+        if (SliceImplHelper.isSliceAssigned(sm)) {
             return SliceImplHelper.getSliceInfo(sm);
+        }
         SliceInfo result = null;
         PersistenceCapable pc = sm.getPersistenceCapable();
         Object ctx = getContext();
@@ -149,8 +149,7 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
 
     private void assignSlice(OpenJPAStateManager sm, String hint) {
         if (_conf.isReplicated(sm.getMetaData().getDescribedType())) {
-            SliceImplHelper.getSlicesByPolicy(sm, _conf, getContext())
-                .setInto(sm);
+            SliceImplHelper.getSlicesByPolicy(sm, _conf, getContext()).setInto(sm);
             return;
         }
         new SliceInfo(hint).setInto(sm);
@@ -163,8 +162,9 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
      *
      */
     private String estimateSlice(OpenJPAStateManager sm, Object edata) {
-        if (edata == null || !(edata instanceof ConnectionInfo))
+        if (edata == null || !(edata instanceof ConnectionInfo)) {
             return null;
+        }
 
         Result result = ((ConnectionInfo) edata).result;
         if (result instanceof ResultSetResult) {
@@ -184,18 +184,17 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     private StoreManager selectStore(OpenJPAStateManager sm, Object edata) {
         String[] targets = findSliceNames(sm, edata).getSlices();
         for (String target : targets) {
-        	SliceStoreManager slice = lookup(target);
-        	if (slice == null)
-        	    throw new InternalException(_loc.get("wrong-slice", target,
-        	            sm));
-        	return slice;
+            SliceStoreManager slice = lookup(target);
+            if (slice == null) {
+                throw new InternalException(_loc.get("wrong-slice", target, sm));
+            }
+            return slice;
         }
         return null;
     }
 
     @Override
-    public boolean assignField(OpenJPAStateManager sm, int field,
-            boolean preFlush) {
+    public boolean assignField(OpenJPAStateManager sm, int field, boolean preFlush) {
         return selectStore(sm, null).assignField(sm, field, preFlush);
     }
 
@@ -205,22 +204,23 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     }
 
     @Override
-    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState,
-            PCState toState) {
+    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState, PCState toState) {
         _master.beforeStateChange(sm, fromState, toState);
     }
 
     @Override
     public void beginOptimistic() {
-        for (SliceStoreManager slice : _slices)
+        for (SliceStoreManager slice : _slices) {
             slice.beginOptimistic();
+        }
     }
 
     @Override
     public boolean cancelAll() {
         boolean ret = true;
-        for (SliceStoreManager slice : _slices)
+        for (SliceStoreManager slice : _slices) {
             ret = slice.cancelAll() & ret;
+        }
         return ret;
     }
 
@@ -235,8 +235,7 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     }
 
     @Override
-    public ResultObjectProvider executeExtent(ClassMetaData meta,
-            boolean subclasses, FetchConfiguration fetch) {
+    public ResultObjectProvider executeExtent(ClassMetaData meta, boolean subclasses, FetchConfiguration fetch) {
         int i = 0;
         List<SliceStoreManager> targets = getTargets(fetch);
         ResultObjectProvider[] tmp = new ResultObjectProvider[targets.size()];
@@ -255,11 +254,11 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
                 break;
             }
         }
-        if (origin != null)
+        if (origin != null) {
             assignSlice(sm, origin);
+        }
         return origin != null;
     }
-
 
     /**
      * Flush the given StateManagers after binning them to respective physical
@@ -270,13 +269,13 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
         Collection exceptions = new ArrayList();
         List<Future<Collection>> futures = new ArrayList<>();
         Map<String, StateManagerSet> subsets = bin(sms, null);
-        Collection<StateManagerSet> remaining =
-            new ArrayList<>(subsets.values());
+        Collection<StateManagerSet> remaining = new ArrayList<>(subsets.values());
         ExecutorService threadPool = SliceThread.getPool();
         for (SliceStoreManager slice : _slices) {
             StateManagerSet subset = subsets.get(slice.getName());
-            if (subset.isEmpty())
+            if (subset.isEmpty()) {
                 continue;
+            }
             if (subset.containsReplicated()) {
                 Map<OpenJPAStateManager, Object> oldVersions = cacheVersion(subset.getReplicated());
                 collectException(slice.flush(subset), exceptions);
@@ -299,7 +298,7 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
         return exceptions;
     }
 
-    private void collectException(Collection error,  Collection holder) {
+    private void collectException(Collection error, Collection holder) {
         if (!(error == null || error.isEmpty())) {
             holder.addAll(error);
         }
@@ -322,12 +321,11 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     /**
      * Collect the current versions of the given StateManagers.
      */
-    private Map<OpenJPAStateManager, Object> cacheVersion(
-        List<OpenJPAStateManager> sms) {
-        Map<OpenJPAStateManager, Object> result =
-            new HashMap<>();
-        for (OpenJPAStateManager sm : sms)
+    private Map<OpenJPAStateManager, Object> cacheVersion(List<OpenJPAStateManager> sms) {
+        Map<OpenJPAStateManager, Object> result = new HashMap<>();
+        for (OpenJPAStateManager sm : sms) {
             result.put(sm, sm.getVersion());
+        }
         return result;
     }
 
@@ -336,22 +334,26 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
      * Provided that the StateManager does not appear in the FlusSets of the
      * remaining.
      */
-    private void rollbackVersion(List<OpenJPAStateManager> sms,
-        Map<OpenJPAStateManager, Object> oldVersions,
-        Collection<StateManagerSet> reminder) {
-        if (reminder.isEmpty())
+    private void rollbackVersion(
+            List<OpenJPAStateManager> sms,
+            Map<OpenJPAStateManager, Object> oldVersions,
+            Collection<StateManagerSet> reminder) {
+        if (reminder.isEmpty()) {
             return;
+        }
         for (OpenJPAStateManager sm : sms) {
-            if (occurs(sm, reminder))
-              sm.setVersion(oldVersions.get(sm));
+            if (occurs(sm, reminder)) {
+                sm.setVersion(oldVersions.get(sm));
+            }
         }
     }
 
-    boolean occurs(OpenJPAStateManager sm,
-        Collection<StateManagerSet> reminder) {
-        for (StateManagerSet set : reminder)
-            if (set.contains(sm))
+    boolean occurs(OpenJPAStateManager sm, Collection<StateManagerSet> reminder) {
+        for (StateManagerSet set : reminder) {
+            if (set.contains(sm)) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -360,15 +362,15 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
      * by the associated slice identifier of each StateManager.
      */
     private Map<String, StateManagerSet> bin(Collection sms, Object edata) {
-        Map<String, StateManagerSet> subsets =  new HashMap<>();
+        Map<String, StateManagerSet> subsets = new HashMap<>();
         for (SliceStoreManager slice : _slices) {
             subsets.put(slice.getName(), new StateManagerSet(_conf));
         }
         for (Object x : sms) {
             OpenJPAStateManager sm = (OpenJPAStateManager) x;
             String[] targets = findSliceNames(sm, edata).getSlices();
-           	for (String slice : targets) {
-            	subsets.get(slice).add(sm);
+            for (String slice : targets) {
+                subsets.get(slice).add(sm);
             }
         }
         return subsets;
@@ -400,8 +402,7 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     }
 
     @Override
-    public boolean initialize(OpenJPAStateManager sm, PCState state,
-            FetchConfiguration fetch, Object edata) {
+    public boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object edata) {
         if (edata instanceof ConnectionInfo) {
             String origin = estimateSlice(sm, edata);
             if (origin != null) {
@@ -423,23 +424,23 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-            FetchConfiguration fetch, int lockLevel, Object edata) {
+    public boolean load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object edata) {
         return selectStore(sm, edata).load(sm, fields, fetch, lockLevel, edata);
     }
 
     @Override
-    public Collection loadAll(Collection sms, PCState state, int load,
-            FetchConfiguration fetch, Object edata) {
+    public Collection loadAll(Collection sms, PCState state, int load, FetchConfiguration fetch, Object edata) {
         Map<String, StateManagerSet> subsets = bin(sms, edata);
         Collection result = new ArrayList();
         for (SliceStoreManager slice : _slices) {
             StateManagerSet subset = subsets.get(slice.getName());
-            if (subset.isEmpty())
+            if (subset.isEmpty()) {
                 continue;
+            }
             Collection tmp = slice.loadAll(subset, state, load, fetch, edata);
-            if (tmp != null && !tmp.isEmpty())
+            if (tmp != null && !tmp.isEmpty()) {
                 result.addAll(tmp);
+            }
         }
         return result;
     }
@@ -478,7 +479,6 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
         return new TargetFetchConfiguration();
     }
 
-
     /**
      * Sets the context for this receiver and all its underlying slices.
      */
@@ -486,15 +486,16 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     public void setContext(StoreContext ctx) {
         super.setContext(ctx);
         for (SliceStoreManager store : _slices) {
-            store.setContext(ctx,
-                    (JDBCConfiguration)store.getSlice().getConfiguration());
+            store.setContext(ctx, (JDBCConfiguration) store.getSlice().getConfiguration());
         }
     }
 
     private SliceStoreManager lookup(String name) {
-        for (SliceStoreManager slice : _slices)
-            if (slice.getName().equals(name))
+        for (SliceStoreManager slice : _slices) {
+            if (slice.getName().equals(name)) {
                 return slice;
+            }
+        }
         return null;
     }
 
@@ -512,8 +513,9 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
     @Override
     protected RefCountConnection connectInternal() throws SQLException {
         List<Connection> list = new ArrayList<>();
-        for (SliceStoreManager slice : _slices)
+        for (SliceStoreManager slice : _slices) {
             list.add(slice.getConnection());
+        }
         DistributedConnection con = new DistributedConnection(list);
         return new RefCountConnection(con);
     }
@@ -528,13 +530,14 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
      * @throws UserException if the hint names no active slice.
      */
     List<SliceStoreManager> getTargets(FetchConfiguration fetch) {
-        if (fetch == null)
+        if (fetch == null) {
             return _slices;
+        }
         Object hint = fetch.getHint(SlicePersistence.HINT_TARGET);
-        if (hint == null || !(hint instanceof String || hint instanceof String[]))
+        if (hint == null || !(hint instanceof String || hint instanceof String[])) {
             return _slices;
-        String[] targetNames = hint instanceof String
-                ? new String[]{hint.toString()} : (String[])hint;
+        }
+        String[] targetNames = hint instanceof String ? new String[] {hint.toString()} : (String[]) hint;
         List<SliceStoreManager> targets = new ArrayList<>();
         for (SliceStoreManager slice : _slices) {
             for (String name : targetNames) {
@@ -548,8 +551,7 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
             for (SliceStoreManager slice : _slices) {
                 active.add(slice.getName());
             }
-            throw new UserException(_loc.get("no-target-slice",
-                Arrays.toString(targetNames), active));
+            throw new UserException(_loc.get("no-target-slice", Arrays.toString(targetNames), active));
         }
         return targets;
     }
@@ -582,12 +584,14 @@ class DistributedJDBCStoreManager extends JDBCStoreManager
         StateManagerSet(DistributedConfiguration conf) {
             this.conf = conf;
         }
+
         @Override
         public boolean add(OpenJPAStateManager sm) {
-            boolean isReplicated =  conf.isReplicated(sm.getMetaData().getDescribedType());
+            boolean isReplicated = conf.isReplicated(sm.getMetaData().getDescribedType());
             if (isReplicated) {
-                if (replicated == null)
+                if (replicated == null) {
                     replicated = new ArrayList<>();
+                }
                 replicated.add(sm);
             }
             return super.add(sm);

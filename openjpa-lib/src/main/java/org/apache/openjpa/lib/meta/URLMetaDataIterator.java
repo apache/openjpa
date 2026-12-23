@@ -49,8 +49,9 @@ public class URLMetaDataIterator implements MetaDataIterator {
 
     @Override
     public URL next() throws IOException {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new IllegalStateException();
+        }
 
         _iterated = true;
         return _url;
@@ -58,10 +59,12 @@ public class URLMetaDataIterator implements MetaDataIterator {
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (!_iterated)
+        if (!_iterated) {
             throw new IllegalStateException();
-        if (_url == null)
+        }
+        if (_url == null) {
             return null;
+        }
         URLConnection conn = _url.openConnection();
         conn.setUseCaches(false);
         return conn.getInputStream();
@@ -69,16 +72,16 @@ public class URLMetaDataIterator implements MetaDataIterator {
 
     @Override
     public File getFile() {
-        if (!_iterated)
+        if (!_iterated) {
             throw new IllegalStateException();
-        if (_url == null)
+        }
+        if (_url == null) {
             return null;
+        }
         File file = new File(URLDecoder.decode(_url.getPath()));
         return file.exists() ? file : null;
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 }
-

@@ -39,11 +39,8 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Abe White
  */
-class ConstPath
-    extends Const
-    implements JDBCPath {
+class ConstPath extends Const implements JDBCPath {
 
-    
     private static final long serialVersionUID = 1L;
     private final Const _constant;
     private final LinkedList _actions = new LinkedList();
@@ -59,14 +56,16 @@ class ConstPath
     public Class getType() {
         if (_actions.isEmpty()) {
             ClassMetaData meta = getMetaData();
-            if (meta == null)
+            if (meta == null) {
                 return Object.class;
+            }
             return meta.getDescribedType();
         }
 
         Object last = _actions.getLast();
-        if (last instanceof Class)
+        if (last instanceof Class) {
             return (Class) last;
+        }
         FieldMetaData fmd = (FieldMetaData) last;
         return fmd.getDeclaredType();
     }
@@ -82,8 +81,7 @@ class ConstPath
     }
 
     @Override
-    public void getKey() {
-    }
+    public void getKey() {}
 
     @Override
     public FieldMetaData last() {
@@ -91,8 +89,9 @@ class ConstPath
         Object prev;
         while (itr.hasPrevious()) {
             prev = itr.previous();
-            if (prev instanceof FieldMetaData)
+            if (prev instanceof FieldMetaData) {
                 return (FieldMetaData) prev;
+            }
         }
         return null;
     }
@@ -118,8 +117,7 @@ class ConstPath
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, other, otherState);
         ConstPathExpState cstate = (ConstPathExpState) state;
         _constant.calculateValue(sel, ctx, cstate.constantState, null, null);
@@ -140,11 +138,9 @@ class ConstPath
             action = o;
             if (action instanceof Class) {
                 try {
-                    cstate.value = Filters.convert(cstate.value,
-                            (Class) action);
+                    cstate.value = Filters.convert(cstate.value, (Class) action);
                     continue;
-                }
-                catch (ClassCastException cce) {
+                } catch (ClassCastException cce) {
                     failed = true;
                     break;
                 }
@@ -154,11 +150,11 @@ class ConstPath
             // be proxyable
             sm = null;
             tmpBroker = null;
-            if (ImplHelper.isManageable(cstate.value))
+            if (ImplHelper.isManageable(cstate.value)) {
                 sm = (OpenJPAStateManager) (ImplHelper.toPersistenceCapable(
-                        cstate.value,
-                        this.getMetaData().getRepository().getConfiguration())).
-                        pcGetStateManager();
+                                cstate.value, this.getMetaData().getRepository().getConfiguration()))
+                        .pcGetStateManager();
+            }
             if (sm == null) {
                 tmpBroker = ctx.store.getContext().getBroker();
                 tmpBroker.transactional(cstate.value, false, null);
@@ -167,38 +163,37 @@ class ConstPath
 
             try {
                 // get the specified field value and switch candidate
-                cstate.value = sm.fetchField(((FieldMetaData) action).
-                        getIndex(), true);
-            }
-            finally {
+                cstate.value = sm.fetchField(((FieldMetaData) action).getIndex(), true);
+            } finally {
                 // setTransactional does not clear the state, which is
                 // important since tmpVal might be also managed by
                 // another broker if it's a proxied non-pc instance
-                if (tmpBroker != null)
+                if (tmpBroker != null) {
                     tmpBroker.nontransactional(sm.getManagedInstance(), null);
+                }
             }
         }
 
-        if (failed)
+        if (failed) {
             cstate.value = null;
+        }
 
         if (other != null) {
-            cstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState,
-                cstate.value);
+            cstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState, cstate.value);
             cstate.otherLength = other.length(sel, ctx, otherState);
-        } else
+        } else {
             cstate.sqlValue = cstate.value;
+        }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ConstPathExpState cstate = (ConstPathExpState) state;
-        if (cstate.otherLength > 1)
-            sql.appendValue(((Object[]) cstate.sqlValue)[index],
-                cstate.getColumn(index));
-        else
+        if (cstate.otherLength > 1) {
+            sql.appendValue(((Object[]) cstate.sqlValue)[index], cstate.getColumn(index));
+        } else {
             sql.appendValue(cstate.sqlValue, cstate.getColumn(index));
+        }
     }
 
     @Override
@@ -211,8 +206,7 @@ class ConstPath
     /**
      * Expression state.
      */
-    private static class ConstPathExpState
-        extends ConstExpState {
+    private static class ConstPathExpState extends ConstExpState {
 
         public final ExpState constantState;
         public Object value = null;
@@ -225,12 +219,10 @@ class ConstPath
     }
 
     @Override
-    public void get(FieldMetaData fmd, XMLMetaData meta) {
-    }
+    public void get(FieldMetaData fmd, XMLMetaData meta) {}
 
     @Override
-    public void get(XMLMetaData meta, String name) {
-    }
+    public void get(XMLMetaData meta, String name) {}
 
     @Override
     public XMLMetaData getXmlMapping() {
@@ -238,8 +230,7 @@ class ConstPath
     }
 
     @Override
-    public void setSchemaAlias(String schemaAlias) {
-    }
+    public void setSchemaAlias(String schemaAlias) {}
 
     @Override
     public String getSchemaAlias() {
@@ -247,8 +238,7 @@ class ConstPath
     }
 
     @Override
-    public void setSubqueryContext(Context conext, String correlationVar) {
-    }
+    public void setSubqueryContext(Context conext, String correlationVar) {}
 
     @Override
     public String getCorrelationVar() {

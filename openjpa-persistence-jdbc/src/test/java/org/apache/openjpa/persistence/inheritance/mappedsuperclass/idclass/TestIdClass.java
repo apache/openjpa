@@ -28,15 +28,14 @@ import org.junit.jupiter.api.Test;
 class TestIdClass extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-	        setUp(IdClassTestMSC.class, IdClassEntity.class);
-	 }
+        setUp(IdClassTestMSC.class, IdClassEntity.class);
+    }
 
     @Test
     void test001() {
-		 EntityManager em = emf.createEntityManager();
-		 Query query = em.createQuery("SELECT a from IdClassEntity a");
-		 query.getResultList();
-		 em.close();
-	}
+        EntityManager em = emf.createEntityManager();
+        Query query = em.createQuery("SELECT a from IdClassEntity a");
+        query.getResultList();
+        em.close();
+    }
 }
-

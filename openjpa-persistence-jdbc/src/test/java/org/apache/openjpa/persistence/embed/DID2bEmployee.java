@@ -33,16 +33,33 @@ import jakarta.persistence.Table;
 @IdClass(DID2bEmployeeId.class)
 public class DID2bEmployee implements Serializable {
     private static final long serialVersionUID = 1L;
-    @Id String firstName;
-    @Id String lastName;
+
+    @Id
+    String firstName;
+
+    @Id
+    String lastName;
 
     public DID2bEmployee() {}
+
     public DID2bEmployee(DID2bEmployeeId eid) {
         this.firstName = eid.getFirstName();
         this.lastName = eid.getLastName();
     }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String fn) { firstName = fn; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String ln) { lastName = ln; }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String fn) {
+        firstName = fn;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String ln) {
+        lastName = ln;
+    }
 }

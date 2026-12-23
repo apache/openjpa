@@ -45,10 +45,13 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/convert/auto-apply-exclusions-orm.xml",
-            ConvertXmlExcludedEntity.class, AutoApplyColorConverter.class,
-            AutoApplyDateConverter.class, DROP_TABLES);
+        setUp(
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/convert/auto-apply-exclusions-orm.xml",
+                ConvertXmlExcludedEntity.class,
+                AutoApplyColorConverter.class,
+                AutoApplyDateConverter.class,
+                DROP_TABLES);
     }
 
     @Test
@@ -61,10 +64,12 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
         assertNull(cm.getFieldMapping("temporalKeys").getKeyConverter());
 
         // attributes without enumerated or temporal still get the converters
-        assertEquals(AutoApplyColorConverter.class,
-            cm.getFieldMapping("convertedColor").getConverter());
-        assertEquals(AutoApplyDateConverter.class,
-            cm.getFieldMapping("convertedCreated").getConverter());
+        assertEquals(
+                AutoApplyColorConverter.class,
+                cm.getFieldMapping("convertedColor").getConverter());
+        assertEquals(
+                AutoApplyDateConverter.class,
+                cm.getFieldMapping("convertedCreated").getConverter());
     }
 
     @Test
@@ -81,21 +86,24 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             Object[] row = (Object[]) em.createNativeQuery(
-                "SELECT COLOR, ORDINALCOLOR, CONVERTEDCOLOR, CONVERTEDCREATED FROM CONV_XML_EXCLUDED")
-                .getSingleResult();
+                            "SELECT COLOR, ORDINALCOLOR, CONVERTEDCOLOR, CONVERTEDCREATED FROM CONV_XML_EXCLUDED")
+                    .getSingleResult();
             assertEquals("GREEN", row[0]);
             assertInstanceOf(Number.class, row[1], "ordinal column holds " + row[1]);
             assertEquals(ConvertColor.GREEN.ordinal(), ((Number) row[1]).intValue());
             assertEquals("C_GREEN", row[2]);
             assertInstanceOf(Number.class, row[3], "converted date column holds " + row[3]);
             assertEquals(CREATED.getTime(), ((Number) row[3]).longValue());
-            assertEquals("GREEN", em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_ENUM_KEYS")
-                .getSingleResult());
+            assertEquals(
+                    "GREEN",
+                    em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_ENUM_KEYS")
+                            .getSingleResult());
             Object temporalKey = em.createNativeQuery("SELECT ATTR_KEY FROM CONV_XML_TEMPORAL_KEYS")
-                .getSingleResult();
+                    .getSingleResult();
             // the driver returns a java.sql.Timestamp or, like MySQL Connector/J, a LocalDateTime
-            assertTrue(temporalKey instanceof Date || temporalKey instanceof Temporal,
-                "temporal key column holds " + temporalKey);
+            assertTrue(
+                    temporalKey instanceof Date || temporalKey instanceof Temporal,
+                    "temporal key column holds " + temporalKey);
 
             ConvertXmlExcludedEntity found = em.find(ConvertXmlExcludedEntity.class, 1L);
             assertEquals(ConvertColor.GREEN, found.getColor());
@@ -104,8 +112,9 @@ class TestXmlAutoApplyConverterExclusions extends SingleEMFTestCase {
             assertEquals(CREATED.getTime(), found.getCreated().getTime());
             assertEquals(CREATED.getTime(), found.getConvertedCreated().getTime());
             assertEquals(Map.of(ConvertColor.GREEN, "v"), found.getEnumKeys());
-            assertEquals(CREATED.getTime(),
-                found.getTemporalKeys().keySet().iterator().next().getTime());
+            assertEquals(
+                    CREATED.getTime(),
+                    found.getTemporalKeys().keySet().iterator().next().getTime());
         }
     }
 }

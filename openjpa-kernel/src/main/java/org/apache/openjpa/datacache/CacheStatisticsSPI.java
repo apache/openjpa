@@ -32,7 +32,6 @@ public interface CacheStatisticsSPI extends CacheStatistics {
      */
     void newGet(Class<?> cls, boolean hit);
 
-
     /**
      * Record a new cache put.
      *
@@ -40,7 +39,6 @@ public interface CacheStatisticsSPI extends CacheStatistics {
      *            - The class describing the type that is contained in the cache.
      */
     void newPut(Class<?> cls);
-
 
     /**
      * Enable statistics collection.

@@ -29,21 +29,21 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.models.company.IAddress;
 import org.apache.openjpa.persistence.models.company.IPerson;
 
-@Entity(name="LAZ_Person")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Entity(name = "LAZ_Person")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public abstract class Person implements IPerson {
     private static long idCounter = System.currentTimeMillis();
 
     @Id
     private long id = idCounter++;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String firstName;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String lastName;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address homeAddress;
 
     @Override
@@ -56,7 +56,6 @@ public abstract class Person implements IPerson {
         return this.firstName;
     }
 
-
     @Override
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -66,7 +65,6 @@ public abstract class Person implements IPerson {
     public String getLastName() {
         return this.lastName;
     }
-
 
     @Override
     public void setHomeAddress(IAddress homeAddress) {
@@ -78,7 +76,6 @@ public abstract class Person implements IPerson {
         return this.homeAddress;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -86,5 +83,4 @@ public abstract class Person implements IPerson {
     public long getId() {
         return this.id;
     }
-
 }

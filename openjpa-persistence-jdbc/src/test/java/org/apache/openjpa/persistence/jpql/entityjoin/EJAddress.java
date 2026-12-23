@@ -24,5 +24,7 @@ import jakarta.persistence.Embeddable;
 public class EJAddress {
     private String city;
 
-    public String getCity() { return city; }
+    public String getCity() {
+        return city;
+    }
 }

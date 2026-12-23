@@ -60,7 +60,7 @@ class TestSerializationClassResolving {
 
     @Test
     void arrayInstanceIsResolved() throws Exception {
-        int[] values = new int[]{ 1, 2, 3 };
+        int[] values = new int[] {1, 2, 3};
         assertEquals(int[].class, deserialize(serialize(values)).getClass());
     }
 
@@ -70,11 +70,9 @@ class TestSerializationClassResolving {
      */
     @Test
     void classOfContextLoaderWins() throws Exception {
-        RedefiningClassLoader loader =
-            new RedefiningClassLoader(getClass().getClassLoader());
+        RedefiningClassLoader loader = new RedefiningClassLoader(getClass().getClassLoader());
         Class<?> redefined = loader.loadClass(Payload.class.getName());
-        assertNotSame(Payload.class,
-            redefined, "the loader must define its own copy");
+        assertNotSame(Payload.class, redefined, "the loader must define its own copy");
 
         Object payload = redefined.getConstructor().newInstance();
         byte[] bytes = serialize((Serializable) payload);
@@ -94,7 +92,7 @@ class TestSerializationClassResolving {
     void proxyIsResolved() throws Exception {
         Object read = deserialize(serialize((Serializable) newProxy()));
         assertTrue(Proxy.isProxyClass(read.getClass()));
-        assertArrayEquals(new Class<?>[]{ Runnable.class }, read.getClass().getInterfaces());
+        assertArrayEquals(new Class<?>[] {Runnable.class}, read.getClass().getInterfaces());
     }
 
     /**
@@ -108,8 +106,10 @@ class TestSerializationClassResolving {
         String blocked = "org.apache.xalanXX";
         assertEquals(allowed.length(), blocked.length());
 
-        byte[] bytes = replace(serialize((Serializable) newProxy()),
-            allowed.getBytes(StandardCharsets.UTF_8), blocked.getBytes(StandardCharsets.UTF_8));
+        byte[] bytes = replace(
+                serialize((Serializable) newProxy()),
+                allowed.getBytes(StandardCharsets.UTF_8),
+                blocked.getBytes(StandardCharsets.UTF_8));
         try {
             deserialize(bytes);
             fail("a proxy of a blacklisted interface must not be deserialized");
@@ -120,8 +120,8 @@ class TestSerializationClassResolving {
     }
 
     private static Object newProxy() {
-        return Proxy.newProxyInstance(TestSerializationClassResolving.class.getClassLoader(),
-            new Class<?>[]{ Runnable.class }, new Handler());
+        return Proxy.newProxyInstance(
+                TestSerializationClassResolving.class.getClassLoader(), new Class<?>[] {Runnable.class}, new Handler());
     }
 
     private static byte[] replace(byte[] bytes, byte[] search, byte[] replacement) {
@@ -183,8 +183,7 @@ class TestSerializationClassResolving {
         }
 
         @Override
-        protected Class<?> loadClass(String name, boolean resolve)
-            throws ClassNotFoundException {
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             if (!name.startsWith(TestSerializationClassResolving.class.getName())) {
                 return super.loadClass(name, resolve);
             }

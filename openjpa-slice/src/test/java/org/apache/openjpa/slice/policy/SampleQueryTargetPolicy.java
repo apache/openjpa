@@ -32,22 +32,24 @@ import org.apache.openjpa.slice.TestQueryTargetPolicy;
  */
 public class SampleQueryTargetPolicy implements QueryTargetPolicy {
     @Override
-    public String[] getTargets(String query, Map<Object, Object> params,
-            String language, List<String> slices,
-            Object context) {
+    public String[] getTargets(
+            String query, Map<Object, Object> params, String language, List<String> slices, Object context) {
         if (TestQueryTargetPolicy.QueryPersonByName.equals(query)) {
-            if ("Even".equals(params.get("name")))
-                    return new String[]{"Even"};
-            if ("Odd".equals(params.get("name")))
-                return new String[]{"Odd"};
+            if ("Even".equals(params.get("name"))) {
+                return new String[] {"Even"};
+            }
+            if ("Odd".equals(params.get("name"))) {
+                return new String[] {"Odd"};
+            }
         }
         if (TestQueryTargetPolicy.QueryPersonByNameSwap.equals(query)) {
-            if ("Even".equals(params.get("name")))
-                    return new String[]{"Odd"};
-            if ("Odd".equals(params.get("name")))
-                return new String[]{"Even"};
+            if ("Even".equals(params.get("name"))) {
+                return new String[] {"Odd"};
+            }
+            if ("Odd".equals(params.get("name"))) {
+                return new String[] {"Even"};
+            }
         }
         return slices.toArray(new String[slices.size()]);
     }
-
 }

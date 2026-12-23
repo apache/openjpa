@@ -31,8 +31,7 @@ public class RemoveCustomer {
 
     private String name;
 
-    public RemoveCustomer() {
-    }
+    public RemoveCustomer() {}
 
     public RemoveCustomer(long id, String name) {
         this.id = id;

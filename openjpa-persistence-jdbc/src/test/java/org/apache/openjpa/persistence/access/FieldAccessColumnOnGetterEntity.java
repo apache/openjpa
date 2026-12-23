@@ -36,24 +36,19 @@ import jakarta.persistence.Table;
 @Table(name = "FACOG_ENTITY")
 @AttributeOverrides({
     @AttributeOverride(name = "id", column = @Column(name = "ID")),
-    @AttributeOverride(name = "firstName",
-                       column = @Column(name = "FIRSTNAME")),
-    @AttributeOverride(name = "lastName",
-                       column = @Column(name = "LASTNAME")),
-    @AttributeOverride(name = "hireDate",
-                       column = @Column(name = "HIREDATE"))
+    @AttributeOverride(name = "firstName", column = @Column(name = "FIRSTNAME")),
+    @AttributeOverride(name = "lastName", column = @Column(name = "LASTNAME")),
+    @AttributeOverride(name = "hireDate", column = @Column(name = "HIREDATE"))
 })
 @Access(AccessType.PROPERTY)
-public class FieldAccessColumnOnGetterEntity
-        extends FieldAccessColumnOnGetter {
+public class FieldAccessColumnOnGetterEntity extends FieldAccessColumnOnGetter {
 
     private String department;
 
-    public FieldAccessColumnOnGetterEntity() {
-    }
+    public FieldAccessColumnOnGetterEntity() {}
 
-    public FieldAccessColumnOnGetterEntity(int id, String firstName,
-            String lastName, java.sql.Date hireDate, String department) {
+    public FieldAccessColumnOnGetterEntity(
+            int id, String firstName, String lastName, java.sql.Date hireDate, String department) {
         super(id, firstName, lastName, hireDate);
         this.department = department;
     }

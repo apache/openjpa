@@ -41,15 +41,19 @@ import jakarta.persistence.TableGenerator;
  */
 @Entity
 @Table(name = "IDX_OWNER")
-@SecondaryTable(name = "IDX_OWNER_SEC",
-    indexes = @Index(name = "IDX_SEC_EXTRA", columnList = "EXTRA"))
+@SecondaryTable(name = "IDX_OWNER_SEC", indexes = @Index(name = "IDX_SEC_EXTRA", columnList = "EXTRA"))
 public class EntityWithTableIndices {
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "IdxOwnerGen")
-    @TableGenerator(name = "IdxOwnerGen", table = "IDX_OWNER_GEN",
-        pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL",
-        indexes = {@Index(name = "IDX_GEN_VAL", columnList = "GEN_VAL"),
-            @Index(columnList = "GEN_VAL DESC, GEN_NAME")})
+    @TableGenerator(
+            name = "IdxOwnerGen",
+            table = "IDX_OWNER_GEN",
+            pkColumnName = "GEN_NAME",
+            valueColumnName = "GEN_VAL",
+            indexes = {
+                @Index(name = "IDX_GEN_VAL", columnList = "GEN_VAL"),
+                @Index(columnList = "GEN_VAL DESC, GEN_NAME")
+            })
     private long id;
 
     @Column(name = "LABEL")
@@ -59,18 +63,19 @@ public class EntityWithTableIndices {
     private String extra;
 
     @ElementCollection
-    @CollectionTable(name = "IDX_OWNER_TAGS",
-        joinColumns = @JoinColumn(name = "OWNER_ID"),
-        indexes = {@Index(name = "IDX_TAGS_TAG", columnList = "TAG"),
-            @Index(columnList = "TAG DESC, OWNER_ID")})
+    @CollectionTable(
+            name = "IDX_OWNER_TAGS",
+            joinColumns = @JoinColumn(name = "OWNER_ID"),
+            indexes = {@Index(name = "IDX_TAGS_TAG", columnList = "TAG"), @Index(columnList = "TAG DESC, OWNER_ID")})
     @Column(name = "TAG")
     private Set<String> tags;
 
     @ManyToMany
-    @JoinTable(name = "IDX_OWNER_REL",
-        joinColumns = @JoinColumn(name = "OWNER_ID"),
-        inverseJoinColumns = @JoinColumn(name = "REL_ID"),
-        indexes = @Index(name = "IDX_REL_PAIR", columnList = "REL_ID, OWNER_ID", unique = true))
+    @JoinTable(
+            name = "IDX_OWNER_REL",
+            joinColumns = @JoinColumn(name = "OWNER_ID"),
+            inverseJoinColumns = @JoinColumn(name = "REL_ID"),
+            indexes = @Index(name = "IDX_REL_PAIR", columnList = "REL_ID, OWNER_ID", unique = true))
     private Set<EntityWithIndices> related;
 
     public long getId() {

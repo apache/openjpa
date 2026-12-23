@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class BindVariableAndExpression
-    implements Exp {
+class BindVariableAndExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final BindVariableExpression _bind;
     private final Exp _exp;
@@ -53,8 +51,7 @@ class BindVariableAndExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         // Append discriminator condition from TREAT (if any)
         if (_bind.hasTreatDiscriminator()) {
@@ -62,16 +59,17 @@ class BindVariableAndExpression
             buf.append(" AND ");
         }
         boolean or = _exp instanceof OrExpression;
-        if (or)
+        if (or) {
             buf.append("(");
+        }
         _exp.appendTo(sel, ctx, bstate.state2, buf);
-        if (or)
+        if (or) {
             buf.append(")");
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _exp.selectColumns(sel, ctx, ((BinaryOpExpState) state).state2, pks);
     }
 

@@ -24,26 +24,25 @@ import jakarta.enterprise.inject.Produces;
 
 @ApplicationScoped
 public class CDIBean {
-	
-	private static int counter = 0; 
-	
-	@Produces
-	@QualifiedCDI
-	@Dependent
-	public Integer getRandom() {
-		return new Object().hashCode();
-	}
-	
-	public void call() {
-		counter++;
-	}
-	
-	public static int getCount() {
-		return counter;
-	}
-	
-	public static void reset() {
-		counter = 0;
-	}
 
+    private static int counter = 0;
+
+    @Produces
+    @QualifiedCDI
+    @Dependent
+    public Integer getRandom() {
+        return new Object().hashCode();
+    }
+
+    public void call() {
+        counter++;
+    }
+
+    public static int getCount() {
+        return counter;
+    }
+
+    public static void reset() {
+        counter = 0;
+    }
 }

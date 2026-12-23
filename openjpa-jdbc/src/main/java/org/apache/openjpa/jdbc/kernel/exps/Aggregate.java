@@ -34,10 +34,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-class Aggregate
-    extends AbstractVal {
+class Aggregate extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final JDBCAggregateListener _listener;
     private final Val _arg;
@@ -48,8 +46,7 @@ class Aggregate
     /**
      * Constructor.
      */
-    public Aggregate(JDBCAggregateListener listener, Val arg,
-        ClassMapping candidate) {
+    public Aggregate(JDBCAggregateListener listener, Val arg, ClassMapping candidate) {
         _listener = listener;
         _arg = arg;
         _candidate = candidate;
@@ -72,17 +69,20 @@ class Aggregate
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return _listener.getType(getArgTypes());
     }
 
     private Class[] getArgTypes() {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).getTypes();
-        return new Class[]{ _arg.getType() };
+        }
+        return new Class[] {_arg.getType()};
     }
 
     @Override
@@ -92,8 +92,9 @@ class Aggregate
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        if (_arg == null)
+        if (_arg == null) {
             return ExpState.NULL;
+        }
 
         // note that we tell targets and args to extensions that are sql
         // paths to go ahead and join to their related object (if any),
@@ -105,17 +106,16 @@ class Aggregate
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
         sel.setAggregate(true);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-        if (_arg != null)
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        if (_arg != null) {
             _arg.selectColumns(sel, ctx, state, true);
+        }
     }
 
     @Override
@@ -124,10 +124,8 @@ class Aggregate
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
-        sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false,
-            getSelectAs());
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
+        sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     private SQLBuffer newSQLBuffer(Select sel, ExpContext ctx, ExpState state) {
@@ -138,17 +136,15 @@ class Aggregate
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT,
-            null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
-        if (_arg != null)
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
+        if (_arg != null) {
             _arg.calculateValue(sel, ctx, state, null, null);
+        }
     }
 
     @Override
@@ -157,28 +153,27 @@ class Aggregate
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
-        _listener.appendTo(sql, getArgs(sel, ctx, state), _candidate,
-            ctx.store);
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
+        _listener.appendTo(sql, getArgs(sel, ctx, state), _candidate, ctx.store);
         sel.append(sql, state.joins);
     }
 
     private FilterValue[] getArgs(Select sel, ExpContext ctx, ExpState state) {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).newFilterValues(sel, ctx, state);
-        return new FilterValue[]{
-            new FilterValueImpl(sel, ctx, state, _arg)
-        };
+        }
+        return new FilterValue[] {new FilterValueImpl(sel, ctx, state, _arg)};
     }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter(this);
-        if (_arg != null)
+        if (_arg != null) {
             _arg.acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }

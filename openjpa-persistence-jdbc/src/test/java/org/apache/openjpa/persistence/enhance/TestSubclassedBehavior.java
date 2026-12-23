@@ -33,6 +33,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+
 import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
 import org.apache.openjpa.meta.AccessCode;
@@ -42,16 +45,13 @@ import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
-import org.apache.openjpa.persistence.enhance.common.apps.
-        BackingFieldNameMismatchInstance;
+import org.apache.openjpa.persistence.enhance.common.apps.BackingFieldNameMismatchInstance;
 import org.apache.openjpa.persistence.enhance.common.apps.BaseEntity;
 import org.apache.openjpa.persistence.enhance.common.apps.BasicSubclassInstance;
 import org.apache.openjpa.persistence.enhance.common.apps.DerivedEntity;
 import org.apache.openjpa.persistence.enhance.common.apps.Entity1;
-import org.apache.openjpa.persistence.enhance.common.apps.
-        ManagedInverseTestInstance;
-import org.apache.openjpa.persistence.enhance.common.apps.
-        ManagedInverseTestInstance2;
+import org.apache.openjpa.persistence.enhance.common.apps.ManagedInverseTestInstance;
+import org.apache.openjpa.persistence.enhance.common.apps.ManagedInverseTestInstance2;
 import org.apache.openjpa.persistence.enhance.common.apps.SubclassTestInstance;
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.ImplHelper;
@@ -59,15 +59,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.opentest4j.AssertionFailedError;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-
 public class TestSubclassedBehavior extends AbstractTestCase {
 
     public TestSubclassedBehavior() {
         super("enhancecactusapp");
     }
-
 
     @BeforeEach
     void setUp() {
@@ -80,11 +76,9 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void inheritance() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         DerivedEntity de = (DerivedEntity) newInstance(pm, DerivedEntity.class);
-        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance(pm,
-            BasicSubclassInstance.class);
+        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class);
         basic.setStringField("basic one-to-one");
         de.setOneToOne(basic);
         Object oid = persistenceOperations(pm, de, false);
@@ -102,11 +96,9 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         Broker b = JPAFacadeHelper.toBroker(pm);
         OpenJPAStateManager sm = b.getStateManager(de);
         // we use getLoaded() here because isLoaded() always returns true.
-        assertFalse(sm.getLoaded().get(
-            sm.getMetaData().getField("oneToOne").getIndex()));
+        assertFalse(sm.getLoaded().get(sm.getMetaData().getField("oneToOne").getIndex()));
         assertEquals("basic one-to-one", de.getOneToOne().getStringField());
-        assertTrue(sm.getLoaded().get(sm.getMetaData()
-            .getField("oneToOne").getIndex()));
+        assertTrue(sm.getLoaded().get(sm.getMetaData().getField("oneToOne").getIndex()));
 
         startTx(pm);
         pm.remove(de);
@@ -115,21 +107,17 @@ public class TestSubclassedBehavior extends AbstractTestCase {
     }
 
     @Test
-    void basicSubclassPersistenceOperations()
-        throws Exception {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        BasicSubclassInstance o = (BasicSubclassInstance) newInstance(pm,
-            BasicSubclassInstance.class);
+    void basicSubclassPersistenceOperations() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        BasicSubclassInstance o = (BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class);
         persistenceOperations(pm, o, true);
     }
 
     @Test
     void backingFieldNameMismatch() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        BackingFieldNameMismatchInstance o = (BackingFieldNameMismatchInstance)
-            newInstance(pm, BackingFieldNameMismatchInstance.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        BackingFieldNameMismatchInstance o =
+                (BackingFieldNameMismatchInstance) newInstance(pm, BackingFieldNameMismatchInstance.class);
         persistenceOperations(pm, o, true);
     }
 
@@ -141,8 +129,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         return ((OpenJPAEntityManager) em).createInstance(cls);
     }
 
-    private Object persistenceOperations(OpenJPAEntityManager pm,
-        SubclassTestInstance o, boolean delete) {
+    private Object persistenceOperations(OpenJPAEntityManager pm, SubclassTestInstance o, boolean delete) {
         startTx(pm);
         pm.persist(o);
         o.setStringField("new persistent instance");
@@ -178,8 +165,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         deleteAll(BaseEntity.class);
         deleteAll(BasicSubclassInstance.class);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         BaseEntity be = (BaseEntity) newInstance(pm, BaseEntity.class);
@@ -192,23 +178,19 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
         DerivedEntity de = (DerivedEntity) newInstance(pm, DerivedEntity.class);
         de.setShortField((short) 2);
-        de.setOneToOne((BasicSubclassInstance) newInstance(pm,
-            BasicSubclassInstance.class));
+        de.setOneToOne((BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class));
         pm.persist(de);
 
         de = (DerivedEntity) newInstance(pm, DerivedEntity.class);
         de.setShortField((short) 3);
-        de.setOneToOne((BasicSubclassInstance) newInstance(pm,
-            BasicSubclassInstance.class));
+        de.setOneToOne((BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class));
         pm.persist(de);
 
         endTx(pm);
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        OpenJPAQuery q =
-            pm.createQuery("SELECT a FROM BaseEntity a "
-                + "ORDER BY a.shortField ASC");
+        OpenJPAQuery q = pm.createQuery("SELECT a FROM BaseEntity a " + "ORDER BY a.shortField ASC");
         List l = (List) q.getResultList();
         assertEquals(4, l.size());
         assertEquals(0, ((BaseEntity) l.get(0)).getShortField());
@@ -222,8 +204,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void enhancedClassChangesOutsideTxWithoutNTW() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         deleteAll(Entity1.class);
         endTx(pm);
@@ -249,10 +230,8 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void subclassChangesOutsideTxWithoutNTW() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance(pm,
-            BasicSubclassInstance.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class);
         basic.setStringField("foo");
         startTx(pm);
         pm.persist(basic);
@@ -261,8 +240,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        basic =
-            (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
+        basic = (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
 
         try {
             basic.setStringField("hello");
@@ -277,14 +255,12 @@ public class TestSubclassedBehavior extends AbstractTestCase {
     @Test
     void basicPMUses() {
         // retain so we don't reload in the reads after the tx commit
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(pm);
         startTx(pm);
 
         // register a new instance with the PM
-        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance
-            (pm, BasicSubclassInstance.class);
+        BasicSubclassInstance basic = (BasicSubclassInstance) newInstance(pm, BasicSubclassInstance.class);
         assertTrue(ImplHelper.isManageable(basic));
         basic.setStringField("foo");
         pm.persist(basic);
@@ -322,8 +298,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        basic =
-            (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
+        basic = (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
         assertEquals("bar", basic.getStringField());
 
         startTx(pm);
@@ -335,8 +310,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void getObjectId() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         BasicSubclassInstance basic = new BasicSubclassInstance();
         basic.setStringField("foo");
         startTx(pm);
@@ -371,8 +345,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void changesOutsideTxWithNTW() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         BasicSubclassInstance basic = new BasicSubclassInstance();
         basic.setStringField("foo");
         startTx(pm);
@@ -382,16 +355,14 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         endEm(pm);
 
         pm = getNTWPM();
-        basic =
-            (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
+        basic = (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
         basic.setStringField("hello");
         startTx(pm);
         endTx(pm);
         endEm(pm);
 
         pm = (OpenJPAEntityManager) currentEntityManager();
-        basic =
-            (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
+        basic = (BasicSubclassInstance) pm.find(BasicSubclassInstance.class, oid);
         try {
             assertEquals("hello", basic.getStringField());
         } catch (AssertionFailedError afe) {
@@ -401,8 +372,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void changesOutsideTxWithoutNTW() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         BasicSubclassInstance basic = new BasicSubclassInstance();
         basic.setStringField("foo");
         startTx(pm);
@@ -424,8 +394,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     private OpenJPAEntityManager getNTWPM() {
         EntityManagerFactory pmf = getEmf();
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) pmf.createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) pmf.createEntityManager();
         em.setNontransactionalWrite(true);
         return em;
     }
@@ -434,8 +403,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
     void versionIncrementAndIdField() {
         // make sure that version increments happen correctly, and are
         // visible in the user-visible instance.
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         BasicSubclassInstance basic = new BasicSubclassInstance();
         basic.setStringField("foo");
         startTx(pm);
@@ -456,8 +424,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
     @Test
     void jpaBasics() {
         EntityManager em = currentEntityManager();
-        BasicSubclassInstance basic = (BasicSubclassInstance) createInstance(
-            em, BasicSubclassInstance.class);
+        BasicSubclassInstance basic = (BasicSubclassInstance) createInstance(em, BasicSubclassInstance.class);
         basic.setStringField("hello");
         startTx(em);
         em.persist(basic);
@@ -469,12 +436,11 @@ public class TestSubclassedBehavior extends AbstractTestCase {
     void singleValuedInverseManagement() {
         Map map = new HashMap();
         map.put("openjpa.InverseManager", "true");
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)
-            getEmf(map).createEntityManager();
-        ManagedInverseTestInstance managed = (ManagedInverseTestInstance)
-            newInstance(pm, ManagedInverseTestInstance.class);
-        ManagedInverseTestInstance2 managed2 = (ManagedInverseTestInstance2)
-            newInstance(pm, ManagedInverseTestInstance2.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) getEmf(map).createEntityManager();
+        ManagedInverseTestInstance managed =
+                (ManagedInverseTestInstance) newInstance(pm, ManagedInverseTestInstance.class);
+        ManagedInverseTestInstance2 managed2 =
+                (ManagedInverseTestInstance2) newInstance(pm, ManagedInverseTestInstance2.class);
         managed.setStringField("managed");
         managed2.setStringField("managed2");
         managed.setManaged2(managed2);
@@ -488,8 +454,7 @@ public class TestSubclassedBehavior extends AbstractTestCase {
 
     @Test
     void backingFieldConfigurationWithTwoFactories() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         // this causes DerivedEntity.class to get loaded into PCRegistry
         newInstance(pm, DerivedEntity.class);
         Map map = new HashMap();
@@ -501,25 +466,19 @@ public class TestSubclassedBehavior extends AbstractTestCase {
         // defaults being loaded from the PCRegistry instead of via reflection.
         // Make sure that things still work as expected from the
         // registry-parsing code.
-        ClassMetaData meta = getConfiguration()
-            .getMetaDataRepositoryInstance().
-            getMetaData(DerivedEntity.class, null, false);
-        assertTrue(AccessCode.isProperty(meta.getAccessType()),
-        		"meta's access should be ACCESS_PROPERTY");
+        ClassMetaData meta =
+                getConfiguration().getMetaDataRepositoryInstance().getMetaData(DerivedEntity.class, null, false);
+        assertTrue(AccessCode.isProperty(meta.getAccessType()), "meta's access should be ACCESS_PROPERTY");
         FieldMetaData[] fmds = meta.getFields();
         for (FieldMetaData fmd : fmds) {
             assertEquals(Method.class, fmd.getBackingMember().getClass());
 
             // make sure that the fields are defined in the right part of the
             // hierarchy
-            if (fmd.getName().equals("intField") ||
-                    fmd.getName().equals("oneToOne")) {
-                assertEquals(DerivedEntity.class,
-                        fmd.getDefiningMetaData().getDescribedType());
-            }
-            else {
-                assertEquals(BaseEntity.class,
-                        fmd.getDefiningMetaData().getDescribedType());
+            if (fmd.getName().equals("intField") || fmd.getName().equals("oneToOne")) {
+                assertEquals(DerivedEntity.class, fmd.getDefiningMetaData().getDescribedType());
+            } else {
+                assertEquals(BaseEntity.class, fmd.getDefiningMetaData().getDescribedType());
             }
         }
     }

@@ -38,11 +38,12 @@ public class Task {
     @Version
     private int version;
 
-    @OneToMany(mappedBy = "task", cascade = { CascadeType.MERGE,
-        CascadeType.PERSIST })
+    @OneToMany(
+            mappedBy = "task",
+            cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<Story> stories;
 
-    @ManyToOne(cascade = { CascadeType.MERGE, CascadeType.PERSIST })
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Employee employee;
 
     public int getId() {

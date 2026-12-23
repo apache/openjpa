@@ -41,19 +41,17 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @author Marc Prud'hommeaux
  */
-public class PersistenceExceptions
-    extends Exceptions {
+public class PersistenceExceptions extends Exceptions {
 
-    public static final RuntimeExceptionTranslator TRANSLATOR =
-        new RuntimeExceptionTranslator() {
-            
-            private static final long serialVersionUID = 1L;
+    public static final RuntimeExceptionTranslator TRANSLATOR = new RuntimeExceptionTranslator() {
 
-            @Override
-            public RuntimeException translate(RuntimeException re) {
-                return PersistenceExceptions.toPersistenceException(re);
-            }
-        };
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public RuntimeException translate(RuntimeException re) {
+            return PersistenceExceptions.toPersistenceException(re);
+        }
+    };
 
     /**
      * Returns a {@link RuntimeExceptionTranslator} that will perform
@@ -62,10 +60,9 @@ public class PersistenceExceptions
      * and {@link NonUniqueResultException} in accordance with
      * section 3.7 of the EJB 3.0 specification.
      */
-    public static RuntimeExceptionTranslator getRollbackTranslator(
-        final OpenJPAEntityManager em) {
+    public static RuntimeExceptionTranslator getRollbackTranslator(final OpenJPAEntityManager em) {
         return new RuntimeExceptionTranslator() {
-            
+
             private static final long serialVersionUID = 1L;
             private boolean throwing = false;
 
@@ -73,14 +70,15 @@ public class PersistenceExceptions
             public RuntimeException translate(RuntimeException re) {
                 RuntimeException ex = toPersistenceException(re);
                 if (!(ex instanceof NonUniqueResultException)
-                    && !(ex instanceof NoResultException)
-                    && !(ex instanceof LockTimeoutException)
-                    && !(ex instanceof QueryTimeoutException)
-                    && !throwing) {
+                        && !(ex instanceof NoResultException)
+                        && !(ex instanceof LockTimeoutException)
+                        && !(ex instanceof QueryTimeoutException)
+                        && !throwing) {
                     try {
                         throwing = true;
-                        if (em.isOpen() && ((EntityManagerImpl) em).isActive())
+                        if (em.isOpen() && ((EntityManagerImpl) em).isActive()) {
                             ((EntityManagerImpl) em).setRollbackOnly(ex);
+                        }
                     } finally {
                         // handle re-entrancy
                         throwing = false;
@@ -105,17 +103,20 @@ public class PersistenceExceptions
      * @param checked whether to translate checked exceptions
      */
     private static Throwable translateException(Throwable t, boolean checked) {
-        if (isPersistenceException(t))
+        if (isPersistenceException(t)) {
             return t;
+        }
 
         // immediately throw errors
-        if (t instanceof Error)
+        if (t instanceof Error) {
             throw (Error) t;
+        }
 
         OpenJPAException ke;
         if (!(t instanceof OpenJPAException)) {
-            if (!checked || t instanceof RuntimeException)
+            if (!checked || t instanceof RuntimeException) {
                 return t;
+            }
             ke = new org.apache.openjpa.util.GeneralException(t.getMessage());
             ke.setStackTrace(t.getStackTrace());
             return ke;
@@ -123,20 +124,22 @@ public class PersistenceExceptions
 
         // if only nested exception is a persistence one, return it directly
         ke = (OpenJPAException) t;
-        if (ke.getNestedThrowables().length == 1
-            && isPersistenceException(ke.getCause()))
+        if (ke.getNestedThrowables().length == 1 && isPersistenceException(ke.getCause())) {
             return ke.getCause();
+        }
 
         // RuntimeExceptions thrown from callbacks should be thrown directly
         if (ke.getType() == ExceptionInfo.USER
-            && ke.getSubtype() == UserException.CALLBACK
-            && ke.getNestedThrowables().length == 1) {
+                && ke.getSubtype() == UserException.CALLBACK
+                && ke.getNestedThrowables().length == 1) {
             Throwable e = ke.getCause();
-            if (e instanceof InvocationTargetException)
+            if (e instanceof InvocationTargetException) {
                 e = e.getCause();
+            }
 
-            if (e instanceof RuntimeException)
+            if (e instanceof RuntimeException) {
                 return e;
+            }
         }
 
         // perform intelligent translation of openjpa exceptions
@@ -158,17 +161,17 @@ public class PersistenceExceptions
     private static Throwable translateStoreException(OpenJPAException ke) {
         Exception e;
         int subtype = ke.getSubtype();
-        String msg  = ke.getMessage();
+        String msg = ke.getMessage();
         Throwable[] nested = getNestedThrowables(ke);
         Object failed = getFailedObject(ke);
         boolean fatal = ke.isFatal();
-        Throwable cause = (ke.getNestedThrowables() != null
-                        && ke.getNestedThrowables().length == 1)
-                         ? ke.getNestedThrowables()[0] : null;
+        Throwable cause = (ke.getNestedThrowables() != null && ke.getNestedThrowables().length == 1)
+                ? ke.getNestedThrowables()[0]
+                : null;
         if (subtype == StoreException.OBJECT_NOT_FOUND || cause instanceof ObjectNotFoundException) {
-                e = new org.apache.openjpa.persistence.EntityNotFoundException(msg, nested, failed, fatal);
-        } else if (subtype == StoreException.OPTIMISTIC	|| cause instanceof OptimisticException) {
-            	e = new org.apache.openjpa.persistence.OptimisticLockException(msg, nested, failed, fatal);
+            e = new org.apache.openjpa.persistence.EntityNotFoundException(msg, nested, failed, fatal);
+        } else if (subtype == StoreException.OPTIMISTIC || cause instanceof OptimisticException) {
+            e = new org.apache.openjpa.persistence.OptimisticLockException(msg, nested, failed, fatal);
         } else if (subtype == StoreException.LOCK || cause instanceof LockException) {
             LockException lockEx = (LockException) (ke instanceof LockException ? ke : cause);
             if (lockEx != null && lockEx.getLockLevel() >= MixedLockLevels.LOCK_PESSIMISTIC_READ) {
@@ -181,7 +184,7 @@ public class PersistenceExceptions
                 e = new org.apache.openjpa.persistence.OptimisticLockException(msg, nested, failed, fatal);
             }
         } else if (subtype == StoreException.OBJECT_EXISTS || cause instanceof ObjectExistsException) {
-                e = new org.apache.openjpa.persistence.EntityExistsException(msg, nested, failed, fatal);
+            e = new org.apache.openjpa.persistence.EntityExistsException(msg, nested, failed, fatal);
         } else if (subtype == StoreException.QUERY || cause instanceof QueryException) {
             QueryException queryEx = (QueryException) (ke instanceof QueryException ? ke : cause);
             if (!queryEx.isFatal()) {
@@ -209,28 +212,23 @@ public class PersistenceExceptions
         Exception e;
         switch (ke.getSubtype()) {
             case UserException.NO_TRANSACTION:
-                e = new
-                    org.apache.openjpa.persistence.TransactionRequiredException
-                        (ke.getMessage(), getNestedThrowables(ke),
-                            getFailedObject(ke), ke.isFatal());
+                e = new org.apache.openjpa.persistence.TransactionRequiredException(
+                        ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
                 break;
             case UserException.NO_RESULT:
-                e = new org.apache.openjpa.persistence.NoResultException
-                    (ke.getMessage(), getNestedThrowables(ke),
-                        getFailedObject(ke), ke.isFatal());
+                e = new org.apache.openjpa.persistence.NoResultException(
+                        ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
                 break;
             case UserException.NON_UNIQUE_RESULT:
-                e = new org.apache.openjpa.persistence.NonUniqueResultException
-                    (ke.getMessage(), getNestedThrowables(ke),
-                        getFailedObject(ke), ke.isFatal());
+                e = new org.apache.openjpa.persistence.NonUniqueResultException(
+                        ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
                 break;
             case UserException.INVALID_STATE:
-                e = new org.apache.openjpa.persistence.InvalidStateException
-                    (ke.getMessage(), getNestedThrowables(ke),
-                        getFailedObject(ke), ke.isFatal());
+                e = new org.apache.openjpa.persistence.InvalidStateException(
+                        ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
                 break;
             default:
-            	e = translateCause(ke);
+                e = translateCause(ke);
         }
         e.setStackTrace(ke.getStackTrace());
         return e;
@@ -243,8 +241,9 @@ public class PersistenceExceptions
      */
     private static Exception translateWrappedException(OpenJPAException ke) {
         Throwable t = ke.getCause();
-        if (t instanceof Exception)
-        	return (Exception)t;
+        if (t instanceof Exception) {
+            return (Exception) t;
+        }
         return translateCause(ke);
     }
 
@@ -261,37 +260,32 @@ public class PersistenceExceptions
      * In either case, preserve all the details.
      */
     private static Exception translateCause(OpenJPAException ke) {
-    	Throwable cause = ke.getCause();
-    	if (cause instanceof ObjectNotFoundException) {
-    		return new EntityNotFoundException(
-    		        ke.getMessage(), getNestedThrowables(ke),
-            	    getFailedObject(ke), ke.isFatal());
-    	} else if (cause instanceof ObjectExistsException) {
-    		return new EntityExistsException(
-    		        ke.getMessage(), getNestedThrowables(ke),
-            	    getFailedObject(ke), ke.isFatal());
-    	} else if (cause instanceof NoTransactionException) {
-    		return new TransactionRequiredException(
-        		    ke.getMessage(), getNestedThrowables(ke),
-                	getFailedObject(ke), ke.isFatal());
-    	} else if (cause instanceof OptimisticException) {
-    		return new OptimisticLockException(
-        		    ke.getMessage(), getNestedThrowables(ke),
-                	getFailedObject(ke), ke.isFatal());
-    	} else {
-    		return new org.apache.openjpa.persistence.ArgumentException(
-        		ke.getMessage(), getNestedThrowables(ke),
-        		getFailedObject(ke), ke.isFatal());
-    	}
+        Throwable cause = ke.getCause();
+        if (cause instanceof ObjectNotFoundException) {
+            return new EntityNotFoundException(
+                    ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
+        } else if (cause instanceof ObjectExistsException) {
+            return new EntityExistsException(
+                    ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
+        } else if (cause instanceof NoTransactionException) {
+            return new TransactionRequiredException(
+                    ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
+        } else if (cause instanceof OptimisticException) {
+            return new OptimisticLockException(
+                    ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
+        } else {
+            return new org.apache.openjpa.persistence.ArgumentException(
+                    ke.getMessage(), getNestedThrowables(ke),
+                    getFailedObject(ke), ke.isFatal());
+        }
     }
 
     /**
      * Translate the given general exception.
      */
     private static Throwable translateGeneralException(OpenJPAException ke) {
-        Exception e = new org.apache.openjpa.persistence.PersistenceException
-            (ke.getMessage(), getNestedThrowables(ke),
-                getFailedObject(ke), ke.isFatal());
+        Exception e = new org.apache.openjpa.persistence.PersistenceException(
+                ke.getMessage(), getNestedThrowables(ke), getFailedObject(ke), ke.isFatal());
         e.setStackTrace(ke.getStackTrace());
         return e;
     }
@@ -300,8 +294,7 @@ public class PersistenceExceptions
      * Return true if the given exception is a persistence exception.
      */
     private static boolean isPersistenceException(Throwable t) {
-        return t.getClass().getName()
-            .startsWith("org.apache.openjpa.persistence.");
+        return t.getClass().getName().startsWith("org.apache.openjpa.persistence.");
     }
 
     /**
@@ -310,12 +303,14 @@ public class PersistenceExceptions
      */
     private static Throwable[] getNestedThrowables(OpenJPAException ke) {
         Throwable[] nested = ke.getNestedThrowables();
-        if (nested.length == 0)
+        if (nested.length == 0) {
             return nested;
+        }
 
         Throwable[] trans = new Throwable[nested.length];
-        for (int i = 0; i < nested.length; i++)
+        for (int i = 0; i < nested.length; i++) {
             trans[i] = translateException(nested[i], false);
+        }
         return trans;
     }
 
@@ -325,10 +320,12 @@ public class PersistenceExceptions
      */
     private static Object getFailedObject(OpenJPAException ke) {
         Object o = ke.getFailedObject();
-        if (o == null)
+        if (o == null) {
             return null;
-        if (o instanceof Broker)
+        }
+        if (o instanceof Broker) {
             return JPAFacadeHelper.toEntityManager((Broker) o);
+        }
         return JPAFacadeHelper.fromOpenJPAObjectId(o);
     }
 
@@ -337,8 +334,9 @@ public class PersistenceExceptions
      * array in a safe way.
      */
     static Throwable getCause(Throwable[] nested) {
-        if (nested == null || nested.length == 0)
+        if (nested == null || nested.length == 0) {
             return null;
-		return nested[0];
-	}
+        }
+        return nested[0];
+    }
 }

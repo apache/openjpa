@@ -35,55 +35,54 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="MAG_DOMAIN")
+@Table(name = "MAG_DOMAIN")
 public class Magazine {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToOne
-	private Publisher publisher;
+    @OneToOne
+    private Publisher publisher;
 
-	private Date datePublished;
+    private Date datePublished;
 
-	private Timestamp tsPublished;
+    private Timestamp tsPublished;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public Publisher getPublisher() {
-		return publisher;
-	}
+    public Publisher getPublisher() {
+        return publisher;
+    }
 
-	public void setPublisher(Publisher publisher) {
-		this.publisher = publisher;
-	}
+    public void setPublisher(Publisher publisher) {
+        this.publisher = publisher;
+    }
 
-	public Date getDatePublished() {
-		return datePublished;
-	}
+    public Date getDatePublished() {
+        return datePublished;
+    }
 
-	public void setDatePublished(Date datePublished) {
-		this.datePublished = datePublished;
-	}
+    public void setDatePublished(Date datePublished) {
+        this.datePublished = datePublished;
+    }
 
-	public Date getTsPublished() {
-		return tsPublished;
-	}
+    public Date getTsPublished() {
+        return tsPublished;
+    }
 
-	public void setTsPublished(Timestamp tsPublished) {
-		this.tsPublished = tsPublished;
-	}
-
+    public void setTsPublished(Timestamp tsPublished) {
+        this.tsPublished = tsPublished;
+    }
 }

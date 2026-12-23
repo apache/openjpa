@@ -30,8 +30,10 @@ import jakarta.persistence.Table;
  */
 @Entity(name = InheritedIdSeqGenEntity.ENTITY)
 @Table(name = "OJPA3149_INH_ENT")
-@SequenceGenerator(sequenceName = "OJPA3149_INH_SEQ", initialValue = InheritedIdSeqGenEntity.INITIAL,
-    allocationSize = 1)
+@SequenceGenerator(
+        sequenceName = "OJPA3149_INH_SEQ",
+        initialValue = InheritedIdSeqGenEntity.INITIAL,
+        allocationSize = 1)
 public class InheritedIdSeqGenEntity extends GeneratedIdBase {
 
     public static final String ENTITY = "OJPA3149InhEnt";

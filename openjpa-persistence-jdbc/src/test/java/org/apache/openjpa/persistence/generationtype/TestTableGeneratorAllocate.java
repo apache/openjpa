@@ -62,7 +62,7 @@ class TestTableGeneratorAllocate extends SingleEMFTestCase {
         }
 
         try (OpenJPAEntityManagerFactorySPI emf2 = createEMF(Dog.class, FRESH_EMF);
-             OpenJPAEntityManager em2 = emf2.createEntityManager()) {
+                OpenJPAEntityManager em2 = emf2.createEntityManager()) {
             Generator gen = em2.getIdGenerator(Dog.class);
             gen.allocate(100);
             for (int i = 0; i < 30; i++) {
@@ -80,8 +80,8 @@ class TestTableGeneratorAllocate extends SingleEMFTestCase {
     @Test
     void allocateAfterNextDoesNotReuseValuesOfOtherFactory() {
         try (OpenJPAEntityManagerFactorySPI emf2 = createEMF(Dog.class, FRESH_EMF);
-             OpenJPAEntityManager em1 = emf.createEntityManager();
-             OpenJPAEntityManager em2 = emf2.createEntityManager()) {
+                OpenJPAEntityManager em1 = emf.createEntityManager();
+                OpenJPAEntityManager em2 = emf2.createEntityManager()) {
             Set<Long> used = new HashSet<>();
             Generator gen1 = em1.getIdGenerator(Dog.class);
             Generator gen2 = em2.getIdGenerator(Dog.class);

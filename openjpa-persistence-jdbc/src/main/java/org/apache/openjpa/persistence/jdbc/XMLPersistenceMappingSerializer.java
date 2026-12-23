@@ -69,8 +69,7 @@ import org.xml.sax.SAXException;
  * @since 0.4.0
  * @author Steve Kim
  */
-public class XMLPersistenceMappingSerializer
-    extends XMLPersistenceMetaDataSerializer {
+public class XMLPersistenceMappingSerializer extends XMLPersistenceMetaDataSerializer {
 
     private static final int TYPE_RESULTMAP = TYPE_QUERY + 1;
 
@@ -115,8 +114,9 @@ public class XMLPersistenceMappingSerializer
      * Adds the given result set mapping to local cache.
      */
     public void addQueryResultMapping(QueryResultMapping meta) {
-        if (_results == null)
+        if (_results == null) {
             _results = new ArrayList<>();
+        }
         _results.add(meta);
     }
 
@@ -130,39 +130,41 @@ public class XMLPersistenceMappingSerializer
     @Override
     public void addAll(MetaDataRepository repos) {
         super.addAll(repos);
-        for (QueryResultMapping res : ((MappingRepository) repos).getQueryResultMappings())
+        for (QueryResultMapping res : ((MappingRepository) repos).getQueryResultMappings()) {
             addQueryResultMapping(res);
+        }
     }
 
     @Override
     public boolean removeAll(MetaDataRepository repos) {
         boolean removed = super.removeAll(repos);
-        for (QueryResultMapping res : ((MappingRepository) repos).getQueryResultMappings())
+        for (QueryResultMapping res : ((MappingRepository) repos).getQueryResultMappings()) {
             removed |= removeQueryResultMapping(res);
+        }
         return removed;
     }
 
     @Override
     public void clear() {
         super.clear();
-        if (_results != null)
+        if (_results != null) {
             _results.clear();
+        }
     }
 
-    protected void addCommments(Object obj)
-        throws SAXException {
+    protected void addCommments(Object obj) throws SAXException {
         if (isMappingMode() && !isMetaDataMode()) {
-            if (obj instanceof ClassMapping)
+            if (obj instanceof ClassMapping) {
                 obj = ((ClassMapping) obj).getMappingInfo();
-            else if (obj instanceof FieldMapping)
+            } else if (obj instanceof FieldMapping) {
                 obj = ((FieldMapping) obj).getMappingInfo();
+            }
         }
         super.addComments(obj);
     }
 
     @Override
-    protected void serializeClass(ClassMetaData meta, boolean access)
-        throws SAXException {
+    protected void serializeClass(ClassMetaData meta, boolean access) throws SAXException {
         if (_sync && isMappingMode() && meta instanceof ClassMapping) {
             // sync if resolved and mapped
             ClassMapping cls = (ClassMapping) meta;
@@ -171,44 +173,48 @@ public class XMLPersistenceMappingSerializer
                 cls.getDiscriminator().syncMappingInfo();
                 cls.getVersion().syncMappingInfo();
                 FieldMapping[] fields;
-                if (cls.getEmbeddingMetaData() == null)
+                if (cls.getEmbeddingMetaData() == null) {
                     fields = cls.getDefinedFieldMappings();
-                else
+                } else {
                     fields = cls.getFieldMappings();
-                for (FieldMapping f : fields)
+                }
+                for (FieldMapping f : fields) {
                     f.syncMappingInfo();
+                }
             }
         }
         super.serializeClass(meta, access);
     }
 
     @Override
-    protected void serializeClassMappingContent(ClassMetaData mapping)
-        throws SAXException {
+    protected void serializeClassMappingContent(ClassMetaData mapping) throws SAXException {
         ClassMapping cls = (ClassMapping) mapping;
         ClassMappingInfo info = cls.getMappingInfo();
-        serializeTable(info.getTableName(), "table", ClassUtil.getClassName(mapping.getDescribedType()), null,
-            info.getUniques(info.getTableName()));
-        for (String second : info.getSecondaryTableNames())
-            serializeTable(second, "secondary-table", null, info,
-                    info.getUniques(second));
+        serializeTable(
+                info.getTableName(),
+                "table",
+                ClassUtil.getClassName(mapping.getDescribedType()),
+                null,
+                info.getUniques(info.getTableName()));
+        for (String second : info.getSecondaryTableNames()) {
+            serializeTable(second, "secondary-table", null, info, info.getUniques(second));
+        }
         serializeColumns(info, ColType.PK_JOIN, null);
     }
 
     @Override
-    protected void serializeInheritanceContent(ClassMetaData mapping)
-        throws SAXException {
+    protected void serializeInheritanceContent(ClassMetaData mapping) throws SAXException {
         ClassMapping cls = (ClassMapping) mapping;
         ClassMappingInfo info = cls.getMappingInfo();
-        DiscriminatorMappingInfo dinfo = cls.getDiscriminator()
-            .getMappingInfo();
+        DiscriminatorMappingInfo dinfo = cls.getDiscriminator().getMappingInfo();
         String strat = info.getHierarchyStrategy();
-        if (FlatClassStrategy.ALIAS.equals(strat))
+        if (FlatClassStrategy.ALIAS.equals(strat)) {
             addAttribute("strategy", "SINGLE_TABLE");
-        else if (VerticalClassStrategy.ALIAS.equals(strat))
+        } else if (VerticalClassStrategy.ALIAS.equals(strat)) {
             addAttribute("strategy", "JOINED");
-        else if (FullClassStrategy.ALIAS.equals(strat))
+        } else if (FullClassStrategy.ALIAS.equals(strat)) {
             addAttribute("strategy", "TABLE_PER_CLASS");
+        }
         if (strat != null) {
             startElement("inheritance");
             endElement("inheritance");
@@ -225,31 +231,29 @@ public class XMLPersistenceMappingSerializer
      * Serialize table optionally listing primary-key-joins stored
      * in the given {@link ClassMappingInfo}.
      */
-    private void serializeTable(String table, String elementName,
-        String defaultName, ClassMappingInfo secondaryInfo, Unique[] uniques)
-        throws SAXException {
+    private void serializeTable(
+            String table, String elementName, String defaultName, ClassMappingInfo secondaryInfo, Unique[] uniques)
+            throws SAXException {
         List<Column> cols = null;
-        if (secondaryInfo != null)
-            cols = (List<Column>) secondaryInfo.getSecondaryTableJoinColumns
-                (table);
+        if (secondaryInfo != null) {
+            cols = (List<Column>) secondaryInfo.getSecondaryTableJoinColumns(table);
+        }
 
-        boolean print = (cols != null && cols.size() > 0) ||
-            (uniques != null && uniques.length > 0);
-        if (table != null
-            && (defaultName == null || !defaultName.equals(table))) {
+        boolean print = (cols != null && cols.size() > 0) || (uniques != null && uniques.length > 0);
+        if (table != null && (defaultName == null || !defaultName.equals(table))) {
             print = true;
             int index = table.indexOf('.');
-            if (index < 0)
+            if (index < 0) {
                 addAttribute("name", table);
-            else {
+            } else {
                 Map<String, ClassMetaData> classMetaData = getClassMetaData();
                 Object[] keySet = null;
-                if(classMetaData != null)
-                {
+                if (classMetaData != null) {
                     keySet = classMetaData.keySet().toArray();
                 }
-                if((keySet != null) && (keySet.length > 0) && classMetaData.get(keySet[0]).getUseSchemaElement())
-                {
+                if ((keySet != null)
+                        && (keySet.length > 0)
+                        && classMetaData.get(keySet[0]).getUseSchemaElement()) {
                     addAttribute("schema", table.substring(0, index));
                 }
                 addAttribute("name", table.substring(index + 1));
@@ -258,69 +262,77 @@ public class XMLPersistenceMappingSerializer
         if (print) {
             startElement(elementName);
             if (cols != null) {
-                for (Column col : cols)
+                for (Column col : cols) {
                     serializeColumn(col, ColType.PK_JOIN, null, false);
+                }
             }
-            if (uniques != null)
-                for (Unique unique: uniques)
+            if (uniques != null) {
+                for (Unique unique : uniques) {
                     serializeUniqueConstraint(unique);
+                }
+            }
             endElement(elementName);
         }
     }
 
     @Override
-    protected boolean serializeAttributeOverride(FieldMetaData fmd,
-        FieldMetaData orig) {
-        if (orig == null || fmd == orig)
+    protected boolean serializeAttributeOverride(FieldMetaData fmd, FieldMetaData orig) {
+        if (orig == null || fmd == orig) {
             return false;
+        }
 
         FieldMapping field = (FieldMapping) fmd;
         FieldMapping field2 = (FieldMapping) orig;
         if (field.getMappingInfo().hasSchemaComponents()
-            || field2.getMappingInfo().hasSchemaComponents())
+                || field2.getMappingInfo().hasSchemaComponents()) {
             return true;
+        }
 
         ValueMappingInfo info = field.getValueInfo();
         List<Column> cols = (List<Column>) info.getColumns();
-        if (cols == null || cols.size() == 0)
+        if (cols == null || cols.size() == 0) {
             return false;
+        }
         ValueMappingInfo info2 = field2.getValueInfo();
         List<Column> cols2 = (List<Column>) info2.getColumns();
-        if (cols2 == null || cols2.size() != cols.size())
+        if (cols2 == null || cols2.size() != cols.size()) {
             return true;
-        if (cols.size() != 1)
+        }
+        if (cols.size() != 1) {
             return true;
+        }
 
         Column col;
         Column col2;
         for (int i = 0; i < cols.size(); i++) {
             col = cols.get(i);
             col2 = cols2.get(i);
-            if (!Objects.equals(col.getName(), col2.getName()))
+            if (!Objects.equals(col.getName(), col2.getName())) {
                 return true;
-            if (!Objects.equals(col.getTypeName(), col2.getTypeName()))
+            }
+            if (!Objects.equals(col.getTypeName(), col2.getTypeName())) {
                 return true;
-            if (col.getSize() != col2.getSize())
+            }
+            if (col.getSize() != col2.getSize()) {
                 return true;
-            if (col.getDecimalDigits() != col2.getDecimalDigits())
+            }
+            if (col.getDecimalDigits() != col2.getDecimalDigits()) {
                 return true;
-            if (col.getFlag(Column.FLAG_UNINSERTABLE)
-                != col2.getFlag(Column.FLAG_UNINSERTABLE))
+            }
+            if (col.getFlag(Column.FLAG_UNINSERTABLE) != col2.getFlag(Column.FLAG_UNINSERTABLE)) {
                 return true;
-            if (col.getFlag(Column.FLAG_UNUPDATABLE)
-                != col2.getFlag(Column.FLAG_UNUPDATABLE))
+            }
+            if (col.getFlag(Column.FLAG_UNUPDATABLE) != col2.getFlag(Column.FLAG_UNUPDATABLE)) {
                 return true;
+            }
         }
         return false;
     }
 
     @Override
-    protected void serializeAttributeOverrideMappingContent(FieldMetaData fmd,
-        FieldMetaData orig)
-        throws SAXException {
+    protected void serializeAttributeOverrideMappingContent(FieldMetaData fmd, FieldMetaData orig) throws SAXException {
         FieldMapping fm = (FieldMapping) fmd;
-        serializeColumns(fm.getValueInfo(), ColType.COL, fm.getMappingInfo()
-            .getTableName());
+        serializeColumns(fm.getValueInfo(), ColType.COL, fm.getMappingInfo().getTableName());
     }
 
     @Override
@@ -332,37 +344,37 @@ public class XMLPersistenceMappingSerializer
                 // we can differentiate a one-many by the fact that there is no
                 // secondary table join, or the fk is unique
                 if (field.getMappedBy() == null
-                    && (field.getMappingInfo().getJoinDirection()
-                    == MappingInfo.JOIN_NONE
-                    || field.getElementMapping().getValueInfo().getUnique()
-                    != null))
+                        && (field.getMappingInfo().getJoinDirection() == MappingInfo.JOIN_NONE
+                                || field.getElementMapping().getValueInfo().getUnique() != null)) {
                     return PersistenceStrategy.ONE_MANY;
+                }
                 break;
             case MANY_ONE:
                 // inverse join cols or unique fk?
-                if (field.getValueInfo().getJoinDirection()
-                    == MappingInfo.JOIN_INVERSE
-                    || field.getValueInfo().getUnique() != null)
+                if (field.getValueInfo().getJoinDirection() == MappingInfo.JOIN_INVERSE
+                        || field.getValueInfo().getUnique() != null) {
                     return PersistenceStrategy.ONE_ONE;
+                }
 
                 // scan for primary-key-join-column
                 List<Column> cols = field.getValueInfo().getColumns();
                 boolean pkJoin = cols != null && cols.size() > 0;
-                for (int i = 0; pkJoin && i < cols.size(); i++)
+                for (int i = 0; pkJoin && i < cols.size(); i++) {
                     pkJoin = cols.get(i).getFlag(Column.FLAG_PK_JOIN);
-                if (pkJoin)
+                }
+                if (pkJoin) {
                     return PersistenceStrategy.ONE_ONE;
+                }
                 break;
         }
         return strat;
     }
 
     @Override
-    protected void serializeFieldMappingContent(FieldMetaData fmd,
-        PersistenceStrategy strategy)
-        throws SAXException {
-        if (fmd.getMappedBy() != null)
+    protected void serializeFieldMappingContent(FieldMetaData fmd, PersistenceStrategy strategy) throws SAXException {
+        if (fmd.getMappedBy() != null) {
             return;
+        }
 
         // while I'd like to do auto detection based on join directions, etc.
         // the distinguished column / table / etc names forces our hand
@@ -371,65 +383,59 @@ public class XMLPersistenceMappingSerializer
         switch (strategy) {
             case ONE_ONE:
             case MANY_ONE:
-                serializeColumns(field.getValueInfo(), ColType.JOIN,
-                    field.getMappingInfo().getTableName());
+                serializeColumns(
+                        field.getValueInfo(),
+                        ColType.JOIN,
+                        field.getMappingInfo().getTableName());
                 return;
             case ONE_MANY:
-                if (field.getMappingInfo().getJoinDirection() ==
-                    MappingInfo.JOIN_NONE) {
-                    serializeColumns(field.getElementMapping().getValueInfo(),
-                        ColType.JOIN, null);
+                if (field.getMappingInfo().getJoinDirection() == MappingInfo.JOIN_NONE) {
+                    serializeColumns(field.getElementMapping().getValueInfo(), ColType.JOIN, null);
                     return;
                 }
-                // else no break
+            // else no break
             case MANY_MANY:
                 if (field.getMappingInfo().hasSchemaComponents()
-                    || field.getElementMapping().getValueInfo()
-                    .hasSchemaComponents()) {
+                        || field.getElementMapping().getValueInfo().hasSchemaComponents()) {
                     String table = field.getMappingInfo().getTableName();
                     if (table != null) {
                         int index = table.indexOf('.');
-                        if (index < 0)
+                        if (index < 0) {
                             addAttribute("name", table);
-                        else {
+                        } else {
                             addAttribute("schema", table.substring(0, index));
                             addAttribute("name", table.substring(index + 1));
                         }
                     }
                     startElement("join-table");
-                    serializeColumns(field.getMappingInfo(), ColType.JOIN,
-                        null);
-                    serializeColumns(field.getElementMapping().getValueInfo(),
-                        ColType.INVERSE, null);
+                    serializeColumns(field.getMappingInfo(), ColType.JOIN, null);
+                    serializeColumns(field.getElementMapping().getValueInfo(), ColType.INVERSE, null);
                     endElement("join-table");
                 }
                 return;
             case ELEM_COLL:
                 if (field.getMappingInfo().hasSchemaComponents()
-                    || field.getElementMapping().getValueInfo()
-                    .hasSchemaComponents()) {
+                        || field.getElementMapping().getValueInfo().hasSchemaComponents()) {
                     String table = field.getMappingInfo().getTableName();
                     if (table != null) {
                         int index = table.indexOf('.');
-                        if (index < 0)
+                        if (index < 0) {
                             addAttribute("name", table);
-                        else {
+                        } else {
                             addAttribute("schema", table.substring(0, index));
                             addAttribute("name", table.substring(index + 1));
                         }
                     }
                     startElement("collection-table");
-                    ValueMappingImpl elem =
-                            (ValueMappingImpl) field.getElement();
-                    serializeColumns(elem.getValueInfo(), ColType.COL,
-                            null);
+                    ValueMappingImpl elem = (ValueMappingImpl) field.getElement();
+                    serializeColumns(elem.getValueInfo(), ColType.COL, null);
                     endElement("collection-table");
                 }
                 return;
         }
 
-        serializeColumns(field.getValueInfo(), ColType.COL,
-            field.getMappingInfo().getTableName());
+        serializeColumns(
+                field.getValueInfo(), ColType.COL, field.getMappingInfo().getTableName());
         if (strategy == PersistenceStrategy.BASIC && isLob(field)) {
             startElement("lob");
             endElement("lob");
@@ -453,21 +459,25 @@ public class XMLPersistenceMappingSerializer
      * Serialize order column.
      */
     @Override
-    protected void serializeOrderColumn(FieldMetaData fmd)
-        throws SAXException {
+    protected void serializeOrderColumn(FieldMetaData fmd) throws SAXException {
         FieldMapping field = (FieldMapping) fmd;
         Column orderCol = field.getOrderColumn();
         if (orderCol != null) {
-            if (orderCol.getName() != null)
+            if (orderCol.getName() != null) {
                 addAttribute("name", orderCol.getName());
-            if (orderCol.isNotNull())
+            }
+            if (orderCol.isNotNull()) {
                 addAttribute("nullable", "false");
-            if (orderCol.getFlag(Column.FLAG_UNINSERTABLE))
+            }
+            if (orderCol.getFlag(Column.FLAG_UNINSERTABLE)) {
                 addAttribute("insertable", "false");
-            if (orderCol.getFlag(Column.FLAG_UNUPDATABLE))
+            }
+            if (orderCol.getFlag(Column.FLAG_UNUPDATABLE)) {
                 addAttribute("updatable", "false");
-            if (orderCol.getTypeName() != null)
+            }
+            if (orderCol.getTypeName() != null) {
                 addAttribute("column-definition", orderCol.getTypeName());
+            }
             startElement("order-column");
             endElement("order-column");
         }
@@ -477,9 +487,11 @@ public class XMLPersistenceMappingSerializer
      * Determine if the field is a lob.
      */
     private boolean isLob(FieldMapping field) {
-        for (Column col : (List<Column>) field.getValueInfo().getColumns())
-            if (col.getType() == Types.BLOB || col.getType() == Types.CLOB)
+        for (Column col : (List<Column>) field.getValueInfo().getColumns()) {
+            if (col.getType() == Types.BLOB || col.getType() == Types.CLOB) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -487,16 +499,16 @@ public class XMLPersistenceMappingSerializer
      * Return field's temporal type.
      */
     private TemporalType getTemporal(FieldMapping field) {
-        if (field.getDeclaredTypeCode() != JavaTypes.DATE
-            && field.getDeclaredTypeCode() != JavaTypes.CALENDAR)
+        if (field.getDeclaredTypeCode() != JavaTypes.DATE && field.getDeclaredTypeCode() != JavaTypes.CALENDAR) {
             return null;
+        }
 
-        DBDictionary dict = ((JDBCConfiguration) getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance();
         int def = dict.getJDBCType(field.getTypeCode(), false);
         for (Column col : (List<Column>) field.getValueInfo().getColumns()) {
-            if (col.getType() == def)
+            if (col.getType() == def) {
                 continue;
+            }
             switch (col.getType()) {
                 case Types.DATE:
                     return TemporalType.DATE;
@@ -513,64 +525,69 @@ public class XMLPersistenceMappingSerializer
      * Return enum type for the field.
      */
     protected EnumType getEnumType(FieldMapping field) {
-        if (field.getDeclaredTypeCode() != JavaTypes.OBJECT)
+        if (field.getDeclaredTypeCode() != JavaTypes.OBJECT) {
             return null;
-        if (!(field.getHandler() instanceof EnumValueHandler))
+        }
+        if (!(field.getHandler() instanceof EnumValueHandler)) {
             return null;
-        return ((EnumValueHandler) field.getHandler()).getStoreOrdinal()
-            ? EnumType.ORDINAL : EnumType.STRING;
+        }
+        return ((EnumValueHandler) field.getHandler()).getStoreOrdinal() ? EnumType.ORDINAL : EnumType.STRING;
     }
 
     /**
      * Serialize the columns in the given mapping info.
      */
-    private void serializeColumns(MappingInfo info, ColType type,
-        String secondary)
-        throws SAXException {
+    private void serializeColumns(MappingInfo info, ColType type, String secondary) throws SAXException {
         List<Column> cols = (List<Column>) info.getColumns();
-        if (cols == null)
+        if (cols == null) {
             return;
-        for (Column col : cols)
+        }
+        for (Column col : cols) {
             serializeColumn(col, type, secondary, info.getUnique() != null);
+        }
     }
 
     /**
      * Serialize a single column.
      */
-    private void serializeColumn(Column col, ColType type, String secondary,
-        boolean unique)
-        throws SAXException {
-        if (col.getName() != null)
+    private void serializeColumn(Column col, ColType type, String secondary, boolean unique) throws SAXException {
+        if (col.getName() != null) {
             addAttribute("name", col.getName());
-        if (col.getTypeName() != null)
+        }
+        if (col.getTypeName() != null) {
             addAttribute("column-definition", col.getTypeName());
-        if (col.getTarget() != null
-            && (type == ColType.JOIN || type == ColType.INVERSE
-            || type == ColType.PK_JOIN))
+        }
+        if (col.getTarget() != null && (type == ColType.JOIN || type == ColType.INVERSE || type == ColType.PK_JOIN)) {
             addAttribute("referenced-column-name", col.getTarget());
-        if (type == ColType.COL || type == ColType.JOIN
-            || type == ColType.PK_JOIN) {
-            if (unique)
+        }
+        if (type == ColType.COL || type == ColType.JOIN || type == ColType.PK_JOIN) {
+            if (unique) {
                 addAttribute("unique", "true");
-            if (col.isNotNull())
+            }
+            if (col.isNotNull()) {
                 addAttribute("nullable", "false");
-            if (col.getFlag(Column.FLAG_UNINSERTABLE))
+            }
+            if (col.getFlag(Column.FLAG_UNINSERTABLE)) {
                 addAttribute("insertable", "false");
-            if (col.getFlag(Column.FLAG_UNUPDATABLE))
+            }
+            if (col.getFlag(Column.FLAG_UNUPDATABLE)) {
                 addAttribute("updatable", "false");
-            if (secondary != null)
+            }
+            if (secondary != null) {
                 addAttribute("table", secondary);
+            }
 
             if (type == ColType.COL) {
-                if (col.getSize() > 0 && col.getSize() != 255)
+                if (col.getSize() > 0 && col.getSize() != 255) {
                     addAttribute("length", col.getSize() + "");
-                if (col.getDecimalDigits() != 0)
+                }
+                if (col.getDecimalDigits() != 0) {
                     addAttribute("scale", col.getDecimalDigits() + "");
+                }
             }
         }
         if (type != ColType.COL || getAttributes().getLength() > 0) {
-            String name = col.getFlag(Column.FLAG_PK_JOIN) ? _names
-                .get(ColType.PK_JOIN) : _names.get(type);
+            String name = col.getFlag(Column.FLAG_PK_JOIN) ? _names.get(ColType.PK_JOIN) : _names.get(type);
             startElement(name);
             endElement(name);
         }
@@ -582,7 +599,7 @@ public class XMLPersistenceMappingSerializer
         }
         startElement("unique-constraint");
         Column[] columns = unique.getColumns();
-        for (Column column:columns) {
+        for (Column column : columns) {
             startElement("column-name");
             addText(column.getName());
             endElement("column-name");
@@ -597,15 +614,17 @@ public class XMLPersistenceMappingSerializer
 
     @Override
     protected void addSystemMappingElements(Collection toSerialize) {
-        if (isQueryMode())
+        if (isQueryMode()) {
             toSerialize.addAll(getQueryResultMappings(null));
+        }
     }
 
     @Override
     protected int type(Object o) {
         int type = super.type(o);
-        if (type == -1 && o instanceof QueryResultMapping)
+        if (type == -1 && o instanceof QueryResultMapping) {
             return TYPE_RESULTMAP;
+        }
         return type;
     }
 
@@ -613,54 +632,56 @@ public class XMLPersistenceMappingSerializer
      * Return the result set mappings for the given scope.
      */
     private List<QueryResultMapping> getQueryResultMappings(ClassMetaData cm) {
-        if (_results == null || _results.isEmpty())
+        if (_results == null || _results.isEmpty()) {
             return (List<QueryResultMapping>) Collections.EMPTY_LIST;
+        }
 
         List<QueryResultMapping> result = null;
         for (int i = 0; i < _results.size(); i++) {
             QueryResultMapping element = _results.get(i);
-            if ((cm == null && element.getSourceScope() != null) || (cm != null
-                && element.getSourceScope() != cm.getDescribedType()))
+            if ((cm == null && element.getSourceScope() != null)
+                    || (cm != null && element.getSourceScope() != cm.getDescribedType())) {
                 continue;
+            }
 
-            if (result == null)
+            if (result == null) {
                 result = new ArrayList<>(_results.size() - i);
+            }
             result.add(element);
         }
-        return (result == null)
-            ? (List<QueryResultMapping>) Collections.EMPTY_LIST : result;
+        return (result == null) ? (List<QueryResultMapping>) Collections.EMPTY_LIST : result;
     }
 
     @Override
-    protected void serializeSystemMappingElement(Object obj)
-        throws SAXException {
-        if (obj instanceof QueryResultMapping)
+    protected void serializeSystemMappingElement(Object obj) throws SAXException {
+        if (obj instanceof QueryResultMapping) {
             serializeQueryResultMapping((QueryResultMapping) obj);
+        }
     }
 
     @Override
-    protected void serializeQueryMappings(ClassMetaData meta)
-        throws SAXException {
-        for (QueryResultMapping res : getQueryResultMappings(meta))
+    protected void serializeQueryMappings(ClassMetaData meta) throws SAXException {
+        for (QueryResultMapping res : getQueryResultMappings(meta)) {
             serializeQueryResultMapping(res);
+        }
     }
 
     /**
      * Serialize given result set mapping.
      */
-    private void serializeQueryResultMapping(QueryResultMapping meta)
-        throws SAXException {
-        if (!getSerializeAnnotations()
-            && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS)
+    private void serializeQueryResultMapping(QueryResultMapping meta) throws SAXException {
+        if (!getSerializeAnnotations() && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS) {
             return;
+        }
 
         addAttribute("name", meta.getName());
         startElement("sql-result-set-mapping");
         for (QueryResultMapping.PCResult pc : meta.getPCResults()) {
             addAttribute("entity-class", pc.getCandidateType().getName());
             Object discrim = pc.getMapping(PCResult.DISCRIMINATOR);
-            if (discrim != null)
+            if (discrim != null) {
                 addAttribute("discriminator-column", discrim.toString());
+            }
 
             startElement("entity-result");
             for (String path : pc.getMappingPaths()) {
@@ -680,11 +701,10 @@ public class XMLPersistenceMappingSerializer
     }
 
     @Override
-    protected void serializeSequence(SequenceMetaData meta)
-        throws SAXException {
-        if (!getSerializeAnnotations()
-            && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS)
+    protected void serializeSequence(SequenceMetaData meta) throws SAXException {
+        if (!getSerializeAnnotations() && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS) {
             return;
+        }
         if (SequenceMapping.IMPL_VALUE_TABLE.equals(meta.getSequencePlugin())) {
             super.serializeSequence(meta);
             return;
@@ -695,23 +715,28 @@ public class XMLPersistenceMappingSerializer
         String table = seq.getTable();
         if (table != null) {
             int dotIdx = table.indexOf('.');
-            if (dotIdx == -1)
+            if (dotIdx == -1) {
                 addAttribute("table", table);
-            else {
+            } else {
                 addAttribute("table", table.substring(dotIdx + 1));
                 addAttribute("schema", table.substring(0, dotIdx));
             }
         }
-        if (!StringUtil.isEmpty(seq.getPrimaryKeyColumn()))
+        if (!StringUtil.isEmpty(seq.getPrimaryKeyColumn())) {
             addAttribute("pk-column-name", seq.getPrimaryKeyColumn());
-        if (!StringUtil.isEmpty(seq.getSequenceColumn()))
+        }
+        if (!StringUtil.isEmpty(seq.getSequenceColumn())) {
             addAttribute("value-column-name", seq.getSequenceColumn());
-        if (!StringUtil.isEmpty(seq.getPrimaryKeyValue()))
+        }
+        if (!StringUtil.isEmpty(seq.getPrimaryKeyValue())) {
             addAttribute("pk-column-value", seq.getPrimaryKeyValue());
-        if (seq.getAllocate() != 50 && seq.getAllocate() != -1)
+        }
+        if (seq.getAllocate() != 50 && seq.getAllocate() != -1) {
             addAttribute("allocation-size", seq.getAllocate() + "");
-        if (seq.getInitialValue() != 0 && seq.getInitialValue() != -1)
+        }
+        if (seq.getInitialValue() != 0 && seq.getInitialValue() != -1) {
             addAttribute("initial-value", seq.getInitialValue() + "");
+        }
         startElement("table-generator");
         endElement("table-generator");
     }
@@ -719,8 +744,7 @@ public class XMLPersistenceMappingSerializer
     /**
      * Column types serialized under different names.
      */
-    private static enum ColType {
-
+    private enum ColType {
         COL,
         JOIN,
         INVERSE,
@@ -734,16 +758,15 @@ public class XMLPersistenceMappingSerializer
      *
      * @author Pinaki Poddar
      */
-    protected class MappingSerializationComparator
-        extends SerializationComparator {
+    protected class MappingSerializationComparator extends SerializationComparator {
 
-        
         private static final long serialVersionUID = 1L;
 
         @Override
         protected int compareUnknown(Object o1, Object o2) {
-            if (!(o1 instanceof QueryResultMapping))
+            if (!(o1 instanceof QueryResultMapping)) {
                 return super.compareUnknown(o1, o2);
+            }
 
             QueryResultMapping res1 = (QueryResultMapping) o1;
             QueryResultMapping res2 = (QueryResultMapping) o2;
@@ -751,17 +774,20 @@ public class XMLPersistenceMappingSerializer
             // system scope before class scope
             Object scope1 = res1.getSourceScope();
             Object scope2 = res2.getSourceScope();
-            if (scope1 == null && scope2 != null)
+            if (scope1 == null && scope2 != null) {
                 return -1;
-            if (scope1 != null && scope2 == null)
+            }
+            if (scope1 != null && scope2 == null) {
                 return 1;
+            }
 
             // compare on listing index, or if none/same, use name
             int listingIndex1 = res1.getListingIndex();
             int listingIndex2 = res2.getListingIndex();
-            if (listingIndex1 != listingIndex2)
+            if (listingIndex1 != listingIndex2) {
                 return listingIndex1 - listingIndex2;
-            return res1.getName ().compareTo (res2.getName ());
-		}
-	}
+            }
+            return res1.getName().compareTo(res2.getName());
+        }
+    }
 }

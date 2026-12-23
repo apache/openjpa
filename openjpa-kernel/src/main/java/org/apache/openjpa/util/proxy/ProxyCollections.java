@@ -41,13 +41,12 @@ import org.apache.openjpa.util.Proxies;
  *
  * @author Abe White
  */
-public class ProxyCollections
-    extends Proxies {
+public class ProxyCollections extends Proxies {
 
     /**
      * Call before invoking {@link List#add(int,Object)} on super.
      */
-    public static void beforeAdd(ProxyCollection coll, int index, Object value){
+    public static void beforeAdd(ProxyCollection coll, int index, Object value) {
         assertAllowedType(value, coll.getElementType());
         dirty(coll, true);
     }
@@ -55,8 +54,7 @@ public class ProxyCollections
     /**
      * Call before invoking {@link Vector#insertElementAt(Object,int)} on super.
      */
-    public static void beforeInsertElementAt(ProxyCollection coll, Object value,
-        int index) {
+    public static void beforeInsertElementAt(ProxyCollection coll, Object value, int index) {
         beforeAdd(coll, index, value);
     }
 
@@ -77,12 +75,11 @@ public class ProxyCollections
      * @param added whether the object was added
      * @return <code>added</code>, for convenience
      */
-    public static boolean afterAdd(ProxyCollection coll, Object value,
-        boolean added) {
+    public static boolean afterAdd(ProxyCollection coll, Object value, boolean added) {
         if (!isDirectAccess(coll) && added && coll.getChangeTracker() != null) {
-            setDirectAccess(coll,true);
+            setDirectAccess(coll, true);
             ((CollectionChangeTracker) coll.getChangeTracker()).added(value);
-            setDirectAccess(coll,false);
+            setDirectAccess(coll, false);
         }
         return added;
     }
@@ -135,19 +132,18 @@ public class ProxyCollections
      * @param added whether the object was added
      * @return <code>added</code>, for convenience
      */
-    public static boolean afterOffer(ProxyCollection coll, Object value,
-        boolean added) {
+    public static boolean afterOffer(ProxyCollection coll, Object value, boolean added) {
         return afterAdd(coll, value, added);
     }
 
     /**
      * Override for {@link List#addAll(int, Collection)}.
      */
-    public static boolean addAll(ProxyCollection coll, int index,
-        Collection values) {
+    public static boolean addAll(ProxyCollection coll, int index, Collection values) {
         List list = (List) coll;
-        for (Iterator itr = values.iterator(); itr.hasNext(); index++)
+        for (Iterator itr = values.iterator(); itr.hasNext(); index++) {
             list.add(index, itr.next());
+        }
         return values.size() > 0;
     }
 
@@ -182,11 +178,11 @@ public class ProxyCollections
     /**
      * Wrap given iterator in a proxy.
      */
-    public static Iterator afterIterator(final ProxyCollection coll,
-        final Iterator itr) {
+    public static Iterator afterIterator(final ProxyCollection coll, final Iterator itr) {
         // check for proxied; some coll impls delegate iterator methods
-        if (itr instanceof ProxyIterator)
+        if (itr instanceof ProxyIterator) {
             return itr;
+        }
         return new ProxyIterator() {
             private Object _last = null;
 
@@ -205,9 +201,9 @@ public class ProxyCollections
             public void remove() {
                 dirty(coll, false);
                 itr.remove();
-                if (coll.getChangeTracker() != null)
-                    ((CollectionChangeTracker) coll.getChangeTracker()).
-                        removed(_last);
+                if (coll.getChangeTracker() != null) {
+                    ((CollectionChangeTracker) coll.getChangeTracker()).removed(_last);
+                }
                 Proxies.removed(coll, _last, false);
             }
         };
@@ -216,19 +212,18 @@ public class ProxyCollections
     /**
      * Wrap given iterator in a proxy.
      */
-    public static ListIterator afterListIterator(final ProxyCollection coll,
-        int idx, final ListIterator itr) {
+    public static ListIterator afterListIterator(final ProxyCollection coll, int idx, final ListIterator itr) {
         return afterListIterator(coll, itr);
     }
 
     /**
      * Wrap given iterator in a proxy.
      */
-    public static ListIterator afterListIterator(final ProxyCollection coll,
-        final ListIterator itr) {
+    public static ListIterator afterListIterator(final ProxyCollection coll, final ListIterator itr) {
         // check for proxied; some coll impls delegate iterator methods
-        if (itr instanceof ProxyListIterator)
+        if (itr instanceof ProxyListIterator) {
             return itr;
+        }
         return new ProxyListIterator() {
             private Object _last = null;
 
@@ -269,8 +264,9 @@ public class ProxyCollections
                 assertAllowedType(o, coll.getElementType());
                 dirty(coll, false);
                 itr.set(o);
-                if (coll.getChangeTracker() != null)
+                if (coll.getChangeTracker() != null) {
                     coll.getChangeTracker().stopTracking();
+                }
                 Proxies.removed(coll, _last, false);
                 _last = o;
             }
@@ -281,11 +277,11 @@ public class ProxyCollections
                 dirty(coll, false);
                 itr.add(o);
                 if (coll.getChangeTracker() != null) {
-                    if (hasNext())
+                    if (hasNext()) {
                         coll.getChangeTracker().stopTracking();
-                    else
-                        ((CollectionChangeTracker) coll.getChangeTracker()).
-                            added(o);
+                    } else {
+                        ((CollectionChangeTracker) coll.getChangeTracker()).added(o);
+                    }
                 }
                 _last = o;
             }
@@ -294,9 +290,9 @@ public class ProxyCollections
             public void remove() {
                 dirty(coll, false);
                 itr.remove();
-                if (coll.getChangeTracker() != null)
-                    ((CollectionChangeTracker) coll.getChangeTracker()).
-                        removed(_last);
+                if (coll.getChangeTracker() != null) {
+                    ((CollectionChangeTracker) coll.getChangeTracker()).removed(_last);
+                }
                 Proxies.removed(coll, _last, false);
             }
         };
@@ -315,11 +311,10 @@ public class ProxyCollections
      * @param removed the removed object
      * @return the removed object, for convenience
      */
-    public static Object afterRemove(ProxyCollection coll, int index,
-        Object removed) {
-        if (coll.getChangeTracker() != null)
-            ((CollectionChangeTracker) coll.getChangeTracker()).
-                    removed(removed);
+    public static Object afterRemove(ProxyCollection coll, int index, Object removed) {
+        if (coll.getChangeTracker() != null) {
+            ((CollectionChangeTracker) coll.getChangeTracker()).removed(removed);
+        }
         removed(coll, removed, false);
         return removed;
     }
@@ -347,13 +342,13 @@ public class ProxyCollections
      * @param removed whether the object was removed
      * @return whether the object was removed, for convenience
      */
-    public static boolean afterRemove(ProxyCollection coll, Object o,
-        boolean removed){
+    public static boolean afterRemove(ProxyCollection coll, Object o, boolean removed) {
         boolean isDelayed = isDelayed(coll);
         boolean direct = isDirectAccess(coll);
         if (!isDelayed) {
-            if (!removed)
+            if (!removed) {
                 return false;
+            }
         }
         if (!direct && coll.getChangeTracker() != null) {
             // switch on direct access to prevent the removed op from
@@ -370,7 +365,7 @@ public class ProxyCollections
 
     private static boolean isDirectAccess(ProxyCollection coll) {
         if (coll instanceof DelayedProxy) {
-            DelayedProxy dpxy = (DelayedProxy)coll;
+            DelayedProxy dpxy = (DelayedProxy) coll;
             return dpxy.isDirectAccess();
         }
         return false;
@@ -378,7 +373,7 @@ public class ProxyCollections
 
     private static void setDirectAccess(ProxyCollection coll, boolean direct) {
         if (coll instanceof DelayedProxy) {
-            DelayedProxy dpxy = (DelayedProxy)coll;
+            DelayedProxy dpxy = (DelayedProxy) coll;
             dpxy.setDirectAccess(direct);
         }
     }
@@ -393,8 +388,7 @@ public class ProxyCollections
     /**
      * Call after invoking {@link Vector#removeElement} on super.
      */
-    public static boolean afterRemoveElement(ProxyCollection coll, Object o,
-        boolean removed) {
+    public static boolean afterRemoveElement(ProxyCollection coll, Object o, boolean removed) {
         return afterRemove(coll, o, removed);
     }
 
@@ -408,7 +402,7 @@ public class ProxyCollections
     /**
      * Call after invoking {@link LinkedList#removeFirst} on super.
      */
-    public static Object afterRemoveFirst(ProxyCollection coll, Object removed){
+    public static Object afterRemoveFirst(ProxyCollection coll, Object removed) {
         return afterRemove(coll, 0, removed);
     }
 
@@ -436,7 +430,7 @@ public class ProxyCollections
     /**
      * Call after invoking {@link Queue#remove} on super.
      */
-    public static Object afterRemove(ProxyCollection coll, Object removed){
+    public static Object afterRemove(ProxyCollection coll, Object removed) {
         return afterRemove(coll, 0, removed);
     }
 
@@ -444,16 +438,18 @@ public class ProxyCollections
      * Call before invoking {@link Queue#poll} on super.
      */
     public static void beforePoll(ProxyCollection coll) {
-        if (!coll.isEmpty())
+        if (!coll.isEmpty()) {
             beforeRemove(coll, 0);
+        }
     }
 
     /**
      * Call after invoking {@link Queue#poll} on super.
      */
     public static Object afterPoll(ProxyCollection coll, Object removed) {
-        if (removed != null)
+        if (removed != null) {
             afterRemove(coll, 0, removed);
+        }
         return removed;
     }
 
@@ -480,8 +476,7 @@ public class ProxyCollections
     /**
      * Call before invoking {@link List#set} on super.
      */
-    public static void beforeSet(ProxyCollection coll, int index,
-        Object element) {
+    public static void beforeSet(ProxyCollection coll, int index, Object element) {
         assertAllowedType(element, coll.getElementType());
         dirty(coll, true);
     }
@@ -492,42 +487,36 @@ public class ProxyCollections
      * @param replaced the replaced object
      * @return the replaced object, for convenience
      */
-    public static Object afterSet(ProxyCollection coll, int index,
-        Object element, Object replaced) {
-        if (replaced != element)
+    public static Object afterSet(ProxyCollection coll, int index, Object element, Object replaced) {
+        if (replaced != element) {
             removed(coll, replaced, false);
+        }
         return replaced;
     }
 
     /**
      * Call before invoking {@link Vector#setElementAt} on super.
      */
-    public static void beforeSetElementAt(ProxyCollection coll, Object element,
-        int index) {
+    public static void beforeSetElementAt(ProxyCollection coll, Object element, int index) {
         beforeSet(coll, index, element);
     }
 
     /**
      * Call after invoking {@link Vector#setElementAt} on super.
      */
-    public static Object afterSetElementAt(ProxyCollection coll, Object element,
-        int index, Object replaced) {
+    public static Object afterSetElementAt(ProxyCollection coll, Object element, int index, Object replaced) {
         return afterSet(coll, index, element, replaced);
     }
 
     /**
      * Marker interface for a proxied iterator.
      */
-    public interface ProxyIterator
-        extends Iterator {
-    }
+    public interface ProxyIterator extends Iterator {}
 
     /**
      * Marker interface for a proxied list iterator.
      */
-    public interface ProxyListIterator
-        extends ProxyIterator, ListIterator {
-    }
+    public interface ProxyListIterator extends ProxyIterator, ListIterator {}
 
     public static void loadCollection(ProxyCollection proxy) {
         loadCollection(proxy, false);
@@ -537,7 +526,7 @@ public class ProxyCollections
         if (!isDelayed(proxy)) {
             return;
         }
-        DelayedProxy dProxy = (DelayedProxy)proxy;
+        DelayedProxy dProxy = (DelayedProxy) proxy;
         if (dProxy.isDirectAccess()) {
             return;
         }
@@ -549,7 +538,7 @@ public class ProxyCollections
             ChangeTracker ct = proxy.getChangeTracker();
             Collection<?> added = null;
             Collection<?> removed = null;
-            if (ct != null && ct.isTracking() ) {
+            if (ct != null && ct.isTracking()) {
                 if (!ct.getAdded().isEmpty()) {
                     added = new ArrayList(ct.getAdded());
                 }
@@ -591,37 +580,39 @@ public class ProxyCollections
 
     public static boolean isDelayed(ProxyCollection proxy) {
         if (proxy instanceof DelayedProxy) {
-            DelayedProxy dProxy = (DelayedProxy)proxy;
+            DelayedProxy dProxy = (DelayedProxy) proxy;
             OpenJPAStateManager sm = dProxy.getDelayedOwner();
-            return (sm != null &&
-                    sm.isDelayed(dProxy.getDelayedField()));
+            return (sm != null && sm.isDelayed(dProxy.getDelayedField()));
         }
         return false;
     }
 
     private static boolean[] checkState(ProxyCollection proxy) {
         boolean[] state = new boolean[2];
-        DelayedProxy dProxy = (DelayedProxy)proxy;
+        DelayedProxy dProxy = (DelayedProxy) proxy;
 
         OpenJPAStateManager sm = dProxy.getDelayedOwner();
         if (sm != null) {
             // If the broker assigned to this proxy is null, closed or no longer
             // manages the pc, produce a new one
             Broker broker = sm.getContext().getBroker();
-            if (dProxy.isDetached() || broker == null || broker.isClosed()
-                || (!broker.isClosed() && !broker.isPersistent(sm.getPersistenceCapable()))) {
+            if (dProxy.isDetached()
+                    || broker == null
+                    || broker.isClosed()
+                    || (!broker.isClosed() && !broker.isPersistent(sm.getPersistenceCapable()))) {
                 state[0] = true;
                 broker = dProxy.getBroker();
-                ((StateManagerImpl)sm).setBroker((BrokerImpl)broker);
+                ((StateManagerImpl) sm).setBroker((BrokerImpl) broker);
             }
             if (dProxy.isDetached() || sm.getPersistenceCapable().pcGetStateManager() == null) {
                 state[1] = true;
                 if (dProxy.getOwnerStateManager() != null) {
                     sm.getPersistenceCapable().pcReplaceStateManager(dProxy.getOwnerStateManager());
-                    ((StateManagerImpl)dProxy.getOwnerStateManager()).setBroker((BrokerImpl)broker);
+                    ((StateManagerImpl) dProxy.getOwnerStateManager()).setBroker((BrokerImpl) broker);
                 } else {
-                    sm.getPersistenceCapable().pcReplaceStateManager(
-                            new DetachedValueStateManager(sm.getPersistenceCapable(), sm.getContext()));
+                    sm.getPersistenceCapable()
+                            .pcReplaceStateManager(
+                                    new DetachedValueStateManager(sm.getPersistenceCapable(), sm.getContext()));
                 }
             }
         }

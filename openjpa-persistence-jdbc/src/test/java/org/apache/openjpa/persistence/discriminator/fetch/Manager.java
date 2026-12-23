@@ -26,11 +26,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-@Entity(name="D_F_Manager")
-@Table(name="D_F_MANAGER")
-@DiscriminatorValue(value="M")
+@Entity(name = "D_F_Manager")
+@Table(name = "D_F_MANAGER")
+@DiscriminatorValue(value = "M")
 public class Manager extends Person {
-    @OneToMany(fetch=FetchType.LAZY,mappedBy="manager")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "manager")
     Collection<Employee> employees;
 
     public Collection<Employee> getEmployees() {

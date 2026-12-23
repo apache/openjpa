@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.dynamicschema.names;
 
-
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

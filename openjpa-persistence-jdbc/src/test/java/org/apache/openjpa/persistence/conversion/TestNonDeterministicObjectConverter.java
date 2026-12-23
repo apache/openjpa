@@ -38,8 +38,7 @@ class TestNonDeterministicObjectConverter extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(SaltedObjectEntity.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "CompareConvertedValuesByEquals=false");
+        setUp(SaltedObjectEntity.class, CLEAR_TABLES, "openjpa.Compatibility", "CompareConvertedValuesByEquals=false");
         persist(this);
     }
 

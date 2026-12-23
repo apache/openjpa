@@ -34,11 +34,8 @@ import org.apache.openjpa.util.Exceptions;
  * @author Abe White
  * @since 0.4.0
  */
-public class RollbackException
-    extends jakarta.persistence.RollbackException
-    implements Serializable, ExceptionInfo {
+public class RollbackException extends jakarta.persistence.RollbackException implements Serializable, ExceptionInfo {
 
-    
     private static final long serialVersionUID = 1L;
 
     private transient Object _failed = null;
@@ -47,7 +44,7 @@ public class RollbackException
 
     public RollbackException(Exception e) {
         super(e.getMessage());
-        _nested = new Throwable[]{ e };
+        _nested = new Throwable[] {e};
     }
 
     @Override
@@ -107,14 +104,11 @@ public class RollbackException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _nested = (Throwable[]) in.readObject();
     }
 }
-

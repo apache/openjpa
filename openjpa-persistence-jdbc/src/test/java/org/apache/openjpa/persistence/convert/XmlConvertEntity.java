@@ -63,8 +63,7 @@ public class XmlConvertEntity {
     @CollectionTable(name = "XML_CONV_LABELS")
     private Map<XmlConvertKey, String> labels = new HashMap<>();
 
-    public XmlConvertEntity() {
-    }
+    public XmlConvertEntity() {}
 
     public XmlConvertEntity(long id, String value) {
         this.id = id;

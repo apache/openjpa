@@ -27,9 +27,10 @@ import jakarta.persistence.NamedEntityGraph;
 import jakarta.persistence.NamedSubgraph;
 
 @Entity
-@NamedEntityGraph(name = "NgDepartment.parents",
-    attributeNodes = @NamedAttributeNode(value = "parent", subgraph = "p"),
-    subgraphs = @NamedSubgraph(name = "p", attributeNodes = @NamedAttributeNode(value = "parent", subgraph = "p")))
+@NamedEntityGraph(
+        name = "NgDepartment.parents",
+        attributeNodes = @NamedAttributeNode(value = "parent", subgraph = "p"),
+        subgraphs = @NamedSubgraph(name = "p", attributeNodes = @NamedAttributeNode(value = "parent", subgraph = "p")))
 public class NgDepartment {
     @Id
     private long id;
@@ -42,8 +43,7 @@ public class NgDepartment {
     @ManyToOne(fetch = FetchType.LAZY)
     private NgDepartment parent;
 
-    public NgDepartment() {
-    }
+    public NgDepartment() {}
 
     public NgDepartment(long id, String name, NgCompany company) {
         this.id = id;

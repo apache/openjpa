@@ -24,8 +24,7 @@ package org.apache.openjpa.kernel;
  *
  * @author Abe White
  */
-class ClearFieldManager
-    extends AbstractFieldManager {
+class ClearFieldManager extends AbstractFieldManager {
 
     private static final ClearFieldManager _single = new ClearFieldManager();
 
@@ -33,8 +32,7 @@ class ClearFieldManager
         return _single;
     }
 
-    protected ClearFieldManager() {
-    }
+    protected ClearFieldManager() {}
 
     @Override
     public boolean fetchBooleanField(int field) {

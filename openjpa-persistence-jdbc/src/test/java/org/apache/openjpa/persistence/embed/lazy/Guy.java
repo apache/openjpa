@@ -26,15 +26,15 @@ import jakarta.persistence.FetchType;
 @Embeddable
 public class Guy {
 
-    @Basic(fetch=FetchType.LAZY)
-    @Column(name="GUY_HEIGHT")
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "GUY_HEIGHT")
     private int height;
 
-    @Basic(fetch=FetchType.LAZY)
-    @Column(name="GUY_WEIGHT")
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "GUY_WEIGHT")
     private int weight;
 
-    @Column(name="GUY_NAME")
+    @Column(name = "GUY_NAME")
     private String name;
 
     public void setName(String name) {

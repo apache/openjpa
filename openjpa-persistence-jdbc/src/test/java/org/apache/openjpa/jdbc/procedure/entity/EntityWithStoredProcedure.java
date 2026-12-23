@@ -32,52 +32,40 @@ import jakarta.persistence.StoredProcedureParameter;
 
 @Entity
 @NamedStoredProcedureQueries({
-        @NamedStoredProcedureQuery(
-                name = "EntityWithStoredProcedure.simple",
-                procedureName = "TESTSIMPLE"
-        ),
-        @NamedStoredProcedureQuery(
-                name = "EntityWithStoredProcedure.inParams",
-                procedureName = "TESTINS",
-                parameters = {
-                        @StoredProcedureParameter(name = "SOME_NUMBER", type = Integer.class),
-                        @StoredProcedureParameter(name = "SOME_STRING", type = String.class)
-                }
-        ),
-        @NamedStoredProcedureQuery(
-                name = "EntityWithStoredProcedure.x2",
-                procedureName = "XTWO",
-                parameters = {
-                        @StoredProcedureParameter(name = "SOME_NUMBER", type = Integer.class),
-                        @StoredProcedureParameter(name = "RESULT", type = Integer.class, mode = OUT)
-                }
-        ),
-        @NamedStoredProcedureQuery(
-                name = "EntityWithStoredProcedure.inout",
-                procedureName = "XINOUT",
-                parameters = {
-                        @StoredProcedureParameter(name = "P", type = Integer.class, mode = INOUT)
-                }
-        ),
-        @NamedStoredProcedureQuery(
-                name = "EntityWithStoredProcedure.mapping",
-                procedureName = "MAPPING",
-                resultSetMappings = {"mapping1", "mapping2"}
-        )
+    @NamedStoredProcedureQuery(name = "EntityWithStoredProcedure.simple", procedureName = "TESTSIMPLE"),
+    @NamedStoredProcedureQuery(
+            name = "EntityWithStoredProcedure.inParams",
+            procedureName = "TESTINS",
+            parameters = {
+                @StoredProcedureParameter(name = "SOME_NUMBER", type = Integer.class),
+                @StoredProcedureParameter(name = "SOME_STRING", type = String.class)
+            }),
+    @NamedStoredProcedureQuery(
+            name = "EntityWithStoredProcedure.x2",
+            procedureName = "XTWO",
+            parameters = {
+                @StoredProcedureParameter(name = "SOME_NUMBER", type = Integer.class),
+                @StoredProcedureParameter(name = "RESULT", type = Integer.class, mode = OUT)
+            }),
+    @NamedStoredProcedureQuery(
+            name = "EntityWithStoredProcedure.inout",
+            procedureName = "XINOUT",
+            parameters = {@StoredProcedureParameter(name = "P", type = Integer.class, mode = INOUT)}),
+    @NamedStoredProcedureQuery(
+            name = "EntityWithStoredProcedure.mapping",
+            procedureName = "MAPPING",
+            resultSetMappings = {"mapping1", "mapping2"})
 })
 @SqlResultSetMappings({
-        @SqlResultSetMapping(
-                name = "mapping1",
-                entities = @EntityResult(entityClass = EntityWithStoredProcedure.class)
-        ),
-        @SqlResultSetMapping(
-                name = "mapping2",
-                entities = @EntityResult(entityClass = EntityWithStoredProcedure.Mapping2.class)
-        )
+    @SqlResultSetMapping(name = "mapping1", entities = @EntityResult(entityClass = EntityWithStoredProcedure.class)),
+    @SqlResultSetMapping(
+            name = "mapping2",
+            entities = @EntityResult(entityClass = EntityWithStoredProcedure.Mapping2.class))
 })
 public class EntityWithStoredProcedure {
     @Id
     private long id;
+
     private String name;
 
     public EntityWithStoredProcedure() {
@@ -107,8 +95,12 @@ public class EntityWithStoredProcedure {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         EntityWithStoredProcedure that = (EntityWithStoredProcedure) o;
         return id == that.id && name.equals(that.name);
     }
@@ -124,6 +116,7 @@ public class EntityWithStoredProcedure {
     public static class Mapping2 {
         @Id
         private long id;
+
         private String name;
 
         public long getId() {

@@ -26,32 +26,31 @@ package org.apache.openjpa.persistence.query;
  *
  */
 abstract class AbstractVisitable implements Visitable {
-	
+
     private static final long serialVersionUID = 1L;
     public static final String SPACE = " ";
-	public static final String OPEN_BRACE = "(";
-	public static final String CLOSE_BRACE = ")";
-	public static final String COMMA = ",";
-	public static final String EMPTY = "";
+    public static final String OPEN_BRACE = "(";
+    public static final String CLOSE_BRACE = ")";
+    public static final String COMMA = ",";
+    public static final String EMPTY = "";
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
         throw new UnsupportedOperationException(this.getClass().getName());
-	}
+    }
 
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
         throw new UnsupportedOperationException(this.getClass().getName());
-	}
+    }
 
-	@Override
+    @Override
     public String getAliasHint(AliasContext ctx) {
         throw new UnsupportedOperationException(this.getClass().getName());
-	}
+    }
 
-	@Override
+    @Override
     public String asJoinable(AliasContext ctx) {
         throw new UnsupportedOperationException(this.getClass().getName());
-	}
-
+    }
 }

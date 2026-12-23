@@ -40,16 +40,13 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class SubclassJoinDiscriminatorStrategy
-    extends AbstractDiscriminatorStrategy {
+public class SubclassJoinDiscriminatorStrategy extends AbstractDiscriminatorStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "subclass-join";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (SubclassJoinDiscriminatorStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(SubclassJoinDiscriminatorStrategy.class);
 
     @Override
     public String getAlias() {
@@ -59,50 +56,52 @@ public class SubclassJoinDiscriminatorStrategy
     @Override
     public void map(boolean adapt) {
         ClassMapping cls = disc.getClassMapping();
-        if (cls.getJoinablePCSuperclassMapping() != null
-            || cls.getEmbeddingMetaData() != null)
+        if (cls.getJoinablePCSuperclassMapping() != null || cls.getEmbeddingMetaData() != null) {
             throw new MetaDataException(_loc.get("not-base-disc", cls));
+        }
 
         DiscriminatorMappingInfo info = disc.getMappingInfo();
         info.assertNoSchemaComponents(disc, true);
 
         // make sure outer joins are supported
         DBDictionary dict = cls.getMappingRepository().getDBDictionary();
-        if (dict.joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL)
+        if (dict.joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL) {
             throw new MetaDataException(_loc.get("outer-join-support", cls));
+        }
     }
 
     @Override
     public boolean select(Select sel, ClassMapping mapping) {
-        if (isFinal)
+        if (isFinal) {
             return false;
+        }
 
         // make sure to select our first pk col so that we detect it as
         // non-null in getClass; if we have no superclass we don't need to
         // do this because the base class always selects its pks anyway
         boolean seld = false;
-        if (mapping.getPrimaryKeyColumns().length > 0
-            && mapping.getJoinablePCSuperclassMapping() != null) {
+        if (mapping.getPrimaryKeyColumns().length > 0 && mapping.getJoinablePCSuperclassMapping() != null) {
             sel.select(mapping.getPrimaryKeyColumns()[0]);
             seld = true;
         }
 
         ClassMapping[] subs = mapping.getJoinablePCSubclassMappings();
-        if (subs.length == 0)
+        if (subs.length == 0) {
             return seld;
+        }
 
         // outer join to each subclass and select its first pk col;
         // the subclass array is already ordered in levels of inheritance, so
         // each subclass only has to join from its direct superclass
         Column[] pks;
         for (ClassMapping sub : subs) {
-            if (sub.getJoinablePCSuperclassMapping() == null)
+            if (sub.getJoinablePCSuperclassMapping() == null) {
                 continue;
+            }
 
             pks = sub.getPrimaryKeyColumns();
             if (pks.length > 0) {
-                sel.select(pks[0], sub.joinSuperclass
-                        (sel.newJoins(), true));
+                sel.select(pks[0], sub.joinSuperclass(sel.newJoins(), true));
                 seld = true;
             }
         }
@@ -110,10 +109,10 @@ public class SubclassJoinDiscriminatorStrategy
     }
 
     @Override
-    public Class getClass(JDBCStore store, ClassMapping base, Result res)
-        throws SQLException, ClassNotFoundException {
-        if (isFinal)
+    public Class getClass(JDBCStore store, ClassMapping base, Result res) throws SQLException, ClassNotFoundException {
+        if (isFinal) {
             return base.getDescribedType();
+        }
 
         // find the most derived class with a non-null pk col in the result.
         // note that we don't perform any joins here, taking advantage of the
@@ -124,35 +123,38 @@ public class SubclassJoinDiscriminatorStrategy
         Column[] pks;
         for (ClassMapping sub : subs) {
             pks = sub.getPrimaryKeyColumns();
-            if (pks.length == 0)
+            if (pks.length == 0) {
                 continue;
+            }
 
             // possible that a sibling class cols were already discovered, in
             // which case we can skip this sub
-            if (!derived.isAssignableFrom(sub.getDescribedType()))
+            if (!derived.isAssignableFrom(sub.getDescribedType())) {
                 continue;
+            }
 
             // see if all pk cols are non-null
-            if (res.contains(pks[0])
-                    && res.getObject(pks[0], -1, null) != null)
+            if (res.contains(pks[0]) && res.getObject(pks[0], -1, null) != null) {
                 derived = sub.getDescribedType();
+            }
         }
         return derived;
     }
 
     @Override
     public boolean hasClassConditions(ClassMapping base, boolean subclasses) {
-        if (isFinal || subclasses)
+        if (isFinal || subclasses) {
             return false;
+        }
         ClassMapping[] subs = base.getJoinablePCSubclassMappings();
-        if (subs.length == 0)
+        if (subs.length == 0) {
             return false;
+        }
         return true;
     }
 
     @Override
-    public SQLBuffer getClassConditions(Select sel, Joins joins,
-        ClassMapping base, boolean subclasses) {
+    public SQLBuffer getClassConditions(Select sel, Joins joins, ClassMapping base, boolean subclasses) {
         // add conditions making sure no subclass tables have records for
         // this instance
         ClassMapping[] subs = base.getJoinablePCSubclassMappings();
@@ -160,18 +162,18 @@ public class SubclassJoinDiscriminatorStrategy
         Column[] pks;
         for (ClassMapping sub : subs) {
             pks = sub.getPrimaryKeyColumns();
-            if (pks.length == 0)
+            if (pks.length == 0) {
                 continue;
+            }
 
             if (buf == null) {
                 // make sure the base class is aliased first so that we don't
                 // end up with our outer joins before the inner ones
-                buf = new SQLBuffer(sel.getConfiguration().
-                        getDBDictionaryInstance());
+                buf = new SQLBuffer(sel.getConfiguration().getDBDictionaryInstance());
                 sel.getColumnAlias(base.getPrimaryKeyColumns()[0], joins);
-            }
-            else
+            } else {
                 buf.append(" AND ");
+            }
             buf.append(sel.getColumnAlias(pks[0], joins)).append(" IS NULL");
         }
         return buf;

@@ -40,8 +40,7 @@ public class UnenhancedMKEEmp implements java.io.Serializable {
     private String lastName;
     private UnenhancedMKEDept department;
 
-    public UnenhancedMKEEmp() {
-    }
+    public UnenhancedMKEEmp() {}
 
     public UnenhancedMKEEmp(int id, String firstName, String lastName) {
         this.id = id;

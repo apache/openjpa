@@ -40,11 +40,13 @@ class TestCascadePersistManyToOne extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            CascadeMx1A.class,
-            CascadeMx1BCascadeAll.class,
-            CascadeMx1BCascadePersist.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                CascadeMx1A.class,
+                CascadeMx1BCascadeAll.class,
+                CascadeMx1BCascadePersist.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -82,10 +84,8 @@ class TestCascadePersistManyToOne extends SingleEMFTestCase {
         em.flush();
 
         // Verify B is managed and A reference is still set
-        assertTrue(em.contains(b1),
-            "B should be managed after re-persist");
-        assertNotNull(b1.getA1(),
-            "B's A reference should not be null after re-persist");
+        assertTrue(em.contains(b1), "B should be managed after re-persist");
+        assertNotNull(b1.getA1(), "B's A reference should not be null after re-persist");
 
         em.getTransaction().commit();
         em.close();
@@ -105,8 +105,7 @@ class TestCascadePersistManyToOne extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         CascadeMx1A aRef = new CascadeMx1A("2", "bean2", 2);
-        CascadeMx1BCascadePersist b1 =
-            new CascadeMx1BCascadePersist("2", "b2", 2, aRef);
+        CascadeMx1BCascadePersist b1 = new CascadeMx1BCascadePersist("2", "b2", 2, aRef);
         em.persist(b1);
         em.flush();
 
@@ -115,14 +114,12 @@ class TestCascadePersistManyToOne extends SingleEMFTestCase {
 
         // Remove A, then find and remove B
         em.remove(newA1);
-        CascadeMx1BCascadePersist foundForRemove =
-            em.find(CascadeMx1BCascadePersist.class, "2");
+        CascadeMx1BCascadePersist foundForRemove = em.find(CascadeMx1BCascadePersist.class, "2");
         em.remove(foundForRemove);
         em.flush();
 
         // Verify B is removed
-        CascadeMx1BCascadePersist foundB =
-            em.find(CascadeMx1BCascadePersist.class, "2");
+        CascadeMx1BCascadePersist foundB = em.find(CascadeMx1BCascadePersist.class, "2");
         assertNull(foundB, "B should be removed from database");
 
         // Re-persist the removed B (which still has reference to A)
@@ -130,10 +127,8 @@ class TestCascadePersistManyToOne extends SingleEMFTestCase {
         em.flush();
 
         // Verify B is managed and A reference is still set
-        assertTrue(em.contains(b1),
-            "B should be managed after re-persist");
-        assertNotNull(b1.getA1(),
-            "B's A reference should not be null after re-persist");
+        assertTrue(em.contains(b1), "B should be managed after re-persist");
+        assertNotNull(b1.getA1(), "B's A reference should not be null after re-persist");
 
         em.getTransaction().commit();
         em.close();

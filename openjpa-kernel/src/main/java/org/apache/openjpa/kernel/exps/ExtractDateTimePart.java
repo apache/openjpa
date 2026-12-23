@@ -31,9 +31,7 @@ import org.apache.openjpa.kernel.StoreContext;
  * Extract the part value of a temporal type
  *
  */
-class ExtractDateTimePart
-    extends Val {
-
+class ExtractDateTimePart extends Val {
 
     private static final long serialVersionUID = 1L;
     private final DateTimeExtractPart _part;
@@ -68,14 +66,13 @@ class ExtractDateTimePart
     @Override
     public void setImplicitType(Class type) {
         if ((_part == DateTimeExtractPart.DATE && type == LocalDate.class)
-            || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
+                || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
             _type = type;
         }
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
 
         Object r = _val.eval(candidate, orig, ctx, params);
         if (r == null) {
@@ -104,6 +101,4 @@ class ExtractDateTimePart
         _val.acceptVisit(visitor);
         visitor.exit(this);
     }
-
 }
-

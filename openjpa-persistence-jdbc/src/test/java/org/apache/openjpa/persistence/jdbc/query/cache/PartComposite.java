@@ -27,32 +27,29 @@ import jakarta.persistence.OneToMany;
 
 import org.apache.openjpa.persistence.DataCache;
 
-
 @Entity
 @DataCache
-public class PartComposite extends  Part  {
+public class PartComposite extends Part {
 
     double assemblyCost;
     double assemblyTime;
     double massIncrement;
 
-    @OneToMany( mappedBy="parent")
+    @OneToMany(mappedBy = "parent")
     Collection<Usage> partsUsed = new ArrayList<>();
 
     public PartComposite() {}
 
-    public PartComposite(int partno, String name, double asmCost,
-            double massInc) {
-        this.partno=partno;
-        this.name=name;
-        assemblyCost=asmCost;
-        massIncrement=massInc;
-        inventory=0;
+    public PartComposite(int partno, String name, double asmCost, double massInc) {
+        this.partno = partno;
+        this.name = name;
+        assemblyCost = asmCost;
+        massIncrement = massInc;
+        inventory = 0;
     }
 
-    public PartComposite addSubPart(EntityManager em, int quantity,
-            Part subpart) {
-        Usage use = new Usage( this, quantity, subpart);
+    public PartComposite addSubPart(EntityManager em, int quantity, Part subpart) {
+        Usage use = new Usage(this, quantity, subpart);
         em.persist(use);
         return this;
     }
@@ -65,7 +62,6 @@ public class PartComposite extends  Part  {
         this.assemblyCost = assemblyCost;
     }
 
-
     public double getMassIncrement() {
         return massIncrement;
     }
@@ -77,8 +73,8 @@ public class PartComposite extends  Part  {
     @Override
     public String toString() {
 
-        return "PartComposite:"+partno+" name:+"+name+" assemblyCost:"+
-            assemblyCost+" massIncrement:"+massIncrement;
+        return "PartComposite:" + partno + " name:+" + name + " assemblyCost:" + assemblyCost + " massIncrement:"
+                + massIncrement;
     }
 
     public Collection<Usage> getPartsUsed() {

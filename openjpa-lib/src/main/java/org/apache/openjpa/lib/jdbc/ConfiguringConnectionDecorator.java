@@ -88,11 +88,12 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
 
     @Override
     public Connection decorate(Connection conn) throws SQLException {
-        if (_isolation == Connection.TRANSACTION_NONE || _queryTimeout != -1
-            || _autoCommit != null)
+        if (_isolation == Connection.TRANSACTION_NONE || _queryTimeout != -1 || _autoCommit != null) {
             conn = new ConfiguringConnection(conn);
-        if (_isolation != -1 && _isolation != Connection.TRANSACTION_NONE)
+        }
+        if (_isolation != -1 && _isolation != Connection.TRANSACTION_NONE) {
             conn.setTransactionIsolation(_isolation);
+        }
         return conn;
     }
 
@@ -107,8 +108,9 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
             super(conn);
             if (_autoCommit != null) {
                 _curAutoCommit = ConfiguringConnection.this.getAutoCommit();
-                if (_curAutoCommit != _autoCommit)
+                if (_curAutoCommit != _autoCommit) {
                     setAutoCommit(_autoCommit);
+                }
             }
         }
 
@@ -122,55 +124,58 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
 
         @Override
         public void commit() throws SQLException {
-            if (_isolation != TRANSACTION_NONE)
+            if (_isolation != TRANSACTION_NONE) {
                 super.commit();
-            if (_autoCommit != null
-                && _autoCommit != _curAutoCommit)
+            }
+            if (_autoCommit != null && _autoCommit != _curAutoCommit) {
                 setAutoCommit(_autoCommit);
+            }
         }
 
         @Override
         public void rollback() throws SQLException {
-            if (_isolation != TRANSACTION_NONE)
+            if (_isolation != TRANSACTION_NONE) {
                 super.rollback();
-            if (_autoCommit != null
-                && _autoCommit != _curAutoCommit)
+            }
+            if (_autoCommit != null && _autoCommit != _curAutoCommit) {
                 setAutoCommit(_autoCommit);
+            }
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, boolean wrap)
-            throws SQLException {
+        protected PreparedStatement prepareStatement(String sql, boolean wrap) throws SQLException {
             PreparedStatement stmnt = super.prepareStatement(sql, wrap);
-            if (_queryTimeout != -1)
+            if (_queryTimeout != -1) {
                 stmnt.setQueryTimeout(_queryTimeout);
+            }
             return stmnt;
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, int rsType,
-            int rsConcur, boolean wrap) throws SQLException {
-            PreparedStatement stmnt = super.prepareStatement(sql, rsType,
-                rsConcur, wrap);
-            if (_queryTimeout != -1)
+        protected PreparedStatement prepareStatement(String sql, int rsType, int rsConcur, boolean wrap)
+                throws SQLException {
+            PreparedStatement stmnt = super.prepareStatement(sql, rsType, rsConcur, wrap);
+            if (_queryTimeout != -1) {
                 stmnt.setQueryTimeout(_queryTimeout);
+            }
             return stmnt;
         }
 
         @Override
         protected Statement createStatement(boolean wrap) throws SQLException {
             Statement stmnt = super.createStatement(wrap);
-            if (_queryTimeout != -1)
+            if (_queryTimeout != -1) {
                 stmnt.setQueryTimeout(_queryTimeout);
+            }
             return stmnt;
         }
 
         @Override
-        protected Statement createStatement(int rsType, int rsConcur,
-            boolean wrap) throws SQLException {
+        protected Statement createStatement(int rsType, int rsConcur, boolean wrap) throws SQLException {
             Statement stmnt = super.createStatement(rsType, rsConcur, wrap);
-            if (_queryTimeout != -1)
+            if (_queryTimeout != -1) {
                 stmnt.setQueryTimeout(_queryTimeout);
+            }
             return stmnt;
         }
     }

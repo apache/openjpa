@@ -24,10 +24,8 @@ package org.apache.openjpa.kernel.jpql;
  *
  * @author Marc Prud'hommeaux
  */
-public class SimpleNode
-    extends JPQLExpressionBuilder.JPQLNode {
+public class SimpleNode extends JPQLExpressionBuilder.JPQLNode {
 
-    
     private static final long serialVersionUID = 1L;
 
     SimpleNode(JPQL parser, int id) {

@@ -31,8 +31,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestPessimisticPNonTransToPDirty
-    extends SingleEMTestCase {
+class TestPessimisticPNonTransToPDirty extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -50,8 +49,7 @@ class TestPessimisticPNonTransToPDirty
     void pNonTransToPDirty() {
         em.setOptimistic(false);
         UnenhancedPropertyAccess o = (UnenhancedPropertyAccess)
-            em.createQuery("select o from UnenhancedPropertyAccess o")
-                .getSingleResult();
+                em.createQuery("select o from UnenhancedPropertyAccess o").getSingleResult();
         em.getTransaction().begin();
         try {
             Broker b = JPAFacadeHelper.toBroker(em);
@@ -60,7 +58,7 @@ class TestPessimisticPNonTransToPDirty
             o.setLazyField("foo");
             assertEquals(PCState.PDIRTY, sm.getPCState());
         } finally {
-                em.getTransaction().rollback();
+            em.getTransaction().rollback();
         }
     }
 }

@@ -26,8 +26,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public class UUIDHexSeq
-    implements Seq {
+public class UUIDHexSeq implements Seq {
 
     private static final UUIDHexSeq _instance = new UUIDHexSeq();
 
@@ -43,12 +42,10 @@ public class UUIDHexSeq
     /**
      * Hide constructor.
      */
-    private UUIDHexSeq() {
-    }
+    private UUIDHexSeq() {}
 
     @Override
-    public void setType(int type) {
-    }
+    public void setType(int type) {}
 
     @Override
     public synchronized Object next(StoreContext ctx, ClassMetaData meta) {
@@ -62,10 +59,8 @@ public class UUIDHexSeq
     }
 
     @Override
-    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {
-    }
+    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {}
 
     @Override
-    public void close() {
-	}
+    public void close() {}
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.query;
 
-
 /**
  * Denotes CONCAT(e1,e2,..) Expression.
  *
@@ -26,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class ConcatExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public ConcatExpression(VarArgsExpression op) {
-		super(op, UnaryFunctionalOperator.CONCAT);
-	}
+        super(op, UnaryFunctionalOperator.CONCAT);
+    }
 }

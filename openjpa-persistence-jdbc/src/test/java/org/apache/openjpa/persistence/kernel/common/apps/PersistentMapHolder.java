@@ -32,87 +32,82 @@ public class PersistentMapHolder {
 
     @PersistentMap(keyCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCKeyStringValue")
-    private Map<MapElementPC, String> testPCKeyStringValue =
-        new HashMap<>();
+    private Map<MapElementPC, String> testPCKeyStringValue = new HashMap<>();
 
     @PersistentMap(elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testStringKeyPCValue")
-    private Map<String, MapElementPC> testStringKeyPCValue =
-        new HashMap<>();
+    private Map<String, MapElementPC> testStringKeyPCValue = new HashMap<>();
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCKeyPCValue")
-    private Map<MapElementPC, MapElementPC> testPCKeyPCValue =
-        new HashMap<>();
+    private Map<MapElementPC, MapElementPC> testPCKeyPCValue = new HashMap<>();
 
     @PersistentMap(keyCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCSubKeyStringValue")
-    private Map<MapElementPCChild, String> testPCSubKeyStringValue =
-        new HashMap<>();
+    private Map<MapElementPCChild, String> testPCSubKeyStringValue = new HashMap<>();
 
     @PersistentMap(elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testStringKeyPCSubValue")
-    private Map<String, MapElementPCChild> testStringKeyPCSubValue =
-        new HashMap<>();
+    private Map<String, MapElementPCChild> testStringKeyPCSubValue = new HashMap<>();
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCSubKeyPCValue")
-    private Map<MapElementPCChild, MapElementPC> testPCSubKeyPCValue =
-        new HashMap<>();
+    private Map<MapElementPCChild, MapElementPC> testPCSubKeyPCValue = new HashMap<>();
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCSubKeyPCSubValue")
-    private Map<MapElementPCChild, MapElementPCChild> testPCSubKeyPCSubValue =
-        new HashMap<>();
+    private Map<MapElementPCChild, MapElementPCChild> testPCSubKeyPCSubValue = new HashMap<>();
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCKeyPCSubValue")
-    private Map<MapElementPC, MapElementPCChild> testPCKeyPCSubValue =
-        new HashMap<>();
+    private Map<MapElementPC, MapElementPCChild> testPCKeyPCSubValue = new HashMap<>();
 
     @PersistentMap(keyCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCIntfKeyStringValue")
-    private Map<MapElementIntf, String> testPCIntfKeyStringValue =
-        new HashMap<>();
+    private Map<MapElementIntf, String> testPCIntfKeyStringValue = new HashMap<>();
 
     @PersistentMap(elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testStringKeyPCIntfValue")
-    private Map<String, MapElementIntf> testStringKeyPCIntfValue =
-        new HashMap<>();
+    private Map<String, MapElementIntf> testStringKeyPCIntfValue = new HashMap<>();
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
     @KeyColumn(name = "testPCIntfKeyPCValue")
-    private Map<MapElementIntf, MapElementPC> testPCIntfKeyPCValue =
-        new HashMap<>();
+    private Map<MapElementIntf, MapElementPC> testPCIntfKeyPCValue = new HashMap<>();
 
     public Map getNamedMap(String name) {
-        if (name.equals("testPCKeyStringValue"))
+        if (name.equals("testPCKeyStringValue")) {
             return testPCKeyStringValue;
-        if (name.equals("testStringKeyPCValue"))
+        }
+        if (name.equals("testStringKeyPCValue")) {
             return testStringKeyPCValue;
-        if (name.equals("testPCKeyPCValue"))
+        }
+        if (name.equals("testPCKeyPCValue")) {
             return testPCKeyPCValue;
-        if (name.equals("testPCSubKeyStringValue"))
+        }
+        if (name.equals("testPCSubKeyStringValue")) {
             return testPCSubKeyStringValue;
-        if (name.equals("testStringKeyPCSubValue"))
+        }
+        if (name.equals("testStringKeyPCSubValue")) {
             return testStringKeyPCSubValue;
-        if (name.equals("testPCSubKeyPCValue"))
+        }
+        if (name.equals("testPCSubKeyPCValue")) {
             return testPCSubKeyPCValue;
-        if (name.equals("testPCSubKeyPCSubValue"))
+        }
+        if (name.equals("testPCSubKeyPCSubValue")) {
             return testPCSubKeyPCSubValue;
-        if (name.equals("testPCKeyPCSubValue"))
+        }
+        if (name.equals("testPCKeyPCSubValue")) {
             return testPCKeyPCSubValue;
-        if (name.equals("testPCIntfKeyStringValue"))
+        }
+        if (name.equals("testPCIntfKeyStringValue")) {
             return testPCIntfKeyStringValue;
-        if (name.equals("testStringKeyPCIntfValue"))
+        }
+        if (name.equals("testStringKeyPCIntfValue")) {
             return testStringKeyPCIntfValue;
-        if (name.equals("testPCIntfKeyPCValue"))
+        }
+        if (name.equals("testPCIntfKeyPCValue")) {
             return testPCIntfKeyPCValue;
+        }
 
         return null;
     }

@@ -47,13 +47,11 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class ValueTableJDBCSeq
-    extends TableJDBCSeq {
+public class ValueTableJDBCSeq extends TableJDBCSeq {
 
     public static final String PK_VALUE = "PrimaryKeyValue";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ValueTableJDBCSeq.class);
+    private static final Localizer _loc = Localizer.forPackage(ValueTableJDBCSeq.class);
 
     private String _value = "DEFAULT";
 
@@ -118,12 +116,10 @@ public class ValueTableJDBCSeq
      * value.</li>
      * </ul>
      */
-    public static void main(String[] args)
-        throws Exception {
+    public static void main(String[] args) throws Exception {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -144,9 +140,7 @@ public class ValueTableJDBCSeq
     /**
      * Run the tool. Returns false if invalid options were given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts)
-        throws Exception {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts) throws Exception {
         String action = opts.removeProperty("action", "a", null);
         Configurations.populateConfiguration(conf, opts);
         return run(conf, args, action, null, null);
@@ -155,24 +149,27 @@ public class ValueTableJDBCSeq
     /**
      * Run the tool. Return false if an invalid option was given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        String action, MappingRepository repos, ClassLoader loader)
-        throws Exception {
+    public static boolean run(
+            JDBCConfiguration conf, String[] args, String action, MappingRepository repos, ClassLoader loader)
+            throws Exception {
         ValueTableJDBCSeq seq = new ValueTableJDBCSeq();
         String props = Configurations.getProperties(conf.getSequence());
         Configurations.configureInstance(seq, conf, props);
 
         if (ACTION_DROP.equals(action)) {
-            if (args.length != 0)
+            if (args.length != 0) {
                 return false;
+            }
             seq.dropTable();
         } else if (ACTION_ADD.equals(action)) {
-            if (args.length != 0)
+            if (args.length != 0) {
                 return false;
+            }
             seq.refreshTable();
         } else if (ACTION_GET.equals(action) || ACTION_SET.equals(action)) {
-            if (args.length > 0)
+            if (args.length > 0) {
                 seq.setPrimaryKeyValue(args[0]);
+            }
 
             Connection conn = conf.getDataSource2(null).getConnection();
             try {
@@ -183,24 +180,23 @@ public class ValueTableJDBCSeq
                     // STOP - ALLOW PRINT STATEMENTS
                 } else {
                     long set;
-                    if (args.length > 1)
+                    if (args.length > 1) {
                         set = Long.parseLong(args[1]);
-                    else
+                    } else {
                         set = cur + seq.getAllocate();
-                    if (set < cur)
+                    }
+                    if (set < cur) {
                         set = cur;
-                    else {
+                    } else {
                         Status stat = seq.getStatus(null);
-                        seq.setSequence(null, stat, (int) (set - cur), true,
-                            conn);
+                        seq.setSequence(null, stat, (int) (set - cur), true, conn);
                         set = stat.seq;
                     }
                     // START - ALLOW PRINT STATEMENTS
                     System.err.println(seq.getPrimaryKeyValue() + ": " + set);
                     // STOP - ALLOW PRINT STATEMENTS
                 }
-            }
-            catch (NumberFormatException nfe) {
+            } catch (NumberFormatException nfe) {
                 return false;
             } finally {
                 try {
@@ -208,8 +204,9 @@ public class ValueTableJDBCSeq
                 } catch (SQLException se) {
                 }
             }
-        } else
+        } else {
             return false;
+        }
         return true;
     }
 }

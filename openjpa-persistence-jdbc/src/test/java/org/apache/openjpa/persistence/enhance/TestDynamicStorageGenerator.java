@@ -39,7 +39,7 @@ public class TestDynamicStorageGenerator extends AbstractTestCase {
     void storage() throws Exception {
 
         DynamicStorageGenerator gen = new DynamicStorageGenerator();
-        int[] types = new int[]{
+        int[] types = new int[] {
             JavaTypes.BOOLEAN,
             JavaTypes.BYTE,
             JavaTypes.CHAR,

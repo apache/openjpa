@@ -43,13 +43,11 @@ public class CascadeManyToOneB implements java.io.Serializable {
     @Basic
     protected int value;
 
-    @ManyToOne(targetEntity = CascadeManyToOneA.class,
-               cascade = CascadeType.ALL, optional = true)
+    @ManyToOne(targetEntity = CascadeManyToOneA.class, cascade = CascadeType.ALL, optional = true)
     @JoinColumn(name = "FK_FOR_CASCADE_MX1_A")
     protected CascadeManyToOneA a1;
 
-    public CascadeManyToOneB() {
-    }
+    public CascadeManyToOneB() {}
 
     public CascadeManyToOneB(String id, String name, int value) {
         this.id = id;
@@ -57,8 +55,7 @@ public class CascadeManyToOneB implements java.io.Serializable {
         this.value = value;
     }
 
-    public CascadeManyToOneB(String id, String name, int value,
-                             CascadeManyToOneA a1) {
+    public CascadeManyToOneB(String id, String name, int value, CascadeManyToOneA a1) {
         this.id = id;
         this.name = name;
         this.value = value;

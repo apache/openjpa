@@ -46,15 +46,12 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MappingTest1;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
-public class TestDynamicSchemaFactory
-        extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
+public class TestDynamicSchemaFactory extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private ClassMapping _mapping = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         JDBCConfiguration conf = new JDBCConfigurationImpl();
         conf.setSchemaFactory(DynamicSchemaFactory.class.getName());
         MappingRepository repos = conf.newMappingRepositoryInstance();
@@ -74,19 +71,16 @@ public class TestDynamicSchemaFactory
     void indicators() {
         Version vers = _mapping.getVersion();
         assertNotNull(vers);
-        assertEquals("MAPPINGTEST1", vers.getColumns()[0].getTable().
-            getName().toUpperCase(Locale.ROOT));
+        assertEquals("MAPPINGTEST1", vers.getColumns()[0].getTable().getName().toUpperCase(Locale.ROOT));
         assertEquals(Types.INTEGER, vers.getColumns()[0].getType());
 
         Discriminator cls = _mapping.getDiscriminator();
         assertNotNull(cls);
-        assertEquals("MAPPINGTEST1", cls.getColumns()[0].getTable().
-            getName().toUpperCase(Locale.ROOT));
+        assertEquals("MAPPINGTEST1", cls.getColumns()[0].getTable().getName().toUpperCase(Locale.ROOT));
         assertEquals(Types.VARCHAR, cls.getColumns()[0].getType());
     }
 
     public static void main(String[] args) {
-       // main(TestDynamicSchemaFactory.class);
+        // main(TestDynamicSchemaFactory.class);
     }
-
 }

@@ -24,23 +24,25 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 
 @Entity
-public class LockGroupPC
-    implements Serializable {
+public class LockGroupPC implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
+
     @Column(name = "DEF_LockGSF")
     private String defaultLockGroupStringField;
+
     @Column(name = "EXDEF_LockGIF")
     private int explicitDefaultLockGroupIntField;
 
     @Column(name = "LockGIF")
     private int lockGroup0IntField;
+
     @Column(name = "LockGSF")
     private String lockGroup0StringField;
 
     @Column(name = "LockGRF")
     private transient RuntimeTest1 lockGroup1RelationField;
+
     @Column(name = "LGF")
     private int lockGroup1IntField;
 

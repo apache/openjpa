@@ -41,10 +41,8 @@ import org.apache.openjpa.util.Proxy;
  * @author Patrick Linskey
  * @author Abe White
  */
-public abstract class AbstractPCData
-    implements PCData {
+public abstract class AbstractPCData implements PCData {
 
-    
     private static final long serialVersionUID = 1L;
     public static final Object NULL = new Object();
     private static final Object[] EMPTY_ARRAY = new Object[0];
@@ -67,15 +65,16 @@ public abstract class AbstractPCData
     /**
      * Transform the given data value into its field value.
      */
-    protected Object toField(OpenJPAStateManager sm, FieldMetaData fmd,
-        Object data, FetchConfiguration fetch, Object context) {
+    protected Object toField(
+            OpenJPAStateManager sm, FieldMetaData fmd, Object data, FetchConfiguration fetch, Object context) {
         // a converted value is cached in its database form, so the converter
         // gives each persistence context its own copy of the value
         if (fmd.isValueConverted()) {
             return fmd.getFieldValue(copyDataValue(data), sm.getContext());
         }
-        if (data == null)
+        if (data == null) {
             return null;
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.COLLECTION:
@@ -89,46 +88,46 @@ public abstract class AbstractPCData
                         c2.add(fmd.getElementFieldValue(copyDataValue(datum)));
                     }
                 } else {
-                    c2 = toNestedFields(sm, fmd.getElement(),
-                        (Collection) data, fetch, context);
+                    c2 = toNestedFields(sm, fmd.getElement(), (Collection) data, fetch, context);
                 }
                 if (c2 instanceof Proxy) {
                     ChangeTracker ct = ((Proxy) c2).getChangeTracker();
-                    if (ct != null)
+                    if (ct != null) {
                         ct.setNextSequence(c.nextSequence);
+                    }
                 }
                 return c2;
             case JavaTypes.MAP:
                 Map m = (Map) data;
                 Map m2 = (Map) sm.newFieldProxy(fmd.getIndex());
-                Collection keys = new ArrayList (m.size());
+                Collection keys = new ArrayList(m.size());
                 Collection values = new ArrayList(m.size());
 
                 for (Map.Entry e : (Iterable<Map.Entry>) m.entrySet()) {
                     keys.add(e.getKey());
                     values.add(e.getValue());
                 }
-                Object[] keyArray = toNestedFields(sm, fmd.getKey(),
-                    keys, fetch, context).toArray();
-                Object[] valueArray = toNestedFields(sm, fmd.getElement(),
-                    values, fetch, context).toArray();
-                for (int idx = 0; idx < keyArray.length; idx++)
+                Object[] keyArray =
+                        toNestedFields(sm, fmd.getKey(), keys, fetch, context).toArray();
+                Object[] valueArray = toNestedFields(sm, fmd.getElement(), values, fetch, context)
+                        .toArray();
+                for (int idx = 0; idx < keyArray.length; idx++) {
                     m2.put(keyArray[idx], valueArray[idx]);
+                }
 
                 return m2;
             case JavaTypes.ARRAY:
                 int length = Array.getLength(data);
-                Object a = Array.newInstance(fmd.getElement().getDeclaredType(),
-                    length);
-                if (length == 0)
+                Object a = Array.newInstance(fmd.getElement().getDeclaredType(), length);
+                if (length == 0) {
                     return a;
+                }
 
                 if (isImmutableType(fmd.getElement())) {
                     System.arraycopy(data, 0, a, 0, length);
                 } else {
                     for (int i = 0; i < length; i++) {
-                        Array.set(a, i, toNestedField(sm, fmd.getElement(),
-                            Array.get(data, i), fetch, context));
+                        Array.set(a, i, toNestedField(sm, fmd.getElement(), Array.get(data, i), fetch, context));
                     }
                 }
                 return a;
@@ -141,10 +140,11 @@ public abstract class AbstractPCData
      * Transform the given data value to its field value. The data value
      * may be a key, value, or element of a map or collection.
      */
-    protected Object toNestedField(OpenJPAStateManager sm, ValueMetaData vmd,
-        Object data, FetchConfiguration fetch, Object context) {
-        if (data == null)
+    protected Object toNestedField(
+            OpenJPAStateManager sm, ValueMetaData vmd, Object data, FetchConfiguration fetch, Object context) {
+        if (data == null) {
             return null;
+        }
 
         switch (vmd.getDeclaredTypeCode()) {
             case JavaTypes.DATE:
@@ -152,16 +152,16 @@ public abstract class AbstractPCData
             case JavaTypes.LOCALE:
                 return (Locale) data;
             case JavaTypes.PC:
-                if (vmd.isEmbedded())
+                if (vmd.isEmbedded()) {
                     return toEmbeddedField(sm, vmd, data, fetch, context);
-                // no break
+                }
+            // no break
             case JavaTypes.PC_UNTYPED:
-                Object ret =
-                    toRelationField(sm, vmd, data, fetch, context);
-                if (ret != null)
+                Object ret = toRelationField(sm, vmd, data, fetch, context);
+                if (ret != null) {
                     return ret;
-                OrphanedKeyAction action = sm.getContext().getConfiguration().
-                    getOrphanedKeyActionInstance();
+                }
+                OrphanedKeyAction action = sm.getContext().getConfiguration().getOrphanedKeyActionInstance();
                 return action.orphan(data, sm, vmd);
             default:
                 return data;
@@ -172,11 +172,11 @@ public abstract class AbstractPCData
      * Transform the given data value to its field value. The data value
      * may be a key, value, or element of a map or collection.
      */
-    protected Collection toNestedFields(OpenJPAStateManager sm,
-        ValueMetaData vmd, Collection data, FetchConfiguration fetch,
-        Object context) {
-        if (data == null)
+    protected Collection toNestedFields(
+            OpenJPAStateManager sm, ValueMetaData vmd, Collection data, FetchConfiguration fetch, Object context) {
+        if (data == null) {
             return null;
+        }
 
         Collection ret = new ArrayList(data.size());
         switch (vmd.getDeclaredTypeCode()) {
@@ -193,23 +193,24 @@ public abstract class AbstractPCData
             case JavaTypes.PC:
                 if (vmd.isEmbedded()) {
                     for (Object datum : data) {
-                        ret.add(toEmbeddedField(sm, vmd, datum, fetch
-                                , context));
+                        ret.add(toEmbeddedField(sm, vmd, datum, fetch, context));
                     }
                     return ret;
                 }
-                // no break
+            // no break
             case JavaTypes.PC_UNTYPED:
                 Object[] r = toRelationFields(sm, data, fetch);
                 if (r != null) {
-                    for (Object o : r)
-                        if (o != null)
+                    for (Object o : r) {
+                        if (o != null) {
                             ret.add(o);
-                        else {
-                            ret.add(sm.getContext().getConfiguration().
-                                    getOrphanedKeyActionInstance().
-                                    orphan(data, sm, vmd));
+                        } else {
+                            ret.add(sm.getContext()
+                                    .getConfiguration()
+                                    .getOrphanedKeyActionInstance()
+                                    .orphan(data, sm, vmd));
                         }
+                    }
                     return ret;
                 }
             default:
@@ -217,13 +218,12 @@ public abstract class AbstractPCData
         }
     }
 
-
     /**
      * Transform the given data into a relation field value. Default
      * implementation assumes the data is an oid.
      */
-    protected Object toRelationField(OpenJPAStateManager sm, ValueMetaData vmd,
-        Object data, FetchConfiguration fetch, Object context) {
+    protected Object toRelationField(
+            OpenJPAStateManager sm, ValueMetaData vmd, Object data, FetchConfiguration fetch, Object context) {
         return sm.getContext().find(data, fetch, null, null, 0);
     }
 
@@ -231,8 +231,7 @@ public abstract class AbstractPCData
      * Transform the given data into relation field values. Default
      * implementation assumes the data is an oid.
      */
-    protected Object[] toRelationFields(OpenJPAStateManager sm,
-        Object data, FetchConfiguration fetch) {
+    protected Object[] toRelationFields(OpenJPAStateManager sm, Object data, FetchConfiguration fetch) {
         return sm.getContext().findAll((Collection) data, fetch, null, null, 0);
     }
 
@@ -240,13 +239,11 @@ public abstract class AbstractPCData
      * Transform the given data into an embedded PC field value. Default
      * implementation assumes the data is an {@link AbstractPCData}.
      */
-    protected Object toEmbeddedField(OpenJPAStateManager sm, ValueMetaData vmd,
-        Object data, FetchConfiguration fetch, Object context) {
+    protected Object toEmbeddedField(
+            OpenJPAStateManager sm, ValueMetaData vmd, Object data, FetchConfiguration fetch, Object context) {
         AbstractPCData pcdata = (AbstractPCData) data;
-        OpenJPAStateManager embedded = sm.getContext().embed(null,
-            pcdata.getId(), sm, vmd);
-        pcdata.load(embedded, (BitSet) pcdata.getLoaded().clone(),
-            fetch, context);
+        OpenJPAStateManager embedded = sm.getContext().embed(null, pcdata.getId(), sm, vmd);
+        pcdata.load(embedded, (BitSet) pcdata.getLoaded().clone(), fetch, context);
         return embedded.getManagedInstance();
     }
 
@@ -266,71 +263,77 @@ public abstract class AbstractPCData
                 return NULL;
             }
         }
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.COLLECTION:
                 Collection c = (Collection) val;
-                if (c.isEmpty())
+                if (c.isEmpty()) {
                     return ProxyDataList.EMPTY_LIST;
+                }
                 ProxyDataList c2 = null;
                 int size;
                 boolean converted = fmd.isElementConverted();
                 for (Object value : c) {
-                    val = converted ? toConvertedData(fmd, value)
-                        : toNestedData(fmd.getElement(), value, ctx);
-                    if (val == NULL)
+                    val = converted ? toConvertedData(fmd, value) : toNestedData(fmd.getElement(), value, ctx);
+                    if (val == NULL) {
                         return NULL;
+                    }
                     if (c2 == null) {
                         size = c.size();
                         c2 = new ProxyDataList(size);
                         if (c instanceof Proxy) {
                             ChangeTracker ct = ((Proxy) c).getChangeTracker();
-                            if (ct != null)
+                            if (ct != null) {
                                 c2.nextSequence = ct.getNextSequence();
-                        }
-                        else
+                            }
+                        } else {
                             c2.nextSequence = size;
+                        }
                     }
                     c2.add(val);
                 }
                 return c2;
             case JavaTypes.MAP:
                 Map m = (Map) val;
-                if (m.isEmpty())
+                if (m.isEmpty()) {
                     return Collections.EMPTY_MAP;
+                }
                 Map m2 = null;
                 Map.Entry e;
                 Object val2;
                 for (Object o : m.entrySet()) {
                     e = (Map.Entry) o;
                     val = toNestedData(fmd.getKey(), e.getKey(), ctx);
-                    if (val == NULL)
+                    if (val == NULL) {
                         return NULL;
+                    }
                     val2 = toNestedData(fmd.getElement(), e.getValue(), ctx);
-                    if (val2 == NULL)
+                    if (val2 == NULL) {
                         return NULL;
-                    if (m2 == null)
+                    }
+                    if (m2 == null) {
                         m2 = new HashMap(m.size());
+                    }
                     m2.put(val, val2);
                 }
                 return m2;
             case JavaTypes.ARRAY:
                 int length = Array.getLength(val);
-                if (length == 0)
+                if (length == 0) {
                     return EMPTY_ARRAY;
+                }
 
                 Object a;
                 if (isImmutableType(fmd.getElement())) {
-                    a = Array.newInstance(fmd.getElement().getDeclaredType(),
-                        length);
+                    a = Array.newInstance(fmd.getElement().getDeclaredType(), length);
                     System.arraycopy(val, 0, a, 0, length);
                 } else {
                     Object[] data = new Object[length];
                     for (int i = 0; i < length; i++) {
-                        data[i] = toNestedData(fmd.getElement(),
-                            Array.get(val, i), ctx);
+                        data[i] = toNestedData(fmd.getElement(), Array.get(val, i), ctx);
                     }
                     a = data;
                 }
@@ -364,8 +367,7 @@ public abstract class AbstractPCData
         }
         if (val != null && val.getClass().isArray()) {
             int length = Array.getLength(val);
-            Object copy = Array.newInstance(val.getClass().getComponentType(),
-                length);
+            Object copy = Array.newInstance(val.getClass().getComponentType(), length);
             System.arraycopy(val, 0, copy, 0, length);
             return copy;
         }
@@ -407,30 +409,33 @@ public abstract class AbstractPCData
      * Transform the given nested value to a cachable value. Return
      * {@link #NULL} if the value cannot be cached.
      */
-    protected Object toNestedData(ValueMetaData vmd, Object val,
-        StoreContext ctx) {
-        if (val == null)
+    protected Object toNestedData(ValueMetaData vmd, Object val, StoreContext ctx) {
+        if (val == null) {
             return null;
+        }
 
         switch (vmd.getDeclaredTypeCode()) {
             case JavaTypes.PC:
-                if (vmd.isEmbedded())
+                if (vmd.isEmbedded()) {
                     return toEmbeddedData(val, ctx);
-                // no break
+                }
+            // no break
             case JavaTypes.PC_UNTYPED:
                 return toRelationData(val, ctx);
             case JavaTypes.DATE:
-                if (val instanceof Proxy)
+                if (val instanceof Proxy) {
                     return ((Proxy) val).copy(val);
-                else
+                } else {
                     return ((Date) val).clone();
+                }
             case JavaTypes.LOCALE:
                 return (Locale) val;
             case JavaTypes.OBJECT:
-                if (val instanceof Proxy)
+                if (val instanceof Proxy) {
                     return ((Proxy) val).copy(val);
-                else
+                } else {
                     return val;
+                }
             default:
                 return val;
         }
@@ -449,12 +454,14 @@ public abstract class AbstractPCData
      * {@link PCData} from {@link #newEmbeddedPCData} by default.
      */
     protected Object toEmbeddedData(Object val, StoreContext ctx) {
-        if (ctx == null)
+        if (ctx == null) {
             return NULL;
+        }
 
         OpenJPAStateManager sm = ctx.getStateManager(val);
-        if (sm == null)
+        if (sm == null) {
             return NULL;
+        }
 
         // have to cache all data, so make sure it's all loaded
         // ### prevent loading of things that aren't cached (lobs, lrs, etc)
@@ -468,10 +475,8 @@ public abstract class AbstractPCData
     /**
      * Tracks proxy data along with list elements.
      */
-    private static class ProxyDataList
-        extends ArrayList {
+    private static class ProxyDataList extends ArrayList {
 
-        
         private static final long serialVersionUID = 1L;
 
         public static final ProxyDataList EMPTY_LIST = new ProxyDataList(0);
@@ -479,7 +484,7 @@ public abstract class AbstractPCData
         public int nextSequence = 0;
 
         public ProxyDataList(int size) {
-			super (size);
-		}
-	}
+            super(size);
+        }
+    }
 }

@@ -84,8 +84,7 @@ public class ValueStrategies {
 
     public static final int UUID_TYPE4_CANON = 10;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ValueStrategies.class);
+    private static final Localizer _loc = Localizer.forPackage(ValueStrategies.class);
 
     // table of names and strategies
     private static final TreeBidiMap _map = new TreeBidiMap();
@@ -110,8 +109,9 @@ public class ValueStrategies {
     public static String getName(int strategy) {
         Object code = strategy;
         String name = (String) _map.getKey(code);
-        if (name != null)
+        if (name != null) {
             return name;
+        }
         throw new IllegalArgumentException(code.toString());
     }
 
@@ -119,47 +119,46 @@ public class ValueStrategies {
      * Convert the given strategy name to its constant.
      */
     public static int getCode(String val, Object context) {
-        if (val == null)
+        if (val == null) {
             return NONE;
+        }
         Object code = _map.get(val);
-        if (code != null)
+        if (code != null) {
             return ((Number) code).intValue();
+        }
 
         // not a recognized strategy; check for typo
-        String closest = StringDistance.getClosestLevenshteinDistance(val,
-            _map.keySet(), .5F);
+        String closest = StringDistance.getClosestLevenshteinDistance(val, _map.keySet(), .5F);
         String msg;
-        if (closest != null)
-            msg = _loc.get("bad-value-strategy-hint", new Object[]{
-                context, val, closest, _map.keySet() }).getMessage();
-        else
-            msg = _loc.get("bad-value-strategy", context, val, _map.keySet())
-                .getMessage();
+        if (closest != null) {
+            msg = _loc.get("bad-value-strategy-hint", new Object[] {context, val, closest, _map.keySet()})
+                    .getMessage();
+        } else {
+            msg = _loc.get("bad-value-strategy", context, val, _map.keySet()).getMessage();
+        }
         throw new IllegalArgumentException(msg);
     }
 
     /**
      * Assert that the given strategy is supported by the current runtime.
      */
-    public static void assertSupported(int strategy, MetaDataContext context,
-        String attributeName) {
+    public static void assertSupported(int strategy, MetaDataContext context, String attributeName) {
         OpenJPAConfiguration conf = context.getRepository().getConfiguration();
         boolean supported = true;
         switch (strategy) {
             case AUTOASSIGN:
-                supported = conf.supportedOptions().contains
-                    (OpenJPAConfiguration.OPTION_VALUE_AUTOASSIGN);
+                supported = conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_VALUE_AUTOASSIGN);
                 break;
             case INCREMENT:
-                supported = conf.supportedOptions().contains
-                    (OpenJPAConfiguration.OPTION_VALUE_INCREMENT);
+                supported = conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_VALUE_INCREMENT);
                 break;
             case NATIVE:
                 supported = context instanceof ClassMetaData;
                 break;
         }
-        if (!supported)
-            throw new MetaDataException(_loc.get("unsupported-value-strategy",
-                context, getName(strategy), attributeName));
-	}
+        if (!supported) {
+            throw new MetaDataException(
+                    _loc.get("unsupported-value-strategy", context, getName(strategy), attributeName));
+        }
+    }
 }

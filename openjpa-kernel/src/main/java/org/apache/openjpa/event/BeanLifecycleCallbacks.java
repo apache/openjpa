@@ -32,26 +32,25 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Steve Kim
  */
-public class BeanLifecycleCallbacks
-    extends MethodLifecycleCallbacks {
+public class BeanLifecycleCallbacks extends MethodLifecycleCallbacks {
 
     private final Class<?> listenerClass;
-    
+
     private final BeanWrapperFactory factory;
-    
+
     private boolean disabled = false;
-    
+
     /**
      * Constructor. Make the callback on an instance of the given type.
      *
      * @param arg whether another argument is expected such as AfterDetach
      */
     public BeanLifecycleCallbacks(Class<?> cls, String method, boolean arg, Class<?> type) {
-        this(cls, getMethod(cls, method, arg ? new Class[]{ Object.class, type } : new Class[]{ type }), arg, null);
+        this(cls, getMethod(cls, method, arg ? new Class[] {Object.class, type} : new Class[] {type}), arg, null);
     }
 
     public BeanLifecycleCallbacks(Class<?> cls, String method, boolean arg, Class<?> type, BeanWrapperFactory factory) {
-        this(cls, getMethod(cls, method, arg ? new Class[]{ Object.class, type } : new Class[]{ type }), arg, factory);
+        this(cls, getMethod(cls, method, arg ? new Class[] {Object.class, type} : new Class[] {type}), arg, factory);
     }
 
     /**
@@ -60,57 +59,56 @@ public class BeanLifecycleCallbacks
     public BeanLifecycleCallbacks(Class<?> cls, Method method, boolean arg) {
         this(cls, method, arg, null);
     }
-    
+
     public BeanLifecycleCallbacks(Class<?> cls, Method method, boolean arg, BeanWrapperFactory factory) {
-    	super(method, arg);
-    	listenerClass = cls;
-    	this.factory = factory != null ? factory : new NonContextualBeanWrapperFactory();
+        super(method, arg);
+        listenerClass = cls;
+        this.factory = factory != null ? factory : new NonContextualBeanWrapperFactory();
     }
 
     private BeanWrapper<?> getListenerWrapper() {
-    	try {
-    		return factory.getListenerWrapper(listenerClass);
-    	} catch (UserException ex) {
-    		disabled = true;
-    		return null;
-    	}
+        try {
+            return factory.getListenerWrapper(listenerClass);
+        } catch (UserException ex) {
+            disabled = true;
+            return null;
+        }
     }
 
     @Override
     public void makeCallback(Object obj, Object rel, int eventType) throws Exception {
-    	if (disabled) {
-    		return;
-    	}
+        if (disabled) {
+            return;
+        }
         BeanWrapper<?> wrapper = getListenerWrapper();
         if (wrapper == null && disabled) {
-        	return;
+            return;
         }
         Method callback = getCallbackMethod();
         try {
-	        if (!callback.canAccess(wrapper.instance()))
-	            callback.setAccessible(true);
-	        if (requiresArgument())
-	            callback.invoke(wrapper.instance(), new Object[]{ obj, rel });
-	        else
-	            callback.invoke(wrapper.instance(), new Object[]{ obj });
+            if (!callback.canAccess(wrapper.instance())) {
+                callback.setAccessible(true);
+            }
+            if (requiresArgument()) {
+                callback.invoke(wrapper.instance(), new Object[] {obj, rel});
+            } else {
+                callback.invoke(wrapper.instance(), new Object[] {obj});
+            }
         } finally {
-	        if (wrapper != null && !wrapper.cacheable()) {
-	        	wrapper.dispose();
-	        }
+            if (wrapper != null && !wrapper.cacheable()) {
+                wrapper.dispose();
+            }
         }
     }
 
     @Override
-    public void readExternal(ObjectInput in)
-        throws IOException, ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         super.readExternal(in);
     }
 
     @Override
-    public void writeExternal(ObjectOutput out)
-        throws IOException {
+    public void writeExternal(ObjectOutput out) throws IOException {
         super.writeExternal(out);
         out.writeObject(listenerClass);
     }
-    
 }

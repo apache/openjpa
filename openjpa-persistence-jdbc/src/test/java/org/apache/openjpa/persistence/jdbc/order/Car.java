@@ -26,7 +26,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="OC_CAR")
+@Table(name = "OC_CAR")
 public class Car {
 
     @Id
@@ -45,10 +45,9 @@ public class Car {
     @Basic
     private String model;
 
-    public Car() {
-    }
+    public Car() {}
 
-    public Car(int year, String make, String model){
+    public Car(int year, String make, String model) {
         this.modelYear = year;
         this.make = make;
         this.model = model;
@@ -97,11 +96,11 @@ public class Car {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Car) {
-            Car car = (Car)obj;
-            return getId() == car.getId() &&
-                getMake().equals(car.getMake()) &&
-                getModel().equals(car.getModel()) &&
-                getModelYear() == car.getModelYear();
+            Car car = (Car) obj;
+            return getId() == car.getId()
+                    && getMake().equals(car.getMake())
+                    && getModel().equals(car.getModel())
+                    && getModelYear() == car.getModelYear();
         }
         return false;
     }

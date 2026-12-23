@@ -26,6 +26,7 @@ import java.util.List;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.metamodel.Attribute;
+
 import javax.swing.DefaultCellEditor;
 import javax.swing.JComboBox;
 import javax.swing.JTable;
@@ -39,7 +40,6 @@ import javax.swing.table.TableModel;
 
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.StateManager;
-
 
 /**
  * A specialized Swing table to display a list of persistent entity instances.
@@ -60,16 +60,15 @@ public class EntityTable<T> extends JTable {
 
     public EntityTable(Class<T> cls, List<T> data, int styleBits, EntityManagerFactory unit) {
         super();
-        instanceCellRenderer   = new InstanceCellRenderer(unit.getPersistenceUnitUtil());
+        instanceCellRenderer = new InstanceCellRenderer(unit.getPersistenceUnitUtil());
         collectionCellRenderer = new CollectionCellRenderer();
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        setModel(new EntityDataModel<>(cls, data,  unit.getMetamodel(), styleBits));
+        setModel(new EntityDataModel<>(cls, data, unit.getMetamodel(), styleBits));
         getModel().addTableModelListener(this);
         initColumnSizes();
         setFillsViewportHeight(true);
     }
-
 
     public InstanceCellRenderer getInstanceRenderer() {
         return instanceCellRenderer;
@@ -81,7 +80,7 @@ public class EntityTable<T> extends JTable {
      */
     @Override
     public TableCellRenderer getCellRenderer(int row, int column) {
-        Attribute<?,?> attr = ((EntityDataModel)getModel()).getAttribute(column);
+        Attribute<?, ?> attr = ((EntityDataModel) getModel()).getAttribute(column);
         TableCellRenderer renderer = null;
         if (attr == null) {
             renderer = super.getCellRenderer(row, column);
@@ -93,7 +92,7 @@ public class EntityTable<T> extends JTable {
             renderer = super.getCellRenderer(row, column);
         }
         if (renderer instanceof DefaultTableCellRenderer) {
-            ((DefaultTableCellRenderer)renderer).setHorizontalAlignment(SwingConstants.CENTER);
+            ((DefaultTableCellRenderer) renderer).setHorizontalAlignment(SwingConstants.CENTER);
         }
 
         return renderer;
@@ -101,11 +100,13 @@ public class EntityTable<T> extends JTable {
 
     @Override
     public TableCellEditor getCellEditor(int row, int column) {
-        Attribute<?,?> attr = ((EntityDataModel)getModel()).getAttribute(column);
-        if (attr == null)
+        Attribute<?, ?> attr = ((EntityDataModel) getModel()).getAttribute(column);
+        if (attr == null) {
             return super.getCellEditor(row, column);
-        if (attr.isCollection())
-            return new DefaultCellEditor((JComboBox)getCellRenderer(row, column));
+        }
+        if (attr.isCollection()) {
+            return new DefaultCellEditor((JComboBox) getCellRenderer(row, column));
+        }
         return super.getCellEditor(row, column);
     }
 
@@ -115,28 +116,24 @@ public class EntityTable<T> extends JTable {
      * contents, then you can just use column.sizeWidthToFit().
      */
     private void initColumnSizes() {
-        TableModel model   = getModel();
+        TableModel model = getModel();
         TableColumn column = null;
-        Component comp     = null;
-        int headerWidth    = 0;
+        Component comp = null;
+        int headerWidth = 0;
 
-        TableCellRenderer headerRenderer =  getTableHeader().getDefaultRenderer();
+        TableCellRenderer headerRenderer = getTableHeader().getDefaultRenderer();
 
         for (int columnIndex = 0; columnIndex < model.getColumnCount(); columnIndex++) {
             int cellWidth = 0;
             column = getColumnModel().getColumn(columnIndex);
 
-            comp = headerRenderer.getTableCellRendererComponent(
-                                 null, column.getHeaderValue(),
-                                 false, false, 0, 0);
+            comp = headerRenderer.getTableCellRendererComponent(null, column.getHeaderValue(), false, false, 0, 0);
             headerWidth = comp.getPreferredSize().width;
             TableCellRenderer renderer = getCellRenderer(0, columnIndex);
             int rowCount = Math.min(model.getRowCount(), 10);
             for (int rowIndex = 0; rowIndex < rowCount; rowIndex++) {
                 Object value = model.getValueAt(rowIndex, columnIndex);
-                comp = renderer.getTableCellRendererComponent(
-                                 this, value,
-                                 false, false, rowIndex, columnIndex);
+                comp = renderer.getTableCellRendererComponent(this, value, false, false, rowIndex, columnIndex);
                 cellWidth = Math.max(comp.getPreferredSize().width, cellWidth);
             }
             column.setPreferredWidth(Math.max(headerWidth, cellWidth));
@@ -152,7 +149,7 @@ public class EntityTable<T> extends JTable {
      *
      */
     public class InstanceCellRenderer extends DefaultTableCellRenderer {
-        
+
         private static final long serialVersionUID = 1L;
         private final PersistenceUnitUtil util;
 
@@ -170,10 +167,11 @@ public class EntityTable<T> extends JTable {
                 return "null";
             }
             Object id = util.getIdentifier(instance);
-            if (id != null)
+            if (id != null) {
                 return id.toString();
+            }
             if (instance instanceof PersistenceCapable) {
-                PersistenceCapable pc = (PersistenceCapable)instance;
+                PersistenceCapable pc = (PersistenceCapable) instance;
                 StateManager sm = pc.pcGetStateManager();
                 id = sm == null ? null : sm.fetchObjectId();
             }
@@ -185,9 +183,7 @@ public class EntityTable<T> extends JTable {
             setForeground(Color.BLUE);
             setText(renderAsString(instance));
         }
-
     }
-
 
     /**
      * Renders a many-valued attribute as simply three dots.
@@ -196,21 +192,18 @@ public class EntityTable<T> extends JTable {
      *
      */
     public class CollectionCellRenderer extends DefaultTableCellRenderer {
-        
+
         private static final long serialVersionUID = 1L;
+
         public CollectionCellRenderer() {
-            setPreferredSize(new Dimension(10,20));
+            setPreferredSize(new Dimension(10, 20));
         }
+
         @Override
-        public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-            return super.getTableCellRendererComponent(table, value == null ? null : "...",
-                    isSelected, hasFocus, row, column);
+        public Component getTableCellRendererComponent(
+                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            return super.getTableCellRendererComponent(
+                    table, value == null ? null : "...", isSelected, hasFocus, row, column);
         }
-
     }
-
-
-
-
 }

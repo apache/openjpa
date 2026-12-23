@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 /**
  * New test case.
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestPCParametersInQueries extends AbstractTestCase {
 
     public TestPCParametersInQueries() {
@@ -80,21 +80,19 @@ public class TestPCParametersInQueries extends AbstractTestCase {
         Broker broker = _factory.newBroker();
         broker.begin();
         CacheObjectE e = (CacheObjectE) broker.find(_eId, true, null);
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL,
-            "select a from " +
-                CacheObjectJ.class.getSimpleName() + " a where a.e = :param");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a from " + CacheObjectJ.class.getSimpleName() + " a where a.e = :param");
 
-        Collection c = (Collection) q.execute(new Object[]{ e });
+        Collection c = (Collection) q.execute(new Object[] {e});
         CacheTestHelper.iterate(c);
         Object o = c.iterator().next();
         assertInstanceOf(CacheObjectJ.class, o);
-        CacheTestHelper.assertInCache(this, q, Boolean.TRUE, new Object[]{ e });
+        CacheTestHelper.assertInCache(this, q, Boolean.TRUE, new Object[] {e});
 
-        q = broker.newQuery(JPQLParser.LANG_JPQL,
-            "select a from " +
-                CacheObjectJ.class.getSimpleName() + " a where a.e = :param");
+        q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a from " + CacheObjectJ.class.getSimpleName() + " a where a.e = :param");
 
-        c = (Collection) q.execute(new Object[]{ e });
+        c = (Collection) q.execute(new Object[] {e});
         Object o2 = c.iterator().next();
         assertInstanceOf(CacheObjectJ.class, o2);
         assertSame(o, o2);

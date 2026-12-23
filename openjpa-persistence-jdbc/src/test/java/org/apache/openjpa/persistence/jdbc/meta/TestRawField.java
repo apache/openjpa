@@ -35,17 +35,16 @@ import org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestRawField extends BaseJDBCTest {
 
     @BeforeEach
     void setUp() {
-       deleteAll(RawField.class);
+        deleteAll(RawField.class);
     }
 
     @Test
     void raw() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
         RawField pc = new RawField();
         pc.setString("BAR");
@@ -59,7 +58,7 @@ class TestRawField extends BaseJDBCTest {
         pm.getTransaction().commit();
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (RawField) pm.getObjectId(oid);
         assertEquals("BARFOO", pc.getString(), pc.getString());
         pm.close();

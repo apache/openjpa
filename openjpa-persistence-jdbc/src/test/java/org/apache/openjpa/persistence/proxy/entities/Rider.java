@@ -28,44 +28,45 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="RIDER_ANNUITY")
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
+@Table(name = "RIDER_ANNUITY")
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
 public class Rider extends AnnuityPersistebleObject implements IRider {
-	private static final long serialVersionUID = 2088116709551706187L;
+    private static final long serialVersionUID = 2088116709551706187L;
 
-	private String rule;
-	private Date effectiveDate;
-	private RiderType type;
+    private String rule;
+    private Date effectiveDate;
+    private RiderType type;
 
-	@Override
-    @Column(name="EFFECTIVE_DATE")
-	public Date getEffectiveDate() {
-		return effectiveDate;
-	}
-	@Override
+    @Override
+    @Column(name = "EFFECTIVE_DATE")
+    public Date getEffectiveDate() {
+        return effectiveDate;
+    }
+
+    @Override
     public void setEffectiveDate(Date effectiveDate) {
-		this.effectiveDate = effectiveDate;
-	}
+        this.effectiveDate = effectiveDate;
+    }
 
-	@Override
-    @Column(name="RIDER_RULE")
-	public String getRule() {
-		return rule;
-	}
-	@Override
+    @Override
+    @Column(name = "RIDER_RULE")
+    public String getRule() {
+        return rule;
+    }
+
+    @Override
     public void setRule(String rule) {
-		this.rule = rule;
-	}
+        this.rule = rule;
+    }
 
-	@Override
+    @Override
     @Enumerated(EnumType.STRING)
-	public RiderType getType() {
-		return type;
-	}
-	@Override
+    public RiderType getType() {
+        return type;
+    }
+
+    @Override
     public void setType(RiderType type) {
-		this.type = type;
-	}
-
-
+        this.type = type;
+    }
 }

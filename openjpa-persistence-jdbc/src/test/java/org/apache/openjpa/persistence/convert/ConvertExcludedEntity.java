@@ -53,8 +53,7 @@ public class ConvertExcludedEntity {
 
     private String name;
 
-    public ConvertExcludedEntity() {
-    }
+    public ConvertExcludedEntity() {}
 
     public ConvertExcludedEntity(String code, ConvertColor color, Date created, String name) {
         this.key = new ConvertExcludedKey(code);

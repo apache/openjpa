@@ -27,7 +27,6 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.AccessCode;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.FieldMetaData;
-
 import org.apache.openjpa.util.asm.AsmHelper;
 import org.apache.xbean.asm9.Opcodes;
 import org.apache.xbean.asm9.Type;
@@ -43,7 +42,7 @@ import org.apache.xbean.asm9.tree.MethodNode;
 public class FetchStatisticsAuxEnhancer implements AuxiliaryEnhancer {
 
     private final String IGNORE_METHODS_REGEX = "(pc(.)*GenericContext)?(pc(.)*StateManager)?"
-        + "(pc(.)*DetachedState)?(pc(.)*EnhancementContractVersion)?(pc(.)*ManagedFieldCount)?(pc(.)*GetVersion)?";
+            + "(pc(.)*DetachedState)?(pc(.)*EnhancementContractVersion)?(pc(.)*ManagedFieldCount)?(pc(.)*GetVersion)?";
 
     @Override
     public void run(ClassNode classNode, ClassMetaData cmd) {
@@ -70,10 +69,11 @@ public class FetchStatisticsAuxEnhancer implements AuxiliaryEnhancer {
                 InsnList instructions = new InsnList();
 
                 instructions.add(AsmHelper.getLoadConstantInsn(fqn));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(FetchStatsCollector.class),
-                                                    "hit",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(String.class))));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(FetchStatsCollector.class),
+                        "hit",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(String.class))));
                 meth.instructions.insert(instructions);
             }
         }
@@ -81,13 +81,15 @@ public class FetchStatisticsAuxEnhancer implements AuxiliaryEnhancer {
 
     private boolean needsTracking(FieldMetaData fmd, String methName, ClassMetaData cmd) {
         // Skim out primary key(s), versions, and LAZY fields
-        if (fmd.isPrimaryKey() || fmd.isVersion() || !fmd.isInDefaultFetchGroup())
+        if (fmd.isPrimaryKey() || fmd.isVersion() || !fmd.isInDefaultFetchGroup()) {
             return false;
+        }
 
         if (AccessCode.isField(fmd) && methName.toLowerCase(Locale.ENGLISH).startsWith("pcget")) {
             return true;
-        } else if (AccessCode.isProperty(fmd) && methName.toLowerCase(Locale.ENGLISH).startsWith("get")
-            || methName.toLowerCase(Locale.ENGLISH).startsWith("pcis")) {
+        } else if (AccessCode.isProperty(fmd)
+                        && methName.toLowerCase(Locale.ENGLISH).startsWith("get")
+                || methName.toLowerCase(Locale.ENGLISH).startsWith("pcis")) {
             return true;
         }
         return false;

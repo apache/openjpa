@@ -28,7 +28,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
-// import jakarta.persistence.Transient;
 
 /**
  * Domain classes used by meta-model testing.
@@ -42,9 +41,9 @@ import jakarta.persistence.OneToOne;
  */
 @Entity
 public class ImplicitFieldAccessBase extends ImplicitFieldAccessMappedSuperclass {
-    private String   f0;
-    private int      primitiveInt;
-    private Integer  boxedInt;
+    private String f0;
+    private int primitiveInt;
+    private Integer boxedInt;
 
     @OneToOne
     private ExplicitFieldAccess one2oneRelation;
@@ -64,90 +63,88 @@ public class ImplicitFieldAccessBase extends ImplicitFieldAccessMappedSuperclass
     @ManyToMany
     private Map<Integer, ExplicitFieldAccess> mapRelationKeyBasic;
 
-	public String getF0() {
-		return f0;
-	}
+    public String getF0() {
+        return f0;
+    }
 
-	public void setF0(String string) {
-		this.f0 = string;
-	}
+    public void setF0(String string) {
+        this.f0 = string;
+    }
 
-	public int getPrimitiveInt() {
-		return primitiveInt;
-	}
+    public int getPrimitiveInt() {
+        return primitiveInt;
+    }
 
-	public void setPrimitiveInt(int primitiveInt) {
-		this.primitiveInt = primitiveInt;
-	}
+    public void setPrimitiveInt(int primitiveInt) {
+        this.primitiveInt = primitiveInt;
+    }
 
-	public Integer getBoxedInt() {
-		return boxedInt;
-	}
+    public Integer getBoxedInt() {
+        return boxedInt;
+    }
 
-	public void setBoxedInt(Integer boxedInt) {
-		this.boxedInt = boxedInt;
-	}
+    public void setBoxedInt(Integer boxedInt) {
+        this.boxedInt = boxedInt;
+    }
 
-	public ExplicitFieldAccess getOne2oneRelation() {
-		return one2oneRelation;
-	}
+    public ExplicitFieldAccess getOne2oneRelation() {
+        return one2oneRelation;
+    }
 
-	public void setOne2oneRelation(ExplicitFieldAccess one2oneRelation) {
-		this.one2oneRelation = one2oneRelation;
-	}
+    public void setOne2oneRelation(ExplicitFieldAccess one2oneRelation) {
+        this.one2oneRelation = one2oneRelation;
+    }
 
-	public Collection<ExplicitFieldAccess> getCollectionRelation() {
-		return collectionRelation;
-	}
+    public Collection<ExplicitFieldAccess> getCollectionRelation() {
+        return collectionRelation;
+    }
 
-	public void setCollectionRelation(Collection<ExplicitFieldAccess> collection) {
-		this.collectionRelation = collection;
-	}
+    public void setCollectionRelation(Collection<ExplicitFieldAccess> collection) {
+        this.collectionRelation = collection;
+    }
 
-	public List<ExplicitFieldAccess> getListRelation() {
-		return listRelation;
-	}
+    public List<ExplicitFieldAccess> getListRelation() {
+        return listRelation;
+    }
 
-	public void setListRelation(List<ExplicitFieldAccess> listRelation) {
-		this.listRelation = listRelation;
-	}
+    public void setListRelation(List<ExplicitFieldAccess> listRelation) {
+        this.listRelation = listRelation;
+    }
 
-	public Set<ExplicitFieldAccess> getSetRelation() {
-		return setRelation;
-	}
+    public Set<ExplicitFieldAccess> getSetRelation() {
+        return setRelation;
+    }
 
-	public void setSetRelation(Set<ExplicitFieldAccess> setRelation) {
-		this.setRelation = setRelation;
-	}
+    public void setSetRelation(Set<ExplicitFieldAccess> setRelation) {
+        this.setRelation = setRelation;
+    }
 
-	public Map<ExplicitPropertyAccess, ExplicitFieldAccess> getMapRelationKeyPC() {
-		return mapRelationKeyPC;
-	}
+    public Map<ExplicitPropertyAccess, ExplicitFieldAccess> getMapRelationKeyPC() {
+        return mapRelationKeyPC;
+    }
 
-	public void setMapRelationKeyPC(Map<ExplicitPropertyAccess, ExplicitFieldAccess> map) {
-		this.mapRelationKeyPC = map;
-	}
+    public void setMapRelationKeyPC(Map<ExplicitPropertyAccess, ExplicitFieldAccess> map) {
+        this.mapRelationKeyPC = map;
+    }
 
-	public Map<Integer, ExplicitFieldAccess> getMapRelationKeyBasic() {
-		return mapRelationKeyBasic;
-	}
+    public Map<Integer, ExplicitFieldAccess> getMapRelationKeyBasic() {
+        return mapRelationKeyBasic;
+    }
 
-	public void setMapRelationKeyBasic(Map<Integer, ExplicitFieldAccess> map) {
-		this.mapRelationKeyBasic = map;
-	}
+    public void setMapRelationKeyBasic(Map<Integer, ExplicitFieldAccess> map) {
+        this.mapRelationKeyBasic = map;
+    }
 
-	/** This method is annotated but transient to verify that placement of
-	 * annotation does not confuse the determination of implicit access
-	 * style of this class.
-	 * OPENJPA-1613 - per spec and OpenJPA 1.x behavior, the Transient annotation
-	 * is now taken into consideration when making a default access determination.
-	 * */
-	//	@Transient
-	public int getTransient() {
-		return 42;
-	}
+    /** This method is annotated but transient to verify that placement of
+     * annotation does not confuse the determination of implicit access
+     * style of this class.
+     * OPENJPA-1613 - per spec and OpenJPA 1.x behavior, the Transient annotation
+     * is now taken into consideration when making a default access determination.
+     * */
+    //	@Transient
+    public int getTransient() {
+        return 42;
+    }
 
-	public void setTransient(int x) {
-
-	}
+    public void setTransient(int x) {}
 }

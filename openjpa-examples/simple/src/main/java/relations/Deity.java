@@ -33,7 +33,6 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
-
 /**
  * An entity that contains relations corresponding to family tree relations.
  * This entity demonstrates the following JPA features:
@@ -47,35 +46,41 @@ import jakarta.persistence.OneToOne;
 @NamedQueries({
 
     // a sibling shares a mother and a father
-    @NamedQuery(name="siblings", query="select distinct sibling1 "
-        + "from Deity sibling1, Deity sibling2 where "
-        + "sibling1.father = sibling2.father "
-        + "and sibling1.mother = sibling2.mother "
-        + "and sibling2 = ?1 and sibling1 <> ?1"),
+    @NamedQuery(
+            name = "siblings",
+            query = "select distinct sibling1 "
+                    + "from Deity sibling1, Deity sibling2 where "
+                    + "sibling1.father = sibling2.father "
+                    + "and sibling1.mother = sibling2.mother "
+                    + "and sibling2 = ?1 and sibling1 <> ?1"),
 
     // a half-siling shares a mother or a father, but not both
-    @NamedQuery(name="half-siblings", query="select distinct sibling1 "
-        + "from Deity sibling1, Deity sibling2 where "
-        + "((sibling1.father = sibling2.father "
-        + "and sibling1.mother <> sibling2.mother) "
-        + "or (sibling1.father <> sibling2.father "
-        + "and sibling1.mother = sibling2.mother)) "
-        + "and sibling2 = ?1 and sibling1 <> ?1"),
+    @NamedQuery(
+            name = "half-siblings",
+            query = "select distinct sibling1 "
+                    + "from Deity sibling1, Deity sibling2 where "
+                    + "((sibling1.father = sibling2.father "
+                    + "and sibling1.mother <> sibling2.mother) "
+                    + "or (sibling1.father <> sibling2.father "
+                    + "and sibling1.mother = sibling2.mother)) "
+                    + "and sibling2 = ?1 and sibling1 <> ?1"),
 
     // a cousin shares a grandparent, but is not a sibling
-    @NamedQuery(name="cousins", query="select distinct cousin1 "
-        + "from Deity cousin1, Deity cousin2 where "
-        + "("
-            + "cousin1.father.father = cousin2.father.father "
-            + "or cousin1.father.mother = cousin2.father.mother "
-            + "or cousin1.mother.father = cousin2.mother.father "
-            + "or cousin1.mother.mother = cousin2.mother.mother) "
-        + "and (cousin1.father <> cousin2.father) "
-        + "and (cousin1.mother <> cousin2.mother) "
-        + "and cousin2 = ?1 and cousin1 <> ?1")
-    })
+    @NamedQuery(
+            name = "cousins",
+            query = "select distinct cousin1 "
+                    + "from Deity cousin1, Deity cousin2 where "
+                    + "("
+                    + "cousin1.father.father = cousin2.father.father "
+                    + "or cousin1.father.mother = cousin2.father.mother "
+                    + "or cousin1.mother.father = cousin2.mother.father "
+                    + "or cousin1.mother.mother = cousin2.mother.mother) "
+                    + "and (cousin1.father <> cousin2.father) "
+                    + "and (cousin1.mother <> cousin2.mother) "
+                    + "and cousin2 = ?1 and cousin1 <> ?1")
+})
 public class Deity implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     // the Id is the name, which is generally a bad idea, but we are
@@ -83,26 +88,28 @@ public class Deity implements Serializable {
     @Id
     private String name;
 
-    @Basic @Enumerated(EnumType.STRING)
+    @Basic
+    @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    @OneToOne(cascade=CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     private Deity mother;
 
-    @OneToOne(cascade=CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     private Deity father;
 
-    @OneToMany(cascade=CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
     private Set<Deity> children;
 
-    public static enum Gender { MALE, FEMALE }
-
+    public enum Gender {
+        MALE,
+        FEMALE
+    }
 
     public Deity(String name, Gender gender) {
         this.name = name;
         this.gender = gender;
     }
-
 
     //////////////////////////
     // Business methods follow
@@ -119,11 +126,13 @@ public class Deity implements Serializable {
      *                                  children are not yet supported)
      */
     public Deity giveBirth(String childName, Deity childFather, Gender gender) {
-        if (this.gender != Gender.FEMALE)
+        if (this.gender != Gender.FEMALE) {
             throw new IllegalArgumentException("Only women can have children!");
+        }
 
-        if (childName == null)
+        if (childName == null) {
             throw new IllegalArgumentException("No child name!");
+        }
 
         // create the child
         Deity child = new Deity(childName, gender);
@@ -132,25 +141,25 @@ public class Deity implements Serializable {
         child.mother = this;
 
         // add the child to this member's children
-        if (children == null)
+        if (children == null) {
             children = new HashSet<>();
+        }
         children.add(child);
 
         if (childFather != null) {
             child.father = childFather;
-            if (childFather.children == null)
+            if (childFather.children == null) {
                 childFather.children = new HashSet<>();
+            }
             childFather.children.add(child);
         }
 
         return child;
     }
 
-
     ////////////////////////////////////
     // Property accessor methods follow
     ////////////////////////////////////
-
 
     public void setName(String name) {
         this.name = name;
@@ -160,7 +169,6 @@ public class Deity implements Serializable {
         return this.name;
     }
 
-
     public void setGender(Gender gender) {
         this.gender = gender;
     }
@@ -168,7 +176,6 @@ public class Deity implements Serializable {
     public Gender getGender() {
         return this.gender;
     }
-
 
     public void setMother(Deity mother) {
         this.mother = mother;
@@ -178,7 +185,6 @@ public class Deity implements Serializable {
         return this.mother;
     }
 
-
     public void setFather(Deity father) {
         this.father = father;
     }
@@ -187,7 +193,6 @@ public class Deity implements Serializable {
         return this.father;
     }
 
-
     public void setChildren(Set<Deity> children) {
         this.children = children;
     }
@@ -195,6 +200,4 @@ public class Deity implements Serializable {
     public Set<Deity> getChildren() {
         return this.children;
     }
-
 }
-

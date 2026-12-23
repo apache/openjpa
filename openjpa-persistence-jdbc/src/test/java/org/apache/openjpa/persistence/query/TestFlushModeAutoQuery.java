@@ -68,16 +68,17 @@ class TestFlushModeAutoQuery extends BaseQueryTest {
         e.setStringField("modified");
 
         // Query with FlushModeType.AUTO should see the modification
-        Query q = em.createQuery(
-            "SELECT e FROM Entity1 e WHERE e.stringField = 'modified'");
+        Query q = em.createQuery("SELECT e FROM Entity1 e WHERE e.stringField = 'modified'");
         q.setFlushMode(FlushModeType.AUTO);
 
         @SuppressWarnings("unchecked")
         List<Entity1> results = q.getResultList();
 
-        assertEquals(1,
-            results.size(), "FlushModeType.AUTO should flush pending changes "
-            + "before query, making the modified entity visible");
+        assertEquals(
+                1,
+                results.size(),
+                "FlushModeType.AUTO should flush pending changes "
+                        + "before query, making the modified entity visible");
         assertEquals(100L, results.get(0).getPk());
 
         endTx(em);
@@ -99,8 +100,7 @@ class TestFlushModeAutoQuery extends BaseQueryTest {
 
         // With COMMIT mode, the query may execute in-memory or
         // not flush, so the original value should still be in DB
-        Query q = em.createQuery(
-            "SELECT e FROM Entity1 e WHERE e.stringField = 'original'");
+        Query q = em.createQuery("SELECT e FROM Entity1 e WHERE e.stringField = 'original'");
         q.setFlushMode(FlushModeType.COMMIT);
 
         // We just verify this doesn't throw; the result depends on

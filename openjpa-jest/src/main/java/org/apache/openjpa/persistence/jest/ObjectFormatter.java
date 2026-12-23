@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.util.Collection;
 
 import jakarta.persistence.metamodel.Metamodel;
+
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.openjpa.kernel.OpenJPAStateManager;
@@ -91,8 +92,14 @@ public interface ObjectFormatter<T> {
      * @param out a text-oriented output stream
      * @throws IOException
      */
-    T writeOut(Collection<OpenJPAStateManager> objs, Metamodel model,
-        String title, String desc, String uri, OutputStream out) throws IOException;
+    T writeOut(
+            Collection<OpenJPAStateManager> objs,
+            Metamodel model,
+            String title,
+            String desc,
+            String uri,
+            OutputStream out)
+            throws IOException;
 
     /**
      * Encodes the given domain model, then write it into the given output stream.

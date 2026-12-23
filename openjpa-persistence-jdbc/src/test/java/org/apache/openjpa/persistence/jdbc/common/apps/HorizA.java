@@ -25,10 +25,8 @@ import java.util.Set;
 import jakarta.persistence.Entity;
 
 @Entity
-public abstract class HorizA
-    implements Serializable {
+public abstract class HorizA implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private String stringA;
     private int intA;

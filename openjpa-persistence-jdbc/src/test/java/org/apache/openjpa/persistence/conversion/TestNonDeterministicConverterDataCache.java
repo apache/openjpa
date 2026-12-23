@@ -36,9 +36,13 @@ class TestNonDeterministicConverterDataCache extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(SaltedConvertedEntity.class, CLEAR_TABLES,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        setUp(
+                SaltedConvertedEntity.class,
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             SaltedConvertedEntity e = new SaltedConvertedEntity();

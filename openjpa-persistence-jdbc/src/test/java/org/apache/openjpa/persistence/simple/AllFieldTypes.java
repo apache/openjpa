@@ -45,7 +45,10 @@ import org.apache.openjpa.persistence.PersistentCollection;
 @Entity
 public class AllFieldTypes {
 
-    public enum EnumType {Value1, Value2}
+    public enum EnumType {
+        Value1,
+        Value2
+    }
 
     // @Basic types
     private short shortField;
@@ -89,6 +92,7 @@ public class AllFieldTypes {
     // one-to-one and one-to-many relations to self
     @OneToOne
     private AllFieldTypes selfOneOne;
+
     @OneToMany
     private List<AllFieldTypes> selfOneMany = new ArrayList<>();
 
@@ -98,10 +102,9 @@ public class AllFieldTypes {
     private LocalDateTime localDateTimeField;
     private OffsetTime offsetTimeField;
     private OffsetDateTime offsetDateTimeField;
-    
+
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uniqueId;
-
 
     public void setShortField(short shortField) {
         this.shortField = shortField;
@@ -383,7 +386,6 @@ public class AllFieldTypes {
         this.selfOneMany = selfOneMany;
     }
 
-
     public LocalDate getLocalDateField() {
         return localDateField;
     }
@@ -424,13 +426,11 @@ public class AllFieldTypes {
         this.offsetDateTimeField = offsetDateTimeField;
     }
 
-	public UUID getUniqueId() {
-		return uniqueId;
-	}
+    public UUID getUniqueId() {
+        return uniqueId;
+    }
 
-	public void setUniqueId(UUID uniqueId) {
-		this.uniqueId = uniqueId;
-	}
-    
+    public void setUniqueId(UUID uniqueId) {
+        this.uniqueId = uniqueId;
+    }
 }
-

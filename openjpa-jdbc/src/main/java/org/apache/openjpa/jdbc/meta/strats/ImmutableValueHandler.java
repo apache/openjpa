@@ -40,10 +40,8 @@ import org.apache.openjpa.meta.JavaTypes;
  */
 public class ImmutableValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final ImmutableValueHandler _instance =
-        new ImmutableValueHandler();
+    private static final ImmutableValueHandler _instance = new ImmutableValueHandler();
 
     /**
      * Singleton instance.
@@ -57,24 +55,23 @@ public class ImmutableValueHandler extends AbstractValueHandler {
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
-        if (vm.getTypeCode() == JavaTypes.DATE)
+        if (vm.getTypeCode() == JavaTypes.DATE) {
             col.setJavaType(JavaSQLTypes.getDateTypeCode(vm.getType()));
-        else if (vm.getTypeCode() == JavaTypes.UUID_OBJ) 
+        } else if (vm.getTypeCode() == JavaTypes.UUID_OBJ) {
             updateUUIDColumn(vm, col);
-        else
+        } else {
             col.setJavaType(vm.getTypeCode());
-        return new Column[]{ col };
+        }
+        return new Column[] {col};
     }
 
     @Override
@@ -129,8 +126,7 @@ public class ImmutableValueHandler extends AbstractValueHandler {
             } else {
                 return new BigDecimal(val.toString());
             }
-        } else if (typeCode == JavaTypes.BIGINTEGER
-                && !(val instanceof BigInteger)) {
+        } else if (typeCode == JavaTypes.BIGINTEGER && !(val instanceof BigInteger)) {
             if (val instanceof BigDecimal) {
                 return ((BigDecimal) val).toBigInteger();
             } else if (val instanceof Number || val instanceof String) {
@@ -141,25 +137,26 @@ public class ImmutableValueHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Object toObjectValue(ValueMapping vm, Object val,
-        OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch) {
+    public Object toObjectValue(
+            ValueMapping vm, Object val, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
         return toObjectValue(vm, val);
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
-        if (val != null)
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
+        if (val != null) {
             return val;
+        }
 
         FieldMapping field = vm.getFieldMapping();
-        if (field.getNullValue() != FieldMetaData.NULL_DEFAULT)
+        if (field.getNullValue() != FieldMetaData.NULL_DEFAULT) {
             return null;
+        }
 
         Column[] cols = vm.getColumns();
-        if (cols[0].getDefaultString() != null)
+        if (cols[0].getDefaultString() != null) {
             return null;
+        }
 
         // honor the user's null-value=default
         return JavaSQLTypes.getEmptyValue(vm.getTypeCode());

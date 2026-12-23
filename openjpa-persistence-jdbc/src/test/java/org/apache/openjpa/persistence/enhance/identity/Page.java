@@ -45,20 +45,19 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
 @IdClass(PageId.class)
 @VersionColumn
 public class Page implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Column(name="PAGE_NUMBER",nullable = false)
+    @Column(name = "PAGE_NUMBER", nullable = false)
     private int number;
 
     @Id
     @Column(nullable = false)
     @ManyToOne
     @JoinColumns({
-        @JoinColumn(name="BOOK_LIBRARY_LIBRARY_NAME",
-                referencedColumnName="LIBRARY_LIBRARY_NAME"),
-        @JoinColumn(name="BOOK_BOOK_NAME", referencedColumnName="BOOK_NAME")
+        @JoinColumn(name = "BOOK_LIBRARY_LIBRARY_NAME", referencedColumnName = "LIBRARY_LIBRARY_NAME"),
+        @JoinColumn(name = "BOOK_BOOK_NAME", referencedColumnName = "BOOK_NAME")
     })
     private Book book;
 

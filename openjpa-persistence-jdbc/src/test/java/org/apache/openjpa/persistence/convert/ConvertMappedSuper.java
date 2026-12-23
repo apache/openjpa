@@ -33,8 +33,7 @@ public abstract class ConvertMappedSuper {
     private String firstName;
     private char[] lastName;
 
-    protected ConvertMappedSuper() {
-    }
+    protected ConvertMappedSuper() {}
 
     protected ConvertMappedSuper(int id, String firstName, char[] lastName) {
         this.id = id;

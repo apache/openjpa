@@ -37,8 +37,7 @@ import org.junit.jupiter.api.Test;
 class TestMergeNew extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, Parent.class,
-            Child.class, GrandChild.class);
+        setUp(CLEAR_TABLES, Parent.class, Child.class, GrandChild.class);
         assertNotNull(emf);
         populate();
     }
@@ -69,7 +68,7 @@ class TestMergeNew extends SQLListenerTestCase {
             assertEquals(newParent.getKey2(), Integer.valueOf(1));
 
             // verify Child field
-            ArrayList<Child> childs = (ArrayList<Child>)newParent.getChilds();
+            ArrayList<Child> childs = (ArrayList<Child>) newParent.getChilds();
             assertNotNull(childs);
             assertEquals(1, childs.size());
             Child newChild = childs.get(0);
@@ -79,7 +78,7 @@ class TestMergeNew extends SQLListenerTestCase {
             assertEquals(newChild.getChildKey(), Integer.valueOf(1));
 
             // verify GrandChild field
-            ArrayList<GrandChild> grandChilds = (ArrayList<GrandChild>)newChild.getGrandChilds();
+            ArrayList<GrandChild> grandChilds = (ArrayList<GrandChild>) newChild.getGrandChilds();
             assertNotNull(grandChilds);
             assertEquals(1, grandChilds.size());
             GrandChild newGrandChild = grandChilds.get(0);
@@ -102,7 +101,7 @@ class TestMergeNew extends SQLListenerTestCase {
             pk.setKey1("K1");
             Parent parent = em.find(Parent.class, pk);
 
-            //Simulate an EJB Call to get the Parent from the server:
+            // Simulate an EJB Call to get the Parent from the server:
             Parent p2 = (Parent) roundtrip(parent);
 
             child.setChildKey(1);
@@ -113,7 +112,7 @@ class TestMergeNew extends SQLListenerTestCase {
             grandChild.setGrandChildKey(1);
             child.getGrandChilds().add(grandChild);
 
-            //Simulate an EJB Call to send the Parent back to the server:
+            // Simulate an EJB Call to send the Parent back to the server:
             p3 = (Parent) roundtrip(p2);
         }
         try (EntityManager em = emf.createEntityManager()) {
@@ -129,7 +128,7 @@ class TestMergeNew extends SQLListenerTestCase {
             assertEquals(newParent.getKey2(), Integer.valueOf(1));
 
             // verify Child field
-            ArrayList<Child> childs = (ArrayList<Child>)newParent.getChilds();
+            ArrayList<Child> childs = (ArrayList<Child>) newParent.getChilds();
             assertNotNull(childs);
             assertEquals(1, childs.size());
             Child newChild = childs.get(0);
@@ -139,7 +138,7 @@ class TestMergeNew extends SQLListenerTestCase {
             assertEquals(newChild.getChildKey(), Integer.valueOf(1));
 
             // verify GrandChild field
-            ArrayList<GrandChild> grandChilds = (ArrayList<GrandChild>)newChild.getGrandChilds();
+            ArrayList<GrandChild> grandChilds = (ArrayList<GrandChild>) newChild.getGrandChilds();
             assertNotNull(grandChilds);
             assertEquals(1, grandChilds.size());
             GrandChild newGrandChild = grandChilds.get(0);

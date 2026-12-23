@@ -52,10 +52,11 @@ public class ConfigurationViewer extends JTextPane {
     }
 
     String toString(Object value) {
-        if (value == null)
+        if (value == null) {
             return "null";
+        }
         if (value.getClass().isArray()) {
-            return Arrays.toString((Object[])value);
+            return Arrays.toString((Object[]) value);
         }
         return value.toString();
     }
@@ -70,9 +71,9 @@ public class ConfigurationViewer extends JTextPane {
 
     private String pad(int n) {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++) {
             buf.append(SPACE);
+        }
         return buf.toString();
     }
-
 }

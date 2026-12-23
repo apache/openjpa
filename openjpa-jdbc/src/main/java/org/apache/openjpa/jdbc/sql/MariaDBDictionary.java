@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
-
 import java.io.Reader;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -79,11 +78,31 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * as well.
      */
     private static final List<String> UPDATED_RESERVED_WORDS = List.of(
-        "ACCESSIBLE", "CONVERSION", "CURRENT_PATH", "DELETE_DOMAIN_ID", "DO_DOMAIN_IDS", "IGNORE_DOMAIN_IDS",
-        "LINEAR", "MASTER_DEMOTE_TO_REPLICA", "MASTER_DEMOTE_TO_SLAVE", "MASTER_SSL_VERIFY_SERVER_CERT", "OFFSET",
-        "PAGE_CHECKSUM", "PARSE_VCOL_EXPR", "PORTION", "READ_WRITE", "REF_SYSTEM_ID", "RETURNING", "ROW_NUMBER",
-        "SQL_AFTER_GTIDS", "SQL_BEFORE_GTIDS", "STATS_AUTO_RECALC", "STATS_PERSISTENT", "STATS_SAMPLE_PAGES",
-        "TO_DATE", "VECTOR");
+            "ACCESSIBLE",
+            "CONVERSION",
+            "CURRENT_PATH",
+            "DELETE_DOMAIN_ID",
+            "DO_DOMAIN_IDS",
+            "IGNORE_DOMAIN_IDS",
+            "LINEAR",
+            "MASTER_DEMOTE_TO_REPLICA",
+            "MASTER_DEMOTE_TO_SLAVE",
+            "MASTER_SSL_VERIFY_SERVER_CERT",
+            "OFFSET",
+            "PAGE_CHECKSUM",
+            "PARSE_VCOL_EXPR",
+            "PORTION",
+            "READ_WRITE",
+            "REF_SYSTEM_ID",
+            "RETURNING",
+            "ROW_NUMBER",
+            "SQL_AFTER_GTIDS",
+            "SQL_BEFORE_GTIDS",
+            "STATS_AUTO_RECALC",
+            "STATS_PERSISTENT",
+            "STATS_SAMPLE_PAGES",
+            "TO_DATE",
+            "VECTOR");
 
     /**
      * The invalid column words that MariaDB reserves and that are missing
@@ -93,19 +112,112 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * this dictionary delimits in table and column names.
      */
     private static final List<String> UPDATED_RESERVED_TABLE_WORDS = List.of(
-        "ANALYZE", "ASENSITIVE", "BEFORE", "BIGINT", "CALL", "CONDITION", "CURRENT_ROLE", "DATABASES", "DAY_HOUR",
-        "DAY_MICROSECOND", "DAY_MINUTE", "DAY_SECOND", "DELAYED", "DETERMINISTIC", "DISTINCTROW", "DIV", "DUAL",
-        "EACH", "ELSEIF", "ENCLOSED", "ESCAPED", "EXIT", "EXPLAIN", "FLOAT8", "FORCE", "FULLTEXT", "HIGH_PRIORITY",
-        "HOUR_MICROSECOND", "HOUR_MINUTE", "HOUR_SECOND", "IF", "IGNORE", "INOUT", "INT3", "INT8", "ITERATE",
-        "KEYS", "KILL", "LEAVE", "LIMIT", "LINES", "LOCALTIME", "LOCALTIMESTAMP", "LOCK", "LONG", "LONGBLOB",
-        "LONGTEXT", "LOOP", "LOW_PRIORITY", "MAXVALUE", "MEDIUMBLOB", "MEDIUMTEXT", "MIDDLEINT",
-        "MINUTE_MICROSECOND", "MINUTE_SECOND", "MOD", "MODIFIES", "NO_WRITE_TO_BINLOG", "OPTIMIZE", "OPTIONALLY",
-        "OUT", "OVER", "PARTITION", "PURGE", "RANGE", "READS", "RECURSIVE", "REGEXP", "RELEASE", "RENAME", "REPEAT",
-        "REQUIRE", "RESIGNAL", "RETURN", "RLIKE", "SCHEMAS", "SECOND_MICROSECOND", "SENSITIVE", "SEPARATOR", "SHOW",
-        "SIGNAL", "SPATIAL", "SPECIFIC", "SQLEXCEPTION", "SQLWARNING", "SQL_BIG_RESULT", "SQL_CALC_FOUND_ROWS",
-        "SQL_SMALL_RESULT", "SSL", "STRAIGHT_JOIN", "TERMINATED", "TINYBLOB", "TINYINT", "TINYTEXT", "TRIGGER",
-        "UNDO", "UNLOCK", "USE", "UTC_DATE", "UTC_TIME", "UTC_TIMESTAMP", "VARBINARY", "VARCHARACTER", "WHILE",
-        "XOR", "YEAR_MONTH");
+            "ANALYZE",
+            "ASENSITIVE",
+            "BEFORE",
+            "BIGINT",
+            "CALL",
+            "CONDITION",
+            "CURRENT_ROLE",
+            "DATABASES",
+            "DAY_HOUR",
+            "DAY_MICROSECOND",
+            "DAY_MINUTE",
+            "DAY_SECOND",
+            "DELAYED",
+            "DETERMINISTIC",
+            "DISTINCTROW",
+            "DIV",
+            "DUAL",
+            "EACH",
+            "ELSEIF",
+            "ENCLOSED",
+            "ESCAPED",
+            "EXIT",
+            "EXPLAIN",
+            "FLOAT8",
+            "FORCE",
+            "FULLTEXT",
+            "HIGH_PRIORITY",
+            "HOUR_MICROSECOND",
+            "HOUR_MINUTE",
+            "HOUR_SECOND",
+            "IF",
+            "IGNORE",
+            "INOUT",
+            "INT3",
+            "INT8",
+            "ITERATE",
+            "KEYS",
+            "KILL",
+            "LEAVE",
+            "LIMIT",
+            "LINES",
+            "LOCALTIME",
+            "LOCALTIMESTAMP",
+            "LOCK",
+            "LONG",
+            "LONGBLOB",
+            "LONGTEXT",
+            "LOOP",
+            "LOW_PRIORITY",
+            "MAXVALUE",
+            "MEDIUMBLOB",
+            "MEDIUMTEXT",
+            "MIDDLEINT",
+            "MINUTE_MICROSECOND",
+            "MINUTE_SECOND",
+            "MOD",
+            "MODIFIES",
+            "NO_WRITE_TO_BINLOG",
+            "OPTIMIZE",
+            "OPTIONALLY",
+            "OUT",
+            "OVER",
+            "PARTITION",
+            "PURGE",
+            "RANGE",
+            "READS",
+            "RECURSIVE",
+            "REGEXP",
+            "RELEASE",
+            "RENAME",
+            "REPEAT",
+            "REQUIRE",
+            "RESIGNAL",
+            "RETURN",
+            "RLIKE",
+            "SCHEMAS",
+            "SECOND_MICROSECOND",
+            "SENSITIVE",
+            "SEPARATOR",
+            "SHOW",
+            "SIGNAL",
+            "SPATIAL",
+            "SPECIFIC",
+            "SQLEXCEPTION",
+            "SQLWARNING",
+            "SQL_BIG_RESULT",
+            "SQL_CALC_FOUND_ROWS",
+            "SQL_SMALL_RESULT",
+            "SSL",
+            "STRAIGHT_JOIN",
+            "TERMINATED",
+            "TINYBLOB",
+            "TINYINT",
+            "TINYTEXT",
+            "TRIGGER",
+            "UNDO",
+            "UNLOCK",
+            "USE",
+            "UTC_DATE",
+            "UTC_TIME",
+            "UTC_TIMESTAMP",
+            "VARBINARY",
+            "VARCHARACTER",
+            "WHILE",
+            "XOR",
+            "YEAR_MONTH");
 
     /**
      * The names of built-in functions that MariaDB reserves in a table name
@@ -121,10 +233,39 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * a reserved word as well. A column of such a name is valid.
      */
     private static final List<String> IGNORE_SPACE_FUNCTION_WORDS = List.of(
-        "BIT_AND", "BIT_OR", "BIT_XOR", "CUME_DIST", "CURDATE", "CURTIME", "DATE_ADD", "DATE_SUB", "DENSE_RANK",
-        "FIRST_VALUE", "GROUP_CONCAT", "JSON_ARRAYAGG", "JSON_OBJECTAGG", "LAG", "LEAD", "MEDIAN", "MID", "NOW",
-        "NTH_VALUE", "NTILE", "PERCENTILE_CONT", "PERCENTILE_DISC", "PERCENT_RANK", "RANK", "STD", "STDDEV",
-        "STDDEV_POP", "STDDEV_SAMP", "ST_COLLECT", "SUBSTR", "VARIANCE", "VAR_POP", "VAR_SAMP");
+            "BIT_AND",
+            "BIT_OR",
+            "BIT_XOR",
+            "CUME_DIST",
+            "CURDATE",
+            "CURTIME",
+            "DATE_ADD",
+            "DATE_SUB",
+            "DENSE_RANK",
+            "FIRST_VALUE",
+            "GROUP_CONCAT",
+            "JSON_ARRAYAGG",
+            "JSON_OBJECTAGG",
+            "LAG",
+            "LEAD",
+            "MEDIAN",
+            "MID",
+            "NOW",
+            "NTH_VALUE",
+            "NTILE",
+            "PERCENTILE_CONT",
+            "PERCENTILE_DISC",
+            "PERCENT_RANK",
+            "RANK",
+            "STD",
+            "STDDEV",
+            "STDDEV_POP",
+            "STDDEV_SAMP",
+            "ST_COLLECT",
+            "SUBSTR",
+            "VARIANCE",
+            "VAR_POP",
+            "VAR_SAMP");
 
     /**
      * The largest scale of a decimal column on MariaDB.
@@ -138,32 +279,239 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
         // (i.e., without surrounding them with double-quotes)
         // generated at 2021-05-02T16:53:15.561 via org.apache.openjpa.reservedwords.ReservedWordsIT
         invalidColumnWordSet.addAll(Arrays.asList(new String[] {
-            "ADD", "ALL", "ALTER", "ANALYZE", "AND", "AS", "ASC", "ASENSITIVE", "BEFORE", "BETWEEN", "BIGINT", "BINARY",
-            "BLOB", "BOTH", "BY", "CALL", "CASCADE", "CASE", "CHANGE", "CHAR", "CHARACTER", "CHECK", "COLLATE", "COLUMN", "CONDITION",
-            "CONSTRAINT", "CONTINUE", "CONVERT", "CREATE", "CROSS", "CURRENT_DATE", "CURRENT_ROLE", "CURRENT_TIME", "CURRENT_TIMESTAMP",
-            "CURRENT_USER", "CURSOR", "DATABASE", "DATABASES", "DAY_HOUR", "DAY_MICROSECOND", "DAY_MINUTE", "DAY_SECOND", "DEC",
-            "DECIMAL", "DECLARE", "DEFAULT", "DELAYED", "DELETE", "DESC", "DESCRIBE", "DETERMINISTIC", "DISTINCT", "DISTINCTROW",
-            "DIV", "DOUBLE", "DROP", "DUAL", "EACH", "ELSE", "ELSEIF", "ENCLOSED", "END-EXEC", "ESCAPED", "EXCEPT", "EXISTS",
-            "EXIT", "EXPLAIN", "FALSE", "FETCH", "FLOAT", "FLOAT4", "FLOAT8", "FOR", "FORCE", "FOREIGN", "FROM", "FULLTEXT",
-            "GRANT", "GROUP", "HAVING", "HIGH_PRIORITY", "HOUR_MICROSECOND", "HOUR_MINUTE", "HOUR_SECOND", "IF", "IGNORE",
-            "IN", "INDEX", "INFILE", "INNER", "INOUT", "INSENSITIVE", "INSERT", "INT", "INT1", "INT2", "INT3", "INT4", "INT8",
-            "INTEGER", "INTERSECT", "INTERVAL", "INTO", "IS", "ITERATE", "JOIN", "KEY", "KEYS", "KILL", "LEADING", "LEAVE",
-            "LEFT", "LIKE", "LIMIT", "LINES", "LOAD", "LOCALTIME", "LOCALTIMESTAMP", "LOCK", "LONG", "LONGBLOB", "LONGTEXT",
-            "LOOP", "LOW_PRIORITY", "MATCH", "MAXVALUE", "MEDIUMBLOB", "MEDIUMINT", "MEDIUMTEXT", "MIDDLEINT", "MINUTE_MICROSECOND",
-            "MINUTE_SECOND", "MOD", "MODIFIES", "NATURAL", "NO_WRITE_TO_BINLOG", "NOT", "NULL", "NUMERIC", "ON", "OPTIMIZE",
-            "OPTIONALLY", "OR", "ORDER", "OUT", "OUTER", "OUTFILE", "OVER", "PARTITION", "PRECISION", "PRIMARY", "PROCEDURE",
-            "PURGE", "RANGE", "READ", "READS", "REAL", "RECURSIVE", "REFERENCES", "REGEXP", "RELEASE", "RENAME", "REPEAT",
-            "REPLACE", "REQUIRE", "RESIGNAL", "RESTRICT", "RETURN", "REVOKE", "RIGHT", "RLIKE", "ROWS", "SCHEMA", "SCHEMAS",
-            "SECOND_MICROSECOND", "SENSITIVE", "SEPARATOR", "SET", "SHOW", "SIGNAL", "SMALLINT", "SPATIAL", "SPECIFIC", "SQL",
-            "SQL_BIG_RESULT", "SQL_CALC_FOUND_ROWS", "SQL_SMALL_RESULT", "SQLEXCEPTION", "SQLSTATE", "SQLWARNING", "SSL", "STARTING",
-            "STRAIGHT_JOIN", "TABLE", "TERMINATED", "THEN", "TINYBLOB", "TINYINT", "TINYTEXT", "TO", "TRAILING", "TRIGGER",
-            "TRUE", "UNDO", "UNION", "UNIQUE", "UNLOCK", "UNSIGNED", "UPDATE", "USAGE", "USE", "USING", "UTC_DATE", "UTC_TIME",
-            "UTC_TIMESTAMP", "VALUES", "VARBINARY", "VARCHAR", "VARCHARACTER", "VARYING", "WHEN", "WHERE", "WHILE", "WITH",
-            "WRITE", "XOR", "YEAR_MONTH", "ZEROFILL",
+            "ADD",
+            "ALL",
+            "ALTER",
+            "ANALYZE",
+            "AND",
+            "AS",
+            "ASC",
+            "ASENSITIVE",
+            "BEFORE",
+            "BETWEEN",
+            "BIGINT",
+            "BINARY",
+            "BLOB",
+            "BOTH",
+            "BY",
+            "CALL",
+            "CASCADE",
+            "CASE",
+            "CHANGE",
+            "CHAR",
+            "CHARACTER",
+            "CHECK",
+            "COLLATE",
+            "COLUMN",
+            "CONDITION",
+            "CONSTRAINT",
+            "CONTINUE",
+            "CONVERT",
+            "CREATE",
+            "CROSS",
+            "CURRENT_DATE",
+            "CURRENT_ROLE",
+            "CURRENT_TIME",
+            "CURRENT_TIMESTAMP",
+            "CURRENT_USER",
+            "CURSOR",
+            "DATABASE",
+            "DATABASES",
+            "DAY_HOUR",
+            "DAY_MICROSECOND",
+            "DAY_MINUTE",
+            "DAY_SECOND",
+            "DEC",
+            "DECIMAL",
+            "DECLARE",
+            "DEFAULT",
+            "DELAYED",
+            "DELETE",
+            "DESC",
+            "DESCRIBE",
+            "DETERMINISTIC",
+            "DISTINCT",
+            "DISTINCTROW",
+            "DIV",
+            "DOUBLE",
+            "DROP",
+            "DUAL",
+            "EACH",
+            "ELSE",
+            "ELSEIF",
+            "ENCLOSED",
+            "END-EXEC",
+            "ESCAPED",
+            "EXCEPT",
+            "EXISTS",
+            "EXIT",
+            "EXPLAIN",
+            "FALSE",
+            "FETCH",
+            "FLOAT",
+            "FLOAT4",
+            "FLOAT8",
+            "FOR",
+            "FORCE",
+            "FOREIGN",
+            "FROM",
+            "FULLTEXT",
+            "GRANT",
+            "GROUP",
+            "HAVING",
+            "HIGH_PRIORITY",
+            "HOUR_MICROSECOND",
+            "HOUR_MINUTE",
+            "HOUR_SECOND",
+            "IF",
+            "IGNORE",
+            "IN",
+            "INDEX",
+            "INFILE",
+            "INNER",
+            "INOUT",
+            "INSENSITIVE",
+            "INSERT",
+            "INT",
+            "INT1",
+            "INT2",
+            "INT3",
+            "INT4",
+            "INT8",
+            "INTEGER",
+            "INTERSECT",
+            "INTERVAL",
+            "INTO",
+            "IS",
+            "ITERATE",
+            "JOIN",
+            "KEY",
+            "KEYS",
+            "KILL",
+            "LEADING",
+            "LEAVE",
+            "LEFT",
+            "LIKE",
+            "LIMIT",
+            "LINES",
+            "LOAD",
+            "LOCALTIME",
+            "LOCALTIMESTAMP",
+            "LOCK",
+            "LONG",
+            "LONGBLOB",
+            "LONGTEXT",
+            "LOOP",
+            "LOW_PRIORITY",
+            "MATCH",
+            "MAXVALUE",
+            "MEDIUMBLOB",
+            "MEDIUMINT",
+            "MEDIUMTEXT",
+            "MIDDLEINT",
+            "MINUTE_MICROSECOND",
+            "MINUTE_SECOND",
+            "MOD",
+            "MODIFIES",
+            "NATURAL",
+            "NO_WRITE_TO_BINLOG",
+            "NOT",
+            "NULL",
+            "NUMERIC",
+            "ON",
+            "OPTIMIZE",
+            "OPTIONALLY",
+            "OR",
+            "ORDER",
+            "OUT",
+            "OUTER",
+            "OUTFILE",
+            "OVER",
+            "PARTITION",
+            "PRECISION",
+            "PRIMARY",
+            "PROCEDURE",
+            "PURGE",
+            "RANGE",
+            "READ",
+            "READS",
+            "REAL",
+            "RECURSIVE",
+            "REFERENCES",
+            "REGEXP",
+            "RELEASE",
+            "RENAME",
+            "REPEAT",
+            "REPLACE",
+            "REQUIRE",
+            "RESIGNAL",
+            "RESTRICT",
+            "RETURN",
+            "REVOKE",
+            "RIGHT",
+            "RLIKE",
+            "ROWS",
+            "SCHEMA",
+            "SCHEMAS",
+            "SECOND_MICROSECOND",
+            "SENSITIVE",
+            "SEPARATOR",
+            "SET",
+            "SHOW",
+            "SIGNAL",
+            "SMALLINT",
+            "SPATIAL",
+            "SPECIFIC",
+            "SQL",
+            "SQL_BIG_RESULT",
+            "SQL_CALC_FOUND_ROWS",
+            "SQL_SMALL_RESULT",
+            "SQLEXCEPTION",
+            "SQLSTATE",
+            "SQLWARNING",
+            "SSL",
+            "STARTING",
+            "STRAIGHT_JOIN",
+            "TABLE",
+            "TERMINATED",
+            "THEN",
+            "TINYBLOB",
+            "TINYINT",
+            "TINYTEXT",
+            "TO",
+            "TRAILING",
+            "TRIGGER",
+            "TRUE",
+            "UNDO",
+            "UNION",
+            "UNIQUE",
+            "UNLOCK",
+            "UNSIGNED",
+            "UPDATE",
+            "USAGE",
+            "USE",
+            "USING",
+            "UTC_DATE",
+            "UTC_TIME",
+            "UTC_TIMESTAMP",
+            "VALUES",
+            "VARBINARY",
+            "VARCHAR",
+            "VARCHARACTER",
+            "VARYING",
+            "WHEN",
+            "WHERE",
+            "WHILE",
+            "WITH",
+            "WRITE",
+            "XOR",
+            "YEAR_MONTH",
+            "ZEROFILL",
             // end generated.
             // the following keywords used to be defined as reserved words in the past, but now seem to work
             // we still add them for compat reasons
-            "OPTION", "SELECT",
+            "OPTION",
+            "SELECT",
         }));
         addUpdatedReservedWords(UPDATED_RESERVED_WORDS);
         addUpdatedReservedTableWords(UPDATED_RESERVED_TABLE_WORDS);
@@ -296,16 +644,15 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      */
     @Override
     protected String getSequencesSQL(String schemaName, String sequenceName) {
-        return getSequencesSQL(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName));
+        return getSequencesSQL(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName));
     }
 
     @Override
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
         StringBuilder buf = new StringBuilder();
         buf.append("SELECT TABLE_SCHEMA AS SEQUENCE_SCHEMA, ")
-            .append("TABLE_NAME AS SEQUENCE_NAME ")
-            .append("FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'SEQUENCE'");
+                .append("TABLE_NAME AS SEQUENCE_NAME ")
+                .append("FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'SEQUENCE'");
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(" AND UPPER(TABLE_SCHEMA) = UPPER(?)");
         } else {
@@ -324,7 +671,7 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
     }
 
     @Override
-    public Connection decorate(Connection conn)  throws SQLException {
+    public Connection decorate(Connection conn) throws SQLException {
         conn = super.decorate(conn);
         return conn;
     }
@@ -337,8 +684,7 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      */
     @Override
     public boolean isReplicationConnection(Connection conn) throws SQLException {
-        Connection inner = conn instanceof DelegatingConnection delegating
-            ? delegating.getInnermostDelegate() : conn;
+        Connection inner = conn instanceof DelegatingConnection delegating ? delegating.getInnermostDelegate() : conn;
         String url;
         try {
             url = inner.getMetaData().getURL();
@@ -349,8 +695,7 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
             }
             return false;
         }
-        return url != null
-            && url.regionMatches(true, 0, REPLICATION_URL_PREFIX, 0, REPLICATION_URL_PREFIX.length());
+        return url != null && url.regionMatches(true, 0, REPLICATION_URL_PREFIX, 0, REPLICATION_URL_PREFIX.length());
     }
 
     /**
@@ -374,8 +719,7 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * sequence support from 10.3 on, and the microsecond precision temporal
      * types from 10.2 on - so the prefix is stripped before parsing.
      */
-    static int[] getMajorMinorVersions(String versionStr)
-        throws IllegalArgumentException {
+    static int[] getMajorMinorVersions(String versionStr) throws IllegalArgumentException {
         versionStr = versionStr.trim();
         if (versionStr.startsWith(COMPAT_VERSION_PREFIX)) {
             versionStr = versionStr.substring(COMPAT_VERSION_PREFIX.length());
@@ -390,12 +734,11 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
      * read from a result set and fails with an ArrayIndexOutOfBoundsException.
      */
     @Override
-    public void updateClob(Select sel, JDBCStore store, Reader reader)
-        throws SQLException {
+    public void updateClob(Select sel, JDBCStore store, Reader reader) throws SQLException {
         SQLBuffer sql = sel.toSelect(true, store.getFetchConfiguration());
         Connection conn = store.getConnection();
-        try (PreparedStatement stmnt = sql.prepareStatement(conn, store.getFetchConfiguration(),
-            ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE)) {
+        try (PreparedStatement stmnt = sql.prepareStatement(
+                conn, store.getFetchConfiguration(), ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE)) {
             setTimeouts(stmnt, store.getFetchConfiguration(), true);
             try (ResultSet res = stmnt.executeQuery()) {
                 if (!res.next()) {
@@ -414,12 +757,12 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
     }
 
     @Override
-    protected int matchErrorState(Map<Integer,Set<String>> errorStates, SQLException ex) {
+    protected int matchErrorState(Map<Integer, Set<String>> errorStates, SQLException ex) {
         int state = super.matchErrorState(errorStates, ex);
 
-        if (state == ExceptionInfo.GENERAL &&
-                ex.getNextException() != null &&
-                "JZ0002".equalsIgnoreCase(ex.getNextException().getSQLState())) {
+        if (state == ExceptionInfo.GENERAL
+                && ex.getNextException() != null
+                && "JZ0002".equalsIgnoreCase(ex.getNextException().getSQLState())) {
             if (conf != null && conf.getLockTimeout() != -1) {
                 state = StoreException.LOCK;
             } else {
@@ -432,10 +775,10 @@ public class MariaDBDictionary extends AbstractMySQLDictionary {
 
     @Override
     public boolean isFatalException(int subtype, SQLException ex) {
-        if ((subtype == StoreException.LOCK  && ex.getErrorCode() == 1205) // ER_LOCK_WAIT_TIMEOUT
-          ||(subtype == StoreException.LOCK  && ex.getErrorCode() == 1969) // general ER_STATEMENT_TIMEOUT
-          ||(subtype == StoreException.LOCK  && "JZ0002".equalsIgnoreCase(ex.getSQLState()))
-          ||(subtype == StoreException.QUERY && ex.getErrorCode() == 1317)) {
+        if ((subtype == StoreException.LOCK && ex.getErrorCode() == 1205) // ER_LOCK_WAIT_TIMEOUT
+                || (subtype == StoreException.LOCK && ex.getErrorCode() == 1969) // general ER_STATEMENT_TIMEOUT
+                || (subtype == StoreException.LOCK && "JZ0002".equalsIgnoreCase(ex.getSQLState()))
+                || (subtype == StoreException.QUERY && ex.getErrorCode() == 1317)) {
             return false;
         }
         if (ex.getErrorCode() == 0 && ex.getSQLState() == null) {

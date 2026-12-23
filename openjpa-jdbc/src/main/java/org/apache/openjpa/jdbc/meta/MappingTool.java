@@ -74,8 +74,7 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class MappingTool
-    implements MetaDataModes {
+public class MappingTool implements MetaDataModes {
 
     public static final String SCHEMA_ACTION_NONE = "none";
 
@@ -91,7 +90,7 @@ public class MappingTool
     public static final String ACTION_SCRIPT_DROP = "scriptDrop";
     public static final String ACTION_SCRIPT_LOAD = "scriptLoad";
 
-    public static final String[] ACTIONS = new String[]{
+    public static final String[] ACTIONS = new String[] {
         ACTION_ADD,
         ACTION_REFRESH,
         ACTION_BUILD_SCHEMA,
@@ -152,19 +151,21 @@ public class MappingTool
         _log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
         _meta = meta;
 
-        if (action == null)
+        if (action == null) {
             _action = ACTION_REFRESH;
-        else if (!Arrays.asList(ACTIONS).contains(action))
+        } else if (!Arrays.asList(ACTIONS).contains(action)) {
             throw new IllegalArgumentException("action == " + action);
-        else
+        } else {
             _action = action;
+        }
 
-        if (meta && ACTION_ADD.equals(_action))
+        if (meta && ACTION_ADD.equals(_action)) {
             _mode = MODE_META;
-        else if (meta && ACTION_DROP.equals(_action))
+        } else if (meta && ACTION_DROP.equals(_action)) {
             _mode = MODE_META | MODE_MAPPING | MODE_QUERY;
-        else
+        } else {
             _mode = MODE_MAPPING;
+        }
 
         _loader = loader;
 
@@ -357,8 +358,9 @@ public class MappingTool
      * Return the schema tool to use for schema modification.
      */
     private SchemaTool newSchemaTool(String action) {
-        if (SCHEMA_ACTION_NONE.equals(action))
+        if (SCHEMA_ACTION_NONE.equals(action)) {
             action = null;
+        }
         SchemaTool tool = new SchemaTool(_conf, action);
         tool.setIgnoreErrors(getIgnoreErrors());
         tool.setPrimaryKeys(getPrimaryKeys());
@@ -453,10 +455,9 @@ public class MappingTool
                 factory.setConfiguration(_conf);
                 _schema = factory;
             } else if (_readSchema
-                || contains(_schemaActions,SchemaTool.ACTION_RETAIN)
-                || contains(_schemaActions,SchemaTool.ACTION_REFRESH)) {
-                _schema = (SchemaGroup) newSchemaTool(null).getDBSchemaGroup().
-                    clone();
+                    || contains(_schemaActions, SchemaTool.ACTION_RETAIN)
+                    || contains(_schemaActions, SchemaTool.ACTION_REFRESH)) {
+                _schema = (SchemaGroup) newSchemaTool(null).getDBSchemaGroup().clone();
             } else {
                 // with this we'll just read tables as different mappings
                 // look for them
@@ -468,8 +469,9 @@ public class MappingTool
                 _schema = factory;
             }
 
-            if (_schema.getSchemas().length == 0)
+            if (_schema.getSchemas().length == 0) {
                 _schema.addSchema();
+            }
         }
         return _schema;
     }
@@ -491,10 +493,12 @@ public class MappingTool
         _schemaTool = null;
         _flush = false;
         _flushSchema = false;
-        if (_dropCls != null)
+        if (_dropCls != null) {
             _dropCls.clear();
-        if (_dropMap != null)
+        }
+        if (_dropMap != null) {
             _dropMap.clear();
+        }
     }
 
     /**
@@ -511,27 +515,28 @@ public class MappingTool
         MetaDataFactory io = repos.getMetaDataFactory();
         ClassMapping[] mappings;
 
-        if (!ACTION_DROP.equals(_action))
+        if (!ACTION_DROP.equals(_action)) {
             mappings = repos.getMappings();
-        else if (_dropMap != null)
-            mappings = _dropMap.toArray
-                (new ClassMapping[_dropMap.size()]);
-        else
+        } else if (_dropMap != null) {
+            mappings = _dropMap.toArray(new ClassMapping[_dropMap.size()]);
+        } else {
             mappings = ClassMapping.EMPTY_MAPPINGS;
+        }
 
         try {
             if (_dropCls != null && !_dropCls.isEmpty()) {
-                Class<?>[] cls = (Class[]) _dropCls.toArray
-                    (new Class[_dropCls.size()]);
-                if (!io.drop(cls, _mode, null))
+                Class<?>[] cls = (Class[]) _dropCls.toArray(new Class[_dropCls.size()]);
+                if (!io.drop(cls, _mode, null)) {
                     _log.warn(_loc.get("bad-drop", _dropCls));
+                }
             }
 
             if (_flushSchema) {
                 // drop portions of the known schema that no mapping uses, and
                 // add sequences used for value generation
-                if (_dropUnused)
+                if (_dropUnused) {
                     dropUnusedSchemaComponents(mappings);
+                }
                 addSequenceComponents(mappings);
                 // Ensure secondary tables from @SecondaryTable annotations
                 // are in the schema group (they may not be if metadata was
@@ -545,13 +550,12 @@ public class MappingTool
                 String[] schemaActions = _schemaActions.split(",");
                 for (String schemaAction : schemaActions) {
                     if (!SCHEMA_ACTION_NONE.equals(schemaAction)
-                            && (_schemaWriter == null || (_schemaTool != null
-                            && _schemaTool.getWriter() != null))) {
+                            && (_schemaWriter == null || (_schemaTool != null && _schemaTool.getWriter() != null))) {
 
                         SchemaTool tool;
-                        if (schemaAction.equals(ACTION_SCRIPT_CREATE) ||
-                                schemaAction.equals(ACTION_SCRIPT_DROP) ||
-                                schemaAction.equals(ACTION_SCRIPT_LOAD)) {
+                        if (schemaAction.equals(ACTION_SCRIPT_CREATE)
+                                || schemaAction.equals(ACTION_SCRIPT_DROP)
+                                || schemaAction.equals(ACTION_SCRIPT_LOAD)) {
                             tool = newSchemaTool(SchemaTool.ACTION_EXECUTE_SCRIPT);
                             // Script execution should be resilient to errors
                             // like "table already exists" or "table not found"
@@ -559,8 +563,7 @@ public class MappingTool
                             // has already created/dropped tables before the
                             // explicit script execution.
                             tool.setIgnoreErrors(true);
-                        }
-                        else {
+                        } else {
                             tool = newSchemaTool(schemaAction);
                         }
 
@@ -604,28 +607,23 @@ public class MappingTool
 
                         switch (schemaAction) {
                             case ACTION_SCRIPT_CREATE:
-                                java.io.Reader createReader =
-                                    _conf.getCreateScriptSourceReader();
+                                java.io.Reader createReader = _conf.getCreateScriptSourceReader();
                                 if (createReader != null) {
                                     tool.setScriptReader(createReader);
                                 } else {
-                                    tool.setScriptToExecute(
-                                        _conf.getCreateScriptSource());
+                                    tool.setScriptToExecute(_conf.getCreateScriptSource());
                                 }
                                 break;
                             case ACTION_SCRIPT_DROP:
-                                java.io.Reader dropReader =
-                                    _conf.getDropScriptSourceReader();
+                                java.io.Reader dropReader = _conf.getDropScriptSourceReader();
                                 if (dropReader != null) {
                                     tool.setScriptReader(dropReader);
                                 } else {
-                                    tool.setScriptToExecute(
-                                        _conf.getDropScriptSource());
+                                    tool.setScriptToExecute(_conf.getDropScriptSource());
                                 }
                                 break;
                             case ACTION_SCRIPT_LOAD:
-                                tool.setScriptToExecute(
-                                    _conf.getLoadScriptSource());
+                                tool.setScriptToExecute(_conf.getLoadScriptSource());
                                 break;
                         }
 
@@ -645,8 +643,9 @@ public class MappingTool
                     _schemaWriter.flush();
                 }
             }
-            if (!_flush)
+            if (!_flush) {
                 return;
+            }
 
             QueryMetaData[] queries = repos.getQueryMetaDatas();
             SequenceMetaData[] seqs = repos.getSequenceMetaDatas();
@@ -663,14 +662,15 @@ public class MappingTool
                 for (QueryMetaData query : queries) {
                     query.setSource(tmp, query.getSourceScope(), SourceTracker.SRC_OTHER, "openjpatmp");
                 }
-                for (SequenceMetaData seq : seqs)
-                    seq.setSource(tmp, seq.getSourceScope(),
-                            SourceTracker.SRC_OTHER);
+                for (SequenceMetaData seq : seqs) {
+                    seq.setSource(tmp, seq.getSourceScope(), SourceTracker.SRC_OTHER);
+                }
             }
 
             // store
-            if (!io.store(mappings, queries, seqs, _mode, output))
+            if (!io.store(mappings, queries, seqs, _mode, output)) {
                 throw new MetaDataException(_loc.get("bad-store"));
+            }
 
             // write to stream
             if (_mappingWriter != null) {
@@ -680,8 +680,7 @@ public class MappingTool
                 }
                 out.flush();
             }
-        }
-        catch (RuntimeException re) {
+        } catch (RuntimeException re) {
             throw re;
         } catch (Exception e) {
             throw new GeneralException(e);
@@ -734,34 +733,37 @@ public class MappingTool
     /**
      * Add tables used by sequences to the given schema.
      */
-    private void addSequenceComponents(ClassMapping mapping,
-        SchemaGroup group) {
+    private void addSequenceComponents(ClassMapping mapping, SchemaGroup group) {
         SequenceMetaData smd = mapping.getIdentitySequenceMetaData();
         Seq seq = null;
-        if (smd != null)
+        if (smd != null) {
             seq = smd.getInstance(null);
-        else if (mapping.getIdentityStrategy() == ValueStrategies.NATIVE
-            || (mapping.getIdentityStrategy() == ValueStrategies.NONE
-            && mapping.getIdentityType() == ClassMetaData.ID_DATASTORE))
+        } else if (mapping.getIdentityStrategy() == ValueStrategies.NATIVE
+                || (mapping.getIdentityStrategy() == ValueStrategies.NONE
+                        && mapping.getIdentityType() == ClassMetaData.ID_DATASTORE)) {
             seq = _conf.getSequenceInstance();
+        }
 
-        if (seq instanceof JDBCSeq)
+        if (seq instanceof JDBCSeq) {
             ((JDBCSeq) seq).addSchema(mapping, group);
+        }
 
         FieldMapping[] fmds;
-        if (mapping.getEmbeddingMetaData() == null)
+        if (mapping.getEmbeddingMetaData() == null) {
             fmds = mapping.getDefinedFieldMappings();
-        else
+        } else {
             fmds = mapping.getFieldMappings();
+        }
         for (FieldMapping fmd : fmds) {
             smd = fmd.getValueSequenceMetaData();
             if (smd != null) {
                 seq = smd.getInstance(_loader);
-                if (seq instanceof JDBCSeq)
+                if (seq instanceof JDBCSeq) {
                     ((JDBCSeq) seq).addSchema(mapping, group);
-            }
-            else if (fmd.getEmbeddedMapping() != null)
+                }
+            } else if (fmd.getEmbeddedMapping() != null) {
                 addSequenceComponents(fmd.getEmbeddedMapping(), group);
+            }
         }
     }
 
@@ -774,26 +776,29 @@ public class MappingTool
      */
     public void run(Class<?> cls) {
         if (ACTION_ADD.equals(_action)) {
-            if (_meta)
+            if (_meta) {
                 addMeta(cls);
-            else
+            } else {
                 add(cls);
-        } else if (ACTION_REFRESH.equals(_action))
+            }
+        } else if (ACTION_REFRESH.equals(_action)) {
             refresh(cls);
-        else if (ACTION_BUILD_SCHEMA.equals(_action))
+        } else if (ACTION_BUILD_SCHEMA.equals(_action)) {
             buildSchema(cls);
-        else if (ACTION_DROP.equals(_action))
+        } else if (ACTION_DROP.equals(_action)) {
             drop(cls);
-        else if (ACTION_VALIDATE.equals(_action))
+        } else if (ACTION_VALIDATE.equals(_action)) {
             validate(cls);
+        }
     }
 
     /**
      * Add the mapping for the given instance.
      */
     private void add(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         MappingRepository repos = getRepository();
         repos.setStrategyInstaller(new MappingStrategyInstaller(repos));
@@ -807,16 +812,16 @@ public class MappingTool
      * Return the mapping for the given type, or null if the type is
      * persistence-aware.
      */
-    private static ClassMapping getMapping(MappingRepository repos, Class<?> cls,
-        boolean validate) {
+    private static ClassMapping getMapping(MappingRepository repos, Class<?> cls, boolean validate) {
         // this will parse all possible metadata rsrcs looking for cls, so
         // will detect if p-aware
         ClassMapping mapping = repos.getMapping(cls, null, false);
-        if (mapping != null)
+        if (mapping != null) {
             return mapping;
-        if (!validate || cls.isInterface() || repos.skipMetadata(cls)
-            || repos.getPersistenceAware(cls) != null)
+        }
+        if (!validate || cls.isInterface() || repos.skipMetadata(cls) || repos.getPersistenceAware(cls) != null) {
             return null;
+        }
         throw new MetaDataException(_loc.get("no-meta", cls, cls.getClassLoader()));
     }
 
@@ -824,8 +829,9 @@ public class MappingTool
      * Create a metadata for the given instance.
      */
     private void addMeta(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         _flush = true;
         MappingRepository repos = getRepository();
@@ -837,11 +843,11 @@ public class MappingTool
         ClassMetaData meta = repos.addMetaData(cls);
         FieldMetaData[] fmds = meta.getDeclaredFields();
         for (FieldMetaData fmd : fmds) {
-            if (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT
-                    && fmd.getDeclaredType() != Object.class)
+            if (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT && fmd.getDeclaredType() != Object.class) {
                 fmd.setDeclaredTypeCode(JavaTypes.PC);
+            }
         }
-        meta.setSource(_file, meta.getSourceType(), _file == null ? "": _file.getPath() );
+        meta.setSource(_file, meta.getSourceType(), _file == null ? "" : _file.getPath());
         meta.setResolve(MODE_META, true);
     }
 
@@ -849,8 +855,9 @@ public class MappingTool
      * Refresh or add the mapping for the given instance.
      */
     private void refresh(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         MappingRepository repos = getRepository();
         repos.setStrategyInstaller(new RefreshStrategyInstaller(repos));
@@ -864,22 +871,25 @@ public class MappingTool
      * Validate the mappings for the given class and its fields.
      */
     private void validate(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         MappingRepository repos = getRepository();
         repos.setStrategyInstaller(new RuntimeStrategyInstaller(repos));
-        if (getMapping(repos, cls, true) != null)
-            _flushSchema = !contains(_schemaActions,SCHEMA_ACTION_NONE)
-                && !contains(_schemaActions,SchemaTool.ACTION_ADD);
+        if (getMapping(repos, cls, true) != null) {
+            _flushSchema =
+                    !contains(_schemaActions, SCHEMA_ACTION_NONE) && !contains(_schemaActions, SchemaTool.ACTION_ADD);
+        }
     }
 
     /**
      * Create the schema using the mapping for the given instance.
      */
     private void buildSchema(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         // For drop-only schema actions, skip entity mapping resolution
         // which would add tables to the schema group and cause them to be
@@ -892,8 +902,9 @@ public class MappingTool
         MappingRepository repos = getRepository();
         repos.setStrategyInstaller(new RuntimeStrategyInstaller(repos));
         ClassMapping mapping = getMapping(repos, cls, true);
-        if (mapping == null)
+        if (mapping == null) {
             return;
+        }
 
         // ensure secondary tables are created in the current schema group
         // (they may not be if metadata was cached from a previous EMF)
@@ -907,8 +918,9 @@ public class MappingTool
         for (Schema schema : schemas) {
             tables = schema.getTables();
             for (Table table : tables) {
-                if (table.getPrimaryKey() == null)
+                if (table.getPrimaryKey() == null) {
                     continue;
+                }
 
                 table.getPrimaryKey().setLogical(false);
                 cols = table.getPrimaryKey().getColumns();
@@ -923,14 +935,17 @@ public class MappingTool
      * Drop mapping for given class.
      */
     private void drop(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
-        if (_dropCls == null)
+        if (_dropCls == null) {
             _dropCls = new HashSet<>();
+        }
         _dropCls.add(cls);
-        if (!contains(_schemaActions,SchemaTool.ACTION_DROP))
+        if (!contains(_schemaActions, SchemaTool.ACTION_DROP)) {
             return;
+        }
 
         MappingRepository repos = getRepository();
         repos.setStrategyInstaller(new RuntimeStrategyInstaller(repos));
@@ -942,11 +957,13 @@ public class MappingTool
 
         if (mapping != null) {
             _flushSchema = true;
-            if (_dropMap == null)
+            if (_dropMap == null) {
                 _dropMap = new HashSet<>();
+            }
             _dropMap.add(mapping);
-        } else
+        } else {
             _log.warn(_loc.get("no-drop-meta", cls));
+        }
     }
 
     ////////
@@ -1071,12 +1088,10 @@ public class MappingTool
      * -f mypackage.orm -a export mypackage.jdo</code></li>
      * </ul>
      */
-    public static void main(String[] arguments)
-        throws IOException, SQLException {
+    public static void main(String[] arguments) throws IOException, SQLException {
         Options opts = new Options();
         final String[] args = opts.setFromCmdLine(arguments);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws IOException, SQLException {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -1099,34 +1114,22 @@ public class MappingTool
      *
      * @see #main
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts, ClassLoader loader)
-        throws IOException, SQLException {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts, ClassLoader loader)
+            throws IOException, SQLException {
         // flags
         Flags flags = new Flags();
         flags.action = opts.removeProperty("action", "a", flags.action);
-        flags.schemaAction = opts.removeProperty("schemaAction", "sa",
-            flags.schemaAction);
-        flags.dropTables = opts.removeBooleanProperty
-            ("dropTables", "dt", flags.dropTables);
-        flags.rollbackBeforeDDL = opts.removeBooleanProperty
-            ("rollbackBeforeDDL", "rbddl", flags.rollbackBeforeDDL);
-        flags.openjpaTables = opts.removeBooleanProperty
-            ("openjpaTables", "ot", flags.openjpaTables);
-        flags.dropSequences = opts.removeBooleanProperty
-            ("dropSequences", "dsq", flags.dropSequences);
-        flags.readSchema = opts.removeBooleanProperty
-            ("readSchema", "rs", flags.readSchema);
-        flags.primaryKeys = opts.removeBooleanProperty
-            ("primaryKeys", "pk", flags.primaryKeys);
-        flags.indexes = opts.removeBooleanProperty("indexes", "ix",
-            flags.indexes);
-        flags.foreignKeys = opts.removeBooleanProperty("foreignKeys", "fk",
-            flags.foreignKeys);
-        flags.sequences = opts.removeBooleanProperty("sequences", "sq",
-            flags.sequences);
-        flags.ignoreErrors = opts.removeBooleanProperty
-            ("ignoreErrors", "i", flags.ignoreErrors);
+        flags.schemaAction = opts.removeProperty("schemaAction", "sa", flags.schemaAction);
+        flags.dropTables = opts.removeBooleanProperty("dropTables", "dt", flags.dropTables);
+        flags.rollbackBeforeDDL = opts.removeBooleanProperty("rollbackBeforeDDL", "rbddl", flags.rollbackBeforeDDL);
+        flags.openjpaTables = opts.removeBooleanProperty("openjpaTables", "ot", flags.openjpaTables);
+        flags.dropSequences = opts.removeBooleanProperty("dropSequences", "dsq", flags.dropSequences);
+        flags.readSchema = opts.removeBooleanProperty("readSchema", "rs", flags.readSchema);
+        flags.primaryKeys = opts.removeBooleanProperty("primaryKeys", "pk", flags.primaryKeys);
+        flags.indexes = opts.removeBooleanProperty("indexes", "ix", flags.indexes);
+        flags.foreignKeys = opts.removeBooleanProperty("foreignKeys", "fk", flags.foreignKeys);
+        flags.sequences = opts.removeBooleanProperty("sequences", "sq", flags.sequences);
+        flags.ignoreErrors = opts.removeBooleanProperty("ignoreErrors", "i", flags.ignoreErrors);
         flags.meta = opts.removeBooleanProperty("meta", "m", flags.meta);
         String fileName = opts.removeProperty("file", "f", null);
         String schemaFileName = opts.removeProperty("schemaFile", "sf", null);
@@ -1134,19 +1137,22 @@ public class MappingTool
         String sqlEncoding = opts.removeProperty("sqlEncode", "se", null);
         String sqlTerminator = opts.removeProperty("sqlTerminator", "st", ";");
         String schemas = opts.removeProperty("s");
-        if (schemas != null)
+        if (schemas != null) {
             opts.setProperty("schemas", schemas);
+        }
 
         Configurations.populateConfiguration(conf, opts);
-        if (flags.meta && ACTION_ADD.equals(flags.action))
+        if (flags.meta && ACTION_ADD.equals(flags.action)) {
             flags.metaDataFile = Files.getFile(fileName, loader);
-        else
+        } else {
             flags.mappingWriter = Files.getWriter(fileName, loader);
+        }
         flags.schemaWriter = Files.getWriter(schemaFileName, loader);
-        if (sqlEncoding != null)
+        if (sqlEncoding != null) {
             flags.sqlWriter = Files.getWriter(sqlFileName, loader, sqlEncoding);
-        else
+        } else {
             flags.sqlWriter = Files.getWriter(sqlFileName, loader);
+        }
         flags.sqlTerminator = sqlTerminator;
         return run(conf, args, flags, loader);
     }
@@ -1154,31 +1160,31 @@ public class MappingTool
     /**
      * Run the tool. Return false if an invalid option was given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Flags flags, ClassLoader loader)
-        throws IOException, SQLException {
+    public static boolean run(JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader)
+            throws IOException, SQLException {
         // default action based on whether the mapping defaults fills in
         // missing info
         if (flags.action == null) {
-            if (conf.getMappingDefaultsInstance().defaultMissingInfo())
+            if (conf.getMappingDefaultsInstance().defaultMissingInfo()) {
                 flags.action = ACTION_BUILD_SCHEMA;
-            else
+            } else {
                 flags.action = ACTION_REFRESH;
+            }
         }
 
         // collect the classes to act on
         Log log = conf.getLog(OpenJPAConfiguration.LOG_TOOL);
         Collection<Class<?>> classes = null;
         if (args.length == 0) {
-            if (ACTION_IMPORT.equals(flags.action))
+            if (ACTION_IMPORT.equals(flags.action)) {
                 return false;
+            }
             log.info(_loc.get("running-all-classes"));
-            classes = conf.getMappingRepositoryInstance().
-                loadPersistentTypes(true, loader);
+            classes = conf.getMappingRepositoryInstance().loadPersistentTypes(true, loader);
         } else {
             classes = new HashSet<>();
-            ClassArgParser classParser = conf.getMetaDataRepositoryInstance().
-                getMetaDataFactory().newClassArgParser();
+            ClassArgParser classParser =
+                    conf.getMetaDataRepositoryInstance().getMetaDataFactory().newClassArgParser();
             classParser.setClassLoader(loader);
             Class<?>[] parsed;
             for (String arg : args) {
@@ -1192,9 +1198,9 @@ public class MappingTool
             // run exports until the first export succeeds
             ImportExport[] instances = newImportExports();
             for (ImportExport instance : instances) {
-                if (instance.exportMappings(conf, act, flags.meta, log,
-                        flags.mappingWriter))
+                if (instance.exportMappings(conf, act, flags.meta, log, flags.mappingWriter)) {
                     return true;
+                }
             }
             return false;
         }
@@ -1202,9 +1208,9 @@ public class MappingTool
             // run exports until the first export succeeds
             ImportExport[] instances = newImportExports();
             for (ImportExport instance : instances) {
-                if (instance.importMappings(conf, act, args, flags.meta,
-                        log, loader))
+                if (instance.importMappings(conf, act, args, flags.meta, log, loader)) {
                     return true;
+                }
             }
             return false;
         }
@@ -1217,8 +1223,7 @@ public class MappingTool
         tool.setMappingWriter(flags.mappingWriter);
         tool.setSchemaAction(flags.schemaAction);
         tool.setSchemaWriter(flags.schemaWriter);
-        tool.setReadSchema(flags.readSchema
-            && !ACTION_VALIDATE.equals(flags.action));
+        tool.setReadSchema(flags.readSchema && !ACTION_VALIDATE.equals(flags.action));
         tool.setPrimaryKeys(flags.primaryKeys);
         tool.setForeignKeys(flags.foreignKeys);
         tool.setIndexes(flags.indexes);
@@ -1228,8 +1233,9 @@ public class MappingTool
         // and run the action
         for (int i = 0; i < act.length; i++) {
             log.info(_loc.get("tool-running", act[i], flags.action));
-            if (i == 0 && flags.readSchema)
+            if (i == 0 && flags.readSchema) {
                 log.info(_loc.get("tool-time"));
+            }
             tool.run(act[i]);
         }
         log.info(_loc.get("tool-record"));
@@ -1244,16 +1250,17 @@ public class MappingTool
         try {
             Class<?>[] types = Services.getImplementorClasses(ImportExport.class);
             ImportExport[] instances = new ImportExport[types.length];
-            for (int i = 0; i < types.length; i++)
+            for (int i = 0; i < types.length; i++) {
                 instances[i] = (ImportExport) J2DoPrivHelper.newInstance(types[i]);
+            }
             return instances;
         } catch (Throwable t) {
-            throw new InternalException(_loc.get("importexport-instantiate"),t);
+            throw new InternalException(_loc.get("importexport-instantiate"), t);
         }
     }
 
     private static boolean contains(String list, String key) {
-    	return list != null && list.indexOf(key) != -1;
+        return list != null && list.indexOf(key) != -1;
     }
 
     /**
@@ -1300,7 +1307,7 @@ public class MappingTool
         public boolean primaryKeys = false;
         public boolean foreignKeys = false;
         public boolean indexes = false;
-        public String  sqlTerminator = ";";
+        public String sqlTerminator = ";";
     }
 
     /**
@@ -1311,15 +1318,14 @@ public class MappingTool
         /**
          * Import mappings for the given classes based on the given arguments.
          */
-        boolean importMappings(JDBCConfiguration conf, Class<?>[] act,
-            String[] args, boolean meta, Log log, ClassLoader loader)
-            throws IOException;
+        boolean importMappings(
+                JDBCConfiguration conf, Class<?>[] act, String[] args, boolean meta, Log log, ClassLoader loader)
+                throws IOException;
 
         /**
          * Export mappings for the given classes based on the given arguments.
          */
-        boolean exportMappings(JDBCConfiguration conf, Class<?>[] act,
-            boolean meta, Log log, Writer writer)
-            throws IOException;
+        boolean exportMappings(JDBCConfiguration conf, Class<?>[] act, boolean meta, Log log, Writer writer)
+                throws IOException;
     }
 }

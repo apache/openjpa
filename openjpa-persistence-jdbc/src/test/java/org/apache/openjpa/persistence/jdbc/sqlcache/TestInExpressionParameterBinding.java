@@ -94,26 +94,29 @@ class TestInExpressionParameterBinding extends SingleEMFTestCase {
     void withCollectionParamOfDifferentSize() {
         String jpql = "select a from Address a where a.zip in (:p)";
         List<Integer> zips1 = ORIGINAL_ZIPS.subList(0, 3);
-        List<Address> result1 = _em.createQuery(jpql, Address.class).setParameter("p", zips1).getResultList();
+        List<Address> result1 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zips1).getResultList();
         assertEquals(zips1.size(), result1.size());
         assertNotCached(jpql);
 
         List<Integer> zips2 = ORIGINAL_ZIPS.subList(2, 4);
-        List<Address> result2 = _em.createQuery(jpql, Address.class).setParameter("p", zips2).getResultList();
+        List<Address> result2 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zips2).getResultList();
         assertEquals(zips2.size(), result2.size());
-
     }
 
     @Test
     void withCollectionParamOfDifferentSizeNoParentheses() {
         String jpql = "select a from Address a where a.zip in :p";
         List<Integer> zips1 = ORIGINAL_ZIPS.subList(0, 3);
-        List<Address> result1 = _em.createQuery(jpql, Address.class).setParameter("p", zips1).getResultList();
+        List<Address> result1 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zips1).getResultList();
         assertEquals(zips1.size(), result1.size());
         assertNotCached(jpql);
 
         List<Integer> zips2 = ORIGINAL_ZIPS.subList(2, 4);
-        List<Address> result2 = _em.createQuery(jpql, Address.class).setParameter("p", zips2).getResultList();
+        List<Address> result2 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zips2).getResultList();
         assertEquals(zips2.size(), result2.size());
     }
 
@@ -121,13 +124,15 @@ class TestInExpressionParameterBinding extends SingleEMFTestCase {
     void withSingleParam() {
         String jpql = "select a from Address a where a.zip in (:p)";
         Integer zip1 = ORIGINAL_ZIPS.get(4);
-        List<Address> result1 = _em.createQuery(jpql, Address.class).setParameter("p", zip1).getResultList();
+        List<Address> result1 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zip1).getResultList();
         assertEquals(1, result1.size());
         assertEquals(zip1.intValue(), result1.get(0).getZip());
         assertNotCached(jpql);
 
         Integer zip2 = ORIGINAL_ZIPS.get(2);
-        List<Address> result2 = _em.createQuery(jpql, Address.class).setParameter("p", zip2).getResultList();
+        List<Address> result2 =
+                _em.createQuery(jpql, Address.class).setParameter("p", zip2).getResultList();
         assertEquals(1, result2.size());
         assertEquals(zip2.intValue(), result2.get(0).getZip());
     }
@@ -166,14 +171,13 @@ class TestInExpressionParameterBinding extends SingleEMFTestCase {
         } catch (ArgumentException e) {
             // expected
         }
-
     }
-
 
     void assertCached(String id) {
         PreparedQuery cached = getPreparedQueryCache().get(id);
-        assertNotNull(cached, getPreparedQueryCache() + ": " + getPreparedQueryCache().getMapView() +
-                " does not contain " + id);
+        assertNotNull(
+                cached,
+                getPreparedQueryCache() + ": " + getPreparedQueryCache().getMapView() + " does not contain " + id);
     }
 
     void assertNotCached(String id) {
@@ -182,8 +186,8 @@ class TestInExpressionParameterBinding extends SingleEMFTestCase {
             assertNull(cache.get(id));
         }
     }
+
     PreparedQueryCache getPreparedQueryCache() {
         return _emf.getConfiguration().getQuerySQLCacheInstance();
     }
-
 }

@@ -41,11 +41,9 @@ import jakarta.persistence.Version;
  * This is a test entity to demonstrate OPENJPA-2179
  */
 @Entity
-@Table(name="ORACOURSE")
-public class Course implements Serializable
-{
+@Table(name = "ORACOURSE")
+public class Course implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -58,30 +56,32 @@ public class Course implements Serializable
     @Column(name = "courseNumber", length = 10, nullable = false)
     private String courseNumber;
 
-
     private String normalAttribute;
 
-
     @Embedded
-    @AttributeOverrides({@AttributeOverride(name = "textDe", column = @Column(name = "objectiveDe")),
-                         @AttributeOverride(name = "textEn", column = @Column(name = "objectiveEn"))})
+    @AttributeOverrides({
+        @AttributeOverride(name = "textDe", column = @Column(name = "objectiveDe")),
+        @AttributeOverride(name = "textEn", column = @Column(name = "objectiveEn"))
+    })
     private LocalizedText objective;
 
     @Embedded
-    @AttributeOverrides({@AttributeOverride(name = "textDe", column = @Column(name = "titleDe")),
-            @AttributeOverride(name = "textEn", column = @Column(name = "titleEn"))})
+    @AttributeOverrides({
+        @AttributeOverride(name = "textDe", column = @Column(name = "titleDe")),
+        @AttributeOverride(name = "textEn", column = @Column(name = "titleEn"))
+    })
     private LocalizedText title;
-
 
     @Lob
     private String lobColumn;
 
-    @OneToMany(mappedBy = "course",
+    @OneToMany(
+            mappedBy = "course",
             cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.MERGE},
-            orphanRemoval = true, fetch = FetchType.EAGER)
+            orphanRemoval = true,
+            fetch = FetchType.EAGER)
     @OrderColumn(name = "POSITION")
     private List<Lecturer> lecturers;
-
 
     public Long getId() {
         return id;
@@ -144,7 +144,6 @@ public class Course implements Serializable
         }
         lecturers.add(lecturer);
     }
-
 
     public String getNormalAttribute() {
         return normalAttribute;

@@ -30,8 +30,7 @@ import org.apache.openjpa.persistence.FetchGroup;
  * @author <A HREF="mailto:pinaki.poddar@gmail.com>Pinaki Poddar</A>
  */
 @Entity
-@FetchGroup(name = "employee.department",
-    attributes = @FetchAttribute(name = "department"))
+@FetchGroup(name = "employee.department", attributes = @FetchAttribute(name = "department"))
 public class PCEmployee extends PCPerson {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
@@ -54,8 +53,9 @@ public class PCEmployee extends PCPerson {
     }
 
     public static Object reflect(PCEmployee instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCEmployee.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

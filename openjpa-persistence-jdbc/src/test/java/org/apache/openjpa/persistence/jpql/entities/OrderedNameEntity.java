@@ -29,7 +29,6 @@ import jakarta.persistence.OrderColumn;
 @Entity
 public class OrderedNameEntity implements IColumnEntity, java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -39,11 +38,9 @@ public class OrderedNameEntity implements IColumnEntity, java.io.Serializable {
 
     @ManyToMany
     @OrderColumn
-    private List <IOrderedEntity> entities;
+    private List<IOrderedEntity> entities;
 
-
-    public OrderedNameEntity() {
-    }
+    public OrderedNameEntity() {}
 
     public OrderedNameEntity(String name) {
         this.id = name.charAt(0) - 'A' + 1;
@@ -87,7 +84,7 @@ public class OrderedNameEntity implements IColumnEntity, java.io.Serializable {
 
     @Override
     public void addEntity(IOrderedEntity entity) {
-        if( entities == null) {
+        if (entities == null) {
             entities = new ArrayList<>();
         }
         entities.add(entity);
@@ -96,9 +93,10 @@ public class OrderedNameEntity implements IColumnEntity, java.io.Serializable {
     @Override
     public IOrderedEntity removeEntity(IOrderedEntity entity) {
         IOrderedEntity rtnVal = null;
-        if( entities != null) {
-            if( entities.remove(entity) )
+        if (entities != null) {
+            if (entities.remove(entity)) {
                 rtnVal = entity;
+            }
         }
         return rtnVal;
     }

@@ -31,28 +31,30 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @Entity
-@Table(name="WDept")
+@Table(name = "WDept")
 public class Department {
     @Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="JWTGen")
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "JWTGen")
     private long OID;
 
     @Basic
     private String description;
 
-	@Column(name="DeptProp1",length=10)
+    @Column(name = "DeptProp1", length = 10)
     @Basic
     private String deptProp1;
 
-    @OneToMany(mappedBy="dept",cascade={CascadeType.PERSIST,CascadeType.MERGE,CascadeType.REFRESH},fetch=FetchType.LAZY)
+    @OneToMany(
+            mappedBy = "dept",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH},
+            fetch = FetchType.LAZY)
     private java.util.Collection<Contractor> ctrs;
 
-	public Department() {
-	}
+    public Department() {}
 
-	public Department(String desc) {
+    public Department(String desc) {
         setDescription(desc);
     }
 
@@ -72,21 +74,19 @@ public class Department {
         this.OID = oid;
     }
 
+    public String getDeptProp1() {
+        return deptProp1;
+    }
 
-	public String getDeptProp1() {
-		return deptProp1;
-	}
+    public void setDeptProp1(String deptProp1) {
+        this.deptProp1 = deptProp1;
+    }
 
-	public void setDeptProp1(String deptProp1) {
-		this.deptProp1 = deptProp1;
-	}
+    public java.util.Collection<Contractor> getCtrs() {
+        return ctrs;
+    }
 
-	public java.util.Collection<Contractor> getCtrs() {
-		return ctrs;
-	}
-
-	public void setCtrs(java.util.Collection<Contractor> ctrs) {
-		this.ctrs = ctrs;
-	}
+    public void setCtrs(java.util.Collection<Contractor> ctrs) {
+        this.ctrs = ctrs;
+    }
 }
-

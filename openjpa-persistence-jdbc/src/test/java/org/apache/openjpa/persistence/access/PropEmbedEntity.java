@@ -30,15 +30,18 @@ import jakarta.persistence.NamedQuery;
 
 @Entity
 @Access(AccessType.PROPERTY)
-@NamedQueries( {
-    @NamedQuery(name="PropEmbedEntity.query",
-        query="SELECT fs FROM PropEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.embedProp.fName = :firstName " +
-        "AND fs.embedProp.lName = :lastName"),
-    @NamedQuery(name="PropEmbedEntity.badQuery",
-        query="SELECT fs FROM PropEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.embedProp.firstName = " +
-        ":firstName AND fs.embedProp.lastName = :lastName") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "PropEmbedEntity.query",
+            query = "SELECT fs FROM PropEmbedEntity fs WHERE "
+                    + "fs.id = :id AND fs.name = :name AND fs.embedProp.fName = :firstName "
+                    + "AND fs.embedProp.lName = :lastName"),
+    @NamedQuery(
+            name = "PropEmbedEntity.badQuery",
+            query = "SELECT fs FROM PropEmbedEntity fs WHERE "
+                    + "fs.id = :id AND fs.name = :name AND fs.embedProp.firstName = "
+                    + ":firstName AND fs.embedProp.lastName = :lastName")
+})
 public class PropEmbedEntity {
 
     private int id;
@@ -78,10 +81,10 @@ public class PropEmbedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof PropEmbedEntity) {
-            PropEmbedEntity ps = (PropEmbedEntity)obj;
+            PropEmbedEntity ps = (PropEmbedEntity) obj;
             return getEmbedProp().equals(ps.getEmbedProp())
-                && getId() == ps.getId() &&
-                getName().equals(ps.getName());
+                    && getId() == ps.getId()
+                    && getName().equals(ps.getName());
         }
         return false;
     }

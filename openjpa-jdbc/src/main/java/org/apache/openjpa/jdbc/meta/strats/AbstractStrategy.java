@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public abstract class AbstractStrategy
-    implements Strategy {
+public abstract class AbstractStrategy implements Strategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
@@ -42,27 +40,19 @@ public abstract class AbstractStrategy
     }
 
     @Override
-    public void map(boolean adapt) {
-    }
+    public void map(boolean adapt) {}
 
     @Override
-    public void initialize() {
-    }
+    public void initialize() {}
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    }
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    }
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    }
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
 
     @Override
     public Boolean isCustomInsert(OpenJPAStateManager sm, JDBCStore store) {
@@ -80,17 +70,11 @@ public abstract class AbstractStrategy
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-    }
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {}
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-    }
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {}
 
     @Override
-    public void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-    }
+    public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {}
 }

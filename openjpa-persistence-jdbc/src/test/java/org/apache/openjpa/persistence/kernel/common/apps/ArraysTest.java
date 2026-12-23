@@ -31,8 +31,7 @@ import org.apache.openjpa.persistence.PersistentCollection;
  * Used in testing; should be enhanced.
  */
 @Entity
-public class ArraysTest
-    implements Comparable {
+public class ArraysTest implements Comparable {
 
     private static long counter = 0;
 
@@ -53,7 +52,6 @@ public class ArraysTest
     private Long[] aLong;
 
     @PersistentCollection
-
     private Float[] aFloat;
 
     private Byte[] aByte;
@@ -96,8 +94,7 @@ public class ArraysTest
     @PersistentCollection
     private ArraysTest[] aArraysTest;
 
-    public ArraysTest() {
-    }
+    public ArraysTest() {}
 
     @Override
     public boolean equals(Object other) {
@@ -107,10 +104,12 @@ public class ArraysTest
     @Override
     public int compareTo(Object other) {
         ArraysTest t = (ArraysTest) other;
-        if (id < t.id)
+        if (id < t.id) {
             return -1;
-        if (id == t.id)
+        }
+        if (id == t.id) {
             return 0;
+        }
         return 1;
     }
 

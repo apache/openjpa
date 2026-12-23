@@ -26,9 +26,12 @@ import jakarta.persistence.Transient;
 @Entity
 public class UnenhancedInappropriateTransient {
 
-    @Id private int id;
+    @Id
+    private int id;
 
-    @Transient @PrePersist public void prePersist() {
+    @Transient
+    @PrePersist
+    public void prePersist() {
         throw new UnsupportedOperationException();
     }
 }

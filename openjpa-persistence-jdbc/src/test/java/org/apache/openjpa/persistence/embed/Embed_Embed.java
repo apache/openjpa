@@ -32,9 +32,10 @@ public class Embed_Embed {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name="intVal1", column=@Column(name="IntVal1x")),
-        @AttributeOverride(name="intVal2", column=@Column(name="IntVal2x")),
-        @AttributeOverride(name="intVal3", column=@Column(name="IntVal3x")) })
+        @AttributeOverride(name = "intVal1", column = @Column(name = "IntVal1x")),
+        @AttributeOverride(name = "intVal2", column = @Column(name = "IntVal2x")),
+        @AttributeOverride(name = "intVal3", column = @Column(name = "IntVal3x"))
+    })
     protected Embed embed;
 
     public int getIntVal1() {

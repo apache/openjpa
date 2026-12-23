@@ -64,14 +64,21 @@ class TestGeneratorOfAnotherEntity extends AbstractPersistenceTestCase {
 
     @Test
     void tableGeneratorDeclaredOnAnotherEntity() {
-        assertGeneratorOfAnotherEntity(GlobalTableGenOwner.class, GlobalTableGenUser.class, group -> {
-            Table generatorTable = group.getSchemas()[0].addTable(GlobalTableGenOwner.TABLE);
-            Column pk = addColumn(generatorTable, GlobalTableGenOwner.PK_COLUMN, Types.VARCHAR);
-            pk.setSize(64);
-            generatorTable.addPrimaryKey().addColumn(pk);
-            addColumn(generatorTable, GlobalTableGenOwner.VALUE_COLUMN, Types.BIGINT).setNotNull(false);
-            addIdTable(group.getSchemas()[0], GlobalTableGenUser.TABLE);
-        }, GlobalTableGenUser::new, GlobalTableGenUser::getId, GlobalTableGenOwner.INITIAL);
+        assertGeneratorOfAnotherEntity(
+                GlobalTableGenOwner.class,
+                GlobalTableGenUser.class,
+                group -> {
+                    Table generatorTable = group.getSchemas()[0].addTable(GlobalTableGenOwner.TABLE);
+                    Column pk = addColumn(generatorTable, GlobalTableGenOwner.PK_COLUMN, Types.VARCHAR);
+                    pk.setSize(64);
+                    generatorTable.addPrimaryKey().addColumn(pk);
+                    addColumn(generatorTable, GlobalTableGenOwner.VALUE_COLUMN, Types.BIGINT)
+                            .setNotNull(false);
+                    addIdTable(group.getSchemas()[0], GlobalTableGenUser.TABLE);
+                },
+                GlobalTableGenUser::new,
+                GlobalTableGenUser::getId,
+                GlobalTableGenOwner.INITIAL);
     }
 
     /**
@@ -81,13 +88,19 @@ class TestGeneratorOfAnotherEntity extends AbstractPersistenceTestCase {
      */
     @Test
     void sequenceGeneratorDeclaredOnAnotherEntity() {
-        assertGeneratorOfAnotherEntity(GlobalSeqGenOwner.class, GlobalSeqGenUser.class, group -> {
-            Sequence seq = group.getSchemas()[0].addSequence(GlobalSeqGenOwner.SEQUENCE);
-            seq.setInitialValue(GlobalSeqGenOwner.INITIAL);
-            seq.setIncrement(1);
-            seq.setAllocate(1);
-            addIdTable(group.getSchemas()[0], GlobalSeqGenUser.TABLE);
-        }, GlobalSeqGenUser::new, GlobalSeqGenUser::getId, GlobalSeqGenOwner.INITIAL);
+        assertGeneratorOfAnotherEntity(
+                GlobalSeqGenOwner.class,
+                GlobalSeqGenUser.class,
+                group -> {
+                    Sequence seq = group.getSchemas()[0].addSequence(GlobalSeqGenOwner.SEQUENCE);
+                    seq.setInitialValue(GlobalSeqGenOwner.INITIAL);
+                    seq.setIncrement(1);
+                    seq.setAllocate(1);
+                    addIdTable(group.getSchemas()[0], GlobalSeqGenUser.TABLE);
+                },
+                GlobalSeqGenUser::new,
+                GlobalSeqGenUser::getId,
+                GlobalSeqGenOwner.INITIAL);
     }
 
     /**
@@ -95,15 +108,20 @@ class TestGeneratorOfAnotherEntity extends AbstractPersistenceTestCase {
      * generator declared on the owner type, in a fresh factory whose unit
      * lists both types, and assert that the id comes from that generator.
      */
-    private <T> void assertGeneratorOfAnotherEntity(Class<?> owner, Class<T> user, Consumer<SchemaGroup> schema,
-        Supplier<T> creator, ToLongFunction<T> id, int initial) {
+    private <T> void assertGeneratorOfAnotherEntity(
+            Class<?> owner,
+            Class<T> user,
+            Consumer<SchemaGroup> schema,
+            Supplier<T> creator,
+            ToLongFunction<T> id,
+            int initial) {
         // a class literal does not initialize the class, so the owner must
         // not have been registered by the enhanced code yet
-        assumeFalse(PCRegistry.isRegistered(owner),
-            owner.getName() + " is already registered, the test would not see the problem");
+        assumeFalse(
+                PCRegistry.isRegistered(owner),
+                owner.getName() + " is already registered, the test would not see the problem");
 
-        try (OpenJPAEntityManagerFactorySPI emf = createEMF(user, owner,
-            "openjpa.jdbc.SynchronizeMappings", "false")) {
+        try (OpenJPAEntityManagerFactorySPI emf = createEMF(user, owner, "openjpa.jdbc.SynchronizeMappings", "false")) {
             createSchema(emf, schema);
             T entity = creator.get();
             try (EntityManager em = emf.createEntityManager()) {
@@ -111,8 +129,9 @@ class TestGeneratorOfAnotherEntity extends AbstractPersistenceTestCase {
                 em.persist(entity);
                 em.getTransaction().commit();
             }
-            assertTrue(id.applyAsLong(entity) >= initial,
-                "id " + id.applyAsLong(entity) + " is below the initial value " + initial);
+            assertTrue(
+                    id.applyAsLong(entity) >= initial,
+                    "id " + id.applyAsLong(entity) + " is below the initial value " + initial);
         }
     }
 

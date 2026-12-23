@@ -26,13 +26,11 @@ import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.LeafA;
 
 @Entity
 @DiscriminatorValue("2")
-public class PIdJTIDMSCLeafA
-extends PIdJTIDMSCRootEntity implements LeafA {
+public class PIdJTIDMSCLeafA extends PIdJTIDMSCRootEntity implements LeafA {
     private String leafAData;
 
     @Override
-    public String getLeafAData()
-    {
+    public String getLeafAData() {
         return leafAData;
     }
 

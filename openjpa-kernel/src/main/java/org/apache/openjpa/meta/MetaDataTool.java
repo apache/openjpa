@@ -43,15 +43,13 @@ import org.apache.openjpa.util.MetaDataException;
  * @since 0.3.0
  * @author Abe White
  */
-public class MetaDataTool
-    implements MetaDataModes {
+public class MetaDataTool implements MetaDataModes {
 
     public static final String ACTION_ADD = "add";
     public static final String ACTION_DROP = "drop";
 
-    public static final String[] ACTIONS = new String[]{
-        ACTION_ADD,
-        ACTION_DROP,
+    public static final String[] ACTIONS = new String[] {
+        ACTION_ADD, ACTION_DROP,
     };
 
     private static Localizer _loc = Localizer.forPackage(MetaDataTool.class);
@@ -72,10 +70,11 @@ public class MetaDataTool
         _conf = conf;
         _action = (action == null) ? ACTION_ADD : action;
 
-        if (ACTION_DROP.equals(_action))
+        if (ACTION_DROP.equals(_action)) {
             _drop = new HashSet();
-        else
+        } else {
             _drop = null;
+        }
     }
 
     /**
@@ -146,8 +145,9 @@ public class MetaDataTool
      */
     public void clear() {
         _repos = null;
-        if (_drop != null)
+        if (_drop != null) {
             _drop.clear();
+        }
         _flush = false;
     }
 
@@ -155,14 +155,16 @@ public class MetaDataTool
      * Generate new metadata for the given class.
      */
     public void run(Class cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
-        if (ACTION_DROP.equals(_action))
+        }
+        if (ACTION_DROP.equals(_action)) {
             _drop.add(cls);
-        else if (ACTION_ADD.equals(_action))
+        } else if (ACTION_ADD.equals(_action)) {
             add(cls);
-        else
+        } else {
             throw new IllegalArgumentException("action == " + _action);
+        }
     }
 
     private void add(Class cls) {
@@ -170,9 +172,9 @@ public class MetaDataTool
         ClassMetaData meta = getRepository().addMetaData(cls);
         FieldMetaData[] fmds = meta.getDeclaredFields();
         for (FieldMetaData fmd : fmds) {
-            if (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT
-                    && fmd.getDeclaredType() != Object.class)
+            if (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT && fmd.getDeclaredType() != Object.class) {
                 fmd.setDeclaredTypeCode(JavaTypes.PC);
+            }
         }
         meta.setSource(_file, meta.getSourceType(), _file == null ? "" : _file.getPath());
         _flush = true;
@@ -185,15 +187,20 @@ public class MetaDataTool
         MetaDataRepository repos = getRepository();
         MetaDataFactory mdf = repos.getMetaDataFactory();
         try {
-            if (_drop != null && !_drop.isEmpty()
-                && !mdf.drop((Class[]) _drop.toArray(new Class[_drop.size()]),
-                MODE_META | MODE_MAPPING | MODE_QUERY, null)) {
+            if (_drop != null
+                    && !_drop.isEmpty()
+                    && !mdf.drop(
+                            (Class[]) _drop.toArray(new Class[_drop.size()]),
+                            MODE_META | MODE_MAPPING | MODE_QUERY,
+                            null)) {
                 Log log = _conf.getLog(OpenJPAConfiguration.LOG_METADATA);
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(_loc.get("bad-drop", _drop));
+                }
             }
-            if (!_flush)
+            if (!_flush) {
                 return;
+            }
 
             ClassMetaData[] metas = repos.getMetaDatas();
             Map output = null;
@@ -207,9 +214,9 @@ public class MetaDataTool
                     meta.setSource(tmp, meta.getSourceType(), tmp.getPath());
                 }
             }
-            if (!mdf.store(metas, new QueryMetaData[0],
-                new SequenceMetaData[0], MODE_META, output))
+            if (!mdf.store(metas, new QueryMetaData[0], new SequenceMetaData[0], MODE_META, output)) {
                 throw new MetaDataException(_loc.get("bad-store"));
+            }
             if (_writer != null) {
                 PrintWriter out = new PrintWriter(_writer);
                 for (Object o : output.values()) {
@@ -217,8 +224,7 @@ public class MetaDataTool
                 }
                 out.flush();
             }
-        }
-        finally {
+        } finally {
             clear();
         }
     }
@@ -247,23 +253,21 @@ public class MetaDataTool
      * <li><i>drop</i>: Remove existing metadata for the given classes.</li>
      * </ul>
      */
-    public static void main(String[] args)
-        throws IOException {
+    public static void main(String[] args) throws IOException {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = (args.length > 0) &&
-            Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
-            @Override
-            public boolean run(Options opts) throws Exception {
-                OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
-                try {
-                    return MetaDataTool.run(conf, arguments, opts);
-                } finally {
-                    conf.close();
-                }
-            }
-        });
+        boolean ret = (args.length > 0)
+                && Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
+                    @Override
+                    public boolean run(Options opts) throws Exception {
+                        OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
+                        try {
+                            return MetaDataTool.run(conf, arguments, opts);
+                        } finally {
+                            conf.close();
+                        }
+                    }
+                });
         if (!ret) {
             // START - ALLOW PRINT STATEMENTS
             System.err.println(_loc.get("tool-usage"));
@@ -274,9 +278,7 @@ public class MetaDataTool
     /**
      * Run the tool. Returns false if any invalid options were given.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-        Options opts)
-        throws IOException {
+    public static boolean run(OpenJPAConfiguration conf, String[] args, Options opts) throws IOException {
         Flags flags = new Flags();
         flags.action = opts.removeProperty("action", "a", flags.action);
         String fileName = opts.removeProperty("file", "f", null);
@@ -289,11 +291,11 @@ public class MetaDataTool
         }
 
         Configurations.populateConfiguration(conf, opts);
-        ClassLoader loader = conf.getClassResolverInstance().
-            getClassLoader(MetaDataTool.class, null);
+        ClassLoader loader = conf.getClassResolverInstance().getClassLoader(MetaDataTool.class, null);
 
-        if (fileName != null)
+        if (fileName != null) {
             flags.file = Files.getFile(fileName, loader);
+        }
         return run(conf, args, flags, null, loader);
     }
 
@@ -301,13 +303,15 @@ public class MetaDataTool
      * Run the tool. Return false if invalid options were given. The given
      * repository may be null.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-        Flags flags, MetaDataRepository repos, ClassLoader loader)
-        throws IOException {
-        if (args.length == 0)
+    public static boolean run(
+            OpenJPAConfiguration conf, String[] args, Flags flags, MetaDataRepository repos, ClassLoader loader)
+            throws IOException {
+        if (args.length == 0) {
             return false;
-        if (flags.action == null)
+        }
+        if (flags.action == null) {
             flags.action = ACTION_ADD;
+        }
 
         MetaDataTool tool = new MetaDataTool(conf, flags.action);
         if (repos != null) {
@@ -316,14 +320,16 @@ public class MetaDataTool
             factory.setStoreMode(MetaDataFactory.STORE_VERBOSE);
             tool.setRepository(repos);
         }
-        if (flags.file != null)
+        if (flags.file != null) {
             tool.setFile(flags.file);
-        if (flags.writer != null)
+        }
+        if (flags.writer != null) {
             tool.setWriter(flags.writer);
+        }
 
         Log log = conf.getLog(OpenJPAConfiguration.LOG_TOOL);
-        ClassArgParser cap = conf.getMetaDataRepositoryInstance().
-            getMetaDataFactory().newClassArgParser();
+        ClassArgParser cap =
+                conf.getMetaDataRepositoryInstance().getMetaDataFactory().newClassArgParser();
         cap.setClassLoader(loader);
         Class[] classes;
         for (String arg : args) {
@@ -332,8 +338,7 @@ public class MetaDataTool
                 log.info(_loc.get("tool-running", aClass, flags.action));
                 try {
                     tool.run(aClass);
-                }
-                catch (IllegalArgumentException iae) {
+                } catch (IllegalArgumentException iae) {
                     return false;
                 }
             }
@@ -351,6 +356,6 @@ public class MetaDataTool
 
         public String action = ACTION_ADD;
         public File file = null;
-		public Writer writer = null;
-	}
+        public Writer writer = null;
+    }
 }

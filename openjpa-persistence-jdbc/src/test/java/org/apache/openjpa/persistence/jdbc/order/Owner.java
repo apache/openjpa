@@ -34,33 +34,32 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="OC_OWNER")
-@Inheritance(strategy=SINGLE_TABLE)
+@Table(name = "OC_OWNER")
+@Inheritance(strategy = SINGLE_TABLE)
 public class Owner extends Person {
 
     // bidirectional one-to-many w/ default join column
-    @OneToMany(mappedBy="owner", cascade=CascadeType.ALL)
-    @JoinTable(name="car_o2m_table")
-    @OrderColumn(name="car_o2m_order")
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @JoinTable(name = "car_o2m_table")
+    @OrderColumn(name = "car_o2m_order")
     private Collection<Car> cars;
 
     // unidirectional one-to-many w/ join column
-    @OneToMany(cascade=CascadeType.ALL)
-    @JoinTable(name="home_o2m_table")
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinTable(name = "home_o2m_table")
     @OrderColumn
     private Collection<Home> homes;
 
-    @ManyToMany(cascade=CascadeType.ALL)
-    @JoinTable(name="widget_m2m_table")
+    @ManyToMany(cascade = CascadeType.ALL)
+    @JoinTable(name = "widget_m2m_table")
     @OrderColumn
     private Collection<Widget> widgets;
 
     // element collection
     @ElementCollection
-    @CollectionTable(name="bike_table")
-    @OrderColumn(name="bike_coll_order")
+    @CollectionTable(name = "bike_table")
+    @OrderColumn(name = "bike_coll_order")
     private Collection<Bicycle> bikeColl;
-
 
     public void setCars(Collection<Car> cars) {
         this.cars = cars;

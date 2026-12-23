@@ -38,8 +38,7 @@ import org.apache.openjpa.lib.conf.ProductDerivation;
  * @author Pinaki Poddar
  * @author Abe White
  */
-public class ConfigurationTestProductDerivation
-    extends AbstractProductDerivation {
+public class ConfigurationTestProductDerivation extends AbstractProductDerivation {
 
     public static boolean closed = false;
 
@@ -54,22 +53,22 @@ public class ConfigurationTestProductDerivation
     }
 
     @Override
-    public ConfigurationProvider loadGlobals(ClassLoader loader)
-        throws IOException {
+    public ConfigurationProvider loadGlobals(ClassLoader loader) throws IOException {
         return load(null, loader);
     }
 
-    public ConfigurationProvider load(String rsrc, ClassLoader loader)
-        throws IOException {
-        if (rsrc == null)
+    public ConfigurationProvider load(String rsrc, ClassLoader loader) throws IOException {
+        if (rsrc == null) {
             rsrc = System.getProperty("openjpatest.properties");
-        if (rsrc == null || !rsrc.endsWith(".properties"))
+        }
+        if (rsrc == null || !rsrc.endsWith(".properties")) {
             return null;
+        }
 
         URL url = findResource(rsrc, loader);
-        if (url == null)
-            throw new MissingResourceException(rsrc, getClass().getName(),
-                rsrc);
+        if (url == null) {
+            throw new MissingResourceException(rsrc, getClass().getName(), rsrc);
+        }
 
         InputStream in = url.openStream();
         Properties props = new Properties();
@@ -78,7 +77,10 @@ public class ConfigurationTestProductDerivation
                 props.load(in);
                 return new MapConfigurationProvider(props);
             } finally {
-                try { in.close(); } catch (Exception e) {}
+                try {
+                    in.close();
+                } catch (Exception e) {
+                }
             }
         }
         return null;
@@ -87,25 +89,28 @@ public class ConfigurationTestProductDerivation
     /**
      * Locate the given resource.
      */
-    private URL findResource(String rsrc, ClassLoader loader)
-        throws IOException {
-        if (loader != null)
+    private URL findResource(String rsrc, ClassLoader loader) throws IOException {
+        if (loader != null) {
             return loader.getResource(rsrc);
+        }
 
         // in jbuilder the classloader can be null
         URL url = null;
         loader = getClass().getClassLoader();
-        if (loader != null)
+        if (loader != null) {
             url = loader.getResource(rsrc);
+        }
         if (url == null) {
             loader = Thread.currentThread().getContextClassLoader();
-            if (loader != null)
+            if (loader != null) {
                 url = loader.getResource(rsrc);
+            }
         }
         if (url == null) {
             loader = ClassLoader.getSystemClassLoader();
-            if (loader != null)
+            if (loader != null) {
                 url = loader.getResource(rsrc);
+            }
         }
         return url;
     }

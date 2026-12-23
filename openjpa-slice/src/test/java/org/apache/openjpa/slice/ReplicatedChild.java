@@ -45,5 +45,4 @@ public class ReplicatedChild {
     void setParent(ReplicatedParent parent) {
         this.parent = parent;
     }
-
 }

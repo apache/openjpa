@@ -31,17 +31,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.apache.openjpa.persistence.PersistentCollection;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+
+import org.apache.openjpa.persistence.PersistentCollection;
 
 @Entity
 public class DelimitedIdentifiersAllFieldTypesEntity {
 
     public enum EnumType {
-        Value1, Value2
+        Value1,
+        Value2
     }
 
     // @Basic types
@@ -86,6 +87,7 @@ public class DelimitedIdentifiersAllFieldTypesEntity {
     // one-to-one and one-to-many relations to self
     @OneToOne
     private DelimitedIdentifiersAllFieldTypesEntity selfOneOne;
+
     @OneToMany
     private List<DelimitedIdentifiersAllFieldTypesEntity> selfOneMany = new ArrayList<>();
 

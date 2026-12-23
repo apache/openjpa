@@ -22,32 +22,31 @@ import java.util.Date;
 
 public interface IPerson extends IAnnuityObject {
 
-	Date getDateOfBirth();
+    Date getDateOfBirth();
 
-	void setDateOfBirth(Date dateOfBirth);
+    void setDateOfBirth(Date dateOfBirth);
 
-	String getFirstName();
+    String getFirstName();
 
-	void setFirstName(String firstName);
+    void setFirstName(String firstName);
 
-	String getGovernmentId();
+    String getGovernmentId();
 
-	void setGovernmentId(String governmentId);
+    void setGovernmentId(String governmentId);
 
-	String getLastName();
+    String getLastName();
 
-	void setLastName(String lastName);
+    void setLastName(String lastName);
 
-	Byte[] getPicture();
+    Byte[] getPicture();
 
-	void setPicture(Byte[] picture);
+    void setPicture(Byte[] picture);
 
-	Date getTimeOfBirth();
+    Date getTimeOfBirth();
 
-	void setTimeOfBirth(Date timeOfBirth);
+    void setTimeOfBirth(Date timeOfBirth);
 
-	IContact getContact();
+    IContact getContact();
 
-	void setContact(IContact contact);
-
+    void setContact(IContact contact);
 }

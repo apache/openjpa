@@ -31,7 +31,7 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-@Table(name="Entity20_detach")
+@Table(name = "Entity20_detach")
 public class Entity20 implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -39,7 +39,7 @@ public class Entity20 implements Serializable {
     @Id
     private Integer id;
 
-    @Column(name = "sqldate" )
+    @Column(name = "sqldate")
     @Temporal(TemporalType.DATE)
     private Date sqlDate;
 
@@ -53,8 +53,7 @@ public class Entity20 implements Serializable {
 
     private String name;
 
-    public Entity20() {
-    }
+    public Entity20() {}
 
     public Entity20(int id) {
         this.id = id;

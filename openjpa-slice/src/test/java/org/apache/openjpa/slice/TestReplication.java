@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.Set;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -72,30 +73,30 @@ class TestReplication extends SingleEMFTestCase {
 
         String jpql = "select p from ReplicatedParent p where p.name=:name";
         ReplicatedParent pOne = (ReplicatedParent) em.createQuery(jpql)
-            .setParameter("name", "parent")
-            .setHint(SlicePersistence.HINT_TARGET, "One")
-            .getSingleResult();
+                .setParameter("name", "parent")
+                .setHint(SlicePersistence.HINT_TARGET, "One")
+                .getSingleResult();
         assertNotNull(pOne);
 
         assertEquals("[One, Two]", SlicePersistence.getSlice(pOne));
 
         ReplicatedParent pTwo = (ReplicatedParent) em.createQuery(jpql)
-            .setParameter("name", "parent")
-            .setHint(SlicePersistence.HINT_TARGET, "Two")
-            .getSingleResult();
+                .setParameter("name", "parent")
+                .setHint(SlicePersistence.HINT_TARGET, "Two")
+                .getSingleResult();
         assertNotNull(pTwo);
         assertEquals("[One, Two]", SlicePersistence.getSlice(pTwo));
 
         jpql = "select p from ReplicatedChild p where p.name=:name";
         ReplicatedChild cOne = (ReplicatedChild) em.createQuery(jpql)
-            .setParameter("name", "child-0")
-            .setHint(SlicePersistence.HINT_TARGET, "One")
-            .getSingleResult();
+                .setParameter("name", "child-0")
+                .setHint(SlicePersistence.HINT_TARGET, "One")
+                .getSingleResult();
         assertNotNull(cOne);
         ReplicatedChild cTwo = (ReplicatedChild) em.createQuery(jpql)
-            .setParameter("name", "child-0")
-            .setHint(SlicePersistence.HINT_TARGET, "Two")
-            .getSingleResult();
+                .setParameter("name", "child-0")
+                .setHint(SlicePersistence.HINT_TARGET, "Two")
+                .getSingleResult();
         assertNotNull(cTwo);
     }
 
@@ -104,9 +105,9 @@ class TestReplication extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         String jpql = "select p from ReplicatedParent p where p.name=:name";
         ReplicatedParent parent = (ReplicatedParent) em.createQuery(jpql)
-            .setParameter("name", "parent")
-            .setHint(SlicePersistence.HINT_TARGET, "One")
-            .getSingleResult();
+                .setParameter("name", "parent")
+                .setHint(SlicePersistence.HINT_TARGET, "One")
+                .getSingleResult();
         assertNotNull(parent);
         Set<ReplicatedChild> children = parent.getChildren();
         assertNotNull(children);
@@ -124,5 +125,4 @@ class TestReplication extends SingleEMFTestCase {
         long cCount = (Long) em.createQuery(jpql).getSingleResult();
         assertEquals(CHILD_COUNT, cCount);
     }
-
 }

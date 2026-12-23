@@ -22,27 +22,35 @@ import java.io.Serializable;
 
 public abstract class SuperID implements Serializable {
 
-	
     private static final long serialVersionUID = 1L;
     private Integer id;
 
-	public Integer getId() { return id; }
-	public void setId(Integer id) {	this.id = id; }
+    public Integer getId() {
+        return id;
+    }
 
-	@Override
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    @Override
     public int hashCode() {
-		return id;
-	}
+        return id;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		if (obj == this) return true;
-		if (!(obj instanceof SuperID)) return false;
-		SuperID pk = (SuperID) obj;
-		if ( pk.getId().equals(id)) {
-			return true;
-		} else {
-			return false;
-		}
-	}
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof SuperID)) {
+            return false;
+        }
+        SuperID pk = (SuperID) obj;
+        if (pk.getId().equals(id)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }

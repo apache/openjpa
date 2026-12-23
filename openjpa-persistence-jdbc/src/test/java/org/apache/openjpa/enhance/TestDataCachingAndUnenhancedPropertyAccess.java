@@ -30,17 +30,21 @@ class TestDataCachingAndUnenhancedPropertyAccess extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedIdentityIdPropertyAccess.class, CLEAR_TABLES,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                UnenhancedIdentityIdPropertyAccess.class,
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
     }
 
     @Test
     void simpleDataCacheOperation() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         EntityManager em = emf.createEntityManager();
@@ -53,15 +57,13 @@ class TestDataCachingAndUnenhancedPropertyAccess extends SingleEMFTestCase {
     @Test
     void accessIdBeforeCommit() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
 
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        UnenhancedIdentityIdPropertyAccess o =
-            new UnenhancedIdentityIdPropertyAccess();
+        UnenhancedIdentityIdPropertyAccess o = new UnenhancedIdentityIdPropertyAccess();
         em.persist(o);
         em.getObjectId(o);
         em.getTransaction().commit();

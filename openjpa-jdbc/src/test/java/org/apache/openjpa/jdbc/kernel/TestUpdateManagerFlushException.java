@@ -60,7 +60,6 @@ import org.apache.openjpa.kernel.PCState;
 import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.util.Id;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -76,7 +75,6 @@ import org.junit.jupiter.api.Test;
  *
  * @author Albert Lee
  */
-
 class TestUpdateManagerFlushException {
 
     private TestUpdateManager updMgr;
@@ -85,7 +83,6 @@ class TestUpdateManagerFlushException {
     void setUp() {
         updMgr = new TestUpdateManager();
     }
-
 
     /**
      * Tests exception collection returns from UpdateManager flush method is in
@@ -102,12 +99,9 @@ class TestUpdateManagerFlushException {
         assertEquals(3, exceps.size());
 
         Iterator<Exception> itr = exceps.iterator();
-        assertEquals(
-            "TestUpdateManager.populateRowManager", itr.next().getMessage());
-        assertEquals(
-            "TestUpdateManager.flush", itr.next().getMessage());
-        assertEquals(
-            "TestUpdateManager.customInsert", itr.next().getMessage());
+        assertEquals("TestUpdateManager.populateRowManager", itr.next().getMessage());
+        assertEquals("TestUpdateManager.flush", itr.next().getMessage());
+        assertEquals("TestUpdateManager.customInsert", itr.next().getMessage());
     }
 
     /*
@@ -116,8 +110,7 @@ class TestUpdateManagerFlushException {
     class TestUpdateManager extends AbstractUpdateManager {
 
         @Override
-        protected Collection flush(RowManager rowMgr,
-            PreparedStatementManager psMgr, Collection exceps) {
+        protected Collection flush(RowManager rowMgr, PreparedStatementManager psMgr, Collection exceps) {
 
             exceps.add(new SQLException("TestUpdateManager.flush"));
 
@@ -125,8 +118,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        protected PreparedStatementManager newPreparedStatementManager(
-            JDBCStore store, Connection conn) {
+        protected PreparedStatementManager newPreparedStatementManager(JDBCStore store, Connection conn) {
             return new PreparedStatementManagerImpl(store, conn);
         }
 
@@ -141,81 +133,60 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        protected Collection populateRowManager(OpenJPAStateManager sm,
-            RowManager rowMgr, JDBCStore store, Collection exceps,
-            Collection customs) {
+        protected Collection populateRowManager(
+                OpenJPAStateManager sm, RowManager rowMgr, JDBCStore store, Collection exceps, Collection customs) {
 
-            exceps.add(new SQLException(
-                "TestUpdateManager.populateRowManager"));
-            customs.add(new CustomMapping(CustomMapping.INSERT, sm,
-                new Strategy() {
-                    
-                    private static final long serialVersionUID = 1L;
+            exceps.add(new SQLException("TestUpdateManager.populateRowManager"));
+            customs.add(new CustomMapping(CustomMapping.INSERT, sm, new Strategy() {
 
-                    @Override
-                    public void customDelete(OpenJPAStateManager sm,
-                        JDBCStore store) throws SQLException {
-                    }
+                private static final long serialVersionUID = 1L;
 
-                    @Override
-                    public void customInsert(OpenJPAStateManager sm,
-                        JDBCStore store) throws SQLException {
-                        throw new SQLException(
-                            "TestUpdateManager.customInsert");
-                    }
+                @Override
+                public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {}
 
-                    @Override
-                    public void customUpdate(OpenJPAStateManager sm,
-                        JDBCStore store) throws SQLException {
-                    }
+                @Override
+                public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
+                    throw new SQLException("TestUpdateManager.customInsert");
+                }
 
-                    @Override
-                    public void delete(OpenJPAStateManager sm, JDBCStore store,
-                        RowManager rm) throws SQLException {
-                    }
+                @Override
+                public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {}
 
-                    @Override
-                    public String getAlias() {
-                        return null;
-                    }
+                @Override
+                public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
 
-                    @Override
-                    public void initialize() {
-                    }
+                @Override
+                public String getAlias() {
+                    return null;
+                }
 
-                    @Override
-                    public void insert(OpenJPAStateManager sm, JDBCStore store,
-                        RowManager rm) throws SQLException {
+                @Override
+                public void initialize() {}
 
-                    }
+                @Override
+                public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
 
-                    @Override
-                    public Boolean isCustomDelete(OpenJPAStateManager sm,
-                        JDBCStore store) {
-                        return null;
-                    }
+                @Override
+                public Boolean isCustomDelete(OpenJPAStateManager sm, JDBCStore store) {
+                    return null;
+                }
 
-                    @Override
-                    public Boolean isCustomInsert(OpenJPAStateManager sm,
-                        JDBCStore store) {
-                        return null;
-                    }
+                @Override
+                public Boolean isCustomInsert(OpenJPAStateManager sm, JDBCStore store) {
+                    return null;
+                }
 
-                    @Override
-                    public Boolean isCustomUpdate(OpenJPAStateManager sm,
-                        JDBCStore store) {
-                        return null;
-                    }
+                @Override
+                public Boolean isCustomUpdate(OpenJPAStateManager sm, JDBCStore store) {
+                    return null;
+                }
 
-                    @Override
-                    public void map(boolean adapt) {
-                    }
+                @Override
+                public void map(boolean adapt) {}
 
-                    @Override
-                    public void update(OpenJPAStateManager sm, JDBCStore store,
-                        RowManager rm) throws SQLException {
-                    }
-                }));
+                @Override
+                public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {}
+            }));
             return exceps;
         }
     }
@@ -236,8 +207,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void dirty(int field) {
-        }
+        public void dirty(int field) {}
 
         @Override
         public Object fetch(int field) {
@@ -395,8 +365,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void initialize(Class forType, PCState state) {
-        }
+        public void initialize(Class forType, PCState state) {}
 
         @Override
         public boolean isDefaultValue(int field) {
@@ -444,8 +413,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void load(FetchConfiguration fetch) {
-        }
+        public void load(FetchConfiguration fetch) {}
 
         @Override
         public Object newFieldProxy(int field) {
@@ -458,8 +426,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void removed(int field, Object removed, boolean key) {
-        }
+        public void removed(int field, Object removed, boolean key) {}
 
         @Override
         public Object setImplData(Object data, boolean cacheable) {
@@ -472,84 +439,64 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void setIntermediate(int field, Object value) {
-        }
+        public void setIntermediate(int field, Object value) {}
 
         @Override
-        public void setLock(Object lock) {
-        }
+        public void setLock(Object lock) {}
 
         @Override
-        public void setNextVersion(Object version) {
-        }
+        public void setNextVersion(Object version) {}
 
         @Override
-        public void setObjectId(Object oid) {
-        }
+        public void setObjectId(Object oid) {}
 
         @Override
-        public void setRemote(int field, Object value) {
-        }
+        public void setRemote(int field, Object value) {}
 
         @Override
-        public void setVersion(Object version) {
-        }
+        public void setVersion(Object version) {}
 
         @Override
-        public void store(int field, Object value) {
-        }
+        public void store(int field, Object value) {}
 
         @Override
-        public void storeBoolean(int field, boolean externalVal) {
-        }
+        public void storeBoolean(int field, boolean externalVal) {}
 
         @Override
-        public void storeByte(int field, byte externalVal) {
-        }
+        public void storeByte(int field, byte externalVal) {}
 
         @Override
-        public void storeChar(int field, char externalVal) {
-        }
+        public void storeChar(int field, char externalVal) {}
 
         @Override
-        public void storeDouble(int field, double externalVal) {
-        }
+        public void storeDouble(int field, double externalVal) {}
 
         @Override
-        public void storeField(int field, Object value) {
-        }
+        public void storeField(int field, Object value) {}
 
         @Override
-        public void storeFloat(int field, float externalVal) {
-        }
+        public void storeFloat(int field, float externalVal) {}
 
         @Override
-        public void storeInt(int field, int externalVal) {
-        }
+        public void storeInt(int field, int externalVal) {}
 
         @Override
-        public void storeLong(int field, long externalVal) {
-        }
+        public void storeLong(int field, long externalVal) {}
 
         @Override
-        public void storeObject(int field, Object externalVal) {
-        }
+        public void storeObject(int field, Object externalVal) {}
 
         @Override
-        public void storeShort(int field, short externalVal) {
-        }
+        public void storeShort(int field, short externalVal) {}
 
         @Override
-        public void storeString(int field, String externalVal) {
-        }
+        public void storeString(int field, String externalVal) {}
 
         @Override
-        public void accessingField(int idx) {
-        }
+        public void accessingField(int idx) {}
 
         @Override
-        public void dirty(String field) {
-        }
+        public void dirty(String field) {}
 
         @Override
         public Object fetchObjectId() {
@@ -597,58 +544,37 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void providedBooleanField(PersistenceCapable pc, int idx,
-            boolean cur) {
-        }
+        public void providedBooleanField(PersistenceCapable pc, int idx, boolean cur) {}
 
         @Override
-        public void providedByteField(PersistenceCapable pc, int idx,
-            byte cur) {
-        }
+        public void providedByteField(PersistenceCapable pc, int idx, byte cur) {}
 
         @Override
-        public void providedCharField(PersistenceCapable pc, int idx,
-            char cur) {
-        }
+        public void providedCharField(PersistenceCapable pc, int idx, char cur) {}
 
         @Override
-        public void providedDoubleField(PersistenceCapable pc, int idx,
-            double cur) {
-        }
+        public void providedDoubleField(PersistenceCapable pc, int idx, double cur) {}
 
         @Override
-        public void providedFloatField(PersistenceCapable pc, int idx,
-            float cur) {
-        }
+        public void providedFloatField(PersistenceCapable pc, int idx, float cur) {}
 
         @Override
-        public void providedIntField(PersistenceCapable pc, int idx,
-            int cur) {
-        }
+        public void providedIntField(PersistenceCapable pc, int idx, int cur) {}
 
         @Override
-        public void providedLongField(PersistenceCapable pc, int idx,
-            long cur) {
-        }
+        public void providedLongField(PersistenceCapable pc, int idx, long cur) {}
 
         @Override
-        public void providedObjectField(PersistenceCapable pc, int idx,
-            Object cur) {
-        }
+        public void providedObjectField(PersistenceCapable pc, int idx, Object cur) {}
 
         @Override
-        public void providedShortField(PersistenceCapable pc, int idx,
-            short cur) {
-        }
+        public void providedShortField(PersistenceCapable pc, int idx, short cur) {}
 
         @Override
-        public void providedStringField(PersistenceCapable pc, int idx,
-            String cur) {
-        }
+        public void providedStringField(PersistenceCapable pc, int idx, String cur) {}
 
         @Override
-        public void proxyDetachedDeserialized(int idx) {
-        }
+        public void proxyDetachedDeserialized(int idx) {}
 
         @Override
         public boolean replaceBooleanField(PersistenceCapable pc, int idx) {
@@ -711,54 +637,34 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void settingBooleanField(PersistenceCapable pc, int idx,
-            boolean cur, boolean next, int set) {
-        }
+        public void settingBooleanField(PersistenceCapable pc, int idx, boolean cur, boolean next, int set) {}
 
         @Override
-        public void settingByteField(PersistenceCapable pc, int idx, byte cur,
-            byte next, int set) {
-        }
+        public void settingByteField(PersistenceCapable pc, int idx, byte cur, byte next, int set) {}
 
         @Override
-        public void settingCharField(PersistenceCapable pc, int idx, char cur,
-            char next, int set) {
-        }
+        public void settingCharField(PersistenceCapable pc, int idx, char cur, char next, int set) {}
 
         @Override
-        public void settingDoubleField(PersistenceCapable pc, int idx,
-            double cur, double next, int set) {
-        }
+        public void settingDoubleField(PersistenceCapable pc, int idx, double cur, double next, int set) {}
 
         @Override
-        public void settingFloatField(PersistenceCapable pc, int idx,
-            float cur, float next, int set) {
-        }
+        public void settingFloatField(PersistenceCapable pc, int idx, float cur, float next, int set) {}
 
         @Override
-        public void settingIntField(PersistenceCapable pc, int idx, int cur,
-            int next, int set) {
-        }
+        public void settingIntField(PersistenceCapable pc, int idx, int cur, int next, int set) {}
 
         @Override
-        public void settingLongField(PersistenceCapable pc, int idx, long cur,
-            long next, int set) {
-        }
+        public void settingLongField(PersistenceCapable pc, int idx, long cur, long next, int set) {}
 
         @Override
-        public void settingObjectField(PersistenceCapable pc, int idx,
-            Object cur, Object next, int set) {
-        }
+        public void settingObjectField(PersistenceCapable pc, int idx, Object cur, Object next, int set) {}
 
         @Override
-        public void settingShortField(PersistenceCapable pc, int idx,
-            short cur, short next, int set) {
-        }
+        public void settingShortField(PersistenceCapable pc, int idx, short cur, short next, int set) {}
 
         @Override
-        public void settingStringField(PersistenceCapable pc, int idx,
-            String cur, String next, int set) {
-        }
+        public void settingStringField(PersistenceCapable pc, int idx, String cur, String next, int set) {}
 
         @Override
         public boolean writeDetached(ObjectOutput out) throws IOException {
@@ -766,44 +672,34 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void storeBooleanField(int fieldIndex, boolean value) {
-        }
+        public void storeBooleanField(int fieldIndex, boolean value) {}
 
         @Override
-        public void storeByteField(int fieldIndex, byte value) {
-        }
+        public void storeByteField(int fieldIndex, byte value) {}
 
         @Override
-        public void storeCharField(int fieldIndex, char value) {
-        }
+        public void storeCharField(int fieldIndex, char value) {}
 
         @Override
-        public void storeDoubleField(int fieldIndex, double value) {
-        }
+        public void storeDoubleField(int fieldIndex, double value) {}
 
         @Override
-        public void storeFloatField(int fieldIndex, float value) {
-        }
+        public void storeFloatField(int fieldIndex, float value) {}
 
         @Override
-        public void storeIntField(int fieldIndex, int value) {
-        }
+        public void storeIntField(int fieldIndex, int value) {}
 
         @Override
-        public void storeLongField(int fieldIndex, long value) {
-        }
+        public void storeLongField(int fieldIndex, long value) {}
 
         @Override
-        public void storeObjectField(int fieldIndex, Object value) {
-        }
+        public void storeObjectField(int fieldIndex, Object value) {}
 
         @Override
-        public void storeShortField(int fieldIndex, short value) {
-        }
+        public void storeShortField(int fieldIndex, short value) {}
 
         @Override
-        public void storeStringField(int fieldIndex, String value) {
-        }
+        public void storeStringField(int fieldIndex, String value) {}
 
         @Override
         public boolean fetchBooleanField(int fieldIndex) {
@@ -861,12 +757,10 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void setDelayed(int field, boolean delay) {
-        }
+        public void setDelayed(int field, boolean delay) {}
 
         @Override
-        public void loadDelayedField(int field) {
-        }
+        public void loadDelayedField(int field) {}
     }
 
     /*
@@ -875,124 +769,93 @@ class TestUpdateManagerFlushException {
     class TestConnection implements Connection {
 
         @Override
-        public boolean isWrapperFor(Class<?> aClass) throws SQLException
-        {
+        public boolean isWrapperFor(Class<?> aClass) throws SQLException {
             return false;
         }
 
         @Override
-        public Clob createClob() throws SQLException
-        {
+        public Clob createClob() throws SQLException {
             return null;
         }
 
         @Override
-        public Blob createBlob() throws SQLException
-        {
+        public Blob createBlob() throws SQLException {
             return null;
         }
 
         @Override
-        public NClob createNClob() throws SQLException
-        {
+        public NClob createNClob() throws SQLException {
             return null;
         }
 
         @Override
-        public SQLXML createSQLXML() throws SQLException
-        {
+        public SQLXML createSQLXML() throws SQLException {
             return null;
         }
 
         @Override
-        public boolean isValid(int i) throws SQLException
-        {
+        public boolean isValid(int i) throws SQLException {
             return false;
         }
 
         @Override
-        public void setClientInfo(String s, String s1) throws SQLClientInfoException
-        {
-
-        }
+        public void setClientInfo(String s, String s1) throws SQLClientInfoException {}
 
         @Override
-        public void setClientInfo(Properties properties) throws SQLClientInfoException
-        {
-
-        }
+        public void setClientInfo(Properties properties) throws SQLClientInfoException {}
 
         @Override
-        public String getClientInfo(String s) throws SQLException
-        {
+        public String getClientInfo(String s) throws SQLException {
             return null;
         }
 
         @Override
-        public Properties getClientInfo() throws SQLException
-        {
+        public Properties getClientInfo() throws SQLException {
             return null;
         }
 
         @Override
-        public Array createArrayOf(String s, Object[] objects) throws SQLException
-        {
+        public Array createArrayOf(String s, Object[] objects) throws SQLException {
             return null;
         }
 
         @Override
-        public Struct createStruct(String s, Object[] objects) throws SQLException
-        {
+        public Struct createStruct(String s, Object[] objects) throws SQLException {
             return null;
         }
 
         @Override
-        public void setSchema(String s) throws SQLException
-        {
-
-        }
+        public void setSchema(String s) throws SQLException {}
 
         @Override
-        public String getSchema() throws SQLException
-        {
+        public String getSchema() throws SQLException {
             return null;
         }
 
         @Override
-        public void abort(Executor executor) throws SQLException
-        {
-
-        }
+        public void abort(Executor executor) throws SQLException {}
 
         @Override
-        public void setNetworkTimeout(Executor executor, int i) throws SQLException
-        {
-
-        }
+        public void setNetworkTimeout(Executor executor, int i) throws SQLException {}
 
         @Override
-        public int getNetworkTimeout() throws SQLException
-        {
+        public int getNetworkTimeout() throws SQLException {
             return 0;
         }
 
         @Override
-        public <T> T unwrap(Class<T> aClass) throws SQLException
-        {
+        public <T> T unwrap(Class<T> aClass) throws SQLException {
             return null;
         }
 
         @Override
-        public void clearWarnings() throws SQLException {
-        }
+        public void clearWarnings() throws SQLException {}
 
         @Override
-        public void close() throws SQLException {
-        }
+        public void close() throws SQLException {}
 
         @Override
-        public void commit() throws SQLException {
-        }
+        public void commit() throws SQLException {}
 
         @Override
         public Statement createStatement() throws SQLException {
@@ -1000,15 +863,13 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public Statement createStatement(int resultSetType,
-            int resultSetConcurrency) throws SQLException {
+        public Statement createStatement(int resultSetType, int resultSetConcurrency) throws SQLException {
             return null;
         }
 
         @Override
-        public Statement createStatement(int resultSetType,
-            int resultSetConcurrency, int resultSetHoldability)
-            throws SQLException {
+        public Statement createStatement(int resultSetType, int resultSetConcurrency, int resultSetHoldability)
+                throws SQLException {
             return null;
         }
 
@@ -1068,82 +929,69 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public CallableStatement prepareCall(String sql, int resultSetType,
-            int resultSetConcurrency) throws SQLException {
+        public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency)
+                throws SQLException {
             return null;
         }
 
         @Override
-        public CallableStatement prepareCall(String sql, int resultSetType,
-            int resultSetConcurrency, int resultSetHoldability)
-            throws SQLException {
+        public CallableStatement prepareCall(
+                String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability) throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql)
-            throws SQLException {
+        public PreparedStatement prepareStatement(String sql) throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql,
-            int autoGeneratedKeys) throws SQLException {
+        public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys) throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql,
-            int[] columnIndexes) throws SQLException {
+        public PreparedStatement prepareStatement(String sql, int[] columnIndexes) throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql,
-            String[] columnNames) throws SQLException {
+        public PreparedStatement prepareStatement(String sql, String[] columnNames) throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql,
-            int resultSetType, int resultSetConcurrency) throws SQLException {
+        public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency)
+                throws SQLException {
             return null;
         }
 
         @Override
-        public PreparedStatement prepareStatement(String sql,
-            int resultSetType, int resultSetConcurrency,
-            int resultSetHoldability) throws SQLException {
+        public PreparedStatement prepareStatement(
+                String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability) throws SQLException {
             return null;
         }
 
         @Override
-        public void releaseSavepoint(Savepoint savepoint) throws SQLException {
-        }
+        public void releaseSavepoint(Savepoint savepoint) throws SQLException {}
 
         @Override
-        public void rollback() throws SQLException {
-        }
+        public void rollback() throws SQLException {}
 
         @Override
-        public void rollback(Savepoint savepoint) throws SQLException {
-        }
+        public void rollback(Savepoint savepoint) throws SQLException {}
 
         @Override
-        public void setAutoCommit(boolean autoCommit) throws SQLException {
-        }
+        public void setAutoCommit(boolean autoCommit) throws SQLException {}
 
         @Override
-        public void setCatalog(String catalog) throws SQLException {
-        }
+        public void setCatalog(String catalog) throws SQLException {}
 
         @Override
-        public void setHoldability(int holdability) throws SQLException {
-        }
+        public void setHoldability(int holdability) throws SQLException {}
 
         @Override
-        public void setReadOnly(boolean readOnly) throws SQLException {
-        }
+        public void setReadOnly(boolean readOnly) throws SQLException {}
 
         @Override
         public Savepoint setSavepoint() throws SQLException {
@@ -1156,12 +1004,10 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void setTransactionIsolation(int level) throws SQLException {
-        }
+        public void setTransactionIsolation(int level) throws SQLException {}
 
         @Override
-        public void setTypeMap(Map<String, Class<?>> map) throws SQLException {
-        }
+        public void setTypeMap(Map<String, Class<?>> map) throws SQLException {}
     }
 
     /*
@@ -1170,8 +1016,7 @@ class TestUpdateManagerFlushException {
     class TestJDBCStore implements JDBCStore {
 
         @Override
-        public Object find(Object oid, ValueMapping vm,
-            JDBCFetchConfiguration fetch) {
+        public Object find(Object oid, ValueMapping vm, JDBCFetchConfiguration fetch) {
             return null;
         }
 
@@ -1216,9 +1061,7 @@ class TestUpdateManagerFlushException {
         }
 
         @Override
-        public void loadSubclasses(ClassMapping mapping) {
-
-        }
+        public void loadSubclasses(ClassMapping mapping) {}
 
         @Override
         public Id newDataStoreId(long id, ClassMapping mapping, boolean subs) {

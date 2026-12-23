@@ -41,8 +41,7 @@ public class FieldAccessOrder implements java.io.Serializable {
 
     private String description;
 
-    public FieldAccessOrder() {
-    }
+    public FieldAccessOrder() {}
 
     public FieldAccessOrder(int id, int total, String description) {
         this.id = id;

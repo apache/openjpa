@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
-//import java.lang.annotation.Annotation;
+// import java.lang.annotation.Annotation;
 
 @Entity
 @Table(name = "APP_IDCS")
@@ -47,16 +47,15 @@ public class AppIdClassString {
 
     public static class Idkey implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public int pk;
 
-        public Idkey() {
-        }
+        public Idkey() {}
 
         public Idkey(String pk) {
-            if (pk != null)
+            if (pk != null) {
                 this.pk = Integer.parseInt(pk);
+            }
         }
 
         @Override
@@ -71,8 +70,9 @@ public class AppIdClassString {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof Id))
+            if (o == null || !(o instanceof Id)) {
                 return false;
+            }
             return pk == ((Idkey) o).pk;
         }
     }

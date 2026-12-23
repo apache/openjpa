@@ -29,27 +29,27 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEmbeddableEntityWithIDAnnotation extends SQLListenerTestCase{
+class TestEmbeddableEntityWithIDAnnotation extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
         setUp(EmbeddableEntityWithIDAnnotation.class, IDOwningClassTestEntity.class, CLEAR_TABLES);
     }
 
-    //make sure no exception is thrown here.
+    // make sure no exception is thrown here.
     @Test
-    void testpcNewObjectIdInstanceMethod(){
+    void testpcNewObjectIdInstanceMethod() {
         EntityManager em = emf.createEntityManager();
-        try{
+        try {
             IDOwningClassTestEntity e = new IDOwningClassTestEntity();
             em.getTransaction().begin();
             em.persist(e);
             em.getTransaction().commit();
             assertTrue(em.createQuery("select count(c) from IDOwningClassTestEntity c", Long.class)
-                    .getSingleResult() > 0);
-        }finally{
+                            .getSingleResult()
+                    > 0);
+        } finally {
             em.close();
         }
     }
-
 }

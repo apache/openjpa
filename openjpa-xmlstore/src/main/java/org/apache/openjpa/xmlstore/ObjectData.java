@@ -41,8 +41,7 @@ import org.apache.openjpa.util.UnsupportedException;
 /**
  * In-memory form of data in datastore backing a single persistent object.
  */
-public final class ObjectData
-    implements Cloneable {
+public final class ObjectData implements Cloneable {
 
     private Object _oid;
     private Object[] _data;
@@ -108,39 +107,43 @@ public final class ObjectData
      * loaded.
      */
     public void load(OpenJPAStateManager sm, FetchConfiguration fetch) {
-        if (sm.getVersion() == null)
+        if (sm.getVersion() == null) {
             sm.setVersion(_version);
+        }
 
         FieldMetaData[] fmds = _meta.getFields();
-        for (int i = 0; i < fmds.length; i++)
-            if (!sm.getLoaded().get(i) && fetch.requiresFetch(fmds[i])
-                != FetchConfiguration.FETCH_NONE)
+        for (int i = 0; i < fmds.length; i++) {
+            if (!sm.getLoaded().get(i) && fetch.requiresFetch(fmds[i]) != FetchConfiguration.FETCH_NONE) {
                 sm.store(i, toLoadable(sm, fmds[i], _data[i], fetch));
+            }
+        }
     }
 
     /**
      * Load the data and version information for this object into the
      * given state manager. Only fields in the given bit set will be loaded.
      */
-    public void load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch) {
-        if (sm.getVersion() == null)
+    public void load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch) {
+        if (sm.getVersion() == null) {
             sm.setVersion(_version);
+        }
 
         FieldMetaData[] fmds = _meta.getFields();
-        for (int i = 0; i < fmds.length; i++)
-            if (fields.get(i))
+        for (int i = 0; i < fmds.length; i++) {
+            if (fields.get(i)) {
                 sm.store(i, toLoadable(sm, fmds[i], _data[i], fetch));
+            }
+        }
     }
 
     /**
      * Convert the stored value <code>val</code> into a value for loading
      * into a state manager.
      */
-    private static Object toLoadable(OpenJPAStateManager sm,
-        FieldMetaData fmd, Object val, FetchConfiguration fetch) {
-        if (val == null)
+    private static Object toLoadable(OpenJPAStateManager sm, FieldMetaData fmd, Object val, FetchConfiguration fetch) {
+        if (val == null) {
             return null;
+        }
 
         Collection c;
         switch (fmd.getTypeCode()) {
@@ -155,9 +158,9 @@ public final class ObjectData
 
                 // populate the proxy collection with our stored data,
                 // converting it to the right type from its stored form
-                for (Object value : c)
-                    c2.add(toNestedLoadable(sm, fmd.getElement(), value,
-                            fetch));
+                for (Object value : c) {
+                    c2.add(toNestedLoadable(sm, fmd.getElement(), value, fetch));
+                }
                 return c2;
 
             case JavaTypes.ARRAY:
@@ -167,15 +170,14 @@ public final class ObjectData
 
                 // create a new array of the right type; unlike collections in
                 // the case above, arrays cannot be proxied
-                Object a = Array.newInstance(fmd.getElement().getType(),
-                    c.size());
+                Object a = Array.newInstance(fmd.getElement().getType(), c.size());
 
                 // populate the array with our stored data, converting it to the
                 // right type from its stored form
                 int idx = 0;
-                for (Iterator itr = c.iterator(); itr.hasNext(); idx++)
-                    Array.set(a, idx, toNestedLoadable(sm, fmd.getElement(),
-                        itr.next(), fetch));
+                for (Iterator itr = c.iterator(); itr.hasNext(); idx++) {
+                    Array.set(a, idx, toNestedLoadable(sm, fmd.getElement(), itr.next(), fetch));
+                }
                 return a;
 
             case JavaTypes.MAP:
@@ -191,9 +193,9 @@ public final class ObjectData
                 // it to the right type from its stored form
                 for (Object o : m.entrySet()) {
                     Map.Entry e = (Map.Entry) o;
-                    m2.put(toNestedLoadable(sm, fmd.getKey(), e.getKey(), fetch),
-                            toNestedLoadable(sm, fmd.getElement(), e.getValue(),
-                                    fetch));
+                    m2.put(
+                            toNestedLoadable(sm, fmd.getKey(), e.getKey(), fetch),
+                            toNestedLoadable(sm, fmd.getElement(), e.getValue(), fetch));
                 }
                 return m2;
 
@@ -208,10 +210,11 @@ public final class ObjectData
      * into a state manager. The value <code>val</code> must be a singular
      * value; it cannot be a container.
      */
-    private static Object toNestedLoadable(OpenJPAStateManager sm,
-        ValueMetaData vmd, Object val, FetchConfiguration fetch) {
-        if (val == null)
+    private static Object toNestedLoadable(
+            OpenJPAStateManager sm, ValueMetaData vmd, Object val, FetchConfiguration fetch) {
+        if (val == null) {
             return null;
+        }
 
         switch (vmd.getTypeCode()) {
             // clone the date to prevent direct modification of our stored value
@@ -225,10 +228,10 @@ public final class ObjectData
                 // instance
                 StoreContext ctx = sm.getContext();
                 Object pc = ctx.find(val, fetch, null, null, 0);
-                if (pc != null)
+                if (pc != null) {
                     return pc;
-                OrphanedKeyAction action = ctx.getConfiguration().
-                    getOrphanedKeyActionInstance();
+                }
+                OrphanedKeyAction action = ctx.getConfiguration().getOrphanedKeyActionInstance();
                 return action.orphan(val, sm, vmd);
             default:
                 return val;
@@ -244,25 +247,26 @@ public final class ObjectData
 
         // if the version has not been set in the state manager (only true
         // when the object is new), set the version number to 0
-        if (_version == null)
+        if (_version == null) {
             _version = 0L;
+        }
 
         // run through each persistent field in the state manager and store it
         FieldMetaData[] fmds = _meta.getFields();
         for (int i = 0; i < fmds.length; i++) {
-            if (sm.getDirty().get(i)
-                && fmds[i].getManagement() == FieldMetaData.MANAGE_PERSISTENT)
+            if (sm.getDirty().get(i) && fmds[i].getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
                 _data[i] = toStorable(fmds[i], sm.fetch(i), sm.getContext());
+            }
         }
     }
 
     /**
      * Convert the given field value <code>val</code> to a form we can store.
      */
-    private static Object toStorable(FieldMetaData fmd, Object val,
-        StoreContext ctx) {
-        if (val == null)
+    private static Object toStorable(FieldMetaData fmd, Object val, StoreContext ctx) {
+        if (val == null) {
             return null;
+        }
 
         Collection c;
         switch (fmd.getTypeCode()) {
@@ -281,9 +285,9 @@ public final class ObjectData
                 // create a collection to copy the elements into for storage,
                 // and populate it with converted element values
                 c = new ArrayList();
-                for (int i = 0, len = Array.getLength(val); i < len; i++)
-                    c.add(toNestedStorable(fmd.getElement(), Array.get(val, i),
-                        ctx));
+                for (int i = 0, len = Array.getLength(val); i < len; i++) {
+                    c.add(toNestedStorable(fmd.getElement(), Array.get(val, i), ctx));
+                }
                 return c;
 
             case JavaTypes.MAP:
@@ -294,7 +298,8 @@ public final class ObjectData
                 Map m2 = new HashMap();
                 for (Object o : m.entrySet()) {
                     Map.Entry e = (Map.Entry) o;
-                    m2.put(toNestedStorable(fmd.getKey(), e.getKey(), ctx),
+                    m2.put(
+                            toNestedStorable(fmd.getKey(), e.getKey(), ctx),
                             toNestedStorable(fmd.getElement(), e.getValue(), ctx));
                 }
                 return m2;
@@ -310,18 +315,19 @@ public final class ObjectData
      * The value <code>val</code> must be a singular value; it cannot be a
      * container.
      */
-    private static Object toNestedStorable(ValueMetaData vmd, Object val,
-        StoreContext ctx) {
-        if (val == null)
+    private static Object toNestedStorable(ValueMetaData vmd, Object val, StoreContext ctx) {
+        if (val == null) {
             return null;
+        }
 
         switch (vmd.getTypeCode()) {
             case JavaTypes.DATE:
                 // if the date is a proxy (since Dates are second class
                 // objects (SCOs) they can be proxied for dirty tracking,
                 // etc) then copy the value out of it for storage
-                if (val instanceof Proxy)
+                if (val instanceof Proxy) {
                     return ((Proxy) val).copy(val);
+                }
                 return ((Date) val).clone();
 
             case JavaTypes.PC:
@@ -333,8 +339,8 @@ public final class ObjectData
             case JavaTypes.MAP:
                 // nested relation types (e.g. collections of collections)
                 // are not currently supported
-                throw new UnsupportedException("This store does not support "
-                    + "nested containers (e.g. collections of collections).");
+                throw new UnsupportedException(
+                        "This store does not support " + "nested containers (e.g. collections of collections).");
 
             default:
                 return val;
@@ -384,7 +390,7 @@ public final class ObjectData
             buf.append("  Field: (" + i + ")\n");
             buf.append("  Name: (" + fmds[i].getName() + ")\n");
             buf.append("  Value: (" + _data[i] + ")\n");
-		}
-		return buf.toString ();
-	}
+        }
+        return buf.toString();
+    }
 }

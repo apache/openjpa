@@ -30,8 +30,7 @@ import org.apache.openjpa.persistence.inheritance.entity.XMLSuperCallback;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.Test;
 
-class TestCallbackEntity
-    extends SingleEMFTestCase {
+class TestCallbackEntity extends SingleEMFTestCase {
 
     @Override
     protected String getPersistenceUnitName() {

@@ -31,8 +31,7 @@ class TestCompatAccessMods extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.Compatibility", "PrivatePersistentProperties=true",
-            DROP_TABLES, PrivAccessModsEntity.class);
+        setUp("openjpa.Compatibility", "PrivatePersistentProperties=true", DROP_TABLES, PrivAccessModsEntity.class);
     }
 
     /**
@@ -66,5 +65,4 @@ class TestCompatAccessMods extends SingleEMFTestCase {
         assertEquals("Private", pame.getPubPrivString());
         em.close();
     }
-
 }

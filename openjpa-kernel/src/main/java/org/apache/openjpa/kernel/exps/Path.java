@@ -27,8 +27,7 @@ import org.apache.openjpa.meta.XMLMetaData;
  *
  * @author Abe White
  */
-public interface Path
-    extends Value {
+public interface Path extends Value {
 
     /**
      * Traverse into the given field of the current object, and update

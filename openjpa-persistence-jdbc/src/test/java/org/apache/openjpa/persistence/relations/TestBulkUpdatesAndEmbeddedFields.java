@@ -33,8 +33,7 @@ class TestBulkUpdatesAndEmbeddedFields extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(MultipleSameTypedEmbedded.class, EmbeddableWithRelation.class,
-            CLEAR_TABLES);
+        setUp(MultipleSameTypedEmbedded.class, EmbeddableWithRelation.class, CLEAR_TABLES);
 
         em.getTransaction().begin();
         MultipleSameTypedEmbedded pc = new MultipleSameTypedEmbedded();
@@ -47,9 +46,10 @@ class TestBulkUpdatesAndEmbeddedFields extends SingleEMTestCase {
     @Test
     void bulkUpdateOfEmbeddedField() {
         em.getTransaction().begin();
-        assertEquals(1, em.createQuery(
-            "UPDATE MultipleSameTypedEmbedded o SET o.embed1.name = 'bar'")
-            .executeUpdate());
+        assertEquals(
+                1,
+                em.createQuery("UPDATE MultipleSameTypedEmbedded o SET o.embed1.name = 'bar'")
+                        .executeUpdate());
         em.getTransaction().commit();
     }
 }

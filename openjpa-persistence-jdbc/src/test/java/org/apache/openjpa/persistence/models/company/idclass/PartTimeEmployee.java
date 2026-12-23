@@ -23,9 +23,8 @@ import jakarta.persistence.Entity;
 
 import org.apache.openjpa.persistence.models.company.IPartTimeEmployee;
 
-@Entity(name="IDC_PartTimeEmployee")
-public class PartTimeEmployee extends Employee
-    implements IPartTimeEmployee {
+@Entity(name = "IDC_PartTimeEmployee")
+public class PartTimeEmployee extends Employee implements IPartTimeEmployee {
     @Basic
     private float wage;
 
@@ -41,7 +40,6 @@ public class PartTimeEmployee extends Employee
     public float getWage() {
         return this.wage;
     }
-
 
     @Override
     public void setWeeklyHours(int weeklyHours) {

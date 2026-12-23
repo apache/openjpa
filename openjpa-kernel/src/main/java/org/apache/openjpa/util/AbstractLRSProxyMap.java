@@ -48,15 +48,13 @@ import org.apache.openjpa.lib.util.collections.IteratorChain;
  *
  * @author Abe White
  */
-public abstract class AbstractLRSProxyMap<K,V>
-    implements Map<K,V>, LRSProxy, MapChangeTracker, Predicate {
+public abstract class AbstractLRSProxyMap<K, V> implements Map<K, V>, LRSProxy, MapChangeTracker, Predicate {
 
     private static final int MODE_KEY = 0;
     private static final int MODE_VALUE = 1;
     private static final int MODE_ENTRY = 2;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractLRSProxyMap.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractLRSProxyMap.class);
 
     private Class<K> _keyType = null;
     private Class<V> _valueType = null;
@@ -65,24 +63,23 @@ public abstract class AbstractLRSProxyMap<K,V>
     private int _field = -1;
     private OpenJPAStateManager _origOwner = null;
     private int _origField = -1;
-    private Map<K,V> _map = null;
+    private Map<K, V> _map = null;
     private int _count = -1;
     private boolean _iterated = false;
 
     public AbstractLRSProxyMap(Class<K> keyType, Class<V> valueType) {
         _keyType = keyType;
         _valueType = valueType;
-        _ct = new MapChangeTrackerImpl(this,false);
+        _ct = new MapChangeTrackerImpl(this, false);
         _ct.setAutoOff(false);
     }
 
     @Override
     public void setOwner(OpenJPAStateManager sm, int field) {
         // can't transfer ownership of an lrs proxy
-        if (sm != null && _origOwner != null
-            && (_origOwner != sm || _origField != field)) {
-            throw new InvalidStateException(_loc.get("transfer-lrs",
-                _origOwner.getMetaData().getField(_origField)));
+        if (sm != null && _origOwner != null && (_origOwner != sm || _origField != field)) {
+            throw new InvalidStateException(
+                    _loc.get("transfer-lrs", _origOwner.getMetaData().getField(_origField)));
         }
 
         _sm = sm;
@@ -134,10 +131,12 @@ public abstract class AbstractLRSProxyMap<K,V>
 
     @Override
     public int size() {
-        if (_count == -1)
+        if (_count == -1) {
             _count = count();
-        if (_count == Integer.MAX_VALUE)
+        }
+        if (_count == Integer.MAX_VALUE) {
             return _count;
+        }
         return _count + _ct.getAdded().size() - _ct.getRemoved().size();
     }
 
@@ -148,13 +147,16 @@ public abstract class AbstractLRSProxyMap<K,V>
 
     @Override
     public boolean containsKey(Object key) {
-        if (_keyType != null && !_keyType.isInstance(key))
+        if (_keyType != null && !_keyType.isInstance(key)) {
             return false;
-        if (_map != null && _map.containsKey(key))
+        }
+        if (_map != null && _map.containsKey(key)) {
             return true;
+        }
         if (_ct.getTrackKeys()) {
-            if (_ct.getRemoved().contains(key))
+            if (_ct.getRemoved().contains(key)) {
                 return false;
+            }
             return hasKey(key);
         }
 
@@ -162,27 +164,32 @@ public abstract class AbstractLRSProxyMap<K,V>
         // if we've removed values, we need to see if this key represents
         // a removed instance. otherwise we can rely on the 1-1 between
         // keys and values when using value tracking
-        if (_ct.getRemoved().isEmpty())
+        if (_ct.getRemoved().isEmpty()) {
             return hasKey(key);
+        }
         return get(key) != null;
     }
 
     @Override
     public boolean containsValue(Object val) {
-        if (_valueType != null && !_valueType.isInstance(val))
+        if (_valueType != null && !_valueType.isInstance(val)) {
             return false;
-        if (_map != null && _map.containsValue(val))
+        }
+        if (_map != null && _map.containsValue(val)) {
             return true;
+        }
         if (!_ct.getTrackKeys()) {
-            if (_ct.getRemoved().contains(val))
+            if (_ct.getRemoved().contains(val)) {
                 return false;
+            }
             return hasValue(val);
         }
 
         // key tracking
         Collection<K> keys = keys(val);
-        if (keys == null || keys.isEmpty())
+        if (keys == null || keys.isEmpty()) {
             return false;
+        }
         keys.removeAll(_ct.getRemoved());
         keys.removeAll(_ct.getChanged());
         return keys.size() > 0;
@@ -190,16 +197,20 @@ public abstract class AbstractLRSProxyMap<K,V>
 
     @Override
     public V get(Object key) {
-        if (_keyType != null && !_keyType.isInstance(key))
+        if (_keyType != null && !_keyType.isInstance(key)) {
             return null;
+        }
         V ret = (_map == null) ? null : _map.get(key);
-        if (ret != null)
+        if (ret != null) {
             return ret;
-        if (_ct.getTrackKeys() && _ct.getRemoved().contains(key))
+        }
+        if (_ct.getTrackKeys() && _ct.getRemoved().contains(key)) {
             return null;
+        }
         V val = value(key);
-        if (!_ct.getTrackKeys() && _ct.getRemoved().contains(val))
+        if (!_ct.getTrackKeys() && _ct.getRemoved().contains(val)) {
             return null;
+        }
         return val;
     }
 
@@ -208,22 +219,24 @@ public abstract class AbstractLRSProxyMap<K,V>
         Proxies.assertAllowedType(key, _keyType);
         Proxies.assertAllowedType(value, _valueType);
         Proxies.dirty(this, false);
-        if (_map == null)
+        if (_map == null) {
             _map = new HashMap<>();
+        }
         V old = _map.put(key, value);
-        if (old == null && (!_ct.getTrackKeys()
-            || !_ct.getRemoved().contains(key)))
+        if (old == null && (!_ct.getTrackKeys() || !_ct.getRemoved().contains(key))) {
             old = value(key);
+        }
         if (old != null) {
             _ct.changed(key, old, value);
             Proxies.removed(this, old, false);
-        } else
+        } else {
             _ct.added(key, value);
+        }
         return old;
     }
 
     @Override
-    public void putAll(Map<? extends K,? extends V> m) {
+    public void putAll(Map<? extends K, ? extends V> m) {
         for (Map.Entry<? extends K, ? extends V> entry : m.entrySet()) {
             put(entry.getKey(), entry.getValue());
         }
@@ -233,9 +246,9 @@ public abstract class AbstractLRSProxyMap<K,V>
     public V remove(Object key) {
         Proxies.dirty(this, false);
         V old = (_map == null) ? null : _map.remove(key);
-        if (old == null && (!_ct.getTrackKeys()
-            || !_ct.getRemoved().contains(key)))
+        if (old == null && (!_ct.getTrackKeys() || !_ct.getRemoved().contains(key))) {
             old = value(key);
+        }
         if (old != null) {
             _ct.removed(key, old);
             Proxies.removed(this, key, true);
@@ -249,15 +262,14 @@ public abstract class AbstractLRSProxyMap<K,V>
         Proxies.dirty(this, false);
         Itr itr = iterator(MODE_ENTRY);
         try {
-            Map.Entry<K,V> entry;
+            Map.Entry<K, V> entry;
             while (itr.hasNext()) {
-                entry = (Map.Entry<K,V>) itr.next();
+                entry = (Map.Entry<K, V>) itr.next();
                 Proxies.removed(this, entry.getKey(), true);
                 Proxies.removed(this, entry.getValue(), false);
                 _ct.removed(entry.getKey(), entry.getValue());
             }
-        }
-        finally {
+        } finally {
             itr.close();
         }
     }
@@ -312,14 +324,13 @@ public abstract class AbstractLRSProxyMap<K,V>
         };
     }
 
-    protected Object writeReplace()
-        throws ObjectStreamException {
+    protected Object writeReplace() throws ObjectStreamException {
         Itr itr = iterator(MODE_ENTRY);
         try {
-            Map<K,V> map = new HashMap<>();
-            Map.Entry<K,V> entry;
+            Map<K, V> map = new HashMap<>();
+            Map.Entry<K, V> entry;
             while (itr.hasNext()) {
-                entry = (Map.Entry<K,V>) itr.next();
+                entry = (Map.Entry<K, V>) itr.next();
                 map.put(entry.getKey(), entry.getValue());
             }
             return map;
@@ -368,8 +379,9 @@ public abstract class AbstractLRSProxyMap<K,V>
 
         // have to copy the entry set of _map to prevent concurrent mod errors
         IteratorChain chain = new IteratorChain<>();
-        if (_map != null)
+        if (_map != null) {
             chain.addIterator(new ArrayList(_map.entrySet()).iterator());
+        }
         chain.addIterator(new FilterIterator(itr(), this));
         return new Itr(mode, chain);
     }
@@ -381,11 +393,9 @@ public abstract class AbstractLRSProxyMap<K,V>
     @Override
     public boolean test(Object obj) {
         Map.Entry entry = (Map.Entry) obj;
-        return (_ct.getTrackKeys()
-            && !_ct.getRemoved().contains(entry.getKey())
-            || (!_ct.getTrackKeys()
-            && !_ct.getRemoved().contains(entry.getValue())))
-            && (_map == null || !_map.containsKey(entry.getKey()));
+        return (_ct.getTrackKeys() && !_ct.getRemoved().contains(entry.getKey())
+                        || (!_ct.getTrackKeys() && !_ct.getRemoved().contains(entry.getValue())))
+                && (_map == null || !_map.containsKey(entry.getKey()));
     }
 
     ///////////////////////////////////
@@ -410,10 +420,12 @@ public abstract class AbstractLRSProxyMap<K,V>
     }
 
     private void reset() {
-        if (_map != null)
+        if (_map != null) {
             _map.clear();
-        if (_count != Integer.MAX_VALUE)
+        }
+        if (_count != Integer.MAX_VALUE) {
             _count = -1;
+        }
     }
 
     @Override
@@ -469,8 +481,7 @@ public abstract class AbstractLRSProxyMap<K,V>
     /**
      * Wrapper around our filtering iterator chain.
      */
-    private class Itr
-        implements Iterator, Closeable {
+    private class Itr implements Iterator, Closeable {
 
         private static final int OPEN = 0;
         private static final int LAST_ELEM = 1;
@@ -488,8 +499,9 @@ public abstract class AbstractLRSProxyMap<K,V>
 
         @Override
         public boolean hasNext() {
-            if (_state != OPEN)
+            if (_state != OPEN) {
                 return false;
+            }
 
             // close automatically if no more elements
             if (!_itr.hasNext()) {
@@ -502,8 +514,9 @@ public abstract class AbstractLRSProxyMap<K,V>
 
         @Override
         public Object next() {
-            if (_state != OPEN)
+            if (_state != OPEN) {
                 throw new NoSuchElementException();
+            }
 
             _last = (Map.Entry) _itr.next();
             switch (_mode) {
@@ -518,8 +531,9 @@ public abstract class AbstractLRSProxyMap<K,V>
 
         @Override
         public void remove() {
-            if (_state == CLOSED || _last == null)
+            if (_state == CLOSED || _last == null) {
                 throw new NoSuchElementException();
+            }
 
             Proxies.dirty(AbstractLRSProxyMap.this, false);
             Proxies.removed(AbstractLRSProxyMap.this, _last.getKey(), true);
@@ -532,8 +546,9 @@ public abstract class AbstractLRSProxyMap<K,V>
             Object key = _last.getKey();
             Object value = _last.getValue();
 
-            if (_map != null)
+            if (_map != null) {
                 _map.remove(key);
+            }
             _ct.removed(key, value);
             _last = null;
         }
@@ -545,20 +560,22 @@ public abstract class AbstractLRSProxyMap<K,V>
         }
 
         private void free() {
-            if (_state != OPEN)
+            if (_state != OPEN) {
                 return;
+            }
 
-            for (Iterator itr = _itr; itr.hasNext();) {
+            for (Iterator itr = _itr; itr.hasNext(); ) {
                 itr.next();
-                if (itr instanceof FilterIterator)
+                if (itr instanceof FilterIterator) {
                     itr = ((FilterIterator) itr).getIterator();
+                }
                 ImplHelper.close(itr);
             }
         }
 
         @Override
         protected void finalize() {
-            close ();
-		}
-	}
+            close();
+        }
+    }
 }

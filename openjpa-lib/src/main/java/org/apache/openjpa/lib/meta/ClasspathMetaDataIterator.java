@@ -44,23 +44,23 @@ public class ClasspathMetaDataIterator extends MetaDataIteratorChain {
      * resource filter. The given directories may be null to scan all
      * classpath directories.
      */
-    public ClasspathMetaDataIterator(String[] dirs, MetaDataFilter filter)
-        throws IOException {
+    public ClasspathMetaDataIterator(String[] dirs, MetaDataFilter filter) throws IOException {
         Properties props = System.getProperties();
         String path = props.getProperty("java.class.path");
-        String[] tokens = StringUtil.split(path,
-            props.getProperty("path.separator"), 0);
+        String[] tokens = StringUtil.split(path, props.getProperty("path.separator"), 0);
 
         for (String token : tokens) {
-            if (dirs != null && dirs.length != 0 && !endsWith(token, dirs))
+            if (dirs != null && dirs.length != 0 && !endsWith(token, dirs)) {
                 continue;
+            }
 
             File file = new File(token);
-            if (!file.exists())
+            if (!file.exists()) {
                 continue;
-            if (file.isDirectory())
+            }
+            if (file.isDirectory()) {
                 addIterator(new FileMetaDataIterator(file, filter));
-            else if (token.endsWith(".jar")) {
+            } else if (token.endsWith(".jar")) {
                 ZipFile zFile = new ZipFile(file);
                 addIterator(new ZipFileMetaDataIterator(zFile, filter));
             }
@@ -71,9 +71,11 @@ public class ClasspathMetaDataIterator extends MetaDataIteratorChain {
      * Return true if the given token ends with any of the given strings.
      */
     private static boolean endsWith(String token, String[] suffs) {
-        for (String suff : suffs)
-            if (token.endsWith(suff))
+        for (String suff : suffs) {
+            if (token.endsWith(suff)) {
                 return true;
+            }
+        }
         return false;
     }
 }

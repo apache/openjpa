@@ -32,9 +32,7 @@ import java.util.function.Predicate;
  * @param <E> the type of the elements in the collection
  * @since 3.0
  */
-public final class UnmodifiableCollection<E>
-        extends AbstractCollectionDecorator<E>
-        implements Unmodifiable {
+public final class UnmodifiableCollection<E> extends AbstractCollectionDecorator<E> implements Unmodifiable {
 
     /** Serialization version */
     private static final long serialVersionUID = -239892006883819945L;
@@ -59,7 +57,7 @@ public final class UnmodifiableCollection<E>
         return new UnmodifiableCollection<>(coll);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that wraps (not copies).
      *
@@ -71,7 +69,7 @@ public final class UnmodifiableCollection<E>
         super((Collection<E>) coll);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public Iterator<E> iterator() {
         return UnmodifiableIterator.unmodifiableIterator(decorated().iterator());
@@ -114,5 +112,4 @@ public final class UnmodifiableCollection<E>
     public boolean retainAll(final Collection<?> coll) {
         throw new UnsupportedOperationException();
     }
-
 }

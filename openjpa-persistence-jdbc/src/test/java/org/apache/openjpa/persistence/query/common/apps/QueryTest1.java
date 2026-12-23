@@ -37,21 +37,17 @@ import jakarta.persistence.NamedQuery;
  */
 @Entity
 @NamedQueries({
-@NamedQuery(name = "named",
-    query = "SELECT o FROM QueryTest1 o"),
-@NamedQuery(name = "sql",
-    query = "select * from foo"),
-@NamedQuery(name = "systemsql",
-    query = "select * from foo"),
-@NamedQuery(name = "systemjdoql",
-    query = "select o FROM QueryTest1 where o.numb == 4")
-    })
+    @NamedQuery(name = "named", query = "SELECT o FROM QueryTest1 o"),
+    @NamedQuery(name = "sql", query = "select * from foo"),
+    @NamedQuery(name = "systemsql", query = "select * from foo"),
+    @NamedQuery(name = "systemjdoql", query = "select o FROM QueryTest1 where o.numb == 4")
+})
 public class QueryTest1 implements EntityInterface {
 
     /*
-      * Changed Variable names : Afam Okeke
-      * Reason: The old var names are reserved my some DB's namely MYSQL.
-      */
+     * Changed Variable names : Afam Okeke
+     * Reason: The old var names are reserved my some DB's namely MYSQL.
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     public int id;
@@ -63,6 +59,7 @@ public class QueryTest1 implements EntityInterface {
 
     @Column(length = -1)
     private String cField = null;
+
     private boolean boolt = false;
     private float decar = 1.0f;
     private char chart = ' ';

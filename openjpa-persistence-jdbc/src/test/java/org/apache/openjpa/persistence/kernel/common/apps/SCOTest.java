@@ -115,8 +115,7 @@ public class SCOTest {
     @PersistentCollection
     private Collection<BigDecimal> cBigDecimal;
 
-    public SCOTest() {
-    }
+    public SCOTest() {}
 
     public int getId() {
         return this.id;

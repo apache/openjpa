@@ -34,23 +34,23 @@ import jakarta.persistence.Table;
 @IdClass(SimpleCompoundIdTestEntityId.class)
 public class SimpleCompoundIdTestEntity {
 
-	@Id
-	@Column(nullable = false)
-	private Long firstId;
+    @Id
+    @Column(nullable = false)
+    private Long firstId;
 
-	@Id
-	@Column(nullable = true)
-	private Long secondId;
+    @Id
+    @Column(nullable = true)
+    private Long secondId;
 
-	// ...
+    // ...
 
-	public Long getFirstId() {
-		return firstId;
-	}
+    public Long getFirstId() {
+        return firstId;
+    }
 
-	public Long getSecondId() {
-		return secondId;
-	}
+    public Long getSecondId() {
+        return secondId;
+    }
 
-	// ...
+    // ...
 }

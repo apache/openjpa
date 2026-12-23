@@ -37,6 +37,7 @@ public class ScheduleDay {
     @GeneratedValue
     @Column(name = "scheduledayid")
     private Integer id;
+
     @Temporal(TemporalType.DATE)
     @Column(name = "scheduledate", unique = true, nullable = false, length = 4)
     private Date date;

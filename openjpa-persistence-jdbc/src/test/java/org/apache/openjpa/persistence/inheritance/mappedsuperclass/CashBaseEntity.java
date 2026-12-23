@@ -34,23 +34,22 @@ import jakarta.persistence.Version;
  * @author Fay Wang
  *
  */
-
 @MappedSuperclass
-public abstract class CashBaseEntity extends BaseEntity{
-    @Column(name="TRCCRUI")
+public abstract class CashBaseEntity extends BaseEntity {
+    @Column(name = "TRCCRUI")
     private String createUser;
 
-    @Column(name="TRCCRTS")
+    @Column(name = "TRCCRTS")
     private Date createTime;
 
-    @Column(name="TRCLUUID")
+    @Column(name = "TRCLUUID")
     private String updateUser;
 
-    @Column(name="TRCLUTS")
+    @Column(name = "TRCLUTS")
     private Date updateTime;
 
     @Version
-    @Column(name="TRCVER")
+    @Column(name = "TRCVER")
     private int version;
 
     public String getCreateUser() {

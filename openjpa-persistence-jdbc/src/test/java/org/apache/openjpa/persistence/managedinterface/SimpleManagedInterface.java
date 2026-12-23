@@ -27,9 +27,12 @@ import org.apache.openjpa.persistence.ManagedInterface;
 @Entity
 public interface SimpleManagedInterface {
 
-    @Id int getId();
+    @Id
+    int getId();
+
     void setId(int id);
 
     String getString();
+
     void setString(String s);
 }

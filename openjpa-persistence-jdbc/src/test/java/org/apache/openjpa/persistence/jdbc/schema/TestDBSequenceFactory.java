@@ -43,9 +43,7 @@ import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest1;
 import org.junit.jupiter.api.Test;
 
-
-public class TestDBSequenceFactory
-        extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
+public class TestDBSequenceFactory extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private Broker _broker;
 
@@ -54,8 +52,7 @@ public class TestDBSequenceFactory
      * Will fail for dbs without pessimistic locking.
      */
     @Test
-    void sequence()
-        throws Exception {
+    void sequence() throws Exception {
         _broker = getBrokerFactory().newBroker();
 
         Set set = Collections.synchronizedSet(new HashSet());
@@ -74,11 +71,10 @@ public class TestDBSequenceFactory
     }
 
     public static void main(String[] args) {
-        //main();
+        // main();
     }
 
-    private class UpdateThread
-        extends Thread {
+    private class UpdateThread extends Thread {
 
         private Set _set = null;
 
@@ -95,14 +91,13 @@ public class TestDBSequenceFactory
                 seq.startConfiguration();
                 seq.endConfiguration();
                 DataSource ds = conf.getDataSource2(null);
-                for (int i = 0; i < 51; i++)
-                    _set.add(seq.next(_broker,
-                        conf.getMetaDataRepositoryInstance().
-                        getMetaData(RuntimeTest1.class, null, true)));
+                for (int i = 0; i < 51; i++) {
+                    _set.add(seq.next(
+                            _broker, conf.getMetaDataRepositoryInstance().getMetaData(RuntimeTest1.class, null, true)));
+                }
             } catch (Exception e) {
                 throw new RuntimeException(e.getMessage());
             }
         }
     }
-
 }

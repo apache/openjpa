@@ -46,7 +46,15 @@ public class FgCustomer {
         this.tier = tier;
     }
 
-    public int getId() { return id; }
-    public String getName() { return name; }
-    public String getTier() { return tier; }
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getTier() {
+        return tier;
+    }
 }

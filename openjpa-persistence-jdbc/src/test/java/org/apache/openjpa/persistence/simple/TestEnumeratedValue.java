@@ -21,8 +21,6 @@ package org.apache.openjpa.persistence.simple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import java.util.List;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
@@ -73,8 +71,7 @@ class TestEnumeratedValue extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         for (int i = 0; i < EnumeratedValueStatus.values().length; i++) {
-            EnumeratedValueEntity loaded = em.find(
-                EnumeratedValueEntity.class, (long) (10 + i));
+            EnumeratedValueEntity loaded = em.find(EnumeratedValueEntity.class, (long) (10 + i));
             assertNotNull(loaded);
             assertEquals(EnumeratedValueStatus.values()[i], loaded.getStatus());
         }
@@ -94,8 +91,7 @@ class TestEnumeratedValue extends SingleEMFTestCase {
 
         // Verify the DB stores "I" not "INACTIVE" or "1"
         em = emf.createEntityManager();
-        Query q = em.createNativeQuery(
-            "SELECT STATUS FROM EnumeratedValueEntity WHERE ID = 100");
+        Query q = em.createNativeQuery("SELECT STATUS FROM EnumeratedValueEntity WHERE ID = 100");
         Object result = q.getSingleResult();
         assertEquals("I", result);
         em.close();

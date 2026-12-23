@@ -29,15 +29,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T29x1Div")
+@Table(name = "T29x1Div")
 public class Division {
     @Id
     int id;
 
     String name;
+
     @ElementCollection
-    @CollectionTable(name="branch")
-    @Column(name="branch", length=20)
+    @CollectionTable(name = "branch")
+    @Column(name = "branch", length = 20)
     protected Set<String> branches = new HashSet<>();
 
     public int getId() {
@@ -67,9 +68,9 @@ public class Division {
     @Override
     public boolean equals(Object o) {
         Division d = (Division) o;
-        if (d.name.equals(name) &&
-            d.getId() == id)
+        if (d.name.equals(name) && d.getId() == id) {
             return true;
+        }
         return false;
     }
 
@@ -77,7 +78,7 @@ public class Division {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

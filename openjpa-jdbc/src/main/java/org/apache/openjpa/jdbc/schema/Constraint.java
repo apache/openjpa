@@ -43,8 +43,7 @@ public abstract class Constraint extends ReferenceCounter {
     /**
      * Default constructor.
      */
-    Constraint() {
-    }
+    Constraint() {}
 
     /**
      * Constructor.
@@ -105,13 +104,13 @@ public abstract class Constraint extends ReferenceCounter {
         setTableIdentifier(DBIdentifier.newTable(name));
     }
 
-      public void setTableIdentifier(DBIdentifier name) {
-          if (getTable() != null)
-              throw new IllegalStateException();
-          _tableName = name;
-          _fullPath = null;
-      }
-
+    public void setTableIdentifier(DBIdentifier name) {
+        if (getTable() != null) {
+            throw new IllegalStateException();
+        }
+        _tableName = name;
+        _fullPath = null;
+    }
 
     /**
      * Return the column table's schema name.
@@ -137,8 +136,9 @@ public abstract class Constraint extends ReferenceCounter {
     }
 
     public void setSchemaIdentifier(DBIdentifier schema) {
-        if (getTable() != null)
+        if (getTable() != null) {
             throw new IllegalStateException();
+        }
         _schemaName = schema;
     }
 
@@ -166,8 +166,9 @@ public abstract class Constraint extends ReferenceCounter {
     }
 
     public void setColumnIdentifier(DBIdentifier name) {
-        if (getTable() != null)
+        if (getTable() != null) {
             throw new IllegalStateException();
+        }
         _columnName = name;
     }
 
@@ -206,7 +207,6 @@ public abstract class Constraint extends ReferenceCounter {
         return _name == null ? DBIdentifier.NULL : _name;
     }
 
-
     /**
      * Set the name of the constraint. This method cannot be called if the
      * constraint already belongs to a table.
@@ -218,8 +218,9 @@ public abstract class Constraint extends ReferenceCounter {
     }
 
     public void setIdentifier(DBIdentifier name) {
-        if (getTable() != null)
+        if (getTable() != null) {
             throw new IllegalStateException();
+        }
         _name = name;
         _fullPath = null;
     }
@@ -244,7 +245,6 @@ public abstract class Constraint extends ReferenceCounter {
         return getQualifiedPath().getIdentifier();
     }
 
-
     /**
      * Return whether this constraint is a logical constraint only; i.e.
      * if it does not exist in the database.
@@ -267,8 +267,9 @@ public abstract class Constraint extends ReferenceCounter {
 
     @Override
     public String toString() {
-        if (!getIdentifier().isNull())
+        if (!getIdentifier().isNull()) {
             return getIdentifier().getName();
+        }
 
         String name = getClass().getName();
         name = name.substring(name.lastIndexOf('.') + 1);
@@ -277,17 +278,33 @@ public abstract class Constraint extends ReferenceCounter {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         Constraint that = (Constraint) o;
 
-        if (_deferred != that._deferred) return false;
-        if (_name != null ? !_name.equals(that._name) : that._name != null) return false;
-        if (_fullPath != null ? !_fullPath.equals(that._fullPath) : that._fullPath != null) return false;
-        if (_table != null ? !_table.equals(that._table) : that._table != null) return false;
-        if (_tableName != null ? !_tableName.equals(that._tableName) : that._tableName != null) return false;
-        if (_schemaName != null ? !_schemaName.equals(that._schemaName) : that._schemaName != null) return false;
+        if (_deferred != that._deferred) {
+            return false;
+        }
+        if (_name != null ? !_name.equals(that._name) : that._name != null) {
+            return false;
+        }
+        if (_fullPath != null ? !_fullPath.equals(that._fullPath) : that._fullPath != null) {
+            return false;
+        }
+        if (_table != null ? !_table.equals(that._table) : that._table != null) {
+            return false;
+        }
+        if (_tableName != null ? !_tableName.equals(that._tableName) : that._tableName != null) {
+            return false;
+        }
+        if (_schemaName != null ? !_schemaName.equals(that._schemaName) : that._schemaName != null) {
+            return false;
+        }
         return _columnName != null ? _columnName.equals(that._columnName) : that._columnName == null;
     }
 

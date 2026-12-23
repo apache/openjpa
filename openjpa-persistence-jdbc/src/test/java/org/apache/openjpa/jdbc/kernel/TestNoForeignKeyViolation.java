@@ -36,8 +36,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Reece Garrett
  */
-class TestNoForeignKeyViolation
-    extends SingleEMFTestCase {
+class TestNoForeignKeyViolation extends SingleEMFTestCase {
 
     private EntityA entityA;
     private EntityB entityB;
@@ -46,15 +45,13 @@ class TestNoForeignKeyViolation
 
     @BeforeEach
     public void setUp() {
-        setUp(EntityA.class, EntityB.class, EntityC.class, EntityD.class,
-              EntityE.class, EntityF.class, EntityG.class);
+        setUp(EntityA.class, EntityB.class, EntityC.class, EntityD.class, EntityE.class, EntityF.class, EntityG.class);
         createTestData();
     }
 
     private void createTestData() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         entityA = new EntityA();
@@ -73,10 +70,9 @@ class TestNoForeignKeyViolation
     @Test
     void sqlOrder() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
@@ -101,10 +97,10 @@ class TestNoForeignKeyViolation
             em.getTransaction().begin();
             em.merge(entityB);
             em.getTransaction().commit();
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -112,20 +108,19 @@ class TestNoForeignKeyViolation
     @Test
     void simpleCycle() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
             entityD.setEntityA(entityA);
             em.persist(entityA);
             em.getTransaction().commit();
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -133,10 +128,9 @@ class TestNoForeignKeyViolation
     @Test
     void complexCycle() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         try {
             EntityE entityE = new EntityE();
@@ -153,10 +147,10 @@ class TestNoForeignKeyViolation
             em.remove(entityE);
             em.remove(entityA);
             em.getTransaction().commit();
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -164,10 +158,9 @@ class TestNoForeignKeyViolation
     @Test
     void complexTwoCycles() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         try {
             EntityE entityE = new EntityE();
@@ -185,10 +178,10 @@ class TestNoForeignKeyViolation
             em.remove(entityE);
             em.remove(entityA);
             em.getTransaction().commit();
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -196,10 +189,9 @@ class TestNoForeignKeyViolation
     @Test
     void foreignKeyCascade() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         try {
             EntityF f = new EntityF();
@@ -238,13 +230,12 @@ class TestNoForeignKeyViolation
             em.getTransaction().begin();
             em.remove(f);
             em.getTransaction().commit();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             fail("Fail to delete EntityF");
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

@@ -28,7 +28,6 @@ import org.apache.openjpa.util.UnsupportedException;
  */
 class Index extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(Index.class);
 

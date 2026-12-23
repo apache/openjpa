@@ -44,31 +44,28 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private OpenJPAEntityManagerFactory pmf;
 
     @BeforeEach
     void setUp() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         Extent e = pm.createExtent(LocatorTestObject.class, true);
         for (Object o : e) {
             pm.remove(o);
-
         }
         endTx(pm);
         pm.close();
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         super.tearDown();
 
-       deleteAll(LocatorTestObject.class);
+        deleteAll(LocatorTestObject.class);
     }
 
     @Test
@@ -81,12 +78,9 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         doBlobTest(50);
 
         if (getCurrentPlatform() == AbstractTestCase.Platform.ORACLE) {
-            OpenJPAEntityManager pm =
-                (OpenJPAEntityManager)currentEntityManager();
-            JDBCConfiguration conf = (JDBCConfiguration)
-                ((OpenJPAEntityManagerSPI) pm).getConfiguration();
-            DBDictionary dict = (DBDictionary)
-                conf.getDBDictionaryInstance();
+            OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+            JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerSPI) pm).getConfiguration();
+            DBDictionary dict = (DBDictionary) conf.getDBDictionaryInstance();
 
             int t = dict.maxEmbeddedBlobSize;
             doBlobTest(t - 1);
@@ -96,7 +90,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     }
 
     public void doBlobTest(int size) {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         LocatorTestObject o = new LocatorTestObject();
         byte[] bytes = new byte[size];
@@ -107,7 +101,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
         byte[] newbytes = o.getBytes();
         assertNotNull(newbytes);
@@ -119,7 +113,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
     @Test
     void shrinkBLOB() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         LocatorTestObject o = new LocatorTestObject();
         byte[] bytes = new byte[50000];
@@ -130,7 +124,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
 
         startTx(pm);
@@ -140,7 +134,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
         byte[] newbytes = o.getBytes();
         assertEquals(bytes.length, newbytes.length);
@@ -159,12 +153,9 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         doClobTest(50);
 
         if (getCurrentPlatform() == AbstractTestCase.Platform.ORACLE) {
-            OpenJPAEntityManager pm =
-                (OpenJPAEntityManager)currentEntityManager();
-            JDBCConfiguration conf = (JDBCConfiguration)
-                ((OpenJPAEntityManagerSPI) pm).getConfiguration();
-            DBDictionary dict = (DBDictionary)
-                conf.getDBDictionaryInstance();
+            OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+            JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerSPI) pm).getConfiguration();
+            DBDictionary dict = (DBDictionary) conf.getDBDictionaryInstance();
 
             int t = dict.maxEmbeddedClobSize;
             doClobTest(t - 1);
@@ -174,7 +165,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     }
 
     public void doClobTest(int size) {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         LocatorTestObject o = new LocatorTestObject();
         char[] chars = new char[size];
@@ -185,7 +176,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
         char[] newchars = o.getClobString().toCharArray();
 
@@ -198,7 +189,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
     @Test
     void shrinkCLOB() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         LocatorTestObject o = new LocatorTestObject();
         char[] chars = new char[50000];
@@ -209,7 +200,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
 
         startTx(pm);
@@ -219,7 +210,7 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         endTx(pm);
         pm.close();
 
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         o = (LocatorTestObject) pm.getObjectId(oid);
         char[] newchars = o.getClobString().toCharArray();
         assertEquals(chars.length, newchars.length);
@@ -227,5 +218,4 @@ public class TestLocators extends org.apache.openjpa.persistence.jdbc.kernel.Bas
             assertEquals(chars[i], newchars[i]);
         }
     }
-
 }

@@ -30,21 +30,21 @@ import java.util.List;
  *
  */
 public interface FinderTargetPolicy {
-	/**
+    /**
      * Gets the name of the slices where a given finder will be executed.
-	 *
-	 * @param cls The class of the finder.
-	 * @param oid the primary key for the finder
-	 * @param slices list of names of the active slices. The ordering of
-	 * the list is either explicit <code>openjpa.slice.Names</code> property
-	 * or implicit i.e. alphabetic order of available identifiers if
-	 * <code>openjpa.slice.Names</code> is unspecified.
+     *
+     * @param cls The class of the finder.
+     * @param oid the primary key for the finder
+     * @param slices list of names of the active slices. The ordering of
+     * the list is either explicit <code>openjpa.slice.Names</code> property
+     * or implicit i.e. alphabetic order of available identifiers if
+     * <code>openjpa.slice.Names</code> is unspecified.
      * @param context generic persistence context managing the given instance.
-	 *
-	 * @return identifier of the slices. This names must match one of the
-	 * given slice names.
-	 *
-	 * @see DistributedConfiguration#getActiveSliceNames()
-	 */
-	String[] getTargets(Class<?> cls, Object oid, List<String> slices, Object context);
+     *
+     * @return identifier of the slices. This names must match one of the
+     * given slice names.
+     *
+     * @see DistributedConfiguration#getActiveSliceNames()
+     */
+    String[] getTargets(Class<?> cls, Object oid, List<String> slices, Object context);
 }

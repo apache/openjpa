@@ -46,7 +46,6 @@ public abstract class ResultListTest extends AbstractTestCase {
 
     protected boolean subListSupported = false;
 
-
     public ResultListTest() {
         this(false);
     }
@@ -65,20 +64,20 @@ public abstract class ResultListTest extends AbstractTestCase {
      * can return multiple providers to test with each.
      */
     protected ResultObjectProvider[] getResultObjectProviders(List list) {
-        return new ResultObjectProvider[]{
-            new ListResultObjectProvider(list)
-        };
+        return new ResultObjectProvider[] {new ListResultObjectProvider(list)};
     }
 
     @BeforeEach
     public void setUp() {
         List results = new ArrayList(100);
-        for (int i = 0; i < 100; i++)
+        for (int i = 0; i < 100; i++) {
             results.add(String.valueOf(i));
+        }
         ResultObjectProvider[] rops = getResultObjectProviders(results);
         _lists = new ResultList[rops.length];
-        for (int i = 0; i < _lists.length; i++)
+        for (int i = 0; i < _lists.length; i++) {
             _lists[i] = getResultList(rops[i]);
+        }
     }
 
     @Test
@@ -86,14 +85,14 @@ public abstract class ResultListTest extends AbstractTestCase {
         for (ResultList list : _lists) {
             Iterator itr = list.iterator();
             int count = 0;
-            for (; itr.hasNext(); count++)
+            for (; itr.hasNext(); count++) {
                 assertEquals(String.valueOf(count), itr.next());
+            }
             assertEquals(100, count);
             try {
                 itr.next();
                 fail("After last.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
@@ -106,8 +105,7 @@ public abstract class ResultListTest extends AbstractTestCase {
                 itr.next();
                 itr.remove();
                 fail("Allowed modification.");
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
             }
         }
     }
@@ -125,8 +123,7 @@ public abstract class ResultListTest extends AbstractTestCase {
             try {
                 itr.next();
                 fail("After last.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
@@ -144,8 +141,7 @@ public abstract class ResultListTest extends AbstractTestCase {
             try {
                 itr.next();
                 fail("After last.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
@@ -163,8 +159,7 @@ public abstract class ResultListTest extends AbstractTestCase {
             try {
                 itr.previous();
                 fail("Before first.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
@@ -177,8 +172,7 @@ public abstract class ResultListTest extends AbstractTestCase {
                 itr.next();
                 itr.set("foo");
                 fail("Allowed modification.");
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
             }
         }
     }
@@ -199,10 +193,8 @@ public abstract class ResultListTest extends AbstractTestCase {
             assertFalse(list.contains("-1"));
             assertFalse(list.contains("100"));
             assertFalse(list.contains(null));
-            assertTrue(list.containsAll(Arrays.asList(new String[]
-                    {"0", "50", "99"})));
-            assertFalse(list.containsAll(Arrays.asList(new String[]
-                    {"0", "-1", "99"})));
+            assertTrue(list.containsAll(Arrays.asList(new String[] {"0", "50", "99"})));
+            assertFalse(list.containsAll(Arrays.asList(new String[] {"0", "-1", "99"})));
         }
     }
 
@@ -212,20 +204,17 @@ public abstract class ResultListTest extends AbstractTestCase {
             try {
                 list.add("foo");
                 fail("Allowed modification.");
-            }
-            catch (UnsupportedOperationException uoe) {
+            } catch (UnsupportedOperationException uoe) {
             }
             try {
                 list.remove("1");
                 fail("Allowed modification.");
-            }
-            catch (UnsupportedOperationException uoe) {
+            } catch (UnsupportedOperationException uoe) {
             }
             try {
                 list.set(0, "foo");
                 fail("Allowed modification.");
-            }
-            catch (UnsupportedOperationException uoe) {
+            } catch (UnsupportedOperationException uoe) {
             }
         }
     }
@@ -233,43 +222,47 @@ public abstract class ResultListTest extends AbstractTestCase {
     @Test
     void getBegin() {
         for (ResultList list : _lists) {
-            for (int j = 0; j < 10; j++)
+            for (int j = 0; j < 10; j++) {
                 assertEquals(String.valueOf(j), list.get(j));
+            }
             try {
                 list.get(-1);
                 fail("Before begin.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
 
     @Test
     void getMiddle() {
-        for (ResultList list : _lists)
-            for (int j = 50; j < 60; j++)
+        for (ResultList list : _lists) {
+            for (int j = 50; j < 60; j++) {
                 assertEquals(String.valueOf(j), list.get(j));
+            }
+        }
     }
 
     @Test
     void getEnd() {
         for (ResultList list : _lists) {
-            for (int j = 90; j < 100; j++)
+            for (int j = 90; j < 100; j++) {
                 assertEquals(String.valueOf(j), list.get(j));
+            }
             try {
                 list.get(100);
                 fail("Past end.");
-            }
-            catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
+            } catch (IndexOutOfBoundsException | NoSuchElementException ioob) {
             }
         }
     }
 
     @Test
     void getReverse() {
-        for (ResultList list : _lists)
-            for (int j = 99; j > -1; j--)
+        for (ResultList list : _lists) {
+            for (int j = 99; j > -1; j--) {
                 assertEquals(String.valueOf(j), list.get(j));
+            }
+        }
     }
 
     @Test
@@ -279,7 +272,9 @@ public abstract class ResultListTest extends AbstractTestCase {
         getEnd();
 
         // take list size and traverse list to cache values if not already
-        for (ResultList list : _lists) list.size();
+        for (ResultList list : _lists) {
+            list.size();
+        }
         listIteratorForward();
 
         getMiddle();
@@ -289,15 +284,14 @@ public abstract class ResultListTest extends AbstractTestCase {
 
     @Test
     void size() {
-        for (ResultList list : _lists)
-            assertTrue(list.size() == 100
-                    || list.size() == Integer.MAX_VALUE);
+        for (ResultList list : _lists) {
+            assertTrue(list.size() == 100 || list.size() == Integer.MAX_VALUE);
+        }
     }
 
     @Test
     void empty() {
-        ResultObjectProvider[] rops = getResultObjectProviders
-            (Collections.EMPTY_LIST);
+        ResultObjectProvider[] rops = getResultObjectProviders(Collections.EMPTY_LIST);
         for (ResultObjectProvider rop : rops) {
             ResultList list = getResultList(rop);
             assertEquals(0, list.size());
@@ -307,18 +301,18 @@ public abstract class ResultListTest extends AbstractTestCase {
 
     @Test
     void subList() {
-        ResultObjectProvider[] rops = getResultObjectProviders
-            (Collections.EMPTY_LIST);
+        ResultObjectProvider[] rops = getResultObjectProviders(Collections.EMPTY_LIST);
         for (ResultObjectProvider rop : rops) {
             ResultList list = getResultList(rop);
             try {
                 List subList = list.subList(0, 0);
-                if (!subListSupported)
+                if (!subListSupported) {
                     fail("Should not support subList.");
-            }
-            catch (UnsupportedOperationException e) {
-                if (subListSupported)
+                }
+            } catch (UnsupportedOperationException e) {
+                if (subListSupported) {
                     fail("Should support subList.");
+                }
             }
         }
     }

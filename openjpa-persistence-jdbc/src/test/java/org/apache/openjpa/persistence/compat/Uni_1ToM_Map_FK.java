@@ -29,8 +29,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 
-//non-default mapping
-//Sec 11.1.36, Example 3:
+// non-default mapping
+// Sec 11.1.36, Example 3:
 //    Unidirectional One-to-Many association using a foreign key mapping
 //    In Customer class:
 //    @OneToMany(orphanRemoval=true)
@@ -46,8 +46,8 @@ public class Uni_1ToM_Map_FK {
 
     private String name;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch=FetchType.EAGER)
-    @JoinColumn(name="Uni1MFK_ID")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "Uni1MFK_ID")
     private Map<String, EntityC_U1M_Map_FK> entityCs = null;
 
     public long getId() {
@@ -77,14 +77,21 @@ public class Uni_1ToM_Map_FK {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_1ToM_Map_FK)) return false;
-        Uni_1ToM_Map_FK b = (Uni_1ToM_Map_FK)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Uni_1ToM_Map_FK)) {
+            return false;
+        }
+        Uni_1ToM_Map_FK b = (Uni_1ToM_Map_FK) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         Collection<EntityC_U1M_Map_FK> coll = b.entityCs.values();
         for (EntityC_U1M_Map_FK c : coll) {
-            if (!b.entityCs.get(c.getName()).equals(entityCs.get(c.getName())))
+            if (!b.entityCs.get(c.getName()).equals(entityCs.get(c.getName()))) {
                 return false;
+            }
         }
         return true;
     }

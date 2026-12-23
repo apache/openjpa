@@ -46,162 +46,162 @@ import org.junit.jupiter.api.Test;
  *
  */
 public class TestDynamicFetchPlan extends SingleEMFTestCase {
-	private static final String JPQL = "select a from FetchA a";
+    private static final String JPQL = "select a from FetchA a";
 
     @BeforeEach
     public void setUp() {
         super.setUp(CLEAR_TABLES, FetchBase.class, FetchA.class, FetchB.class);
-		createData();
-	}
+        createData();
+    }
 
-	public void createData() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		FetchA a1 = new FetchA();
-		a1.setText("a1");
-		FetchB b1 = new FetchB();
-		b1.setText("b1");
-		a1.setB(b1);
-		em.persist(a1);
-		em.persist(b1);
-		em.getTransaction().commit();
-	}
+    public void createData() {
+        OpenJPAEntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        FetchA a1 = new FetchA();
+        a1.setText("a1");
+        FetchB b1 = new FetchB();
+        b1.setText("b1");
+        a1.setB(b1);
+        em.persist(a1);
+        em.persist(b1);
+        em.getTransaction().commit();
+    }
 
     @Test
     void fetchBySubClassFieldB() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
-		fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class, "b");
-		fp.addField(FetchB.class, "text");
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
+        fp.setExtendedPathLookup(true);
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class, "b");
+        fp.addField(FetchB.class, "text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertNull(a.getText());
-		assertEquals("b1", b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertNull(a.getText());
+        assertEquals("b1", b.getText());
+    }
 
     @Test
     void fetchBySubClassFieldA() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
         fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class, "b");
-		fp.addField(FetchA.class, "text");
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class, "b");
+        fp.addField(FetchA.class, "text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertEquals("a1", a.getText());
-		assertNull(b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertEquals("a1", a.getText());
+        assertNull(b.getText());
+    }
 
     @Test
     void fetchBySuperClassField() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
         fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class, "b");
-		fp.addField(FetchBase.class, "text");
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class, "b");
+        fp.addField(FetchBase.class, "text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertEquals("a1", a.getText());
-		assertEquals("b1", b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertEquals("a1", a.getText());
+        assertEquals("b1", b.getText());
+    }
 
     @Test
     void fetchBySubClassFieldNameB() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
         fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class.getName() + ".b");
-		fp.addField(FetchB.class.getName() + ".text");
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class.getName() + ".b");
+        fp.addField(FetchB.class.getName() + ".text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertNull(a.getText());
-		assertEquals("b1", b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertNull(a.getText());
+        assertEquals("b1", b.getText());
+    }
 
     @Test
     void fetchBySubClassFieldNameA() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
         fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class.getName() + ".b");
-		fp.addField(FetchA.class.getName() + ".text");
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class.getName() + ".b");
+        fp.addField(FetchA.class.getName() + ".text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertEquals("a1", a.getText());
-		assertNull(b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertEquals("a1", a.getText());
+        assertNull(b.getText());
+    }
 
     @Test
     void fetchBySuperClassFieldName() {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
         fp.setExtendedPathLookup(true);
-		fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
-		fp.clearFields();
-		fp.addField(FetchA.class.getName() + ".b");
-		fp.addField(FetchBase.class.getName() + ".text");
+        fp.clearFetchGroups().removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        fp.clearFields();
+        fp.addField(FetchA.class.getName() + ".b");
+        fp.addField(FetchBase.class.getName() + ".text");
 
-		FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
-		em.close();
+        FetchA a = (FetchA) em.createQuery(JPQL).getSingleResult();
+        em.close();
 
-		FetchB  b = a.getB();
-		assertNotNull(b);
-		assertEquals("a1", a.getText());
-		assertEquals("b1", b.getText());
-	}
+        FetchB b = a.getB();
+        assertNotNull(b);
+        assertEquals("a1", a.getText());
+        assertEquals("b1", b.getText());
+    }
 
     // OPENJPA-2413: FetchPlan.clearFetchGroups() does not retain "default" in list of active Fetch Groups.
     @Test
     void clearFetchPlan() {
-	    OpenJPAEntityManager em = emf.createEntityManager();
-	    FetchPlan fp = em.getFetchPlan();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        FetchPlan fp = em.getFetchPlan();
 
-	    // Make sure "default" is present in the list of active FetchGroups
-	    Collection<String> fetchGroups = fp.getFetchGroups();
-	    assertNotNull(fetchGroups);
-	    assertTrue(fetchGroups.contains(FetchGroup.NAME_DEFAULT));
+        // Make sure "default" is present in the list of active FetchGroups
+        Collection<String> fetchGroups = fp.getFetchGroups();
+        assertNotNull(fetchGroups);
+        assertTrue(fetchGroups.contains(FetchGroup.NAME_DEFAULT));
 
-	    // Clear all active FetchGroups, only "default" should remain.
-	    fp.clearFetchGroups();
-	    Collection<String> fetchGroupsAfterClear = fp.getFetchGroups();
-	    assertNotNull(fetchGroupsAfterClear);
-	    assertTrue(fetchGroupsAfterClear.contains(FetchGroup.NAME_DEFAULT));
+        // Clear all active FetchGroups, only "default" should remain.
+        fp.clearFetchGroups();
+        Collection<String> fetchGroupsAfterClear = fp.getFetchGroups();
+        assertNotNull(fetchGroupsAfterClear);
+        assertTrue(fetchGroupsAfterClear.contains(FetchGroup.NAME_DEFAULT));
 
-	    // Should still be able to remove the "default" FetchGroup
-	    fp.removeFetchGroup(FetchGroup.NAME_DEFAULT);
-	    Collection<String> fetchGroupsAfterRemove = fp.getFetchGroups();
-	    assertNotNull(fetchGroupsAfterClear);
-	    assertTrue(fetchGroupsAfterClear.isEmpty());
-	}
+        // Should still be able to remove the "default" FetchGroup
+        fp.removeFetchGroup(FetchGroup.NAME_DEFAULT);
+        Collection<String> fetchGroupsAfterRemove = fp.getFetchGroups();
+        assertNotNull(fetchGroupsAfterClear);
+        assertTrue(fetchGroupsAfterClear.isEmpty());
+    }
 }

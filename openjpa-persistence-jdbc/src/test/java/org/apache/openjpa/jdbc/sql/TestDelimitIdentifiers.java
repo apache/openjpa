@@ -18,27 +18,27 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
-import org.apache.commons.dbcp2.BasicDataSource;
-import org.apache.openjpa.persistence.PersistenceProviderImpl;
-import org.apache.openjpa.persistence.PersistenceUnitInfoImpl;
-import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-
-import java.sql.Driver;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.logging.Logger;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.sql.Connection;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.sql.Driver;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.logging.Logger;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+
+import org.apache.commons.dbcp2.BasicDataSource;
+import org.apache.openjpa.persistence.PersistenceProviderImpl;
+import org.apache.openjpa.persistence.PersistenceUnitInfoImpl;
+import org.junit.jupiter.api.Test;
 
 class TestDelimitIdentifiers {
 
@@ -52,7 +52,7 @@ class TestDelimitIdentifiers {
             setSupportsDelimitedIdentifiers(true);
         }
     }
-    
+
     private static final Logger logger = Logger.getLogger(TestDelimitIdentifiers.class.getCanonicalName());
 
     @Test
@@ -62,8 +62,7 @@ class TestDelimitIdentifiers {
         try {
             Class derbyClazz = Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
             derbyDriver = (Driver) derbyClazz.newInstance();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // all fine
             logger.finest("Skipping Derby specific test because Derby cannot be found in ClassPath");
             return;
@@ -77,18 +76,18 @@ class TestDelimitIdentifiers {
         ds.setUrl("jdbc:derby:memory:TestDelimitIdentifiers;create=true");
         persistenceUnitInfo.setNonJtaDataSource(ds);
         // reproducer for OPENJPA-2818 delimitIdentifiers=true,delimitedCase=lower,schemaCase=lower
-        persistenceUnitInfo.setProperty("openjpa.jdbc.DBDictionary", LowercaseSchemaDerbyDBDictionary.class.getName());        
+        persistenceUnitInfo.setProperty("openjpa.jdbc.DBDictionary", LowercaseSchemaDerbyDBDictionary.class.getName());
         final Map<String, Object> createSchema = new HashMap<>();
         createSchema.put("jakarta.persistence.schema-generation.database.action", "create");
         new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, createSchema);
         // try rebuild the schema
         new PersistenceProviderImpl().generateSchema(persistenceUnitInfo, createSchema);
-        
+
         final Map<String, Collection<String>> columns = new HashMap<>();
         final Collection<String> createdTables = new HashSet<>();
         try (final Connection connection = ds.getConnection()) {
-            try (final ResultSet tables = connection.getMetaData()
-                    .getTables(null, null, "TestDelimitIdentifiers$AllFieldTypes%", null)) {
+            try (final ResultSet tables =
+                    connection.getMetaData().getTables(null, null, "TestDelimitIdentifiers$AllFieldTypes%", null)) {
                 while (tables.next()) {
                     final String table = tables.getString(3);
                     createdTables.add(table);
@@ -108,8 +107,8 @@ class TestDelimitIdentifiers {
             }
         }
 
-        final EntityManagerFactory entityManagerFactory = new PersistenceProviderImpl()
-                .createContainerEntityManagerFactory(persistenceUnitInfo, new HashMap());
+        final EntityManagerFactory entityManagerFactory =
+                new PersistenceProviderImpl().createContainerEntityManagerFactory(persistenceUnitInfo, new HashMap());
         try {
             final DelimitedIdentifiersAllFieldTypesEntity entity = new DelimitedIdentifiersAllFieldTypesEntity();
             final DelimitedIdentifiersAllFieldTypesEntity entity2 = new DelimitedIdentifiersAllFieldTypesEntity();
@@ -118,7 +117,7 @@ class TestDelimitIdentifiers {
                 em.getTransaction().begin();
                 try {
                     em.persist(entity2);
-                    entity.setArrayOfStrings(new String[]{"a", "b"});
+                    entity.setArrayOfStrings(new String[] {"a", "b"});
                     entity.setStringField("foo");
                     entity.setIntField(10);
                     entity.setSelfOneOne(entity2);
@@ -136,14 +135,29 @@ class TestDelimitIdentifiers {
             {
                 final EntityManager em = entityManagerFactory.createEntityManager();
                 try {
-                    assertEquals(2, em.createQuery("select x from DelimitedIdentifiersAllFieldTypesEntity x").
-                            getResultList().size());
-                    assertEquals(1, em.createQuery("select x from DelimitedIdentifiersAllFieldTypesEntity x where x.stringField = 'foo'").
-                            getResultList().size());
-                    assertEquals(0, em.createQuery("select x from DelimitedIdentifiersAllFieldTypesEntity x where x.stringField = 'bar'").
-                            getResultList().size());
-                    assertEquals(1, em.createQuery("select x from DelimitedIdentifiersAllFieldTypesEntity x where x.intField >= 10").
-                            getResultList().size());
+                    assertEquals(
+                            2,
+                            em.createQuery("select x from DelimitedIdentifiersAllFieldTypesEntity x")
+                                    .getResultList()
+                                    .size());
+                    assertEquals(
+                            1,
+                            em.createQuery(
+                                            "select x from DelimitedIdentifiersAllFieldTypesEntity x where x.stringField = 'foo'")
+                                    .getResultList()
+                                    .size());
+                    assertEquals(
+                            0,
+                            em.createQuery(
+                                            "select x from DelimitedIdentifiersAllFieldTypesEntity x where x.stringField = 'bar'")
+                                    .getResultList()
+                                    .size());
+                    assertEquals(
+                            1,
+                            em.createQuery(
+                                            "select x from DelimitedIdentifiersAllFieldTypesEntity x where x.intField >= 10")
+                                    .getResultList()
+                                    .size());
                 } finally {
                     em.close();
                 }
@@ -153,5 +167,4 @@ class TestDelimitIdentifiers {
         }
         ds.close();
     }
-
 }

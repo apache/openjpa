@@ -84,8 +84,8 @@ class TestResultListMaterialization extends SingleEMFTestCase {
 
     @Test
     void compatibilityOptionRestoresLazyResultList() {
-        OpenJPAEntityManagerFactorySPI factory = createEMF(AllFieldTypes.class,
-            "openjpa.Compatibility", "MaterializeQueryResultList=false");
+        OpenJPAEntityManagerFactorySPI factory =
+                createEMF(AllFieldTypes.class, "openjpa.Compatibility", "MaterializeQueryResultList=false");
         try {
             EntityManager em = factory.createEntityManager();
             List<?> result = batchedQuery(em).getResultList();

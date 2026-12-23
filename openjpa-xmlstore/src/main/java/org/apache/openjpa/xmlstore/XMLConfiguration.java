@@ -31,8 +31,7 @@ import org.apache.openjpa.lib.conf.ProductDerivations;
  * to shared resources. Note that each broker has its own
  * {@link org.apache.openjpa.abstractstore.AbstractStoreManager}.
  */
-public class XMLConfiguration
-    extends OpenJPAConfigurationImpl {
+public class XMLConfiguration extends OpenJPAConfigurationImpl {
 
     // shared resources
     private XMLStore _store;
@@ -57,8 +56,9 @@ public class XMLConfiguration
      * Return the {@link XMLFileHandler} associated with this configuration.
      */
     public synchronized XMLFileHandler getFileHandler() {
-        if (_handler == null)
+        if (_handler == null) {
             _handler = new XMLFileHandler(this);
+        }
         return _handler;
     }
 
@@ -66,8 +66,9 @@ public class XMLConfiguration
      * Return the {@link XMLStore} associated with this configuration.
      */
     public synchronized XMLStore getStore() {
-        if (_store == null)
+        if (_store == null) {
             _store = new XMLStore(this);
+        }
         return _store;
-	}
+    }
 }

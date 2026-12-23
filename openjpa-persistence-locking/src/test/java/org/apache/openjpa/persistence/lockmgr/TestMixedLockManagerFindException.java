@@ -22,6 +22,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.TransactionRequiredException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -31,9 +32,7 @@ import org.junit.jupiter.api.Test;
 public class TestMixedLockManagerFindException extends SequencedActionsTest {
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-        );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
     }
 
@@ -47,34 +46,25 @@ public class TestMixedLockManagerFindException extends SequencedActionsTest {
             {Act.Find},
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
-
-            {Act.FindWithLock, 1, LockModeType.NONE },
+            {Act.FindWithLock, 1, LockModeType.NONE},
             {Act.TestException},
-
-            {Act.FindWithLock, 1, LockModeType.READ },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.FindWithLock, 1, LockModeType.WRITE },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.FindWithLock, 1, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.FindWithLock, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
+            {Act.FindWithLock, 1, LockModeType.READ},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.FindWithLock, 1, LockModeType.WRITE},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.FindWithLock, 1, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.FindWithLock, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.FindWithLock, 1, LockModeType.PESSIMISTIC_READ},
-            {Act.TestException, 0, TransactionRequiredException.class },
-
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.FindWithLock, 1, LockModeType.PESSIMISTIC_WRITE},
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.FindWithLock, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, TransactionRequiredException.class },
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.FindWithLock, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.CloseEm},
         };
-        launchActionSequence("testLockTxReqExceptions()",
-            null, threadMainTxReqTest);
+        launchActionSequence("testLockTxReqExceptions()", null, threadMainTxReqTest);
     }
 
     /*
@@ -90,108 +80,74 @@ public class TestMixedLockManagerFindException extends SequencedActionsTest {
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.StartTx},
-
-            {Act.FindObject, null, 0, LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0, LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null, LockModeType.NONE },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0, LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0, LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null, LockModeType.READ },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0, LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0, LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null, LockModeType.WRITE },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null,
-                LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0,
-                LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0,
-                LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null,
-                LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0,
-                LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0,
-                    IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0,
-                LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0,
-                    IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null,
-                LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0,
-                    EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.FindObject, null, 0,
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0,
-                IllegalArgumentException.class },
-            {Act.FindObject, Object.class, 0,
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0,
-                IllegalArgumentException.class },
-            {Act.FindObject, LockEmployee.class, null,
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, EntityNotFoundException.class },
-            {Act.FindObject, LockEmployee.class, Boolean.TRUE,
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
+            {Act.FindObject, null, 0, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.NONE},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.READ},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.WRITE},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, null, 0, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, Object.class, 0, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.FindObject, LockEmployee.class, null, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, EntityNotFoundException.class},
+            {Act.FindObject, LockEmployee.class, Boolean.TRUE, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockIllegalArgrumentExceptions()",
-            "Test invalid entity.", threadMainInvEntityIllegalArgTest);
+        launchActionSequence(
+                "testLockIllegalArgrumentExceptions()", "Test invalid entity.", threadMainInvEntityIllegalArgTest);
     }
 
     /*
@@ -203,50 +159,39 @@ public class TestMixedLockManagerFindException extends SequencedActionsTest {
      */
     @Test
     void lockOptimisticLockExceptions() {
-        commonLockOptimisticLockExceptions(
-            LockModeType.NONE, true, false);
-//        commonLockOptimisticLockExceptions(
-//            LockModeType.READ, true, false);
-//        commonLockOptimisticLockExceptions(
-//            LockModeType.WRITE, true, false);
-        commonLockOptimisticLockExceptions(
-            LockModeType.OPTIMISTIC, true, false);
-        commonLockOptimisticLockExceptions(
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT, true, false);
-//        commonLockOptimisticLockExceptions(
-//            LockModeType.PESSIMISTIC_READ, false, true);
-        commonLockOptimisticLockExceptions(
-            LockModeType.PESSIMISTIC_WRITE, false, true);
-        commonLockOptimisticLockExceptions(
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT, false, true);
+        commonLockOptimisticLockExceptions(LockModeType.NONE, true, false);
+        //        commonLockOptimisticLockExceptions(
+        //            LockModeType.READ, true, false);
+        //        commonLockOptimisticLockExceptions(
+        //            LockModeType.WRITE, true, false);
+        commonLockOptimisticLockExceptions(LockModeType.OPTIMISTIC, true, false);
+        commonLockOptimisticLockExceptions(LockModeType.OPTIMISTIC_FORCE_INCREMENT, true, false);
+        //        commonLockOptimisticLockExceptions(
+        //            LockModeType.PESSIMISTIC_READ, false, true);
+        commonLockOptimisticLockExceptions(LockModeType.PESSIMISTIC_WRITE, false, true);
+        commonLockOptimisticLockExceptions(LockModeType.PESSIMISTIC_FORCE_INCREMENT, false, true);
     }
 
-    public void commonLockOptimisticLockExceptions(LockModeType lockMode,
-        boolean expectingOptLockException1,
-        boolean expectingOptLockException2) {
+    public void commonLockOptimisticLockExceptions(
+            LockModeType lockMode, boolean expectingOptLockException1, boolean expectingOptLockException2) {
         Object[][] threadMainOptLockExTest = {
             {Act.CreateEm},
             {Act.Find},
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.Clear},
-
-            {Act.NewThread, 1 },
-            {Act.StartThread, 1 },
+            {Act.NewThread, 1},
+            {Act.StartThread, 1},
             {Act.Wait},
-
             {Act.StartTx},
             {Act.FindWithLock, 1, lockMode},
             {Act.UpdateEmployee},
             {Act.Notify, 1},
             {Act.Wait},
             {Act.CommitTx},
-
             {Act.WaitAllChildren},
-            {Act.TestException, 0, expectingOptLockException1
-                ? OptimisticLockException.class : null},
-            {Act.TestException, 1, expectingOptLockException2
-                    ? OptimisticLockException.class : null},
+            {Act.TestException, 0, expectingOptLockException1 ? OptimisticLockException.class : null},
+            {Act.TestException, 1, expectingOptLockException2 ? OptimisticLockException.class : null},
             {Act.CloseEm}
         };
         Object[][] thread1OptLockExTest = {
@@ -255,15 +200,12 @@ public class TestMixedLockManagerFindException extends SequencedActionsTest {
             {Act.FindWithLock, 1, LockModeType.OPTIMISTIC},
             {Act.SaveVersion},
             {Act.UpdateEmployee},
-
             {Act.Notify, 0},
             {Act.Wait},
-
             {Act.CommitTx},
             {Act.Notify, 0},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockOptimisticLockExceptions()", null,
-            threadMainOptLockExTest, thread1OptLockExTest);
+        launchActionSequence("testLockOptimisticLockExceptions()", null, threadMainOptLockExTest, thread1OptLockExTest);
     }
 }

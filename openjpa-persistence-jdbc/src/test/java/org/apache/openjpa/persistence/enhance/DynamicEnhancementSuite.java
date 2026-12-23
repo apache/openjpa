@@ -26,6 +26,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+import jakarta.persistence.Persistence;
+
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.enhance.PCEnhancerAgent;
 import org.apache.openjpa.enhance.PersistenceCapable;
@@ -35,8 +37,6 @@ import org.junit.platform.suite.api.IncludeTags;
 import org.junit.platform.suite.api.SelectPackages;
 import org.junit.platform.suite.api.Suite;
 import org.junit.platform.suite.api.SuiteDisplayName;
-
-import jakarta.persistence.Persistence;
 
 @Suite
 @SuiteDisplayName("JUnit Platform Suite Demo")
@@ -52,17 +52,20 @@ public class DynamicEnhancementSuite {
          * that were enhanced at build time. In both cases the other tests do not
          * exercise the class file transformer at all.
          */
-        assertTrue(PCEnhancerAgent.getLoadSuccessful(),
-            "PCEnhancerAgent was not started, run the suite with -Ptest-dynamic-enhancer");
+        assertTrue(
+                PCEnhancerAgent.getLoadSuccessful(),
+                "PCEnhancerAgent was not started, run the suite with -Ptest-dynamic-enhancer");
         byte[] bytes;
         try (InputStream in = AllFieldTypes.class.getResourceAsStream("AllFieldTypes.class")) {
             assertNotNull(in, "AllFieldTypes.class not found");
             bytes = in.readAllBytes();
         }
         String classFile = new String(bytes, StandardCharsets.ISO_8859_1);
-        assertFalse(classFile.contains("org/apache/openjpa/enhance/PersistenceCapable"),
-            "AllFieldTypes.class was enhanced at build time, run mvn clean first");
-        assertTrue(PersistenceCapable.class.isAssignableFrom(AllFieldTypes.class),
-            "AllFieldTypes was not enhanced when it was loaded");
+        assertFalse(
+                classFile.contains("org/apache/openjpa/enhance/PersistenceCapable"),
+                "AllFieldTypes.class was enhanced at build time, run mvn clean first");
+        assertTrue(
+                PersistenceCapable.class.isAssignableFrom(AllFieldTypes.class),
+                "AllFieldTypes was not enhanced when it was loaded");
     }
 }

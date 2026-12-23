@@ -32,7 +32,7 @@ import org.apache.openjpa.util.UserException;
  * A JMX-specific instrument for the query cache
  */
 public class QueryCacheJMXInstrument extends AbstractQueryCacheInstrument
-    implements JMXInstrument, QueryCacheJMXInstrumentMBean {
+        implements JMXInstrument, QueryCacheJMXInstrumentMBean {
 
     private static Localizer _loc = Localizer.forPackage(QueryCacheJMXInstrument.class);
 
@@ -49,11 +49,10 @@ public class QueryCacheJMXInstrument extends AbstractQueryCacheInstrument
         return InstrumentationLevel.FACTORY;
     }
 
-
     @Override
     public void initialize() {
 
-        OpenJPAConfiguration conf = (OpenJPAConfiguration)getProvider().getConfiguration();
+        OpenJPAConfiguration conf = (OpenJPAConfiguration) getProvider().getConfiguration();
         DataCacheManager dcm = conf.getDataCacheManagerInstance();
         QueryCache qc = dcm.getSystemQueryCache();
 

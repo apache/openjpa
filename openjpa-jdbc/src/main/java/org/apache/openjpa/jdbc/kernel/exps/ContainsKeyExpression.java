@@ -27,10 +27,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-class ContainsKeyExpression
-    extends ContainsExpression {
+class ContainsKeyExpression extends ContainsExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,8 +41,9 @@ class ContainsKeyExpression
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, Map contains) {
         Val val1 = getValue1();
-        if (val1 instanceof PCPath)
+        if (val1 instanceof PCPath) {
             ((PCPath) val1).getKey();
+        }
         return super.initialize(sel, ctx, contains);
     }
 }

@@ -20,16 +20,13 @@ package org.apache.openjpa.kernel.exps;
 
 import java.util.Collection;
 
-
 /**
  * Count non-null values.
  *
  * @author Abe White
  */
-class Count
-    extends AggregateVal {
+class Count extends AggregateVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -47,9 +44,11 @@ class Count
     @Override
     protected Object operate(Collection os, Class c) {
         long count = 0;
-        for (Object o : os)
-            if (o != null)
+        for (Object o : os) {
+            if (o != null) {
                 count++;
+            }
+        }
         return count;
     }
 }

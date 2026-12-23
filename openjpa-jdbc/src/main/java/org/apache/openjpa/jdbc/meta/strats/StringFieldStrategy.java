@@ -50,27 +50,22 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class StringFieldStrategy
-    extends AbstractFieldStrategy
-    implements Joinable, Embeddable {
+public class StringFieldStrategy extends AbstractFieldStrategy implements Joinable, Embeddable {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (StringFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(StringFieldStrategy.class);
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.STRING)
+        if (field.getTypeCode() != JavaTypes.STRING) {
             throw new MetaDataException(_loc.get("not-string", field));
+        }
         assertNotMappedBy();
 
         // map join key, if any
         field.mapJoin(adapt, false);
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
-        field.getElementMapping().getValueInfo().assertNoSchemaComponents
-            (field.getElement(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
+        field.getElementMapping().getValueInfo().assertNoSchemaComponents(field.getElement(), !adapt);
 
         ValueMappingInfo vinfo = field.getValueInfo();
         vinfo.assertNoJoin(field, true);
@@ -84,10 +79,10 @@ public class StringFieldStrategy
         tmpCol.setIdentifier(fieldName);
         tmpCol.setJavaType(field.getTypeCode());
 
-        Column[] cols = vinfo.getColumns(field, fieldName,
-            new Column[]{ tmpCol }, field.getTable(), adapt);
-        if (field.getValueStrategy() == ValueStrategies.AUTOASSIGN)
+        Column[] cols = vinfo.getColumns(field, fieldName, new Column[] {tmpCol}, field.getTable(), adapt);
+        if (field.getValueStrategy() == ValueStrategies.AUTOASSIGN) {
             cols[0].setAutoAssigned(true);
+        }
 
         field.setColumns(cols);
         field.setColumnIO(vinfo.getColumnIO());
@@ -96,92 +91,96 @@ public class StringFieldStrategy
         // add primary key columns to table pk if logical
         field.mapPrimaryKey(adapt);
         PrimaryKey pk = field.getTable().getPrimaryKey();
-        if (field.isPrimaryKey() && pk != null && (adapt || pk.isLogical()))
+        if (field.isPrimaryKey() && pk != null && (adapt || pk.isLogical())) {
             pk.addColumn(cols[0]);
+        }
 
         // set joinable
         field.getDefiningMapping().setJoinable(field.getColumns()[0], this);
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        String str = (String) toDataStoreValue(sm.fetchString
-            (field.getIndex()), store);
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        String str = (String) toDataStoreValue(sm.fetchString(field.getIndex()), store);
         if (field.getColumnIO().isInsertable(0, str == null)) {
             Row row = field.getRow(sm, store, rm, Row.ACTION_INSERT);
-            if (row != null)
+            if (row != null) {
                 row.setString(field.getColumns()[0], str);
+            }
         }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        String str = (String) toDataStoreValue(sm.fetchString
-            (field.getIndex()), store);
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        String str = (String) toDataStoreValue(sm.fetchString(field.getIndex()), store);
         if (field.getColumnIO().isUpdatable(0, str == null)) {
             Row row = field.getRow(sm, store, rm, Row.ACTION_UPDATE);
-            if (row != null)
+            if (row != null) {
                 row.setString(field.getColumns()[0], str);
+            }
         }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         field.deleteRow(sm, store, rm);
     }
 
     @Override
     public Object toDataStoreValue(Object val, JDBCStore store) {
-        if (val != null)
+        if (val != null) {
             return val;
+        }
 
-        if (field.getNullValue() != FieldMetaData.NULL_DEFAULT)
+        if (field.getNullValue() != FieldMetaData.NULL_DEFAULT) {
             return null;
-        if (field.getColumns()[0].getDefaultString() != null)
+        }
+        if (field.getColumns()[0].getDefaultString() != null) {
             return null;
+        }
         // honor the user's null-value=default
         return "";
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
-        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable()))
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
+        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable())) {
             return 1;
+        }
         return 0;
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         sel.select(field.getColumns()[0], field.join(sel));
         return 1;
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         Column col = field.getColumns()[0];
-        if (res.contains(col))
+        if (res.contains(col)) {
             sm.storeString(field.getIndex(), res.getString(col));
+        }
     }
 
     @Override
     public void appendIsNull(SQLBuffer sql, Select sel, Joins joins) {
         joins = join(joins, false);
-        sql.append(sel.getColumnAlias(field.getColumns()[0], joins)).
-            append(" IS ").appendValue(null, field.getColumns()[0]);
+        sql.append(sel.getColumnAlias(field.getColumns()[0], joins))
+                .append(" IS ")
+                .appendValue(null, field.getColumns()[0]);
     }
 
     @Override
     public void appendIsNotNull(SQLBuffer sql, Select sel, Joins joins) {
         joins = join(joins, false);
-        sql.append(sel.getColumnAlias(field.getColumns()[0], joins)).
-            append(" IS NOT ").appendValue(null, field.getColumns()[0]);
+        sql.append(sel.getColumnAlias(field.getColumns()[0], joins))
+                .append(" IS NOT ")
+                .appendValue(null, field.getColumns()[0]);
     }
 
     @Override
@@ -190,9 +189,8 @@ public class StringFieldStrategy
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return res.getString(field.getColumns()[0], joins);
     }
 
@@ -202,18 +200,18 @@ public class StringFieldStrategy
     }
 
     @Override
-    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException {
+    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException {
         Row row = field.getRow(sm, store, rm, Row.ACTION_UPDATE);
-        if (row == null)
+        if (row == null) {
             return;
+        }
 
         Column col = field.getColumns()[0];
-        if (prevValue == null)
+        if (prevValue == null) {
             row.whereNull(col);
-        else
+        } else {
             row.whereString(col, prevValue.toString());
+        }
     }
 
     ///////////////////////////
@@ -226,12 +224,12 @@ public class StringFieldStrategy
     }
 
     @Override
-    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk,
-        JDBCStore store, Joins joins)
-        throws SQLException {
+    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk, JDBCStore store, Joins joins)
+            throws SQLException {
         Column col = cols[0];
-        if (fk != null)
+        if (fk != null) {
             col = fk.getColumn(col);
+        }
         return res.getString(col, joins);
     }
 
@@ -246,14 +244,12 @@ public class StringFieldStrategy
     }
 
     @Override
-    public Object getJoinValue(OpenJPAStateManager sm, Column col,
-        JDBCStore store) {
+    public Object getJoinValue(OpenJPAStateManager sm, Column col, JDBCStore store) {
         return sm.fetch(field.getIndex());
     }
 
     @Override
-    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store,
-        Column col, Object autoInc) {
+    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store, Column col, Object autoInc) {
         String str = (autoInc == null) ? null : autoInc.toString();
         sm.storeString(field.getIndex(), str);
     }
@@ -283,9 +279,8 @@ public class StringFieldStrategy
     }
 
     @Override
-    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object val)
-        throws SQLException {
+    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object val)
+            throws SQLException {
         sm.storeString(field.getIndex(), (String) val);
     }
 }

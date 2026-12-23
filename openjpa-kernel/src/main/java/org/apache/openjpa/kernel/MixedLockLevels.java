@@ -35,8 +35,7 @@ public interface MixedLockLevels extends LockLevels {
     /**
      * Generic optimistic write lock level. Value of 25.
      */
-    int LOCK_OPTIMISTIC_FORCE_INCREMENT =
-        LockLevels.LOCK_WRITE + 5;
+    int LOCK_OPTIMISTIC_FORCE_INCREMENT = LockLevels.LOCK_WRITE + 5;
 
     /**
      * Generic pessimistic read lock level. Value of 30.
@@ -52,5 +51,4 @@ public interface MixedLockLevels extends LockLevels {
      * Generic pessimistic force increment level. Value of 50.
      */
     int LOCK_PESSIMISTIC_FORCE_INCREMENT = 50;
-
 }

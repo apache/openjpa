@@ -27,7 +27,6 @@ import jakarta.persistence.Entity;
 @Entity
 public class EntityA_Embed_Single_Coll implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @EmbeddedId
@@ -37,14 +36,14 @@ public class EntityA_Embed_Single_Coll implements Serializable {
     String name;
 
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Embed_Single_Coll getEmbed() {
+    public Embed_Single_Coll getEmbed() {
         return embed;
     }
 

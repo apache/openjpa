@@ -32,9 +32,9 @@ import jakarta.persistence.OneToOne;
  * @author Abe White
  */
 @Entity
-//@DiscriminatorValue("cep")
-public class ComplexEmbeddedPC //extends RecursivelyEmbeddedPC
-{
+// @DiscriminatorValue("cep")
+public class ComplexEmbeddedPC // extends RecursivelyEmbeddedPC
+ {
 
     @Basic
     @Column(name = "cembedstring")

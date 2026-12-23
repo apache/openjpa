@@ -45,25 +45,24 @@ import org.apache.openjpa.persistence.jdbc.common.apps.BaseSub2;
 import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.junit.jupiter.api.Test;
 
-
 public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     private String _outer = "OUTER";
 
     @Override
     public void setUpTestCase() {
         // make sure all classes are registered
-        Class[] reg = new Class[]{
-            Base.class, BaseSub1.class, BaseSub2.class,
-            BaseSub1Sub1.class, BaseSub1Sub2.class,
+        Class[] reg = new Class[] {
+            Base.class, BaseSub1.class, BaseSub2.class, BaseSub1Sub1.class, BaseSub1Sub2.class,
         };
 
-        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().
-                joinSyntax == JoinSyntaxes.SYNTAX_DATABASE)
+        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax
+                == JoinSyntaxes.SYNTAX_DATABASE) {
             _outer = "(+)";
+        }
 
-       deleteAll(Base.class);
+        deleteAll(Base.class);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         Base base = new Base();
         base.setBaseField(1);
@@ -90,9 +89,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void baseNoSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseNoSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(Base.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -108,9 +106,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void baseWithSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseWithSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(Base.class, true);
         Collection pcs = new TreeSet(((Extent) extent).list());
         assertEquals(4, pcs.size());
@@ -140,9 +137,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void emptyNoSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void emptyNoSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1Sub1.class, false);
         Iterator itr = extent.iterator();
         assertFalse(itr.hasNext());
@@ -152,9 +148,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void emptyWithSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void emptyWithSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1Sub1.class, true);
         Iterator itr = extent.iterator();
         assertFalse(itr.hasNext());
@@ -164,9 +159,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafNoSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafNoSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1Sub2.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -183,9 +177,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafWithSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafWithSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1Sub2.class, true);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -202,9 +195,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafNoSubs2()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafNoSubs2() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub2.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -220,9 +212,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafWithSubs2()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafWithSubs2() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub2.class, true);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -238,9 +229,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void midNoSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void midNoSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -257,9 +247,8 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
     }
 
     @Test
-    void midWithSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void midWithSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(BaseSub1.class, true);
         Collection pcs = new TreeSet(((Extent) extent).list());
         assertEquals(2, pcs.size());
@@ -278,5 +267,4 @@ public class TestSubclassJoinExtent extends TestSQLListenerTestCase {
         assertEquals(1, sql.size());
         assertSQL(_outer);
     }
-
 }

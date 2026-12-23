@@ -37,7 +37,7 @@ public class DatastoreFunction extends UnaryOp {
     private final String _functionName;
 
     public DatastoreFunction(String name, Class<?> resultType, Arguments args) {
-        super((Val)args);
+        super((Val) args);
         _functionName = name;
         setImplicitType(resultType);
     }
@@ -48,8 +48,7 @@ public class DatastoreFunction extends UnaryOp {
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         Args args = (Args) getValue();
         if (args.getValues().length == 0) {
             sql.append(getOperator());
@@ -65,8 +64,7 @@ public class DatastoreFunction extends UnaryOp {
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         // the result type of the function is not known: return the value
         // the driver gives instead of reading it as a serialized object
         if (getType() == Object.class) {

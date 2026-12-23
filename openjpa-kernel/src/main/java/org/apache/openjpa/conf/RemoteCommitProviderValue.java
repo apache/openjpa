@@ -33,10 +33,9 @@ import org.apache.openjpa.lib.util.StringUtil;
  *
  * @author Abe White
  */
-public class RemoteCommitProviderValue
-    extends PluginValue {
+public class RemoteCommitProviderValue extends PluginValue {
 
-    private static final String[] ALIASES = new String[]{
+    private static final String[] ALIASES = new String[] {
         "sjvm", "org.apache.openjpa.event.SingleJVMRemoteCommitProvider",
         "jms", "org.apache.openjpa.event.JMSRemoteCommitProvider",
         "tcp", "org.apache.openjpa.event.TCPRemoteCommitProvider",
@@ -102,10 +101,8 @@ public class RemoteCommitProviderValue
     /**
      * Instantiate the provider.
      */
-    public RemoteCommitProvider instantiateProvider(Configuration conf,
-        boolean fatal) {
-        return (RemoteCommitProvider) instantiate(RemoteCommitProvider.class,
-            conf, fatal);
+    public RemoteCommitProvider instantiateProvider(Configuration conf, boolean fatal) {
+        return (RemoteCommitProvider) instantiate(RemoteCommitProvider.class, conf, fatal);
     }
 
     /**
@@ -113,8 +110,9 @@ public class RemoteCommitProviderValue
      */
     public void configureEventManager(RemoteCommitEventManager mgr) {
         parseOptions();
-        if (_transmitPersIds != null)
+        if (_transmitPersIds != null) {
             mgr.setTransmitPersistedObjectIds(_transmitPersIds);
+        }
     }
 
     /**
@@ -130,13 +128,15 @@ public class RemoteCommitProviderValue
     }
 
     private void parseOptions() {
-        if (_opts != null)
+        if (_opts != null) {
             return;
+        }
 
         _opts = Configurations.parseProperties(getProperties());
-        String transmit = StringUtil.trimToNull(_opts.removeProperty
-            ("transmitPersistedObjectIds", "TransmitPersistedObjectIds", null));
-        if (transmit != null)
-            _transmitPersIds = Boolean.valueOf (transmit);
-	}
+        String transmit = StringUtil.trimToNull(
+                _opts.removeProperty("transmitPersistedObjectIds", "TransmitPersistedObjectIds", null));
+        if (transmit != null) {
+            _transmitPersIds = Boolean.valueOf(transmit);
+        }
+    }
 }

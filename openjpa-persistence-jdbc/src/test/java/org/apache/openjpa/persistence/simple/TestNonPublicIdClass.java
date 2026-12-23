@@ -51,8 +51,7 @@ class TestNonPublicIdClass extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        NonPublicIdEntity loaded = em.find(NonPublicIdEntity.class,
-                new NonPublicId(1, "abc"));
+        NonPublicIdEntity loaded = em.find(NonPublicIdEntity.class, new NonPublicId(1, "abc"));
         assertNotNull(loaded);
         assertEquals("hello", loaded.data);
         em.close();
@@ -77,10 +76,8 @@ class TestNonPublicIdClass extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        NonPublicIdEntity loaded1 = em.find(NonPublicIdEntity.class,
-                new NonPublicId(2, "def"));
-        NonPublicIdEntity loaded2 = em.find(NonPublicIdEntity.class,
-                new NonPublicId(3, "ghi"));
+        NonPublicIdEntity loaded1 = em.find(NonPublicIdEntity.class, new NonPublicId(2, "def"));
+        NonPublicIdEntity loaded2 = em.find(NonPublicIdEntity.class, new NonPublicId(3, "ghi"));
         assertNotNull(loaded1);
         assertNotNull(loaded2);
         assertEquals("first", loaded1.data);

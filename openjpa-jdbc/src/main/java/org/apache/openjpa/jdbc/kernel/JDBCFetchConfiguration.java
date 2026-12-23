@@ -34,8 +34,7 @@ import org.apache.openjpa.meta.FieldMetaData;
  * @author Abe White
  * @since 0.3.0
  */
-public interface JDBCFetchConfiguration
-    extends FetchConfiguration, EagerFetchModes, LRSSizes, JoinSyntaxes {
+public interface JDBCFetchConfiguration extends FetchConfiguration, EagerFetchModes, LRSSizes, JoinSyntaxes {
 
     /**
      * Return the eager fetch mode. Defaults to the

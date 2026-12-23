@@ -38,8 +38,8 @@ import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.Schema;
 import org.apache.openjpa.jdbc.schema.Sequence;
 import org.apache.openjpa.jdbc.schema.Table;
-import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
+import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.meta.JavaTypes;
 import org.junit.jupiter.api.Test;
 
@@ -112,8 +112,9 @@ class TestSQLServerDictionary {
     @Test
     void extractSecondKeepsFraction() {
         DBDictionary dict = new SQLServerDictionary();
-        assertEquals("(DATEPART(SECOND, {1}) + DATEPART(NANOSECOND, {1}) / 1000000000.0)",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
+        assertEquals(
+                "(DATEPART(SECOND, {1}) + DATEPART(NANOSECOND, {1}) / 1000000000.0)",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
     }
 
     /**
@@ -143,10 +144,11 @@ class TestSQLServerDictionary {
         assertTrue(sql[0].contains("FROM sys.indexes i"), sql[0]);
         assertTrue(sql[0].contains("FROM sys.default_constraints d"), sql[0]);
         assertTrue(sql[0].contains("COLUMNPROPERTY(OBJECT_ID(N'TPRODUCT'), N'id', 'ColumnId')"), sql[0]);
-        assertTrue(sql[0].contains("BEGIN TRY BEGIN TRANSACTION; EXEC sp_executesql @sql; "
-            + "ALTER TABLE TPRODUCT DROP COLUMN id; COMMIT TRANSACTION; END TRY"), sql[0]);
-        assertTrue(sql[0].endsWith(
-            "BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH"), sql[0]);
+        assertTrue(
+                sql[0].contains("BEGIN TRY BEGIN TRANSACTION; EXEC sp_executesql @sql; "
+                        + "ALTER TABLE TPRODUCT DROP COLUMN id; COMMIT TRANSACTION; END TRY"),
+                sql[0]);
+        assertTrue(sql[0].endsWith("BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH"), sql[0]);
 
         dict.supportsAlterTableWithDropColumn = false;
         assertEquals(0, dict.getDropColumnSQL(col).length);
@@ -182,8 +184,8 @@ class TestSQLServerDictionary {
     void initialValueZeroIsExplicit() throws Exception {
         SQLServerDictionary dict = newConfiguredDictionary(null);
         dict.connectedConfiguration(connection(16));
-        assertEquals("CREATE SEQUENCE OJPA3034_SEQ START WITH 0 INCREMENT BY 5",
-            dict.getCreateSequenceSQL(sequence(0))[0]);
+        assertEquals(
+                "CREATE SEQUENCE OJPA3034_SEQ START WITH 0 INCREMENT BY 5", dict.getCreateSequenceSQL(sequence(0))[0]);
     }
 
     @Test
@@ -200,8 +202,8 @@ class TestSQLServerDictionary {
     @Test
     void sequencesSQL() throws Exception {
         SQLServerDictionary dict = newConfiguredDictionary(null);
-        assertNull(dict.getSequencesSQL(DBIdentifier.NULL, DBIdentifier.NULL),
-            "no sequence support, nothing to reflect");
+        assertNull(
+                dict.getSequencesSQL(DBIdentifier.NULL, DBIdentifier.NULL), "no sequence support, nothing to reflect");
         dict.connectedConfiguration(connection(16));
         String sql = dict.getSequencesSQL(DBIdentifier.NULL, DBIdentifier.NULL);
         assertTrue(sql.contains("FROM sys.sequences WHERE schema_id = SCHEMA_ID()"), sql);
@@ -220,8 +222,7 @@ class TestSQLServerDictionary {
     void timestampPrecisionOfDatetimeColumn() {
         SQLServerDictionary dict = new SQLServerDictionary();
         Column col = new Column();
-        assertEquals(dict.datePrecision, dict.getTimestampPrecision(col),
-            "unknown precision: the dictionary default");
+        assertEquals(dict.datePrecision, dict.getTimestampPrecision(col), "unknown precision: the dictionary default");
         col.setPrecision(3);
         assertEquals(1_000_000, dict.getTimestampPrecision(col), "type unknown: three digits are milliseconds");
         col.setTypeIdentifier(DBIdentifier.newColumnDefinition("datetime2"));
@@ -273,31 +274,33 @@ class TestSQLServerDictionary {
      */
     private static Connection connection(final int majorVersion) {
         final DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestSQLServerDictionary.class.getClassLoader(), new Class<?>[] { DatabaseMetaData.class },
-            (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getDatabaseProductName":
-                        return "Microsoft SQL Server";
-                    case "getDatabaseProductVersion":
-                        return majorVersion + ".0.1000";
-                    case "getDatabaseMajorVersion":
-                        return majorVersion;
-                    case "getDriverName":
-                        return "Microsoft JDBC Driver 12.4 for SQL Server";
-                    case "getDriverMajorVersion":
-                        return 12;
-                    case "getURL":
-                        return "jdbc:sqlserver://localhost;selectMethod=cursor";
-                    case "getIdentifierQuoteString":
-                        return "\"";
-                    default:
-                        return defaultValue(method.getReturnType());
-                }
-            });
-        return (Connection) Proxy.newProxyInstance(TestSQLServerDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class },
-            (proxy, method, args) -> "getMetaData".equals(method.getName())
-                ? meta : defaultValue(method.getReturnType()));
+                TestSQLServerDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getDatabaseProductName":
+                            return "Microsoft SQL Server";
+                        case "getDatabaseProductVersion":
+                            return majorVersion + ".0.1000";
+                        case "getDatabaseMajorVersion":
+                            return majorVersion;
+                        case "getDriverName":
+                            return "Microsoft JDBC Driver 12.4 for SQL Server";
+                        case "getDriverMajorVersion":
+                            return 12;
+                        case "getURL":
+                            return "jdbc:sqlserver://localhost;selectMethod=cursor";
+                        case "getIdentifierQuoteString":
+                            return "\"";
+                        default:
+                            return defaultValue(method.getReturnType());
+                    }
+                });
+        return (Connection) Proxy.newProxyInstance(
+                TestSQLServerDictionary.class.getClassLoader(),
+                new Class<?>[] {Connection.class},
+                (proxy, method, args) ->
+                        "getMetaData".equals(method.getName()) ? meta : defaultValue(method.getReturnType()));
     }
 
     private static Object defaultValue(Class<?> type) {
@@ -325,10 +328,11 @@ class TestSQLServerDictionary {
     void storedProcedureIsCalledWithEscapeSyntax() throws Exception {
         DBDictionary dict = new SQLServerDictionary();
         dict.setConfiguration(new JDBCConfigurationImpl());
-        DatabaseMetaData meta = procedureMetaData("GetEmpFirstNameFromOut;1",
-            new Object[] {"@RETURN_VALUE", DatabaseMetaData.procedureColumnReturn, Types.INTEGER, "int"},
-            new Object[] {"@IN_PARAM", DatabaseMetaData.procedureColumnIn, Types.INTEGER, "int"},
-            new Object[] {"@OUT_PARAM", DatabaseMetaData.procedureColumnInOut, Types.VARCHAR, "varchar"});
+        DatabaseMetaData meta = procedureMetaData(
+                "GetEmpFirstNameFromOut;1",
+                new Object[] {"@RETURN_VALUE", DatabaseMetaData.procedureColumnReturn, Types.INTEGER, "int"},
+                new Object[] {"@IN_PARAM", DatabaseMetaData.procedureColumnIn, Types.INTEGER, "int"},
+                new Object[] {"@OUT_PARAM", DatabaseMetaData.procedureColumnInOut, Types.VARCHAR, "varchar"});
 
         StoredProcedure sp = dict.getStoredProcedure(meta, null, null, "GetEmpFirstNameFromOut");
         assertEquals("GetEmpFirstNameFromOut", sp.getName());
@@ -337,9 +341,13 @@ class TestSQLServerDictionary {
         assertEquals("OUT_PARAM", sp.getInOutColumns()[0].getIdentifier().getName());
         assertEquals("{call GetEmpFirstNameFromOut(?,?)}", dict.getStoredProcedureCallSQL(sp));
 
-        StoredProcedure noParams = dict.getStoredProcedure(procedureMetaData("DeleteAllEmp;1",
-            new Object[] {"@RETURN_VALUE", DatabaseMetaData.procedureColumnReturn, Types.INTEGER, "int"}),
-            null, null, "DeleteAllEmp");
+        StoredProcedure noParams = dict.getStoredProcedure(
+                procedureMetaData(
+                        "DeleteAllEmp;1",
+                        new Object[] {"@RETURN_VALUE", DatabaseMetaData.procedureColumnReturn, Types.INTEGER, "int"}),
+                null,
+                null,
+                "DeleteAllEmp");
         assertEquals("{call DeleteAllEmp}", dict.getStoredProcedureCallSQL(noParams));
     }
 
@@ -360,10 +368,14 @@ class TestSQLServerDictionary {
                         return null;
                     case "getString":
                         switch ((Integer) args[0]) {
-                            case 3: return procedure;
-                            case 4: return (String) columns[row][0];
-                            case 7: return (String) columns[row][3];
-                            default: return null;
+                            case 3:
+                                return procedure;
+                            case 4:
+                                return (String) columns[row][0];
+                            case 7:
+                                return (String) columns[row][3];
+                            default:
+                                return null;
                         }
                     case "getShort":
                         return (Integer) args[0] == 5 ? (short) (int) (Integer) columns[row][1] : (short) 0;
@@ -374,14 +386,16 @@ class TestSQLServerDictionary {
                 }
             }
         };
-        return (DatabaseMetaData) Proxy.newProxyInstance(TestSQLServerDictionary.class.getClassLoader(),
-            new Class<?>[] {DatabaseMetaData.class}, (proxy, method, args) -> {
-                if ("getProcedureColumns".equals(method.getName())) {
-                    return Proxy.newProxyInstance(TestSQLServerDictionary.class.getClassLoader(),
-                        new Class<?>[] {ResultSet.class}, rs);
-                }
-                throw new UnsupportedOperationException(method.getName());
-            });
+        return (DatabaseMetaData) Proxy.newProxyInstance(
+                TestSQLServerDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                (proxy, method, args) -> {
+                    if ("getProcedureColumns".equals(method.getName())) {
+                        return Proxy.newProxyInstance(
+                                TestSQLServerDictionary.class.getClassLoader(), new Class<?>[] {ResultSet.class}, rs);
+                    }
+                    throw new UnsupportedOperationException(method.getName());
+                });
     }
 
     /**
@@ -402,8 +416,8 @@ class TestSQLServerDictionary {
 
         DBDictionary generic = new DBDictionary();
         buf = new SQLBuffer(generic);
-        generic.mathFunction(buf, "POWER", typedValue(Integer.class, null, "t0.age"),
-            typedValue(Integer.class, -1, "?"));
+        generic.mathFunction(
+                buf, "POWER", typedValue(Integer.class, null, "t0.age"), typedValue(Integer.class, -1, "?"));
         assertEquals("POWER(t0.age, ?)", buf.getSQL());
     }
 
@@ -412,43 +426,43 @@ class TestSQLServerDictionary {
      * given, appending the given SQL.
      */
     private static FilterValue typedValue(Class<?> type, Object constant, String sql) {
-        return (FilterValue) Proxy.newProxyInstance(FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class},
-            (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getType":
-                        return type;
-                    case "isConstant":
-                        return constant != null;
-                    case "getValue":
-                        return constant;
-                    case "appendTo":
-                        if (args[0] instanceof SQLBuffer buf) {
-                            buf.append(sql);
-                        }
-                        return null;
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        return (FilterValue) Proxy.newProxyInstance(
+                FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getType":
+                            return type;
+                        case "isConstant":
+                            return constant != null;
+                        case "getValue":
+                            return constant;
+                        case "appendTo":
+                            if (args[0] instanceof SQLBuffer buf) {
+                                buf.append(sql);
+                            }
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
     }
 
     /**
      * A query value with the given constant value, appending the given SQL.
      */
     private static FilterValue value(Object constant, String sql) {
-        return (FilterValue) Proxy.newProxyInstance(FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class},
-            (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getValue":
-                        return constant;
-                    case "appendTo":
-                        if (args[0] instanceof SQLBuffer buf) {
-                            buf.append(sql);
-                        }
-                        return null;
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        return (FilterValue) Proxy.newProxyInstance(
+                FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getValue":
+                            return constant;
+                        case "appendTo":
+                            if (args[0] instanceof SQLBuffer buf) {
+                                buf.append(sql);
+                            }
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
     }
 }

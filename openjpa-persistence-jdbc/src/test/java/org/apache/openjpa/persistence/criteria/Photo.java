@@ -24,14 +24,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_PHT")
-
+@Table(name = "CR_PHT")
 public class Photo {
     @Id
     @GeneratedValue
     private int id;
 
-	private String label;
+    private String label;
 
     public int getId() {
         return id;

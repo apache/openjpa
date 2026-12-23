@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="INST_CACHE_ENT")
+@Table(name = "INST_CACHE_ENT")
 public class CacheableEntity {
 
     @Id

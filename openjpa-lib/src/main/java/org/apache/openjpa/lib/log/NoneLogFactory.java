@@ -68,44 +68,33 @@ public class NoneLogFactory implements LogFactory {
         }
 
         @Override
-        public final void trace(Object o) {
-        }
+        public final void trace(Object o) {}
 
         @Override
-        public final void trace(Object o, Throwable t) {
-        }
+        public final void trace(Object o, Throwable t) {}
 
         @Override
-        public final void info(Object o) {
-        }
+        public final void info(Object o) {}
 
         @Override
-        public final void info(Object o, Throwable t) {
-        }
+        public final void info(Object o, Throwable t) {}
 
         @Override
-        public final void warn(Object o) {
-        }
+        public final void warn(Object o) {}
 
         @Override
-        public final void warn(Object o, Throwable t) {
-        }
+        public final void warn(Object o, Throwable t) {}
 
         @Override
-        public final void error(Object o) {
-        }
+        public final void error(Object o) {}
 
         @Override
-        public final void error(Object o, Throwable t) {
-        }
+        public final void error(Object o, Throwable t) {}
 
         @Override
-        public final void fatal(Object o) {
-        }
+        public final void fatal(Object o) {}
 
         @Override
-        public final void fatal(Object o, Throwable t) {
-        }
+        public final void fatal(Object o, Throwable t) {}
     }
 }
-

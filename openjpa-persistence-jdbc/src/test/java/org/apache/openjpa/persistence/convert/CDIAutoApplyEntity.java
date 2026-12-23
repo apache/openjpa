@@ -51,8 +51,7 @@ public class CDIAutoApplyEntity {
     @Column(name = "ATTR_VALUE")
     private Map<String, String> attrs = new HashMap<>();
 
-    public CDIAutoApplyEntity() {
-    }
+    public CDIAutoApplyEntity() {}
 
     public CDIAutoApplyEntity(int id, String name) {
         this.id = id;

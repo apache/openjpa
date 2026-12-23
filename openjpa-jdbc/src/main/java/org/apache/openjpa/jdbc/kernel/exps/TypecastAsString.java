@@ -67,12 +67,11 @@ public class TypecastAsString extends AbstractVal {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState valueState =  _val.initialize(sel, ctx, 0);
+        ExpState valueState = _val.initialize(sel, ctx, 0);
         return new TypecastAsStringExpState(valueState.joins, valueState);
     }
 
@@ -133,8 +132,7 @@ public class TypecastAsString extends AbstractVal {
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         DBDictionary dict = ctx.store.getDBDictionary();
         String func = dict.castFunction;
 

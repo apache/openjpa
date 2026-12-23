@@ -39,7 +39,9 @@ public class EntityWithIndexColumnNames {
     private Long pk;
 
     @Column(name = "COL_A")
-    @Index(name = "idx_col_a_b", columnNames = {"COL_A", "COL_B"})
+    @Index(
+            name = "idx_col_a_b",
+            columnNames = {"COL_A", "COL_B"})
     private String colA;
 
     @Column(name = "COL_B")

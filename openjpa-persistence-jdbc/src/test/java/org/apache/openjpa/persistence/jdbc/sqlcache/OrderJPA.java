@@ -32,32 +32,39 @@ import jakarta.persistence.Id;
 public class OrderJPA {
     @Id
     long OrderId;
+
     int CustomerId;
     int DistrictId;
     int WarehouseId;
 
-
     public long getOrderId() {
         return OrderId;
     }
+
     public void setOrderId(long orderId) {
         OrderId = orderId;
     }
+
     public int getCustomerId() {
         return CustomerId;
     }
+
     public void setCustomerId(int customerId) {
         CustomerId = customerId;
     }
+
     public int getDistrictId() {
         return DistrictId;
     }
+
     public void setDistrictId(int districtId) {
         DistrictId = districtId;
     }
+
     public int getWarehouseId() {
         return WarehouseId;
     }
+
     public void setWarehouseId(int warehouseId) {
         WarehouseId = warehouseId;
     }

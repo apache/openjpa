@@ -43,31 +43,23 @@ public class WarehouseEntity {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "street",
-                column = @Column(name = "SHIP_STREET")),
-        @AttributeOverride(name = "city",
-                column = @Column(name = "SHIP_CITY")),
-        @AttributeOverride(name = "zip",
-                column = @Column(name = "SHIP_ZIP"))
+        @AttributeOverride(name = "street", column = @Column(name = "SHIP_STREET")),
+        @AttributeOverride(name = "city", column = @Column(name = "SHIP_CITY")),
+        @AttributeOverride(name = "zip", column = @Column(name = "SHIP_ZIP"))
     })
     private AddressRecord shippingAddress;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "street",
-                column = @Column(name = "BILL_STREET")),
-        @AttributeOverride(name = "city",
-                column = @Column(name = "BILL_CITY")),
-        @AttributeOverride(name = "zip",
-                column = @Column(name = "BILL_ZIP"))
+        @AttributeOverride(name = "street", column = @Column(name = "BILL_STREET")),
+        @AttributeOverride(name = "city", column = @Column(name = "BILL_CITY")),
+        @AttributeOverride(name = "zip", column = @Column(name = "BILL_ZIP"))
     })
     private AddressRecord billingAddress;
 
-    public WarehouseEntity() {
-    }
+    public WarehouseEntity() {}
 
-    public WarehouseEntity(String name, AddressRecord shippingAddress,
-                           AddressRecord billingAddress) {
+    public WarehouseEntity(String name, AddressRecord shippingAddress, AddressRecord billingAddress) {
         this.name = name;
         this.shippingAddress = shippingAddress;
         this.billingAddress = billingAddress;

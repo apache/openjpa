@@ -51,8 +51,7 @@ public class UnenhancedMKEDept4 implements java.io.Serializable {
     @Transient
     private Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> lastNameEmployees;
 
-    public UnenhancedMKEDept4() {
-    }
+    public UnenhancedMKEDept4() {}
 
     public UnenhancedMKEDept4(int id, String name) {
         this.id = id;
@@ -78,23 +77,17 @@ public class UnenhancedMKEDept4 implements java.io.Serializable {
     }
 
     @ElementCollection(targetClass = UnenhancedMKEmbedEmp.class)
-    @CollectionTable(name = "UMKE_EMP_COL4",
-        joinColumns = @JoinColumn(name = "FK_DEPT5"))
+    @CollectionTable(name = "UMKE_EMP_COL4", joinColumns = @JoinColumn(name = "FK_DEPT5"))
     @AttributeOverrides({
-        @AttributeOverride(name = "employeeId",
-            column = @Column(name = "ID")),
-        @AttributeOverride(name = "employeeName",
-            column = @Column(name = "LASTNAME"))
+        @AttributeOverride(name = "employeeId", column = @Column(name = "ID")),
+        @AttributeOverride(name = "employeeName", column = @Column(name = "LASTNAME"))
     })
     @MapKeyEnumerated(EnumType.STRING)
-    public Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp>
-            getLastNameEmployees() {
+    public Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> getLastNameEmployees() {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp>
-                lastNameEmployees) {
+    public void setLastNameEmployees(Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

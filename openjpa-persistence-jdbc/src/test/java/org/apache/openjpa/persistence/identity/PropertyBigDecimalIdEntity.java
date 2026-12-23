@@ -38,8 +38,7 @@ public class PropertyBigDecimalIdEntity implements java.io.Serializable {
     protected BigDecimal id;
     private BigDecimal bigDecimal;
 
-    public PropertyBigDecimalIdEntity() {
-    }
+    public PropertyBigDecimalIdEntity() {}
 
     public PropertyBigDecimalIdEntity(BigDecimal id, BigDecimal bigDecimal) {
         this.id = id;

@@ -38,17 +38,16 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectA;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectAChild1;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectB;
-import org.apache.openjpa.persistence.datacache.common.apps.
-        CacheObjectWithExternalizedFields;
+import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectWithExternalizedFields;
 import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestJPQL2ResultsAndResultClasses.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestJPQL2ResultsAndResultClasses.class.getCanonicalName());
 
     public TestJPQL2ResultsAndResultClasses() {
         super("datacachecactusapp");
@@ -65,41 +64,39 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         propsMap.put("openjpa.DataCache", "true");
         propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
         propsMap.put("openjpa.BrokerImpl", CacheTestBroker.class.getName());
-        EntityManagerFactory emf =
-            getEmf(propsMap);
+        EntityManagerFactory emf = getEmf(propsMap);
         _factory = JPAFacadeHelper.toBrokerFactory(emf);
         Broker broker = _factory.newBroker();
         try {
             broker.begin();
         } catch (Exception e) {
-            logger.fine( "Exception in TestJPQL2ResultsAndResultClasses setup : \n" +
-                    getStackTrace(e));
+            logger.fine("Exception in TestJPQL2ResultsAndResultClasses setup : \n" + getStackTrace(e));
         }
 
         int j = 0;
         for (int i = 0; i < 10; i++) {
             // make some common names so that GROUP BY is useful.
-            if (i % 2 == 0)
+            if (i % 2 == 0) {
                 j++;
+            }
             CacheObjectA o;
-            broker.persist(o = new CacheObjectAChild1("", "results-" + j, i),
-                null);
+            broker.persist(o = new CacheObjectAChild1("", "results-" + j, i), null);
 
             o.setDate(new Date());
-            o.setDateArray(new Date[]{ new Date(10), new Date(20) });
+            o.setDateArray(new Date[] {new Date(10), new Date(20)});
 
-            if (i < 5)
+            if (i < 5) {
                 o.setRelatedB(new CacheObjectB());
+            }
         }
 
-        //Seetha Oct 30,2006
-        //deleteAll closes the TX.  So use the local
-        //deleteAll fn.
-        //deleteAll(CacheObjectWithExternalizedFields.class,());
-        //deleteAll(broker,CacheObjectWithExternalizedFields.class,true);
+        // Seetha Oct 30,2006
+        // deleteAll closes the TX.  So use the local
+        // deleteAll fn.
+        // deleteAll(CacheObjectWithExternalizedFields.class,());
+        // deleteAll(broker,CacheObjectWithExternalizedFields.class,true);
 
-        CacheObjectWithExternalizedFields o =
-            new CacheObjectWithExternalizedFields();
+        CacheObjectWithExternalizedFields o = new CacheObjectWithExternalizedFields();
         broker.persist(o, null);
         o.setCls(Broker.class);
 
@@ -110,8 +107,7 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         _factory.close();
         _factory = null;
         super.tearDown();
@@ -120,9 +116,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void aggregateResultIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select max(a.age) FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select max(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
 
         Object o = q.execute();
         assertEquals(Long.class, o.getClass());
@@ -135,9 +130,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void aggregateNonUniqueResultIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select max(a.age) FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select max(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setUnique(false);
         List res = (List) q.execute();
         assertEquals(1, res.size());
@@ -154,8 +148,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void projectionResultIsCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.age FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.age FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
@@ -169,9 +163,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     void projectionOfThisIsCached() {
         // ##### need to test single projection
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
-        //CacheObjectAChild1.class, "select this");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
+        // CacheObjectAChild1.class, "select this");
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
@@ -185,9 +179,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void projectionResultWithThisIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.name,a FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.name,a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
@@ -203,9 +196,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void nullProjectionValues() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.locale FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.locale FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
@@ -217,10 +209,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void nullAndNotNullProjectionValues() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker
-                .newQuery(JPQLParser.LANG_JPQL, "select a.name,a.locale FROM " +
-                    CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.name,a.locale FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -240,10 +230,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void multipleAggregateResultIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL,
-                "select max(a.age), avg(a.age), count(a.age) FROM " +
-                    CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select max(a.age), avg(a.age), count(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
 
         Object o = q.execute();
         assertEquals(Object[].class, o.getClass());
@@ -263,10 +252,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         // Postgres bug
         Broker broker = _factory.newBroker();
         // group avoids postgres bug
-        Query q = broker
-            .newQuery(JPQLParser.LANG_JPQL, "select a.age, avg(a.age) FROM " +
-                CacheObjectAChild1.class.getSimpleName() +
-                " a  group by a.age");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.age, avg(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a  group by a.age");
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
         CacheTestHelper.assertInCache(this, q, Boolean.TRUE);
@@ -277,10 +265,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         // Postgres bug
         Broker broker = _factory.newBroker();
         // group avoids postgres bug
-        Query q = broker
-            .newQuery(JPQLParser.LANG_JPQL, "select a.name, avg(a.age) FROM " +
-                CacheObjectAChild1.class.getSimpleName() +
-                " a  group by a.name");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.name, avg(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a  group by a.name");
 
         List l = (List) q.execute();
         CacheTestHelper.iterate(l);
@@ -296,7 +283,7 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         assertEquals(String.class, ((Object[]) l.get(0))[0].getClass());
     }
 
-    //FIXME Seetha Dec 19,2006
+    // FIXME Seetha Dec 19,2006
     /*@Test void math() {
         Broker broker = _factory.newBroker();
         Query q =
@@ -310,8 +297,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void resultClassIsCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
         q.setResultType(Object.class);
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -321,10 +308,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void groupingIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select max(a.age) FROM " +
-                CacheObjectAChild1.class.getSimpleName() +
-                " a  group by a.name");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select max(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a  group by a.name");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -338,11 +324,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void aggregateProjectionGroupingIsCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL,
-                "select a.name, max(a.age) FROM " +
-                    CacheObjectAChild1.class.getSimpleName() +
-                    " a  group by a.name");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.name, max(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a  group by a.name");
 
         Collection c = (Collection) q.execute();
         CacheTestHelper.iterate(c);
@@ -358,10 +342,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void uniqueResultsAreCachedAndConsistent() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " +
-                CacheObjectAChild1.class.getSimpleName() +
-                " a  where a.age =1");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a FROM " + CacheObjectAChild1.class.getSimpleName() + " a  where a.age =1");
 
         q.setUnique(true);
         CacheObjectAChild1 a = (CacheObjectAChild1) q.execute();
@@ -374,8 +357,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void mutableProjectionFieldsAreCopied() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.date FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a  where a.age=1");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.date FROM " + CacheObjectAChild1.class.getSimpleName() + " a  where a.age=1");
 
         q.setUnique(true);
         Date d0 = (Date) q.execute(); // get it in cache
@@ -389,9 +373,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void arrayProjectionFieldsAreNotCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.dateArray FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.dateArray FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
 
         try {
             q.execute();
@@ -403,9 +386,8 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void collectionProjectionFieldsAreNotCached() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.stringColl FROM " +
-                CacheObjectAChild1.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.stringColl FROM " + CacheObjectAChild1.class.getSimpleName() + " a");
 
         try {
             q.execute();
@@ -417,8 +399,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void externalizedSingleValueFieldIsNotCached() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a.cls FROM " +
-            CacheObjectWithExternalizedFields.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.cls FROM " + CacheObjectWithExternalizedFields.class.getSimpleName() + " a");
 
         q.setUnique(true);
         Object o = q.execute(); // get it in cache
@@ -429,11 +412,9 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
     @Test
     void mutatedQueryReturnsNewResults() {
         Broker broker = _factory.newBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL,
-                "select a.name, max(a.age) FROM " +
-                    CacheObjectAChild1.class.getSimpleName() +
-                    " a group by a.name");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a.name, max(a.age) FROM " + CacheObjectAChild1.class.getSimpleName() + " a group by a.name");
 
         List l = (List) q.execute();
         CacheTestHelper.iterate(l);
@@ -446,8 +427,7 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         assertEquals(Long.class, result[1].getClass());
 
         // now, mutate the query and see what happens
-        q.setQuery("select max(a.age),a.name FROM " +
-            CacheObjectAChild1.class.getSimpleName() + " a group by a.name");
+        q.setQuery("select max(a.age),a.name FROM " + CacheObjectAChild1.class.getSimpleName() + " a group by a.name");
         CacheTestHelper.assertInCache(this, q, Boolean.FALSE);
         l = (List) q.execute();
         result = (Object[]) l.get(0);
@@ -464,34 +444,26 @@ public class TestJPQL2ResultsAndResultClasses extends AbstractTestCase {
         assertEquals(String.class, result[1].getClass());
     }
 
-    public void XXXtestExternalizedContainerFieldIsExternalized() {
-    }
+    public void XXXtestExternalizedContainerFieldIsExternalized() {}
 
-    public void XXXtestSerializedSingleValueFieldIsSerialized() {
-    }
+    public void XXXtestSerializedSingleValueFieldIsSerialized() {}
 
-    public void XXXtestSerializedContainerFieldIsSerialized() {
-    }
+    public void XXXtestSerializedContainerFieldIsSerialized() {}
 
-    public void XXXtestCustomMappedSingleValueFieldIsHandled() {
-    }
+    public void XXXtestCustomMappedSingleValueFieldIsHandled() {}
 
-    public void XXXtestCustomMappedContainerFieldIsHandled() {
-    }
+    public void XXXtestCustomMappedContainerFieldIsHandled() {}
 
-    private static int deleteAll(Broker broker, Class clazz,
-        boolean subclasses) {
+    private static int deleteAll(Broker broker, Class clazz, boolean subclasses) {
         final boolean useDeleteByQuery = false;
 
         if (useDeleteByQuery) {
             org.apache.openjpa.kernel.Query query =
-                broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " +
-                    clazz.getSimpleName() + " a");
+                    broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + clazz.getSimpleName() + " a");
             query.setCandidateType(clazz, subclasses);
             return (int) query.deleteAll();
         } else {
-            org.apache.openjpa.kernel.Extent extent =
-                broker.newExtent(clazz, subclasses);
+            org.apache.openjpa.kernel.Extent extent = broker.newExtent(clazz, subclasses);
             List list = extent.list();
             int size = list.size();
             broker.deleteAll(list, null);

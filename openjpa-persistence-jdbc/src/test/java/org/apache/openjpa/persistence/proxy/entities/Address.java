@@ -24,69 +24,80 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ADDRESS_ANNUITY")
+@Table(name = "ADDRESS_ANNUITY")
 @Embeddable
 public class Address implements IAddress {
-	private static final long serialVersionUID = -2017682230659955349L;
-	private String line1;
-	private String line2;
-	private String city;
-	private String state;
-	private String zipCode;
-	private String country;
+    private static final long serialVersionUID = -2017682230659955349L;
+    private String line1;
+    private String line2;
+    private String city;
+    private String state;
+    private String zipCode;
+    private String country;
 
-	@Override
-    @Column(name="CITY")
-	public String getCity() {
-		return city;
-	}
-	@Override
+    @Override
+    @Column(name = "CITY")
+    public String getCity() {
+        return city;
+    }
+
+    @Override
     public void setCity(String city) {
-		this.city = city;
-	}
-	@Override
-    @Column(name="COUNTRY")
-	public String getCountry() {
-		return country;
-	}
-	@Override
+        this.city = city;
+    }
+
+    @Override
+    @Column(name = "COUNTRY")
+    public String getCountry() {
+        return country;
+    }
+
+    @Override
     public void setCountry(String country) {
-		this.country = country;
-	}
-	@Override
-    @Column(name="LINE1")
-	public String getLine1() {
-		return line1;
-	}
-	@Override
+        this.country = country;
+    }
+
+    @Override
+    @Column(name = "LINE1")
+    public String getLine1() {
+        return line1;
+    }
+
+    @Override
     public void setLine1(String line1) {
-		this.line1 = line1;
-	}
-	@Override
-    @Column(name="LINE2")
-	public String getLine2() {
-		return line2;
-	}
-	@Override
+        this.line1 = line1;
+    }
+
+    @Override
+    @Column(name = "LINE2")
+    public String getLine2() {
+        return line2;
+    }
+
+    @Override
     public void setLine2(String line2) {
-		this.line2 = line2;
-	}
-	@Override
-    @Column(name="STATE")
-	public String getState() {
-		return state;
-	}
-	@Override
+        this.line2 = line2;
+    }
+
+    @Override
+    @Column(name = "STATE")
+    public String getState() {
+        return state;
+    }
+
+    @Override
     public void setState(String state) {
-		this.state = state;
-	}
-	@Override
-    @Column(name="ZIP_CODE")
-	public String getZipCode() {
-		return zipCode;
-	}
-	@Override
+        this.state = state;
+    }
+
+    @Override
+    @Column(name = "ZIP_CODE")
+    public String getZipCode() {
+        return zipCode;
+    }
+
+    @Override
     public void setZipCode(String zipCode) {
-		this.zipCode = zipCode;
-	}
+        this.zipCode = zipCode;
+    }
 }

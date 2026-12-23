@@ -123,8 +123,7 @@ class TestOneOneNulls extends SingleEMFTestCase {
     @Test
     void queryOneToOneNullChild() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o "
-            + "ORDER BY o.name ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiParent o " + "ORDER BY o.name ASC");
         q.getFetchPlan().addField(BidiParent.class, "oneToOneChild");
         q.getFetchPlan().addField(BidiChild.class, "oneToOneParent");
         List<BidiParent> res = (List<BidiParent>) q.getResultList();
@@ -139,8 +138,7 @@ class TestOneOneNulls extends SingleEMFTestCase {
     @Test
     void queryOneToOneNullParent() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiChild o "
-            + "ORDER BY o.name ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM BidiChild o " + "ORDER BY o.name ASC");
         q.getFetchPlan().addField(BidiParent.class, "oneToOneChild");
         q.getFetchPlan().addField(BidiChild.class, "oneToOneParent");
         List<BidiChild> res = (List<BidiChild>) q.getResultList();

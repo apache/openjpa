@@ -32,14 +32,14 @@ import jakarta.persistence.OneToMany;
 public class BulkDeleteSub extends BulkDeleteBase {
 
     @ElementCollection
-    @CollectionTable(name = "BULK_SUB_TAGS",
-        joinColumns = @JoinColumn(name = "SUB_ID"))
+    @CollectionTable(name = "BULK_SUB_TAGS", joinColumns = @JoinColumn(name = "SUB_ID"))
     private Set<String> tags = new HashSet<>();
 
     @OneToMany
-    @JoinTable(name = "SUBLINK",
-        joinColumns = @JoinColumn(name = "SUB_ID"),
-        inverseJoinColumns = @JoinColumn(name = "LNK_ITEM_ID"))
+    @JoinTable(
+            name = "SUBLINK",
+            joinColumns = @JoinColumn(name = "SUB_ID"),
+            inverseJoinColumns = @JoinColumn(name = "LNK_ITEM_ID"))
     private Set<BulkDeleteItem> items = new HashSet<>();
 
     public Set<String> getTags() {

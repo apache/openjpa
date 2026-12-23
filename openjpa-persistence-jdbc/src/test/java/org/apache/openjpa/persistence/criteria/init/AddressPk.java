@@ -25,9 +25,9 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class AddressPk implements Serializable {
-	private static final long serialVersionUID = -1108496204649786405L;
+    private static final long serialVersionUID = -1108496204649786405L;
 
-	@Column(name = "ADDRESS_NAME", nullable = false, updatable = false)
+    @Column(name = "ADDRESS_NAME", nullable = false, updatable = false)
     private String addressName;
 
     @Column(name = "USERID", nullable = false, updatable = false)
@@ -38,42 +38,47 @@ public class AddressPk implements Serializable {
         this.userId = userId;
     }
 
-    public AddressPk() {
+    public AddressPk() {}
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((addressName == null) ? 0 : addressName.hashCode());
+        result = prime * result + ((userId == null) ? 0 : userId.hashCode());
+        return result;
     }
 
     @Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result
-				+ ((addressName == null) ? 0 : addressName.hashCode());
-		result = prime * result + ((userId == null) ? 0 : userId.hashCode());
-		return result;
-	}
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        AddressPk other = (AddressPk) obj;
+        if (addressName == null) {
+            if (other.addressName != null) {
+                return false;
+            }
+        } else if (!addressName.equals(other.addressName)) {
+            return false;
+        }
+        if (userId == null) {
+            if (other.userId != null) {
+                return false;
+            }
+        } else if (!userId.equals(other.userId)) {
+            return false;
+        }
+        return true;
+    }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		AddressPk other = (AddressPk) obj;
-		if (addressName == null) {
-			if (other.addressName != null)
-				return false;
-		} else if (!addressName.equals(other.addressName))
-			return false;
-		if (userId == null) {
-			if (other.userId != null)
-				return false;
-		} else if (!userId.equals(other.userId))
-			return false;
-		return true;
-	}
-
-	public String getAddressName() {
+    public String getAddressName() {
         return addressName;
     }
 }

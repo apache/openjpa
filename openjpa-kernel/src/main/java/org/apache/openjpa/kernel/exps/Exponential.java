@@ -22,10 +22,8 @@ package org.apache.openjpa.kernel.exps;
  * Exponential value.
  *
  */
-class Exponential
-    extends UnaryMathVal {
+class Exponential extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

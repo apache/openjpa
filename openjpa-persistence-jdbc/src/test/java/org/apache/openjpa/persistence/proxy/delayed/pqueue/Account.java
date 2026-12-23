@@ -31,11 +31,10 @@ import org.apache.openjpa.persistence.proxy.delayed.IAccount;
 import org.apache.openjpa.persistence.proxy.delayed.IUserIdentity;
 
 @Entity
-@Table(name="DC_ACCOUNT")
+@Table(name = "DC_ACCOUNT")
 public class Account implements IAccount, Comparable<Account> {
 
-    public Account() {
-    }
+    public Account() {}
 
     public Account(String name, IUserIdentity uid) {
         setName(name);
@@ -44,11 +43,11 @@ public class Account implements IAccount, Comparable<Account> {
 
     @Id
     @GeneratedValue
-    @Column(name="ACCT_ID")
+    @Column(name = "ACCT_ID")
     private int id;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="UID_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "UID_ID")
     private UserIdentity userIdent;
 
     private String name;
@@ -75,7 +74,7 @@ public class Account implements IAccount, Comparable<Account> {
 
     @Override
     public void setUserIdent(IUserIdentity userIdent) {
-        this.userIdent = (UserIdentity)userIdent;
+        this.userIdent = (UserIdentity) userIdent;
     }
 
     @Override
@@ -87,5 +86,4 @@ public class Account implements IAccount, Comparable<Account> {
     public int compareTo(Account o) {
         return Integer.valueOf(getId()).compareTo(o.getId());
     }
-
 }

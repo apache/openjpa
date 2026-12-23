@@ -34,4 +34,3 @@ public class Place {
         this.location = location;
     }
 }
-

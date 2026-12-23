@@ -18,8 +18,8 @@
  */
 package openbook.tools.converter;
 
-
 import org.antlr.runtime.Token;
+
 /**
  * A default implementation of {@linkplain TokenRenderer} that simply prints the token.
  *
@@ -29,7 +29,7 @@ import org.antlr.runtime.Token;
 public class PlainTokenRenderer implements TokenRenderer {
     private static final String EMPTY = "";
     private boolean showLineNumber = true;
-    private String lineNumberFormat  = "%04d";
+    private String lineNumberFormat = "%04d";
 
     @Override
     public String endLine(int line) {

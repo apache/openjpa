@@ -42,8 +42,9 @@ class TestCalendarField extends SingleEMTestCase {
     void calendarField() throws Exception {
         TimeZone tz = TimeZone.getTimeZone("Europe/Budapest");
 
-        for (TemporalFieldTypes t : find(TemporalFieldTypes.class))
+        for (TemporalFieldTypes t : find(TemporalFieldTypes.class)) {
             remove(t);
+        }
 
         TemporalFieldTypes tft;
 
@@ -59,24 +60,24 @@ class TestCalendarField extends SingleEMTestCase {
         assertEquals(tz, tft.getCalendarTimeZoneField().getTimeZone());
     }
 
-
     @Test
     void calendarQuery() throws Exception {
         persist(new TemporalFieldTypes());
         persist(new TemporalFieldTypes());
         persist(new TemporalFieldTypes());
         em.clear();
-        Calendar cal =
-            em.createQuery("SELECT t.calendarTimeZoneField FROM TemporalFieldTypes t WHERE 1=1", Calendar.class)
-                .setMaxResults(1).getSingleResult();
+        Calendar cal = em.createQuery(
+                        "SELECT t.calendarTimeZoneField FROM TemporalFieldTypes t WHERE 1=1", Calendar.class)
+                .setMaxResults(1)
+                .getSingleResult();
         assertFalse(cal instanceof ProxyCalendar);
 
-        List<Calendar> cals =
-            em.createQuery("SELECT t.calendarTimeZoneField FROM TemporalFieldTypes t WHERE 1=1", Calendar.class)
-                .setMaxResults(3).getResultList();
+        List<Calendar> cals = em.createQuery(
+                        "SELECT t.calendarTimeZoneField FROM TemporalFieldTypes t WHERE 1=1", Calendar.class)
+                .setMaxResults(3)
+                .getResultList();
         for (Calendar c : cals) {
             assertFalse(c instanceof ProxyCalendar);
         }
     }
-
 }

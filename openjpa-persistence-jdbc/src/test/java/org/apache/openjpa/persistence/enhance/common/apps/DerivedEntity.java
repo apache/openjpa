@@ -27,8 +27,7 @@ import jakarta.persistence.OneToOne;
  * @see TestPCSubclasser
  */
 @Entity
-public class DerivedEntity
-    extends BaseEntity {
+public class DerivedEntity extends BaseEntity {
 
     private int _i;
     private BasicSubclassInstance _basic;
@@ -49,8 +48,8 @@ public class DerivedEntity
     public void setOneToOne(BasicSubclassInstance basic) {
         // ##### this should be throwing an exception, but clashes with
         // delete behavior.
-        //#####if (basic == null)
-        //#####throw new NullPointerException ();
+        // #####if (basic == null)
+        // #####throw new NullPointerException ();
         _basic = basic;
     }
 }

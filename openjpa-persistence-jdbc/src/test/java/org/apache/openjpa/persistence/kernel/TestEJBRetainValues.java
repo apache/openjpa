@@ -73,8 +73,8 @@ public class TestEJBRetainValues extends AbstractTestCase {
 
         //	do some searching in the first PM
         List l2 = buildSelectQuery(pm, "x");
-        //should be zero if retainvalue is set to true but that is kodo
-        //specific.
+        // should be zero if retainvalue is set to true but that is kodo
+        // specific.
         assertEquals(0, l2.size());
 
         List l3 = buildSelectQuery(pm, "y");
@@ -87,9 +87,8 @@ public class TestEJBRetainValues extends AbstractTestCase {
     }
 
     public static List buildSelectQuery(EntityManager em, String param) {
-        return em.createQuery(
-            "SELECT c FROM RuntimeTest1 c where c.stringField = :username")
-            .setParameter("username", param)
-            .getResultList();
-	}
+        return em.createQuery("SELECT c FROM RuntimeTest1 c where c.stringField = :username")
+                .setParameter("username", param)
+                .getResultList();
+    }
 }

@@ -29,10 +29,10 @@ import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
-import java.lang.reflect.Modifier;
 import java.security.PrivilegedActionException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -75,15 +75,12 @@ import org.apache.openjpa.util.StoreException;
 import org.apache.openjpa.util.UnsupportedException;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Metadata for a managed class field.
  *
  * @author Abe White
  */
-public class FieldMetaData
-    extends Extensions
-    implements ValueMetaData, MetaDataContext, MetaDataModes, Commentable {
+public class FieldMetaData extends Extensions implements ValueMetaData, MetaDataContext, MetaDataModes, Commentable {
 
     private static final long serialVersionUID = -566180883009883198L;
 
@@ -130,8 +127,7 @@ public class FieldMetaData
     public static final int MANY_TO_ONE = 3;
     public static final int MANY_TO_MANY = 4;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FieldMetaData.class);
+    private static final Localizer _loc = Localizer.forPackage(FieldMetaData.class);
 
     // prefixes addressing a map's key resp. value in the attributeName of
     // an embedded converter override
@@ -145,6 +141,7 @@ public class FieldMetaData
     private static final int DFG_EXPLICIT = 4;
 
     private static final Method DEFAULT_METHOD;
+
     static {
         try {
             DEFAULT_METHOD = Object.class.getMethod("wait", (Class[]) null);
@@ -191,7 +188,7 @@ public class FieldMetaData
     private int _dfg = 0;
     private Set<String> _fgSet = null;
     private String[] _fgs = null;
-    private String   _lfg = null;
+    private String _lfg = null;
     private Boolean _lrs = null;
     private Boolean _stream = null;
     private String _extName = null;
@@ -295,10 +292,12 @@ public class FieldMetaData
      * member represents a field or getter method.
      */
     public void backingMember(Member member) {
-        if (member == null)
+        if (member == null) {
             return;
-        if (Modifier.isTransient(member.getModifiers()))
+        }
+        if (Modifier.isTransient(member.getModifiers())) {
             _transient = true;
+        }
 
         _backingMember = new MemberProvider(member);
 
@@ -316,16 +315,15 @@ public class FieldMetaData
         }
 
         setDeclaredType(type);
-        if (Collection.class.isAssignableFrom(type)
-            && _elem.getDeclaredType() == Object.class
-            && types.length == 1) {
+        if (Collection.class.isAssignableFrom(type) && _elem.getDeclaredType() == Object.class && types.length == 1) {
             _elem.setDeclaredType(types[0]);
-        } else if (Map.class.isAssignableFrom(type)
-            && types.length == 2) {
-            if (_key.getDeclaredType() == Object.class)
+        } else if (Map.class.isAssignableFrom(type) && types.length == 2) {
+            if (_key.getDeclaredType() == Object.class) {
                 _key.setDeclaredType(types[0]);
-            if (_elem.getDeclaredType() == Object.class)
+            }
+            if (_elem.getDeclaredType() == Object.class) {
                 _elem.setDeclaredType(types[1]);
+            }
         }
     }
 
@@ -372,11 +370,12 @@ public class FieldMetaData
      * The declaring class.
      */
     public ClassMetaData getDeclaringMetaData() {
-        if (_dec == null)
+        if (_dec == null) {
             return _owner;
-        if (_decMeta == null)
-            _decMeta = getRepository().getMetaData(_dec,
-                _owner.getEnvClassLoader(), true);
+        }
+        if (_decMeta == null) {
+            _decMeta = getRepository().getMetaData(_dec, _owner.getEnvClassLoader(), true);
+        }
         return _decMeta;
     }
 
@@ -401,14 +400,16 @@ public class FieldMetaData
      * embedding owner's name (if any).
      */
     public String getFullName(boolean embedOwner) {
-        if (_fullName == null)
+        if (_fullName == null) {
             _fullName = getDeclaringType().getName() + "." + _name;
+        }
         if (embedOwner && _embedFullName == null) {
-            if (_owner.getEmbeddingMetaData() == null)
+            if (_owner.getEmbeddingMetaData() == null) {
                 _embedFullName = _fullName;
-            else
-                _embedFullName = _owner.getEmbeddingMetaData().
-                    getFieldMetaData().getFullName(true) + "." + _fullName;
+            } else {
+                _embedFullName =
+                        _owner.getEmbeddingMetaData().getFieldMetaData().getFullName(true) + "." + _fullName;
+            }
         }
         return (embedOwner) ? _embedFullName : _fullName;
     }
@@ -417,7 +418,7 @@ public class FieldMetaData
      * The field name, qualified by the defining class.
      */
     public String getRealName() {
-    	// Added to support OPENJPA-704
+        // Added to support OPENJPA-704
         return getDefiningMetaData().getDescribedType().getName() + "." + _name;
     }
 
@@ -584,8 +585,9 @@ public class FieldMetaData
      * Defaults to {@link #MANAGE_PERSISTENT}.
      */
     public void setManagement(int manage) {
-        if ((_manage == MANAGE_NONE) != (manage == MANAGE_NONE))
+        if ((_manage == MANAGE_NONE) != (manage == MANAGE_NONE)) {
             _owner.clearFieldCache();
+        }
         _manage = manage;
     }
 
@@ -609,15 +611,16 @@ public class FieldMetaData
      */
     public int getObjectIdFieldTypeCode() {
         ClassMetaData relmeta = getDeclaredTypeMetaData();
-        if (relmeta == null)
+        if (relmeta == null) {
             return getDeclaredTypeCode();
+        }
         if (relmeta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
-            boolean unwrap = getRepository().getMetaDataFactory().getDefaults().
-                isDataStoreObjectIdFieldUnwrapped();
+            boolean unwrap = getRepository().getMetaDataFactory().getDefaults().isDataStoreObjectIdFieldUnwrapped();
             return (unwrap) ? JavaTypes.LONG : JavaTypes.OBJECT;
         }
-        if (relmeta.isOpenJPAIdentity())
+        if (relmeta.isOpenJPAIdentity()) {
             return relmeta.getPrimaryKeyFields()[0].getObjectIdFieldTypeCode();
+        }
         return JavaTypes.OBJECT;
     }
 
@@ -627,19 +630,19 @@ public class FieldMetaData
      */
     public Class<?> getObjectIdFieldType() {
         ClassMetaData relmeta = getDeclaredTypeMetaData();
-        if (relmeta == null || getValue().isEmbedded())
+        if (relmeta == null || getValue().isEmbedded()) {
             return getDeclaredType();
+        }
         switch (relmeta.getIdentityType()) {
             case ClassMetaData.ID_DATASTORE:
-                boolean unwrap = getRepository().getMetaDataFactory().
-                    getDefaults().isDataStoreObjectIdFieldUnwrapped();
+                boolean unwrap =
+                        getRepository().getMetaDataFactory().getDefaults().isDataStoreObjectIdFieldUnwrapped();
                 return (unwrap) ? long.class : Object.class;
             case ClassMetaData.ID_APPLICATION:
-                if (relmeta.isOpenJPAIdentity())
-                    return relmeta.getPrimaryKeyFields()[0].
-                        getObjectIdFieldType();
-                return (relmeta.getObjectIdType() == null) ? Object.class
-                    : relmeta.getObjectIdType();
+                if (relmeta.isOpenJPAIdentity()) {
+                    return relmeta.getPrimaryKeyFields()[0].getObjectIdFieldType();
+                }
+                return (relmeta.getObjectIdType() == null) ? Object.class : relmeta.getObjectIdType();
             default:
                 return Object.class;
         }
@@ -664,31 +667,34 @@ public class FieldMetaData
      */
     public boolean isInDefaultFetchGroup() {
         if (_dfg == 0) {
-            if (_manage != MANAGE_PERSISTENT || isPrimaryKey() || isVersion())
+            if (_manage != MANAGE_PERSISTENT || isPrimaryKey() || isVersion()) {
                 _dfg = DFG_FALSE;
-            else {
+            } else {
                 // field left as default; dfg setting depends on type
                 switch (getTypeCode()) {
                     case JavaTypes.OBJECT:
-                        if (isSerializable() || isEnum())
+                        if (isSerializable() || isEnum()) {
                             _dfg = DFG_TRUE;
-                        else
+                        } else {
                             _dfg = DFG_FALSE;
+                        }
                         break;
                     case JavaTypes.ARRAY:
-                        if (isLobArray())
+                        if (isLobArray()) {
                             _dfg = DFG_TRUE;
-                        else
+                        } else {
                             _dfg = DFG_FALSE;
+                        }
                         break;
                     case JavaTypes.COLLECTION:
                     case JavaTypes.MAP:
                         // a collection converted as a whole is a basic
                         // attribute, and basic attributes are eager
-                        if (convertsWholeValue())
+                        if (convertsWholeValue()) {
                             _dfg = DFG_TRUE;
-                        else
+                        } else {
                             _dfg = DFG_FALSE;
+                        }
                         break;
                     case JavaTypes.PC:
                     case JavaTypes.PC_UNTYPED:
@@ -705,8 +711,7 @@ public class FieldMetaData
     private boolean isEnum() {
         if (_enumField == null) {
             Class<?> decl = getDeclaredType();
-            _enumField =  Enum.class.isAssignableFrom(decl)
-                ? Boolean.TRUE : Boolean.FALSE;
+            _enumField = Enum.class.isAssignableFrom(decl) ? Boolean.TRUE : Boolean.FALSE;
         }
         return _enumField;
     }
@@ -714,10 +719,11 @@ public class FieldMetaData
     private boolean isSerializable() {
         if (_serializableField == null) {
             Class<?> decl = getDeclaredType();
-            if (Serializable.class.isAssignableFrom(decl))
+            if (Serializable.class.isAssignableFrom(decl)) {
                 _serializableField = Boolean.TRUE;
-            else
+            } else {
                 _serializableField = Boolean.FALSE;
+            }
         }
         return _serializableField;
     }
@@ -726,11 +732,11 @@ public class FieldMetaData
         // check for byte[], Byte[], char[], Character[]
         if (_lobField == null) {
             Class<?> decl = getDeclaredType();
-            if (decl == byte[].class || decl == Byte[].class ||
-                decl == char[].class || decl == Character[].class)
+            if (decl == byte[].class || decl == Byte[].class || decl == char[].class || decl == Character[].class) {
                 _lobField = Boolean.TRUE;
-            else
+            } else {
                 _lobField = Boolean.FALSE;
+            }
         }
         return _lobField;
     }
@@ -739,10 +745,11 @@ public class FieldMetaData
      * Whether this field is in the default fetch group.
      */
     public void setInDefaultFetchGroup(boolean dfg) {
-        if (dfg)
+        if (dfg) {
             _dfg = DFG_TRUE;
-        else
+        } else {
             _dfg = DFG_FALSE;
+        }
         _dfg |= DFG_EXPLICIT;
     }
 
@@ -758,10 +765,11 @@ public class FieldMetaData
      * for testing.
      */
     public void setDefaultFetchGroupExplicit(boolean explicit) {
-        if (explicit)
+        if (explicit) {
             _dfg |= DFG_EXPLICIT;
-        else
+        } else {
             _dfg &= ~DFG_EXPLICIT;
+        }
     }
 
     /**
@@ -773,11 +781,11 @@ public class FieldMetaData
      */
     public String[] getCustomFetchGroups() {
         if (_fgs == null) {
-            if (_fgSet == null || _manage != MANAGE_PERSISTENT
-                || isPrimaryKey() || isVersion())
+            if (_fgSet == null || _manage != MANAGE_PERSISTENT || isPrimaryKey() || isVersion()) {
                 _fgs = new String[0];
-            else
+            } else {
                 _fgs = _fgSet.toArray(new String[_fgSet.size()]);
+            }
         }
         return _fgs;
     }
@@ -786,30 +794,34 @@ public class FieldMetaData
      * The fetch group that is to be loaded when this receiver is loaded, or
      * null if none set.
      */
-    public String getLoadFetchGroup () {
-    	return _lfg;
+    public String getLoadFetchGroup() {
+        return _lfg;
     }
 
     /**
      * The fetch group that is to be loaded when this receiver is loaded, or
      * null if none set.
      */
-    public void setLoadFetchGroup (String lfg) {
-        if ("".equals(lfg))
+    public void setLoadFetchGroup(String lfg) {
+        if ("".equals(lfg)) {
             lfg = null;
-    	_lfg = lfg;
+        }
+        _lfg = lfg;
     }
 
     /**
      * Whether this field is in the given fetch group.
      */
     public boolean isInFetchGroup(String fg) {
-        if (_manage != MANAGE_PERSISTENT || isPrimaryKey() || isVersion())
+        if (_manage != MANAGE_PERSISTENT || isPrimaryKey() || isVersion()) {
             return false;
-        if (FetchGroup.NAME_ALL.equals(fg))
+        }
+        if (FetchGroup.NAME_ALL.equals(fg)) {
             return true;
-        if (FetchGroup.NAME_DEFAULT.equals(fg))
+        }
+        if (FetchGroup.NAME_DEFAULT.equals(fg)) {
             return isInDefaultFetchGroup();
+        }
         return _fgSet != null && _fgSet.contains(fg);
     }
 
@@ -820,21 +832,25 @@ public class FieldMetaData
      * class that declared this field or any of its persistent superclasses.
      */
     public void setInFetchGroup(String fg, boolean in) {
-        if (StringUtil.isEmpty(fg))
+        if (StringUtil.isEmpty(fg)) {
             throw new MetaDataException(_loc.get("empty-fg-name", this));
-        if (fg.equals(FetchGroup.NAME_ALL))
+        }
+        if (fg.equals(FetchGroup.NAME_ALL)) {
             return;
+        }
         if (fg.equals(FetchGroup.NAME_DEFAULT)) {
             setInDefaultFetchGroup(in);
             return;
         }
-        if (_owner.getFetchGroup(fg) == null)
+        if (_owner.getFetchGroup(fg) == null) {
             throw new MetaDataException(_loc.get("unknown-fg", fg, this));
-        if (in && _fgSet == null)
+        }
+        if (in && _fgSet == null) {
             _fgSet = new HashSet<>();
-        if ((in && _fgSet.add(fg))
-            || (!in && _fgSet != null && _fgSet.remove(fg)))
+        }
+        if ((in && _fgSet.add(fg)) || (!in && _fgSet != null && _fgSet.remove(fg))) {
             _fgs = null;
+        }
     }
 
     /**
@@ -913,25 +929,26 @@ public class FieldMetaData
                     break;
             }
 
-            FieldMetaData field = (meta == null) ? null
-                : getMappedByField(meta, _mappedBy);
-            if (field == null)
-                throw new MetaDataException(_loc.get("no-mapped-by", this,
-                    _mappedBy));
-            if (field.getMappedBy() != null)
-                throw new MetaDataException(_loc.get("circ-mapped-by", this,
-                    _mappedBy));
+            FieldMetaData field = (meta == null) ? null : getMappedByField(meta, _mappedBy);
+            if (field == null) {
+                throw new MetaDataException(_loc.get("no-mapped-by", this, _mappedBy));
+            }
+            if (field.getMappedBy() != null) {
+                throw new MetaDataException(_loc.get("circ-mapped-by", this, _mappedBy));
+            }
             OpenJPAConfiguration conf = getRepository().getConfiguration();
-            boolean isAbstractMappingUniDirectional = getRepository().getMetaDataFactory().
-                    getDefaults().isAbstractMappingUniDirectional(conf);
+            boolean isAbstractMappingUniDirectional =
+                    getRepository().getMetaDataFactory().getDefaults().isAbstractMappingUniDirectional(conf);
             if (isAbstractMappingUniDirectional) {
-                if (field.getDeclaringMetaData().isAbstract())
-                    throw new MetaDataException(_loc.get("no-mapped-by-in-mapped-super", field,
-                            field.getDeclaringMetaData()));
+                if (field.getDeclaringMetaData().isAbstract()) {
+                    throw new MetaDataException(
+                            _loc.get("no-mapped-by-in-mapped-super", field, field.getDeclaringMetaData()));
+                }
 
-                if (this.getDeclaringMetaData().isAbstract())
-                    throw new MetaDataException(_loc.get("no-mapped-by-in-mapped-super", this,
-                            this.getDeclaringMetaData()));
+                if (this.getDeclaringMetaData().isAbstract()) {
+                    throw new MetaDataException(
+                            _loc.get("no-mapped-by-in-mapped-super", this, this.getDeclaringMetaData()));
+                }
             }
             _mappedByMeta = field;
         }
@@ -940,29 +957,33 @@ public class FieldMetaData
 
     public FieldMetaData getMappedByField(ClassMetaData meta, String mappedBy) {
         FieldMetaData field = meta.getField(mappedBy);
-        if (field != null)
+        if (field != null) {
             return field;
-        int dotIdx = mappedBy.indexOf(".");
-        if ( dotIdx == -1)
+        }
+        int dotIdx = mappedBy.indexOf('.');
+        if (dotIdx == -1) {
             return null;
+        }
         String fieldName = mappedBy.substring(0, dotIdx);
         FieldMetaData field1 = meta.getField(fieldName);
-        if (field1 == null)
+        if (field1 == null) {
             return null;
+        }
         ClassMetaData meta1 = field1.getEmbeddedMetaData();
-        if (meta1 == null)
+        if (meta1 == null) {
             return null;
+        }
         String mappedBy1 = mappedBy.substring(dotIdx + 1);
         return getMappedByField(meta1, mappedBy1);
     }
-
 
     /**
      * Logical inverse field.
      */
     public String getInverse() {
-        if (ClassMetaData.DEFAULT_STRING.equals(_inverse))
+        if (ClassMetaData.DEFAULT_STRING.equals(_inverse)) {
             _inverse = null;
+        }
         return _inverse;
     }
 
@@ -981,9 +1002,9 @@ public class FieldMetaData
         if (_inverses == null) {
             // can't declare both an inverse owner and a logical inverse
             String inv = getInverse();
-            if (_mappedBy != null && inv != null && !_mappedBy.equals(inv))
-                throw new MetaDataException(_loc.get("mapped-not-inverse",
-                    this));
+            if (_mappedBy != null && inv != null && !_mappedBy.equals(inv)) {
+                throw new MetaDataException(_loc.get("mapped-not-inverse", this));
+            }
 
             // get the metadata for the type on the other side of this relation
             ClassMetaData meta = null;
@@ -1006,15 +1027,15 @@ public class FieldMetaData
                     // mapped by field isn't necessarily a pc type, but all
                     // inverses must be
                     if (field.getTypeCode() == JavaTypes.PC
-                        || field.getElement().getTypeCode() == JavaTypes.PC) {
+                            || field.getElement().getTypeCode() == JavaTypes.PC) {
                         inverses = new ArrayList<>(3);
                         inverses.add(field);
                     }
                 } else if (inv != null) {
                     field = meta.getField(inv);
-                    if (field == null)
-                        throw new MetaDataException(_loc.get("no-inverse",
-                            this, inv));
+                    if (field == null) {
+                        throw new MetaDataException(_loc.get("no-inverse", this, inv));
+                    }
                     inverses = new ArrayList<>(3);
                     inverses.add(field);
                 }
@@ -1026,14 +1047,16 @@ public class FieldMetaData
                     // skip fields that aren't compatible with our owning class
                     switch (fieldMetaData.getTypeCode()) {
                         case JavaTypes.PC:
-                            if (!type.isAssignableFrom(fieldMetaData.getType()))
+                            if (!type.isAssignableFrom(fieldMetaData.getType())) {
                                 continue;
+                            }
                             break;
                         case JavaTypes.COLLECTION:
                         case JavaTypes.ARRAY:
-                            if (!type.isAssignableFrom(fieldMetaData.
-                                    getElement().getType()))
+                            if (!type.isAssignableFrom(
+                                    fieldMetaData.getElement().getType())) {
                                 continue;
+                            }
                             break;
                         default:
                             continue;
@@ -1042,22 +1065,23 @@ public class FieldMetaData
                     // if the field declares us as its inverse and we haven't
                     // already added it (we might have if we also declared it
                     // as our inverse), add it now
-                    if (_name.equals(fieldMetaData.getMappedBy())
-                            || _name.equals(fieldMetaData.getInverse())) {
-                        if (inverses == null)
+                    if (_name.equals(fieldMetaData.getMappedBy()) || _name.equals(fieldMetaData.getInverse())) {
+                        if (inverses == null) {
                             inverses = new ArrayList<>(3);
-                        if (!inverses.contains(fieldMetaData))
+                        }
+                        if (!inverses.contains(fieldMetaData)) {
                             inverses.add(fieldMetaData);
+                        }
                     }
                 }
             }
 
             MetaDataRepository repos = getRepository();
-            if (inverses == null)
+            if (inverses == null) {
                 _inverses = repos.EMPTY_FIELDS;
-            else
-                _inverses = inverses.toArray
-                    (repos.newFieldMetaDataArray(inverses.size()));
+            } else {
+                _inverses = inverses.toArray(repos.newFieldMetaDataArray(inverses.size()));
+            }
         }
         return _inverses;
     }
@@ -1067,8 +1091,9 @@ public class FieldMetaData
      * One of the constants from {@link ValueStrategies}.
      */
     public int getValueStrategy() {
-        if (_valStrategy == -1)
+        if (_valStrategy == -1) {
             _valStrategy = ValueStrategies.NONE;
+        }
         return _valStrategy;
     }
 
@@ -1078,16 +1103,18 @@ public class FieldMetaData
      */
     public void setValueStrategy(int strategy) {
         _valStrategy = strategy;
-        if (strategy != ValueStrategies.SEQUENCE)
+        if (strategy != ValueStrategies.SEQUENCE) {
             setValueSequenceName(null);
+        }
     }
 
     /**
      * The value sequence name, or null for none.
      */
     public String getValueSequenceName() {
-        if (ClassMetaData.DEFAULT_STRING.equals(_seqName))
+        if (ClassMetaData.DEFAULT_STRING.equals(_seqName)) {
             _seqName = null;
+        }
         return _seqName;
     }
 
@@ -1098,8 +1125,9 @@ public class FieldMetaData
         _seqName = seqName;
         _seqMeta = null;
         _seqFallback = null;
-        if (seqName != null)
+        if (seqName != null) {
             setValueStrategy(ValueStrategies.SEQUENCE);
+        }
     }
 
     /**
@@ -1108,11 +1136,9 @@ public class FieldMetaData
     public SequenceMetaData getValueSequenceMetaData() {
         if (_seqMeta == null && getValueSequenceName() != null) {
             MetaDataRepository repos = getRepository();
-            _seqMeta = repos.getSequenceMetaData(_owner,
-                getValueSequenceName(), _seqFallback == null);
+            _seqMeta = repos.getSequenceMetaData(_owner, getValueSequenceName(), _seqFallback == null);
             if (_seqMeta == null) {
-                _seqMeta = repos.getSequenceMetaData(_owner, _seqFallback,
-                    true);
+                _seqMeta = repos.getSequenceMetaData(_owner, _seqFallback, true);
             }
         }
         return _seqMeta;
@@ -1144,10 +1170,12 @@ public class FieldMetaData
      * The strategy to use when updating the field.
      */
     public int getUpdateStrategy() {
-        if (isVersion())
+        if (isVersion()) {
             return UpdateStrategies.RESTRICT;
-        if (_upStrategy == -1)
+        }
+        if (_upStrategy == -1) {
             _upStrategy = UpdateStrategies.NONE;
+        }
         return _upStrategy;
     }
 
@@ -1243,9 +1271,9 @@ public class FieldMetaData
      */
     public Order[] getOrders() {
         if (_orders == null) {
-            if (_orderDec == null)
+            if (_orderDec == null) {
                 _orders = getRepository().EMPTY_ORDERS;
-            else {
+            } else {
                 String[] decs = StringUtil.split(_orderDec, ",", 0);
                 Order[] orders = getRepository().newOrderArray(decs.length);
                 int spc;
@@ -1253,21 +1281,23 @@ public class FieldMetaData
                 for (int i = 0; i < decs.length; i++) {
                     decs[i] = decs[i].trim();
                     spc = decs[i].indexOf(' ');
-                    if (spc == -1)
+                    if (spc == -1) {
                         asc = true;
-                    else {
-                        asc = decs[i].substring(spc + 1).trim().
-                            toLowerCase(Locale.ROOT).startsWith("asc");
+                    } else {
+                        asc = decs[i].substring(spc + 1)
+                                .trim()
+                                .toLowerCase(Locale.ROOT)
+                                .startsWith("asc");
                         decs[i] = decs[i].substring(0, spc);
                     }
                     orders[i] = getRepository().newOrder(this, decs[i], asc);
-                    //set "isUsedInOrderBy" to the field
-                    ClassMetaData elemCls = getElement()
-                        .getDeclaredTypeMetaData();
+                    // set "isUsedInOrderBy" to the field
+                    ClassMetaData elemCls = getElement().getDeclaredTypeMetaData();
                     if (elemCls != null) {
-                      FieldMetaData fmd = elemCls.getDeclaredField(decs[i]);
-                      if (fmd != null)
-                        fmd.setUsedInOrderBy(true);
+                        FieldMetaData fmd = elemCls.getDeclaredField(decs[i]);
+                        if (fmd != null) {
+                            fmd.setUsedInOrderBy(true);
+                        }
                     }
                 }
                 _orders = orders;
@@ -1295,8 +1325,9 @@ public class FieldMetaData
         if (_orderDec == null && _orders != null) {
             StringBuilder buf = new StringBuilder();
             for (int i = 0; i < _orders.length; i++) {
-                if (i > 0)
+                if (i > 0) {
                     buf.append(", ");
+                }
                 buf.append(_orders[i].getName()).append(" ");
                 buf.append((_orders[i].isAscending()) ? "asc" : "desc");
             }
@@ -1321,39 +1352,44 @@ public class FieldMetaData
      * Order this field value when it is loaded.
      */
     public Object order(Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         Order[] orders = getOrders();
-        if (orders.length == 0)
+        if (orders.length == 0) {
             return val;
+        }
 
         // create a comparator for the elements of the value
         Comparator<?> comp;
-        if (orders.length == 1)
+        if (orders.length == 1) {
             comp = orders[0].getComparator();
-        else {
+        } else {
             List<Comparator<?>> comps = null;
             Comparator<?> curComp;
             for (int i = 0; i < orders.length; i++) {
                 curComp = orders[i].getComparator();
                 if (curComp != null) {
-                    if (comps == null)
+                    if (comps == null) {
                         comps = new ArrayList<>(orders.length);
-                    if (i != comps.size())
-                        throw new MetaDataException(_loc.get
-                            ("mixed-inmem-ordering", this));
+                    }
+                    if (i != comps.size()) {
+                        throw new MetaDataException(_loc.get("mixed-inmem-ordering", this));
+                    }
                     comps.add(curComp);
                 }
             }
-            if (comps == null)
+            if (comps == null) {
                 comp = null;
-            else
+            } else {
                 comp = new ComparatorChain(comps);
+            }
         }
 
-        if (comp == null)
+        if (comp == null) {
             return val;
+        }
 
         // sort
         switch (getTypeCode()) {
@@ -1362,8 +1398,9 @@ public class FieldMetaData
                 Collections.sort(l, (Comparator<? super Order>) comp);
                 return JavaTypes.toArray(l, _elem.getType());
             case JavaTypes.COLLECTION:
-                if (val instanceof List)
+                if (val instanceof List) {
                     Collections.sort((List) val, (Comparator<? super Order>) comp);
+                }
                 return val;
             default:
                 throw new MetaDataException(_loc.get("cant-order", this));
@@ -1374,8 +1411,7 @@ public class FieldMetaData
      * Whether the field is externalized.
      */
     public boolean isExternalized() {
-        if (getExternalizerMethod() != null
-            || getExternalValueMap() != null) {
+        if (getExternalizerMethod() != null || getExternalValueMap() != null) {
             return true;
         }
         // Converter on a non-collection/map field => externalized.
@@ -1398,9 +1434,10 @@ public class FieldMetaData
         if (extValues != null) {
             Object foundVal = extValues.get(val);
             if (foundVal == null) {
-                throw new UserException(_loc.get("bad-externalized-value",
-                        new Object[] { val, extValues.keySet(), this }))
-                        .setFatal(true).setFailedObject(val);
+                throw new UserException(
+                                _loc.get("bad-externalized-value", new Object[] {val, extValues.keySet(), this}))
+                        .setFatal(true)
+                        .setFailedObject(val);
             } else {
                 return foundVal;
             }
@@ -1410,29 +1447,33 @@ public class FieldMetaData
         if (externalizer != null) {
             // special case for queries: allow the given value to pass through
             // as-is if it is already in externalized form
-            if (val != null && getType().isInstance(val)
-                && (!getDeclaredType().isInstance(val)
-                || getDeclaredType() == Object.class))
+            if (val != null
+                    && getType().isInstance(val)
+                    && (!getDeclaredType().isInstance(val) || getDeclaredType() == Object.class)) {
                 return val;
+            }
 
             try {
                 // either invoke the static toExternal(val[, ctx]) method, or the
                 // non-static val.toExternal([ctx]) method
                 if (Modifier.isStatic(externalizer.getModifiers())) {
-                    if (externalizer.getParameterTypes().length == 1)
+                    if (externalizer.getParameterTypes().length == 1) {
                         return externalizer.invoke(null, val);
+                    }
                     return externalizer.invoke(null, val, ctx);
                 }
-                if (val == null)
+                if (val == null) {
                     return null;
-                if (externalizer.getParameterTypes().length == 0)
+                }
+                if (externalizer.getParameterTypes().length == 0) {
                     return externalizer.invoke(val, (Object[]) null);
+                }
                 return externalizer.invoke(val, ctx);
             } catch (OpenJPAException ke) {
                 throw ke;
             } catch (Exception e) {
-                throw new MetaDataException(_loc.get("externalizer-err", this,
-                    Exceptions.toString(val), e.toString())).setCause(e);
+                throw new MetaDataException(_loc.get("externalizer-err", this, Exceptions.toString(val), e.toString()))
+                        .setCause(e);
             }
         }
 
@@ -1452,50 +1493,55 @@ public class FieldMetaData
      */
     public Object getFieldValue(Object val, StoreContext ctx) {
         Map fieldValues = getFieldValueMap();
-        if (fieldValues != null)
+        if (fieldValues != null) {
             return fieldValues.get(val);
+        }
 
         Member factory = getFactoryMethod();
         if (factory != null) {
             try {
-                if (val == null && getNullValue() == NULL_DEFAULT)
+                if (val == null && getNullValue() == NULL_DEFAULT) {
                     return J2DoPrivHelper.newInstance(getDeclaredType());
+                }
 
                 // invoke either the constructor for the field type,
                 // or the static type.toField(val[, ctx]) method
                 if (factory instanceof Constructor) {
-                    if (val == null)
+                    if (val == null) {
                         return null;
-                    return ((Constructor) factory).newInstance
-                        (val);
+                    }
+                    return ((Constructor) factory).newInstance(val);
                 }
 
                 Method meth = (Method) factory;
-                if (meth.getParameterTypes().length == 1)
+                if (meth.getParameterTypes().length == 1) {
                     return meth.invoke(null, val);
+                }
                 return meth.invoke(null, val, ctx);
             } catch (Exception e) {
                 // unwrap cause
                 if (e instanceof InvocationTargetException) {
-                    Throwable t = ((InvocationTargetException) e).
-                        getTargetException();
-                    if (t instanceof Error)
+                    Throwable t = ((InvocationTargetException) e).getTargetException();
+                    if (t instanceof Error) {
                         throw (Error) t;
+                    }
                     e = (Exception) t;
 
                     // allow null values to cause NPEs and illegal arg exceptions
                     // without error
-                    if (val == null && (e instanceof NullPointerException
-                        || e instanceof IllegalArgumentException))
+                    if (val == null && (e instanceof NullPointerException || e instanceof IllegalArgumentException)) {
                         return null;
+                    }
                 }
 
-                if (e instanceof OpenJPAException)
+                if (e instanceof OpenJPAException) {
                     throw (OpenJPAException) e;
-                if (e instanceof PrivilegedActionException)
+                }
+                if (e instanceof PrivilegedActionException) {
                     e = ((PrivilegedActionException) e).getException();
-                throw new MetaDataException(_loc.get("factory-err", this,
-                    Exceptions.toString(val), e.toString())).setCause(e);
+                }
+                throw new MetaDataException(_loc.get("factory-err", this, Exceptions.toString(val), e.toString()))
+                        .setCause(e);
             }
         }
 
@@ -1529,7 +1575,7 @@ public class FieldMetaData
      * state is discarded.
      */
     @SuppressWarnings("unchecked")
-	public void setConverter(Class converter) {
+    public void setConverter(Class converter) {
         synchronized (this) {
             if (_converter != null && _converterWrappers != null) {
                 Optional<BeanWrapper<?>> old = _converterWrappers.remove(_converter);
@@ -1618,8 +1664,9 @@ public class FieldMetaData
      * converter is mapped by a single-value {@code ConverterValueHandler}.
      */
     public boolean isValueConverted() {
-        if (getConverter() == null)
+        if (getConverter() == null) {
             return false;
+        }
         int tc = getDeclaredTypeCode();
         if (tc != JavaTypes.COLLECTION && tc != JavaTypes.MAP) {
             return true;
@@ -1633,9 +1680,7 @@ public class FieldMetaData
      * field is mapped.
      */
     public boolean isElementConverted() {
-        if (getConverter() == null
-            || getDeclaredTypeCode() != JavaTypes.COLLECTION
-            || convertsWholeValue()) {
+        if (getConverter() == null || getDeclaredTypeCode() != JavaTypes.COLLECTION || convertsWholeValue()) {
             return false;
         }
         Class dbType = getConverterDatabaseType();
@@ -1687,13 +1732,13 @@ public class FieldMetaData
         BeanWrapper<?> wrapper = null;
         boolean dispose = false;
         try {
-        	Optional<BeanWrapper<?>> opt = getOptionalWrapper(converterClass);
-        	if (opt.isEmpty()) {
-        		return val;
-        	}
-        	wrapper = opt.get();
-        	dispose = !wrapper.cacheable();
-        	return m.invoke(wrapper.instance(), val);
+            Optional<BeanWrapper<?>> opt = getOptionalWrapper(converterClass);
+            if (opt.isEmpty()) {
+                return val;
+            }
+            wrapper = opt.get();
+            dispose = !wrapper.cacheable();
+            return m.invoke(wrapper.instance(), val);
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
             if (cause instanceof RuntimeException) {
@@ -1702,42 +1747,40 @@ public class FieldMetaData
                 // StoreException so the persistence layer can
                 // translate it, but keep the field and converter
                 // identity in the message.
-                throw new StoreException(_loc.get("converter-err", this,
-                    Exceptions.toString(val), cause.toString()))
-                    .setCause(cause);
+                throw new StoreException(_loc.get("converter-err", this, Exceptions.toString(val), cause.toString()))
+                        .setCause(cause);
             }
-            throw new MetaDataException(_loc.get("converter-err", this,
-                Exceptions.toString(val),
-                cause.toString())).setCause(cause);
+            throw new MetaDataException(_loc.get("converter-err", this, Exceptions.toString(val), cause.toString()))
+                    .setCause(cause);
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("converter-err", this,
-                Exceptions.toString(val), e.toString())).setCause(e);
+            throw new MetaDataException(_loc.get("converter-err", this, Exceptions.toString(val), e.toString()))
+                    .setCause(e);
         } finally {
             if (dispose) {
                 wrapper.dispose();
             }
         }
     }
-    
+
     private Optional<BeanWrapper<?>> getOptionalWrapper(Class<?> cls) throws Exception {
-    	Map<Class<?>,Optional<BeanWrapper<?>>> wrappersCache = getWrappersCache();
-    	Optional<BeanWrapper<?>> cached = wrappersCache.get(cls);
-    	if (cached == null) {
-    		BeanWrapper<?> wrapper = getConverterWrapper(cls);
-    		cached = Optional.ofNullable(wrapper);
-    		if (wrapper == null || wrapper.cacheable()) {
-    			wrappersCache.putIfAbsent(cls, cached);
-    		}
-    	}
-    	return cached;
+        Map<Class<?>, Optional<BeanWrapper<?>>> wrappersCache = getWrappersCache();
+        Optional<BeanWrapper<?>> cached = wrappersCache.get(cls);
+        if (cached == null) {
+            BeanWrapper<?> wrapper = getConverterWrapper(cls);
+            cached = Optional.ofNullable(wrapper);
+            if (wrapper == null || wrapper.cacheable()) {
+                wrappersCache.putIfAbsent(cls, cached);
+            }
+        }
+        return cached;
     }
-    
+
     private Map<Class<?>, Optional<BeanWrapper<?>>> getWrappersCache() {
         if (_converterWrappers == null) {
             synchronized (this) {
-            	_converterWrappers = new ConcurrentHashMap<>();
+                _converterWrappers = new ConcurrentHashMap<>();
             }
         }
         return _converterWrappers;
@@ -1766,8 +1809,7 @@ public class FieldMetaData
      * made to it in place is found by converting it again at flush.
      */
     public boolean isConvertedObject() {
-        return getDeclaredTypeCode() == JavaTypes.OBJECT
-            && getConverter() != null;
+        return getDeclaredTypeCode() == JavaTypes.OBJECT && getConverter() != null;
     }
 
     /**
@@ -1799,12 +1841,15 @@ public class FieldMetaData
      * converter, caching it except when possible</li>
      * </ul>
      */
-    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception { 
-    	try {
-    		return _owner.getRepository().getConfiguration().getBeanWrapperFactory().getConverterWrapper(cls);
-    	} catch (UserException ex) {
-    		return null;
-    	}
+    private <T> BeanWrapper<T> getConverterWrapper(Class<T> cls) throws Exception {
+        try {
+            return _owner.getRepository()
+                    .getConfiguration()
+                    .getBeanWrapperFactory()
+                    .getConverterWrapper(cls);
+        } catch (UserException ex) {
+            return null;
+        }
     }
 
     /**
@@ -1844,14 +1889,15 @@ public class FieldMetaData
      * module's pom), so that interface is not on the kernel's compile
      * classpath.
      */
-    private static Method findConverterMethod(Class converterClass,
-            String methodName) {
+    private static Method findConverterMethod(Class converterClass, String methodName) {
         Method bridge = null;
         for (Method m : converterClass.getMethods()) {
-            if (!m.getName().equals(methodName))
+            if (!m.getName().equals(methodName)) {
                 continue;
-            if (m.getParameterCount() != 1)
+            }
+            if (m.getParameterCount() != 1) {
                 continue;
+            }
             if (m.isBridge()) {
                 bridge = m;
                 continue;
@@ -1865,8 +1911,7 @@ public class FieldMetaData
             bridge.setAccessible(true);
             return bridge;
         }
-        throw new MetaDataException("No method " + methodName
-            + " found on converter " + converterClass.getName());
+        throw new MetaDataException("No method " + methodName + " found on converter " + converterClass.getName());
     }
 
     /**
@@ -1875,12 +1920,12 @@ public class FieldMetaData
      */
     public Class getConverterDatabaseType() {
         Class converter = _converter;
-        if (converter == null)
+        if (converter == null) {
             return null;
+        }
         Class dbType = _converterDbType;
         if (dbType == null) {
-            dbType = resolveConverterTypeArgument(converter, 1,
-                resolveConverterTypeHierarchy());
+            dbType = resolveConverterTypeArgument(converter, 1, resolveConverterTypeHierarchy());
             _converterDbType = dbType;
         }
         return dbType;
@@ -1897,8 +1942,7 @@ public class FieldMetaData
         }
         Class attrType = _converterAttrType;
         if (attrType == null) {
-            attrType = resolveConverterTypeArgument(converter, 0,
-                resolveConverterTypeHierarchy());
+            attrType = resolveConverterTypeArgument(converter, 0, resolveConverterTypeHierarchy());
             _converterAttrType = attrType;
         }
         return attrType;
@@ -1923,8 +1967,7 @@ public class FieldMetaData
      */
     public static boolean resolveConverterTypeHierarchy(MetaDataRepository repos) {
         OpenJPAConfiguration conf = repos == null ? null : repos.getConfiguration();
-        return conf == null
-            || conf.getCompatibilityInstance().getResolveConverterTypeHierarchy();
+        return conf == null || conf.getCompatibilityInstance().getResolveConverterTypeHierarchy();
     }
 
     /**
@@ -1954,8 +1997,7 @@ public class FieldMetaData
      *
      * @see org.apache.openjpa.conf.Compatibility#getResolveConverterTypeHierarchy
      */
-    public static Class resolveConverterTypeArgument(Class converterClass, int index,
-        boolean typeHierarchy) {
+    public static Class resolveConverterTypeArgument(Class converterClass, int index, boolean typeHierarchy) {
         if (!typeHierarchy) {
             return resolveDeclaredConverterTypeArgument(converterClass, index);
         }
@@ -1968,20 +2010,17 @@ public class FieldMetaData
      * implements AttributeConverter directly, without resolving type
      * variables. Returns {@code Object.class} if there is none.
      */
-    private static Class<?> resolveDeclaredConverterTypeArgument(Class<?> converterClass,
-        int index) {
-        for (Class<?> cls = converterClass; cls != null && cls != Object.class;
-            cls = cls.getSuperclass()) {
+    private static Class<?> resolveDeclaredConverterTypeArgument(Class<?> converterClass, int index) {
+        for (Class<?> cls = converterClass; cls != null && cls != Object.class; cls = cls.getSuperclass()) {
             for (Type iface : cls.getGenericInterfaces()) {
                 if (iface instanceof ParameterizedType pt
-                    && pt.getRawType() instanceof Class<?> rawCls
-                    && "jakarta.persistence.AttributeConverter".equals(rawCls.getName())) {
+                        && pt.getRawType() instanceof Class<?> rawCls
+                        && "jakarta.persistence.AttributeConverter".equals(rawCls.getName())) {
                     Type arg = pt.getActualTypeArguments()[index];
                     if (arg instanceof Class<?> argCls) {
                         return argCls;
                     }
-                    if (arg instanceof ParameterizedType argPt
-                        && argPt.getRawType() instanceof Class<?> argRawCls) {
+                    if (arg instanceof ParameterizedType argPt && argPt.getRawType() instanceof Class<?> argRawCls) {
                         return argRawCls;
                     }
                 }
@@ -2007,12 +2046,10 @@ public class FieldMetaData
      * of the given type to the arguments its subtype passes. Returns null if
      * the type does not extend a parameterized AttributeConverter.
      */
-    private static Type findConverterTypeArgument(Type type,
-        Map<TypeVariable<?>, Type> bindings, int index) {
+    private static Type findConverterTypeArgument(Type type, Map<TypeVariable<?>, Type> bindings, int index) {
         Class<?> raw;
         Map<TypeVariable<?>, Type> typeBindings;
-        if (type instanceof ParameterizedType pt
-            && pt.getRawType() instanceof Class<?> rawCls) {
+        if (type instanceof ParameterizedType pt && pt.getRawType() instanceof Class<?> rawCls) {
             raw = rawCls;
             Type[] args = pt.getActualTypeArguments();
             if ("jakarta.persistence.AttributeConverter".equals(raw.getName())) {
@@ -2068,8 +2105,7 @@ public class FieldMetaData
         if (type instanceof Class<?> cls) {
             return cls;
         }
-        if (type instanceof ParameterizedType pt
-            && pt.getRawType() instanceof Class<?> rawCls) {
+        if (type instanceof ParameterizedType pt && pt.getRawType() instanceof Class<?> rawCls) {
             return rawCls;
         }
         if (type instanceof GenericArrayType gat) {
@@ -2129,9 +2165,9 @@ public class FieldMetaData
      * Parse external values into maps.
      */
     private void parseExternalValues() {
-        if (_extValues != Collections.EMPTY_MAP
-            && _fieldValues != Collections.EMPTY_MAP)
+        if (_extValues != Collections.EMPTY_MAP && _fieldValues != Collections.EMPTY_MAP) {
             return;
+        }
 
         if (_extString == null) {
             _extValues = null;
@@ -2141,9 +2177,9 @@ public class FieldMetaData
 
         // parse string into options; this takes care of proper trimming etc
         Options values = Configurations.parseProperties(_extString);
-        if (values.isEmpty())
-            throw new MetaDataException(_loc.get("no-external-values", this,
-                _extString));
+        if (values.isEmpty()) {
+            throw new MetaDataException(_loc.get("no-external-values", this, _extString));
+        }
 
         Map extValues = new HashMap((int) (values.size() * 1.33 + 1));
         Map fieldValues = new HashMap((int) (values.size() * 1.33 + 1));
@@ -2151,8 +2187,7 @@ public class FieldMetaData
         Object extValue, fieldValue;
         for (Map.Entry<Object, Object> objectObjectEntry : values.entrySet()) {
             entry = objectObjectEntry;
-            fieldValue = transform((String) entry.getKey(),
-                    getDeclaredTypeCode());
+            fieldValue = transform((String) entry.getKey(), getDeclaredTypeCode());
             extValue = transform((String) entry.getValue(), getTypeCode());
 
             extValues.put(fieldValue, extValue);
@@ -2168,8 +2203,9 @@ public class FieldMetaData
      * must be non-null and trimmed.
      */
     private Object transform(String val, int typeCode) {
-        if ("null".equals(val))
+        if ("null".equals(val)) {
             return null;
+        }
 
         switch (typeCode) {
             case JavaTypes.BOOLEAN:
@@ -2199,7 +2235,7 @@ public class FieldMetaData
             case JavaTypes.STRING:
                 return val;
             case JavaTypes.ENUM:
-                return Enum.valueOf((Class<? extends Enum>)getDeclaredType(), val);
+                return Enum.valueOf((Class<? extends Enum>) getDeclaredType(), val);
         }
         throw new MetaDataException(_loc.get("bad-external-type", this));
     }
@@ -2208,16 +2244,18 @@ public class FieldMetaData
      * The externalizer method.
      */
     public Method getExternalizerMethod() {
-        if (_manage != MANAGE_PERSISTENT)
+        if (_manage != MANAGE_PERSISTENT) {
             return null;
+        }
         if (_extMethod == DEFAULT_METHOD) {
             if (_extName != null) {
                 _extMethod = findMethod(_extName);
-                if (_extMethod == null)
-                    throw new MetaDataException(_loc.get("bad-externalizer",
-                        this, _extName));
-            } else
+                if (_extMethod == null) {
+                    throw new MetaDataException(_loc.get("bad-externalizer", this, _extName));
+                }
+            } else {
                 _extMethod = null;
+            }
         }
         return _extMethod;
     }
@@ -2226,26 +2264,27 @@ public class FieldMetaData
      * The factory method or constructor.
      */
     public Member getFactoryMethod() {
-        if (_manage != MANAGE_PERSISTENT)
+        if (_manage != MANAGE_PERSISTENT) {
             return null;
+        }
         if (_factMethod == DEFAULT_METHOD) {
-            if (getExternalizerMethod() == null)
+            if (getExternalizerMethod() == null) {
                 _factMethod = null;
-            else {
+            } else {
                 try {
-                    if (_factName == null)
-                        _factMethod = getDeclaredType().getConstructor
-                            (getType());
-                    else
-                    	_factMethod = findMethodByNameAndType(_factName, getType());
+                    if (_factName == null) {
+                        _factMethod = getDeclaredType().getConstructor(getType());
+                    } else {
+                        _factMethod = findMethodByNameAndType(_factName, getType());
+                    }
                 } catch (OpenJPAException ke) {
                     throw ke;
                 } catch (Exception e) {
                 }
 
-                if (!(_factMethod instanceof Constructor)
-                    && !(_factMethod instanceof Method))
+                if (!(_factMethod instanceof Constructor) && !(_factMethod instanceof Method)) {
                     throw new MetaDataException(_loc.get("bad-factory", this));
+                }
             }
         }
         return _factMethod;
@@ -2263,7 +2302,7 @@ public class FieldMetaData
      * @return the method for invocation
      */
     private Method findMethod(String method) {
-    	return findMethodByNameAndType(method, null);
+        return findMethodByNameAndType(method, null);
     }
 
     /**
@@ -2279,8 +2318,9 @@ public class FieldMetaData
      * @return the method for invocation
      */
     private Method findMethodByNameAndType(String method, Class<?> type) {
-        if (StringUtil.isEmpty(method))
+        if (StringUtil.isEmpty(method)) {
             return null;
+        }
 
         // get class name and get package name divide on the last '.', so the
         // names don't apply in this case, but the methods do what we want
@@ -2290,13 +2330,13 @@ public class FieldMetaData
         Class<?> cls = null;
         Class<?> owner = _owner.getDescribedType();
 
-        if (clsName.length() == 0)
+        if (clsName.isEmpty()) {
             cls = getDeclaredType();
-        else if (clsName.equals(owner.getName())
-            || clsName.equals(ClassUtil.getClassName(owner)))
+        } else if (clsName.equals(owner.getName()) || clsName.equals(ClassUtil.getClassName(owner))) {
             cls = owner;
-        else
+        } else {
             cls = JavaTypes.classForName(clsName, this);
+        }
 
         // find the named method
         Method[] methods = cls.getMethods();
@@ -2309,149 +2349,147 @@ public class FieldMetaData
                 // plus a context; non-static methods require zero arguments or
                 // just a context
                 if (Modifier.isStatic(value.getModifiers())
-                        && (params.length == 1 || (params.length == 2
-                        && isStoreContextParameter(params[1]))))
+                        && (params.length == 1 || (params.length == 2 && isStoreContextParameter(params[1])))) {
 
                     if (type == null) {
                         return value;
-                    }
-                    else if (isConvertibleToByMethodInvocationConversion(type, params[0])) {
+                    } else if (isConvertibleToByMethodInvocationConversion(type, params[0])) {
                         return value;
                     }
+                }
                 if (!Modifier.isStatic(value.getModifiers())
-                        && (params.length == 0 || (params.length == 1
-                        && isStoreContextParameter(params[0]))))
+                        && (params.length == 0 || (params.length == 1 && isStoreContextParameter(params[0])))) {
                     return value;
+                }
             }
         }
 
         return null;
     }
 
-	/**
-	 * Test if the {@code sourceType} is convertible to the {@code destType}.
-	 * Convertible follows the rules in Java Language Specification, 3rd Ed, s5.3 and means that:
-	 * <ul>
-	 * <li>{@code sourceType} and {@code destType} are the same type (identity conversion)</li>
-	 * <li>For primitive types: that {@code sourceType} can be widened into {@code destType}
-	 * or that {@code sourceType} can be boxed into a class assignable to {@code destType}.</li>
-	 * <li>For non-primitive types: that the {@code sourceType} can be unboxed into a primitive
-	 *  that is the same as, or can be widened into,
-	 * {@code destType} or {@code sourceType} can be assigned to {@code destType}.</li>
-	 *
-	 * @return True iff the conditions above are true.
-	 */
-	private boolean isConvertibleToByMethodInvocationConversion(Class<?> sourceType, Class<?> destType) {
-		// Note that class.isAssignableFrom is a widening reference conversion test
-		if (sourceType.isPrimitive()) {
-			return isConvertibleToByIdentityPrimitiveConversion(sourceType, destType)
-				|| isConvertibleToByWideningPrimitive(sourceType, destType)
-				|| destType.isAssignableFrom(box(sourceType));
-		} else {
-			// Note that unbox will return null if the sourceType is not a wrapper.
-			// The identity primitive conversion and widening primitive handle this.
-			return isConvertibleToByIdentityPrimitiveConversion(unbox(sourceType), destType)
-			|| isConvertibleToByWideningPrimitive(unbox(sourceType), destType)
-			|| destType.isAssignableFrom(sourceType);
-		}
-	}
+    /**
+     * Test if the {@code sourceType} is convertible to the {@code destType}.
+     * Convertible follows the rules in Java Language Specification, 3rd Ed, s5.3 and means that:
+     * <ul>
+     * <li>{@code sourceType} and {@code destType} are the same type (identity conversion)</li>
+     * <li>For primitive types: that {@code sourceType} can be widened into {@code destType}
+     * or that {@code sourceType} can be boxed into a class assignable to {@code destType}.</li>
+     * <li>For non-primitive types: that the {@code sourceType} can be unboxed into a primitive
+     *  that is the same as, or can be widened into,
+     * {@code destType} or {@code sourceType} can be assigned to {@code destType}.</li>
+     *
+     * @return True iff the conditions above are true.
+     */
+    private boolean isConvertibleToByMethodInvocationConversion(Class<?> sourceType, Class<?> destType) {
+        // Note that class.isAssignableFrom is a widening reference conversion test
+        if (sourceType.isPrimitive()) {
+            return isConvertibleToByIdentityPrimitiveConversion(sourceType, destType)
+                    || isConvertibleToByWideningPrimitive(sourceType, destType)
+                    || destType.isAssignableFrom(box(sourceType));
+        } else {
+            // Note that unbox will return null if the sourceType is not a wrapper.
+            // The identity primitive conversion and widening primitive handle this.
+            return isConvertibleToByIdentityPrimitiveConversion(unbox(sourceType), destType)
+                    || isConvertibleToByWideningPrimitive(unbox(sourceType), destType)
+                    || destType.isAssignableFrom(sourceType);
+        }
+    }
 
-	/**
-	 * @return The results of unboxing {@code sourceType} following Java Language Specification, 3rd Ed, s5.1.8
-	 */
-	private Class<?> unbox(Class<?> sourceType) {
-		if (sourceType == java.lang.Boolean.class) {
-			return java.lang.Boolean.TYPE;
-		} else if (sourceType == java.lang.Byte.class) {
-			return java.lang.Byte.TYPE;
-		} else if (sourceType == java.lang.Short.class) {
-			return java.lang.Short.TYPE;
-		} else if (sourceType == java.lang.Character.class) {
-			return java.lang.Character.TYPE;
-		} else if (sourceType == java.lang.Integer.class) {
-			return java.lang.Integer.TYPE;
-		} else if (sourceType == java.lang.Long.class) {
-			return java.lang.Long.TYPE;
-		} else if (sourceType == java.lang.Float.class) {
-			return java.lang.Float.TYPE;
-		} else if (sourceType == java.lang.Double.class) {
-			return java.lang.Double.TYPE;
-		} else {
-			return null;
-		}
-	}
+    /**
+     * @return The results of unboxing {@code sourceType} following Java Language Specification, 3rd Ed, s5.1.8
+     */
+    private Class<?> unbox(Class<?> sourceType) {
+        if (sourceType == java.lang.Boolean.class) {
+            return java.lang.Boolean.TYPE;
+        } else if (sourceType == java.lang.Byte.class) {
+            return java.lang.Byte.TYPE;
+        } else if (sourceType == java.lang.Short.class) {
+            return java.lang.Short.TYPE;
+        } else if (sourceType == java.lang.Character.class) {
+            return java.lang.Character.TYPE;
+        } else if (sourceType == java.lang.Integer.class) {
+            return java.lang.Integer.TYPE;
+        } else if (sourceType == java.lang.Long.class) {
+            return java.lang.Long.TYPE;
+        } else if (sourceType == java.lang.Float.class) {
+            return java.lang.Float.TYPE;
+        } else if (sourceType == java.lang.Double.class) {
+            return java.lang.Double.TYPE;
+        } else {
+            return null;
+        }
+    }
 
-	/**
-	 * @return The results of unboxing {@code sourceType} following Java Language Specification, 3rd Ed, s5.1.7
-	 */
-	private Class<?> box(Class<?> sourceType) {
-		if (sourceType.isPrimitive()) {
-			if (sourceType == java.lang.Boolean.TYPE) {
-				return java.lang.Boolean.class;
-			} else if (sourceType == java.lang.Byte.TYPE) {
-				return java.lang.Byte.class;
-			} else if (sourceType == java.lang.Short.TYPE) {
-				return java.lang.Short.class;
-			} else if (sourceType == java.lang.Character.TYPE) {
-				return java.lang.Character.class;
-			} else if (sourceType == java.lang.Integer.TYPE) {
-				return java.lang.Integer.class;
-			} else if (sourceType == java.lang.Long.TYPE) {
-				return java.lang.Long.class;
-			} else if (sourceType == java.lang.Float.TYPE) {
-				return java.lang.Float.class;
-			} else if (sourceType == java.lang.Double.TYPE) {
-				return java.lang.Double.class;
-			}
-			return null;  // Should never be reached because all primitives are accounted for above.
-		} else {
-			throw new IllegalArgumentException("Cannot box a type that is not a primitive.");
-		}
-	}
+    /**
+     * @return The results of unboxing {@code sourceType} following Java Language Specification, 3rd Ed, s5.1.7
+     */
+    private Class<?> box(Class<?> sourceType) {
+        if (sourceType.isPrimitive()) {
+            if (sourceType == java.lang.Boolean.TYPE) {
+                return java.lang.Boolean.class;
+            } else if (sourceType == java.lang.Byte.TYPE) {
+                return java.lang.Byte.class;
+            } else if (sourceType == java.lang.Short.TYPE) {
+                return java.lang.Short.class;
+            } else if (sourceType == java.lang.Character.TYPE) {
+                return java.lang.Character.class;
+            } else if (sourceType == java.lang.Integer.TYPE) {
+                return java.lang.Integer.class;
+            } else if (sourceType == java.lang.Long.TYPE) {
+                return java.lang.Long.class;
+            } else if (sourceType == java.lang.Float.TYPE) {
+                return java.lang.Float.class;
+            } else if (sourceType == java.lang.Double.TYPE) {
+                return java.lang.Double.class;
+            }
+            return null; // Should never be reached because all primitives are accounted for above.
+        } else {
+            throw new IllegalArgumentException("Cannot box a type that is not a primitive.");
+        }
+    }
 
-	/**
-	 * @return true if {@code sourceType} can be converted by a widening primitive conversion
-	 *  following Java Language Specification, 3rd Ed, s5.1.2
-	 */
-	private boolean isConvertibleToByWideningPrimitive(Class<?> sourceType, Class<?> destType) {
-		// Widening conversion following Java Language Specification, s5.1.2.
-		if (sourceType == java.lang.Byte.TYPE) {
-			return destType == java.lang.Short.TYPE ||
-			    destType == java.lang.Integer.TYPE ||
-			    destType == java.lang.Long.TYPE ||
-			    destType == java.lang.Float.TYPE ||
-			    destType == java.lang.Double.TYPE;
-		} else if (sourceType == java.lang.Short.TYPE) {
-			return destType == java.lang.Integer.TYPE ||
-				destType == java.lang.Long.TYPE ||
-				destType == java.lang.Float.TYPE ||
-				destType == java.lang.Double.TYPE;
-		} else if (sourceType == java.lang.Character.TYPE) {
-			return destType == java.lang.Integer.TYPE ||
-			  	destType == java.lang.Long.TYPE ||
-			  	destType == java.lang.Float.TYPE ||
-			  	destType == java.lang.Double.TYPE;
-		} else if (sourceType == java.lang.Integer.TYPE) {
-			return destType == java.lang.Long.TYPE ||
-			  	destType == java.lang.Float.TYPE ||
-			  	destType == java.lang.Double.TYPE;
-		} else if (sourceType == java.lang.Long.TYPE) {
-			return destType == java.lang.Float.TYPE ||
-			  	destType == java.lang.Double.TYPE;
-		} else if (sourceType == java.lang.Float.TYPE) {
-			return destType == java.lang.Double.TYPE;
-		}
-		return false;
-	}
+    /**
+     * @return true if {@code sourceType} can be converted by a widening primitive conversion
+     *  following Java Language Specification, 3rd Ed, s5.1.2
+     */
+    private boolean isConvertibleToByWideningPrimitive(Class<?> sourceType, Class<?> destType) {
+        // Widening conversion following Java Language Specification, s5.1.2.
+        if (sourceType == java.lang.Byte.TYPE) {
+            return destType == java.lang.Short.TYPE
+                    || destType == java.lang.Integer.TYPE
+                    || destType == java.lang.Long.TYPE
+                    || destType == java.lang.Float.TYPE
+                    || destType == java.lang.Double.TYPE;
+        } else if (sourceType == java.lang.Short.TYPE) {
+            return destType == java.lang.Integer.TYPE
+                    || destType == java.lang.Long.TYPE
+                    || destType == java.lang.Float.TYPE
+                    || destType == java.lang.Double.TYPE;
+        } else if (sourceType == java.lang.Character.TYPE) {
+            return destType == java.lang.Integer.TYPE
+                    || destType == java.lang.Long.TYPE
+                    || destType == java.lang.Float.TYPE
+                    || destType == java.lang.Double.TYPE;
+        } else if (sourceType == java.lang.Integer.TYPE) {
+            return destType == java.lang.Long.TYPE
+                    || destType == java.lang.Float.TYPE
+                    || destType == java.lang.Double.TYPE;
+        } else if (sourceType == java.lang.Long.TYPE) {
+            return destType == java.lang.Float.TYPE || destType == java.lang.Double.TYPE;
+        } else if (sourceType == java.lang.Float.TYPE) {
+            return destType == java.lang.Double.TYPE;
+        }
+        return false;
+    }
 
-	/**
-	 * Returns true iff the sourceType is a primitive that can be converted to
-	 * destType using an identity conversion - i.e. sourceType and destType are the same type.
-	 * following Java Language Specification, 3rd Ed, s5.1.1
-	 */
-	private boolean isConvertibleToByIdentityPrimitiveConversion(Class<?> sourceType, Class<?> destType) {
-		return sourceType != null && sourceType.isPrimitive() && sourceType == destType;
-	}
+    /**
+     * Returns true iff the sourceType is a primitive that can be converted to
+     * destType using an identity conversion - i.e. sourceType and destType are the same type.
+     * following Java Language Specification, 3rd Ed, s5.1.1
+     */
+    private boolean isConvertibleToByIdentityPrimitiveConversion(Class<?> sourceType, Class<?> destType) {
+        return sourceType != null && sourceType.isPrimitive() && sourceType == destType;
+    }
 
     /**
      * Return true if the given type is a store context type; we can't
@@ -2464,12 +2502,13 @@ public class FieldMetaData
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof FieldMetaData))
+        }
+        if (!(other instanceof FieldMetaData)) {
             return false;
-        return getFullName(true).equals(((FieldMetaData) other).
-            getFullName(true));
+        }
+        return getFullName(true).equals(((FieldMetaData) other).getFullName(true));
     }
 
     @Override
@@ -2478,10 +2517,10 @@ public class FieldMetaData
     }
 
     public int compareTo(Object other) {
-        if (other == null)
+        if (other == null) {
             return 1;
-        return getFullName(true).compareTo(((FieldMetaData) other).
-            getFullName(true));
+        }
+        return getFullName(true).compareTo(((FieldMetaData) other).getFullName(true));
     }
 
     @Override
@@ -2514,12 +2553,13 @@ public class FieldMetaData
      */
     @Override
     public void setResolve(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _resMode = mode;
-        else if (on)
+        } else if (on) {
             _resMode |= mode;
-        else
+        } else {
             _resMode &= ~mode;
+        }
     }
 
     /**
@@ -2527,30 +2567,34 @@ public class FieldMetaData
      */
     @Override
     public boolean resolve(int mode) {
-        if ((_resMode & mode) == mode)
+        if ((_resMode & mode) == mode) {
             return true;
+        }
         int cur = _resMode;
         _resMode |= mode;
 
         Log log = getRepository().getLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get("resolve-field", _owner + "@"
-                + System.identityHashCode(_owner) + "." + _name));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("resolve-field", _owner + "@" + System.identityHashCode(_owner) + "." + _name));
+        }
 
         // we only perform actions for metadata mode
-        if ((mode & MODE_META) == 0 || (cur & MODE_META) != 0)
+        if ((mode & MODE_META) == 0 || (cur & MODE_META) != 0) {
             return false;
+        }
 
         Method externalizer = getExternalizerMethod();
-        if (externalizer != null)
+        if (externalizer != null) {
             setType(externalizer.getReturnType());
+        }
 
         // Apply auto-apply converters if no explicit converter is set,
         // the conversion is not disabled and no externalizer is configured.
         // An auto-applied converter copied from the metadata of an
         // embeddable is checked again, as it may not apply to this embedding
         if ((_converter == null || _converterAutoApplied)
-                && !_converterDisabled && externalizer == null
+                && !_converterDisabled
+                && externalizer == null
                 && _manage == MANAGE_PERSISTENT) {
             applyAutoApplyConverter();
         }
@@ -2562,8 +2606,7 @@ public class FieldMetaData
         _elem.resolve(MODE_META);
 
         // the key type of a relationship map is known once resolved
-        _keyConverter = externalizer == null && _manage == MANAGE_PERSISTENT
-            ? resolveKeyConverter() : null;
+        _keyConverter = externalizer == null && _manage == MANAGE_PERSISTENT ? resolveKeyConverter() : null;
 
         // Propagate embedded converters to the embedded class fields.
         // This must happen AFTER _val.resolve(MODE_META) because the
@@ -2577,12 +2620,12 @@ public class FieldMetaData
         MetaDataRepository repos = getRepository();
         int validate = repos.getValidate();
         if ((validate & MetaDataRepository.VALIDATE_META) != 0
-            && (!ImplHelper.isManagedType(repos.getConfiguration(),
-                _owner.getDescribedType())
-            || (validate & MetaDataRepository.VALIDATE_UNENHANCED) == 0)) {
+                && (!ImplHelper.isManagedType(repos.getConfiguration(), _owner.getDescribedType())
+                        || (validate & MetaDataRepository.VALIDATE_UNENHANCED) == 0)) {
             validateLRS();
-            if ((validate & MetaDataRepository.VALIDATE_RUNTIME) == 0)
+            if ((validate & MetaDataRepository.VALIDATE_RUNTIME) == 0) {
                 validateSupportedType();
+            }
             validateValue();
             validateExtensionKeys();
         }
@@ -2596,8 +2639,7 @@ public class FieldMetaData
      */
     private void applyAutoApplyConverter() {
         Class<?> targetType = getAutoApplyTargetType();
-        Class<?> converterCls = targetType == null ? null
-            : getRepository().getAutoApplyConverter(targetType);
+        Class<?> converterCls = targetType == null ? null : getRepository().getAutoApplyConverter(targetType);
         if (converterCls != _converter) {
             setConverter(converterCls);
         }
@@ -2615,10 +2657,9 @@ public class FieldMetaData
             return null;
         }
         return switch (getDeclaredTypeCode()) {
-            case JavaTypes.COLLECTION -> isElementCollection()
-                ? getAutoApplyValueType(_elem) : null;
-            case JavaTypes.MAP -> isElementCollection()
-                && !hasEmbeddedConverter(VALUE_ATTRIBUTE) ? getAutoApplyValueType(_elem) : null;
+            case JavaTypes.COLLECTION -> isElementCollection() ? getAutoApplyValueType(_elem) : null;
+            case JavaTypes.MAP ->
+                isElementCollection() && !hasEmbeddedConverter(VALUE_ATTRIBUTE) ? getAutoApplyValueType(_elem) : null;
             default -> Filters.wrap(getDeclaredType());
         };
     }
@@ -2632,9 +2673,10 @@ public class FieldMetaData
      * map.
      */
     private Class<?> resolveKeyConverter() {
-        if (getDeclaredTypeCode() != JavaTypes.MAP || isPrimaryKey()
-            || _key.getValueMappedBy() != null
-            || (!isElementCollection() && !_elem.isDeclaredTypePC())) {
+        if (getDeclaredTypeCode() != JavaTypes.MAP
+                || isPrimaryKey()
+                || _key.getValueMappedBy() != null
+                || (!isElementCollection() && !_elem.isDeclaredTypePC())) {
             return null;
         }
         Class<?> keyType = getAutoApplyValueType(_key);
@@ -2657,8 +2699,7 @@ public class FieldMetaData
         }
         Class<?> type = vmd.getDeclaredType();
         return switch (vmd.getDeclaredTypeCode()) {
-            case JavaTypes.PC, JavaTypes.PC_UNTYPED, JavaTypes.COLLECTION,
-                JavaTypes.MAP, JavaTypes.ARRAY -> null;
+            case JavaTypes.PC, JavaTypes.PC_UNTYPED, JavaTypes.COLLECTION, JavaTypes.MAP, JavaTypes.ARRAY -> null;
             default -> type == null ? null : Filters.wrap(type);
         };
     }
@@ -2668,8 +2709,7 @@ public class FieldMetaData
      * field, converting it or disabling its conversion.
      */
     private boolean hasEmbeddedConverter(String attributeName) {
-        return _embeddedConverters != null
-            && _embeddedConverters.containsKey(attributeName);
+        return _embeddedConverters != null && _embeddedConverters.containsKey(attributeName);
     }
 
     /**
@@ -2679,8 +2719,7 @@ public class FieldMetaData
      * @see org.apache.openjpa.conf.Compatibility#getAutoApplyToPrimitivesAndCollections
      */
     private boolean isAutoApplyToPrimitivesAndCollections() {
-        return getRepository().getConfiguration().getCompatibilityInstance()
-            .getAutoApplyToPrimitivesAndCollections();
+        return getRepository().getConfiguration().getCompatibilityInstance().getAutoApplyToPrimitivesAndCollections();
     }
 
     /**
@@ -2691,8 +2730,7 @@ public class FieldMetaData
      */
     private boolean isAutoApplyConverterAllowed() {
         Class declType = getDeclaredType();
-        if (declType == null
-            || declType.isPrimitive() && !isAutoApplyToPrimitivesAndCollections()) {
+        if (declType == null || declType.isPrimitive() && !isAutoApplyToPrimitivesAndCollections()) {
             return false;
         }
         if (_autoApplyExcluded || isPrimaryKey() || isVersion()) {
@@ -2703,9 +2741,8 @@ public class FieldMetaData
         }
         // the attributes of an embedded id, at any nesting depth
         for (ValueMetaData embed = _owner.getEmbeddingMetaData();
-            embed != null;
-            embed = embed.getFieldMetaData().getDefiningMetaData()
-                .getEmbeddingMetaData()) {
+                embed != null;
+                embed = embed.getFieldMetaData().getDefiningMetaData().getEmbeddingMetaData()) {
             if (embed.getFieldMetaData().isPrimaryKey()) {
                 return false;
             }
@@ -2723,8 +2760,7 @@ public class FieldMetaData
         // copy. The repository-level metadata of the embeddable type is
         // shared by every entity embedding it, so writing the override
         // there would leak it into all other embeddings (OPENJPA-2953).
-        for (Map.Entry<String, Class> entry
-                : _embeddedConverters.entrySet()) {
+        for (Map.Entry<String, Class> entry : _embeddedConverters.entrySet()) {
             String attrName = entry.getKey();
             Class convClass = entry.getValue();
 
@@ -2743,14 +2779,17 @@ public class FieldMetaData
                 attrName = attrName.substring(KEY_PREFIX.length());
                 embeddedMeta = _key.getEmbeddedMetaData();
             } else {
-                if (attrName.startsWith(VALUE_PREFIX))
+                if (attrName.startsWith(VALUE_PREFIX)) {
                     attrName = attrName.substring(VALUE_PREFIX.length());
+                }
                 embeddedMeta = _val.getEmbeddedMetaData();
-                if (embeddedMeta == null)
+                if (embeddedMeta == null) {
                     embeddedMeta = _elem.getEmbeddedMetaData();
+                }
             }
-            if (embeddedMeta == null)
+            if (embeddedMeta == null) {
                 continue;
+            }
 
             FieldMetaData embField = embeddedMeta.getField(attrName);
             if (embField != null) {
@@ -2778,8 +2817,7 @@ public class FieldMetaData
             return false;
         }
         // a key given by @MapKey is an attribute of the value entity
-        if (KEY_ATTRIBUTE.equals(attrName) && isBasic(_key)
-            && _key.getValueMappedBy() == null) {
+        if (KEY_ATTRIBUTE.equals(attrName) && isBasic(_key) && _key.getValueMappedBy() == null) {
             _keyConverter = convClass;
             return true;
         }
@@ -2806,29 +2844,31 @@ public class FieldMetaData
      * Whether the given key or element is neither embedded nor a relation.
      */
     private static boolean isBasic(ValueMetaData vmd) {
-        return vmd.getEmbeddedMetaData() == null
-            && vmd.getDeclaredTypeCode() != JavaTypes.PC;
+        return vmd.getEmbeddedMetaData() == null && vmd.getDeclaredTypeCode() != JavaTypes.PC;
     }
 
     /**
      * Validate that this field can be used for LRS.
      */
     private void validateLRS() {
-        if (!isLRS())
+        if (!isLRS()) {
             return;
+        }
 
         // can't use lrs for arrays
-        if (getTypeCode() == JavaTypes.ARRAY)
+        if (getTypeCode() == JavaTypes.ARRAY) {
             throw new MetaDataException(_loc.get("bad-lrs-array", this));
+        }
 
         // can't use lrs for externalized vals
-        if (getExternalizerMethod() != null)
+        if (getExternalizerMethod() != null) {
             throw new MetaDataException(_loc.get("bad-lrs-extern", this));
+        }
 
         // can't use lrs for concrete types
-        if (getType() != Collection.class && getType() != Map.class
-            && getType() != Set.class)
+        if (getType() != Collection.class && getType() != Map.class && getType() != Set.class) {
             throw new MetaDataException(_loc.get("bad-lrs-concrete", this));
+        }
     }
 
     /**
@@ -2841,58 +2881,55 @@ public class FieldMetaData
         Log log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
         switch (getTypeCode()) {
             case JavaTypes.PC:
-                if (isEmbedded() && !opts.contains(
-                	OpenJPAConfiguration.OPTION_EMBEDDED_RELATION)) {
+                if (isEmbedded() && !opts.contains(OpenJPAConfiguration.OPTION_EMBEDDED_RELATION)) {
                     setEmbedded(false);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(_loc.get("cant-embed", this));
-                } else
-                if (isEmbedded() && getDeclaredTypeCode() != JavaTypes.PC) {
+                    }
+                } else if (isEmbedded() && getDeclaredTypeCode() != JavaTypes.PC) {
                     setEmbedded(false);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(_loc.get("cant-embed-extern", this));
+                    }
                 }
                 break;
             case JavaTypes.COLLECTION:
-                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_COLLECTION))
-                    throw new UnsupportedException(
-                        _loc.get("type-not-supported",
-                            "Collection", this));
-                if (_elem.isEmbeddedPC() && !opts.contains(
-                    OpenJPAConfiguration.OPTION_EMBEDDED_COLLECTION_RELATION)){
+                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_COLLECTION)) {
+                    throw new UnsupportedException(_loc.get("type-not-supported", "Collection", this));
+                }
+                if (_elem.isEmbeddedPC() && !opts.contains(OpenJPAConfiguration.OPTION_EMBEDDED_COLLECTION_RELATION)) {
                     _elem.setEmbedded(false);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(_loc.get("cant-embed-element", this));
+                    }
                 }
                 break;
             case JavaTypes.ARRAY:
-                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_ARRAY))
-                    throw new UnsupportedException(
-                        _loc.get("type-not-supported",
-                            "Array", this));
-                if (_elem.isEmbeddedPC() && !opts.contains(
-                    OpenJPAConfiguration.OPTION_EMBEDDED_COLLECTION_RELATION)) {
+                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_ARRAY)) {
+                    throw new UnsupportedException(_loc.get("type-not-supported", "Array", this));
+                }
+                if (_elem.isEmbeddedPC() && !opts.contains(OpenJPAConfiguration.OPTION_EMBEDDED_COLLECTION_RELATION)) {
                     _elem.setEmbedded(false);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(_loc.get("cant-embed-element", this));
+                    }
                 }
                 break;
             case JavaTypes.MAP:
-                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_MAP))
-                    throw new UnsupportedException(
-                        _loc.get("type-not-supported",
-                            "Map", this));
-                if (_elem.isEmbeddedPC() && !opts.contains(
-                	OpenJPAConfiguration.OPTION_EMBEDDED_MAP_RELATION)) {
-                    _elem.setEmbedded(false);
-                    if (log.isWarnEnabled())
-                        log.warn(_loc.get("cant-embed-element", this));
+                if (!opts.contains(OpenJPAConfiguration.OPTION_TYPE_MAP)) {
+                    throw new UnsupportedException(_loc.get("type-not-supported", "Map", this));
                 }
-                if (_key.isEmbeddedPC() && !opts.contains(
-                	OpenJPAConfiguration.OPTION_EMBEDDED_MAP_RELATION)) {
+                if (_elem.isEmbeddedPC() && !opts.contains(OpenJPAConfiguration.OPTION_EMBEDDED_MAP_RELATION)) {
+                    _elem.setEmbedded(false);
+                    if (log.isWarnEnabled()) {
+                        log.warn(_loc.get("cant-embed-element", this));
+                    }
+                }
+                if (_key.isEmbeddedPC() && !opts.contains(OpenJPAConfiguration.OPTION_EMBEDDED_MAP_RELATION)) {
                     _key.setEmbedded(false);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(_loc.get("cant-embed-key", this));
+                    }
                 }
                 break;
         }
@@ -2902,13 +2939,13 @@ public class FieldMetaData
      * Validate our value strategy.
      */
     private void validateValue() {
-        if (getExternalizerMethod() != null && getExternalValueMap() != null)
+        if (getExternalizerMethod() != null && getExternalValueMap() != null) {
             throw new MetaDataException(_loc.get("extern-externvalues", this));
-        if (getValueStrategy() == ValueStrategies.SEQUENCE
-            && getValueSequenceName() == null)
+        }
+        if (getValueStrategy() == ValueStrategies.SEQUENCE && getValueSequenceName() == null) {
             throw new MetaDataException(_loc.get("no-seq-name", this));
-        ValueStrategies.assertSupported(getValueStrategy(), this,
-            "value strategy");
+        }
+        ValueStrategies.assertSupported(getValueStrategy(), this, "value strategy");
     }
 
     /**
@@ -2959,32 +2996,40 @@ public class FieldMetaData
         _valueConverter = field._valueConverter;
 
         // embedded fields can't be versions
-        if (_owner.getEmbeddingMetaData() == null && _version == null)
+        if (_owner.getEmbeddingMetaData() == null && _version == null) {
             _version = (field.isVersion()) ? Boolean.TRUE : Boolean.FALSE;
+        }
 
         // only copy this data if not already set explicitly in this instance
         if (_dfg == 0) {
             _dfg = (field.isInDefaultFetchGroup()) ? DFG_TRUE : DFG_FALSE;
-            if (field.isDefaultFetchGroupExplicit())
+            if (field.isDefaultFetchGroupExplicit()) {
                 _dfg |= DFG_EXPLICIT;
+            }
         }
-        if (_fgSet == null && field._fgSet != null)
+        if (_fgSet == null && field._fgSet != null) {
             _fgSet = new HashSet(field._fgSet);
-        if (_lfg == null)
+        }
+        if (_lfg == null) {
             _lfg = field.getLoadFetchGroup();
-        if (_lrs == null)
+        }
+        if (_lrs == null) {
             _lrs = (field.isLRS()) ? Boolean.TRUE : Boolean.FALSE;
-        if (_valStrategy == -1)
+        }
+        if (_valStrategy == -1) {
             _valStrategy = field.getValueStrategy();
-        if (_upStrategy == -1)
+        }
+        if (_upStrategy == -1) {
             _upStrategy = field.getUpdateStrategy();
+        }
         if (ClassMetaData.DEFAULT_STRING.equals(_seqName)) {
             _seqName = field.getValueSequenceName();
             _seqMeta = null;
             _seqFallback = field.getValueSequenceFallbackName();
         }
-        if (ClassMetaData.DEFAULT_STRING.equals(_inverse))
+        if (ClassMetaData.DEFAULT_STRING.equals(_inverse)) {
             _inverse = field.getInverse();
+        }
 
         // copy value metadata
         _val.copy(field);
@@ -3028,9 +3073,9 @@ public class FieldMetaData
     @Override
     public void setType(Class type) {
         _val.setType(type);
-        if (type.isArray())
+        if (type.isArray()) {
             _elem.setType(type.getComponentType());
-        else if (type == Properties.class) {
+        } else if (type == Properties.class) {
             _key.setType(String.class);
             _elem.setType(String.class);
         }
@@ -3064,9 +3109,9 @@ public class FieldMetaData
     @Override
     public void setDeclaredType(Class type) {
         _val.setDeclaredType(type);
-        if (type.isArray())
+        if (type.isArray()) {
             _elem.setDeclaredType(type.getComponentType());
-        else if (type == Properties.class) {
+        } else if (type == Properties.class) {
             _key.setDeclaredType(String.class);
             _elem.setDeclaredType(String.class);
         }
@@ -3116,6 +3161,7 @@ public class FieldMetaData
     public ClassMetaData addEmbeddedMetaData(int access) {
         return _val.addEmbeddedMetaData(access);
     }
+
     @Override
     public ClassMetaData addEmbeddedMetaData() {
         return _val.addEmbeddedMetaData();
@@ -3197,24 +3243,24 @@ public class FieldMetaData
     }
 
     @Override
-    public FieldMetaData getValueMappedByMetaData () {
-		return _val.getValueMappedByMetaData ();
-	}
+    public FieldMetaData getValueMappedByMetaData() {
+        return _val.getValueMappedByMetaData();
+    }
 
-	@Override
-    public Class<?> getTypeOverride () {
-		return _val.getTypeOverride ();
-	}
+    @Override
+    public Class<?> getTypeOverride() {
+        return _val.getTypeOverride();
+    }
 
-	@Override
+    @Override
     public void setTypeOverride(Class type) {
-		_val.setTypeOverride (type);
-	}
+        _val.setTypeOverride(type);
+    }
 
-	@Override
-    public void copy (ValueMetaData vmd) {
-		_val.copy (vmd);
-	}
+    @Override
+    public void copy(ValueMetaData vmd) {
+        _val.copy(vmd);
+    }
 
     /**
      * Check if this field is used by other field as "order by" value.
@@ -3222,7 +3268,7 @@ public class FieldMetaData
      * @since 1.1.0
      */
     public boolean isUsedInOrderBy() {
-    	return _usedInOrderBy;
+        return _usedInOrderBy;
     }
 
     /**
@@ -3231,15 +3277,14 @@ public class FieldMetaData
      * @since 1.1.0
      */
     public void setUsedInOrderBy(boolean isUsed) {
-    	_usedInOrderBy = isUsed;
+        _usedInOrderBy = isUsed;
     }
 
     /**
      * Serializable wrapper around a {@link Method} or {@link Field}. For
      * space considerations, this does not support {@link Constructor}s.
      */
-	public static class MemberProvider
-        implements Externalizable {
+    public static class MemberProvider implements Externalizable {
 
         private transient Member _member;
 
@@ -3248,8 +3293,9 @@ public class FieldMetaData
         }
 
         MemberProvider(Member member) {
-            if (member instanceof Constructor)
+            if (member instanceof Constructor) {
                 throw new IllegalArgumentException();
+            }
 
             _member = member;
         }
@@ -3259,15 +3305,14 @@ public class FieldMetaData
         }
 
         @Override
-        public void readExternal(ObjectInput in)
-            throws IOException, ClassNotFoundException {
+        public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
             boolean isField = in.readBoolean();
             Class<?> cls = (Class<?>) in.readObject();
             String memberName = (String) in.readObject();
             try {
-                if (isField)
+                if (isField) {
                     _member = cls.getDeclaredField(memberName);
-                else {
+                } else {
                     Class<?>[] parameterTypes = (Class[]) in.readObject();
                     _member = cls.getDeclaredMethod(memberName, parameterTypes);
                 }
@@ -3281,14 +3326,14 @@ public class FieldMetaData
         }
 
         @Override
-        public void writeExternal(ObjectOutput out)
-            throws IOException {
+        public void writeExternal(ObjectOutput out) throws IOException {
             boolean isField = _member instanceof Field;
             out.writeBoolean(isField);
             out.writeObject(_member.getDeclaringClass());
             out.writeObject(_member.getName());
-            if (!isField)
+            if (!isField) {
                 out.writeObject(((Method) _member).getParameterTypes());
+            }
         }
     }
 
@@ -3317,7 +3362,7 @@ public class FieldMetaData
     }
 
     public boolean isMappedById() {
-    	return (_mappedByIdValue != null);
+        return (_mappedByIdValue != null);
     }
 
     /**
@@ -3326,9 +3371,8 @@ public class FieldMetaData
      */
     public int getAccessType() {
         if (AccessCode.isUnknown(_access)) {
-        	int fCode = AccessCode.toFieldCode(getDeclaringMetaData()
-        			.getAccessType());
-        	return fCode;
+            int fCode = AccessCode.toFieldCode(getDeclaringMetaData().getAccessType());
+            return fCode;
         }
         return _access;
     }
@@ -3338,8 +3382,8 @@ public class FieldMetaData
      * as well as against the access style used by the declaring class.
      */
     public void setAccessType(int fCode) {
-    	ClassMetaData owner = getDeclaringMetaData();
-    	owner.mergeFieldAccess(this, fCode);
+        ClassMetaData owner = getDeclaringMetaData();
+        owner.mergeFieldAccess(this, fCode);
         _access = fCode;
     }
 
@@ -3358,29 +3402,33 @@ public class FieldMetaData
     public void setPersistentCollection(boolean persistentCollection) {
         _persistentCollection = persistentCollection;
     }
+
     private Class<?> _relationType = Unknown.class;
+
     public Class<?> getRelationType() {
-    	if (_relationType == Unknown.class) {
-            if (isDeclaredTypePC())
-            	_relationType = getDeclaredType();
-            else if (getElement().isDeclaredTypePC())
-            	_relationType = getElement().getDeclaredType();
-            else if (getKey().isDeclaredTypePC())
-            	_relationType = getKey().getDeclaredType();
-            else
-            	_relationType = null;
-    	}
-    	return _relationType;
+        if (_relationType == Unknown.class) {
+            if (isDeclaredTypePC()) {
+                _relationType = getDeclaredType();
+            } else if (getElement().isDeclaredTypePC()) {
+                _relationType = getElement().getDeclaredType();
+            } else if (getKey().isDeclaredTypePC()) {
+                _relationType = getKey().getDeclaredType();
+            } else {
+                _relationType = null;
+            }
+        }
+        return _relationType;
     }
-    private class Unknown{}
+
+    private class Unknown {}
 
     public boolean isDelayCapable() {
         if (_delayCapable != null) {
             return _delayCapable;
         }
         if (getTypeCode() != JavaTypes.COLLECTION || isLRS()) {
-           _delayCapable = Boolean.FALSE;
-           return _delayCapable;
+            _delayCapable = Boolean.FALSE;
+            return _delayCapable;
         } else {
             // Verify the proxy manager is configured to handle delay loading
             ProxyManager pm = getRepository().getConfiguration().getProxyManagerInstance();
@@ -3489,8 +3537,7 @@ public class FieldMetaData
         if (converter == null) {
             return null;
         }
-        return resolveConverterTypeArgument(converter, 1,
-            resolveConverterTypeHierarchy());
+        return resolveConverterTypeArgument(converter, 1, resolveConverterTypeHierarchy());
     }
 
     /**
@@ -3499,8 +3546,9 @@ public class FieldMetaData
      * A null converter class disables the conversion of the attribute.
      */
     public void addEmbeddedConverter(String attributeName, Class converterClass) {
-        if (_embeddedConverters == null)
+        if (_embeddedConverters == null) {
             _embeddedConverters = new HashMap<>();
+        }
         _embeddedConverters.put(attributeName, converterClass);
     }
 

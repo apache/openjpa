@@ -42,7 +42,7 @@ class TestInverseManager extends SingleEMFTestCase {
         Toy t = new Toy(1);
         ToyBox tb = new ToyBox(1);
 
-        tb.setToyList(Arrays.asList(new Toy[] { t }));
+        tb.setToyList(Arrays.asList(new Toy[] {t}));
         em.persist(tb);
 
         em.getTransaction().commit();

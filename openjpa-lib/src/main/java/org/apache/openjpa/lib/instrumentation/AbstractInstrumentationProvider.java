@@ -53,12 +53,10 @@ public abstract class AbstractInstrumentationProvider implements Instrumentation
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
     public void setInstrument(String instrument) {
@@ -68,7 +66,7 @@ public abstract class AbstractInstrumentationProvider implements Instrumentation
         }
         _instrumentValues.setString(instrument);
 
-        Instrument[] instruments = (Instrument[])_instrumentValues.instantiate(Instrument.class, _config);
+        Instrument[] instruments = (Instrument[]) _instrumentValues.instantiate(Instrument.class, _config);
         for (Instrument inst : instruments) {
             inst.setProvider(this);
             _instruments.put(inst.getName(), inst);
@@ -127,8 +125,7 @@ public abstract class AbstractInstrumentationProvider implements Instrumentation
         try {
             Set<Instrument> instruments = getInstruments();
             for (Instrument instrument : instruments) {
-                if (instrument.getLevel() == level &&
-                    contextEquals(instrument.getContext(),context)) {
+                if (instrument.getLevel() == level && contextEquals(instrument.getContext(), context)) {
                     stopInstrument(instrument);
                 }
             }
@@ -190,5 +187,4 @@ public abstract class AbstractInstrumentationProvider implements Instrumentation
         }
         return ctx1.equals(ctx2);
     }
-
 }

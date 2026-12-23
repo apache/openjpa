@@ -29,7 +29,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Digits;
 
-
 @Entity(name = "VDIGITS")
 @Table(name = "DIGITS_ENTITY")
 public class ConstraintDigits implements Serializable {
@@ -55,8 +54,7 @@ public class ConstraintDigits implements Serializable {
     private BigDecimal twoDigits;
 
     @Basic
-    private BigDecimal fiveDigits;  // @Digits(5,5) constraint is on the getter
-
+    private BigDecimal fiveDigits; // @Digits(5,5) constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -91,12 +89,10 @@ public class ConstraintDigits implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintDigits() {
-    }
+    public ConstraintDigits() {}
 
     public long getId() {
         return id;
@@ -126,7 +122,6 @@ public class ConstraintDigits implements Serializable {
     public void setFiveDigits(String s) {
         fiveDigits = toBigDecimal(s);
     }
-
 
     private BigDecimal toBigDecimal(String s) {
         try {

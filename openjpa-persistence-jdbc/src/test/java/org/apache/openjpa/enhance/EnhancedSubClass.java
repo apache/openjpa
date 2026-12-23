@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.enhance;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -39,4 +38,3 @@ public class EnhancedSubClass extends EnhancedSuperClass implements Serializable
         this.valueInSubclass = valueInSubclass;
     }
 }
-

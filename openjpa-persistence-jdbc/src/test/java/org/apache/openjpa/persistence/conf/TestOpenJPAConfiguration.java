@@ -49,7 +49,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Marc Prud'hommeaux
  */
-@AllowFailure(message="excluded")
+@AllowFailure(message = "excluded")
 public class TestOpenJPAConfiguration extends AbstractTestCase {
 
     public TestOpenJPAConfiguration() {
@@ -100,44 +100,44 @@ public class TestOpenJPAConfiguration extends AbstractTestCase {
     }
 
     @Test
-    void classAliases()
-        throws Exception {
+    void classAliases() throws Exception {
         OpenJPAConfiguration conf = getConfiguration();
-        if (!(conf instanceof OpenJPAConfigurationImpl))
+        if (!(conf instanceof OpenJPAConfigurationImpl)) {
             return;
+        }
 
         Value[] values = ((OpenJPAConfigurationImpl) conf).getValues();
         String[] aliases;
         String clsName;
         List failures = new ArrayList();
         for (Value value : values) {
-            if (!(value instanceof PluginValue))
+            if (!(value instanceof PluginValue)) {
                 continue;
+            }
 
             aliases = value.getAliases();
             for (int j = 0; j < aliases.length; j += 2) {
                 try {
                     clsName = Configurations.getClassName(aliases[j + 1]);
-                    if (clsName != null)
+                    if (clsName != null) {
                         Class.forName(clsName);
-                }
-                catch (ClassNotFoundException cnfe) {
+                    }
+                } catch (ClassNotFoundException cnfe) {
                     failures.add("Key: " + aliases[j] + " for property "
                             + value.getProperty() + " does not list a valid "
                             + "class: " + aliases[j + 1]);
-                }
-                catch (UnsupportedClassVersionError ucve) {
-                    //### JDK 5 plugin; ignore
+                } catch (UnsupportedClassVersionError ucve) {
+                    // ### JDK 5 plugin; ignore
                 }
             }
         }
-        if (failures.size() != 0)
+        if (failures.size() != 0) {
             fail(failures.toString());
+        }
     }
 
     @Test
-    void beanAccessors()
-        throws Exception {
+    void beanAccessors() throws Exception {
         OpenJPAConfiguration conf = getConfiguration();
         OpenJPAConfigurationImpl simp = (OpenJPAConfigurationImpl) conf.clone();
 
@@ -151,28 +151,28 @@ public class TestOpenJPAConfiguration extends AbstractTestCase {
 
                 // skip the EntityManagerFactory property added by
                 // product derivation code as it has no accessor methods
-                if ("EntityManagerFactory".equals(values[i].getProperty()))
-                        continue;
+                if ("EntityManagerFactory".equals(values[i].getProperty())) {
+                    continue;
+                }
 
                 Method getter = pds[i].getReadMethod();
                 Method setter = pds[i].getWriteMethod();
                 assertNotNull(getter);
                 assertNotNull(setter);
 
-                assertNotNull(pds[i].getValue(Configuration.ATTRIBUTE_TYPE),
-                    "Missing attribute ("
-                    + Configuration.ATTRIBUTE_TYPE
-                    + ") for property " + pds[i].getName());
+                assertNotNull(
+                        pds[i].getValue(Configuration.ATTRIBUTE_TYPE),
+                        "Missing attribute (" + Configuration.ATTRIBUTE_TYPE + ") for property " + pds[i].getName());
 
-                assertNotNull(pds[i].getValue(Configuration.ATTRIBUTE_CATEGORY),
-                    "Missing attribute ("
-                    + Configuration.ATTRIBUTE_CATEGORY
-                    + ") for property " + pds[i].getName());
+                assertNotNull(
+                        pds[i].getValue(Configuration.ATTRIBUTE_CATEGORY),
+                        "Missing attribute ("
+                                + Configuration.ATTRIBUTE_CATEGORY
+                                + ") for property " + pds[i].getName());
 
-                assertNotNull(pds[i].getValue(Configuration.ATTRIBUTE_ORDER),
-                    "Missing attribute ("
-                    + Configuration.ATTRIBUTE_ORDER
-                    + ") for property " + pds[i].getName());
+                assertNotNull(
+                        pds[i].getValue(Configuration.ATTRIBUTE_ORDER),
+                        "Missing attribute (" + Configuration.ATTRIBUTE_ORDER + ") for property " + pds[i].getName());
 
                 pds[i].getReadMethod().invoke(simp, (Object[]) null);
 
@@ -180,9 +180,9 @@ public class TestOpenJPAConfiguration extends AbstractTestCase {
                 failures.add(pds[i].getName());
             }
         }
-        if (failures.size() != 0)
-            fail("not all properties had valid comments / setters / getters."
-                + " failed props: " + failures);
+        if (failures.size() != 0) {
+            fail("not all properties had valid comments / setters / getters." + " failed props: " + failures);
+        }
     }
 
     /**

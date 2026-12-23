@@ -22,10 +22,8 @@ package org.apache.openjpa.kernel.exps;
  * Natural logarithm (base e) value.
  *
  */
-class NaturalLogarithm
-    extends UnaryMathVal {
+class NaturalLogarithm extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

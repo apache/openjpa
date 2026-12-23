@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface EntityD {
     String getEntityDData();
+
     void setEntityDData(String entityDData);
 }

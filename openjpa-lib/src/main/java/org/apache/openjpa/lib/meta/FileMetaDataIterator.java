@@ -41,8 +41,7 @@ public class FileMetaDataIterator implements MetaDataIterator {
 
     private static final long SCAN_LIMIT = 100000;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FileMetaDataIterator.class);
+    private static final Localizer _loc = Localizer.forPackage(FileMetaDataIterator.class);
 
     private final Iterator<File> _itr;
     private File _file = null;
@@ -58,11 +57,10 @@ public class FileMetaDataIterator implements MetaDataIterator {
      * Constructor; supply root of directory tree to search and optional
      * file filter.
      */
-    public FileMetaDataIterator(File dir, MetaDataFilter filter)
-        throws IOException {
-        if (dir == null)
+    public FileMetaDataIterator(File dir, MetaDataFilter filter) throws IOException {
+        if (dir == null) {
             _itr = null;
-        else {
+        } else {
             Collection<File> metas = new ArrayList<>();
             FileResource rsrc = (filter == null) ? null : new FileResource();
             scan(dir, filter, rsrc, metas, 0);
@@ -74,25 +72,27 @@ public class FileMetaDataIterator implements MetaDataIterator {
      * Scan all files below the given one for metadata files, adding them
      * to the given collection.
      */
-    private int scan(File file, MetaDataFilter filter, FileResource rsrc,
-        Collection<File> metas, int scanned) throws IOException {
-        if (scanned > SCAN_LIMIT)
-            throw new IllegalStateException(_loc.get("too-many-files",
-                String.valueOf(SCAN_LIMIT)).getMessage());
+    private int scan(File file, MetaDataFilter filter, FileResource rsrc, Collection<File> metas, int scanned)
+            throws IOException {
+        if (scanned > SCAN_LIMIT) {
+            throw new IllegalStateException(
+                    _loc.get("too-many-files", String.valueOf(SCAN_LIMIT)).getMessage());
+        }
         scanned++;
 
-        if (filter == null)
+        if (filter == null) {
             metas.add(file);
-        else {
+        } else {
             rsrc.setFile(file);
-            if (filter.matches(rsrc))
+            if (filter.matches(rsrc)) {
                 metas.add(file);
-            else {
+            } else {
                 File[] files = (File[]) file.listFiles();
-                if (files != null)
+                if (files != null) {
                     for (File value : files) {
                         scanned = scan(value, filter, rsrc, metas, scanned);
                     }
+                }
             }
         }
         return scanned;
@@ -105,8 +105,9 @@ public class FileMetaDataIterator implements MetaDataIterator {
 
     @Override
     public URL next() throws IOException {
-        if (_itr == null)
+        if (_itr == null) {
             throw new NoSuchElementException();
+        }
 
         _file = _itr.next();
         File f = _file.getAbsoluteFile();
@@ -115,8 +116,9 @@ public class FileMetaDataIterator implements MetaDataIterator {
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_file == null)
+        if (_file == null) {
             throw new IllegalStateException();
+        }
         FileInputStream fis = null;
         fis = new FileInputStream(_file);
         return fis;
@@ -124,14 +126,14 @@ public class FileMetaDataIterator implements MetaDataIterator {
 
     @Override
     public File getFile() {
-        if (_file == null)
+        if (_file == null) {
             throw new IllegalStateException();
+        }
         return _file;
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 
     private static class FileResource implements MetaDataFilter.Resource {
 
@@ -157,17 +159,22 @@ public class FileMetaDataIterator implements MetaDataIterator {
                     // some JVMs don't return a proper length
                     ByteArrayOutputStream bout = new ByteArrayOutputStream();
                     byte[] buf = new byte[1024];
-                    for (int r; (r = fin.read(buf)) != -1;)
+                    for (int r; (r = fin.read(buf)) != -1; ) {
                         bout.write(buf, 0, r);
+                    }
                     content = bout.toByteArray();
                 } else {
                     content = new byte[(int) len];
-                    for (int r, o = 0; o < content.length && (r = fin.
-                        read(content, o, content.length - o)) != -1; o += r);
+                    for (int r, o = 0;
+                            o < content.length && (r = fin.read(content, o, content.length - o)) != -1;
+                            o += r) {}
                 }
                 return content;
             } finally {
-                try { fin.close(); } catch (IOException ioe) {}
+                try {
+                    fin.close();
+                } catch (IOException ioe) {
+                }
             }
         }
     }

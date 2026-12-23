@@ -32,8 +32,7 @@ public class PathFormDept {
     @ManyToOne
     private PathFormEmployee manager;
 
-    public PathFormDept() {
-    }
+    public PathFormDept() {}
 
     public PathFormDept(int id, String name) {
         this.id = id;

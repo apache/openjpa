@@ -26,10 +26,10 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 public class ChildChildClass extends ChildClass {
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String name2;
 
     public ChildChildClass() {
@@ -46,6 +46,6 @@ public class ChildChildClass extends ChildClass {
 
     @Override
     public String toString() {
-        return super.toString()+"\n"+"Name2: "+name2+"\n";
+        return super.toString() + "\n" + "Name2: " + name2 + "\n";
     }
 }

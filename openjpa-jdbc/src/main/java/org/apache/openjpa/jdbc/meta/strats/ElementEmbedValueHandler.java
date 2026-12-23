@@ -45,15 +45,11 @@ import org.apache.openjpa.util.InternalException;
  * @author Abe White
  * @since 0.4.0, 1.1.0
  */
-public class ElementEmbedValueHandler
-    extends EmbedValueHandler
-    implements RelationId {
+public class ElementEmbedValueHandler extends EmbedValueHandler implements RelationId {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ElementEmbedValueHandler.class);
+    private static final Localizer _loc = Localizer.forPackage(ElementEmbedValueHandler.class);
 
     private ValueMapping _vm = null;
     private Column[] _cols = null;
@@ -66,24 +62,23 @@ public class ElementEmbedValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         LinkedList cols = new LinkedList();
         LinkedList args = new LinkedList();
         super.map(vm, name, io, adapt, cols, args);
 
         ValueMappingInfo vinfo = vm.getValueInfo();
-        Column nullInd = vinfo.getNullIndicatorColumn(vm, name,
-            vm.getFieldMapping().getTable(), adapt);
-        if (nullInd != null)
-            vm.setColumns(new Column[]{ nullInd });
+        Column nullInd =
+                vinfo.getNullIndicatorColumn(vm, name, vm.getFieldMapping().getTable(), adapt);
+        if (nullInd != null) {
+            vm.setColumns(new Column[] {nullInd});
+        }
 
         // record index of null indicator column and whether it is synthetic
         if (nullInd != null) {
@@ -113,20 +108,20 @@ public class ElementEmbedValueHandler
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         OpenJPAStateManager em = store.getContext().getStateManager(val);
         Object rval = null;
-        if (_cols.length > 1)
+        if (_cols.length > 1) {
             rval = new Object[_cols.length];
+        }
 
         // set null indicator column
         int idx = 0;
         if (_synthetic) {
-            Object cval = ((EmbeddedClassStrategy) vm.getEmbeddedMapping().
-                getStrategy()).getNullIndicatorValue(em);
-            if (_cols.length == 1)
+            Object cval = ((EmbeddedClassStrategy) vm.getEmbeddedMapping().getStrategy()).getNullIndicatorValue(em);
+            if (_cols.length == 1) {
                 return cval;
+            }
             ((Object[]) rval)[idx++] = cval;
         }
 
@@ -134,19 +129,20 @@ public class ElementEmbedValueHandler
     }
 
     @Override
-    public Object toObjectValue(ValueMapping vm, Object val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public Object toObjectValue(
+            ValueMapping vm, Object val, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
+            throws SQLException {
         // check null indicator first
         if (_nullIdx != -1) {
             Object nval;
-            if (_cols.length == 1)
+            if (_cols.length == 1) {
                 nval = val;
-            else
+            } else {
                 nval = ((Object[]) val)[_nullIdx];
-            if (((EmbeddedClassStrategy) vm.getEmbeddedMapping().
-                getStrategy()).indicatesNull(nval))
+            }
+            if (((EmbeddedClassStrategy) vm.getEmbeddedMapping().getStrategy()).indicatesNull(nval)) {
                 return null;
+            }
         }
 
         // create embedded instance
@@ -172,18 +168,18 @@ public class ElementEmbedValueHandler
     /**
      * Recursive helper.
      */
-    private Object toRelationDataStoreValue(OpenJPAStateManager sm, Column col,
-        int idx) {
+    private Object toRelationDataStoreValue(OpenJPAStateManager sm, Column col, int idx) {
         FieldMapping field = findField(col, idx);
-        if (field == null)
+        if (field == null) {
             throw new InternalException();
+        }
 
-        if (field.getHandler() instanceof RelationId)
-            return ((RelationId) field.getStrategy()).
-                toRelationDataStoreValue(sm, col);
-        if (field.getStrategy() instanceof RelationId)
-            return ((RelationId) field.getStrategy()).
-                toRelationDataStoreValue(sm, col);
+        if (field.getHandler() instanceof RelationId) {
+            return ((RelationId) field.getStrategy()).toRelationDataStoreValue(sm, col);
+        }
+        if (field.getStrategy() instanceof RelationId) {
+            return ((RelationId) field.getStrategy()).toRelationDataStoreValue(sm, col);
+        }
         return toRelationDataStoreValue(sm, col, field.getIndex() + 1);
     }
 
@@ -195,13 +191,16 @@ public class ElementEmbedValueHandler
         FieldMapping[] fms = _vm.getEmbeddedMapping().getFieldMappings();
         Column[] cols;
         for (int i = idx; i < fms.length; i++) {
-            if (fms[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            if (fms[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                 continue;
+            }
             cols = ((Embeddable) fms[i]).getColumns();
-            for (Column column : cols)
-                if (column == col)
+            for (Column column : cols) {
+                if (column == col) {
                     return fms[i];
+                }
+            }
         }
         return null;
-	}
+    }
 }

@@ -16,7 +16,6 @@
  */
 package org.apache.openjpa.util.asm;
 
-
 /**
  * A special ClassLoader to handle classes currently under bytecode enhancement.
  * Inspired by the Serp BCClassLoader, but for ASM based enhancement.
@@ -47,8 +46,7 @@ public class EnhancementClassLoader extends ClassLoader {
             ClassNodeTracker type;
             if (!project.containsClass(name)) {
                 type = createClass(name);
-            }
-            else {
+            } else {
                 type = project.loadClass(name);
             }
             if (type == null) {

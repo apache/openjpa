@@ -71,9 +71,8 @@ import org.xml.sax.SAXException;
  * @since 0.4.0
  * @author Steve Kim
  */
-public class XMLPersistenceMetaDataSerializer
-    extends CFMetaDataSerializer
-    implements PersistenceMetaDataFactory.Serializer {
+public class XMLPersistenceMetaDataSerializer extends CFMetaDataSerializer
+        implements PersistenceMetaDataFactory.Serializer {
 
     // NOTE: order is important! these constants must be maintained in
     // serialization order. constants are spaced so that subclasses can
@@ -84,8 +83,7 @@ public class XMLPersistenceMetaDataSerializer
     protected static final int TYPE_CLASS_SEQS = 40;
     protected static final int TYPE_CLASS_QUERIES = 50;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLPersistenceMetaDataSerializer.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLPersistenceMetaDataSerializer.class);
 
     private final OpenJPAConfiguration _conf;
     private Map<String, ClassMetaData> _metas = null;
@@ -148,12 +146,13 @@ public class XMLPersistenceMetaDataSerializer
      * The serialization mode according to the expected document type.
      */
     public void setMode(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             setMode(MODE_NONE);
-        else if (on)
+        } else if (on) {
             setMode(_mode | mode);
-        else
+        } else {
             setMode(_mode & ~mode);
+        }
     }
 
     /**
@@ -162,9 +161,9 @@ public class XMLPersistenceMetaDataSerializer
     @Override
     protected File getSourceFile(Object obj) {
         File file = super.getSourceFile(obj);
-        if (file == null || file.getName().endsWith(".java")
-            || file.getName().endsWith(".class"))
+        if (file == null || file.getName().endsWith(".java") || file.getName().endsWith(".class")) {
             return null;
+        }
         return file;
     }
 
@@ -194,11 +193,10 @@ public class XMLPersistenceMetaDataSerializer
      * account whether mapping information is loaded for the given instance.
      */
     protected boolean isMappingMode(ClassMetaData meta) {
-        return isMappingMode() && (meta.getSourceMode() & MODE_MAPPING) != 0
-            && (meta.getEmbeddingMetaData() != null
-            || !meta.isEmbeddedOnly())
-            && (meta.getEmbeddingMetaData() == null
-            || isMappingMode(meta.getEmbeddingMetaData()));
+        return isMappingMode()
+                && (meta.getSourceMode() & MODE_MAPPING) != 0
+                && (meta.getEmbeddingMetaData() != null || !meta.isEmbeddedOnly())
+                && (meta.getEmbeddingMetaData() == null || isMappingMode(meta.getEmbeddingMetaData()));
     }
 
     /**
@@ -214,11 +212,13 @@ public class XMLPersistenceMetaDataSerializer
      */
     @Override
     public void addMetaData(ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return;
+        }
 
-        if (_metas == null)
+        if (_metas == null) {
             _metas = new HashMap<>();
+        }
         _metas.put(meta.getDescribedType().getName(), meta);
     }
 
@@ -227,24 +227,28 @@ public class XMLPersistenceMetaDataSerializer
      */
     @Override
     public void addSequenceMetaData(SequenceMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return;
+        }
 
         List<SequenceMetaData> seqs = null;
         String defName = null;
-        if (meta.getSourceScope() instanceof Class)
+        if (meta.getSourceScope() instanceof Class) {
             defName = ((Class) meta.getSourceScope()).getName();
-        if (_seqs == null)
+        }
+        if (_seqs == null) {
             _seqs = new HashMap<>();
-        else
+        } else {
             seqs = _seqs.get(defName);
+        }
 
         if (seqs == null) {
             seqs = new ArrayList<>(3); // don't expect many seqs / class
             seqs.add(meta);
             _seqs.put(defName, seqs);
-        } else if (!seqs.contains(meta))
+        } else if (!seqs.contains(meta)) {
             seqs.add(meta);
+        }
     }
 
     /**
@@ -252,24 +256,28 @@ public class XMLPersistenceMetaDataSerializer
      */
     @Override
     public void addQueryMetaData(QueryMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return;
+        }
 
         List<QueryMetaData> queries = null;
         String defName = null;
-        if (meta.getSourceScope() instanceof Class)
+        if (meta.getSourceScope() instanceof Class) {
             defName = ((Class) meta.getSourceScope()).getName();
-        if (_queries == null)
+        }
+        if (_queries == null) {
             _queries = new HashMap<>();
-        else
+        } else {
             queries = _queries.get(defName);
+        }
 
         if (queries == null) {
             queries = new ArrayList(3); // don't expect many queries / class
             queries.add(meta);
             _queries.put(defName, queries);
-        } else if (!queries.contains(meta))
+        } else if (!queries.contains(meta)) {
             queries.add(meta);
+        }
     }
 
     /**
@@ -277,15 +285,19 @@ public class XMLPersistenceMetaDataSerializer
      */
     @Override
     public void addAll(MetaDataRepository repos) {
-        if (repos == null)
+        if (repos == null) {
             return;
+        }
 
-        for (ClassMetaData meta : repos.getMetaDatas())
+        for (ClassMetaData meta : repos.getMetaDatas()) {
             addMetaData(meta);
-        for (SequenceMetaData seq : repos.getSequenceMetaDatas())
+        }
+        for (SequenceMetaData seq : repos.getSequenceMetaDatas()) {
             addSequenceMetaData(seq);
-        for (QueryMetaData query : repos.getQueryMetaDatas())
+        }
+        for (QueryMetaData query : repos.getQueryMetaDatas()) {
             addQueryMetaData(query);
+        }
     }
 
     /**
@@ -295,8 +307,9 @@ public class XMLPersistenceMetaDataSerializer
      */
     @Override
     public boolean removeMetaData(ClassMetaData meta) {
-        return _metas != null && meta != null
-            && _metas.remove(meta.getDescribedType().getName()) != null;
+        return _metas != null
+                && meta != null
+                && _metas.remove(meta.getDescribedType().getName()) != null;
     }
 
     /**
@@ -305,18 +318,23 @@ public class XMLPersistenceMetaDataSerializer
      * @return true if removed, false if not in set
      */
     public boolean removeSequenceMetaData(SequenceMetaData meta) {
-        if (_seqs == null || meta == null)
+        if (_seqs == null || meta == null) {
             return false;
+        }
         String defName = null;
-        if (meta.getSourceScope() instanceof Class)
+        if (meta.getSourceScope() instanceof Class) {
             defName = ((Class) meta.getSourceScope()).getName();
+        }
         List<SequenceMetaData> seqs = _seqs.get(defName);
-        if (seqs == null)
+        if (seqs == null) {
             return false;
-        if (!seqs.remove(meta))
+        }
+        if (!seqs.remove(meta)) {
             return false;
-        if (seqs.isEmpty())
+        }
+        if (seqs.isEmpty()) {
             _seqs.remove(defName);
+        }
         return true;
     }
 
@@ -326,18 +344,23 @@ public class XMLPersistenceMetaDataSerializer
      * @return true if removed, false if not in set
      */
     public boolean removeQueryMetaData(QueryMetaData meta) {
-        if (_queries == null || meta == null)
+        if (_queries == null || meta == null) {
             return false;
+        }
         String defName = null;
-        if (meta.getSourceScope() instanceof Class)
+        if (meta.getSourceScope() instanceof Class) {
             defName = ((Class) meta.getSourceScope()).getName();
+        }
         List<QueryMetaData> queries = _queries.get(defName);
-        if (queries == null)
+        if (queries == null) {
             return false;
-        if (!queries.remove(meta))
+        }
+        if (!queries.remove(meta)) {
             return false;
-        if (queries.isEmpty())
+        }
+        if (queries.isEmpty()) {
             _queries.remove(defName);
+        }
         return true;
     }
 
@@ -348,8 +371,9 @@ public class XMLPersistenceMetaDataSerializer
      * @return true if any components removed, false if none in set
      */
     public boolean removeAll(MetaDataRepository repos) {
-        if (repos == null)
+        if (repos == null) {
             return false;
+        }
 
         boolean removed = false;
         ClassMetaData[] metas = repos.getMetaDatas();
@@ -371,25 +395,32 @@ public class XMLPersistenceMetaDataSerializer
      * Clear the set of metadatas to be serialized.
      */
     public void clear() {
-        if (_metas != null)
+        if (_metas != null) {
             _metas.clear();
-        if (_seqs != null)
+        }
+        if (_seqs != null) {
             _seqs.clear();
-        if (_queries != null)
+        }
+        if (_queries != null) {
             _queries.clear();
+        }
     }
 
     @Override
     protected Collection getObjects() {
         List all = new ArrayList();
-        if (isQueryMode())
+        if (isQueryMode()) {
             addQueryMetaDatas(all);
-        if (isMappingMode())
+        }
+        if (isMappingMode()) {
             addSequenceMetaDatas(all);
-        if ((isMetaDataMode() || isMappingMode()) && _metas != null)
+        }
+        if ((isMetaDataMode() || isMappingMode()) && _metas != null) {
             all.addAll(_metas.values());
-        if (isMappingMode())
+        }
+        if (isMappingMode()) {
             addSystemMappingElements(all);
+        }
         serializationSort(all);
         return all;
     }
@@ -398,17 +429,18 @@ public class XMLPersistenceMetaDataSerializer
      * Add system-level mapping elements to be serialized. Does nothing
      * by default.
      */
-    protected void addSystemMappingElements(Collection toSerialize) {
-    }
+    protected void addSystemMappingElements(Collection toSerialize) {}
 
     /**
      * Sort the given collection of objects to be serialized.
      */
     private void serializationSort(List objs) {
-        if (objs == null || objs.isEmpty())
+        if (objs == null || objs.isEmpty()) {
             return;
-        if (_comp == null)
+        }
+        if (_comp == null) {
             _comp = newSerializationComparator();
+        }
         Collections.sort(objs, _comp);
     }
 
@@ -423,15 +455,16 @@ public class XMLPersistenceMetaDataSerializer
      * Add sequence metadata to the given metadatas collection.
      */
     private void addSequenceMetaDatas(Collection all) {
-        if (_seqs == null)
+        if (_seqs == null) {
             return;
+        }
 
         for (Map.Entry entry : _seqs.entrySet()) {
-            if (entry.getKey() == null)
+            if (entry.getKey() == null) {
                 all.addAll((List) entry.getValue());
-            else if (_metas == null || !_metas.containsKey(entry.getKey()))
-                all.add(new ClassSeqs((List<SequenceMetaData>)
-                    entry.getValue()));
+            } else if (_metas == null || !_metas.containsKey(entry.getKey())) {
+                all.add(new ClassSeqs((List<SequenceMetaData>) entry.getValue()));
+            }
         }
     }
 
@@ -439,22 +472,21 @@ public class XMLPersistenceMetaDataSerializer
      * Add query metadata to the given metadatas collection.
      */
     private void addQueryMetaDatas(Collection all) {
-        if (_queries == null)
+        if (_queries == null) {
             return;
+        }
 
         for (Map.Entry entry : _queries.entrySet()) {
-            if (entry.getKey() == null)
+            if (entry.getKey() == null) {
                 all.addAll((List) entry.getValue());
-            else if (_mode == MODE_QUERY || _metas == null
-                || !_metas.containsKey(entry.getKey()))
-                all.add(new ClassQueries((List<QueryMetaData>)
-                    entry.getValue()));
+            } else if (_mode == MODE_QUERY || _metas == null || !_metas.containsKey(entry.getKey())) {
+                all.add(new ClassQueries((List<QueryMetaData>) entry.getValue()));
+            }
         }
     }
 
     @Override
-    protected void serialize(Collection objects)
-        throws SAXException {
+    protected void serialize(Collection objects) throws SAXException {
         // copy collection to avoid mutation
         Object meta;
         boolean unique = true;
@@ -465,18 +497,20 @@ public class XMLPersistenceMetaDataSerializer
             switch (type(meta)) {
                 case TYPE_META:
                     ClassMetaData cls = (ClassMetaData) meta;
-                    if (AccessCode.isField(cls.getAccessType()))
+                    if (AccessCode.isField(cls.getAccessType())) {
                         fieldAccess = true;
-                    else
+                    } else {
                         propertyAccess = true;
-                    // no break
+                    }
+                // no break
                 default:
-                    if (unique && getPackage() == null)
+                    if (unique && getPackage() == null) {
                         setPackage(getPackage(meta));
-                    else if (unique) {
+                    } else if (unique) {
                         unique = getPackage().equals(getPackage(meta));
-                        if (!unique)
+                        if (!unique) {
                             setPackage(null);
+                        }
                     }
             }
         }
@@ -490,13 +524,17 @@ public class XMLPersistenceMetaDataSerializer
         }
         if (fieldAccess != propertyAccess) // i.e. only one
         {
-            int def = getConfiguration().getMetaDataRepositoryInstance().
-                getMetaDataFactory().getDefaults().getDefaultAccessType();
+            int def = getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaDataFactory()
+                    .getDefaults()
+                    .getDefaultAccessType();
             String access = null;
-            if (fieldAccess && AccessCode.isProperty(def))
+            if (fieldAccess && AccessCode.isProperty(def)) {
                 access = "FIELD";
-            else if (propertyAccess && AccessCode.isField(def))
+            } else if (propertyAccess && AccessCode.isField(def)) {
                 access = "PROPERTY";
+            }
             if (access != null) {
                 startElement("access");
                 addText(access);
@@ -507,28 +545,32 @@ public class XMLPersistenceMetaDataSerializer
             int type = type(obj);
             switch (type) {
                 case TYPE_META:
-                    serializeClass((ClassMetaData) obj, fieldAccess
-                        && propertyAccess);
+                    serializeClass((ClassMetaData) obj, fieldAccess && propertyAccess);
                     break;
                 case TYPE_SEQ:
-                    if (isMappingMode())
+                    if (isMappingMode()) {
                         serializeSequence((SequenceMetaData) obj);
+                    }
                     break;
                 case TYPE_QUERY:
                     serializeQuery((QueryMetaData) obj);
                     break;
                 case TYPE_CLASS_QUERIES:
-                    for (QueryMetaData query : ((ClassQueries) obj).getQueries())
+                    for (QueryMetaData query : ((ClassQueries) obj).getQueries()) {
                         serializeQuery(query);
+                    }
                     break;
                 case TYPE_CLASS_SEQS:
-                    if (isMappingMode())
-                        for (SequenceMetaData seq : ((ClassSeqs) obj).getSequences())
+                    if (isMappingMode()) {
+                        for (SequenceMetaData seq : ((ClassSeqs) obj).getSequences()) {
                             serializeSequence(seq);
+                        }
+                    }
                     break;
                 default:
-                    if (isMappingMode())
+                    if (isMappingMode()) {
                         serializeSystemMappingElement(obj);
+                    }
                     break;
             }
         }
@@ -540,15 +582,15 @@ public class XMLPersistenceMetaDataSerializer
         int type = type(obj);
         switch (type) {
             case TYPE_META:
-                return ClassUtil.getPackageName(((ClassMetaData) obj).
-                    getDescribedType());
+                return ClassUtil.getPackageName(((ClassMetaData) obj).getDescribedType());
             case TYPE_QUERY:
             case TYPE_SEQ:
             case TYPE_CLASS_QUERIES:
             case TYPE_CLASS_SEQS:
                 SourceTracker st = (SourceTracker) obj;
-                if (st.getSourceScope() instanceof Class)
+                if (st.getSourceScope() instanceof Class) {
                     return ClassUtil.getPackageName((Class) st.getSourceScope());
+                }
                 return null;
             default:
                 return null;
@@ -562,61 +604,63 @@ public class XMLPersistenceMetaDataSerializer
      * that are not handled at this store-agnostic level.
      */
     protected int type(Object o) {
-        if (o instanceof ClassMetaData)
+        if (o instanceof ClassMetaData) {
             return TYPE_META;
-        if (o instanceof QueryMetaData)
+        }
+        if (o instanceof QueryMetaData) {
             return TYPE_QUERY;
-        if (o instanceof SequenceMetaData)
+        }
+        if (o instanceof SequenceMetaData) {
             return TYPE_SEQ;
-        if (o instanceof ClassQueries)
+        }
+        if (o instanceof ClassQueries) {
             return TYPE_CLASS_QUERIES;
-        if (o instanceof ClassSeqs)
+        }
+        if (o instanceof ClassSeqs) {
             return TYPE_CLASS_SEQS;
+        }
         return -1;
     }
 
     /**
      * Serialize namespace attributes
      */
-    private void serializeNamespaceAttributes()
-        throws SAXException {
+    private void serializeNamespaceAttributes() throws SAXException {
         addAttribute("xmlns", "http://java.sun.com/xml/ns/persistence/orm");
         addAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance");
-        addAttribute("xsi:schemaLocation",
-            "http://java.sun.com/xml/ns/persistence/orm orm_2_0.xsd");
+        addAttribute("xsi:schemaLocation", "http://java.sun.com/xml/ns/persistence/orm orm_2_0.xsd");
         addAttribute("version", "2.0");
     }
 
     /**
      * Serialize unknown mapping element at system level.
      */
-    protected void serializeSystemMappingElement(Object obj)
-        throws SAXException {
-    }
+    protected void serializeSystemMappingElement(Object obj) throws SAXException {}
 
     /**
      * Serialize query metadata.
      */
-    private void serializeQuery(QueryMetaData meta)
-        throws SAXException {
-        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS)
+    private void serializeQuery(QueryMetaData meta) throws SAXException {
+        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS) {
             return;
+        }
 
         Log log = getLog();
         if (log.isInfoEnabled()) {
-            if (meta.getSourceScope() instanceof Class)
-                log.info(_loc.get("ser-cls-query",
-                    meta.getSourceScope(), meta.getName()));
-            else
+            if (meta.getSourceScope() instanceof Class) {
+                log.info(_loc.get("ser-cls-query", meta.getSourceScope(), meta.getName()));
+            } else {
                 log.info(_loc.get("ser-query", meta.getName()));
+            }
         }
 
         addComments(meta);
         addAttribute("name", meta.getName());
         addAttribute("query", meta.getQueryString());
         if (QueryLanguages.LANG_SQL.equals(meta.getLanguage())) {
-            if (meta.getResultType() != null)
+            if (meta.getResultType() != null) {
                 addAttribute("result-class", meta.getResultType().getName());
+            }
             startElement("named-native-query");
             serializeQueryHints(meta);
             endElement("named-native-query");
@@ -630,8 +674,7 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Serialize query hints.
      */
-    private void serializeQueryHints(QueryMetaData meta)
-        throws SAXException {
+    private void serializeQueryHints(QueryMetaData meta) throws SAXException {
         String[] hints = meta.getHintKeys();
         Object[] values = meta.getHintValues();
         for (int i = 0; i < hints.length; i++) {
@@ -645,14 +688,15 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Serialize sequence metadata.
      */
-    protected void serializeSequence(SequenceMetaData meta)
-        throws SAXException {
-        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS)
+    protected void serializeSequence(SequenceMetaData meta) throws SAXException {
+        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS) {
             return;
+        }
 
         Log log = getLog();
-        if (log.isInfoEnabled())
+        if (log.isInfoEnabled()) {
             log.info(_loc.get("ser-sequence", meta.getName()));
+        }
 
         addComments(meta);
         addAttribute("name", meta.getName());
@@ -671,17 +715,17 @@ public class XMLPersistenceMetaDataSerializer
             }
         }
 
-        if (ds != null)
+        if (ds != null) {
             addAttribute("sequence-name", ds);
-        else if (plugin != null && !SequenceMetaData.IMPL_NATIVE.equals
-            (plugin))
+        } else if (plugin != null && !SequenceMetaData.IMPL_NATIVE.equals(plugin)) {
             addAttribute("sequence-name", plugin);
-        if (meta.getInitialValue() != 0 && meta.getInitialValue() != -1)
-            addAttribute("initial-value",
-                String.valueOf(meta.getInitialValue()));
-        if (meta.getAllocate() != 50 && meta.getAllocate() != -1)
-            addAttribute("allocation-size",
-                String.valueOf(meta.getAllocate()));
+        }
+        if (meta.getInitialValue() != 0 && meta.getInitialValue() != -1) {
+            addAttribute("initial-value", String.valueOf(meta.getInitialValue()));
+        }
+        if (meta.getAllocate() != 50 && meta.getAllocate() != -1) {
+            addAttribute("allocation-size", String.valueOf(meta.getAllocate()));
+        }
 
         startElement("sequence-generator");
         endElement("sequence-generator");
@@ -690,41 +734,45 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Serialize class metadata.
      */
-    protected void serializeClass(ClassMetaData meta, boolean access)
-        throws SAXException {
-        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS)
+    protected void serializeClass(ClassMetaData meta, boolean access) throws SAXException {
+        if (!_annos && meta.getSourceType() == SourceTracker.SRC_ANNOTATIONS) {
             return;
+        }
 
         Log log = getLog();
-        if (log.isInfoEnabled())
+        if (log.isInfoEnabled()) {
             log.info(_loc.get("ser-class", meta));
+        }
 
         addComments(meta);
-        addAttribute("class", getClassName(meta.getDescribedType().
-            getName()));
+        addAttribute("class", getClassName(meta.getDescribedType().getName()));
 
-        if (isMetaDataMode()
-            && !meta.getTypeAlias().equals(ClassUtil.getClassName(meta.
-            getDescribedType())))
+        if (isMetaDataMode() && !meta.getTypeAlias().equals(ClassUtil.getClassName(meta.getDescribedType()))) {
             addAttribute("name", meta.getTypeAlias());
+        }
 
         String name = getEntityElementName(meta);
-        if (isMetaDataMode())
+        if (isMetaDataMode()) {
             addClassAttributes(meta, access);
-        if (isMappingMode())
+        }
+        if (isMappingMode()) {
             addClassMappingAttributes(meta);
+        }
 
         startElement(name);
-        if (isMappingMode())
+        if (isMappingMode()) {
             serializeClassMappingContent(meta);
-        if (isMetaDataMode())
+        }
+        if (isMetaDataMode()) {
             serializeIdClass(meta);
-        if (isMappingMode())
+        }
+        if (isMappingMode()) {
             serializeInheritanceContent(meta);
+        }
 
         if (isMappingMode()) {
-            List<SequenceMetaData> seqs = (_seqs == null) ? null : _seqs.get
-                (meta.getDescribedType().getName());
+            List<SequenceMetaData> seqs =
+                    (_seqs == null) ? null : _seqs.get(meta.getDescribedType().getName());
             if (seqs != null) {
                 serializationSort(seqs);
                 for (Object seq : seqs) {
@@ -734,34 +782,36 @@ public class XMLPersistenceMetaDataSerializer
         }
 
         if (isQueryMode()) {
-            List queries = (_queries == null) ? null : _queries.get
-                (meta.getDescribedType().getName());
+            List queries = (_queries == null)
+                    ? null
+                    : _queries.get(meta.getDescribedType().getName());
             if (queries != null) {
                 serializationSort(queries);
                 for (Object query : queries) {
                     serializeQuery((QueryMetaData) query);
                 }
             }
-            if (isMappingMode())
+            if (isMappingMode()) {
                 serializeQueryMappings(meta);
+            }
         }
 
-        List<FieldMetaData> fields = new ArrayList<>(Arrays.asList
-            (meta.getDefinedFieldsInListingOrder()));
+        List<FieldMetaData> fields = new ArrayList<>(Arrays.asList(meta.getDefinedFieldsInListingOrder()));
         Collections.sort(fields, new FieldComparator());
 
         // serialize attr-override
         if (isMappingMode()) {
             FieldMetaData fmd;
             FieldMetaData orig;
-            for (Iterator<FieldMetaData> it = fields.iterator(); it.hasNext();)
-            {
+            for (Iterator<FieldMetaData> it = fields.iterator(); it.hasNext(); ) {
                 fmd = it.next();
-                if (meta.getDefinedSuperclassField(fmd.getName()) == null)
+                if (meta.getDefinedSuperclassField(fmd.getName()) == null) {
                     continue;
+                }
                 orig = meta.getPCSuperclassMetaData().getField(fmd.getName());
-                if (serializeAttributeOverride(fmd, orig))
+                if (serializeAttributeOverride(fmd, orig)) {
                     serializeAttributeOverrideContent(fmd, orig);
+                }
                 it.remove();
             }
         }
@@ -770,12 +820,11 @@ public class XMLPersistenceMetaDataSerializer
             startElement("attributes");
             FieldMetaData orig;
             for (FieldMetaData fmd : fields) {
-                if (fmd.getDeclaringType() != fmd.getDefiningMetaData().
-                    getDescribedType()) {
-                    orig = fmd.getDeclaringMetaData().getDeclaredField
-                        (fmd.getName());
-                } else
+                if (fmd.getDeclaringType() != fmd.getDefiningMetaData().getDescribedType()) {
+                    orig = fmd.getDeclaringMetaData().getDeclaredField(fmd.getName());
+                } else {
                     orig = null;
+                }
                 serializeField(fmd, orig);
             }
             endElement("attributes");
@@ -804,10 +853,12 @@ public class XMLPersistenceMetaDataSerializer
      */
     private static MetaDataTag getEntityTag(ClassMetaData meta) {
         // @Embeddable classes can't declare Id fields
-        if (meta.isEmbeddedOnly() && meta.getPrimaryKeyFields().length == 0)
+        if (meta.isEmbeddedOnly() && meta.getPrimaryKeyFields().length == 0) {
             return MetaDataTag.EMBEDDABLE;
-        if (meta.isMapped())
+        }
+        if (meta.isMapped()) {
             return MetaDataTag.ENTITY;
+        }
         return MetaDataTag.MAPPED_SUPERCLASS;
     }
 
@@ -817,33 +868,33 @@ public class XMLPersistenceMetaDataSerializer
      * @param access whether to write access
      */
     private void addClassAttributes(ClassMetaData meta, boolean access) {
-        if (!access)
+        if (!access) {
             return;
-        int def = getConfiguration().getMetaDataRepositoryInstance().
-            getMetaDataFactory().getDefaults().getDefaultAccessType();
-        if (AccessCode.isField(meta.getAccessType())
-            && AccessCode.isProperty(def))
+        }
+        int def = getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaDataFactory()
+                .getDefaults()
+                .getDefaultAccessType();
+        if (AccessCode.isField(meta.getAccessType()) && AccessCode.isProperty(def)) {
             addAttribute("access", "FIELD");
-        else if (AccessCode.isProperty(meta.getAccessType())
-            && AccessCode.isField(def))
+        } else if (AccessCode.isProperty(meta.getAccessType()) && AccessCode.isField(def)) {
             addAttribute("access", "PROPERTY");
+        }
     }
 
     /**
      * Add mapping attributes for the given class. Does nothing by default
      */
-    protected void addClassMappingAttributes(ClassMetaData mapping)
-        throws SAXException {
-    }
+    protected void addClassMappingAttributes(ClassMetaData mapping) throws SAXException {}
 
     /**
      * Serialize id-class.
      */
-    private void serializeIdClass(ClassMetaData meta)
-        throws SAXException {
-        if (meta.getIdentityType() != ClassMetaData.ID_APPLICATION
-            || meta.isOpenJPAIdentity())
+    private void serializeIdClass(ClassMetaData meta) throws SAXException {
+        if (meta.getIdentityType() != ClassMetaData.ID_APPLICATION || meta.isOpenJPAIdentity()) {
             return;
+        }
 
         ClassMetaData sup = meta.getPCSuperclassMetaData();
         Class<?> oid = meta.getObjectIdType();
@@ -857,32 +908,25 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Serialize class mapping content. Does nothing by default.
      */
-    protected void serializeClassMappingContent(ClassMetaData mapping)
-        throws SAXException {
-    }
+    protected void serializeClassMappingContent(ClassMetaData mapping) throws SAXException {}
 
     /**
      * Serialize inheritance content. Does nothing by default.
      */
-    protected void serializeInheritanceContent(ClassMetaData mapping)
-        throws SAXException {
-    }
+    protected void serializeInheritanceContent(ClassMetaData mapping) throws SAXException {}
 
     /**
      * Serialize query mappings. Does nothing by default.
      */
-    protected void serializeQueryMappings(ClassMetaData meta)
-        throws SAXException {
-    }
+    protected void serializeQueryMappings(ClassMetaData meta) throws SAXException {}
 
     /**
      * Serialize the given field.
      */
-    private void serializeField(FieldMetaData fmd, FieldMetaData orig)
-        throws SAXException {
-        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT
-            && !fmd.isExplicit())
+    private void serializeField(FieldMetaData fmd, FieldMetaData orig) throws SAXException {
+        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT && !fmd.isExplicit()) {
             return;
+        }
 
         addComments(fmd);
         addAttribute("name", fmd.getName());
@@ -890,93 +934,104 @@ public class XMLPersistenceMetaDataSerializer
         String strategy = null;
         PersistenceStrategy strat = getStrategy(fmd);
         ValueMetaData cascades = null;
-        if (fmd.isPrimaryKey() && strat == PersistenceStrategy.EMBEDDED)
+        if (fmd.isPrimaryKey() && strat == PersistenceStrategy.EMBEDDED) {
             strategy = "embedded-id";
-        else if (fmd.isPrimaryKey())
+        } else if (fmd.isPrimaryKey()) {
             strategy = "id";
-        else if (fmd.isVersion())
+        } else if (fmd.isVersion()) {
             strategy = "version";
-        else {
+        } else {
             switch (strat) {
                 case TRANSIENT:
                     strategy = "transient";
                     break;
                 case BASIC:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addBasicAttributes(fmd);
+                    }
                     strategy = "basic";
                     break;
                 case EMBEDDED:
                     strategy = "embedded";
                     break;
                 case MANY_ONE:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addManyToOneAttributes(fmd);
+                    }
                     strategy = "many-to-one";
                     cascades = fmd;
                     break;
                 case ONE_ONE:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addOneToOneAttributes(fmd);
+                    }
                     strategy = "one-to-one";
                     cascades = fmd;
                     break;
                 case ONE_MANY:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addOneToManyAttributes(fmd);
+                    }
                     strategy = "one-to-many";
                     cascades = fmd.getElement();
                     break;
                 case MANY_MANY:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addManyToManyAttributes(fmd);
+                    }
                     strategy = "many-to-many";
                     cascades = fmd.getElement();
                     break;
                 case ELEM_COLL:
-                    if (isMetaDataMode())
+                    if (isMetaDataMode()) {
                         addElementCollectionAttributes(fmd);
+                    }
                     strategy = "element-collection";
                     break;
             }
-            if (isMappingMode())
+            if (isMappingMode()) {
                 addStrategyMappingAttributes(fmd);
+            }
         }
-        if (isMappingMode(fmd))
+        if (isMappingMode(fmd)) {
             addFieldMappingAttributes(fmd, orig);
+        }
 
         startElement(strategy);
         if (fmd.getOrderDeclaration() != null) {
             startElement("order-by");
-            if (!(Order.ELEMENT + " asc").equals(fmd.getOrderDeclaration()))
+            if (!(Order.ELEMENT + " asc").equals(fmd.getOrderDeclaration())) {
                 addText(fmd.getOrderDeclaration());
+            }
             endElement("order-by");
         } else if (isMappingMode(fmd)) {
             serializeOrderColumn(fmd);
         }
         if (isMappingMode() && fmd.getKey().getValueMappedBy() != null) {
             FieldMetaData mapBy = fmd.getKey().getValueMappedByMetaData();
-            if (!mapBy.isPrimaryKey() ||
-                mapBy.getDefiningMetaData().getPrimaryKeyFields().length != 1) {
+            if (!mapBy.isPrimaryKey() || mapBy.getDefiningMetaData().getPrimaryKeyFields().length != 1) {
                 addAttribute("name", fmd.getKey().getValueMappedBy());
             }
             startElement("map-key");
             endElement("map-key");
         }
-        if (isMappingMode(fmd))
+        if (isMappingMode(fmd)) {
             serializeFieldMappingContent(fmd, strat);
-        if (cascades != null && isMetaDataMode())
+        }
+        if (cascades != null && isMetaDataMode()) {
             serializeCascades(cascades);
+        }
         if (isMappingMode() && strat == PersistenceStrategy.EMBEDDED) {
             ClassMetaData meta = fmd.getEmbeddedMetaData();
-            ClassMetaData owner = getConfiguration().
-                getMetaDataRepositoryInstance().getMetaData
-                (meta.getDescribedType(), meta.getEnvClassLoader(), true);
+            ClassMetaData owner = getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(meta.getDescribedType(), meta.getEnvClassLoader(), true);
             FieldMetaData eorig;
             for (FieldMetaData efmd : meta.getFields()) {
                 eorig = owner.getField(efmd.getName());
-                if (serializeAttributeOverride(efmd, eorig))
+                if (serializeAttributeOverride(efmd, eorig)) {
                     serializeAttributeOverrideContent(efmd, eorig);
+                }
             }
         }
         endElement(strategy);
@@ -985,25 +1040,19 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Add mapping attributes for the given field. Does nothing by default.
      */
-    protected void addFieldMappingAttributes(FieldMetaData fmd,
-        FieldMetaData orig)
-        throws SAXException {
-    }
+    protected void addFieldMappingAttributes(FieldMetaData fmd, FieldMetaData orig) throws SAXException {}
 
     /**
      * Always returns false by default.
      */
-    protected boolean serializeAttributeOverride(FieldMetaData fmd,
-        FieldMetaData orig) {
+    protected boolean serializeAttributeOverride(FieldMetaData fmd, FieldMetaData orig) {
         return false;
     }
 
     /**
      * Serialize attribute override content.
      */
-    private void serializeAttributeOverrideContent(FieldMetaData fmd,
-        FieldMetaData orig)
-        throws SAXException {
+    private void serializeAttributeOverrideContent(FieldMetaData fmd, FieldMetaData orig) throws SAXException {
         addAttribute("name", fmd.getName());
         startElement("attribute-override");
         serializeAttributeOverrideMappingContent(fmd, orig);
@@ -1013,40 +1062,42 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Serialize attribute override mapping content. Does nothing by default,
      */
-    protected void serializeAttributeOverrideMappingContent
-        (FieldMetaData fmd, FieldMetaData orig)
-        throws SAXException {
-    }
+    protected void serializeAttributeOverrideMappingContent(FieldMetaData fmd, FieldMetaData orig)
+            throws SAXException {}
 
     /**
      * Serialize cascades.
      */
-    private void serializeCascades(ValueMetaData vmd)
-        throws SAXException {
+    private void serializeCascades(ValueMetaData vmd) throws SAXException {
         Collection<String> cascades = null;
         if (vmd.getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
-            if (cascades == null)
+            if (cascades == null) {
                 cascades = new ArrayList<>();
+            }
             cascades.add("cascade-persist");
         }
         if (vmd.getCascadeAttach() == ValueMetaData.CASCADE_IMMEDIATE) {
-            if (cascades == null)
+            if (cascades == null) {
                 cascades = new ArrayList<>();
+            }
             cascades.add("cascade-merge");
         }
         if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_IMMEDIATE) {
-            if (cascades == null)
+            if (cascades == null) {
                 cascades = new ArrayList<>();
+            }
             cascades.add("cascade-remove");
         }
         if (vmd.getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE) {
-            if (cascades == null)
+            if (cascades == null) {
                 cascades = new ArrayList<>();
+            }
             cascades.add("cascade-refresh");
         }
         if (vmd.getCascadeDetach() == ValueMetaData.CASCADE_IMMEDIATE) {
-            if (cascades == null)
+            if (cascades == null) {
                 cascades = new ArrayList<>();
+            }
             cascades.add("cascade-detach");
         }
         if (cascades != null && cascades.size() == 5) // ALL
@@ -1068,38 +1119,44 @@ public class XMLPersistenceMetaDataSerializer
      * Return the serialized strategy name.
      */
     protected PersistenceStrategy getStrategy(FieldMetaData fmd) {
-        if (fmd.getManagement() == FieldMetaData.MANAGE_NONE)
+        if (fmd.getManagement() == FieldMetaData.MANAGE_NONE) {
             return PersistenceStrategy.TRANSIENT;
+        }
 
         if (fmd.isSerialized()
-            || fmd.getDeclaredType() == byte[].class
-            || fmd.getDeclaredType() == Byte[].class
-            || fmd.getDeclaredType() == char[].class
-            || fmd.getDeclaredType() == Character[].class)
+                || fmd.getDeclaredType() == byte[].class
+                || fmd.getDeclaredType() == Byte[].class
+                || fmd.getDeclaredType() == char[].class
+                || fmd.getDeclaredType() == Character[].class) {
             return PersistenceStrategy.BASIC;
+        }
 
         FieldMetaData mappedBy;
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.PC:
-                if (fmd.isEmbedded())
+                if (fmd.isEmbedded()) {
                     return PersistenceStrategy.EMBEDDED;
-                if (fmd.getMappedBy() != null)
+                }
+                if (fmd.getMappedBy() != null) {
                     return PersistenceStrategy.ONE_ONE;
+                }
                 FieldMetaData[] inverses = fmd.getInverseMetaDatas();
-                if (inverses.length == 1 &&
-                    inverses[0].getTypeCode() == JavaTypes.PC &&
-                    inverses[0].getMappedByMetaData() == fmd) {
+                if (inverses.length == 1
+                        && inverses[0].getTypeCode() == JavaTypes.PC
+                        && inverses[0].getMappedByMetaData() == fmd) {
                     return PersistenceStrategy.ONE_ONE;
                 }
                 return PersistenceStrategy.MANY_ONE;
             case JavaTypes.ARRAY:
             case JavaTypes.COLLECTION:
             case JavaTypes.MAP:
-                if (fmd.isElementCollection())
+                if (fmd.isElementCollection()) {
                     return PersistenceStrategy.ELEM_COLL;
+                }
                 mappedBy = fmd.getMappedByMetaData();
-                if (mappedBy == null || mappedBy.getTypeCode() != JavaTypes.PC)
+                if (mappedBy == null || mappedBy.getTypeCode() != JavaTypes.PC) {
                     return PersistenceStrategy.MANY_MANY;
+                }
                 return PersistenceStrategy.ONE_MANY;
             case JavaTypes.OID:
                 return PersistenceStrategy.EMBEDDED;
@@ -1111,63 +1168,66 @@ public class XMLPersistenceMetaDataSerializer
     /**
      * Add basic attributes.
      */
-    private void addBasicAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (!fmd.isInDefaultFetchGroup())
+    private void addBasicAttributes(FieldMetaData fmd) throws SAXException {
+        if (!fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "LAZY");
-        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION)
+        }
+        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION) {
             addAttribute("optional", "false");
+        }
     }
 
     /**
      * Add many-to-one attributes.
      */
-    private void addManyToOneAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (!fmd.isInDefaultFetchGroup())
+    private void addManyToOneAttributes(FieldMetaData fmd) throws SAXException {
+        if (!fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "LAZY");
-        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION)
+        }
+        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION) {
             addAttribute("optional", "false");
+        }
     }
 
     /**
      * Add one-to-one attributes.
      */
-    private void addOneToOneAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (!fmd.isInDefaultFetchGroup())
+    private void addOneToOneAttributes(FieldMetaData fmd) throws SAXException {
+        if (!fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "LAZY");
-        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION)
+        }
+        if (fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION) {
             addAttribute("optional", "false");
+        }
     }
 
     /**
      * Add one-to-many attributes.
      */
-    private void addOneToManyAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (fmd.isInDefaultFetchGroup())
+    private void addOneToManyAttributes(FieldMetaData fmd) throws SAXException {
+        if (fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "EAGER");
+        }
         addTargetEntityAttribute(fmd);
     }
 
     /**
      * Add many-to-many attributes.
      */
-    private void addManyToManyAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (fmd.isInDefaultFetchGroup())
+    private void addManyToManyAttributes(FieldMetaData fmd) throws SAXException {
+        if (fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "EAGER");
+        }
         addTargetEntityAttribute(fmd);
     }
 
     /**
      * Add element-collection attributes.
      */
-    private void addElementCollectionAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (fmd.isInDefaultFetchGroup())
+    private void addElementCollectionAttributes(FieldMetaData fmd) throws SAXException {
+        if (fmd.isInDefaultFetchGroup()) {
             addAttribute("fetch", "EAGER");
+        }
         addTargetEntityAttribute(fmd);
     }
 
@@ -1175,27 +1235,29 @@ public class XMLPersistenceMetaDataSerializer
      * Add a target-entity attribute to collection and map fields that do
      * not use generics.
      */
-    private void addTargetEntityAttribute(FieldMetaData fmd)
-        throws SAXException {
+    private void addTargetEntityAttribute(FieldMetaData fmd) throws SAXException {
         Member member = fmd.getBackingMember();
         Class[] types;
-        if (member instanceof Field)
+        if (member instanceof Field) {
             types = JavaVersions.getParameterizedTypes((Field) member);
-        else if (member instanceof Method)
+        } else if (member instanceof Method) {
             types = JavaVersions.getParameterizedTypes((Method) member);
-        else
+        } else {
             types = new Class[0];
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.COLLECTION:
-                if (types.length != 1)
-                    addAttribute("target-entity", fmd.getElement().
-                        getDeclaredType().getName());
+                if (types.length != 1) {
+                    addAttribute(
+                            "target-entity", fmd.getElement().getDeclaredType().getName());
+                }
                 break;
             case JavaTypes.MAP:
-                if (types.length != 2)
-                    addAttribute("target-entity", fmd.getElement().
-                        getDeclaredType().getName());
+                if (types.length != 2) {
+                    addAttribute(
+                            "target-entity", fmd.getElement().getDeclaredType().getName());
+                }
                 break;
         }
     }
@@ -1204,27 +1266,22 @@ public class XMLPersistenceMetaDataSerializer
      * Serialize field mapping content; this will be called before
      * {@link #serializeCascades}. Does nothing by default.
      */
-    protected void serializeFieldMappingContent(FieldMetaData fmd,
-        PersistenceStrategy strategy)
-        throws SAXException {
-    }
+    protected void serializeFieldMappingContent(FieldMetaData fmd, PersistenceStrategy strategy) throws SAXException {}
 
     /**
      * Set mapping attributes for strategy. Sets mapped-by by default.
      */
-    protected void addStrategyMappingAttributes(FieldMetaData fmd)
-        throws SAXException {
-        if (fmd.getMappedBy() != null)
+    protected void addStrategyMappingAttributes(FieldMetaData fmd) throws SAXException {
+        if (fmd.getMappedBy() != null) {
             addAttribute("mapped-by", fmd.getMappedBy());
+        }
     }
 
     /**
      * Order column is not processed as meta data, instead it
      * can be processed as mapping data if in mapping mode.
      */
-    protected void serializeOrderColumn(FieldMetaData fmd)
-        throws SAXException {
-    }
+    protected void serializeOrderColumn(FieldMetaData fmd) throws SAXException {}
 
     /**
      * Represents ordered set of {@link SequenceMetaData}s with a
@@ -1233,18 +1290,16 @@ public class XMLPersistenceMetaDataSerializer
      * @author Stephen Kim
      * @author Pinaki Poddar
      */
-    private static class ClassSeqs
-        implements SourceTracker, Comparable<ClassSeqs>,
-        Comparator<SequenceMetaData> {
+    private static class ClassSeqs implements SourceTracker, Comparable<ClassSeqs>, Comparator<SequenceMetaData> {
 
         private final SequenceMetaData[] _seqs;
 
         public ClassSeqs(List<SequenceMetaData> seqs) {
-            if (seqs == null || seqs.isEmpty())
+            if (seqs == null || seqs.isEmpty()) {
                 throw new InternalException();
+            }
 
-            _seqs = (SequenceMetaData[]) seqs.toArray
-                (new SequenceMetaData[seqs.size()]);
+            _seqs = (SequenceMetaData[]) seqs.toArray(new SequenceMetaData[seqs.size()]);
             Arrays.sort(_seqs, this);
         }
 
@@ -1292,10 +1347,12 @@ public class XMLPersistenceMetaDataSerializer
 
         @Override
         public int compareTo(ClassSeqs other) {
-            if (other == this)
+            if (other == this) {
                 return 0;
-            if (other == null)
+            }
+            if (other == null) {
                 return -1;
+            }
             Class scope = (Class) getSourceScope();
             Class oscope = (Class) other.getSourceScope();
             return scope.getName().compareTo(oscope.getName());
@@ -1309,18 +1366,16 @@ public class XMLPersistenceMetaDataSerializer
      * @author Stephen Kim
      * @author Pinaki Poddar
      */
-    private static class ClassQueries
-        implements SourceTracker, Comparable<ClassQueries>,
-        Comparator<QueryMetaData> {
+    private static class ClassQueries implements SourceTracker, Comparable<ClassQueries>, Comparator<QueryMetaData> {
 
         private final QueryMetaData[] _queries;
 
         public ClassQueries(List<QueryMetaData> queries) {
-            if (queries == null || queries.isEmpty())
+            if (queries == null || queries.isEmpty()) {
                 throw new InternalException();
+            }
 
-            _queries = (QueryMetaData[]) queries.toArray
-                (new QueryMetaData[queries.size()]);
+            _queries = (QueryMetaData[]) queries.toArray(new QueryMetaData[queries.size()]);
             Arrays.sort(_queries, this);
         }
 
@@ -1337,10 +1392,11 @@ public class XMLPersistenceMetaDataSerializer
         public int compare(QueryMetaData o1, QueryMetaData o2) {
             // normal queries before native
             if (!Objects.equals(o1.getLanguage(), o2.getLanguage())) {
-                if (QueryLanguages.LANG_SQL.equals(o1.getLanguage()))
+                if (QueryLanguages.LANG_SQL.equals(o1.getLanguage())) {
                     return 1;
-                else
+                } else {
                     return -1;
+                }
             }
             return o1.getName().compareTo(o2.getName());
         }
@@ -1377,10 +1433,12 @@ public class XMLPersistenceMetaDataSerializer
 
         @Override
         public int compareTo(ClassQueries other) {
-            if (other == this)
+            if (other == this) {
                 return 0;
-            if (other == null)
+            }
+            if (other == null) {
                 return -1;
+            }
             Class scope = (Class) getSourceScope();
             Class oscope = (Class) other.getSourceScope();
             return scope.getName().compareTo(oscope.getName());
@@ -1396,25 +1454,27 @@ public class XMLPersistenceMetaDataSerializer
      *
      * @author Stephen Kim
      */
-    protected class SerializationComparator
-        extends MetaDataInheritanceComparator {
-
+    protected class SerializationComparator extends MetaDataInheritanceComparator {
 
         private static final long serialVersionUID = 1L;
 
         @Override
         public int compare(Object o1, Object o2) {
-            if (o1 == o2)
+            if (o1 == o2) {
                 return 0;
-            if (o1 == null)
+            }
+            if (o1 == null) {
                 return 1;
-            if (o2 == null)
+            }
+            if (o2 == null) {
                 return -1;
+            }
 
             int t1 = type(o1);
             int t2 = type(o2);
-            if (t1 != t2)
+            if (t1 != t2) {
                 return t1 - t2;
+            }
 
             switch (t1) {
                 case TYPE_META:
@@ -1422,8 +1482,7 @@ public class XMLPersistenceMetaDataSerializer
                 case TYPE_QUERY:
                     return compare((QueryMetaData) o1, (QueryMetaData) o2);
                 case TYPE_SEQ:
-                    return compare((SequenceMetaData) o1,
-                        (SequenceMetaData) o2);
+                    return compare((SequenceMetaData) o1, (SequenceMetaData) o2);
                 case TYPE_CLASS_QUERIES:
                     return ((Comparable) o1).compareTo(o2);
                 case TYPE_CLASS_SEQS:
@@ -1450,19 +1509,24 @@ public class XMLPersistenceMetaDataSerializer
             if (li1 == -1 && li2 == -1) {
                 MetaDataTag t1 = getEntityTag(o1);
                 MetaDataTag t2 = getEntityTag(o2);
-                if (t1.compareTo(t2) != 0)
+                if (t1.compareTo(t2) != 0) {
                     return t1.compareTo(t2);
+                }
                 int inher = super.compare(o1, o2);
-                if (inher != 0)
+                if (inher != 0) {
                     return inher;
-                return o1.getDescribedType().getName().compareTo
-                    (o2.getDescribedType().getName());
+                }
+                return o1.getDescribedType()
+                        .getName()
+                        .compareTo(o2.getDescribedType().getName());
             }
 
-            if (li1 == -1)
+            if (li1 == -1) {
                 return 1;
-            if (li2 == -1)
+            }
+            if (li2 == -1) {
                 return -1;
+            }
             return li1 - li2;
         }
 
@@ -1472,10 +1536,11 @@ public class XMLPersistenceMetaDataSerializer
         private int compare(QueryMetaData o1, QueryMetaData o2) {
             // normal queries before native
             if (!Objects.equals(o1.getLanguage(), o2.getLanguage())) {
-                if (QueryLanguages.LANG_SQL.equals(o1.getLanguage()))
+                if (QueryLanguages.LANG_SQL.equals(o1.getLanguage())) {
                     return 1;
-                else
+                } else {
                     return -1;
+                }
             }
             return o1.getName().compareTo(o2.getName());
         }
@@ -1492,42 +1557,47 @@ public class XMLPersistenceMetaDataSerializer
      * Sorts fields according to listing order, then XSD strategy order,
      * then name order.
      */
-    private class FieldComparator
-        implements Comparator {
+    private class FieldComparator implements Comparator {
 
         @Override
         public int compare(Object o1, Object o2) {
             FieldMetaData fmd1 = (FieldMetaData) o1;
             FieldMetaData fmd2 = (FieldMetaData) o2;
             if (fmd1.isPrimaryKey()) {
-                if (fmd2.isPrimaryKey())
+                if (fmd2.isPrimaryKey()) {
                     return fmd1.compareTo(fmd2);
+                }
                 return -1;
             }
-            if (fmd2.isPrimaryKey())
+            if (fmd2.isPrimaryKey()) {
                 return 1;
+            }
 
             if (fmd1.isVersion()) {
-                if (fmd2.isVersion())
+                if (fmd2.isVersion()) {
                     return compareListingOrder(fmd1, fmd2);
+                }
                 return getStrategy(fmd2) == PersistenceStrategy.BASIC ? 1 : -1;
-			}
-			if (fmd2.isVersion())
+            }
+            if (fmd2.isVersion()) {
                 return getStrategy(fmd1) == PersistenceStrategy.BASIC ? -1 : 1;
+            }
 
             int stcmp = getStrategy(fmd1).compareTo(getStrategy(fmd2));
-            if (stcmp != 0)
+            if (stcmp != 0) {
                 return stcmp;
+            }
             return compareListingOrder(fmd1, fmd2);
         }
 
-        private int compareListingOrder(FieldMetaData fmd1, FieldMetaData fmd2){
+        private int compareListingOrder(FieldMetaData fmd1, FieldMetaData fmd2) {
             int lcmp = fmd1.getListingIndex() - fmd2.getListingIndex();
-            if (lcmp != 0)
+            if (lcmp != 0) {
                 return lcmp;
+            }
             return fmd1.compareTo(fmd2);
-		}
-	}
+        }
+    }
 
     /**
      * Returns the stored ClassMetaData

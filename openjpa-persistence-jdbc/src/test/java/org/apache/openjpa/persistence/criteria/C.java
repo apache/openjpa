@@ -36,13 +36,13 @@ public class C {
 
     private String name;
 
-    @OneToMany(mappedBy="c")
+    @OneToMany(mappedBy = "c")
     private Set<D> set;
 
-    @OneToMany(mappedBy="c")
+    @OneToMany(mappedBy = "c")
     private List<D> list;
 
-    @OneToMany(mappedBy="c")
+    @OneToMany(mappedBy = "c")
     private Collection<D> coll;
 
     @ManyToMany

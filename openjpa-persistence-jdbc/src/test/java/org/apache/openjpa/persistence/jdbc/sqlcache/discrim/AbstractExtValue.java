@@ -32,15 +32,15 @@ public class AbstractExtValue implements Serializable {
     private static final long serialVersionUID = 7753311252101420833L;
 
     @Id
-	private String code;
+    private String code;
 
-	public String getCode() {
-		return this.code;
-	}
+    public String getCode() {
+        return this.code;
+    }
 
-	public void setCode(String code) {
-		this.code = code;
-	}
+    public void setCode(String code) {
+        this.code = code;
+    }
 
     @Override
     public int hashCode() {
@@ -52,18 +52,23 @@ public class AbstractExtValue implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         AbstractExtValue other = (AbstractExtValue) obj;
         if (code == null) {
-            if (other.code != null)
+            if (other.code != null) {
                 return false;
-        } else if (!code.equals(other.code))
+            }
+        } else if (!code.equals(other.code)) {
             return false;
+        }
         return true;
     }
 }

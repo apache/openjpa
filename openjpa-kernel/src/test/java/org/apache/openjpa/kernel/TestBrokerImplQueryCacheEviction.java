@@ -31,6 +31,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import jakarta.transaction.Status;
+
 import org.apache.openjpa.conf.Compatibility;
 import org.apache.openjpa.conf.DetachOptions;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
@@ -47,8 +49,6 @@ import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.meta.NoneMetaDataFactory;
 import org.apache.openjpa.util.ProxyManagerImpl;
 import org.junit.jupiter.api.Test;
-
-import jakarta.transaction.Status;
 
 /**
  * Verifies OPENJPA-3108: query cache eviction occurs after {@code _store.commit()} completes
@@ -151,7 +151,7 @@ class TestBrokerImplQueryCacheEviction {
 
         return (OpenJPAConfiguration) Proxy.newProxyInstance(
                 OpenJPAConfiguration.class.getClassLoader(),
-                new Class<?>[] { OpenJPAConfiguration.class },
+                new Class<?>[] {OpenJPAConfiguration.class},
                 (proxy, method, args) -> {
                     switch (method.getName()) {
                         case "getDataCacheManagerInstance":
@@ -206,7 +206,7 @@ class TestBrokerImplQueryCacheEviction {
                         case "getConnectionFactoryProperties":
                             return "";
                         case "getFetchGroupsList":
-                            return new String[] { org.apache.openjpa.meta.FetchGroup.NAME_DEFAULT };
+                            return new String[] {org.apache.openjpa.meta.FetchGroup.NAME_DEFAULT};
                         case "hashCode":
                             return System.identityHashCode(proxy);
                         case "equals":
@@ -229,7 +229,8 @@ class TestBrokerImplQueryCacheEviction {
                 });
     }
 
-    private static BrokerImpl createBroker(List<String> events,
+    private static BrokerImpl createBroker(
+            List<String> events,
             List<Throwable> loggedWarnings,
             RuntimeException commitFailure,
             RuntimeException cacheFailure,
@@ -306,10 +307,11 @@ class TestBrokerImplQueryCacheEviction {
         int evictIdx = events.indexOf("queryCache.onTypesChanged");
         assertTrue(commitIdx >= 0, "Expected store.commit to be invoked: " + events);
         assertTrue(evictIdx >= 0, "Expected queryCache.onTypesChanged to be invoked: " + events);
-        assertTrue(commitIdx < evictIdx,
-                "QueryCache eviction must happen AFTER store.commit(), actual order: " + events);
-        assertEquals(Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged",
-                "store.releaseConnection"), events);
+        assertTrue(
+                commitIdx < evictIdx, "QueryCache eviction must happen AFTER store.commit(), actual order: " + events);
+        assertEquals(
+                Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged", "store.releaseConnection"),
+                events);
     }
 
     @Test
@@ -320,14 +322,14 @@ class TestBrokerImplQueryCacheEviction {
 
         broker.begin();
         broker.beginStore();
-        RuntimeException thrown = assertThrows(RuntimeException.class,
-                () -> broker.endTransaction(Status.STATUS_COMMITTED));
+        RuntimeException thrown =
+                assertThrows(RuntimeException.class, () -> broker.endTransaction(Status.STATUS_COMMITTED));
 
         assertSame(commitFailure, thrown);
-        assertFalse(events.contains("queryCache.onTypesChanged"),
+        assertFalse(
+                events.contains("queryCache.onTypesChanged"),
                 "QueryCache must not be evicted when store.commit() fails: " + events);
-        assertTrue(events.contains("store.rollback"),
-                "Failed store.commit() must trigger store.rollback(): " + events);
+        assertTrue(events.contains("store.rollback"), "Failed store.commit() must trigger store.rollback(): " + events);
     }
 
     @Test
@@ -341,8 +343,15 @@ class TestBrokerImplQueryCacheEviction {
         broker.beginStore();
         broker.endTransaction(Status.STATUS_COMMITTED);
 
-        assertEquals(Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged",
-                "log.warn", "queryCache.clear", "store.releaseConnection"), events);
+        assertEquals(
+                Arrays.asList(
+                        "store.begin",
+                        "store.commit",
+                        "queryCache.onTypesChanged",
+                        "log.warn",
+                        "queryCache.clear",
+                        "store.releaseConnection"),
+                events);
         assertEquals(1, loggedWarnings.size());
         assertSame(cacheFailure, loggedWarnings.get(0));
     }
@@ -359,8 +368,16 @@ class TestBrokerImplQueryCacheEviction {
         broker.beginStore();
         broker.endTransaction(Status.STATUS_COMMITTED);
 
-        assertEquals(Arrays.asList("store.begin", "store.commit", "queryCache.onTypesChanged",
-                "log.warn", "queryCache.clear", "log.warn", "store.releaseConnection"), events);
+        assertEquals(
+                Arrays.asList(
+                        "store.begin",
+                        "store.commit",
+                        "queryCache.onTypesChanged",
+                        "log.warn",
+                        "queryCache.clear",
+                        "log.warn",
+                        "store.releaseConnection"),
+                events);
         assertEquals(2, loggedWarnings.size());
         assertSame(cacheFailure, loggedWarnings.get(0));
         assertSame(clearFailure, loggedWarnings.get(1));

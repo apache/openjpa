@@ -18,6 +18,12 @@
  */
 package org.apache.openjpa.persistence;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import jakarta.persistence.CacheRetrieveMode;
 import jakarta.persistence.CacheStoreMode;
 import jakarta.persistence.PessimisticLockScope;
@@ -26,12 +32,6 @@ import org.apache.openjpa.kernel.DataCacheRetrieveMode;
 import org.apache.openjpa.kernel.DataCacheStoreMode;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 /**
  * Tests the conversion of user supplied property values to values consumable by the kernel.
  */
@@ -39,40 +39,59 @@ class TestJPAProperties {
 
     @Test
     void stringConvertedToSpecificationEnum() {
-        assertEquals(CacheRetrieveMode.USE, JPAProperties.convertToKernelValue(CacheRetrieveMode.class,
-            JPAProperties.CACHE_RETRIEVE_MODE, "USE"));
-        assertEquals(CacheStoreMode.BYPASS, JPAProperties.convertToKernelValue(CacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, "bypass"));
-        assertEquals(CacheStoreMode.REFRESH, JPAProperties.convertToKernelValue(CacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, " REFRESH "));
+        assertEquals(
+                CacheRetrieveMode.USE,
+                JPAProperties.convertToKernelValue(CacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, "USE"));
+        assertEquals(
+                CacheStoreMode.BYPASS,
+                JPAProperties.convertToKernelValue(CacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, "bypass"));
+        assertEquals(
+                CacheStoreMode.REFRESH,
+                JPAProperties.convertToKernelValue(CacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, " REFRESH "));
     }
 
     @Test
     void stringConvertedToKernelEnum() {
-        assertEquals(DataCacheStoreMode.REFRESH, JPAProperties.convertToKernelValue(DataCacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, "REFRESH"));
-        assertEquals(DataCacheRetrieveMode.BYPASS, JPAProperties.convertToKernelValue(DataCacheRetrieveMode.class,
-            JPAProperties.CACHE_RETRIEVE_MODE, "BYPASS"));
+        assertEquals(
+                DataCacheStoreMode.REFRESH,
+                JPAProperties.convertToKernelValue(
+                        DataCacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, "REFRESH"));
+        assertEquals(
+                DataCacheRetrieveMode.BYPASS,
+                JPAProperties.convertToKernelValue(
+                        DataCacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, "BYPASS"));
     }
 
     @Test
     void enumConvertedAcrossSpecificationAndKernel() {
-        assertEquals(DataCacheStoreMode.REFRESH, JPAProperties.convertToKernelValue(DataCacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, CacheStoreMode.REFRESH));
-        assertEquals(CacheStoreMode.REFRESH, JPAProperties.convertToKernelValue(CacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, DataCacheStoreMode.REFRESH));
-        assertEquals(DataCacheRetrieveMode.BYPASS, JPAProperties.convertToKernelValue(DataCacheRetrieveMode.class,
-            JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.BYPASS));
-        assertEquals(CacheRetrieveMode.BYPASS, JPAProperties.convertToKernelValue(CacheRetrieveMode.class,
-            JPAProperties.CACHE_RETRIEVE_MODE, DataCacheRetrieveMode.BYPASS));
+        assertEquals(
+                DataCacheStoreMode.REFRESH,
+                JPAProperties.convertToKernelValue(
+                        DataCacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, CacheStoreMode.REFRESH));
+        assertEquals(
+                CacheStoreMode.REFRESH,
+                JPAProperties.convertToKernelValue(
+                        CacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, DataCacheStoreMode.REFRESH));
+        assertEquals(
+                DataCacheRetrieveMode.BYPASS,
+                JPAProperties.convertToKernelValue(
+                        DataCacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.BYPASS));
+        assertEquals(
+                CacheRetrieveMode.BYPASS,
+                JPAProperties.convertToKernelValue(
+                        CacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, DataCacheRetrieveMode.BYPASS));
     }
 
     @Test
     void matchingEnumIsPassedThrough() {
-        assertSame(CacheRetrieveMode.BYPASS, JPAProperties.convertToKernelValue(CacheRetrieveMode.class,
-            JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.BYPASS));
-        assertSame(DataCacheStoreMode.USE, JPAProperties.convertToKernelValue(DataCacheStoreMode.class,
-            JPAProperties.CACHE_STORE_MODE, DataCacheStoreMode.USE));
+        assertSame(
+                CacheRetrieveMode.BYPASS,
+                JPAProperties.convertToKernelValue(
+                        CacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.BYPASS));
+        assertSame(
+                DataCacheStoreMode.USE,
+                JPAProperties.convertToKernelValue(
+                        DataCacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, DataCacheStoreMode.USE));
     }
 
     @Test
@@ -97,19 +116,22 @@ class TestJPAProperties {
 
     @Test
     void nonEnumValuesAreUnchanged() {
-        assertEquals(Integer.valueOf(12345), JPAProperties.convertToKernelValue(Integer.class,
-            JPAProperties.QUERY_TIMEOUT, "12345"));
-        assertEquals(Integer.valueOf(500), JPAProperties.convertToKernelValue(int.class,
-            JPAProperties.LOCK_TIMEOUT, "500"));
-        assertEquals(Integer.valueOf(200), JPAProperties.convertToKernelValue(Integer.class,
-            JPAProperties.QUERY_TIMEOUT, Integer.valueOf(200)));
-        assertEquals("USE", JPAProperties.convertToKernelValue(CacheStoreMode.class,
-            "openjpa.some.other.property", "USE"));
+        assertEquals(
+                Integer.valueOf(12345),
+                JPAProperties.convertToKernelValue(Integer.class, JPAProperties.QUERY_TIMEOUT, "12345"));
+        assertEquals(
+                Integer.valueOf(500), JPAProperties.convertToKernelValue(int.class, JPAProperties.LOCK_TIMEOUT, "500"));
+        assertEquals(
+                Integer.valueOf(200),
+                JPAProperties.convertToKernelValue(Integer.class, JPAProperties.QUERY_TIMEOUT, Integer.valueOf(200)));
+        assertEquals(
+                "USE", JPAProperties.convertToKernelValue(CacheStoreMode.class, "openjpa.some.other.property", "USE"));
     }
 
     @Test
     void lockScopeString() {
-        assertEquals(PessimisticLockScope.EXTENDED, JPAProperties.convertToKernelValue(PessimisticLockScope.class,
-            JPAProperties.LOCK_SCOPE, "EXTENDED"));
+        assertEquals(
+                PessimisticLockScope.EXTENDED,
+                JPAProperties.convertToKernelValue(PessimisticLockScope.class, JPAProperties.LOCK_SCOPE, "EXTENDED"));
     }
 }

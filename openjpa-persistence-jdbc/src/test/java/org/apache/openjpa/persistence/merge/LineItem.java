@@ -25,77 +25,76 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
 @Entity
-@Table( name = "ITEM_TABLE" )
+@Table(name = "ITEM_TABLE")
 // Remove this @IdClass, and one of the @Id (i.e. use a single PK, not a compound PK
 // and the test will work fine!!!!!
-@IdClass( LineItemPK.class )
+@IdClass(LineItemPK.class)
 public class LineItem {
-	@Id
-	@Column( name = "ORDER_ID", nullable = false )
-	private Long orderId;
+    @Id
+    @Column(name = "ORDER_ID", nullable = false)
+    private Long orderId;
 
-	@Id
-	@Column( name = "ITEM_ID", nullable = false )
-	private Long itemId;
+    @Id
+    @Column(name = "ITEM_ID", nullable = false)
+    private Long itemId;
 
-	@Column( name = "PRODUCT_NAME", nullable = false )
-	private String productName;
+    @Column(name = "PRODUCT_NAME", nullable = false)
+    private String productName;
 
-	@Column( name = "QUANTITY", nullable = false )
-	private int quantity;
+    @Column(name = "QUANTITY", nullable = false)
+    private int quantity;
 
-	@Column( name = "PRICE", nullable = false )
-	private float price;
+    @Column(name = "PRICE", nullable = false)
+    private float price;
 
-	public LineItem() {
-	}
+    public LineItem() {}
 
-	public LineItem( String productName, int quantity, float price ) {
-		this();
-		this.productName = productName;
-		this.quantity = quantity;
-		this.price = price;
-	}
+    public LineItem(String productName, int quantity, float price) {
+        this();
+        this.productName = productName;
+        this.quantity = quantity;
+        this.price = price;
+    }
 
-	public String getProductName() {
-		return productName;
-	}
+    public String getProductName() {
+        return productName;
+    }
 
-	public void setProductName(String productName) {
-		this.productName = productName;
-	}
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
 
-	public int getQuantity() {
-		return quantity;
-	}
+    public int getQuantity() {
+        return quantity;
+    }
 
-	public void setQuantity(int quantity) {
-		this.quantity = quantity;
-	}
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 
-	public float getPrice() {
-		return price;
-	}
+    public float getPrice() {
+        return price;
+    }
 
-	public void setPrice(float price) {
-		this.price = price;
-	}
+    public void setPrice(float price) {
+        this.price = price;
+    }
 
-	public Long getOrderId() {
-		return orderId;
-	}
+    public Long getOrderId() {
+        return orderId;
+    }
 
-	public void setOrderId(Long orderId) {
-		this.orderId = orderId;
-	}
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
 
-	public Long getItemId() {
-		return itemId;
-	}
+    public Long getItemId() {
+        return itemId;
+    }
 
-	public void setItemId(Long itemId) {
-		this.itemId = itemId;
-	}
+    public void setItemId(Long itemId) {
+        this.itemId = itemId;
+    }
 
     @Override
     public int hashCode() {
@@ -111,32 +110,43 @@ public class LineItem {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         LineItem other = (LineItem) obj;
         if (itemId == null) {
-            if (other.itemId != null)
+            if (other.itemId != null) {
                 return false;
-        } else if (!itemId.equals(other.itemId))
+            }
+        } else if (!itemId.equals(other.itemId)) {
             return false;
+        }
         if (orderId == null) {
-            if (other.orderId != null)
+            if (other.orderId != null) {
                 return false;
-        } else if (!orderId.equals(other.orderId))
+            }
+        } else if (!orderId.equals(other.orderId)) {
             return false;
-        if (Float.floatToIntBits(price) != Float.floatToIntBits(other.price))
+        }
+        if (Float.floatToIntBits(price) != Float.floatToIntBits(other.price)) {
             return false;
+        }
         if (productName == null) {
-            if (other.productName != null)
+            if (other.productName != null) {
                 return false;
-        } else if (!productName.equals(other.productName))
+            }
+        } else if (!productName.equals(other.productName)) {
             return false;
-        if (quantity != other.quantity)
+        }
+        if (quantity != other.quantity) {
             return false;
+        }
         return true;
     }
 }

@@ -51,28 +51,30 @@ abstract class ExpressionImpl<X> extends SelectionImpl<X> implements Expression<
      */
     @Override
     public <Y> Expression<Y> as(Class<Y> type) {
-       return type == getJavaType() ? (Expression<Y>)this : new Expressions.CastAs<>(type, this);
+        return type == getJavaType() ? (Expression<Y>) this : new Expressions.CastAs<>(type, this);
     }
 
     /**
      * Create a predicate to test whether this expression is a member of the given argument values.
      */
-   @Override
-public Predicate in(Object... values) {
+    @Override
+    public Predicate in(Object... values) {
         In<X> result = new Expressions.In<>(this);
-        for (Object v : values)
-        	result.value((X)v);
+        for (Object v : values) {
+            result.value((X) v);
+        }
         return result;
     }
 
-   /**
-    * Create a predicate to test whether this expression is a member of the given argument expressions.
-    */
+    /**
+     * Create a predicate to test whether this expression is a member of the given argument expressions.
+     */
     @Override
     public Predicate in(Expression<?>... values) {
         In<X> result = new Expressions.In<>(this);
-        for (Expression<?> e : values)
-        	result.value((Expression<? extends X>)e);
+        for (Expression<?> e : values) {
+            result.value((Expression<? extends X>) e);
+        }
         return result;
     }
 
@@ -82,8 +84,9 @@ public Predicate in(Object... values) {
     @Override
     public Predicate in(Collection<?> values) {
         In<X> result = new Expressions.In<>(this);
-        for (Object e : values)
-        	result.value((X)e);
+        for (Object e : values) {
+            result.value((X) e);
+        }
         return result;
     }
 
@@ -93,7 +96,7 @@ public Predicate in(Object... values) {
     @Override
     public Predicate in(Expression<Collection<?>> values) {
         In<X> result = new Expressions.In<>(this);
-        result.value((Expression<? extends X>)values);
+        result.value((Expression<? extends X>) values);
         return result;
     }
 
@@ -102,7 +105,7 @@ public Predicate in(Object... values) {
      */
     @Override
     public Predicate isNotNull() {
-    	return new Expressions.IsNotNull(this);
+        return new Expressions.IsNotNull(this);
     }
 
     /**
@@ -110,43 +113,43 @@ public Predicate in(Object... values) {
      */
     @Override
     public Predicate isNull() {
-    	return new Expressions.IsNull(this);
+        return new Expressions.IsNull(this);
     }
-    
+
     @Override
     public Predicate equalTo(Expression<?> value) {
-    	return new Expressions.Equal(this, value);
+        return new Expressions.Equal(this, value);
     }
 
     @Override
     public Predicate equalTo(Object value) {
-    	return new Expressions.Equal(this, value);
+        return new Expressions.Equal(this, value);
     }
-    
+
     @Override
     public <X> Expression<X> cast(Class<X> type) {
-    	if (type == String.class) {
-    		return new Expressions.TypecastAs<>(this, type, "STRING");
-    	} else if (type == Integer.class || type == int.class) {
-    		return new Expressions.TypecastAs<>(this, type, "INTEGER");
-    	} else if (type == Long.class || type == long.class) {
-    		return new Expressions.TypecastAs<>(this, type, "LONG");
-    	} else if (type == Float.class || type == float.class) {
-    		return new Expressions.TypecastAs<>(this, type, "FLOAT");
-    	} else if (type == Double.class || type == double.class) {
-    		return new Expressions.TypecastAs<>(this, type, "DOUBLE");
-    	}
-		throw new IllegalArgumentException("Target cast not supported");
+        if (type == String.class) {
+            return new Expressions.TypecastAs<>(this, type, "STRING");
+        } else if (type == Integer.class || type == int.class) {
+            return new Expressions.TypecastAs<>(this, type, "INTEGER");
+        } else if (type == Long.class || type == long.class) {
+            return new Expressions.TypecastAs<>(this, type, "LONG");
+        } else if (type == Float.class || type == float.class) {
+            return new Expressions.TypecastAs<>(this, type, "FLOAT");
+        } else if (type == Double.class || type == double.class) {
+            return new Expressions.TypecastAs<>(this, type, "DOUBLE");
+        }
+        throw new IllegalArgumentException("Target cast not supported");
     }
-    
+
     @Override
     public Predicate notEqualTo(Expression<?> value) {
-    	return new Expressions.NotEqual(this, value);
+        return new Expressions.NotEqual(this, value);
     }
 
     @Override
     public Predicate notEqualTo(Object value) {
-    	return new Expressions.NotEqual(this, value);
+        return new Expressions.NotEqual(this, value);
     }
 
     //  ------------------------------------------------------------------------------------

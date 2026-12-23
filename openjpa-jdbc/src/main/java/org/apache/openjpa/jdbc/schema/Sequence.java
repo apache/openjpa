@@ -29,9 +29,7 @@ import org.apache.openjpa.lib.meta.SourceTracker;
  *
  * @author Abe White
  */
-public class Sequence
-    extends ReferenceCounter
-    implements Comparable<Sequence>, SourceTracker {
+public class Sequence extends ReferenceCounter implements Comparable<Sequence>, SourceTracker {
 
     private static final long serialVersionUID = 1L;
     private DBIdentifier _name = DBIdentifier.NULL;
@@ -52,8 +50,7 @@ public class Sequence
     /**
      * Default constructor.
      */
-    public Sequence() {
-    }
+    public Sequence() {}
 
     /**
      * Constructor.
@@ -69,8 +66,9 @@ public class Sequence
 
     public Sequence(DBIdentifier name, Schema schema) {
         setIdentifier(name);
-        if (schema != null)
+        if (schema != null) {
             setSchemaIdentifier(schema.getIdentifier());
+        }
         _schema = schema;
     }
 
@@ -111,8 +109,9 @@ public class Sequence
     }
 
     public void setSchemaIdentifier(DBIdentifier name) {
-        if (getSchema() != null)
+        if (getSchema() != null) {
             throw new IllegalStateException();
+        }
         _schemaName = name;
         _fullPath = null;
     }
@@ -141,8 +140,9 @@ public class Sequence
     }
 
     public void setIdentifier(DBIdentifier name) {
-        if (getSchema() != null)
+        if (getSchema() != null) {
             throw new IllegalStateException();
+        }
         _name = name;
         _fullPath = null;
     }
@@ -162,8 +162,8 @@ public class Sequence
     }
 
     public QualifiedDBIdentifier getQualifiedPath() {
-        if (_fullPath  == null) {
-            _fullPath = QualifiedDBIdentifier.newPath(_schemaName, _name );
+        if (_fullPath == null) {
+            _fullPath = QualifiedDBIdentifier.newPath(_schemaName, _name);
         }
         return _fullPath;
     }
@@ -264,10 +264,12 @@ public class Sequence
         if (DBIdentifier.isNull(name) && DBIdentifier.isNull(otherName)) {
             return 0;
         }
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return 1;
-        if (DBIdentifier.isNull(otherName))
+        }
+        if (DBIdentifier.isNull(otherName)) {
             return -1;
+        }
         return name.compareTo(otherName);
     }
 
@@ -293,5 +295,4 @@ public class Sequence
     public void setColNumber(int colNum) {
         _colNum = colNum;
     }
-
 }

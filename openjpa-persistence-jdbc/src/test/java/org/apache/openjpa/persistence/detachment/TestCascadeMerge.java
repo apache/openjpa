@@ -36,7 +36,7 @@ class TestCascadeMerge extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,EntityF.class, EntityG.class);
+        setUp(CLEAR_TABLES, EntityF.class, EntityG.class);
 
         createTestData();
     }
@@ -72,10 +72,10 @@ class TestCascadeMerge extends SingleEMFTestCase {
             enF1.setListG(l);
             em.merge(enG1);
             em.getTransaction().commit();
-        }
-        finally {
-            if (em.getTransaction().isActive())
+        } finally {
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

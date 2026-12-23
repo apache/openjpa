@@ -27,7 +27,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
@@ -35,14 +34,12 @@ import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.strats.VerticalClassStrategy;
 import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest2;
 
-
-
-
 public abstract class JDBCTestCase extends BaseJDBCTest {
 
     public JDBCTestCase() {
         super();
     }
+
     public Class getDefaultInheritanceStrategy() {
         return getClassMapping(RuntimeTest2.class).getStrategy().getClass();
     }
@@ -50,8 +47,9 @@ public abstract class JDBCTestCase extends BaseJDBCTest {
     public ClassMapping getClassMapping(Class c) {
 
         OpenJPAConfiguration jdoConf = getConfiguration();
-        return ((JDBCConfiguration) jdoConf).getMappingRepositoryInstance().
-            getMapping(c, getClass().getClassLoader(), true);
+        return ((JDBCConfiguration) jdoConf)
+                .getMappingRepositoryInstance()
+                .getMapping(c, getClass().getClassLoader(), true);
     }
 
     public FieldMapping getFieldMapping(Class c, String field) {
@@ -59,7 +57,6 @@ public abstract class JDBCTestCase extends BaseJDBCTest {
     }
 
     public boolean isInheritanceStrategyVertical() {
-        return VerticalClassStrategy.class.
-            isAssignableFrom(getDefaultInheritanceStrategy());
+        return VerticalClassStrategy.class.isAssignableFrom(getDefaultInheritanceStrategy());
     }
 }

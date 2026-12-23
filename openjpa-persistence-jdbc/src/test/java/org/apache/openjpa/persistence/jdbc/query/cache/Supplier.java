@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.jdbc.query.cache;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -31,11 +32,12 @@ import org.apache.openjpa.persistence.DataCache;
 
 @Entity
 @DataCache
-
 public class Supplier {
 
-    @Id  int sid;
-    @Column(length=20)
+    @Id
+    int sid;
+
+    @Column(length = 20)
     String name;
 
     @ManyToMany
@@ -44,14 +46,14 @@ public class Supplier {
     @Version
     long version;
 
-    public Supplier(){}
+    public Supplier() {}
 
-    public Supplier(int sid, String name){
-        this.sid=sid;
-        this.name=name;
+    public Supplier(int sid, String name) {
+        this.sid = sid;
+        this.name = name;
     }
 
-    public Supplier addPart( PartBase p ) {
+    public Supplier addPart(PartBase p) {
         supplies.add(p);
         p.getSuppliers().add(this);
         return this;
@@ -84,6 +86,6 @@ public class Supplier {
     @Override
     public String toString() {
 
-        return "Supplier:"+sid+" name:+"+name;
+        return "Supplier:" + sid + " name:+" + name;
     }
 }

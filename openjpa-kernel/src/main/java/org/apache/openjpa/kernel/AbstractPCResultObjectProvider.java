@@ -31,8 +31,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @author Patrick Linskey
  */
-public abstract class AbstractPCResultObjectProvider
-    implements PCResultObjectProvider {
+public abstract class AbstractPCResultObjectProvider implements PCResultObjectProvider {
 
     /**
      * The {@link StoreContext} that this result object
@@ -56,26 +55,22 @@ public abstract class AbstractPCResultObjectProvider
     }
 
     @Override
-    public void initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch)
-        throws Exception {
+    public void initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch) throws Exception {
         sm.initialize(getPCType(), state);
         load(sm, fetch);
     }
 
     @Override
-    public Object getResultObject()
-        throws Exception {
+    public Object getResultObject() throws Exception {
         Class type = getPCType();
-        MetaDataRepository repos = ctx.getConfiguration().
-            getMetaDataRepositoryInstance();
-        ClassMetaData meta = repos.getMetaData
-            (type, ctx.getClassLoader(), true);
+        MetaDataRepository repos = ctx.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(type, ctx.getClassLoader(), true);
 
         Object oid = getObjectId(meta);
         Object res = ctx.find(oid, null, null, this, 0);
-        if (res == null)
+        if (res == null) {
             throw new ObjectNotFoundException(oid);
+        }
         return res;
     }
 
@@ -83,32 +78,26 @@ public abstract class AbstractPCResultObjectProvider
      * Implement this method to extract the object id value from the
      * current record of the input.
      */
-    protected abstract Object getObjectId(ClassMetaData meta)
-        throws Exception;
+    protected abstract Object getObjectId(ClassMetaData meta) throws Exception;
 
     /**
      * Implement this method to extract the type of the pc stored
      * in the current record of the input.
      */
-    protected abstract Class getPCType()
-        throws Exception;
+    protected abstract Class getPCType() throws Exception;
 
     /**
      * Load data from the current input record into the given state
      * manager. Remember to call {@link OpenJPAStateManager#setVersion} to set
      * the optimistic versioning information, if it has any.
      */
-    protected abstract void load(OpenJPAStateManager sm,
-        FetchConfiguration fetch)
-        throws Exception;
+    protected abstract void load(OpenJPAStateManager sm, FetchConfiguration fetch) throws Exception;
 
     /**
      * Override if desired. Does nothing by default.
      */
     @Override
-    public void open()
-        throws Exception {
-    }
+    public void open() throws Exception {}
 
     /**
      * Override if desired. Returns false by default.
@@ -126,8 +115,7 @@ public abstract class AbstractPCResultObjectProvider
      * @see ResultObjectProvider#next
      */
     @Override
-    public abstract boolean next()
-        throws Exception;
+    public abstract boolean next() throws Exception;
 
     /**
      * Override if desired. Throws an exception by default.
@@ -135,8 +123,7 @@ public abstract class AbstractPCResultObjectProvider
      * @see ResultObjectProvider#absolute
      */
     @Override
-    public boolean absolute(int pos)
-        throws Exception {
+    public boolean absolute(int pos) throws Exception {
         throw new UnsupportedOperationException();
     }
 
@@ -146,8 +133,7 @@ public abstract class AbstractPCResultObjectProvider
      * @see ResultObjectProvider#size
      */
     @Override
-    public int size()
-        throws Exception {
+    public int size() throws Exception {
         return Integer.MAX_VALUE;
     }
 
@@ -157,8 +143,7 @@ public abstract class AbstractPCResultObjectProvider
      * @see ResultObjectProvider#reset
      */
     @Override
-    public void reset()
-        throws Exception {
+    public void reset() throws Exception {
         throw new UnsupportedOperationException();
     }
 
@@ -168,15 +153,13 @@ public abstract class AbstractPCResultObjectProvider
      * @see ResultObjectProvider#close
      */
     @Override
-    public void close()
-        throws Exception {
-    }
+    public void close() throws Exception {}
 
     /**
      * Throws a {@link StoreException} by default.
      */
     @Override
     public void handleCheckedException(Exception e) {
-        throw new StoreException (e);
-	}
+        throw new StoreException(e);
+    }
 }

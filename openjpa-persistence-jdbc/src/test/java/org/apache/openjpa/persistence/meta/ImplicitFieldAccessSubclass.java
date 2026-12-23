@@ -37,6 +37,7 @@ import jakarta.persistence.OneToOne;
 public class ImplicitFieldAccessSubclass extends ImplicitFieldAccessBase {
     @OneToOne
     private ImplicitFieldAccessBase base;
+
     @ManyToMany
     private Map<Embed0, ExplicitPropertyAccess> mapRelationKeyEmbedded;
 
@@ -52,8 +53,7 @@ public class ImplicitFieldAccessSubclass extends ImplicitFieldAccessBase {
         return mapRelationKeyEmbedded;
     }
 
-    public void setMapRelationKeyEmbedded(
-        Map<Embed0, ExplicitPropertyAccess> map) {
+    public void setMapRelationKeyEmbedded(Map<Embed0, ExplicitPropertyAccess> map) {
         this.mapRelationKeyEmbedded = map;
     }
 }

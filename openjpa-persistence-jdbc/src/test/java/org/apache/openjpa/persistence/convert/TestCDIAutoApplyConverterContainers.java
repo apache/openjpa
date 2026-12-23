@@ -45,8 +45,12 @@ class TestCDIAutoApplyConverterContainers extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, "openjpa.CDISupport", "cdi(mode=converters)",
-            CDIAutoApplyEntity.class, CDIAutoApplyStringConverter.class);
+        setUp(
+                DROP_TABLES,
+                "openjpa.CDISupport",
+                "cdi(mode=converters)",
+                CDIAutoApplyEntity.class,
+                CDIAutoApplyStringConverter.class);
         spy.reset();
     }
 
@@ -64,10 +68,11 @@ class TestCDIAutoApplyConverterContainers extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("CDI_t", em.createNativeQuery("SELECT TAG FROM CDI_AA_TAGS")
-                .getSingleResult());
-            assertEquals(List.of("CDI_k", "CDI_v"), List.of((Object[]) em.createNativeQuery(
-                "SELECT ATTR_KEY, ATTR_VALUE FROM CDI_AA_ATTRS").getSingleResult()));
+            assertEquals(
+                    "CDI_t", em.createNativeQuery("SELECT TAG FROM CDI_AA_TAGS").getSingleResult());
+            assertEquals(List.of("CDI_k", "CDI_v"), List.of((Object[])
+                    em.createNativeQuery("SELECT ATTR_KEY, ATTR_VALUE FROM CDI_AA_ATTRS")
+                            .getSingleResult()));
 
             CDIAutoApplyEntity found = em.find(CDIAutoApplyEntity.class, 1);
             assertEquals("n", found.getName());

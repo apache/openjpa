@@ -34,8 +34,7 @@ public abstract class MetaTest5 {
 
         public long id;
 
-        public MetaTest5Id() {
-        }
+        public MetaTest5Id() {}
 
         public MetaTest5Id(String str) {
             id = Long.parseLong(str);
@@ -48,8 +47,7 @@ public abstract class MetaTest5 {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof MetaTest5Id
-                && ((MetaTest5Id) other).id == id;
+            return other instanceof MetaTest5Id && ((MetaTest5Id) other).id == id;
         }
 
         @Override

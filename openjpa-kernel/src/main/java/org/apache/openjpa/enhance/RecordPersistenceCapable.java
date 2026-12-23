@@ -40,8 +40,7 @@ import org.apache.openjpa.util.InternalException;
  *
  * @since 4.2.0
  */
-public class RecordPersistenceCapable
-        implements PersistenceCapable, ManagedInstanceProvider {
+public class RecordPersistenceCapable implements PersistenceCapable, ManagedInstanceProvider {
 
     private final Class<?> recordClass;
     private final ClassMetaData meta;
@@ -53,8 +52,7 @@ public class RecordPersistenceCapable
     /**
      * Prototype constructor used for PCRegistry registration.
      */
-    public RecordPersistenceCapable(final Class<?> recordClass,
-                                    final ClassMetaData meta) {
+    public RecordPersistenceCapable(final Class<?> recordClass, final ClassMetaData meta) {
         this.recordClass = recordClass;
         this.meta = meta;
         this.canonicalConstructor = findCanonicalConstructor(recordClass);
@@ -63,10 +61,11 @@ public class RecordPersistenceCapable
     /**
      * Instance constructor used during loading.
      */
-    private RecordPersistenceCapable(final Class<?> recordClass,
-                                     final ClassMetaData meta,
-                                     final Constructor<?> canonicalConstructor,
-                                     final StateManager sm) {
+    private RecordPersistenceCapable(
+            final Class<?> recordClass,
+            final ClassMetaData meta,
+            final Constructor<?> canonicalConstructor,
+            final StateManager sm) {
         this.recordClass = recordClass;
         this.meta = meta;
         this.canonicalConstructor = canonicalConstructor;
@@ -77,30 +76,23 @@ public class RecordPersistenceCapable
     /**
      * Instance constructor wrapping an existing record (for persistence).
      */
-    public RecordPersistenceCapable(final Class<?> recordClass,
-                                    final ClassMetaData meta,
-                                    final Object recordInstance) {
+    public RecordPersistenceCapable(final Class<?> recordClass, final ClassMetaData meta, final Object recordInstance) {
         this.recordClass = recordClass;
         this.meta = meta;
         this.canonicalConstructor = findCanonicalConstructor(recordClass);
         this.recordInstance = recordInstance;
     }
 
-    private static Constructor<?> findCanonicalConstructor(
-            final Class<?> recordClass) {
+    private static Constructor<?> findCanonicalConstructor(final Class<?> recordClass) {
         final RecordComponent[] components = recordClass.getRecordComponents();
-        final Class<?>[] types = Arrays.stream(components)
-                .map(RecordComponent::getType)
-                .toArray(Class<?>[]::new);
+        final Class<?>[] types =
+                Arrays.stream(components).map(RecordComponent::getType).toArray(Class<?>[]::new);
         try {
-            final Constructor<?> ctor =
-                    recordClass.getDeclaredConstructor(types);
+            final Constructor<?> ctor = recordClass.getDeclaredConstructor(types);
             ctor.setAccessible(true);
             return ctor;
         } catch (final NoSuchMethodException e) {
-            throw new InternalException(
-                    "Cannot find canonical constructor for record "
-                    + recordClass.getName(), e);
+            throw new InternalException("Cannot find canonical constructor for record " + recordClass.getName(), e);
         }
     }
 
@@ -114,8 +106,7 @@ public class RecordPersistenceCapable
             return recordInstance;
         }
         try {
-            final RecordComponent[] components =
-                    recordClass.getRecordComponents();
+            final RecordComponent[] components = recordClass.getRecordComponents();
             final Object[] args = new Object[components.length];
             for (int c = 0; c < components.length; c++) {
                 final String compName = components[c].getName();
@@ -129,15 +120,13 @@ public class RecordPersistenceCapable
                 }
                 // If no match found, use default value for the type
                 if (args[c] == null && components[c].getType().isPrimitive()) {
-                    args[c] = getDefaultPrimitiveValue(
-                            components[c].getType());
+                    args[c] = getDefaultPrimitiveValue(components[c].getType());
                 }
             }
             recordInstance = canonicalConstructor.newInstance(args);
             return recordInstance;
         } catch (final Exception e) {
-            throw new InternalException(
-                    "Failed to construct record " + recordClass.getName(), e);
+            throw new InternalException("Failed to construct record " + recordClass.getName(), e);
         }
     }
 
@@ -146,11 +135,9 @@ public class RecordPersistenceCapable
      * a fresh record instance. Used after attach/merge where field values
      * are stored in the SM rather than in this wrapper's fieldValues array.
      */
-    public void rematerialize(
-            final org.apache.openjpa.kernel.OpenJPAStateManager stateMgr) {
+    public void rematerialize(final org.apache.openjpa.kernel.OpenJPAStateManager stateMgr) {
         try {
-            final RecordComponent[] components =
-                    recordClass.getRecordComponents();
+            final RecordComponent[] components = recordClass.getRecordComponents();
             final Object[] args = new Object[components.length];
             final FieldMetaData[] fields = meta.getFields();
             for (int c = 0; c < components.length; c++) {
@@ -161,26 +148,20 @@ public class RecordPersistenceCapable
                         break;
                     }
                 }
-                if (args[c] == null
-                        && components[c].getType().isPrimitive()) {
-                    args[c] = getDefaultPrimitiveValue(
-                            components[c].getType());
+                if (args[c] == null && components[c].getType().isPrimitive()) {
+                    args[c] = getDefaultPrimitiveValue(components[c].getType());
                 }
             }
             recordInstance = canonicalConstructor.newInstance(args);
         } catch (final Exception e) {
-            throw new InternalException(
-                    "Failed to rematerialize record "
-                    + recordClass.getName(), e);
+            throw new InternalException("Failed to rematerialize record " + recordClass.getName(), e);
         }
     }
 
     private Object getFieldValue(final int i) {
-        if (recordInstance != null
-                && recordClass.isInstance(recordInstance)) {
+        if (recordInstance != null && recordClass.isInstance(recordInstance)) {
             try {
-                final RecordComponent[] components =
-                        recordClass.getRecordComponents();
+                final RecordComponent[] components = recordClass.getRecordComponents();
                 final String fieldName = meta.getField(i).getName();
                 for (final RecordComponent comp : components) {
                     if (comp.getName().equals(fieldName)) {
@@ -189,22 +170,37 @@ public class RecordPersistenceCapable
                 }
             } catch (final Exception e) {
                 throw new InternalException(
-                        "Failed to read record component "
-                        + meta.getField(i).getName(), e);
+                        "Failed to read record component " + meta.getField(i).getName(), e);
             }
         }
         return fieldValues != null ? fieldValues[i] : null;
     }
 
     private static Object getDefaultPrimitiveValue(final Class<?> type) {
-        if (type == boolean.class) return Boolean.FALSE;
-        if (type == byte.class) return (byte) 0;
-        if (type == char.class) return (char) 0;
-        if (type == short.class) return (short) 0;
-        if (type == int.class) return 0;
-        if (type == long.class) return 0L;
-        if (type == float.class) return 0.0f;
-        if (type == double.class) return 0.0;
+        if (type == boolean.class) {
+            return Boolean.FALSE;
+        }
+        if (type == byte.class) {
+            return (byte) 0;
+        }
+        if (type == char.class) {
+            return (char) 0;
+        }
+        if (type == short.class) {
+            return (short) 0;
+        }
+        if (type == int.class) {
+            return 0;
+        }
+        if (type == long.class) {
+            return 0L;
+        }
+        if (type == float.class) {
+            return 0.0f;
+        }
+        if (type == double.class) {
+            return 0.0;
+        }
         return null;
     }
 
@@ -235,36 +231,28 @@ public class RecordPersistenceCapable
         final Object value = getFieldValue(i);
         switch (meta.getField(i).getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
-                sm.providedBooleanField(this, i,
-                        value == null ? false : (Boolean) value);
+                sm.providedBooleanField(this, i, value == null ? false : (Boolean) value);
                 break;
             case JavaTypes.BYTE:
-                sm.providedByteField(this, i,
-                        value == null ? 0 : (Byte) value);
+                sm.providedByteField(this, i, value == null ? 0 : (Byte) value);
                 break;
             case JavaTypes.CHAR:
-                sm.providedCharField(this, i,
-                        value == null ? 0 : (Character) value);
+                sm.providedCharField(this, i, value == null ? 0 : (Character) value);
                 break;
             case JavaTypes.DOUBLE:
-                sm.providedDoubleField(this, i,
-                        value == null ? 0 : (Double) value);
+                sm.providedDoubleField(this, i, value == null ? 0 : (Double) value);
                 break;
             case JavaTypes.FLOAT:
-                sm.providedFloatField(this, i,
-                        value == null ? 0 : (Float) value);
+                sm.providedFloatField(this, i, value == null ? 0 : (Float) value);
                 break;
             case JavaTypes.INT:
-                sm.providedIntField(this, i,
-                        value == null ? 0 : (Integer) value);
+                sm.providedIntField(this, i, value == null ? 0 : (Integer) value);
                 break;
             case JavaTypes.LONG:
-                sm.providedLongField(this, i,
-                        value == null ? 0 : (Long) value);
+                sm.providedLongField(this, i, value == null ? 0 : (Long) value);
                 break;
             case JavaTypes.SHORT:
-                sm.providedShortField(this, i,
-                        value == null ? 0 : (Short) value);
+                sm.providedShortField(this, i, value == null ? 0 : (Short) value);
                 break;
             case JavaTypes.STRING:
                 sm.providedStringField(this, i, (String) value);
@@ -328,13 +316,10 @@ public class RecordPersistenceCapable
     }
 
     @Override
-    public void pcCopyFields(final Object fromObject,
-                             final int[] fieldIndices) {
+    public void pcCopyFields(final Object fromObject, final int[] fieldIndices) {
         for (final int idx : fieldIndices) {
             if (fromObject instanceof RecordPersistenceCapable) {
-                fieldValues[idx] =
-                        ((RecordPersistenceCapable) fromObject)
-                                .getFieldValue(idx);
+                fieldValues[idx] = ((RecordPersistenceCapable) fromObject).getFieldValue(idx);
             } else {
                 fieldValues[idx] = readRecordComponent(fromObject, idx);
             }
@@ -345,15 +330,13 @@ public class RecordPersistenceCapable
     private Object readRecordComponent(final Object record, final int i) {
         try {
             final String fieldName = meta.getField(i).getName();
-            for (final RecordComponent comp :
-                    recordClass.getRecordComponents()) {
+            for (final RecordComponent comp : recordClass.getRecordComponents()) {
                 if (comp.getName().equals(fieldName)) {
                     return comp.getAccessor().invoke(record);
                 }
             }
         } catch (final Exception e) {
-            throw new InternalException(
-                    "Failed to read record component", e);
+            throw new InternalException("Failed to read record component", e);
         }
         return null;
     }
@@ -406,18 +389,13 @@ public class RecordPersistenceCapable
     }
 
     @Override
-    public PersistenceCapable pcNewInstance(final StateManager sm,
-                                           final boolean clear) {
-        return new RecordPersistenceCapable(
-                recordClass, meta, canonicalConstructor, sm);
+    public PersistenceCapable pcNewInstance(final StateManager sm, final boolean clear) {
+        return new RecordPersistenceCapable(recordClass, meta, canonicalConstructor, sm);
     }
 
     @Override
-    public PersistenceCapable pcNewInstance(final StateManager sm,
-                                           final Object oid,
-                                           final boolean clear) {
-        return new RecordPersistenceCapable(
-                recordClass, meta, canonicalConstructor, sm);
+    public PersistenceCapable pcNewInstance(final StateManager sm, final Object oid, final boolean clear) {
+        return new RecordPersistenceCapable(recordClass, meta, canonicalConstructor, sm);
     }
 
     @Override
@@ -436,14 +414,12 @@ public class RecordPersistenceCapable
     }
 
     @Override
-    public void pcCopyKeyFieldsToObjectId(final FieldSupplier supplier,
-                                          final Object obj) {
+    public void pcCopyKeyFieldsToObjectId(final FieldSupplier supplier, final Object obj) {
         // no-op for embeddables
     }
 
     @Override
-    public void pcCopyKeyFieldsFromObjectId(final FieldConsumer consumer,
-                                            final Object obj) {
+    public void pcCopyKeyFieldsFromObjectId(final FieldConsumer consumer, final Object obj) {
         // no-op for embeddables
     }
 
@@ -475,8 +451,7 @@ public class RecordPersistenceCapable
      * Registers the given record class with PCRegistry so that
      * the standard embedding machinery can work with it.
      */
-    public static void registerRecordType(final Class<?> recordClass,
-                                          final ClassMetaData meta) {
+    public static void registerRecordType(final Class<?> recordClass, final ClassMetaData meta) {
         if (PCRegistry.isRegistered(recordClass)) {
             return;
         }
@@ -487,9 +462,7 @@ public class RecordPersistenceCapable
             fieldNames[i] = fields[i].getName();
             fieldTypes[i] = fields[i].getDeclaredType();
         }
-        final RecordPersistenceCapable prototype =
-                new RecordPersistenceCapable(recordClass, meta);
-        PCRegistry.register(recordClass, fieldNames, fieldTypes,
-                new byte[fields.length], null, null, prototype);
+        final RecordPersistenceCapable prototype = new RecordPersistenceCapable(recordClass, meta);
+        PCRegistry.register(recordClass, fieldNames, fieldTypes, new byte[fields.length], null, null, prototype);
     }
 }

@@ -21,8 +21,10 @@ package org.apache.openjpa.integration.validation;
 public interface ICustomer extends IPerson {
 
     void setShippingAddress(IAddress shippingAddress);
+
     IAddress getShippingAddress();
 
     void setBillingAddress(IAddress billingAddress);
+
     IAddress getBillingAddress();
 }

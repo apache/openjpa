@@ -58,5 +58,4 @@ public class Country {
     public int getVersion() {
         return version;
     }
-
 }

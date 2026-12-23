@@ -22,8 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
-import org.apache.openjpa.jdbc.meta.strats.
-        RelationRelationMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationRelationMapTableFieldStrategy;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.simple.AllFieldTypes;
 import org.apache.openjpa.persistence.test.SingleEMTestCase;
@@ -35,16 +34,15 @@ class TestRelationToRelationMaps extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(RelationToRelationMapInstance.class, AllFieldTypes.class,
-            CLEAR_TABLES);
+        setUp(RelationToRelationMapInstance.class, AllFieldTypes.class, CLEAR_TABLES);
     }
 
     @Test
     void relationToRelationMaps() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em,
-            RelationToRelationMapInstance.class);
-        assertEquals(RelationRelationMapTableFieldStrategy.class,
-            cm.getFieldMapping("map").getStrategy().getClass());
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em, RelationToRelationMapInstance.class);
+        assertEquals(
+                RelationRelationMapTableFieldStrategy.class,
+                cm.getFieldMapping("map").getStrategy().getClass());
 
         RelationToRelationMapInstance o = new RelationToRelationMapInstance();
         AllFieldTypes key = new AllFieldTypes();

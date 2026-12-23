@@ -35,8 +35,7 @@ public class Ingredient {
     @Transient
     private Quantity qty;
 
-    public Ingredient() {
-    }
+    public Ingredient() {}
 
     public Ingredient(String ingName) {
         setName(ingName);

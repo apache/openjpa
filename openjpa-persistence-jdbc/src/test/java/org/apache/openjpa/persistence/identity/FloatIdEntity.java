@@ -26,6 +26,7 @@ public class FloatIdEntity {
 
     @Id
     private float id;
+
     private int data;
 
     public float getId() {

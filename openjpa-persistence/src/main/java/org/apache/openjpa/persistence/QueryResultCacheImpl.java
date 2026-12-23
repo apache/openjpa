@@ -34,8 +34,7 @@ import org.apache.openjpa.datacache.TypesChangedEvent;
  * @author Abe White
  * @since 0.4.1
  */
-public class QueryResultCacheImpl
-	implements QueryResultCache {
+public class QueryResultCacheImpl implements QueryResultCache {
 
     private final DelegatingQueryCache _cache;
 
@@ -43,8 +42,7 @@ public class QueryResultCacheImpl
      * Constructor; supply delegate.
      */
     public QueryResultCacheImpl(QueryCache cache) {
-        _cache = new DelegatingQueryCache(cache,
-            PersistenceExceptions.TRANSLATOR);
+        _cache = new DelegatingQueryCache(cache, PersistenceExceptions.TRANSLATOR);
     }
 
     /**
@@ -57,20 +55,23 @@ public class QueryResultCacheImpl
 
     @Override
     public void pin(Query q) {
-        if (_cache.getDelegate() != null)
+        if (_cache.getDelegate() != null) {
             _cache.pin(toQueryKey(q));
+        }
     }
 
     @Override
     public void unpin(Query q) {
-        if (_cache.getDelegate() != null)
+        if (_cache.getDelegate() != null) {
             _cache.unpin(toQueryKey(q));
+        }
     }
 
     @Override
     public void evict(Query q) {
-        if (_cache.getDelegate() != null)
+        if (_cache.getDelegate() != null) {
             _cache.remove(toQueryKey(q));
+        }
     }
 
     @Override
@@ -80,8 +81,7 @@ public class QueryResultCacheImpl
 
     @Override
     public void evictAll(Class cls) {
-        _cache.onTypesChanged(new TypesChangedEvent(this,
-            Collections.singleton(cls)));
+        _cache.onTypesChanged(new TypesChangedEvent(this, Collections.singleton(cls)));
     }
 
     /**
@@ -111,13 +111,16 @@ public class QueryResultCacheImpl
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_cache == null)
-        	return false;
+        }
+        if (_cache == null) {
+            return false;
+        }
 
         return _cache.equals(((QueryResultCacheImpl) other)._cache);
-	}
+    }
 }

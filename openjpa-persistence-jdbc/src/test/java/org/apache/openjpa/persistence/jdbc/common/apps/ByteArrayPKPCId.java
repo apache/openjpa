@@ -26,9 +26,8 @@ import java.io.Serializable;
  */
 public class ByteArrayPKPCId implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final char[] HEX = new char[]{
+    private static final char[] HEX = new char[] {
         '0', '1', '2', '3', '4', '5', '6', '7',
         '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
     };
@@ -40,8 +39,7 @@ public class ByteArrayPKPCId implements Serializable {
 
     public byte[] pk;
 
-    public ByteArrayPKPCId() {
-    }
+    public ByteArrayPKPCId() {}
 
     public ByteArrayPKPCId(String fromString) {
         pk = toBytes(fromString);
@@ -59,31 +57,36 @@ public class ByteArrayPKPCId implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (!(obj instanceof ByteArrayPKPCId))
+        }
+        if (!(obj instanceof ByteArrayPKPCId)) {
             return false;
+        }
 
         ByteArrayPKPCId other = (ByteArrayPKPCId) obj;
         return (equals(pk, other.pk));
     }
 
     private static byte[] toBytes(String s) {
-        if ("null".equals(s))
+        if ("null".equals(s)) {
             return null;
+        }
 
         int len = s.length();
         byte[] r = new byte[len / 2];
         for (int i = 0; i < r.length; i++) {
             int digit1 = s.charAt(i * 2), digit2 = s.charAt(i * 2 + 1);
-            if (digit1 >= '0' && digit1 <= '9')
+            if (digit1 >= '0' && digit1 <= '9') {
                 digit1 -= '0';
-            else if (digit1 >= 'A' && digit1 <= 'F')
+            } else if (digit1 >= 'A' && digit1 <= 'F') {
                 digit1 -= 'A' - 10;
-            if (digit2 >= '0' && digit2 <= '9')
+            }
+            if (digit2 >= '0' && digit2 <= '9') {
                 digit2 -= '0';
-            else if (digit2 >= 'A' && digit2 <= 'F')
+            } else if (digit2 >= 'A' && digit2 <= 'F') {
                 digit2 -= 'A' - 10;
+            }
 
             r[i] = (byte) ((digit1 << 4) + digit2);
         }
@@ -91,34 +94,45 @@ public class ByteArrayPKPCId implements Serializable {
     }
 
     private static String toString(byte[] b) {
-        if (b == null)
+        if (b == null) {
             return "null";
+        }
 
         StringBuilder r = new StringBuilder(b.length * 2);
-        for (byte value : b)
-            for (int j = 1; j >= 0; j--)
+        for (byte value : b) {
+            for (int j = 1; j >= 0; j--) {
                 r.append(HEX[(value >> (j * 4)) & 0xF]);
+            }
+        }
         return r.toString();
     }
 
     private static boolean equals(byte[] b1, byte[] b2) {
-        if (b1 == null && b2 == null)
+        if (b1 == null && b2 == null) {
             return true;
-        if (b1 == null || b2 == null)
+        }
+        if (b1 == null || b2 == null) {
             return false;
-        if (b1.length != b2.length)
+        }
+        if (b1.length != b2.length) {
             return false;
-        for (int i = 0; i < b1.length; i++)
-            if (b1[i] != b2[i])
+        }
+        for (int i = 0; i < b1.length; i++) {
+            if (b1[i] != b2[i]) {
                 return false;
+            }
+        }
         return true;
     }
 
     private static int hashCode(byte[] b) {
-        if (b == null)
+        if (b == null) {
             return 0;
+        }
         int sum = 0;
-        for (byte value : b) sum += value;
+        for (byte value : b) {
+            sum += value;
+        }
         return sum;
     }
 }

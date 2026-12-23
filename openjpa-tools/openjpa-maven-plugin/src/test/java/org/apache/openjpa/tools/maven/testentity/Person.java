@@ -29,8 +29,7 @@ public class Person {
 
     private int age;
 
-    public Person() {
-    }
+    public Person() {}
 
     public long getId() {
         return id;

@@ -28,8 +28,7 @@ import jakarta.persistence.Table;
 @Table(name = "TPA_TRUCK")
 public class TypePathTruck extends TypePathVehicle {
 
-    public TypePathTruck() {
-    }
+    public TypePathTruck() {}
 
     public TypePathTruck(long id) {
         super(id);

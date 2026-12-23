@@ -71,8 +71,8 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
     private static final Class<?> NO_ERROR = null;
 
     private static final String MARKER_DATACACHE = "in DataCache";
-    private static final String MARKER_DATABASE  = "in Database";
-    private static final String MARKER_CACHE     = "in Object Cache";
+    private static final String MARKER_DATABASE = "in Database";
+    private static final String MARKER_CACHE = "in Object Cache";
     private static final String MARKER_DIRTY_CACHE = "in Object Cache (dirty)";
     private static long ID_COUNTER = System.currentTimeMillis();
     private static int TEST_COUNT = 0;
@@ -84,20 +84,29 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
     void setUp() throws Exception {
         if (emfWithDataCache == null) {
             emfWithDataCache = createEMF(
-                    "openjpa.jdbc.SynchronizeMappings",    "buildSchema",
-                    "openjpa.RuntimeUnenhancedClasses",    "unsupported",
-                    "openjpa.DataCache", "true",
-                    "openjpa.jdbc.UpdateManager", "constraint",
+                    "openjpa.jdbc.SynchronizeMappings",
+                    "buildSchema",
+                    "openjpa.RuntimeUnenhancedClasses",
+                    "unsupported",
+                    "openjpa.DataCache",
+                    "true",
+                    "openjpa.jdbc.UpdateManager",
+                    "constraint",
                     PObject.class,
                     BidirectionalOne2OneOwner.class,
-                    BidirectionalOne2OneOwned.class, CLEAR_TABLES);
+                    BidirectionalOne2OneOwned.class,
+                    CLEAR_TABLES);
             emfWithoutDataCache = createEMF(
-                    "openjpa.RuntimeUnenhancedClasses",    "unsupported",
-                    "openjpa.DataCache", "false",
-                    "openjpa.jdbc.UpdateManager", "constraint",
+                    "openjpa.RuntimeUnenhancedClasses",
+                    "unsupported",
+                    "openjpa.DataCache",
+                    "false",
+                    "openjpa.jdbc.UpdateManager",
+                    "constraint",
                     PObject.class,
                     BidirectionalOne2OneOwned.class,
-                    BidirectionalOne2OneOwner.class, CLEAR_TABLES);
+                    BidirectionalOne2OneOwner.class,
+                    CLEAR_TABLES);
 
             assertNotNull(emfWithDataCache);
             assertNotNull(emfWithoutDataCache);
@@ -143,9 +152,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      */
     boolean isDataCacheActive(OpenJPAEntityManagerFactorySPI emf) {
         return ((StoreCacheImpl) emf.getStoreCache()).getDelegate() != null
-            && emf.getConfiguration()
-                  .getDataCacheManagerInstance()
-                  .getSystemDataCache() != null;
+                && emf.getConfiguration().getDataCacheManagerInstance().getSystemDataCache() != null;
     }
 
     /**
@@ -166,8 +173,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      * @param consistent
      *            if true sets the relationship as consistent.
      */
-    public void createBidirectionalRelation(EntityManager em, long id,
-            boolean consistent) {
+    public void createBidirectionalRelation(EntityManager em, long id, boolean consistent) {
         BidirectionalOne2OneOwner owner1 = new BidirectionalOne2OneOwner();
         BidirectionalOne2OneOwned owned1 = new BidirectionalOne2OneOwned();
         BidirectionalOne2OneOwner owner2 = new BidirectionalOne2OneOwner();
@@ -229,38 +235,34 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      * @param consistent
      *            assume that the relationship were created as consistent.
      */
-    public void verifyBidirectionalRelation(boolean useDataCache,
-            boolean createConsistent, boolean expectConsistent) {
-        EntityManager em = (useDataCache)
-                         ? emfWithDataCache.createEntityManager()
-                         : emfWithoutDataCache.createEntityManager();
+    public void verifyBidirectionalRelation(boolean useDataCache, boolean createConsistent, boolean expectConsistent) {
+        EntityManager em =
+                (useDataCache) ? emfWithDataCache.createEntityManager() : emfWithoutDataCache.createEntityManager();
 
         long id = ID_COUNTER++;
         ID_COUNTER += 4;
         createBidirectionalRelation(em, id, createConsistent);
 
-
-        BidirectionalOne2OneOwner owner1 =
-            em.find(BidirectionalOne2OneOwner.class, id);
-        BidirectionalOne2OneOwned owned1 =
-            em.find(BidirectionalOne2OneOwned.class, id + 1);
-        BidirectionalOne2OneOwner owner2 =
-            em.find(BidirectionalOne2OneOwner.class, id + 2);
-        BidirectionalOne2OneOwned owned2 =
-            em.find(BidirectionalOne2OneOwned.class, id + 3);
+        BidirectionalOne2OneOwner owner1 = em.find(BidirectionalOne2OneOwner.class, id);
+        BidirectionalOne2OneOwned owned1 = em.find(BidirectionalOne2OneOwned.class, id + 1);
+        BidirectionalOne2OneOwner owner2 = em.find(BidirectionalOne2OneOwner.class, id + 2);
+        BidirectionalOne2OneOwned owned2 = em.find(BidirectionalOne2OneOwned.class, id + 3);
 
         assertNotNull(owner1);
         assertNotNull(owner2);
         assertNotNull(owned1);
         assertNotNull(owned2);
 
-        assertEquals(owner1, expectConsistent
-                    ? owner1.getOwned().getOwner()
-                    : owner2.getOwned().getOwner());
-        assertEquals(owner2, expectConsistent
-                    ? owner2.getOwned().getOwner()
-                    : owner1.getOwned().getOwner());
-
+        assertEquals(
+                owner1,
+                expectConsistent
+                        ? owner1.getOwned().getOwner()
+                        : owner2.getOwned().getOwner());
+        assertEquals(
+                owner2,
+                expectConsistent
+                        ? owner2.getOwned().getOwner()
+                        : owner1.getOwned().getOwner());
 
         assertEquals(owned1, owner1.getOwned());
         assertEquals(expectConsistent ? owner1 : owner2, owned1.getOwner());
@@ -274,8 +276,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
     }
 
     @Test
-    void consitentBidirectionalRelationIsPreservedWithoutDataCache()
-    {
+    void consitentBidirectionalRelationIsPreservedWithoutDataCache() {
         verifyBidirectionalRelation(!WITH_DATACACHE, CONSISTENT, CONSISTENT);
     }
 
@@ -285,8 +286,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
     }
 
     @Test
-    void
-    inconsitentBidirectionalRelationIsNotPreservedWithoutDataCache() {
+    void inconsitentBidirectionalRelationIsNotPreservedWithoutDataCache() {
         verifyBidirectionalRelation(!WITH_DATACACHE, !CONSISTENT, CONSISTENT);
     }
 
@@ -330,13 +330,15 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      *    N          N       Y         Database
      *    N          Y       N         Object Cache
      *    N          N       N         Object Cache
-
+     *
      */
-    public void verifyRefresh(boolean useDataCache, LockModeType lock,
-            boolean makeDirtyBeforeRefresh, boolean refreshFromDataCache,
+    public void verifyRefresh(
+            boolean useDataCache,
+            LockModeType lock,
+            boolean makeDirtyBeforeRefresh,
+            boolean refreshFromDataCache,
             String expected) {
-        OpenJPAEntityManagerFactorySPI emf = (useDataCache)
-            ? emfWithDataCache : emfWithoutDataCache;
+        OpenJPAEntityManagerFactorySPI emf = (useDataCache) ? emfWithDataCache : emfWithoutDataCache;
         emf.getConfiguration().setRefreshFromDataCache(refreshFromDataCache);
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
@@ -353,13 +355,11 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
         // Modify the record in the database in a separate transaction using
         // native SQL so that the in-memory instance is not altered
         em.getTransaction().begin();
-        String sql = "UPDATE L2_PObject SET NAME='" + MARKER_DATABASE
-        + "' WHERE id=" + oid;
+        String sql = "UPDATE L2_PObject SET NAME='" + MARKER_DATABASE + "' WHERE id=" + oid;
         em.createNativeQuery(sql).executeUpdate();
         em.getTransaction().commit();
 
-        assertEquals(useDataCache ? MARKER_DATACACHE : MARKER_CACHE,
-                pc.getName());
+        assertEquals(useDataCache ? MARKER_DATACACHE : MARKER_CACHE, pc.getName());
 
         em.getTransaction().begin();
         if (makeDirtyBeforeRefresh) {
@@ -368,7 +368,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
         assertEquals(makeDirtyBeforeRefresh, em.isDirty(pc));
 
         if (lock != null) {
-            ((EntityManagerImpl)em).getFetchPlan().setReadLockMode(lock);
+            ((EntityManagerImpl) em).getFetchPlan().setReadLockMode(lock);
         }
         em.refresh(pc);
 
@@ -401,8 +401,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      * @param lock
      * @param makeDirtyBeforeRefresh
      */
-    String getExpectedMarker(boolean useDataCache, LockModeType lock,
-            boolean makeDirtyBeforeRefresh) {
+    String getExpectedMarker(boolean useDataCache, LockModeType lock, boolean makeDirtyBeforeRefresh) {
         if (useDataCache) {
             return (lock != null) ? MARKER_DATABASE : MARKER_DATACACHE;
         } else {
@@ -412,92 +411,68 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
 
     @Test
     void dirtyRefreshWithNoLockHitsDatabase() {
-        verifyRefresh(WITH_DATACACHE, NOLOCK, DIRTY, !REFRESH_FROM_DATACACHE,
-                MARKER_DATABASE);
+        verifyRefresh(WITH_DATACACHE, NOLOCK, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
     }
 
     @Test
     void dirtyRefreshWithNoLockHitsDataCache() {
-        verifyRefresh(WITH_DATACACHE, NOLOCK, DIRTY, REFRESH_FROM_DATACACHE,
-                MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, NOLOCK, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
     }
 
     @Test
     void cleanRefreshWithNoLockDoesNotHitDatabase() {
-        verifyRefresh(WITH_DATACACHE, NOLOCK, !DIRTY, !REFRESH_FROM_DATACACHE,
-                MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, NOLOCK, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
     }
 
     @Test
     void cleanRefreshWithNoLockHitsDataCache() {
-        verifyRefresh(WITH_DATACACHE, NOLOCK, !DIRTY, REFRESH_FROM_DATACACHE,
-                MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, NOLOCK, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
     }
 
     @Test
     void dirtyRefreshWithReadLockHitsDatabase() {
-        verifyRefresh(WITH_DATACACHE, LockModeType.READ, DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATABASE);
-        verifyRefresh(WITH_DATACACHE, LockModeType.READ, DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.READ, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.READ, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
     }
 
     @Test
     void cleanRefreshWithReadLockDoesNotHitDatabase() {
-        verifyRefresh(WITH_DATACACHE, LockModeType.READ, !DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
-        verifyRefresh(WITH_DATACACHE, LockModeType.READ, !DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.READ, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.READ, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
     }
 
     @Test
     void dirtyRefreshWithWriteLockHitsDatabase() {
-        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATABASE);
-        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
     }
 
     @Test
     void cleanRefreshWithWriteLockDoesNotHitDatabase() {
-        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, !DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
-        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, !DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
+        verifyRefresh(WITH_DATACACHE, LockModeType.WRITE, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATACACHE);
     }
 
     @Test
     void dirtyRefreshWithoutDataCacheAlwaysHitsDatabase() {
-        verifyRefresh(!WITH_DATACACHE, NOLOCK, DIRTY, REFRESH_FROM_DATACACHE,
-                MARKER_DATABASE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATABASE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, DIRTY,
-                REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, NOLOCK, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, DIRTY, REFRESH_FROM_DATACACHE, MARKER_DATABASE);
 
-        verifyRefresh(!WITH_DATACACHE, NOLOCK, DIRTY, !REFRESH_FROM_DATACACHE,
-                MARKER_DATABASE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, NOLOCK, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, DIRTY, !REFRESH_FROM_DATACACHE, MARKER_DATABASE);
     }
 
     @Test
     void cleanRefreshWithoutDataCacheDoesNotHitDatabase() {
-        verifyRefresh(!WITH_DATACACHE, NOLOCK, !DIRTY, REFRESH_FROM_DATACACHE,
-                MARKER_CACHE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, !DIRTY,
-                REFRESH_FROM_DATACACHE,  MARKER_CACHE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, !DIRTY,
-                REFRESH_FROM_DATACACHE,  MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, NOLOCK, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, !DIRTY, REFRESH_FROM_DATACACHE, MARKER_CACHE);
 
-        verifyRefresh(!WITH_DATACACHE, NOLOCK, !DIRTY, !REFRESH_FROM_DATACACHE,
-                MARKER_CACHE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, !DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_CACHE);
-        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, !DIRTY,
-                !REFRESH_FROM_DATACACHE, MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, NOLOCK, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.READ, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_CACHE);
+        verifyRefresh(!WITH_DATACACHE, LockModeType.WRITE, !DIRTY, !REFRESH_FROM_DATACACHE, MARKER_CACHE);
     }
 
     /**
@@ -509,10 +484,9 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
      * @param useDataCache
      * @param lock
      */
-    public void verifyDeleteDetectionOnRefresh(boolean useDataCache,
-            boolean dirty, LockModeType lock, Class<?> expectedExceptionType) {
-        OpenJPAEntityManagerFactorySPI emf = (useDataCache)
-            ? emfWithDataCache : emfWithoutDataCache;
+    public void verifyDeleteDetectionOnRefresh(
+            boolean useDataCache, boolean dirty, LockModeType lock, Class<?> expectedExceptionType) {
+        OpenJPAEntityManagerFactorySPI emf = (useDataCache) ? emfWithDataCache : emfWithoutDataCache;
 
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
@@ -529,7 +503,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
         // delete the record in the database in a separate transaction using
         // native SQL so that the in-memory instance is not altered
         em.getTransaction().begin();
-        String sql = "DELETE FROM L2_PObject WHERE id="+oid;
+        String sql = "DELETE FROM L2_PObject WHERE id=" + oid;
         em.createNativeQuery(sql).executeUpdate();
         em.getTransaction().commit();
 
@@ -546,21 +520,20 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
          */
         em.getTransaction().begin();
         em.getFetchPlan().setReadLockMode(lock);
-        if (dirty)
+        if (dirty) {
             pc.setName("Dirty Name");
+        }
         try {
             em.refresh(pc);
             if (expectedExceptionType != null) {
-                fail("expected " + expectedExceptionType.getSimpleName() +
-                        " for PObject:" + oid);
+                fail("expected " + expectedExceptionType.getSimpleName() + " for PObject:" + oid);
             }
         } catch (Exception ex) {
-            boolean expectedException = expectedExceptionType != null &&
-                expectedExceptionType.isAssignableFrom(ex.getClass());
+            boolean expectedException =
+                    expectedExceptionType != null && expectedExceptionType.isAssignableFrom(ex.getClass());
             if (!expectedException) {
                 ex.printStackTrace();
-                String error = (expectedExceptionType == null)
-                    ? "no exception" : expectedExceptionType.getName();
+                String error = (expectedExceptionType == null) ? "no exception" : expectedExceptionType.getName();
                 fail("expected " + error + " for PObject:" + oid);
             }
         } finally {
@@ -575,7 +548,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
 
     @Test
     void deleteIsDetectedOnCleanRefreshWithLockWithDataCache() {
-        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, !DIRTY, LockModeType.READ,  ENTITY_NOT_FOUND_ERROR);
+        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, !DIRTY, LockModeType.READ, ENTITY_NOT_FOUND_ERROR);
         verifyDeleteDetectionOnRefresh(WITH_DATACACHE, !DIRTY, LockModeType.WRITE, ENTITY_NOT_FOUND_ERROR);
     }
 
@@ -586,13 +559,13 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
 
     @Test
     void deleteIsDetectedOnDirtyRefreshWithLockWithDataCache() {
-        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.READ,  ENTITY_NOT_FOUND_ERROR);
+        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.READ, ENTITY_NOT_FOUND_ERROR);
         verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.WRITE, ENTITY_NOT_FOUND_ERROR);
     }
 
     @Test
     void deleteIsDetectedOnDirtyRefreshWitDataCache() {
-        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.READ,  ENTITY_NOT_FOUND_ERROR);
+        verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.READ, ENTITY_NOT_FOUND_ERROR);
         verifyDeleteDetectionOnRefresh(WITH_DATACACHE, DIRTY, LockModeType.WRITE, ENTITY_NOT_FOUND_ERROR);
     }
 
@@ -603,8 +576,7 @@ public class TestDataCacheBehavesIdentical extends AbstractTestCase {
 
     @Test
     void deleteIsDetectedOnCleanRefreshWithLockWithoutDataCache() {
-        verifyDeleteDetectionOnRefresh(!WITH_DATACACHE, !DIRTY, LockModeType.READ,  ENTITY_NOT_FOUND_ERROR);
+        verifyDeleteDetectionOnRefresh(!WITH_DATACACHE, !DIRTY, LockModeType.READ, ENTITY_NOT_FOUND_ERROR);
         verifyDeleteDetectionOnRefresh(!WITH_DATACACHE, !DIRTY, LockModeType.WRITE, ENTITY_NOT_FOUND_ERROR);
     }
-
 }

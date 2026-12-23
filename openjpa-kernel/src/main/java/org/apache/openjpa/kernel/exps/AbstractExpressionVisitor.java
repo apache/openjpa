@@ -18,28 +18,22 @@
  */
 package org.apache.openjpa.kernel.exps;
 
-
 /**
  * No-op abstract visitor meant for easy extension.
  *
  * @author Abe White
  */
-public abstract class AbstractExpressionVisitor
-    implements ExpressionVisitor {
+public abstract class AbstractExpressionVisitor implements ExpressionVisitor {
 
     @Override
-    public void enter(Expression exp) {
-    }
+    public void enter(Expression exp) {}
 
     @Override
-    public void exit(Expression exp) {
-    }
+    public void exit(Expression exp) {}
 
     @Override
-    public void enter(Value val) {
-    }
+    public void enter(Value val) {}
 
     @Override
-    public void exit(Value val) {
-    }
+    public void exit(Value val) {}
 }

@@ -37,14 +37,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test variations of {@link CriteriaQuery#multiselect(java.util.List)} arguments.
  *
  * @author Pinaki Poddar
  *
  */
-
 class TestMultiselect extends CriteriaTest {
 
     @BeforeEach
@@ -84,7 +82,6 @@ class TestMultiselect extends CriteriaTest {
      * will be instantiated and returned for each row that results
      * from the query execution.
      * */
-
     @Test
     void tupleQuery() {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
@@ -103,7 +100,7 @@ class TestMultiselect extends CriteriaTest {
         assertResult(q, Tuple.class, String.class, Integer.class);
     }
 
-    //=======================================================================
+    // =======================================================================
 
     /**
      * If the type of the criteria query is CriteriaQuery<X> for
@@ -145,24 +142,24 @@ class TestMultiselect extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Person> p = q.from(Person.class);
         q.multiselect(
-            cb.construct(Person.class, p.get(Person_.name)),
-            p.get(Person_.id),
-            cb.construct(Person.class, p.get(Person_.name)),
-            p.get(Person_.name))
-            .orderBy(cb.asc(p.get(Person_.name)));
+                        cb.construct(Person.class, p.get(Person_.name)),
+                        p.get(Person_.id),
+                        cb.construct(Person.class, p.get(Person_.name)),
+                        p.get(Person_.name))
+                .orderBy(cb.asc(p.get(Person_.name)));
 
         List<Tuple> tuples = em.createQuery(q).getResultList();
         assertFalse(tuples.isEmpty());
         for (Tuple row : tuples) {
             assertEquals(4, row.getElements().size());
 
-            assertEquals(Person.class,  row.get(0).getClass());
+            assertEquals(Person.class, row.get(0).getClass());
             assertEquals(Integer.class, row.get(1).getClass());
-            assertEquals(Person.class,  row.get(2).getClass());
-            assertEquals(String.class,  row.get(3).getClass());
+            assertEquals(Person.class, row.get(2).getClass());
+            assertEquals(String.class, row.get(3).getClass());
 
-            assertEquals(((Person)row.get(0)).getName(), ((Person)row.get(2)).getName());
-            assertEquals(((Person)row.get(0)).getName(), row.get(3));
+            assertEquals(((Person) row.get(0)).getName(), ((Person) row.get(2)).getName());
+            assertEquals(((Person) row.get(0)).getName(), row.get(3));
         }
     }
 
@@ -173,12 +170,11 @@ class TestMultiselect extends CriteriaTest {
      * each row.   The elements of the array will correspond to the
      * elements of the list passed to the multiselect method.
      */
-
     @Test
     void userClassArray() {
         CriteriaQuery<Person[]> q = cb.createQuery(Person[].class);
         Root<Person> p = q.from(Person.class);
-        q.multiselect(p,p);
+        q.multiselect(p, p);
 
         assertResult(q, Person[].class, Person.class, Person.class);
     }
@@ -201,7 +197,7 @@ class TestMultiselect extends CriteriaTest {
         assertResult(q, Tuple[].class, String.class, Integer.class, String.class);
     }
 
-// =================================================================
+    // =================================================================
     /**
      * If the type of the criteria query is CriteriaQuery<Object>
      * or if the criteria query was created without specifying a
@@ -263,7 +259,7 @@ class TestMultiselect extends CriteriaTest {
         assertResult(q, Object.class);
     }
 
-// ================================================================================
+    // ================================================================================
     /**
      * If the type of the criteria query is CriteriaQuery<Object>
      * or if the criteria query was created without specifying a
@@ -318,9 +314,10 @@ class TestMultiselect extends CriteriaTest {
         CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
         Root<Foo> f = q.from(Foo.class);
         Join<Foo, Bar> b = f.join(Foo_.bar);
-        q.multiselect(cb.construct(Foo.class, f.get(Foo_.fid), f.get(Foo_.fstring)),
-                      b,
-                      cb.construct(FooBar.class, f.get(Foo_.fid), b.get(Bar_.bid)));
+        q.multiselect(
+                cb.construct(Foo.class, f.get(Foo_.fid), f.get(Foo_.fstring)),
+                b,
+                cb.construct(FooBar.class, f.get(Foo_.fid), b.get(Bar_.bid)));
         q.where(cb.equal(f.get(Foo_.fid), 100L));
 
         List<Object[]> result = em.createQuery(q).getResultList();
@@ -417,21 +414,22 @@ class TestMultiselect extends CriteriaTest {
         try {
             CriteriaQuery<Tuple> q = cb.createQuery(Tuple.class);
             Root<Foo> foo = q.from(Foo.class);
-            q.multiselect(cb.construct(Foo.class, foo.get(Foo_.flong), foo.get(Foo_.fstring)),
-                     cb.tuple(foo, cb.array(foo.get(Foo_.fint), cb.tuple(foo.get(Foo_.fstring)))));
+            q.multiselect(
+                    cb.construct(Foo.class, foo.get(Foo_.flong), foo.get(Foo_.fstring)),
+                    cb.tuple(foo, cb.array(foo.get(Foo_.fint), cb.tuple(foo.get(Foo_.fstring)))));
             List<Tuple> result = em.createQuery(q).getResultList();
             assertFalse(result.isEmpty());
             Tuple tuple = result.get(0);
 
-            assertEquals(Foo.class,   tuple.get(0).getClass());
+            assertEquals(Foo.class, tuple.get(0).getClass());
             assertTrue(Tuple.class.isAssignableFrom(tuple.get(1).getClass()));
-            Tuple tuple2 = (Tuple)tuple.get(1);
-            assertEquals(Foo.class,   tuple2.get(0).getClass());
+            Tuple tuple2 = (Tuple) tuple.get(1);
+            assertEquals(Foo.class, tuple2.get(0).getClass());
             assertEquals(Object[].class, tuple2.get(1).getClass());
-            Object[] level3 = (Object[])tuple2.get(1);
+            Object[] level3 = (Object[]) tuple2.get(1);
             assertEquals(Integer.class, level3[0].getClass());
             assertTrue(Tuple.class.isAssignableFrom(level3[1].getClass()));
-            Tuple tuple4 = (Tuple)level3[1];
+            Tuple tuple4 = (Tuple) level3[1];
             assertEquals(String.class, tuple4.get(0).getClass());
         } finally {
             compat.setAllowNestedCompoundSelection(allowed);
@@ -456,13 +454,12 @@ class TestMultiselect extends CriteriaTest {
             // good -- but print the error message to check it is informative enough
             e.printStackTrace();
         }
-
     }
 
-// =============== assertions by result types ========================
+    // =============== assertions by result types ========================
 
     void assertResult(CriteriaQuery<?> q, Class<?> resultClass) {
-        assertResult(q, resultClass, (Class<?>[])null);
+        assertResult(q, resultClass, (Class<?>[]) null);
     }
     /**
      * Assert the query result elements by their types
@@ -471,30 +468,36 @@ class TestMultiselect extends CriteriaTest {
         List<?> result = em.createQuery(q).getResultList();
         assertFalse(result.isEmpty());
         for (Object row : result) {
-            assertTrue(resultClass.isInstance(row),
-                toClass(row) + " does not match actual result " + toString(resultClass));
+            assertTrue(
+                    resultClass.isInstance(row),
+                    toClass(row) + " does not match actual result " + toString(resultClass));
             if (resultClass.isArray() && arrayElementClasses != null) {
                 for (int i = 0; i < arrayElementClasses.length; i++) {
                     Object element = Array.get(row, i);
                     if (Tuple.class.isInstance(element)) {
-                        assertEquals(arrayElementClasses[i], Tuple.class.cast(element).get(0).getClass());
+                        assertEquals(
+                                arrayElementClasses[i],
+                                Tuple.class.cast(element).get(0).getClass());
                     } else {
-                    assertTrue(arrayElementClasses[i].isInstance(element), i + "-th array element " + toString(arrayElementClasses[i]) +
-                       " does not match actual result " + toClass(element));
+                        assertTrue(
+                                arrayElementClasses[i].isInstance(element),
+                                i + "-th array element " + toString(arrayElementClasses[i])
+                                        + " does not match actual result " + toClass(element));
                     }
                 }
             }
             if (resultClass == Tuple.class && arrayElementClasses != null) {
-                Tuple tuple = (Tuple)row;
+                Tuple tuple = (Tuple) row;
                 for (int i = 0; i < arrayElementClasses.length; i++) {
                     Object element = tuple.get(i);
-                    assertTrue(arrayElementClasses[i].isInstance(element), i + "-th tuple element " + toString(arrayElementClasses[i]) +
-                       " does not match actual result " + toClass(element));
+                    assertTrue(
+                            arrayElementClasses[i].isInstance(element),
+                            i + "-th tuple element " + toString(arrayElementClasses[i])
+                                    + " does not match actual result " + toClass(element));
                 }
             }
         }
     }
-
 
     void fail(String msg, CriteriaQuery<?> q) {
         try {
@@ -506,10 +509,10 @@ class TestMultiselect extends CriteriaTest {
     }
 
     String toClass(Object o) {
-       return toString(o.getClass());
+        return toString(o.getClass());
     }
 
     String toString(Class<?> cls) {
-        return cls.isArray() ? toString(cls.getComponentType())+"[]" : cls.toString();
+        return cls.isArray() ? toString(cls.getComponentType()) + "[]" : cls.toString();
     }
 }

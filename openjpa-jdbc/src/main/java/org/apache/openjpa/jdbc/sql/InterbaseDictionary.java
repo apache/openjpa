@@ -31,11 +31,9 @@ import org.apache.openjpa.util.StoreException;
 /**
  * Dictionary for Borland Interbase.
  */
-public class InterbaseDictionary
-    extends DBDictionary {
+public class InterbaseDictionary extends DBDictionary {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (InterbaseDictionary.class);
+    private static final Localizer _loc = Localizer.forPackage(InterbaseDictionary.class);
 
     public InterbaseDictionary() {
         platform = "Borland Interbase";
@@ -99,12 +97,11 @@ public class InterbaseDictionary
             // reduce size of varchar primary key cols proportional to the
             // number of cols, because interbase caps the total pk size
             int numKeys = 1;
-            if (col.getTable() != null
-                && col.getTable().getPrimaryKey() != null)
+            if (col.getTable() != null && col.getTable().getPrimaryKey() != null) {
                 numKeys = col.getTable().getPrimaryKey().getColumns().length;
+            }
             col.setSize(Math.min(col.getSize(), 200 / numKeys));
-        } else if (col.getType() == Types.VARCHAR && col.getSize() > 200
-            && col.getTable() != null) {
+        } else if (col.getType() == Types.VARCHAR && col.getSize() > 200 && col.getTable() != null) {
             // indexed varchar cols have to be <= 250 chars
             Index[] idx = col.getTable().getIndexes();
             for (Index index : idx) {
@@ -118,23 +115,20 @@ public class InterbaseDictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         throw new StoreException(_loc.get("indexof-not-supported", platform));
     }
 
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue end) {
-        throw new StoreException(_loc.get("substring-not-supported",
-            platform));
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue end) {
+        throw new StoreException(_loc.get("substring-not-supported", platform));
     }
 
     @Override
     public String[] getDropColumnSQL(Column column) {
         // Interbase uses "ALTER TABLE DROP <COLUMN_NAME>" rather than the
         // usual "ALTER TABLE DROP COLUMN <COLUMN_NAME>"
-        return new String[]{ "ALTER TABLE "
-            + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column) };
+        return new String[] {"ALTER TABLE " + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column)
+        };
     }
 }

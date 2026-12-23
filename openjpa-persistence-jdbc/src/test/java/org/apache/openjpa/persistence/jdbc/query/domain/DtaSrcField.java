@@ -37,83 +37,83 @@ import org.apache.openjpa.persistence.Generator;
  */
 @Entity
 @NamedQueries({
-@NamedQuery(name = "getDataSourceFieldById",
-    query = "SELECT new org.apache.openjpa.persistence.jdbc.query.domain.DtaSrcFieldBean(d) " +
-                "FROM DtaSrcField d WHERE d.id=:id")
+    @NamedQuery(
+            name = "getDataSourceFieldById",
+            query = "SELECT new org.apache.openjpa.persistence.jdbc.query.domain.DtaSrcFieldBean(d) "
+                    + "FROM DtaSrcField d WHERE d.id=:id")
 })
 public class DtaSrcField implements Serializable {
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	@GeneratedValue(generator=Generator.UUID_STRING)
-	private String id;
+    @Id
+    @GeneratedValue(generator = Generator.UUID_STRING)
+    private String id;
 
-	@ManyToOne
-	@JoinColumn(name="dataSourceId", referencedColumnName="id")
-	private DtaSrc dataSource;
+    @ManyToOne
+    @JoinColumn(name = "dataSourceId", referencedColumnName = "id")
+    private DtaSrc dataSource;
 
-	@Column(length=100, nullable=false)
-	private String name;
+    @Column(length = 100, nullable = false)
+    private String name;
 
-    public DtaSrcField() {
+    public DtaSrcField() {}
+
+    public String getId() {
+        return this.id;
     }
 
-	public String getId() {
-		return this.id;
-	}
+    public void setId(String id) {
+        this.id = id;
+    }
 
-	public void setId(String id) {
-		this.id = id;
-	}
+    public DtaSrc getDatasource() {
+        return this.dataSource;
+    }
 
-	public DtaSrc getDatasource() {
-		return this.dataSource;
-	}
+    public void setDataSourceId(DtaSrc datasource) {
+        this.dataSource = datasource;
+    }
 
-	public void setDataSourceId(DtaSrc datasource) {
-		this.dataSource = datasource;
-	}
+    public String getName() {
+        return this.name;
+    }
 
-	public String getName() {
-		return this.name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
+    /* (non-Javadoc)
+     * @see java.lang.Object#hashCode()
+     */
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + (id == null ? 0 : id.hashCode());
+        return result;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
-	/* (non-Javadoc)
-	 * @see java.lang.Object#hashCode()
-	 */
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + (id == null ? 0 : id.hashCode());
-		return result;
-	}
-
-	/* (non-Javadoc)
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (!(obj instanceof DtaSrcField)) {
-			return false;
-		}
-		DtaSrcField other = (DtaSrcField) obj;
-		if (id == null) {
-			if (other.id != null) {
-				return false;
-			}
-		} else if (!id.equals(other.id)) {
-			return false;
-		}
-		return true;
-	}
+    /* (non-Javadoc)
+     * @see java.lang.Object#equals(java.lang.Object)
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (!(obj instanceof DtaSrcField)) {
+            return false;
+        }
+        DtaSrcField other = (DtaSrcField) obj;
+        if (id == null) {
+            if (other.id != null) {
+                return false;
+            }
+        } else if (!id.equals(other.id)) {
+            return false;
+        }
+        return true;
+    }
 }

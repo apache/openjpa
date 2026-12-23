@@ -29,23 +29,40 @@ public class DID2bEmployeeId implements Serializable {
     String lastName;
 
     public DID2bEmployeeId() {}
-    public DID2bEmployeeId(String fn, String ln) { firstName = fn; lastName = ln; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String fn) { firstName = fn; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String ln) { lastName = ln; }
+
+    public DID2bEmployeeId(String fn, String ln) {
+        firstName = fn;
+        lastName = ln;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String fn) {
+        firstName = fn;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String ln) {
+        lastName = ln;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof DID2bEmployeeId)) return false;
+        if (!(o instanceof DID2bEmployeeId)) {
+            return false;
+        }
         DID2bEmployeeId x = (DID2bEmployeeId) o;
         return eq(firstName, x.firstName) && eq(lastName, x.lastName);
     }
 
     @Override
     public int hashCode() {
-        return (firstName != null ? firstName.hashCode() : 0)
-             + 31 * (lastName != null ? lastName.hashCode() : 0);
+        return (firstName != null ? firstName.hashCode() : 0) + 31 * (lastName != null ? lastName.hashCode() : 0);
     }
 
     private static boolean eq(Object a, Object b) {

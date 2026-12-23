@@ -59,9 +59,9 @@ class TestDeleteOrderForUnmappedForeignKey extends SQLListenerTestCase {
             Connection conn = em.unwrap(Connection.class);
             try (Statement stmnt = conn.createStatement()) {
                 stmnt.execute("ALTER TABLE OJ3034_CHILD ADD CONSTRAINT OJ3034_FK "
-                    + "FOREIGN KEY (PARENT_ID) REFERENCES OJ3034_PARENT (ID)");
+                        + "FOREIGN KEY (PARENT_ID) REFERENCES OJ3034_PARENT (ID)");
                 stmnt.execute("ALTER TABLE OJ3034_LINK ADD CONSTRAINT OJ3034_LINK_FK "
-                    + "FOREIGN KEY (NEXT_ID) REFERENCES OJ3034_LINK (ID)");
+                        + "FOREIGN KEY (NEXT_ID) REFERENCES OJ3034_LINK (ID)");
             }
             em.getTransaction().commit();
         } finally {
@@ -75,7 +75,8 @@ class TestDeleteOrderForUnmappedForeignKey extends SQLListenerTestCase {
     @Test
     void relationIsMappedToALogicalForeignKey() {
         ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance().getMapping(FkoChild.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(FkoChild.class, null, true);
         ForeignKey fk = mapping.getFieldMapping("parent").getForeignKey();
         assertNotNull(fk);
         assertTrue(fk.isLogical(), "the scenario needs a foreign key the mapping does not enforce");

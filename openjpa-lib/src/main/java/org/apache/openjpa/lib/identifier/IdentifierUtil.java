@@ -86,7 +86,6 @@ public interface IdentifierUtil {
      */
     String delimit(IdentifierRule rule, String name, boolean force);
 
-
     /**
      * Remove delimiters from a delimited name
      * @param rule the rule to use for removing delimiters

@@ -36,7 +36,6 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
-
 /**
  * Tests the {@link DocTypeReader} by comparing the results of passing
  * various xml streams to the expected result with included doc type info.
@@ -52,7 +51,6 @@ class TestDocTypeReader {
     private String _validHTML = null;
     private String _expectedHTML = null;
     private String _xmlWithDocType = null;
-
 
     @BeforeEach
     void setUp() {
@@ -117,10 +115,8 @@ class TestDocTypeReader {
 
         assertEquals(_expectedXML, getIncludedString(_validXML, _docType, 1));
         assertEquals(_expectedXML, getIncludedString(_validXML, _docType, 7));
-        assertEquals(_expectedHTML, getIncludedString
-            (_validHTML, _docType, 1));
-        assertEquals(_expectedHTML, getIncludedString
-            (_validHTML, _docType, 7));
+        assertEquals(_expectedHTML, getIncludedString(_validHTML, _docType, 1));
+        assertEquals(_expectedHTML, getIncludedString(_validHTML, _docType, 7));
 
         assertEquals("   ", getIncludedString("   ", _docType, 1));
         assertEquals("   ", getIncludedString("   ", _docType, 7));
@@ -132,40 +128,38 @@ class TestDocTypeReader {
      */
     @Test
     void streamWithDocType() throws Exception {
-        assertEquals(_xmlWithDocType, getIncludedString
-            (_xmlWithDocType, null, 1));
-        assertEquals(_xmlWithDocType, getIncludedString
-            (_xmlWithDocType, null, 7));
-        assertEquals(_xmlWithDocType, getIncludedString
-            (_xmlWithDocType, _docType, 1));
-        assertEquals(_xmlWithDocType, getIncludedString
-            (_xmlWithDocType, _docType, 7));
+        assertEquals(_xmlWithDocType, getIncludedString(_xmlWithDocType, null, 1));
+        assertEquals(_xmlWithDocType, getIncludedString(_xmlWithDocType, null, 7));
+        assertEquals(_xmlWithDocType, getIncludedString(_xmlWithDocType, _docType, 1));
+        assertEquals(_xmlWithDocType, getIncludedString(_xmlWithDocType, _docType, 7));
     }
 
     /**
      * Return the result of including the given doc type declaration within
      * the given XML by reading <code>bufSize</code> chars at a time.
      */
-    private String getIncludedString(String xml, String docType, int bufSize)
-        throws IOException {
+    private String getIncludedString(String xml, String docType, int bufSize) throws IOException {
         StringReader xmlReader = new StringReader(xml);
         StringReader docReader = null;
-        if (docType != null)
+        if (docType != null) {
             docReader = new StringReader(docType);
+        }
 
         Writer writer = new StringWriter();
         Reader reader = new DocTypeReader(xmlReader, docReader);
-        if (bufSize == 1)
-            for (int ch = reader.read(); ch != -1; ch = reader.read())
+        if (bufSize == 1) {
+            for (int ch = reader.read(); ch != -1; ch = reader.read()) {
                 writer.write((int) ch);
-        else {
+            }
+        } else {
             char[] ch;
             int read;
             while (true) {
                 ch = new char[bufSize];
                 read = reader.read(ch);
-                if (read == -1)
+                if (read == -1) {
                     break;
+                }
                 writer.write(ch, 0, read);
             }
         }
@@ -187,19 +181,16 @@ class TestDocTypeReader {
         parser.parse(source, new Handler());
 
         parser = XMLFactory.getSAXParser(true, false);
-        source.setCharacterStream(new DocTypeReader(new StringReader
-            (_validXML), new StringReader(_docType)));
+        source.setCharacterStream(new DocTypeReader(new StringReader(_validXML), new StringReader(_docType)));
         parser.parse(source, new Handler());
 
         try {
-            source.setCharacterStream(new DocTypeReader(new StringReader
-                (_invalidXML), new StringReader(_docType)));
+            source.setCharacterStream(new DocTypeReader(new StringReader(_invalidXML), new StringReader(_docType)));
             parser.parse(source, new Handler());
             fail("Parsed invalid document");
         } catch (SAXException se) {
         }
     }
-
 
     private static class Handler extends DefaultHandler {
 

@@ -25,9 +25,9 @@ import java.util.List;
 
 import jakarta.persistence.Query;
 
+import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
-import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
@@ -49,10 +49,10 @@ class TestDelimInheritance extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.Car.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Pontiac.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Chevrolet.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.Car.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Pontiac.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Chevrolet.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -108,23 +108,17 @@ class TestDelimInheritance extends SQLListenerTestCase {
     }
 
     private void queryChevrolet() {
-        String query =
-            "SELECT DISTINCT c " +
-            "FROM Car c " +
-            "WHERE c.model = 'Malibu'";
+        String query = "SELECT DISTINCT c " + "FROM Car c " + "WHERE c.model = 'Malibu'";
         Query q = em.createQuery(query);
-        List<Car> results = (List<Car>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Car> results = (List<Car>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     // Use native query
     private void queryPontiac() {
-        String query =
-            "SELECT * " +
-            "FROM \"Car\" c " +
-            "WHERE c.\"discr col\" = 'Pontiac'";
+        String query = "SELECT * " + "FROM \"Car\" c " + "WHERE c.\"discr col\" = 'Pontiac'";
         Query q = em.createNativeQuery(query);
-        List<Car> results = (List<Car>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Car> results = (List<Car>) q.getResultList();
+        assertEquals(1, results.size());
     }
 }

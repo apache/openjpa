@@ -27,7 +27,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.meta.vertical;
 
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
@@ -44,7 +43,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.JoinSubclassBaseSubVert;
 import org.apache.openjpa.util.Id;
 import org.junit.jupiter.api.Test;
 
-
 public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase {
 
     private String _outer = "OUTER";
@@ -52,7 +50,7 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     private Object _baseSubFlat = null;
 
     public boolean skipTest() {
-        //FIXME
+        // FIXME
         /*
         return super.skipTest()
             || ((JDBCConfiguration) getConfiguration()).
@@ -63,13 +61,14 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
 
     @Override
     public void setUpTestCase() {
-        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().
-                joinSyntax == JoinSyntaxes.SYNTAX_DATABASE)
+        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax
+                == JoinSyntaxes.SYNTAX_DATABASE) {
             _outer = "(+)";
+        }
 
-       deleteAll(JoinSubclassBase.class);
+        deleteAll(JoinSubclassBase.class);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         JoinSubclassBase base = new JoinSubclassBase();
         base.setBaseField(1);
@@ -93,9 +92,8 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     }
 
     @Test
-    void baseExtentNoSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseExtentNoSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(JoinSubclassBase.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -111,9 +109,8 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     }
 
     @Test
-    void baseExtentWithSubs()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseExtentWithSubs() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(JoinSubclassBase.class, true);
         Collection pcs = new TreeSet(((Extent) extent).list());
         assertEquals(3, pcs.size());
@@ -127,15 +124,12 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
                     break;
                 case 1:
                     assertEquals(JoinSubclassBaseSubVert.class, pc.getClass());
-                    assertEquals(i + 2, ((JoinSubclassBaseSubVert) pc).
-                            getBaseSubVertField());
+                    assertEquals(i + 2, ((JoinSubclassBaseSubVert) pc).getBaseSubVertField());
                     break;
                 case 2:
                     assertEquals(JoinSubclassBaseSubFlat.class, pc.getClass());
-                    assertEquals(i + 2, ((JoinSubclassBaseSubFlat) pc).
-                            getBaseSubVertField());
-                    assertEquals(i + 3, ((JoinSubclassBaseSubFlat) pc).
-                            getBaseSubFlatField());
+                    assertEquals(i + 2, ((JoinSubclassBaseSubFlat) pc).getBaseSubVertField());
+                    assertEquals(i + 3, ((JoinSubclassBaseSubFlat) pc).getBaseSubFlatField());
                     break;
             }
         }
@@ -146,9 +140,8 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     }
 
     @Test
-    void leafExtent()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafExtent() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Extent extent = pm.createExtent(JoinSubclassBaseSubFlat.class, false);
         Iterator itr = extent.iterator();
         assertTrue(itr.hasNext());
@@ -165,9 +158,8 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     }
 
     @Test
-    void baseGetById()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseGetById() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         JoinSubclassBase pc = (JoinSubclassBase) pm.getObjectId(_base);
         assertEquals(1, pc.getBaseField());
         assertEquals(JoinSubclassBase.class, pc.getClass());
@@ -179,7 +171,7 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
 
         // should outer join with non-exact id
         Id oid = new Id(JoinSubclassBase.class, ((Id) _base).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (JoinSubclassBase) pm.getObjectId(oid);
         assertEquals(1, pc.getBaseField());
         pm.close();
@@ -189,11 +181,9 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
     }
 
     @Test
-    void leafGetById()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        JoinSubclassBaseSubFlat pc = (JoinSubclassBaseSubFlat)
-        pm.getObjectId(_baseSubFlat);
+    void leafGetById() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        JoinSubclassBaseSubFlat pc = (JoinSubclassBaseSubFlat) pm.getObjectId(_baseSubFlat);
         assertEquals(3, pc.getBaseField());
         assertEquals(4, pc.getBaseSubVertField());
         assertEquals(5, pc.getBaseSubFlatField());
@@ -205,7 +195,7 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
 
         // should outer join with non-exact id
         Id oid = new Id(JoinSubclassBase.class, ((Id) _baseSubFlat).getId());
-        pm = (OpenJPAEntityManager)currentEntityManager();
+        pm = (OpenJPAEntityManager) currentEntityManager();
         pc = (JoinSubclassBaseSubFlat) pm.getObjectId(oid);
         assertEquals(3, pc.getBaseField());
         assertEquals(4, pc.getBaseSubVertField());
@@ -215,5 +205,4 @@ public class TestJoinSubclasses extends org.apache.openjpa.persistence.jdbc.kern
         assertEquals(1, sql.size(), sql.toString());
         assertSQL(_outer);
     }
-
 }

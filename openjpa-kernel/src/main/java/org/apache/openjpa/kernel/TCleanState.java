@@ -31,8 +31,9 @@ class TCleanState extends PCState {
 
     @Override
     void initialize(StateManagerImpl context, PCState previous) {
-        if (previous == null)
+        if (previous == null) {
             return;
+        }
 
         // need to replace the second class objects with proxies that
         // listen for dirtying so we can track changes to these objects
@@ -64,8 +65,7 @@ class TCleanState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return TDIRTY;
     }
 
@@ -74,4 +74,3 @@ class TCleanState extends PCState {
         return "Transient-Clean";
     }
 }
-

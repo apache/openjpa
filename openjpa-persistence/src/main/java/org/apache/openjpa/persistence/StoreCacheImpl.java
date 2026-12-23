@@ -34,20 +34,17 @@ import org.apache.openjpa.meta.MetaDataRepository;
  * @author Abe White
  * @since 0.4.1
  */
-public class StoreCacheImpl
-	implements StoreCache {
+public class StoreCacheImpl implements StoreCache {
 
     private final MetaDataRepository _repos;
     private final DelegatingDataCache _cache;
-
 
     /**
      * Constructor; supply delegate.
      */
     public StoreCacheImpl(EntityManagerFactoryImpl emf, DataCache cache) {
         _repos = emf.getConfiguration().getMetaDataRepositoryInstance();
-        _cache = new DelegatingDataCache(cache,
-            PersistenceExceptions.TRANSLATOR);
+        _cache = new DelegatingDataCache(cache, PersistenceExceptions.TRANSLATOR);
     }
 
     /**
@@ -60,8 +57,8 @@ public class StoreCacheImpl
 
     @Override
     public boolean contains(Class cls, Object oid) {
-        return _cache.getDelegate() != null && _cache.contains
-            (JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls), oid));
+        return _cache.getDelegate() != null
+                && _cache.contains(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls), oid));
     }
 
     @Override
@@ -71,22 +68,24 @@ public class StoreCacheImpl
 
     @Override
     public boolean containsAll(Class cls, Collection oids) {
-        if (_cache.getDelegate() == null)
+        if (_cache.getDelegate() == null) {
             return oids.isEmpty();
+        }
 
-        BitSet set = _cache.containsAll(JPAFacadeHelper.toOpenJPAObjectIds
-            (getMetaData(cls), oids));
-        for (int i = 0; i < oids.size(); i++)
-            if (!set.get(i))
+        BitSet set = _cache.containsAll(JPAFacadeHelper.toOpenJPAObjectIds(getMetaData(cls), oids));
+        for (int i = 0; i < oids.size(); i++) {
+            if (!set.get(i)) {
                 return false;
+            }
+        }
         return true;
     }
 
     @Override
     public void pin(Class cls, Object oid) {
-        if (_cache.getDelegate() != null)
-            _cache.pin(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls),
-                oid));
+        if (_cache.getDelegate() != null) {
+            _cache.pin(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls), oid));
+        }
     }
 
     @Override
@@ -96,16 +95,16 @@ public class StoreCacheImpl
 
     @Override
     public void pinAll(Class cls, Collection oids) {
-        if (_cache.getDelegate() != null)
-            _cache.pinAll(JPAFacadeHelper.toOpenJPAObjectIds
-                (getMetaData(cls), oids));
+        if (_cache.getDelegate() != null) {
+            _cache.pinAll(JPAFacadeHelper.toOpenJPAObjectIds(getMetaData(cls), oids));
+        }
     }
 
     @Override
     public void unpin(Class cls, Object oid) {
-        if (_cache.getDelegate() != null)
-            _cache.unpin(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls),
-                oid));
+        if (_cache.getDelegate() != null) {
+            _cache.unpin(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls), oid));
+        }
     }
 
     @Override
@@ -115,16 +114,16 @@ public class StoreCacheImpl
 
     @Override
     public void unpinAll(Class cls, Collection oids) {
-        if (_cache.getDelegate() != null)
-            _cache.unpinAll(JPAFacadeHelper.toOpenJPAObjectIds
-                (getMetaData(cls), oids));
+        if (_cache.getDelegate() != null) {
+            _cache.unpinAll(JPAFacadeHelper.toOpenJPAObjectIds(getMetaData(cls), oids));
+        }
     }
 
     @Override
     public void evict(Class cls, Object oid) {
-        if (_cache.getDelegate() != null)
-            _cache.remove(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls),
-                oid));
+        if (_cache.getDelegate() != null) {
+            _cache.remove(JPAFacadeHelper.toOpenJPAObjectId(getMetaData(cls), oid));
+        }
     }
 
     @Override
@@ -134,9 +133,9 @@ public class StoreCacheImpl
 
     @Override
     public void evictAll(Class cls, Collection oids) {
-        if (_cache.getDelegate() != null)
-            _cache.removeAll(JPAFacadeHelper.toOpenJPAObjectIds
-                (getMetaData(cls), oids));
+        if (_cache.getDelegate() != null) {
+            _cache.removeAll(JPAFacadeHelper.toOpenJPAObjectIds(getMetaData(cls), oids));
+        }
     }
 
     @Override
@@ -154,7 +153,7 @@ public class StoreCacheImpl
 
     @Override
     public CacheStatistics getStatistics() {
-    	return (_cache == null) ? null : _cache.getStatistics();
+        return (_cache == null) ? null : _cache.getStatistics();
     }
 
     /**
@@ -176,21 +175,24 @@ public class StoreCacheImpl
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_cache == null)
+        }
+        if (_cache == null) {
             return false;
-      return _cache.equals (((StoreCacheImpl) other)._cache);
-	}
+        }
+        return _cache.equals(((StoreCacheImpl) other)._cache);
+    }
 
     @Override
     @SuppressWarnings("unchecked")
     public void evict(Class cls) {
         // Check MetaData throws a consistent exception with evict(Class,
         // Object)
-        if(getMetaData(cls) != null) {
+        if (getMetaData(cls) != null) {
             _cache.removeAll(cls, true);
         }
     }

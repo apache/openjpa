@@ -35,8 +35,7 @@ import org.apache.openjpa.util.UnsupportedException;
  *
  * @author Abe White
  */
-class SQLProjectionResultObjectProvider
-    implements ResultObjectProvider {
+class SQLProjectionResultObjectProvider implements ResultObjectProvider {
 
     private final JDBCStore _store;
     private final JDBCFetchConfiguration _fetch;
@@ -50,9 +49,8 @@ class SQLProjectionResultObjectProvider
      * @param res the result data
      * @param cls the result class; may be null for the default
      */
-    public SQLProjectionResultObjectProvider(JDBCStore store,
-        JDBCFetchConfiguration fetch, ResultSetResult res, Class cls)
-        throws SQLException {
+    public SQLProjectionResultObjectProvider(
+            JDBCStore store, JDBCFetchConfiguration fetch, ResultSetResult res, Class cls) throws SQLException {
         _store = store;
         _fetch = fetch;
 
@@ -62,11 +60,13 @@ class SQLProjectionResultObjectProvider
 
         if (cls != null) {
             String[] aliases = new String[_cols];
-            for (int i = 0; i < _cols; i++)
+            for (int i = 0; i < _cols; i++) {
                 aliases[i] = meta.getColumnLabel(i + 1);
+            }
             _packer = new ResultPacker(null, aliases, cls);
-        } else
+        } else {
             _packer = null;
+        }
     }
 
     @Override
@@ -79,43 +79,37 @@ class SQLProjectionResultObjectProvider
     }
 
     @Override
-    public void open() {
-    }
+    public void open() {}
 
     @Override
-    public Object getResultObject()
-        throws SQLException {
+    public Object getResultObject() throws SQLException {
         if (_cols == 1) {
-            Object val = _res.getObject(1,
-                JavaSQLTypes.JDBC_DEFAULT, null);
+            Object val = _res.getObject(1, JavaSQLTypes.JDBC_DEFAULT, null);
             return (_packer == null) ? val : _packer.pack(val);
         }
 
         Object[] vals = new Object[_cols];
-        for (int i = 0; i < vals.length; i++)
-            vals[i] = _res.getObject(i + 1,
-                JavaSQLTypes.JDBC_DEFAULT, null);
+        for (int i = 0; i < vals.length; i++) {
+            vals[i] = _res.getObject(i + 1, JavaSQLTypes.JDBC_DEFAULT, null);
+        }
         return (_packer == null) ? vals : _packer.pack(vals);
     }
 
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         return _res.next();
     }
 
     @Override
-    public boolean absolute(int pos)
-        throws SQLException {
+    public boolean absolute(int pos) throws SQLException {
         return _res.absolute(pos);
     }
 
     @Override
-    public int size()
-        throws SQLException {
-        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN
-            || !supportsRandomAccess())
+    public int size() throws SQLException {
+        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN || !supportsRandomAccess()) {
             return Integer.MAX_VALUE;
+        }
         return _res.size();
     }
 
@@ -131,9 +125,9 @@ class SQLProjectionResultObjectProvider
 
     @Override
     public void handleCheckedException(Exception e) {
-        if (e instanceof SQLException)
-            throw SQLExceptions.getStore((SQLException) e,
-                _store.getDBDictionary());
+        if (e instanceof SQLException) {
+            throw SQLExceptions.getStore((SQLException) e, _store.getDBDictionary());
+        }
         throw new StoreException(e);
     }
 }

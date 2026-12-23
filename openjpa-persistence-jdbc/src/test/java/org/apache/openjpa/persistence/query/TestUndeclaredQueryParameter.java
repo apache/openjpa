@@ -49,8 +49,7 @@ class TestUndeclaredQueryParameter extends SingleEMFTestCase {
     void undeclaredNamedParameterIsReported() {
         try (EntityManager em = emf.createEntityManager()) {
             Broker broker = JPAFacadeHelper.toBroker(em);
-            Query q = broker.newQuery(JPQLParser.LANG_JPQL,
-                "select e from simple e where e.name = :name");
+            Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select e from simple e where e.name = :name");
             Map<String, Object> params = Map.of("name", "XYZ", "extra", 1);
 
             UserException ex = assertThrows(UserException.class, () -> q.execute(params));

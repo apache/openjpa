@@ -46,9 +46,7 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(
-        org.apache.openjpa.persistence.embed.attrOverrides.AnnoOverEmbed.class,
-        DROP_TABLES);
+        setUp(org.apache.openjpa.persistence.embed.attrOverrides.AnnoOverEmbed.class, DROP_TABLES);
     }
 
     @Override
@@ -59,9 +57,9 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
     @Test
     void attrOverride1() {
         sql.clear();
-    	createObj1();
-    	findObj1();
-    	queryObj1();
+        createObj1();
+        findObj1();
+        queryObj1();
         assertAttrOverrides("CustomerXml1");
     }
 
@@ -86,8 +84,7 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
         em.persist(be);
         em.getTransaction().commit();
 
-        assertTrue(verifyColumnOverride(em, "listIntAttrOverEmbedColTable",
-            "intValueAttributeOverride"));
+        assertTrue(verifyColumnOverride(em, "listIntAttrOverEmbedColTable", "intValueAttributeOverride"));
         em.close();
     }
 
@@ -111,15 +108,11 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
         em.persist(xoe);
         em.getTransaction().commit();
 
-        assertTrue(verifyColumnOverride(em, "XMLOverEntity",
-            "intOverEmbed"));
-        assertFalse(verifyColumnOverride(em, "XMLOverEntity",
-            "intEmbed"));
+        assertTrue(verifyColumnOverride(em, "XMLOverEntity", "intOverEmbed"));
+        assertFalse(verifyColumnOverride(em, "XMLOverEntity", "intEmbed"));
 
-        assertTrue(verifyColumnOverride(em, "XMLOverEntity",
-            "strOverEmbed"));
-        assertFalse(verifyColumnOverride(em, "XMLOverEntity",
-            "strEmbed"));
+        assertTrue(verifyColumnOverride(em, "XMLOverEntity", "strOverEmbed"));
+        assertFalse(verifyColumnOverride(em, "XMLOverEntity", "strEmbed"));
 
         em.close();
     }
@@ -127,8 +120,9 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
     public void createObj1() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numPersons; i++)
-        	createCustomer1(em, eId++);
+        for (int i = 0; i < numPersons; i++) {
+            createCustomer1(em, eId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -136,14 +130,14 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
     }
 
     public CustomerXml createCustomer1(EntityManager em, int id) {
-    	CustomerXml p = new CustomerXml();
-    	p.setId(id);
-    	AddressXml addr = new AddressXml();
-    	addr.setCity("city_" + id);
-    	addr.setState("state_" + id);
-    	addr.setStreet("street_" + id);
-    	p.setAddress(addr);
-    	p.setName("name_" + id);
+        CustomerXml p = new CustomerXml();
+        p.setId(id);
+        AddressXml addr = new AddressXml();
+        addr.setCity("city_" + id);
+        addr.setState("state_" + id);
+        addr.setStreet("street_" + id);
+        p.setAddress(addr);
+        p.setName("name_" + id);
         em.persist(p);
         return p;
     }
@@ -177,42 +171,38 @@ public class TestAttrOverridesXml extends SQLListenerTestCase {
             if (sqlStr.indexOf("CREATE TABLE " + tableName) != -1) {
                 if (tableName.equals("CustomerXml1")) {
                     found = true;
-                    if (sqlStr.indexOf("ADDR_STATE") == -1 ||
-                        sqlStr.indexOf("ADDR_ZIP") == -1)
+                    if (sqlStr.indexOf("ADDR_STATE") == -1 || sqlStr.indexOf("ADDR_ZIP") == -1) {
                         fail();
+                    }
                 }
             }
         }
-        if (!found)
+        if (!found) {
             fail();
+        }
     }
 
-    private boolean verifyColumnOverride(
-        OpenJPAEntityManagerSPI em, String tableName,
-        String columnName) {
+    private boolean verifyColumnOverride(OpenJPAEntityManagerSPI em, String tableName, String columnName) {
 
-        JDBCConfiguration conf = (JDBCConfiguration)
-            em.getEntityManagerFactory().getConfiguration();
+        JDBCConfiguration conf =
+                (JDBCConfiguration) em.getEntityManagerFactory().getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
 
-        Connection conn = (Connection)em.getConnection();
+        Connection conn = (Connection) em.getConnection();
         try {
             DatabaseMetaData dbmd = conn.getMetaData();
             // (meta, catalog, schemaName, tableName, conn)
-            Column[] cols = dict.getColumns(dbmd, null, null,
-                    tableName, columnName, conn);
+            Column[] cols = dict.getColumns(dbmd, null, null, tableName, columnName, conn);
             if (cols != null && cols.length == 1) {
                 Column col = cols[0];
                 String colName = col.getName();
-                if (col.getTableName().equalsIgnoreCase(tableName) &&
-                    colName.equalsIgnoreCase(columnName))
+                if (col.getTableName().equalsIgnoreCase(tableName) && colName.equalsIgnoreCase(columnName)) {
                     return true;
+                }
             }
         } catch (Throwable e) {
             fail("Unable to get column information.");
         }
         return false;
     }
-
-
 }

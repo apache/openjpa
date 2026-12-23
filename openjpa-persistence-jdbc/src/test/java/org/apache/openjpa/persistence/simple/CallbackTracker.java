@@ -26,5 +26,6 @@ import java.util.List;
  */
 public interface CallbackTracker {
     List<String> getCallbackLog();
+
     void addCallback(String event);
 }

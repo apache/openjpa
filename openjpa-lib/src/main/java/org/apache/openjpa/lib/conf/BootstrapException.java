@@ -25,32 +25,32 @@ package org.apache.openjpa.lib.conf;
  *
  */
 public class BootstrapException extends RuntimeException {
-    
+
     private static final long serialVersionUID = 1L;
     private boolean _fatal = false;
 
-	public BootstrapException() {
-		super();
-	}
+    public BootstrapException() {
+        super();
+    }
 
-	public BootstrapException(String message) {
-		super(message);
-	}
+    public BootstrapException(String message) {
+        super(message);
+    }
 
-	public BootstrapException(Throwable cause) {
-		super(cause);
-	}
+    public BootstrapException(Throwable cause) {
+        super(cause);
+    }
 
-	public BootstrapException(String message, Throwable cause) {
-		super(message, cause);
-	}
+    public BootstrapException(String message, Throwable cause) {
+        super(message, cause);
+    }
 
-	public BootstrapException setFatal(boolean fatal) {
-		_fatal = fatal;
-		return this;
-	}
+    public BootstrapException setFatal(boolean fatal) {
+        _fatal = fatal;
+        return this;
+    }
 
-	public boolean isFatal() {
-		return _fatal;
-	}
+    public boolean isFatal() {
+        return _fatal;
+    }
 }

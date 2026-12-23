@@ -29,8 +29,7 @@ class NonPublicId {
     int key1;
     String key2;
 
-    NonPublicId() {
-    }
+    NonPublicId() {}
 
     public NonPublicId(int key1, String key2) {
         this.key1 = key1;
@@ -39,8 +38,12 @@ class NonPublicId {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof NonPublicId)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof NonPublicId)) {
+            return false;
+        }
         NonPublicId that = (NonPublicId) o;
         return key1 == that.key1 && Objects.equals(key2, that.key2);
     }

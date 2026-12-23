@@ -56,22 +56,19 @@ public interface ProductDerivation {
      * they exist.  Throw any throwable to indicate an invalid derivation.
      * Invalid derivations will not be used.
      */
-    void validate()
-        throws Exception;
+    void validate() throws Exception;
 
     /**
      * Load globals into the returned ConfigurationProvider, or return null if
      * no globals are found.
      */
-    ConfigurationProvider loadGlobals(ClassLoader loader)
-        throws Exception;
+    ConfigurationProvider loadGlobals(ClassLoader loader) throws Exception;
 
     /**
      * Load defaults into the returned ConfigurationProvider, or return null if
      * no defaults are found.
      */
-    ConfigurationProvider loadDefaults(ClassLoader loader)
-        throws Exception;
+    ConfigurationProvider loadDefaults(ClassLoader loader) throws Exception;
 
     /**
      * Load the given given resource into the returned ConfigurationProvider,
@@ -81,9 +78,7 @@ public interface ProductDerivation {
      * @param anchor optional named anchor within a multiple-configuration
      * resource
      */
-    ConfigurationProvider load(String resource, String anchor,
-        ClassLoader loader)
-        throws Exception;
+    ConfigurationProvider load(String resource, String anchor, ClassLoader loader) throws Exception;
 
     /**
      * Load given file, or return null if it is not a file this receiver
@@ -91,8 +86,7 @@ public interface ProductDerivation {
      *
      * @param anchor optional named anchor within a multiple-configuration file
      */
-    ConfigurationProvider load(File file, String anchor)
-        throws Exception;
+    ConfigurationProvider load(File file, String anchor) throws Exception;
 
     /**
      * Return a string identifying the default resource location for this
@@ -113,8 +107,7 @@ public interface ProductDerivation {
      *
      * @since 1.1.0
      */
-    List<String> getAnchorsInFile(File file) throws IOException,
-            Exception;
+    List<String> getAnchorsInFile(File file) throws IOException, Exception;
 
     /**
      * Return a List<String> of all the anchors defined in
@@ -160,12 +153,10 @@ public interface ProductDerivation {
      */
     void beforeConfigurationClose(Configuration conf);
 
-
     /**
      * Return set of Query hint keys recognized by this receiver.
      *
      * @since 2.0.0
      */
     Set<String> getSupportedQueryHints();
-
 }

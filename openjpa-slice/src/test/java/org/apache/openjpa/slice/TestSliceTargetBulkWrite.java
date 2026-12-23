@@ -45,8 +45,11 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, CLEAR_TABLES,
-            "openjpa.slice.DistributionPolicy", UniformDistributionPolicy.class.getName());
+        super.setUp(
+                PObject.class,
+                CLEAR_TABLES,
+                "openjpa.slice.DistributionPolicy",
+                UniformDistributionPolicy.class.getName());
     }
 
     /** Spreads 4 instances per slice, each with value 0. */
@@ -68,9 +71,9 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
     private long countIn(String slice, int value) {
         try (EntityManager em = emf.createEntityManager()) {
             return em.createQuery("select count(p) from PObject p where p.value = :v", Long.class)
-                .setParameter("v", value)
-                .setHint(SlicePersistence.HINT_TARGET, slice)
-                .getSingleResult();
+                    .setParameter("v", value)
+                    .setHint(SlicePersistence.HINT_TARGET, slice)
+                    .getSingleResult();
         }
     }
 
@@ -78,8 +81,8 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = (nativeSql ? em.createNativeQuery(statement) : em.createQuery(statement))
-                .setHint(SlicePersistence.HINT_TARGET, target)
-                .executeUpdate();
+                    .setHint(SlicePersistence.HINT_TARGET, target)
+                    .executeUpdate();
             em.getTransaction().commit();
             return count;
         }
@@ -102,8 +105,7 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
     void jpqlBulkUpdateRunsOnAllHintedSlices() {
         seed();
 
-        int updated = run("update PObject p set p.value = 42", false,
-            sliceNames.toArray(new String[0]));
+        int updated = run("update PObject p set p.value = 42", false, sliceNames.toArray(new String[0]));
 
         assertEquals(4 * sliceNames.size(), updated);
         for (String slice : sliceNames) {
@@ -173,8 +175,8 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
             em.getTransaction().begin();
             try {
                 em.createQuery("update PObject p set p.value = 42")
-                    .setHint(SlicePersistence.HINT_TARGET, "NoSuchSlice")
-                    .executeUpdate();
+                        .setHint(SlicePersistence.HINT_TARGET, "NoSuchSlice")
+                        .executeUpdate();
                 fail("a target that names no active slice must fail");
             } catch (IllegalArgumentException e) {
                 assertTrue(e.getMessage().contains("NoSuchSlice"), e.getMessage());
@@ -194,8 +196,8 @@ class TestSliceTargetBulkWrite extends SliceTestCase {
         seed();
         try (EntityManager em = emf.createEntityManager()) {
             em.createQuery("select p from PObject p")
-                .setHint(SlicePersistence.HINT_TARGET, "NoSuchSlice")
-                .getResultList();
+                    .setHint(SlicePersistence.HINT_TARGET, "NoSuchSlice")
+                    .getResultList();
             fail("a target that names no active slice must fail");
         } catch (IllegalArgumentException e) {
             assertTrue(e.getMessage().contains("NoSuchSlice"), e.getMessage());

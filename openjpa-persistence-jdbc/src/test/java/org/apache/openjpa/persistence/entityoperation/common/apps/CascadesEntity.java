@@ -72,8 +72,7 @@ public class CascadesEntity {
     }
 
     @ManyToMany
-    @JoinTable(name = "CASCADES_NONE_COLL",
-        joinColumns = @JoinColumn(name = "owner"))
+    @JoinTable(name = "CASCADES_NONE_COLL", joinColumns = @JoinColumn(name = "owner"))
     public Collection<CascadesEntity> getNoneCollection() {
         return this.noneCollection;
     }
@@ -83,8 +82,7 @@ public class CascadesEntity {
     }
 
     @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "CASCADES_ALL_COLL",
-        joinColumns = @JoinColumn(name = "owner"))
+    @JoinTable(name = "CASCADES_ALL_COLL", joinColumns = @JoinColumn(name = "owner"))
     public Collection<CascadesEntity> getAllCollection() {
         return this.allCollection;
     }

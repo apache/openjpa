@@ -29,18 +29,18 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_CRDTC")
+@Table(name = "CR_CRDTC")
 public class CreditCard {
     @Id
     @GeneratedValue
     private long id;
 
     @OneToOne
-	private Customer customer;
+    private Customer customer;
 
-	@OneToMany
-	@OrderColumn
-	private List<TransactionHistory> transactionHistory;
+    @OneToMany
+    @OrderColumn
+    private List<TransactionHistory> transactionHistory;
 
     public long getId() {
         return id;
@@ -50,8 +50,7 @@ public class CreditCard {
         return transactionHistory;
     }
 
-    public void setTransactionHistory(List<TransactionHistory>
-        transactionHistory) {
+    public void setTransactionHistory(List<TransactionHistory> transactionHistory) {
         this.transactionHistory = transactionHistory;
     }
 

@@ -35,80 +35,78 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.PersistentCollection;
 
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class CompUser
-{
-	@Basic
-	@Column(length=50)
-	private String name;
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class CompUser {
+    @Basic
+    @Column(length = 50)
+    private String name;
 
-	@Basic
-	private int age;
+    @Basic
+    private int age;
 
-	@Basic
-	@Column(name="compName", length=50)
-	private String computerName;
+    @Basic
+    @Column(name = "compName", length = 50)
+    private String computerName;
 
-	@PersistentCollection(fetch=FetchType.EAGER)
-	private String[] nicknames = new String[0];
+    @PersistentCollection(fetch = FetchType.EAGER)
+    private String[] nicknames = new String[0];
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	@JoinColumn(name="ADD_ID")
-	private Address address;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    @JoinColumn(name = "ADD_ID")
+    private Address address;
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	public int userid;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    public int userid;
 
     @Enumerated
     @Basic
     private CreditRating creditRating;
 
-	public CompUser(){}
+    public CompUser() {}
 
-	public CompUser(String name, String cName, Address address, int age)
-	{
-		this.name = name;
-		this.computerName = cName;
-		this.address = address;
-		this.age = age;
-	}
+    public CompUser(String name, String cName, Address address, int age) {
+        this.name = name;
+        this.computerName = cName;
+        this.address = address;
+        this.age = age;
+    }
 
-	public String getComputerName() {
-		return computerName;
-	}
+    public String getComputerName() {
+        return computerName;
+    }
 
-	public void setComputerName(String computerName) {
-		this.computerName = computerName;
-	}
+    public void setComputerName(String computerName) {
+        this.computerName = computerName;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getUserid() {
-		return userid;
-	}
+    public int getUserid() {
+        return userid;
+    }
 
-	public Address getAddress() {
-		return address;
-	}
+    public Address getAddress() {
+        return address;
+    }
 
-	public void setAddress(Address address) {
-		this.address = address;
-	}
+    public void setAddress(Address address) {
+        this.address = address;
+    }
 
-	public int getAge() {
-		return age;
-	}
+    public int getAge() {
+        return age;
+    }
 
-	public void setAge(int age) {
-		this.age = age;
-	}
+    public void setAge(int age) {
+        this.age = age;
+    }
 
     public CreditRating getRating() {
         return creditRating;
@@ -118,5 +116,9 @@ public class CompUser
         this.creditRating = rating;
     }
 
-    public enum CreditRating { POOR, GOOD, EXCELLENT }
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 }

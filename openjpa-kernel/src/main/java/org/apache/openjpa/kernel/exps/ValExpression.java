@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class ValExpression
-    extends Exp {
+class ValExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -42,15 +40,13 @@ class ValExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object o = _val.eval(candidate, orig, ctx, params);
         return o != null && (Boolean) o;
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         Collection c = _val.eval(candidates, null, ctx, params);
         Object o = (c == null || c.isEmpty()) ? null : c.iterator().next();
         return o != null && (Boolean) o;

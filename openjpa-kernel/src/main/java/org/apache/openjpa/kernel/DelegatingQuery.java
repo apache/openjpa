@@ -35,14 +35,12 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @since 0.4.0
  * @author Abe White
  */
-public class DelegatingQuery
-    implements Query {
+public class DelegatingQuery implements Query {
     ///////////////////////////////////////////////////////////////
     // NOTE: when adding a public API method, be sure to add it to
     // JDO and JPA facades!
     ///////////////////////////////////////////////////////////////
 
-    
     private static final long serialVersionUID = 1L;
     private final Query _query;
     private final DelegatingQuery _del;
@@ -60,10 +58,11 @@ public class DelegatingQuery
      */
     public DelegatingQuery(Query query, RuntimeExceptionTranslator trans) {
         _query = query;
-        if (query instanceof DelegatingQuery)
+        if (query instanceof DelegatingQuery) {
             _del = (DelegatingQuery) query;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -88,10 +87,12 @@ public class DelegatingQuery
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingQuery)
+        }
+        if (other instanceof DelegatingQuery) {
             other = ((DelegatingQuery) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -432,7 +433,7 @@ public class DelegatingQuery
     }
 
     @Override
-    public OrderedMap<Object,Class<?>> getOrderedParameterTypes() {
+    public OrderedMap<Object, Class<?>> getOrderedParameterTypes() {
         try {
             return _query.getOrderedParameterTypes();
         } catch (RuntimeException re) {
@@ -468,8 +469,7 @@ public class DelegatingQuery
     }
 
     @Override
-    public Number deleteInMemory(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params) {
+    public Number deleteInMemory(StoreQuery q, StoreQuery.Executor ex, Object[] params) {
         try {
             return _query.deleteInMemory(q, ex, params);
         } catch (RuntimeException re) {
@@ -478,8 +478,7 @@ public class DelegatingQuery
     }
 
     @Override
-    public Number updateInMemory(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params) {
+    public Number updateInMemory(StoreQuery q, StoreQuery.Executor ex, Object[] params) {
         try {
             return _query.updateInMemory(q, ex, params);
         } catch (RuntimeException re) {
@@ -736,7 +735,6 @@ public class DelegatingQuery
             _query.assertNotSerialized();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 }
-

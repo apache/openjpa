@@ -18,8 +18,8 @@
  */
 package org.apache.openjpa.persistence.delimited.identifiers.xml;
 
-//@Entity
-//@DiscriminatorValue("Chevrolet")
+// @Entity
+// @DiscriminatorValue("Chevrolet")
 public class Chevrolet2 extends Car2 {
     public Chevrolet2() {}
 

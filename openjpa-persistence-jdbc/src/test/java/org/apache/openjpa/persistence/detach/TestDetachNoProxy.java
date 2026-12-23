@@ -53,7 +53,7 @@ class TestDetachNoProxy extends SingleEMFTestCase {
         Entity20 e20 = null;
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        for (int i=0; i<count; i++) {
+        for (int i = 0; i < count; i++) {
             e20 = new Entity20(i);
             em.persist(e20);
         }
@@ -68,13 +68,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     void detach20() {
         Integer id = 0;
         OpenJPAEntityManagerFactorySPI emf2 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
         assertNotNull(emf2);
 
         Log log = emf2.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testDetach20() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf2.getConfiguration().getCompatibilityInstance();
@@ -82,24 +83,26 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         em.clear();
 
         Entity20 e20 = em.find(Entity20.class, id);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("** testDetach20() - after find");
+        }
         assertTrue(em.contains(e20));
         assertFalse(em.isDetached(e20));
         verifySerializable(e20, true, false);
 
         // new openjpa-2.0.0 behavior, where detach() doesn't return updated entity, but does it in-place
         em.detach(e20);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("** testDetach20() - after detach");
+        }
         // in-place updated entity should not have any proxy classes and should be detached
         assertFalse(em.contains(e20));
         assertTrue(em.isDetached(e20));
@@ -116,13 +119,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     void detachCopy20() {
         Integer id = 0;
         OpenJPAEntityManagerFactorySPI emf2 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
         assertNotNull(emf2);
 
         Log log = emf2.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testDetachCopy20() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf2.getConfiguration().getCompatibilityInstance();
@@ -130,24 +134,26 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         em.clear();
 
         Entity20 e20 = em.find(Entity20.class, id);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("** testDetachCopy20() - after find");
+        }
         assertTrue(em.contains(e20));
         assertFalse(em.isDetached(e20));
         verifySerializable(e20, true, false);
 
         // Test new detachCopy() method added in 2.0.0
         Entity20 e20copy = em.detachCopy(e20);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("** TestDetachCopy20() - after detachCopy");
+        }
         // verify e20 is same as above
         assertTrue(em.contains(e20));
         assertFalse(em.isDetached(e20));
@@ -167,13 +173,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     @Test
     void detachAll20() {
         OpenJPAEntityManagerFactorySPI emf2 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
         assertNotNull(emf2);
 
         Log log = emf2.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testDetachAll20() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf2.getConfiguration().getCompatibilityInstance();
@@ -181,19 +188,20 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         em.clear();
 
         ArrayList<Entity20> e20List = new ArrayList<>(numEntities);
-        for (int i=0; i<numEntities; i++) {
+        for (int i = 0; i < numEntities; i++) {
             Entity20 e20 = em.find(Entity20.class, i);
             e20List.add(e20);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("** testDetachAll20() - after find Entity20(" + i + ")");
+            }
             assertTrue(em.contains(e20));
             assertFalse(em.isDetached(e20));
             verifySerializable(e20, true, false);
@@ -203,9 +211,10 @@ class TestDetachNoProxy extends SingleEMFTestCase {
         // ArrayList<Entity20> e20ListCopy = new ArrayList<Entity20>(em.detachAll(e20List));
         // em.detachAll(e20List);   // for some reason calling with Collection causes a NPE, so use Object[] instead
         em.detachAll(e20List.get(0), e20List.get(1), e20List.get(2));
-        for (int i=0; i<numEntities; i++) {
-            if (log.isTraceEnabled())
+        for (int i = 0; i < numEntities; i++) {
+            if (log.isTraceEnabled()) {
                 log.trace("** testDetachAll20() - after EM.detachAll() verify e20List(" + i + ")");
+            }
             Entity20 e20 = e20List.get(i);
             // entity should not have any proxy classes (in-place updated) and is detached
             assertFalse(em.contains(e20));
@@ -223,13 +232,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     @Test
     void clear10Compat() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy1Compat", "org/apache/openjpa/persistence/detach/persistence1.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy1Compat", "org/apache/openjpa/persistence/detach/persistence1.xml");
         assertNotNull(emf1);
 
         Log log = emf1.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testClear10Compat() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf1.getConfiguration().getCompatibilityInstance();
@@ -237,19 +247,20 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf1.createEntityManager();
         em.clear();
 
         ArrayList<Entity20> e20List = new ArrayList<>(numEntities);
-        for (int i=0; i<numEntities; i++) {
+        for (int i = 0; i < numEntities; i++) {
             Entity20 e20 = em.find(Entity20.class, i);
             e20List.add(e20);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear10Compat() - after find Entity20(" + i + ")");
+            }
             assertTrue(em.contains(e20));
             assertFalse(em.isDetached(e20));
             verifySerializable(e20, true, false);
@@ -257,9 +268,10 @@ class TestDetachNoProxy extends SingleEMFTestCase {
 
         em.clear();
 
-        for (int i=0; i<numEntities; i++) {
-            if (log.isTraceEnabled())
+        for (int i = 0; i < numEntities; i++) {
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear10Compat() - after EM.clear() verify Entity20(" + i + ")");
+            }
             Entity20 e20 = e20List.get(i);
             assertFalse(em.contains(e20));
             assertTrue(em.isDetached(e20));
@@ -278,13 +290,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     @Test
     void clear20Compat() {
         OpenJPAEntityManagerFactorySPI emf2 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy2Compat", "org/apache/openjpa/persistence/detach/persistence2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy2Compat", "org/apache/openjpa/persistence/detach/persistence2.xml");
         assertNotNull(emf2);
 
         Log log = emf2.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testClear20Compat() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf2.getConfiguration().getCompatibilityInstance();
@@ -292,19 +305,20 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         em.clear();
 
         ArrayList<Entity20> e20List = new ArrayList<>(numEntities);
-        for (int i=0; i<numEntities; i++) {
+        for (int i = 0; i < numEntities; i++) {
             Entity20 e20 = em.find(Entity20.class, i);
             e20List.add(e20);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear20Compat() - after find Entity20(" + i + ")");
+            }
             assertTrue(em.contains(e20));
             assertFalse(em.isDetached(e20));
             verifySerializable(e20, true, false);
@@ -312,9 +326,10 @@ class TestDetachNoProxy extends SingleEMFTestCase {
 
         em.clear();
 
-        for (int i=0; i<numEntities; i++) {
-            if (log.isTraceEnabled())
+        for (int i = 0; i < numEntities; i++) {
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear20Compat() - after EM.clear() verify Entity20(" + i + ")");
+            }
             Entity20 e20 = e20List.get(i);
             assertFalse(em.contains(e20));
             assertTrue(em.isDetached(e20));
@@ -333,13 +348,14 @@ class TestDetachNoProxy extends SingleEMFTestCase {
     @Test
     void clear20New() {
         OpenJPAEntityManagerFactorySPI emf2 =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
-            "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "NoProxy2New", "org/apache/openjpa/persistence/detach/persistence2.xml");
         assertNotNull(emf2);
 
         Log log = emf2.getConfiguration().getLog("test");
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("***** testClear20New() *****");
+        }
 
         if (log.isTraceEnabled()) {
             Compatibility compat = emf2.getConfiguration().getCompatibilityInstance();
@@ -347,19 +363,20 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             log.trace("FlushBeforeDetach=" + compat.getFlushBeforeDetach());
             log.trace("CopyOnDetach=" + compat.getCopyOnDetach());
             log.trace("CascadeWithDetach=" + compat.getCascadeWithDetach());
-            log.trace("IgnoreDetachedStateFieldForProxySerialization=" +
-                compat.getIgnoreDetachedStateFieldForProxySerialization());
+            log.trace("IgnoreDetachedStateFieldForProxySerialization="
+                    + compat.getIgnoreDetachedStateFieldForProxySerialization());
         }
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         em.clear();
 
         ArrayList<Entity20> e20List = new ArrayList<>(numEntities);
-        for (int i=0; i<numEntities; i++) {
+        for (int i = 0; i < numEntities; i++) {
             Entity20 e20 = em.find(Entity20.class, i);
             e20List.add(e20);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear20New() - after find Entity20(" + i + ")");
+            }
             assertTrue(em.contains(e20));
             assertFalse(em.isDetached(e20));
             verifySerializable(e20, true, false);
@@ -367,9 +384,10 @@ class TestDetachNoProxy extends SingleEMFTestCase {
 
         em.clear();
 
-        for (int i=0; i<numEntities; i++) {
-            if (log.isTraceEnabled())
+        for (int i = 0; i < numEntities; i++) {
+            if (log.isTraceEnabled()) {
                 log.trace("** testClear20New() - after EM.clear() verify Entity20(" + i + ")");
+            }
             Entity20 e20 = e20List.get(i);
             assertFalse(em.contains(e20));
             assertTrue(em.isDetached(e20));
@@ -424,8 +442,9 @@ class TestDetachNoProxy extends SingleEMFTestCase {
         try {
             ois = new ObjectInputStream(bais);
             e20new = (Entity20) ois.readObject();
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace("verifySerializable() - after deserialize");
+            }
             verifyEntities(e20new, usesProxyAfter);
         } catch (IOException | ClassNotFoundException e) {
             fail(e.toString());
@@ -437,7 +456,6 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             } catch (IOException e) {
             }
         }
-
     }
 
     private void verifyEntities(Entity20 e20, boolean usesProxy) {
@@ -445,13 +463,18 @@ class TestDetachNoProxy extends SingleEMFTestCase {
             _log.trace("verifyEntities() - asserting expected proxy usage is " + usesProxy);
             printClassNames(e20);
         }
-        assertEquals(usesProxy, e20.getDate().getClass().getCanonicalName().endsWith(PROXY),
-            "Expected sqlDate endsWith($proxy) to return " + usesProxy);
-        assertEquals(usesProxy, e20.getTime().getClass().getCanonicalName().endsWith(PROXY),
-            "Expected sqlTime endsWith($proxy) to return " + usesProxy);
-        assertEquals(usesProxy, e20.getTimestamp().getClass().getCanonicalName().endsWith(PROXY),
-            "Expected sqlTimestamp endsWith($proxy) to return " + usesProxy);
-
+        assertEquals(
+                usesProxy,
+                e20.getDate().getClass().getCanonicalName().endsWith(PROXY),
+                "Expected sqlDate endsWith($proxy) to return " + usesProxy);
+        assertEquals(
+                usesProxy,
+                e20.getTime().getClass().getCanonicalName().endsWith(PROXY),
+                "Expected sqlTime endsWith($proxy) to return " + usesProxy);
+        assertEquals(
+                usesProxy,
+                e20.getTimestamp().getClass().getCanonicalName().endsWith(PROXY),
+                "Expected sqlTimestamp endsWith($proxy) to return " + usesProxy);
     }
 
     private void printClassNames(Entity20 e20) {

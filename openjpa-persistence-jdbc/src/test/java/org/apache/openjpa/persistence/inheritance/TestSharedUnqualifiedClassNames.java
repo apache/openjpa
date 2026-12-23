@@ -38,41 +38,34 @@ import org.junit.jupiter.api.Test;
  * <A HREF="https://issues.apache.org/jira/browse/OPENJPA-1049">JIRA</A>
  *
  */
-class TestSharedUnqualifiedClassNames
-    extends SingleEMFTestCase {
+class TestSharedUnqualifiedClassNames extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(org.apache.openjpa.persistence.inheritance.mappedsuperclass
-                .SharedName1.class,
-            org.apache.openjpa.persistence.inheritance.entity
-                .SharedName1.class,
-            org.apache.openjpa.persistence.inheritance.embeddable
-                .SharedName2.class,
-            org.apache.openjpa.persistence.inheritance.entity
-                .SharedName2.class);
+        setUp(
+                org.apache.openjpa.persistence.inheritance.mappedsuperclass.SharedName1.class,
+                org.apache.openjpa.persistence.inheritance.entity.SharedName1.class,
+                org.apache.openjpa.persistence.inheritance.embeddable.SharedName2.class,
+                org.apache.openjpa.persistence.inheritance.entity.SharedName2.class);
         emf.createEntityManager().close();
     }
 
-    @AllowFailure(message = "MappedSuperclass can be aliased and has higher" +
-        "search order in alias if it clashes with other types's alias")
+    @AllowFailure(
+            message = "MappedSuperclass can be aliased and has higher"
+                    + "search order in alias if it clashes with other types's alias")
     @Test
     void mappedSuperclass() {
         ClassMetaData meta = emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData("SharedName1", getClass().getClassLoader(), true);
-        assertEquals(
-            org.apache.openjpa.persistence.inheritance.entity.SharedName1.class,
-            meta.getDescribedType());
+                .getMetaDataRepositoryInstance()
+                .getMetaData("SharedName1", getClass().getClassLoader(), true);
+        assertEquals(org.apache.openjpa.persistence.inheritance.entity.SharedName1.class, meta.getDescribedType());
     }
 
     @Test
     void embeddable() {
         ClassMetaData meta = emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData("SharedName2", getClass().getClassLoader(), true);
-        assertEquals(
-            org.apache.openjpa.persistence.inheritance.entity.SharedName2.class,
-            meta.getDescribedType());
+                .getMetaDataRepositoryInstance()
+                .getMetaData("SharedName2", getClass().getClassLoader(), true);
+        assertEquals(org.apache.openjpa.persistence.inheritance.entity.SharedName2.class, meta.getDescribedType());
     }
 }

@@ -35,11 +35,9 @@ public class UnenhancedObAddress implements java.io.Serializable {
     protected String state;
     protected UnenhancedObZipCode zipcode;
 
-    public UnenhancedObAddress() {
-    }
+    public UnenhancedObAddress() {}
 
-    public UnenhancedObAddress(String street, String city, String state,
-            UnenhancedObZipCode zip) {
+    public UnenhancedObAddress(String street, String city, String state, UnenhancedObZipCode zip) {
         this.street = street;
         this.city = city;
         this.state = state;
@@ -81,26 +79,29 @@ public class UnenhancedObAddress implements java.io.Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof UnenhancedObAddress))
+        if (!(o instanceof UnenhancedObAddress)) {
             return false;
+        }
         UnenhancedObAddress other = (UnenhancedObAddress) o;
         return this.getStreet().equals(other.getStreet())
-            && this.getCity().equals(other.getCity())
-            && this.getState().equals(other.getState())
-            && this.getZipCode().getZip().equals(other.getZipCode().getZip());
+                && this.getCity().equals(other.getCity())
+                && this.getState().equals(other.getState())
+                && this.getZipCode().getZip().equals(other.getZipCode().getZip());
     }
 
     @Override
     public int hashCode() {
-        return getStreet().hashCode() + getCity().hashCode()
-            + getState().hashCode() + getZipCode().getZip().hashCode();
+        return getStreet().hashCode()
+                + getCity().hashCode()
+                + getState().hashCode()
+                + getZipCode().getZip().hashCode();
     }
 
     @Override
     public String toString() {
         return "UnenhancedObAddress[street: " + getStreet()
-            + ", city: " + getCity()
-            + ", state: " + getState()
-            + ", zip: " + getZipCode().getZip() + "]";
+                + ", city: " + getCity()
+                + ", state: " + getState()
+                + ", zip: " + getZipCode().getZip() + "]";
     }
 }

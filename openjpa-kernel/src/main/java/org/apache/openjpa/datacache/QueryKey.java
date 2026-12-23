@@ -55,8 +55,7 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Patrick Linskey
  */
-public class QueryKey
-    implements Externalizable {
+public class QueryKey implements Externalizable {
 
     // initialize the set of unmodifiable classes. This allows us
     // to avoid cloning collections that are not modifiable,
@@ -90,7 +89,7 @@ public class QueryKey
     private Set<String> _accessPathClassNames;
     private Object _query;
     private boolean _ignoreChanges;
-    private Map<Object,Object> _params;
+    private Map<Object, Object> _params;
     private long _rangeStart;
     private long _rangeEnd;
 
@@ -115,41 +114,57 @@ public class QueryKey
         // compile to make sure info encoded in query string is available
         // via API calls (candidate class, result class, etc)
         q.compile();
-        return newInstance(q, false, args, q.getCandidateType(),
-            q.hasSubclasses(), q.getStartRange(), q.getEndRange(), null);
+        return newInstance(
+                q, false, args, q.getCandidateType(), q.hasSubclasses(), q.getStartRange(), q.getEndRange(), null);
     }
 
     /**
      * Return a key for the given query, or null if it is not cacheable.
      */
-    public static QueryKey newInstance(Query q, Map<Object,Object> args) {
+    public static QueryKey newInstance(Query q, Map<Object, Object> args) {
         // compile to make sure info encoded in query string is available
         // via API calls (candidate class, result class, etc)
         q.compile();
-        return newInstance(q, false, args, q.getCandidateType(),
-            q.hasSubclasses(), q.getStartRange(), q.getEndRange(), null);
+        return newInstance(
+                q, false, args, q.getCandidateType(), q.hasSubclasses(), q.getStartRange(), q.getEndRange(), null);
     }
 
     /**
      * Return a key for the given query, or null if it is not cacheable.
      */
-    static QueryKey newInstance(QueryContext q, boolean packed, Object[] args,
-        Class<?> candidate, boolean subs, long startIdx, long endIdx, Object parsed) {
+    static QueryKey newInstance(
+            QueryContext q,
+            boolean packed,
+            Object[] args,
+            Class<?> candidate,
+            boolean subs,
+            long startIdx,
+            long endIdx,
+            Object parsed) {
         QueryKey key = createKey(q, packed, candidate, subs, startIdx, endIdx, parsed);
-        if (key != null && setParams(key, q, args))
+        if (key != null && setParams(key, q, args)) {
             return key;
+        }
         return null;
     }
 
     /**
      * Return a key for the given query, or null if it is not cacheable.
      */
-    static QueryKey newInstance(QueryContext q, boolean packed, Map<Object,Object> args,
-        Class<?> candidate, boolean subs, long startIdx, long endIdx, Object parsed) {
+    static QueryKey newInstance(
+            QueryContext q,
+            boolean packed,
+            Map<Object, Object> args,
+            Class<?> candidate,
+            boolean subs,
+            long startIdx,
+            long endIdx,
+            Object parsed) {
         QueryKey key = createKey(q, packed, candidate, subs, startIdx, endIdx, parsed);
-        if (key != null && (args == null || args.isEmpty() ||
-            setParams(key, q.getStoreContext(), new HashMap<>(args))))
+        if (key != null
+                && (args == null || args.isEmpty() || setParams(key, q.getStoreContext(), new HashMap<>(args)))) {
             return key;
+        }
         return null;
     }
 
@@ -158,18 +173,27 @@ public class QueryKey
      * <code>q</code>. This includes information such as candidate
      * class, query filter, etc.
      */
-    private static QueryKey createKey(QueryContext q, boolean packed,
-        Class<?> candidateClass, boolean subclasses, long startIdx, long endIdx, Object parsed) {
-        if (candidateClass == null)
+    private static QueryKey createKey(
+            QueryContext q,
+            boolean packed,
+            Class<?> candidateClass,
+            boolean subclasses,
+            long startIdx,
+            long endIdx,
+            Object parsed) {
+        if (candidateClass == null) {
             return null;
+        }
 
         // can only cache datastore queries
-        if (q.getCandidateCollection() != null)
+        if (q.getCandidateCollection() != null) {
             return null;
+        }
 
         // no support already-packed results
-        if (q.getResultType() != null && packed)
+        if (q.getResultType() != null && packed) {
             return null;
+        }
 
         // can't cache non-serializable non-managed complex types
         Class<?>[] types = q.getProjectionTypes();
@@ -180,9 +204,9 @@ public class QueryKey
                 case JavaTypes.COLLECTION:
                 case JavaTypes.MAP:
                 case JavaTypes.OBJECT:
-                    if (!ImplHelper.isManagedType(
-                            q.getStoreContext().getConfiguration(), type))
+                    if (!ImplHelper.isManagedType(q.getStoreContext().getConfiguration(), type)) {
                         return null;
+                    }
                     break;
             }
         }
@@ -190,8 +214,9 @@ public class QueryKey
         // we can't cache the query if we don't know which classes are in the
         // access path
         ClassMetaData[] metas = q.getAccessPathMetaDatas();
-        if (metas.length == 0)
+        if (metas.length == 0) {
             return null;
+        }
 
         Set<String> accessPathClassNames = new HashSet<>((int) (metas.length * 1.33 + 1));
         ClassMetaData meta;
@@ -210,30 +235,33 @@ public class QueryKey
         // if any of the types are currently dirty, we can't cache this query
         StoreContext ctx = q.getStoreContext();
         if (intersects(accessPathClassNames, ctx.getPersistedTypes())
-            || intersects(accessPathClassNames, ctx.getUpdatedTypes())
-            || intersects(accessPathClassNames, ctx.getDeletedTypes()))
+                || intersects(accessPathClassNames, ctx.getUpdatedTypes())
+                || intersects(accessPathClassNames, ctx.getDeletedTypes())) {
             return null;
+        }
 
         // calculate the timeout for the key
-        MetaDataRepository repos = ctx.getConfiguration().
-            getMetaDataRepositoryInstance();
+        MetaDataRepository repos = ctx.getConfiguration().getMetaDataRepositoryInstance();
 
         // won't find metadata for interfaces.
-        if (candidateClass.isInterface())
+        if (candidateClass.isInterface()) {
             return null;
+        }
         meta = repos.getMetaData(candidateClass, ctx.getClassLoader(), true);
         int timeout = meta.getDataCacheTimeout();
         if (subclasses) {
             metas = meta.getPCSubclassMetaDatas();
             int subTimeout;
             for (ClassMetaData classMetaData : metas) {
-                if (classMetaData.getDataCache() == null)
+                if (classMetaData.getDataCache() == null) {
                     return null;
+                }
 
                 accessPathClassNames.add(classMetaData.getDescribedType().getName());
                 subTimeout = classMetaData.getDataCacheTimeout();
-                if (subTimeout != -1 && subTimeout < timeout)
+                if (subTimeout != -1 && subTimeout < timeout) {
                     timeout = subTimeout;
+                }
             }
         }
 
@@ -258,19 +286,20 @@ public class QueryKey
      * Convert an array of arguments into the corresponding parameter
      * map, and do any PC to OID conversion necessary.
      */
-    private static boolean setParams(QueryKey key, QueryContext q,
-        Object[] args) {
-        if (args == null || args.length == 0)
+    private static boolean setParams(QueryKey key, QueryContext q, Object[] args) {
+        if (args == null || args.length == 0) {
             return true;
+        }
 
         // Create a map for the given parameters, and convert the
         // parameter list into a map, using the query's parameter
         // declaration to determine ordering etc.
-        Map<Object,Class<?>> types = q.getOrderedParameterTypes();
-        Map<Object,Object> map = new HashMap<>((int) (types.size() * 1.33 + 1));
+        Map<Object, Class<?>> types = q.getOrderedParameterTypes();
+        Map<Object, Object> map = new HashMap<>((int) (types.size() * 1.33 + 1));
         int idx = 0;
-        for (Iterator<Object> iter = types.keySet().iterator(); iter.hasNext(); idx++)
+        for (Iterator<Object> iter = types.keySet().iterator(); iter.hasNext(); idx++) {
             map.put(iter.next(), args[idx]);
+        }
         return setParams(key, q.getStoreContext(), map);
     }
 
@@ -278,17 +307,18 @@ public class QueryKey
      * Convert parameters to a form that is cacheable. Mutable params
      * will be cloned.
      */
-    private static boolean setParams(QueryKey key, StoreContext ctx,
-        Map<Object,Object> params) {
-        if (params == null || params.isEmpty())
+    private static boolean setParams(QueryKey key, StoreContext ctx, Map<Object, Object> params) {
+        if (params == null || params.isEmpty()) {
             return true;
+        }
 
         Object v;
-        for (Map.Entry<Object,Object> e : params.entrySet()) {
+        for (Map.Entry<Object, Object> e : params.entrySet()) {
             v = e.getValue();
             if (ImplHelper.isManageable(v)) {
-                if (!ctx.isPersistent(v) || ctx.isNew(v) || ctx.isDeleted(v))
+                if (!ctx.isPersistent(v) || ctx.isNew(v) || ctx.isDeleted(v)) {
                     return false;
+                }
                 e.setValue(ctx.getObjectId(v));
             }
 
@@ -298,8 +328,9 @@ public class QueryKey
                 if (c.iterator().hasNext()) {
                     // this assumes that the collection is homogeneous
                     Object o = c.iterator().next();
-                    if (ImplHelper.isManageable(o))
+                    if (ImplHelper.isManageable(o)) {
                         return false;
+                    }
 
                     // pcl: 27 Jun 2004: if we grow this logic to
                     // handle other mutable types that are not
@@ -308,8 +339,9 @@ public class QueryKey
                     // can't just cast to Cloneable and invoke
                     // clone(), as clone() is a protected method
                     // in Object.
-                    if (o instanceof Date)
+                    if (o instanceof Date) {
                         contentsAreDates = true;
+                    }
 
                     // if the collection is not a known immutable
                     // type, or if it contains mutable instances,
@@ -317,12 +349,13 @@ public class QueryKey
                     if (contentsAreDates || !s_unmod.contains(c.getClass())) {
                         // copy the collection
                         Collection<Object> copy;
-                        if (c instanceof SortedSet)
+                        if (c instanceof SortedSet) {
                             copy = new TreeSet<>();
-                        else if (c instanceof Set)
+                        } else if (c instanceof Set) {
                             copy = new HashSet<>();
-                        else
+                        } else {
                             copy = new ArrayList<>(c.size());
+                        }
 
                         if (contentsAreDates) {
                             // must go through by hand and do the
@@ -330,14 +363,16 @@ public class QueryKey
                             for (Object value : c) {
                                 copy.add(((Date) value).clone());
                             }
-                        } else
+                        } else {
                             copy.addAll(c);
+                        }
 
                         e.setValue(copy);
                     }
                 }
-            } else if (v instanceof Date)
+            } else if (v instanceof Date) {
                 e.setValue(((Date) v).clone());
+            }
         }
 
         key._params = params;
@@ -347,8 +382,7 @@ public class QueryKey
     /**
      * Public constructor for externalization only.
      */
-    public QueryKey() {
-    }
+    public QueryKey() {}
 
     /**
      * Returns the candidate class name for this query.
@@ -382,10 +416,12 @@ public class QueryKey
     private static boolean intersects(Collection<String> names, Collection<Class<?>> changed) {
         Class<?> sup;
         for (Class<?> cls : changed) {
-            while ((sup = PCRegistry.getPersistentSuperclass(cls)) != null)
+            while ((sup = PCRegistry.getPersistentSuperclass(cls)) != null) {
                 cls = sup;
-            if (names.contains(cls.getName()))
+            }
+            if (names.contains(cls.getName())) {
                 return true;
+            }
         }
         return false;
     }
@@ -397,20 +433,21 @@ public class QueryKey
      */
     @Override
     public boolean equals(Object ob) {
-        if (this == ob)
+        if (this == ob) {
             return true;
-        if (ob == null || getClass() != ob.getClass())
+        }
+        if (ob == null || getClass() != ob.getClass()) {
             return false;
+        }
 
         QueryKey other = (QueryKey) ob;
-        return Objects.equals(_candidateClassName,
-            other._candidateClassName)
-            && _subclasses == other._subclasses
-            && _ignoreChanges == other._ignoreChanges
-            && _rangeStart == other._rangeStart
-            && _rangeEnd == other._rangeEnd
-            && Objects.equals(_query, other._query)
-            && Objects.equals(_params, other._params);
+        return Objects.equals(_candidateClassName, other._candidateClassName)
+                && _subclasses == other._subclasses
+                && _ignoreChanges == other._ignoreChanges
+                && _rangeStart == other._rangeStart
+                && _rangeEnd == other._rangeEnd
+                && Objects.equals(_query, other._query)
+                && Objects.equals(_params, other._params);
     }
 
     /**
@@ -420,33 +457,42 @@ public class QueryKey
     @Override
     public int hashCode() {
         int code = 37 * 17 + _candidateClassName.hashCode();
-        if (_query != null)
+        if (_query != null) {
             code = 37 * code + _query.hashCode();
-        if (_params != null)
+        }
+        if (_params != null) {
             code = 37 * code + _params.hashCode();
+        }
         return code;
     }
 
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(1024);
-        buf.append(super.toString()).
-            append("[query:[").append(_query).append("]").
-            append(",access path:").append(_accessPathClassNames).
-            append(",subs:").append(_subclasses).
-            append(",ignoreChanges:").append(_ignoreChanges).
-            append(",startRange:").append(_rangeStart).
-            append(",endRange:").append(_rangeEnd).
-            append(",timeout:").append(_timeout).
-            append("]");
+        buf.append(super.toString())
+                .append("[query:[")
+                .append(_query)
+                .append("]")
+                .append(",access path:")
+                .append(_accessPathClassNames)
+                .append(",subs:")
+                .append(_subclasses)
+                .append(",ignoreChanges:")
+                .append(_ignoreChanges)
+                .append(",startRange:")
+                .append(_rangeStart)
+                .append(",endRange:")
+                .append(_rangeEnd)
+                .append(",timeout:")
+                .append(_timeout)
+                .append("]");
         return buf.toString();
     }
 
     // ---------- Externalizable implementation ----------
 
     @Override
-    public void writeExternal(ObjectOutput out)
-        throws IOException {
+    public void writeExternal(ObjectOutput out) throws IOException {
         out.writeObject(_candidateClassName);
         out.writeBoolean(_subclasses);
         out.writeObject(_accessPathClassNames);
@@ -459,18 +505,17 @@ public class QueryKey
     }
 
     @Override
-    public void readExternal(ObjectInput in)
-        throws IOException, ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         _candidateClassName = (String) in.readObject();
         _subclasses = in.readBoolean();
         _accessPathClassNames = (Set<String>) in.readObject();
         _query = (String) in.readObject();
         _ignoreChanges = in.readBoolean();
-        _params = (Map<Object,Object>) in.readObject();
+        _params = (Map<Object, Object>) in.readObject();
         _rangeStart = in.readLong();
-        _rangeEnd = in.readLong ();
-		_timeout = in.readInt ();
-	}
+        _rangeEnd = in.readLong();
+        _timeout = in.readInt();
+    }
 
     /**
      * Returns the set of the accessPathClassnames that exists in the query

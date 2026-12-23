@@ -50,11 +50,10 @@ import org.apache.openjpa.persistence.kernel.common.apps.AttachD;
 import org.apache.openjpa.persistence.kernel.common.apps.AttachE;
 import org.apache.openjpa.persistence.kernel.common.apps.AttachF;
 import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObject;
+import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObjectChild;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.opentest4j.AssertionFailedError;
-import org.apache.openjpa.persistence.kernel.common.apps.
-        FetchGroupTestObjectChild;
 
 public class TestFetchGroups extends BaseKernelTest {
 
@@ -64,15 +63,22 @@ public class TestFetchGroups extends BaseKernelTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        super.setUp(FetchGroupTestObject.class, FetchGroupTestObjectChild.class,
-            AttachA.class, AttachB.class, AttachC.class, AttachD.class, AttachE.class, AttachF.class);
+        super.setUp(
+                FetchGroupTestObject.class,
+                FetchGroupTestObjectChild.class,
+                AttachA.class,
+                AttachB.class,
+                AttachC.class,
+                AttachD.class,
+                AttachE.class,
+                AttachF.class);
 
         FetchGroupTestObject o1 = new FetchGroupTestObject();
         // the value that 'a' is set to is important -- TestFetchGroupsExtent
         // and TestFetchGroupsQuery rely on this
         o1.setA(5);
         o1.setB("foo");
-        //o1.setC (new BigInteger (89));
+        // o1.setC (new BigInteger (89));
         o1.setD(new Date());
         o1.setE("e-foo");
         o1.setF("f-foo");
@@ -82,7 +88,7 @@ public class TestFetchGroups extends BaseKernelTest {
         // and TestFetchGroupsQuery rely on this
         o2.setA(3);
         o2.setB("bar");
-        //o2.setC (new BigInteger (13));
+        // o2.setC (new BigInteger (13));
         o2.setD(new Date());
         o2.setE("e-bar");
         o2.setF("f-bar");
@@ -126,7 +132,7 @@ public class TestFetchGroups extends BaseKernelTest {
         OpenJPAEntityManagerFactory factory = getEmf(props);
 
         OpenJPAEntityManager pm = factory.createEntityManager();
-        checkGroups(pm, new String[]{ "fg1", "fg2" });
+        checkGroups(pm, new String[] {"fg1", "fg2"});
         factory.close();
     }
 
@@ -188,25 +194,24 @@ public class TestFetchGroups extends BaseKernelTest {
         checkGroups(pm, new String[0]);
 
         fetch.addFetchGroup("foo");
-        checkGroups(pm, new String[]{ "foo" });
+        checkGroups(pm, new String[] {"foo"});
 
         fetch.addFetchGroup("bar");
         fetch.addFetchGroup("baz");
-        checkGroups(pm, new String[]{ "foo", "bar", "baz" });
+        checkGroups(pm, new String[] {"foo", "bar", "baz"});
 
         fetch.addFetchGroup("a");
         fetch.addFetchGroup("b");
         fetch.addFetchGroup("c");
         fetch.addFetchGroup("d");
-        checkGroups(pm, new String[]
-            { "foo", "bar", "baz", "a", "b", "c", "d" });
+        checkGroups(pm, new String[] {"foo", "bar", "baz", "a", "b", "c", "d"});
 
         fetch.removeFetchGroup("bar");
-        checkGroups(pm, new String[]{ "foo", "baz", "a", "b", "c", "d" });
+        checkGroups(pm, new String[] {"foo", "baz", "a", "b", "c", "d"});
 
         fetch.removeFetchGroup("baz");
         fetch.removeFetchGroup("c");
-        checkGroups(pm, new String[]{ "foo", "a", "b", "d" });
+        checkGroups(pm, new String[] {"foo", "a", "b", "d"});
 
         fetch.clearFetchGroups().addFetchGroup(FetchPlan.GROUP_DEFAULT);
         checkGroups(pm, new String[0]);
@@ -215,8 +220,7 @@ public class TestFetchGroups extends BaseKernelTest {
     private void checkGroups(OpenJPAEntityManager pm, String[] groups) {
         HashSet groupSet = new HashSet(Arrays.asList(groups));
         groupSet.add(FetchPlan.GROUP_DEFAULT);
-        assertEquals(groupSet, new HashSet(pm.getFetchPlan().getFetchGroups()),
-            "groupSet dont match");
+        assertEquals(groupSet, new HashSet(pm.getFetchPlan().getFetchGroups()), "groupSet dont match");
     }
 
     @Test
@@ -231,13 +235,11 @@ public class TestFetchGroups extends BaseKernelTest {
         FetchGroupTestObjectChild c1 = getC1(pm);
 
         // DFG fields and fields in groups 1 and 3 should be loaded
-        checkChildObject(pm, c1, true, true, true, true, false, false,
-            true, true, false, true);
+        checkChildObject(pm, c1, true, true, true, true, false, false, true, true, false, true);
 
         // upon accessing field b, nothing should change.
         c1.getB();
-        checkChildObject(pm, c1, true, true, true, true, false, false,
-            true, true, false, true);
+        checkChildObject(pm, c1, true, true, true, true, false, false, true, true, false, true);
 
         c1.getH();
     }
@@ -289,42 +291,56 @@ public class TestFetchGroups extends BaseKernelTest {
         int field = sm.getMetaData().getField("g").getIndex();
         try {
             assertTrue(sm.getLoaded().get(field));
-            assertEquals(oid1,
-                ((FetchGroupTestObject) sm.fetchObjectField(field)).getId());
+            assertEquals(oid1, ((FetchGroupTestObject) sm.fetchObjectField(field)).getId());
         } catch (AssertionFailedError afe) {
-            bug(623, afe, "One to one mappings do not work with custom "
-                + "fetch groups");
+            bug(623, afe, "One to one mappings do not work with custom " + "fetch groups");
         }
     }
 
-    protected void checkObject(OpenJPAEntityManager pm,
-        FetchGroupTestObject o, boolean a, boolean b,
-        boolean c, boolean d, boolean e, boolean f) {
+    protected void checkObject(
+            OpenJPAEntityManager pm,
+            FetchGroupTestObject o,
+            boolean a,
+            boolean b,
+            boolean c,
+            boolean d,
+            boolean e,
+            boolean f) {
         OpenJPAStateManager sm = getStateManager(o, pm);
         BitSet loaded = sm.getLoaded();
 
         FieldMetaData[] fmds = sm.getMetaData().getFields();
         int i = 0;
         for (; i < fmds.length; i++) {
-            if (fmds[i].getName().equals("a"))
+            if (fmds[i].getName().equals("a")) {
                 assertEquals(a, loaded.get(i));
-            else if (fmds[i].getName().equals("b"))
+            } else if (fmds[i].getName().equals("b")) {
                 assertEquals(b, loaded.get(i));
-            else if (fmds[i].getName().equals("c"))
+            } else if (fmds[i].getName().equals("c")) {
                 assertEquals(c, loaded.get(i));
-            else if (fmds[i].getName().equals("d"))
+            } else if (fmds[i].getName().equals("d")) {
                 assertEquals(d, loaded.get(i));
-            else if (fmds[i].getName().equals("e"))
+            } else if (fmds[i].getName().equals("e")) {
                 assertEquals(e, loaded.get(i));
-            else if (fmds[i].getName().equals("f"))
+            } else if (fmds[i].getName().equals("f")) {
                 assertEquals(f, loaded.get(i));
+            }
         }
     }
 
-    protected void checkChildObject(OpenJPAEntityManager pm,
-        FetchGroupTestObjectChild o, boolean a, boolean b,
-        boolean c, boolean d, boolean e, boolean f, boolean childA,
-        boolean childB, boolean childC, boolean childD) {
+    protected void checkChildObject(
+            OpenJPAEntityManager pm,
+            FetchGroupTestObjectChild o,
+            boolean a,
+            boolean b,
+            boolean c,
+            boolean d,
+            boolean e,
+            boolean f,
+            boolean childA,
+            boolean childB,
+            boolean childC,
+            boolean childD) {
         checkObject(pm, o, a, b, c, d, e, f);
 
         OpenJPAStateManager sm = getStateManager(o, pm);
@@ -333,14 +349,15 @@ public class TestFetchGroups extends BaseKernelTest {
         FieldMetaData[] fmds = sm.getMetaData().getFields();
         int i = 0;
         for (; i < fmds.length; i++) {
-            if (fmds[i].getName().equals("childA"))
+            if (fmds[i].getName().equals("childA")) {
                 assertEquals(childA, loaded.get(i));
-            else if (fmds[i].getName().equals("childB"))
+            } else if (fmds[i].getName().equals("childB")) {
                 assertEquals(childB, loaded.get(i));
-            else if (fmds[i].getName().equals("childC"))
+            } else if (fmds[i].getName().equals("childC")) {
                 assertEquals(childC, loaded.get(i));
-            else if (fmds[i].getName().equals("childD"))
+            } else if (fmds[i].getName().equals("childD")) {
                 assertEquals(childD, loaded.get(i));
+            }
         }
     }
 

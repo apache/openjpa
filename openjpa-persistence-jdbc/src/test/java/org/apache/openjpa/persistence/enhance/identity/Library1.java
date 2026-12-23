@@ -45,23 +45,23 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
  *
  */
 @Entity
-@Table(name="DI_LIBRARY1")
+@Table(name = "DI_LIBRARY1")
 @VersionColumn
 public class Library1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Column(name="LIBRARY_NAME", nullable = false)
+    @Column(name = "LIBRARY_NAME", nullable = false)
     private String name;
 
-    @OneToMany(fetch=FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "library")
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "library")
     @OrderBy(value = "bid.library ASC, bid.name ASC")
     private Set<Book1> books = new HashSet<>();
 
     private String location;
 
-	public String getName() {
+    public String getName() {
         return name;
     }
 
@@ -70,11 +70,11 @@ public class Library1 implements Serializable {
     }
 
     public Set<Book1> getBooks() {
-		return books;
-	}
+        return books;
+    }
 
     public Book1 getBook(BookId1 bid) {
-        for (Book1 b: books) {
+        for (Book1 b : books) {
             if (b.getBid().equals(bid)) {
                 return b;
             }
@@ -88,13 +88,13 @@ public class Library1 implements Serializable {
         books.add(book);
     }
 
-	public String getLocation() {
-		return location;
-	}
+    public String getLocation() {
+        return location;
+    }
 
-	public void setLocation(String location) {
-		this.location = location;
-	}
+    public void setLocation(String location) {
+        this.location = location;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -102,7 +102,7 @@ public class Library1 implements Serializable {
             return false;
         }
 
-        Library1 other = (Library1)o;
+        Library1 other = (Library1) o;
 
         if (!getName().equals(other.getName())) {
             return false;

@@ -29,7 +29,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="OCStudent")
+@Table(name = "OCStudent")
 public class Student {
 
     private int id;
@@ -38,14 +38,13 @@ public class Student {
 
     private Set<Course> courses;
 
-    public Student() {
-    }
+    public Student() {}
 
     public Student(String name) {
         this.name = name;
     }
 
-    @ManyToMany(mappedBy="students",cascade=CascadeType.PERSIST)
+    @ManyToMany(mappedBy = "students", cascade = CascadeType.PERSIST)
     public Set<Course> getCourses() {
         return courses;
     }
@@ -76,9 +75,8 @@ public class Student {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Student) {
-            Student student = (Student)obj;
-            return getId() == student.getId() &&
-                getName().equalsIgnoreCase(student.getName());
+            Student student = (Student) obj;
+            return getId() == student.getId() && getName().equalsIgnoreCase(student.getName());
         }
         return false;
     }

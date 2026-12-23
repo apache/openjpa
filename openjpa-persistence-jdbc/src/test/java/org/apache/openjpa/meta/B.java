@@ -25,7 +25,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="meta_B")
+@Table(name = "meta_B")
 public class B extends AbstractThing {
     private Set<C> cs;
     private Set<A> as;

@@ -30,40 +30,39 @@ import jakarta.persistence.Version;
 @Entity
 public class ChainEntityC {
 
-	@Id
-	@GeneratedValue
-	private long cId;
+    @Id
+    @GeneratedValue
+    private long cId;
 
-	@Version
-	private Integer optLock;
+    @Version
+    private Integer optLock;
 
-	@ManyToOne(fetch = FetchType.EAGER, cascade=CascadeType.ALL)
-	protected ChainEntityB chainEntityB;
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    protected ChainEntityB chainEntityB;
 
-	@Basic
-	protected long chainEntityBId;
+    @Basic
+    protected long chainEntityBId;
 
-	public void setChainEntityB (ChainEntityB b) {
-		this.chainEntityB = b;
-//		this.chainEntityBId = null == b ? 0 : b.getId ();
-	}
+    public void setChainEntityB(ChainEntityB b) {
+        this.chainEntityB = b;
+        //		this.chainEntityBId = null == b ? 0 : b.getId ();
+    }
 
-	private String name;
+    private String name;
 
-	public String getName () {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName (String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public long getId () {
-		return cId;
-	}
+    public long getId() {
+        return cId;
+    }
 
-	public void setId (long id) {
-		this.cId = id;
-	}
-
+    public void setId(long id) {
+        this.cId = id;
+    }
 }

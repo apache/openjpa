@@ -30,8 +30,9 @@ class PNewState extends PCState {
 
     @Override
     void initialize(StateManagerImpl context, PCState previous) {
-        if (previous == null)
+        if (previous == null) {
             return;
+        }
 
         context.setLoaded(true);
         context.setDirty(true);
@@ -39,8 +40,7 @@ class PNewState extends PCState {
     }
 
     @Override
-    void beforeFlush(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
+    void beforeFlush(StateManagerImpl context, boolean logical, OpCallbacks call) {
         context.preFlush(logical, call);
     }
 
@@ -68,8 +68,9 @@ class PNewState extends PCState {
     @Override
     PCState delete(StateManagerImpl context) {
         context.preDelete();
-        if (context.isFlushed())
+        if (context.isFlushed()) {
             return PNEWFLUSHEDDELETED;
+        }
         return PNEWDELETED;
     }
 

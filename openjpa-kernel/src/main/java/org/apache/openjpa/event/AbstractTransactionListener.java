@@ -25,15 +25,13 @@ package org.apache.openjpa.event;
  * @author Abe White
  * @since 0.3.0
  */
-public abstract class AbstractTransactionListener
-    implements TransactionListener {
+public abstract class AbstractTransactionListener implements TransactionListener {
 
     /**
      * Catch-all for unhandled events. This method is called by all other
      * event methods if you do not override them. Does nothing by default.
      */
-    protected void eventOccurred(TransactionEvent event) {
-    }
+    protected void eventOccurred(TransactionEvent event) {}
 
     @Override
     public void afterBegin(TransactionEvent event) {

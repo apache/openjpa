@@ -48,8 +48,7 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, AllFieldTypes.class,
-            "openjpa.jdbc.QuerySQLCache", "true");
+        setUp(CLEAR_TABLES, AllFieldTypes.class, "openjpa.jdbc.QuerySQLCache", "true");
         EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
@@ -87,8 +86,7 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
             emf.addNamedQuery("cached_literal_query", em.createQuery(cquery));
 
             for (int i = 0; i < 2; i++) {
-                TypedQuery<AllFieldTypes> replay = em.createNamedQuery(
-                    "cached_literal_query", AllFieldTypes.class);
+                TypedQuery<AllFieldTypes> replay = em.createNamedQuery("cached_literal_query", AllFieldTypes.class);
                 List<AllFieldTypes> result = replay.getResultList();
                 assertEquals(1, result.size(), "replay " + i);
                 assertEquals("it's cached", result.get(0).getStringField());
@@ -116,12 +114,14 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
             emf.addNamedQuery("locked_literal_query", em.createQuery(cquery));
 
             // the first replay registers the query in the prepared query cache
-            assertEquals(1, em.createNamedQuery(
-                "locked_literal_query", AllFieldTypes.class).getResultList().size());
+            assertEquals(
+                    1,
+                    em.createNamedQuery("locked_literal_query", AllFieldTypes.class)
+                            .getResultList()
+                            .size());
 
             em.getTransaction().begin();
-            TypedQuery<AllFieldTypes> locked = em.createNamedQuery(
-                "locked_literal_query", AllFieldTypes.class);
+            TypedQuery<AllFieldTypes> locked = em.createNamedQuery("locked_literal_query", AllFieldTypes.class);
             locked.setLockMode(LockModeType.PESSIMISTIC_READ);
             List<AllFieldTypes> result = locked.getResultList();
             assertEquals(1, result.size());
@@ -153,20 +153,24 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
 
             emf.addNamedQuery("collided_lock_query", em.createQuery(cquery));
 
-            OpenJPAQuery<AllFieldTypes> replay = (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery(
-                "collided_lock_query", AllFieldTypes.class);
+            OpenJPAQuery<AllFieldTypes> replay =
+                    (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery("collided_lock_query", AllFieldTypes.class);
             String rendering = replay.getQueryString();
             assertEquals(1, replay.getResultList().size());
 
             // prime the prepared query cache with a JPQL query of exactly the
             // text the criteria query is identified by
             for (int i = 0; i < 2; i++) {
-                assertEquals(1, em.createQuery(rendering, AllFieldTypes.class).getResultList().size());
+                assertEquals(
+                        1,
+                        em.createQuery(rendering, AllFieldTypes.class)
+                                .getResultList()
+                                .size());
             }
 
             em.getTransaction().begin();
-            OpenJPAQuery<AllFieldTypes> locked = (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery(
-                "collided_lock_query", AllFieldTypes.class);
+            OpenJPAQuery<AllFieldTypes> locked =
+                    (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery("collided_lock_query", AllFieldTypes.class);
             locked.setLockMode(LockModeType.PESSIMISTIC_READ);
             List<AllFieldTypes> result = locked.getResultList();
             assertEquals(OpenJPACriteriaBuilder.LANG_CRITERIA, locked.getLanguage());
@@ -198,18 +202,22 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
 
             emf.addNamedQuery("collided_param_query", em.createQuery(cquery));
 
-            OpenJPAQuery<AllFieldTypes> replay = (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery(
-                "collided_param_query", AllFieldTypes.class);
+            OpenJPAQuery<AllFieldTypes> replay =
+                    (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery("collided_param_query", AllFieldTypes.class);
             String rendering = replay.getQueryString();
             assertEquals(1, replay.setParameter("sf", "cached1").getResultList().size());
 
             for (int i = 0; i < 2; i++) {
-                assertEquals(1, em.createQuery(rendering, AllFieldTypes.class)
-                    .setParameter("sf", "cached1").getResultList().size());
+                assertEquals(
+                        1,
+                        em.createQuery(rendering, AllFieldTypes.class)
+                                .setParameter("sf", "cached1")
+                                .getResultList()
+                                .size());
             }
 
-            OpenJPAQuery<AllFieldTypes> withNull = (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery(
-                "collided_param_query", AllFieldTypes.class);
+            OpenJPAQuery<AllFieldTypes> withNull =
+                    (OpenJPAQuery<AllFieldTypes>) em.createNamedQuery("collided_param_query", AllFieldTypes.class);
             List<AllFieldTypes> result = withNull.setParameter("sf", null).getResultList();
             assertEquals(OpenJPACriteriaBuilder.LANG_CRITERIA, withNull.getLanguage());
             assertEquals(0, result.size());
@@ -237,8 +245,7 @@ class TestNamedCriteriaQueryWithSQLCache extends SingleEMFTestCase {
             emf.addNamedQuery("cached_subquery_query", em.createQuery(cquery));
 
             for (int i = 0; i < 2; i++) {
-                TypedQuery<AllFieldTypes> replay = em.createNamedQuery(
-                    "cached_subquery_query", AllFieldTypes.class);
+                TypedQuery<AllFieldTypes> replay = em.createNamedQuery("cached_subquery_query", AllFieldTypes.class);
                 List<AllFieldTypes> result = replay.getResultList();
                 assertEquals(1, result.size(), "replay " + i);
                 assertEquals(99, result.get(0).getIntField());

@@ -28,19 +28,22 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 
-@SqlResultSetMapping(name="AnimalResultSet",
-    entities={@EntityResult(entityClass=Animal2.class,
-        fields={
-        @FieldResult(name="type", column="\"animal type\""),
-        @FieldResult(name="name", column="\"animal name\"")
-    },
-    discriminatorColumn="\"discr col\"")},
-    columns={@ColumnResult(name="\"animal age\"")})
-
+@SqlResultSetMapping(
+        name = "AnimalResultSet",
+        entities = {
+            @EntityResult(
+                    entityClass = Animal2.class,
+                    fields = {
+                        @FieldResult(name = "type", column = "\"animal type\""),
+                        @FieldResult(name = "name", column = "\"animal name\"")
+                    },
+                    discriminatorColumn = "\"discr col\"")
+        },
+        columns = {@ColumnResult(name = "\"animal age\"")})
 @Entity
 @Inheritance
-@DiscriminatorColumn(name="\"discr col\"", columnDefinition="VARCHAR(10)")
-@Table(name="\"Animal2\"")
+@DiscriminatorColumn(name = "\"discr col\"", columnDefinition = "VARCHAR(10)")
+@Table(name = "\"Animal2\"")
 public class Animal2 {
     @Id
     private int id;

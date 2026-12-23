@@ -26,5 +26,4 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "CC_INHERIT")
-public class CheckCommentInherit extends CheckCommentBase {
-}
+public class CheckCommentInherit extends CheckCommentBase {}

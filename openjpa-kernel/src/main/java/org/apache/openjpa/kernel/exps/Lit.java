@@ -26,11 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Lit
-    extends Val
-    implements Literal {
+class Lit extends Val implements Literal {
 
-    
     private static final long serialVersionUID = 1L;
     private Object _val;
     private final int _ptype;
@@ -49,8 +46,7 @@ class Lit
      * timestamp it stands for. Text that is not a valid escape is kept.
      */
     private static Object toTemporal(Object val, int ptype) {
-        if (!(val instanceof String)
-            || (ptype != TYPE_DATE && ptype != TYPE_TIME && ptype != TYPE_TIMESTAMP)) {
+        if (!(val instanceof String) || (ptype != TYPE_DATE && ptype != TYPE_TIME && ptype != TYPE_TIMESTAMP)) {
             return val;
         }
         try {
@@ -92,8 +88,7 @@ class Lit
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val;
     }
 }

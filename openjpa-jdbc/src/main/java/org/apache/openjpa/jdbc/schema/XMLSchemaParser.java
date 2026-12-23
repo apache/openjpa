@@ -38,7 +38,6 @@ import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 
-
 /**
  * Custom SAX parser used to parse {@link Schema} objects. The parser
  * will place all parsed schemas into the current {@link SchemaGroup}, set
@@ -96,12 +95,9 @@ import org.xml.sax.SAXException;
  *
  * @author Abe White
  */
-public class XMLSchemaParser
-    extends XMLMetaDataParser
-    implements SchemaParser {
+public class XMLSchemaParser extends XMLMetaDataParser implements SchemaParser {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLSchemaParser.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLSchemaParser.class);
 
     private final DBDictionary _dict;
 
@@ -162,8 +158,9 @@ public class XMLSchemaParser
 
     @Override
     public SchemaGroup getSchemaGroup() {
-        if (_group == null)
+        if (_group == null) {
             _group = new SchemaGroup();
+        }
         return _group;
     }
 
@@ -180,8 +177,9 @@ public class XMLSchemaParser
     protected void finish() {
         // now resolve pk, idx, fk info
         super.finish();
-        if (!_delay)
+        if (!_delay) {
             resolveConstraints();
+        }
     }
 
     /**
@@ -197,9 +195,9 @@ public class XMLSchemaParser
             for (String s : pkInfo.cols) {
                 colName = s;
                 col = pkInfo.pk.getTable().getColumn(colName);
-                if (col == null)
-                    throwUserException(_loc.get("pk-resolve", new Object[]
-                            {colName, pkInfo.pk.getTable()}));
+                if (col == null) {
+                    throwUserException(_loc.get("pk-resolve", new Object[] {colName, pkInfo.pk.getTable()}));
+                }
                 pkInfo.pk.addColumn(col);
             }
         }
@@ -218,10 +216,10 @@ public class XMLSchemaParser
             for (String s : indexInfo.cols) {
                 colName = s;
                 col = indexInfo.index.getTable().getColumn(colName);
-                if (col == null)
-                    throwUserException(_loc.get("index-resolve", new Object[]
-                            {indexInfo.index, colName,
-                                    indexInfo.index.getTable()}));
+                if (col == null) {
+                    throwUserException(_loc.get(
+                            "index-resolve", new Object[] {indexInfo.index, colName, indexInfo.index.getTable()}));
+                }
                 indexInfo.index.addColumn(col);
             }
         }
@@ -243,32 +241,34 @@ public class XMLSchemaParser
         Iterator<String> cols;
         for (ForeignKeyInfo info : _fkInfos) {
             fkInfo = info;
-            toTable = _group.findTable(QualifiedDBIdentifier.getPath(
-                _dict.normalize(DBIdentifier.newTable(fkInfo.toTable))));
-            if (toTable == null || toTable.getPrimaryKey() == null)
-                throwUserException(_loc.get("fk-totable", new Object[]
-                        {fkInfo.fk, fkInfo.toTable, fkInfo.fk.getTable()}));
+            toTable = _group.findTable(
+                    QualifiedDBIdentifier.getPath(_dict.normalize(DBIdentifier.newTable(fkInfo.toTable))));
+            if (toTable == null || toTable.getPrimaryKey() == null) {
+                throwUserException(
+                        _loc.get("fk-totable", new Object[] {fkInfo.fk, fkInfo.toTable, fkInfo.fk.getTable()}));
+            }
 
             // check if only one fk column listed using shortcut
             pk = toTable.getPrimaryKey();
-            if (fkInfo.cols.size() == 1 && fkInfo.pks.size() == 0)
+            if (fkInfo.cols.size() == 1 && fkInfo.pks.isEmpty()) {
                 fkInfo.pks.add(pk.getColumns()[0].getName());
+            }
 
             // make joins
             pks = fkInfo.pks.iterator();
             for (cols = fkInfo.cols.iterator(); cols.hasNext(); ) {
                 colName = (String) cols.next();
                 col = fkInfo.fk.getTable().getColumn(colName);
-                if (col == null)
-                    throwUserException(_loc.get("fk-nocol",
-                            fkInfo.fk, colName, fkInfo.fk.getTable()));
+                if (col == null) {
+                    throwUserException(_loc.get("fk-nocol", fkInfo.fk, colName, fkInfo.fk.getTable()));
+                }
 
                 pkColName = (String) pks.next();
                 pkCol = toTable.getColumn(pkColName);
-                if (pkCol == null)
-                    throwUserException(_loc.get("fk-nopkcol", new Object[]
-                            {fkInfo.fk, pkColName, toTable,
-                                    fkInfo.fk.getTable()}));
+                if (pkCol == null) {
+                    throwUserException(
+                            _loc.get("fk-nopkcol", new Object[] {fkInfo.fk, pkColName, toTable, fkInfo.fk.getTable()}));
+                }
 
                 fkInfo.fk.join(col, pkCol);
             }
@@ -278,9 +278,9 @@ public class XMLSchemaParser
             for (Object value : fkInfo.consts) {
                 colName = cols.next();
                 col = fkInfo.fk.getTable().getColumn(colName);
-                if (col == null)
-                    throwUserException(_loc.get("fk-nocol",
-                            fkInfo.fk, colName, fkInfo.fk.getTable()));
+                if (col == null) {
+                    throwUserException(_loc.get("fk-nocol", fkInfo.fk, colName, fkInfo.fk.getTable()));
+                }
 
                 fkInfo.fk.joinConstant(col, value);
             }
@@ -289,10 +289,10 @@ public class XMLSchemaParser
             for (Object o : fkInfo.constsPK) {
                 pkColName = pks.next();
                 pkCol = toTable.getColumn(pkColName);
-                if (pkCol == null)
-                    throwUserException(_loc.get("fk-nopkcol", new Object[]
-                            {fkInfo.fk, pkColName, toTable,
-                                    fkInfo.fk.getTable()}));
+                if (pkCol == null) {
+                    throwUserException(
+                            _loc.get("fk-nopkcol", new Object[] {fkInfo.fk, pkColName, toTable, fkInfo.fk.getTable()}));
+                }
 
                 fkInfo.fk.joinConstant(o, pkCol);
             }
@@ -312,9 +312,10 @@ public class XMLSchemaParser
             for (String s : unqInfo.cols) {
                 colName = s;
                 col = unqInfo.unq.getTable().getColumn(colName);
-                if (col == null)
-                    throwUserException(_loc.get("unq-resolve", new Object[]
-                            {unqInfo.unq, colName, unqInfo.unq.getTable()}));
+                if (col == null) {
+                    throwUserException(
+                            _loc.get("unq-resolve", new Object[] {unqInfo.unq, colName, unqInfo.unq.getTable()}));
+                }
                 unqInfo.unq.addColumn(col);
             }
         }
@@ -328,49 +329,48 @@ public class XMLSchemaParser
         _index = null;
         _fk = null;
         _unq = null;
-        if (!_delay)
+        if (!_delay) {
             clearConstraintInfo();
+        }
     }
 
     @Override
-    protected Reader getDocType()
-        throws IOException {
-        return new InputStreamReader(XMLSchemaParser.class
-            .getResourceAsStream("schemas-doctype.rsrc"));
+    protected Reader getDocType() throws IOException {
+        return new InputStreamReader(XMLSchemaParser.class.getResourceAsStream("schemas-doctype.rsrc"));
     }
 
     @Override
-    protected boolean startElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startElement(String name, Attributes attrs) throws SAXException {
         switch (name.charAt(0)) {
-            case's':
-                if ("schema".equals(name))
+            case 's':
+                if ("schema".equals(name)) {
                     startSchema(attrs);
-                else if ("sequence".equals(name))
+                } else if ("sequence".equals(name)) {
                     startSequence(attrs);
+                }
                 return true;
-            case't':
+            case 't':
                 startTable(attrs);
                 return true;
-            case'c':
+            case 'c':
                 startColumn(attrs);
                 return true;
-            case'p':
+            case 'p':
                 startPrimaryKey(attrs);
                 return true;
-            case'i':
+            case 'i':
                 startIndex(attrs);
                 return true;
-            case'u':
+            case 'u':
                 startUnique(attrs);
                 return true;
-            case'f':
+            case 'f':
                 startForeignKey(attrs);
                 return true;
-            case'o':
+            case 'o':
                 startOn(attrs);
                 return true;
-            case'j':
+            case 'j':
                 startJoin(attrs);
                 return true;
             default:
@@ -381,23 +381,24 @@ public class XMLSchemaParser
     @Override
     protected void endElement(String name) {
         switch (name.charAt(0)) {
-            case's':
-                if ("schema".equals(name))
+            case 's':
+                if ("schema".equals(name)) {
                     endSchema();
+                }
                 break;
-            case't':
+            case 't':
                 endTable();
                 break;
-            case'p':
+            case 'p':
                 endPrimaryKey();
                 break;
-            case'i':
+            case 'i':
                 endIndex();
                 break;
-            case'u':
+            case 'u':
                 endUnique();
                 break;
-            case'f':
+            case 'f':
                 endForeignKey();
                 break;
         }
@@ -409,8 +410,9 @@ public class XMLSchemaParser
 
         DBIdentifier name = _dict.normalize(DBIdentifier.newSchema(attrs.getValue("name")));
         _schema = group.getSchema(name);
-        if (_schema == null)
+        if (_schema == null) {
             _schema = group.addSchema(name);
+        }
     }
 
     private void endSchema() {
@@ -427,14 +429,17 @@ public class XMLSchemaParser
         seq.setSource(getSourceFile(), SourceTracker.SRC_XML);
         try {
             String val = attrs.getValue("initial-value");
-            if (val != null)
+            if (val != null) {
                 seq.setInitialValue(Integer.parseInt(val));
+            }
             val = attrs.getValue("increment");
-            if (val != null)
+            if (val != null) {
                 seq.setIncrement(Integer.parseInt(val));
+            }
             val = attrs.getValue("allocate");
-            if (val != null)
+            if (val != null) {
                 seq.setAllocate(Integer.parseInt(val));
+            }
         } catch (NumberFormatException nfe) {
             throwUserException(_loc.get("bad-seq-num", seq.getFullName()));
         }
@@ -456,18 +461,19 @@ public class XMLSchemaParser
 
     private void startColumn(Attributes attrs) {
         Column col = _table.addColumn(_dict.normalize(DBIdentifier.newColumn(attrs.getValue("name"))));
-        col.setType(_dict.getPreferredType(Schemas.getJDBCType
-            (attrs.getValue("type"))));
+        col.setType(_dict.getPreferredType(Schemas.getJDBCType(attrs.getValue("type"))));
         col.setTypeName(attrs.getValue("type-name"));
         String val = attrs.getValue("size");
-        if (val != null)
+        if (val != null) {
             col.setSize(Integer.parseInt(val));
+        }
         val = attrs.getValue("decimal-digits");
-        if (val != null)
+        if (val != null) {
             col.setDecimalDigits(Integer.parseInt(val));
+        }
         col.setNotNull("true".equals(attrs.getValue("not-null")));
         col.setAutoAssigned("true".equals(attrs.getValue("auto-assign"))
-            || "true".equals(attrs.getValue("auto-increment"))); // old attr
+                || "true".equals(attrs.getValue("auto-increment"))); // old attr
         col.setDefaultString(attrs.getValue("default"));
     }
 
@@ -477,8 +483,9 @@ public class XMLSchemaParser
         _pk.pk.setLogical("true".equals(attrs.getValue("logical")));
 
         String val = attrs.getValue("column");
-        if (val != null)
+        if (val != null) {
             _pk.cols.add(val);
+        }
     }
 
     private void endPrimaryKey() {
@@ -492,8 +499,9 @@ public class XMLSchemaParser
         _index.index.setUnique("true".equals(attrs.getValue("unique")));
 
         String val = attrs.getValue("column");
-        if (val != null)
+        if (val != null) {
             _index.cols.add(val);
+        }
     }
 
     private void endIndex() {
@@ -507,8 +515,9 @@ public class XMLSchemaParser
         _unq.unq.setDeferred("true".equals(attrs.getValue("deferred")));
 
         String val = attrs.getValue("column");
-        if (val != null)
+        if (val != null) {
             _unq.cols.add(val);
+        }
     }
 
     private void endUnique() {
@@ -520,8 +529,9 @@ public class XMLSchemaParser
         _fk = new ForeignKeyInfo();
         _fk.fk = _table.addForeignKey(_dict.normalize(DBIdentifier.newForeignKey(attrs.getValue("name"))));
 
-        if ("true".equals(attrs.getValue("deferred")))
+        if ("true".equals(attrs.getValue("deferred"))) {
             _fk.fk.setDeferred(true);
+        }
 
         // set update action before delete action in case user incorrectly
         // sets update-action to "none" when there is a delete-action; otherwise
@@ -529,16 +539,19 @@ public class XMLSchemaParser
         // delete-action to "none", since FKs cannot have one actio be none and
         // the other be non-none
         String action = attrs.getValue("update-action");
-        if (action != null)
+        if (action != null) {
             _fk.fk.setUpdateAction(ForeignKey.getAction(action));
+        }
         action = attrs.getValue("delete-action");
-        if (action != null)
+        if (action != null) {
             _fk.fk.setDeleteAction(ForeignKey.getAction(action));
+        }
 
         _fk.toTable = attrs.getValue("to-table");
         String val = attrs.getValue("column");
-        if (val != null)
+        if (val != null) {
             _fk.cols.add(val);
+        }
     }
 
     private void endForeignKey() {
@@ -548,12 +561,13 @@ public class XMLSchemaParser
 
     private void startOn(Attributes attrs) {
         String col = attrs.getValue("column");
-        if (_pk != null)
+        if (_pk != null) {
             _pk.cols.add(col);
-        else if (_index != null)
+        } else if (_index != null) {
             _index.cols.add(col);
-        else
+        } else {
             _unq.cols.add(col);
+        }
     }
 
     private void startJoin(Attributes attrs) {
@@ -573,12 +587,15 @@ public class XMLSchemaParser
     }
 
     private static Object convertConstant(String val) {
-        if ("null".equals(val))
+        if ("null".equals(val)) {
             return null;
-        if (val.startsWith("'"))
+        }
+        if (val.startsWith("'")) {
             return val.substring(1, val.length() - 1);
-        if (val.indexOf('.') == -1)
+        }
+        if (val.indexOf('.') == -1) {
             return Long.valueOf(val);
+        }
         return Double.valueOf(val);
     }
 

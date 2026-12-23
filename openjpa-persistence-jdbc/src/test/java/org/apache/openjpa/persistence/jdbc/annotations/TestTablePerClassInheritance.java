@@ -36,40 +36,37 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestTablePerClassInheritance
-    extends SingleEMFTestCase {
+class TestTablePerClassInheritance extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TablePerClass1.class, TablePerClass2.class, EmbedOwner.class,
-            EmbedValue.class, CLEAR_TABLES);
+        setUp(TablePerClass1.class, TablePerClass2.class, EmbedOwner.class, EmbedValue.class, CLEAR_TABLES);
     }
 
     @Test
     void mapping() {
-        ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration()).
-            getMappingRepositoryInstance().getMapping(TablePerClass2.class,
-            null, true);
+        ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(TablePerClass2.class, null, true);
         assertInstanceOf(FullClassStrategy.class, mapping.getStrategy());
-        assertInstanceOf(NoneDiscriminatorStrategy.class, mapping.getDiscriminator().getStrategy());
+        assertInstanceOf(
+                NoneDiscriminatorStrategy.class, mapping.getDiscriminator().getStrategy());
         assertNull(mapping.getJoinForeignKey());
         assertNull(mapping.getJoinablePCSuperclassMapping());
-        assertEquals("TPC_BASIC", mapping.getFieldMapping("basic").
-            getColumns()[0].getName());
-        ClassMapping embed = mapping.getFieldMapping("embed").
-            getEmbeddedMapping();
-        assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
-            getColumns()[0].getName());
+        assertEquals(
+                "TPC_BASIC", mapping.getFieldMapping("basic").getColumns()[0].getName());
+        ClassMapping embed = mapping.getFieldMapping("embed").getEmbeddedMapping();
+        assertEquals(
+                "TPC_EMB_BASIC", embed.getFieldMapping("basic").getColumns()[0].getName());
 
         ClassMapping sup = mapping.getPCSuperclassMapping();
         assertEquals(TablePerClass1.class, sup.getDescribedType());
         assertInstanceOf(FullClassStrategy.class, sup.getStrategy());
         assertInstanceOf(NoneDiscriminatorStrategy.class, sup.getDiscriminator().getStrategy());
-        assertEquals("TPC_BASIC", sup.getFieldMapping("basic").
-            getColumns()[0].getName());
+        assertEquals("TPC_BASIC", sup.getFieldMapping("basic").getColumns()[0].getName());
         embed = sup.getFieldMapping("embed").getEmbeddedMapping();
-        assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
-            getColumns()[0].getName());
+        assertEquals(
+                "TPC_EMB_BASIC", embed.getFieldMapping("basic").getColumns()[0].getName());
     }
 
     @Test

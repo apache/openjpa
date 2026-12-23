@@ -54,8 +54,7 @@ public class CodeGenerator {
      * Constructor. Supply configuration and class to generate code for.
      */
     public CodeGenerator(OpenJPAConfiguration conf, Class type) {
-        this(conf.newMetaDataRepositoryInstance().
-            getMetaData(type, null, true));
+        this(conf.newMetaDataRepositoryInstance().getMetaData(type, null, true));
     }
 
     /**
@@ -128,8 +127,9 @@ public class CodeGenerator {
         String className = ClassUtil.getClassName(_type);
         String packageName = ClassUtil.getPackageName(_type);
         String packageDec = "";
-        if (packageName.length() > 0)
+        if (packageName.length() > 0) {
             packageDec = "package " + packageName + ";";
+        }
 
         String extendsDec = "";
         String extendsName = "";
@@ -154,18 +154,19 @@ public class CodeGenerator {
             _code.setParameter("constructor", constructor);
             _code.setParameter("fieldDecs", fieldCode[0]);
             _code.setParameter("fieldCode", fieldCode[1]);
-        } else
-            _code.append(getClassCode(packageDec, imports, className,
-                extendsName, constructor, fieldCode[0], fieldCode[1]));
+        } else {
+            _code.append(
+                    getClassCode(packageDec, imports, className, extendsName, constructor, fieldCode[0], fieldCode[1]));
+        }
     }
 
     /**
      * Write the generated code to the proper file.
      */
-    public void writeCode()
-        throws IOException {
-        if (_code == null)
+    public void writeCode() throws IOException {
+        if (_code == null) {
             return;
+        }
 
         File file = getFile();
         Files.backup(file, false);
@@ -175,10 +176,10 @@ public class CodeGenerator {
     /**
      * Write the code to the specified {@link Writer}.
      */
-    public void writeCode(Writer out)
-        throws IOException {
-        if (_code == null)
+    public void writeCode(Writer out) throws IOException {
+        if (_code == null) {
             return;
+        }
 
         _code.write(out);
     }
@@ -194,10 +195,10 @@ public class CodeGenerator {
         String pkg;
         for (Object o : pkgs) {
             pkg = (String) o;
-            if (pkg.length() > 0 && !"java.lang".equals(pkg)
-                    && !base.equals(pkg)) {
-                if (imports.length() > 0)
+            if (pkg.length() > 0 && !"java.lang".equals(pkg) && !base.equals(pkg)) {
+                if (imports.length() > 0) {
                     imports.endl();
+                }
                 imports.append("import ").append(pkg).append(".*;");
             }
         }
@@ -229,8 +230,9 @@ public class CodeGenerator {
      */
     private String getConstructor() {
         FieldMetaData[] fields = _meta.getPrimaryKeyFields();
-        if (fields.length == 0)
+        if (fields.length == 0) {
             return "";
+        }
 
         CodeFormat cons = newCodeFormat();
         CodeFormat body = newCodeFormat();
@@ -244,31 +246,37 @@ public class CodeGenerator {
         String fieldType;
         for (int i = 0; i < fields.length; i++) {
             propertyName = fields[i].getName();
-            if (propertyName.startsWith("_"))
+            if (propertyName.startsWith("_")) {
                 propertyName = propertyName.substring(1);
+            }
             fieldType = ClassUtil.getClassName(fields[i].getDeclaredType());
 
-            if (i > 0)
+            if (i > 0) {
                 cons.append(", ");
+            }
             cons.append(fieldType).append(" ").append(propertyName);
 
             if (_meta.getPCSuperclass() == null) {
-                if (i > 0)
+                if (i > 0) {
                     body.endl();
+                }
                 body.tab(2);
-                if (propertyName.equals(fields[i].getName()))
+                if (propertyName.equals(fields[i].getName())) {
                     body.append("this.");
+                }
                 body.append(fields[i].getName());
                 body.append(" = ").append(propertyName).append(";");
             } else {
                 // super (...);
-                if (i == 0)
+                if (i == 0) {
                     body.tab(2).append("super").openParen(true);
-                else
+                } else {
                     body.append(", ");
+                }
                 body.append(propertyName);
-                if (i == fields.length - 1)
+                if (i == fields.length - 1) {
                     body.closeParen().append(";");
+                }
             }
         }
         cons.closeParen();
@@ -295,19 +303,19 @@ public class CodeGenerator {
         for (FieldMetaData field : fields) {
             appendFieldCode(field, decs, code);
         }
-        return new String[]{ decs.toString(), code.toString() };
+        return new String[] {decs.toString(), code.toString()};
     }
 
     /**
      * Append the declaration and code for the given field to the given buffers.
      */
-    private void appendFieldCode(FieldMetaData fmd, CodeFormat decs,
-        CodeFormat code) {
+    private void appendFieldCode(FieldMetaData fmd, CodeFormat decs, CodeFormat code) {
         String fieldName = fmd.getName();
         String capFieldName = StringUtil.capitalize(fieldName);
         String propertyName = fieldName;
-        if (propertyName.startsWith("_"))
+        if (propertyName.startsWith("_")) {
             propertyName = propertyName.substring(1);
+        }
         String fieldType = ClassUtil.getClassName(fmd.getDeclaredType());
 
         String keyType = null;
@@ -317,43 +325,44 @@ public class CodeGenerator {
             if (fmd.getDeclaredTypeCode() == JavaTypes.COLLECTION) {
                 Class elmCls = fmd.getElement().getDeclaredType();
                 elementType = ClassUtil.getClassName(elmCls);
-                paramType = decs.getParametrizedType(
-                    new String[] {elementType});
+                paramType = decs.getParametrizedType(new String[] {elementType});
             } else if (fmd.getDeclaredTypeCode() == JavaTypes.MAP) {
                 Class keyCls = fmd.getKey().getDeclaredType();
                 Class elmCls = fmd.getElement().getDeclaredType();
                 keyType = ClassUtil.getClassName(keyCls);
                 elementType = ClassUtil.getClassName(elmCls);
-                paramType = decs.getParametrizedType(
-                    new String[] {keyType, elementType});
+                paramType = decs.getParametrizedType(new String[] {keyType, elementType});
             }
         }
 
         String fieldValue = getInitialValue(fmd);
         if (fieldValue == null) {
-            if ("Set".equals(fieldType))
+            if ("Set".equals(fieldType)) {
                 fieldValue = "new HashSet" + paramType + decs.getParens();
-            else if ("TreeSet".equals(fieldType))
+            } else if ("TreeSet".equals(fieldType)) {
                 fieldValue = "new TreeSet" + paramType + decs.getParens();
-            else if ("Collection".equals(fieldType))
+            } else if ("Collection".equals(fieldType)) {
                 fieldValue = "new ArrayList" + paramType + decs.getParens();
-            else if ("Map".equals(fieldType))
+            } else if ("Map".equals(fieldType)) {
                 fieldValue = "new HashMap" + paramType + decs.getParens();
-            else if ("TreeMap".equals(fieldType))
+            } else if ("TreeMap".equals(fieldType)) {
                 fieldValue = "new TreeMap" + paramType + decs.getParens();
-            else if (fmd.getDeclaredTypeCode() == JavaTypes.COLLECTION ||
-                fmd.getDeclaredTypeCode() == JavaTypes.MAP)
+            } else if (fmd.getDeclaredTypeCode() == JavaTypes.COLLECTION
+                    || fmd.getDeclaredTypeCode() == JavaTypes.MAP) {
                 fieldValue = "new " + fieldType + paramType + decs.getParens();
-            else
+            } else {
                 fieldValue = "";
+            }
         }
-        if (fieldValue.length() > 0)
+        if (fieldValue.length() > 0) {
             fieldValue = " = " + fieldValue;
+        }
 
         boolean fieldAccess = !usePropertyBasedAccess();
         String custom = getDeclaration(fmd);
-        if (decs.length() > 0)
+        if (decs.length() > 0) {
             decs.endl();
+        }
         ParameterTemplate templ;
         if (custom != null) {
             templ = new ParameterTemplate();
@@ -367,18 +376,26 @@ public class CodeGenerator {
             templ.setParameter("fieldValue", fieldValue);
             decs.append(templ.toString());
         } else {
-            if (fieldAccess)
+            if (fieldAccess) {
                 writeAnnotations(decs, getFieldAnnotations(fmd), 1);
-            decs.tab().append("private ").append(fieldType).
-                append(paramType).append(" ").append(fieldName).
-                append(fieldValue).append(";");
-            if (fieldAccess)
+            }
+            decs.tab()
+                    .append("private ")
+                    .append(fieldType)
+                    .append(paramType)
+                    .append(" ")
+                    .append(fieldName)
+                    .append(fieldValue)
+                    .append(";");
+            if (fieldAccess) {
                 decs.endl();
+            }
         }
 
         custom = getFieldCode(fmd);
-        if (code.length() > 0)
+        if (code.length() > 0) {
             code.afterSection();
+        }
         if (custom != null) {
             templ = new ParameterTemplate();
             templ.append(custom);
@@ -392,40 +409,50 @@ public class CodeGenerator {
             code.append(templ.toString());
         } else {
             // getter
-            if (!fieldAccess)
+            if (!fieldAccess) {
                 writeAnnotations(code, getFieldAnnotations(fmd), 1);
-            code.tab().append("public ").append(fieldType).append(paramType).
-                 append(" ");
-            if ("boolean".equalsIgnoreCase(fieldType))
+            }
+            code.tab().append("public ").append(fieldType).append(paramType).append(" ");
+            if ("boolean".equalsIgnoreCase(fieldType)) {
                 code.append("is");
-            else
+            } else {
                 code.append("get");
-            if (fieldName.length() > 1 && Character.isLowerCase(fieldName.charAt(0))
-                && Character.isUpperCase(fieldName.charAt(1))) {
+            }
+            if (fieldName.length() > 1
+                    && Character.isLowerCase(fieldName.charAt(0))
+                    && Character.isUpperCase(fieldName.charAt(1))) {
                 code.append(fieldName).parens();
             } else {
                 code.append(capFieldName).parens();
             }
             code.openBrace(2).endl();
-            code.tab(2).append("return ").append(fieldName).
-                append(";").endl();
+            code.tab(2).append("return ").append(fieldName).append(";").endl();
             code.closeBrace(2).afterSection();
 
             // setter
-            if (fieldName.length() > 1 && Character.isLowerCase(fieldName.charAt(0))
-                && Character.isUpperCase(fieldName.charAt(1))) {
+            if (fieldName.length() > 1
+                    && Character.isLowerCase(fieldName.charAt(0))
+                    && Character.isUpperCase(fieldName.charAt(1))) {
                 code.tab().append("public void set").append(fieldName);
             } else {
                 code.tab().append("public void set").append(capFieldName);
             }
-            code.openParen(true).append(fieldType).append(paramType).
-                append(" ").append(propertyName).closeParen();
+            code.openParen(true)
+                    .append(fieldType)
+                    .append(paramType)
+                    .append(" ")
+                    .append(propertyName)
+                    .closeParen();
             code.openBrace(2).endl();
             code.tab(2);
-            if (propertyName.equals(fieldName))
+            if (propertyName.equals(fieldName)) {
                 code.append("this.");
-            code.append(fieldName).append(" = ").append(propertyName).
-                append(";").endl();
+            }
+            code.append(fieldName)
+                    .append(" = ")
+                    .append(propertyName)
+                    .append(";")
+                    .endl();
             code.closeBrace(2);
         }
     }
@@ -433,37 +460,53 @@ public class CodeGenerator {
     /**
      * Return a code template for a generated Java class.
      */
-    private String getClassCode(String packageDec, String imports,
-        String className, String extendsName, String constructor,
-        String fieldDecs, String fieldCode) {
+    private String getClassCode(
+            String packageDec,
+            String imports,
+            String className,
+            String extendsName,
+            String constructor,
+            String fieldDecs,
+            String fieldCode) {
         CodeFormat code = newCodeFormat();
-        if (packageDec.length() > 0)
+        if (packageDec.length() > 0) {
             code.append(packageDec).afterSection();
-        if (imports.length() > 0)
+        }
+        if (imports.length() > 0) {
             code.append(imports).afterSection();
+        }
 
-        code.append("/**").endl().
-            append(" * Auto-generated by:").endl().
-            append(" * ").append(getClass().getName()).endl().
-            append(" */").endl();
+        code.append("/**")
+                .endl()
+                .append(" * Auto-generated by:")
+                .endl()
+                .append(" * ")
+                .append(getClass().getName())
+                .endl()
+                .append(" */")
+                .endl();
 
         writeAnnotations(code, getClassAnnotations(), 0);
         code.append("public class ").append(className);
-        if (extendsName.length() > 0)
+        if (extendsName.length() > 0) {
             code.extendsDec(1).append(" ").append(extendsName);
+        }
         openClassBrace(code);
 
-        if (fieldDecs.length() > 0)
+        if (fieldDecs.length() > 0) {
             code.append(fieldDecs).afterSection();
+        }
 
         // default constructor
         code.tab().append("public ").append(className).parens();
         code.openBrace(2).endl().closeBrace(2);
 
-        if (constructor.length() > 0)
+        if (constructor.length() > 0) {
             code.afterSection().append(constructor);
-        if (fieldCode.length() > 0)
+        }
+        if (fieldCode.length() > 0) {
             code.afterSection().append(fieldCode);
+        }
         code.endl();
 
         closeClassBrace(code);
@@ -474,13 +517,14 @@ public class CodeGenerator {
     /**
      * Appends the given list of annotations to code buffer.
      */
-    private void writeAnnotations (CodeFormat code, List ann,
-        int tabLevel) {
-        if (ann == null || ann.size() == 0)
+    private void writeAnnotations(CodeFormat code, List ann, int tabLevel) {
+        if (ann == null || ann.isEmpty()) {
             return;
+        }
         for (Object o : ann) {
-            if (tabLevel > 0)
+            if (tabLevel > 0) {
                 code.tab(tabLevel);
+            }
             String s = (String) o;
             code.append(s).endl();
         }
@@ -517,8 +561,9 @@ public class CodeGenerator {
      * Return a copy of the internal code format.
      */
     protected CodeFormat newCodeFormat() {
-        if (_format == null)
+        if (_format == null) {
             return new CodeFormat();
+        }
         return (CodeFormat) _format.clone();
     }
 
@@ -591,16 +636,15 @@ public class CodeGenerator {
      * "= &lt;value&gt;", or empty string if none.</li>
      * </ul>
      */
-    protected String getFieldCode (FieldMetaData field)
-	{
-		return null;
-	}
+    protected String getFieldCode(FieldMetaData field) {
+        return null;
+    }
 
     /**
      * Whether to use property-based access on generated code.
      * Defaults to false (field-based).
      */
-    protected boolean usePropertyBasedAccess () {
+    protected boolean usePropertyBasedAccess() {
         return false;
     }
 
@@ -627,5 +671,4 @@ public class CodeGenerator {
     protected boolean useGenericCollections() {
         return false;
     }
-
 }

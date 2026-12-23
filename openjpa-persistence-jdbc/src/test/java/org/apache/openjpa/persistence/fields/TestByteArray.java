@@ -34,14 +34,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* This tests a particular kind of byte [] that is not a BLOB for DB2.  Don't need to
-* do anything except return if we are using a different DB.
-*/
+ * This tests a particular kind of byte [] that is not a BLOB for DB2.  Don't need to
+ * do anything except return if we are using a different DB.
+ */
 class TestByteArray extends SingleEMTestCase {
-    boolean runTest=false;
+    boolean runTest = false;
 
     @BeforeEach
-    public void setUp()  {
+    public void setUp() {
         super.setUp();
         OpenJPAEntityManagerFactorySPI ojpaEmf = (OpenJPAEntityManagerFactorySPI) emf;
         JDBCConfiguration conf = (JDBCConfiguration) ojpaEmf.getConfiguration();
@@ -54,7 +54,7 @@ class TestByteArray extends SingleEMTestCase {
     @SuppressWarnings("unchecked")
     @Test
     void byteArray() {
-        if (! runTest) {
+        if (!runTest) {
             // skip if not DB2 (from setup)
             return;
         }
@@ -62,18 +62,31 @@ class TestByteArray extends SingleEMTestCase {
         EntityManager em = emf.createEntityManager();
         EntityManager em2 = emf.createEntityManager();
 
-        byte[] ba =
-            new byte[] { (byte) 0xa0, (byte) 0x1b, (byte) 0x01, (byte) 0x1f,
-                (byte) 0x38, (byte) 0xcf, (byte) 0x67, (byte) 0x35,
-                (byte) 0x55, (byte) 0x43, (byte) 0xd9, (byte) 0xf6,
-                (byte) 0x71, (byte) 0x5e, (byte) 0x00, (byte) 0x00 };
+        byte[] ba = new byte[] {
+            (byte) 0xa0,
+            (byte) 0x1b,
+            (byte) 0x01,
+            (byte) 0x1f,
+            (byte) 0x38,
+            (byte) 0xcf,
+            (byte) 0x67,
+            (byte) 0x35,
+            (byte) 0x55,
+            (byte) 0x43,
+            (byte) 0xd9,
+            (byte) 0xf6,
+            (byte) 0x71,
+            (byte) 0x5e,
+            (byte) 0x00,
+            (byte) 0x00
+        };
         ByteArrayHolder holder = new ByteArrayHolder();
         holder.setTkiid(ba);
         try {
             em.getTransaction().begin();
             em.persist(holder);
             em.getTransaction().commit();
-        } catch(Throwable t) {
+        } catch (Throwable t) {
             t.printStackTrace();
             fail("Error: Task insert failed");
         }
@@ -83,13 +96,13 @@ class TestByteArray extends SingleEMTestCase {
         List<ByteArrayHolder> elist = q.getResultList();
         for (ByteArrayHolder e : elist) {
             String baFromH = new String(e.getTkiid());
-            assertEquals(new String (ba), baFromH);
+            assertEquals(new String(ba), baFromH);
         }
 
         // verify that it's still in the original EntityManager
         holder = em.find(ByteArrayHolder.class, holder.getTaskId());
         String baFromH = new String(holder.getTkiid());
-        assertEquals(new String (ba), baFromH);
+        assertEquals(new String(ba), baFromH);
         closeEM(em);
         closeEM(em2);
     }

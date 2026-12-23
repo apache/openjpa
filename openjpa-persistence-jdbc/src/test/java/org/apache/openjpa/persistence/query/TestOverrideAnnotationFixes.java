@@ -20,8 +20,6 @@ package org.apache.openjpa.persistence.query;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
@@ -39,10 +37,13 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(ShortFieldEntity.class,
-              EagerParentEntity.class, EagerChildEntity.class,
-              ReadOnlyJoinDept.class, ReadOnlyJoinEmployee.class,
-              DROP_TABLES);
+        setUp(
+                ShortFieldEntity.class,
+                EagerParentEntity.class,
+                EagerChildEntity.class,
+                ReadOnlyJoinDept.class,
+                ReadOnlyJoinEmployee.class,
+                DROP_TABLES);
     }
 
     /**
@@ -59,15 +60,18 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            Object result = em.createQuery(
-                "SELECT (s.basicShort + 1) FROM ShortFieldEntity s WHERE s.id = 1")
-                .getSingleResult();
-            assertInstanceOf(Integer.class, result, "Expected Integer but got " + result.getClass().getName());
+            Object result = em.createQuery("SELECT (s.basicShort + 1) FROM ShortFieldEntity s WHERE s.id = 1")
+                    .getSingleResult();
+            assertInstanceOf(
+                    Integer.class,
+                    result,
+                    "Expected Integer but got " + result.getClass().getName());
             assertEquals(11, ((Integer) result).intValue());
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -86,15 +90,18 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            Object result = em.createQuery(
-                "SELECT (s.basicBigShort - 1) FROM ShortFieldEntity s WHERE s.id = 2")
-                .getSingleResult();
-            assertInstanceOf(Integer.class, result, "Expected Integer but got " + result.getClass().getName());
+            Object result = em.createQuery("SELECT (s.basicBigShort - 1) FROM ShortFieldEntity s WHERE s.id = 2")
+                    .getSingleResult();
+            assertInstanceOf(
+                    Integer.class,
+                    result,
+                    "Expected Integer but got " + result.getClass().getName());
             assertEquals(29, ((Integer) result).intValue());
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -112,15 +119,18 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            Object result = em.createQuery(
-                "SELECT (s.basicShort * 2) FROM ShortFieldEntity s WHERE s.id = 3")
-                .getSingleResult();
-            assertInstanceOf(Integer.class, result, "Expected Integer but got " + result.getClass().getName());
+            Object result = em.createQuery("SELECT (s.basicShort * 2) FROM ShortFieldEntity s WHERE s.id = 3")
+                    .getSingleResult();
+            assertInstanceOf(
+                    Integer.class,
+                    result,
+                    "Expected Integer but got " + result.getClass().getName());
             assertEquals(14, ((Integer) result).intValue());
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -139,15 +149,18 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            Object result = em.createQuery(
-                "SELECT (p.id + 1) FROM EagerParentEntity p WHERE p.id = 999")
-                .getSingleResult();
-            assertInstanceOf(Long.class, result, "Expected Long but got " + result.getClass().getName());
+            Object result = em.createQuery("SELECT (p.id + 1) FROM EagerParentEntity p WHERE p.id = 999")
+                    .getSingleResult();
+            assertInstanceOf(
+                    Long.class,
+                    result,
+                    "Expected Long but got " + result.getClass().getName());
             assertEquals(1000L, ((Long) result).longValue());
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -176,8 +189,7 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             emf.getCache().evictAll();
 
             em.getTransaction().begin();
-            Query q = em.createQuery(
-                "SELECT p FROM EagerParentEntity p WHERE p.id = :id");
+            Query q = em.createQuery("SELECT p FROM EagerParentEntity p WHERE p.id = :id");
             q.setParameter("id", 1L);
             EagerParentEntity loaded = (EagerParentEntity) q.getSingleResult();
 
@@ -187,8 +199,9 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             assertEquals(2, loaded.getChildren().size(), "Should have 2 children");
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -234,11 +247,11 @@ class TestOverrideAnnotationFixes extends SingleEMFTestCase {
             assertNotNull(loaded, "Employee should be persisted");
             assertEquals("Smith", loaded.getLastName());
             // Department FK was not insertable, so it should be null
-            assertNull(loaded.getDepartment(),
-                "Department should be null (FK not insertable)");
+            assertNull(loaded.getDepartment(), "Department should be null (FK not insertable)");
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

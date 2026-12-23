@@ -48,59 +48,59 @@ public interface QueryStatistics<T> extends Serializable {
      */
     Set<T> keys();
 
-	/**
-	 * Record that the given query has been executed.
-	 */
-	void recordExecution(T query);
+    /**
+     * Record that the given query has been executed.
+     */
+    void recordExecution(T query);
 
     /**
      * Record that the given query has been evicted.
      */
     void recordEviction(T query);
 
-	/**
-	 * Gets number of total query execution since last reset.
-	 */
-	long getExecutionCount();
+    /**
+     * Gets number of total query execution since last reset.
+     */
+    long getExecutionCount();
 
-	/**
-	 * Gets number of total query execution since start.
-	 */
-	long getTotalExecutionCount();
+    /**
+     * Gets number of total query execution since start.
+     */
+    long getTotalExecutionCount();
 
-	/**
-	 * Gets number of executions for the given query since last reset.
-	 */
-	long getExecutionCount(T query);
+    /**
+     * Gets number of executions for the given query since last reset.
+     */
+    long getExecutionCount(T query);
 
-	/**
-	 * Gets number of executions for the given query since start.
-	 */
-	long getTotalExecutionCount(T query);
+    /**
+     * Gets number of executions for the given query since start.
+     */
+    long getTotalExecutionCount(T query);
 
-	/**
+    /**
      * Gets number of total query execution that are cached since last reset.
-	 */
-	long getHitCount();
+     */
+    long getHitCount();
 
-	/**
-	 * Gets number of total query execution that are cached since start.
-	 */
-	long getTotalHitCount();
+    /**
+     * Gets number of total query execution that are cached since start.
+     */
+    long getTotalHitCount();
 
-	/**
-	 * Gets number of executions for the given query that are cached since
-	 * last reset.
-	 */
-	long getHitCount(T query);
+    /**
+     * Gets number of executions for the given query that are cached since
+     * last reset.
+     */
+    long getHitCount(T query);
 
-	/**
-	 * Gets number of executions for the given query that are cached since
-	 * start.
-	 */
-	long getTotalHitCount(T query);
+    /**
+     * Gets number of executions for the given query that are cached since
+     * start.
+     */
+    long getTotalHitCount(T query);
 
-	 /**
+    /**
      * Gets number of total query evictions since last reset.
      */
     long getEvictionCount();
@@ -110,175 +110,176 @@ public interface QueryStatistics<T> extends Serializable {
      */
     long getTotalEvictionCount();
 
-	/**
-	 * Gets the time of last reset.
-	 */
-	Date since();
+    /**
+     * Gets the time of last reset.
+     */
+    Date since();
 
-	/**
-	 * Gets the time of start.
-	 */
-	Date start();
+    /**
+     * Gets the time of start.
+     */
+    Date start();
 
-	/**
-	 * Clears all  statistics accumulated since last reset.
-	 */
-	void reset();
+    /**
+     * Clears all  statistics accumulated since last reset.
+     */
+    void reset();
 
-	/**
-	 * Clears all statistics accumulated since start.
-	 */
-	void clear();
+    /**
+     * Clears all statistics accumulated since start.
+     */
+    void clear();
 
-	/**
-	 * Dumps on the given output stream.
-	 */
-	void dump(PrintStream out);
+    /**
+     * Dumps on the given output stream.
+     */
+    void dump(PrintStream out);
 
-	/**
-	 * A default implementation.
-	 *
-	 * Maintains statistics for only a fixed number of queries.
-	 * Statistical counts are approximate and not exact (to keep thread synchorization overhead low).
-	 *
-	 */
-	public static class Default<T> implements QueryStatistics<T> {
-	    
+    /**
+     * A default implementation.
+     *
+     * Maintains statistics for only a fixed number of queries.
+     * Statistical counts are approximate and not exact (to keep thread synchorization overhead low).
+     *
+     */
+    class Default<T> implements QueryStatistics<T> {
+
         private static final long serialVersionUID = 1L;
         private static final int FIXED_SIZE = 1000;
-	    private static final float LOAD_FACTOR = 0.75f;
-	    private static final int CONCURRENCY = 16;
+        private static final float LOAD_FACTOR = 0.75f;
+        private static final int CONCURRENCY = 16;
 
-		private static final int ARRAY_SIZE = 3;
-        private static final int READ  = 0;
-        private static final int HIT   = 1;
+        private static final int ARRAY_SIZE = 3;
+        private static final int READ = 0;
+        private static final int HIT = 1;
         private static final int EVICT = 2;
 
-		private long[] astat = new long[ARRAY_SIZE];
-		private long[] stat  = new long[ARRAY_SIZE];
-		private Map<T, long[]> stats;
-		private Map<T, long[]> astats;
-		private Date start = new Date();
-		private Date since = start;
+        private long[] astat = new long[ARRAY_SIZE];
+        private long[] stat = new long[ARRAY_SIZE];
+        private Map<T, long[]> stats;
+        private Map<T, long[]> astats;
+        private Date start = new Date();
+        private Date since = start;
 
-		public Default() {
+        public Default() {
             initializeMaps();
         }
 
         private void initializeMaps() {
-            ConcurrentReferenceHashMap statsMap =
-                new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
+            ConcurrentReferenceHashMap statsMap = new ConcurrentReferenceHashMap(
+                    ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
             statsMap.setMaxSize(FIXED_SIZE);
             stats = statsMap;
 
-            ConcurrentReferenceHashMap aStatsMap =
-                new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
+            ConcurrentReferenceHashMap aStatsMap = new ConcurrentReferenceHashMap(
+                    ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
             aStatsMap.setMaxSize(FIXED_SIZE);
             astats = aStatsMap;
         }
 
-		@Override
+        @Override
         public Set<T> keys() {
-		    return stats.keySet();
-		}
+            return stats.keySet();
+        }
 
-		@Override
+        @Override
         public long getExecutionCount() {
-			return stat[READ];
-		}
+            return stat[READ];
+        }
 
-		@Override
+        @Override
         public long getTotalExecutionCount() {
-			return astat[READ];
-		}
+            return astat[READ];
+        }
 
-		@Override
+        @Override
         public long getExecutionCount(T query) {
-			return getCount(stats, query, READ);
-		}
+            return getCount(stats, query, READ);
+        }
 
-		@Override
+        @Override
         public long getTotalExecutionCount(T query) {
-			return getCount(astats, query, READ);
-		}
+            return getCount(astats, query, READ);
+        }
 
-		@Override
+        @Override
         public long getHitCount() {
-			return stat[HIT];
-		}
+            return stat[HIT];
+        }
 
-		@Override
+        @Override
         public long getTotalHitCount() {
-			return astat[HIT];
-		}
+            return astat[HIT];
+        }
 
-		@Override
+        @Override
         public long getHitCount(T query) {
-			return getCount(stats, query, HIT);
-		}
+            return getCount(stats, query, HIT);
+        }
 
-		@Override
+        @Override
         public long getTotalHitCount(T query) {
-			return getCount(astats, query, HIT);
-		}
+            return getCount(astats, query, HIT);
+        }
 
-		private long getCount(Map<T, long[]> target, T query, int i) {
-			long[] row = target.get(query);
-			return (row == null) ? 0 : row[i];
-		}
+        private long getCount(Map<T, long[]> target, T query, int i) {
+            long[] row = target.get(query);
+            return (row == null) ? 0 : row[i];
+        }
 
-		@Override
+        @Override
         public Date since() {
-			return since;
-		}
+            return since;
+        }
 
-		@Override
+        @Override
         public Date start() {
-			return start;
-		}
+            return start;
+        }
 
-		@Override
+        @Override
         public synchronized void reset() {
-			stat = new long[ARRAY_SIZE];
-			stats.clear();
-			since = new Date();
-		}
+            stat = new long[ARRAY_SIZE];
+            stats.clear();
+            since = new Date();
+        }
 
-	    @Override
+        @Override
         public synchronized void clear() {
-	       astat = new long[ARRAY_SIZE];
-	       stat  = new long[ARRAY_SIZE];
-	       initializeMaps();
-	       start  = new Date();
-	       since  = start;
-	    }
+            astat = new long[ARRAY_SIZE];
+            stat = new long[ARRAY_SIZE];
+            initializeMaps();
+            start = new Date();
+            since = start;
+        }
 
+        private void addSample(T query, int index) {
+            stat[index]++;
+            astat[index]++;
+            addSample(stats, query, index);
+            addSample(astats, query, index);
+        }
 
-		private void addSample(T query, int index) {
-			stat[index]++;
-			astat[index]++;
-			addSample(stats, query, index);
-			addSample(astats, query, index);
-		}
+        private void addSample(Map<T, long[]> target, T query, int i) {
+            long[] row = target.get(query);
+            if (row == null) {
+                row = new long[ARRAY_SIZE];
+            }
+            row[i]++;
+            target.put(query, row);
+        }
 
-		private void addSample(Map<T, long[]> target, T query, int i) {
-			long[] row = target.get(query);
-			if (row == null) {
-				row = new long[ARRAY_SIZE];
-			}
-			row[i]++;
-			target.put(query, row);
-		}
-
-		@Override
+        @Override
         public void recordExecution(T query) {
-		    if (query == null)
-		        return;
-		    boolean cached = astats.containsKey(query);
-			addSample(query, READ);
-			if (cached)
-				addSample(query, HIT);
-		}
+            if (query == null) {
+                return;
+            }
+            boolean cached = astats.containsKey(query);
+            addSample(query, READ);
+            if (cached) {
+                addSample(query, HIT);
+            }
+        }
 
         @Override
         public void recordEviction(T query) {
@@ -288,42 +289,42 @@ public interface QueryStatistics<T> extends Serializable {
             addSample(query, EVICT);
         }
 
-		@Override
+        @Override
         public void dump(PrintStream out) {
             String header = "Query Statistics starting from " + start;
-			out.print(header);
-			if (since == start) {
-				out.println();
+            out.print(header);
+            if (since == start) {
+                out.println();
                 out.println("Total Query Execution: " + toString(astat));
-				out.println("\tTotal \t\tQuery");
-			} else {
-				out.println(" last reset on " + since);
-                out.println("Total Query Execution since start " +
-                        toString(astat)  + " since reset " + toString(stat));
+                out.println("\tTotal \t\tQuery");
+            } else {
+                out.println(" last reset on " + since);
+                out.println("Total Query Execution since start " + toString(astat) + " since reset " + toString(stat));
                 out.println("\tSince Start \tSince Reset \t\tQuery");
-			}
-			int i = 0;
-			for (T key : stats.keySet()) {
-				i++;
-				long[] arow = astats.get(key);
-				if (since == start) {
+            }
+            int i = 0;
+            for (T key : stats.keySet()) {
+                i++;
+                long[] arow = astats.get(key);
+                if (since == start) {
                     out.println(i + ". \t" + toString(arow) + " \t" + key);
-				} else {
-					long[] row  = stats.get(key);
-                    out.println(i + ". \t" + toString(arow) + " \t"  + toString(row) + " \t\t" + key);
-				}
-			}
-		}
+                } else {
+                    long[] row = stats.get(key);
+                    out.println(i + ". \t" + toString(arow) + " \t" + toString(row) + " \t\t" + key);
+                }
+            }
+        }
 
-		long pct(long per, long cent) {
-			if (cent <= 0)
-				return 0;
-			return (100*per)/cent;
-		}
+        long pct(long per, long cent) {
+            if (cent <= 0) {
+                return 0;
+            }
+            return (100 * per) / cent;
+        }
 
-		String toString(long[] row) {
+        String toString(long[] row) {
             return row[READ] + ":" + row[HIT] + "(" + pct(row[HIT], row[READ]) + "%)";
-		}
+        }
 
         @Override
         public long getEvictionCount() {
@@ -334,28 +335,26 @@ public interface QueryStatistics<T> extends Serializable {
         public long getTotalEvictionCount() {
             return astat[EVICT];
         }
-	}
+    }
 
-	/**
-	 * A do-nothing implementation.
-	 *
-	 * @author Pinaki Poddar
-	 *
-	 * @param <T>
-	 */
-	public static class None<T> implements QueryStatistics<T> {
-        
+    /**
+     * A do-nothing implementation.
+     *
+     * @author Pinaki Poddar
+     *
+     * @param <T>
+     */
+    class None<T> implements QueryStatistics<T> {
+
         private static final long serialVersionUID = 1L;
         private Date start = new Date();
         private Date since = start;
 
         @Override
-        public void clear() {
-        }
+        public void clear() {}
 
         @Override
-        public void dump(PrintStream out) {
-        }
+        public void dump(PrintStream out) {}
 
         @Override
         public long getExecutionCount() {
@@ -413,13 +412,12 @@ public interface QueryStatistics<T> extends Serializable {
         }
 
         @Override
-        public void recordExecution(T query) {
-        }
+        public void recordExecution(T query) {}
 
         @Override
         public void reset() {
-            start  = new Date();
-            since  = start;
+            start = new Date();
+            since = start;
         }
 
         @Override
@@ -433,8 +431,6 @@ public interface QueryStatistics<T> extends Serializable {
         }
 
         @Override
-        public void recordEviction(T query) {
-        }
-	}
+        public void recordEviction(T query) {}
+    }
 }
-

@@ -55,12 +55,10 @@ class TestDateQueries extends BaseKernelTest {
     private final Timestamp referenceTst = new Timestamp(10000000000L);
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         super.setUp(AllFieldTypesTest.class);
 
-        SimpleDateFormat sdf = new SimpleDateFormat("MMMMM dd, yyyy",
-            Locale.US);
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMMM dd, yyyy", Locale.US);
         _date = sdf.parse("April 26, 1978");
         _before = sdf.parse("April 25, 1978");
         _after = sdf.parse("April 27, 1978");
@@ -103,8 +101,7 @@ class TestDateQueries extends BaseKernelTest {
     void equals() {
         Collection vals = executeQuery("testDate = :date");
         assertEquals(1, vals.size());
-        assertEquals(_date, ((AllFieldTypesTest) vals.iterator().next()).
-            getTestDate());
+        assertEquals(_date, ((AllFieldTypesTest) vals.iterator().next()).getTestDate());
     }
 
     @Test
@@ -163,7 +160,6 @@ class TestDateQueries extends BaseKernelTest {
                 time = aft.getTestDateScale3().getTime();
                 assertEquals(referenceTst.getTime() + 123, time);
             }
-
         }
 
         if (maxDigitsFromDb >= 6) {
@@ -177,7 +173,7 @@ class TestDateQueries extends BaseKernelTest {
     private int getNonZeroDigits(long val) {
         String sval = Long.toString(val);
         int digits = 0;
-        for (; digits < sval.length() && sval.charAt(digits) != '0'; digits++);
+        for (; digits < sval.length() && sval.charAt(digits) != '0'; digits++) {}
 
         return digits;
     }
@@ -186,22 +182,19 @@ class TestDateQueries extends BaseKernelTest {
     void before() {
         Collection vals = executeQuery("testDate < :date");
         assertEquals(1, vals.size());
-        assertEquals(_before, ((AllFieldTypesTest) vals.iterator().next()).
-            getTestDate());
+        assertEquals(_before, ((AllFieldTypesTest) vals.iterator().next()).getTestDate());
     }
 
     @Test
     void after() {
         Collection vals = executeQuery("testDate > :date");
         assertEquals(1, vals.size());
-        assertEquals(_after, ((AllFieldTypesTest) vals.iterator().next()).
-            getTestDate());
+        assertEquals(_after, ((AllFieldTypesTest) vals.iterator().next()).getTestDate());
     }
 
     @Test
     void orderBy() {
-        String query =
-            "SELECT o FROM AllFieldTypesTest o ORDER BY o.testDate ASC";
+        String query = "SELECT o FROM AllFieldTypesTest o ORDER BY o.testDate ASC";
         OpenJPAQuery q = _pm.createQuery(query);
         List vals = q.getResultList();
         assertEquals(3, vals.size());

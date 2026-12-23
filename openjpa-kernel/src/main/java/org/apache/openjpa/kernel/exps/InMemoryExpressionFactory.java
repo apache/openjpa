@@ -46,11 +46,9 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class InMemoryExpressionFactory
-    implements ExpressionFactory {
+public class InMemoryExpressionFactory implements ExpressionFactory {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (InMemoryExpressionFactory.class);
+    private static final Localizer _loc = Localizer.forPackage(InMemoryExpressionFactory.class);
     private static final Value NULL = new Null();
     private static final Object UNIQUE = new Object();
 
@@ -61,16 +59,23 @@ public class InMemoryExpressionFactory
      * Tests whether the given candidate matches the given type and this
      * expression.
      */
-    public boolean matches(QueryExpressions exps, ClassMetaData type,
-        boolean subs, Object candidate, StoreContext ctx, Object[] params) {
+    public boolean matches(
+            QueryExpressions exps,
+            ClassMetaData type,
+            boolean subs,
+            Object candidate,
+            StoreContext ctx,
+            Object[] params) {
         // ignore candidates of the wrong type
-        if (candidate == null)
+        if (candidate == null) {
             return false;
-        if (!subs && candidate.getClass() != type.getDescribedType())
+        }
+        if (!subs && candidate.getClass() != type.getDescribedType()) {
             return false;
-        if (subs && !type.getDescribedType().isAssignableFrom
-            (candidate.getClass()))
+        }
+        if (subs && !type.getDescribedType().isAssignableFrom(candidate.getClass())) {
             return false;
+        }
 
         // evaluate the expression for all possible combinations of values
         // of the unbound variables; the candidate matches if any combination
@@ -84,12 +89,12 @@ public class InMemoryExpressionFactory
      * of embedded procedural loops over the extents of all variables in the
      * unbounds list.
      */
-    protected boolean matches(Exp exp, Object candidate, StoreContext ctx,
-        Object[] params, int i) {
+    protected boolean matches(Exp exp, Object candidate, StoreContext ctx, Object[] params, int i) {
         // base case: all variables have been aliased; evaluate for current
         // values
-        if (_unbounds == null || i == _unbounds.size())
+        if (_unbounds == null || i == _unbounds.size()) {
             return exp.evaluate(candidate, candidate, ctx, params);
+        }
 
         // grab the extent for this variable
         UnboundVariable var = _unbounds.get(i);
@@ -105,8 +110,9 @@ public class InMemoryExpressionFactory
             while (itr.hasNext()) {
                 // set the variable to each extent value and recurse
                 var.setValue(itr.next());
-                if (matches(exp, candidate, ctx, params, i + 1))
+                if (matches(exp, candidate, ctx, params, i + 1)) {
                     return true;
+                }
             }
 
             // no match
@@ -119,10 +125,10 @@ public class InMemoryExpressionFactory
     /**
      * Group the list of matches into a list of lists.
      */
-    public List group(QueryExpressions exps, List matches,
-        StoreContext ctx, Object[] params) {
-        if (matches == null || matches.isEmpty() || exps.grouping.length == 0)
+    public List group(QueryExpressions exps, List matches, StoreContext ctx, Object[] params) {
+        if (matches == null || matches.isEmpty() || exps.grouping.length == 0) {
             return matches;
+        }
 
         // to form groups we first order on the grouping criteria
         matches = order(exps, exps.grouping, false, matches, ctx, params);
@@ -141,24 +147,25 @@ public class InMemoryExpressionFactory
             pc = match;
             eq = true;
             for (int i = 0; i < exps.grouping.length; i++) {
-                curs[i] = ((Val) exps.grouping[i]).evaluate(pc, pc, ctx,
-                        params);
+                curs[i] = ((Val) exps.grouping[i]).evaluate(pc, pc, ctx, params);
                 eq = eq && Objects.equals(prevs[i], curs[i]);
             }
 
             // if this object's grouping values differ from the prev,
             // start a new group
             if (!eq) {
-                if (group != null)
+                if (group != null) {
                     grouped.add(group);
+                }
                 group = new ArrayList();
             }
             group.add(pc);
             System.arraycopy(curs, 0, prevs, 0, curs.length);
         }
         // add the last group formed
-        if (group != null)
+        if (group != null) {
             grouped.add(group);
+        }
 
         return grouped;
     }
@@ -166,12 +173,13 @@ public class InMemoryExpressionFactory
     /**
      * Return true if the given group matches the having expression.
      */
-    public boolean matches(QueryExpressions exps, Collection group,
-        StoreContext ctx, Object[] params) {
-        if (group == null || group.isEmpty())
+    public boolean matches(QueryExpressions exps, Collection group, StoreContext ctx, Object[] params) {
+        if (group == null || group.isEmpty()) {
             return false;
-        if (exps.having == null)
+        }
+        if (exps.having == null) {
             return true;
+        }
 
         // evaluate the expression for all possible combinations of values
         // of the unbound variables; the group matches if any combination
@@ -185,12 +193,12 @@ public class InMemoryExpressionFactory
      * of embedded procedural loops over the extents of all variables in the
      * unbounds list.
      */
-    private boolean matches(Exp exp, Collection group, StoreContext ctx,
-        Object[] params, int i) {
+    private boolean matches(Exp exp, Collection group, StoreContext ctx, Object[] params, int i) {
         // base case: all variables have been aliased; evaluate for current
         // values
-        if (_unbounds == null || i == _unbounds.size())
+        if (_unbounds == null || i == _unbounds.size()) {
             return exp.evaluate(group, ctx, params);
+        }
 
         // grab the extent for this variable
         UnboundVariable var = _unbounds.get(i);
@@ -207,8 +215,9 @@ public class InMemoryExpressionFactory
             while (itr.hasNext()) {
                 // set the variable to each extent value and recurse
                 var.setValue(itr.next());
-                if (matches(exp, group, ctx, params, i + 1))
+                if (matches(exp, group, ctx, params, i + 1)) {
                     return true;
+                }
             }
 
             // no match
@@ -221,42 +230,39 @@ public class InMemoryExpressionFactory
     /**
      * Create the projections for the given results.
      */
-    public List project(QueryExpressions exps, List matches,
-        StoreContext ctx, Object[] params) {
-        if (exps.projections.length == 0)
+    public List project(QueryExpressions exps, List matches, StoreContext ctx, Object[] params) {
+        if (exps.projections.length == 0) {
             return matches;
+        }
 
         // if an ungrouped aggregate, evaluate the whole matches list
         if (exps.grouping.length == 0 && exps.isAggregate()) {
             Object[] projection = project(matches, exps, true, ctx, params);
-            return Arrays.asList(new Object[]{ projection });
+            return Arrays.asList(new Object[] {projection});
         }
 
         // evaluate each candidate
         List projected = new ArrayList(matches.size());
-        for (Object match : matches)
-            projected.add(project(match, exps, exps.grouping.length > 0,
-                    ctx, params));
+        for (Object match : matches) {
+            projected.add(project(match, exps, exps.grouping.length > 0, ctx, params));
+        }
         return projected;
     }
 
     /**
      * Generate a projection on the given candidate.
      */
-    private Object[] project(Object candidate, QueryExpressions exps,
-        boolean agg, StoreContext ctx, Object[] params) {
-        Object[] projection = new Object[exps.projections.length
-            + exps.ordering.length];
+    private Object[] project(Object candidate, QueryExpressions exps, boolean agg, StoreContext ctx, Object[] params) {
+        Object[] projection = new Object[exps.projections.length + exps.ordering.length];
 
         // calcualte result values
         Object result = null;
         for (int i = 0; i < exps.projections.length; i++) {
-            if (agg)
-                result = ((Val) exps.projections[i]).evaluate((Collection)
-                    candidate, null, ctx, params);
-            else
-                result = ((Val) exps.projections[i]).evaluate(candidate,
-                    candidate, ctx, params);
+            if (agg) {
+                result = ((Val) exps.projections[i]).evaluate((Collection) candidate, null, ctx, params);
+            } else {
+                result = ((Val) exps.projections[i]).evaluate(candidate, candidate, ctx, params);
+            }
             projection[i] = result;
         }
 
@@ -274,12 +280,11 @@ public class InMemoryExpressionFactory
 
             // not selected as result; calculate value
             if (!repeat) {
-                if (agg)
-                    result = ((Val) exps.ordering[i]).evaluate((Collection)
-                        candidate, null, ctx, params);
-                else
-                    result = ((Val) exps.ordering[i]).evaluate(candidate,
-                        candidate, ctx, params);
+                if (agg) {
+                    result = ((Val) exps.ordering[i]).evaluate((Collection) candidate, null, ctx, params);
+                } else {
+                    result = ((Val) exps.ordering[i]).evaluate(candidate, candidate, ctx, params);
+                }
             }
 
             projection[i + exps.projections.length] = result;
@@ -290,8 +295,7 @@ public class InMemoryExpressionFactory
     /**
      * Order the given list of matches on the given value.
      */
-    public List order(QueryExpressions exps, List matches,
-        StoreContext ctx, Object[] params) {
+    public List order(QueryExpressions exps, List matches, StoreContext ctx, Object[] params) {
         return order(exps, exps.ordering, true, matches, ctx, params);
     }
 
@@ -300,11 +304,16 @@ public class InMemoryExpressionFactory
      *
      * @param projected whether projections have been applied to the matches yet
      */
-    private List order(QueryExpressions exps, Value[] orderValues,
-        boolean projected, List matches, StoreContext ctx, Object[] params) {
-        if (matches == null || matches.isEmpty()
-            || orderValues == null || orderValues.length == 0)
+    private List order(
+            QueryExpressions exps,
+            Value[] orderValues,
+            boolean projected,
+            List matches,
+            StoreContext ctx,
+            Object[] params) {
+        if (matches == null || matches.isEmpty() || orderValues == null || orderValues.length == 0) {
             return matches;
+        }
 
         int results = (projected) ? exps.projections.length : 0;
         boolean[] asc = (projected) ? exps.ascending : null;
@@ -314,11 +323,10 @@ public class InMemoryExpressionFactory
             // if this is a projection, then in project() we must have selected
             // the ordering value already after the projection values
             idx = (results > 0) ? results + i : -1;
-            int nullPrec = (nulls == null || i >= nulls.length)
-                ? QueryExpressions.NULLS_DEFAULT : nulls[i];
-            Collections.sort(matches,
-                new OrderValueComparator((Val) orderValues[i],
-                    asc == null || asc[i], nullPrec, idx, ctx, params));
+            int nullPrec = (nulls == null || i >= nulls.length) ? QueryExpressions.NULLS_DEFAULT : nulls[i];
+            Collections.sort(
+                    matches,
+                    new OrderValueComparator((Val) orderValues[i], asc == null || asc[i], nullPrec, idx, ctx, params));
         }
         return matches;
     }
@@ -326,31 +334,32 @@ public class InMemoryExpressionFactory
     /**
      * Filter the given list of matches, removing duplicate entries.
      */
-    public List distinct(QueryExpressions exps, boolean fromExtent,
-        List matches) {
-        if (matches == null || matches.isEmpty())
+    public List distinct(QueryExpressions exps, boolean fromExtent, List matches) {
+        if (matches == null || matches.isEmpty()) {
             return matches;
+        }
 
         // no need to do distinct if not instructed to, or if these are
         // candidate objects from an extent
         int len = exps.projections.length;
-        if ((exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0
-            || (fromExtent && len == 0))
+        if ((exps.distinct & QueryExpressions.DISTINCT_TRUE) == 0 || (fromExtent && len == 0)) {
             return matches;
+        }
 
         Set seen = new HashSet(matches.size());
         List distinct = null;
         Object cur;
         Object key;
-        for (ListIterator li = matches.listIterator(); li.hasNext();) {
+        for (ListIterator li = matches.listIterator(); li.hasNext(); ) {
             cur = li.next();
             key = (len > 0 && cur != null) ? new ArrayKey((Object[]) cur) : cur;
 
             if (seen.add(key)) {
                 // key hasn't been seen before; if we've created a distinct
                 // list, keep adding to it
-                if (distinct != null)
+                if (distinct != null) {
                     distinct.add(cur);
+                }
             } else if (distinct == null) {
                 // we need to copy the matches list because the distinct list
                 // will be different (we've come across a non-unique key); add
@@ -439,9 +448,9 @@ public class InMemoryExpressionFactory
 
     @Override
     public Expression and(Expression exp1, Expression exp2) {
-        if (exp1 instanceof BindVariableExpression)
-            return new BindVariableAndExpression((BindVariableExpression) exp1,
-                (Exp) exp2);
+        if (exp1 instanceof BindVariableExpression) {
+            return new BindVariableAndExpression((BindVariableExpression) exp1, (Exp) exp2);
+        }
         return new AndExpression((Exp) exp1, (Exp) exp2);
     }
 
@@ -476,31 +485,23 @@ public class InMemoryExpressionFactory
     }
 
     @Override
-    public Expression matches(Value v1, Value v2,
-        String single, String multi, String esc) {
-        return new MatchesExpression((Val) v1, (Val) v2, single, multi, esc,
-            true);
+    public Expression matches(Value v1, Value v2, String single, String multi, String esc) {
+        return new MatchesExpression((Val) v1, (Val) v2, single, multi, esc, true);
     }
 
     @Override
-    public Expression notMatches(Value v1, Value v2,
-        String single, String multi, String esc) {
-        return new MatchesExpression((Val) v1, (Val) v2, single, multi, esc,
-            false);
+    public Expression notMatches(Value v1, Value v2, String single, String multi, String esc) {
+        return new MatchesExpression((Val) v1, (Val) v2, single, multi, esc, false);
     }
 
     @Override
-    public Expression matches(Value v1, Value v2,
-        String single, String multi, Value esc) {
-        throw new UnsupportedException(_loc.get(
-            "escape-for-inmem-query-not-supported"));
+    public Expression matches(Value v1, Value v2, String single, String multi, Value esc) {
+        throw new UnsupportedException(_loc.get("escape-for-inmem-query-not-supported"));
     }
 
     @Override
-    public Expression notMatches(Value v1, Value v2,
-        String single, String multi, Value esc) {
-        throw new UnsupportedException(_loc.get(
-            "escape-for-inmem-query-not-supported"));
+    public Expression notMatches(Value v1, Value v2, String single, String multi, Value esc) {
+        throw new UnsupportedException(_loc.get("escape-for-inmem-query-not-supported"));
     }
 
     @Override
@@ -509,8 +510,7 @@ public class InMemoryExpressionFactory
     }
 
     @Override
-    public Subquery newSubquery(ClassMetaData candidate, boolean subs,
-        String alias) {
+    public Subquery newSubquery(ClassMetaData candidate, boolean subs, String alias) {
         return new SubQ(alias);
     }
 
@@ -550,7 +550,7 @@ public class InMemoryExpressionFactory
     }
 
     @Override
-    public  <T extends Date> Value getCurrentTime(Class<T> dateType) {
+    public <T extends Date> Value getCurrentTime(Class<T> dateType) {
         return new CurrentDate(dateType);
     }
 
@@ -573,15 +573,15 @@ public class InMemoryExpressionFactory
     public Value getDateTimePart(DateTimeExtractPart part, Value value) {
         return new ExtractDateTimePart(part, (Val) value);
     }
-    
+
     @Override
     public Value newTypecastAsString(Value value) {
-    	return new TypecastAsString((Val) value);
+        return new TypecastAsString((Val) value);
     }
-    
+
     @Override
     public Value newTypecastAsNumber(Value value, Class<? extends Number> numberType) {
-    	return new TypecastAsNumber((Val) value, numberType);
+        return new TypecastAsNumber((Val) value, numberType);
     }
 
     @Override
@@ -595,8 +595,7 @@ public class InMemoryExpressionFactory
     }
 
     @Override
-    public Value newExtension(FilterListener listener, Value target,
-        Value arg) {
+    public Value newExtension(FilterListener listener, Value target, Value arg) {
         return new Extension(listener, (Val) target, (Val) arg);
     }
 
@@ -618,8 +617,9 @@ public class InMemoryExpressionFactory
     @Override
     public Value newUnboundVariable(String name, Class type) {
         UnboundVariable var = new UnboundVariable(type);
-        if (_unbounds == null)
+        if (_unbounds == null) {
             _unbounds = new ArrayList<>(3);
+        }
         _unbounds.add(var);
         return var;
     }
@@ -631,12 +631,13 @@ public class InMemoryExpressionFactory
 
     @Override
     public Value cast(Value val, Class cls) {
-        if (val instanceof CandidatePath)
+        if (val instanceof CandidatePath) {
             ((CandidatePath) val).castTo(cls);
-        else if (val instanceof BoundVariable)
+        } else if (val instanceof BoundVariable) {
             ((BoundVariable) val).castTo(cls);
-        else
+        } else {
             val = new Cast((Val) val, cls);
+        }
         return val;
     }
 
@@ -669,10 +670,10 @@ public class InMemoryExpressionFactory
     public Value abs(Value val) {
         return new Abs((Val) val);
     }
-    
+
     @Override
     public Value ceiling(Value val) {
-    	return new Ceiling((Val) val);
+        return new Ceiling((Val) val);
     }
 
     @Override
@@ -734,20 +735,20 @@ public class InMemoryExpressionFactory
     public Value substring(Value val1, Value val2) {
         return new Substring((Val) val1, (Val) val2);
     }
-    
+
     @Override
     public Value left(Value str, Value length) {
-    	return new Left((Val) str, (Val) length);
+        return new Left((Val) str, (Val) length);
     }
-    
+
     @Override
     public Value right(Value str, Value length) {
-    	return new Right((Val) str, (Val) length);
+        return new Right((Val) str, (Val) length);
     }
-    
+
     @Override
     public Value replace(Value orig, Value pattern, Value replacement) {
-    	return new Replace((Val) orig, (Val) pattern, (Val) replacement);
+        return new Replace((Val) orig, (Val) pattern, (Val) replacement);
     }
 
     @Override
@@ -834,15 +835,15 @@ public class InMemoryExpressionFactory
     public Value getObjectId(Value val) {
         return new GetObjectId((Val) val);
     }
-    
+
     @Override
     public Value getNativeObjectId(Value val) {
-    	return new GetNativeObjectId((Val) val);
+        return new GetNativeObjectId((Val) val);
     }
-    
+
     @Override
     public Value version(Value val) {
-    	return new VersionVal((Val) val);
+        return new VersionVal((Val) val);
     }
 
     /**
@@ -867,17 +868,22 @@ public class InMemoryExpressionFactory
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
-            if (other == null)
+            }
+            if (other == null) {
                 return false;
+            }
 
             Object[] arr = ((ArrayKey) other)._arr;
-            if (_arr.length != arr.length)
+            if (_arr.length != arr.length) {
                 return false;
-            for (int i = 0; i < _arr.length; i++)
-                if (!Objects.equals(_arr[i], arr[i]))
+            }
+            for (int i = 0; i < _arr.length; i++) {
+                if (!Objects.equals(_arr[i], arr[i])) {
                     return false;
+                }
+            }
             return true;
         }
     }
@@ -888,8 +894,7 @@ public class InMemoryExpressionFactory
      * precedence is specified they are placed last if sorting in ascending
      * order, first if descending.
      */
-    private static class OrderValueComparator
-        implements Comparator {
+    private static class OrderValueComparator implements Comparator {
 
         private final StoreContext _ctx;
         private final Val _val;
@@ -898,8 +903,7 @@ public class InMemoryExpressionFactory
         private final int _idx;
         private final Object[] _params;
 
-        private OrderValueComparator(Val val, boolean asc, int nullPrec,
-            int idx, StoreContext ctx, Object[] params) {
+        private OrderValueComparator(Val val, boolean asc, int nullPrec, int idx, StoreContext ctx, Object[] params) {
             _ctx = ctx;
             _val = val;
             _asc = asc;
@@ -918,8 +922,9 @@ public class InMemoryExpressionFactory
                 o2 = _val.evaluate(o2, o2, _ctx, _params);
             }
 
-            if (o1 == null && o2 == null)
+            if (o1 == null && o2 == null) {
                 return 0;
+            }
             boolean nullsFirst;
             if (_nullPrec == QueryExpressions.NULLS_FIRST) {
                 nullsFirst = true;
@@ -928,10 +933,12 @@ public class InMemoryExpressionFactory
             } else {
                 nullsFirst = !_asc;
             }
-            if (o1 == null)
+            if (o1 == null) {
                 return (nullsFirst) ? -1 : 1;
-            if (o2 == null)
+            }
+            if (o2 == null) {
                 return (nullsFirst) ? 1 : -1;
+            }
 
             if (o1 instanceof Boolean && o2 instanceof Boolean) {
                 int i1 = (Boolean) o1 ? 1 : 0;
@@ -940,32 +947,33 @@ public class InMemoryExpressionFactory
             }
 
             try {
-                if (_asc)
+                if (_asc) {
                     return ((Comparable) o1).compareTo(o2);
+                }
                 return ((Comparable) o2).compareTo(o1);
             } catch (ClassCastException cce) {
-                Localizer loc = Localizer.forPackage
-                    (InMemoryExpressionFactory.class);
+                Localizer loc = Localizer.forPackage(InMemoryExpressionFactory.class);
                 throw new UserException(loc.get("not-comp", o1, o2));
-			}
-		}
-	}
+            }
+        }
+    }
 
     @Override
     public Value generalCaseExpression(Expression[] exp, Value val) {
         Exp[] exps = new Exp[exp.length];
-        for (int i = 0; i < exp.length; i++)
+        for (int i = 0; i < exp.length; i++) {
             exps[i] = (Exp) exp[i];
+        }
         return new GeneralCase(exps, (Val) val);
     }
 
     @Override
-    public Value simpleCaseExpression(Value caseOperand, Expression[] exp,
-        Value val) {
-            Exp[] exps = new Exp[exp.length];
-            for (int i = 0; i < exp.length; i++)
-                exps[i] = (Exp) exp[i];
-            return new SimpleCase((Val) caseOperand, exps, (Val) val);
+    public Value simpleCaseExpression(Value caseOperand, Expression[] exp, Value val) {
+        Exp[] exps = new Exp[exp.length];
+        for (int i = 0; i < exp.length; i++) {
+            exps[i] = (Exp) exp[i];
+        }
+        return new SimpleCase((Val) caseOperand, exps, (Val) val);
     }
 
     @Override
@@ -981,8 +989,9 @@ public class InMemoryExpressionFactory
     @Override
     public Value coalesceExpression(Value[] val) {
         Val[] vals = new Val[val.length];
-        for (int i = 0; i < val.length; i++)
+        for (int i = 0; i < val.length; i++) {
             vals[i] = (Val) val[i];
+        }
         return new Coalesce(vals);
     }
 

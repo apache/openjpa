@@ -48,8 +48,7 @@ import org.apache.openjpa.util.UserException;
  */
 public class ResultPacker {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ResultPacker.class);
+    private static final Localizer _loc = Localizer.forPackage(ResultPacker.class);
     private static final Set<Class<?>> _stdTypes = new HashSet<>();
 
     static {
@@ -97,7 +96,7 @@ public class ResultPacker {
      * Constructor for result class without a projection.
      */
     public ResultPacker(Class<?> candidate, String alias, Class<?> resultClass) {
-        this(candidate, null, new String[]{ alias }, resultClass);
+        this(candidate, null, new String[] {alias}, resultClass);
     }
 
     /**
@@ -116,9 +115,10 @@ public class ResultPacker {
      */
     private ResultPacker(Class<?> candidate, Class<?>[] types, String[] aliases, Class<?> resultClass) {
         _aliases = aliases;
-        if (candidate == resultClass || isInterface(resultClass, candidate)
-         ||(types != null && types.length == 1 && types[0] == resultClass)
-         || resultClass.isArray()) {
+        if (candidate == resultClass
+                || isInterface(resultClass, candidate)
+                || (types != null && types.length == 1 && types[0] == resultClass)
+                || resultClass.isArray()) {
             _resultClass = resultClass;
             _sets = null;
             _put = null;
@@ -150,19 +150,19 @@ public class ResultPacker {
                 for (int i = 0; i < _sets.length; i++) {
                     type = (types == null) ? candidate : types[i];
                     _sets[i] = findSet(aliases[i], type, fields, methods);
-                    if (_sets[i] == null && _put == null)
-                        throw new UserException(_loc.get("cant-set",
-                            resultClass, aliases[i],
-                            types == null ? null : Arrays.asList(types)));
+                    if (_sets[i] == null && _put == null) {
+                        throw new UserException(_loc.get(
+                                "cant-set", resultClass, aliases[i], types == null ? null : Arrays.asList(types)));
+                    }
                 }
             } else {
                 _sets = null;
                 _put = null;
             }
         } else {
-            if (resultClass != Map.class && resultClass != HashMap.class
-                && resultClass != Object[].class)
+            if (resultClass != Map.class && resultClass != HashMap.class && resultClass != Object[].class) {
                 assertConvertable(candidate, types, resultClass);
+            }
             _sets = null;
             _put = null;
             _constructor = null;
@@ -173,8 +173,9 @@ public class ResultPacker {
         if (actual != null) {
             Class<?>[] intfs = actual.getInterfaces();
             for (Class<?> c : intfs) {
-                if (c == intf)
+                if (c == intf) {
                     return true;
+                }
             }
         }
         return false;
@@ -183,48 +184,52 @@ public class ResultPacker {
     /**
      * Ensure that conversion is possible.
      */
-    private void assertConvertable(Class<?> candidate, Class<?>[] types,
-        Class<?> resultClass) {
+    private void assertConvertable(Class<?> candidate, Class<?>[] types, Class<?> resultClass) {
         Class<?> c = (types == null) ? candidate : types[0];
-        if ((types != null && types.length != 1) || (c != null
-            && c != Object.class && !Filters.canConvert(c, resultClass, true)))
-            throw new UserException(_loc.get("cant-convert-result",
-                c, resultClass));
+        if ((types != null && types.length != 1)
+                || (c != null && c != Object.class && !Filters.canConvert(c, resultClass, true))) {
+            throw new UserException(_loc.get("cant-convert-result", c, resultClass));
+        }
     }
 
     /**
      * Pack the given object into an instance of the query's result class.
      */
     public Object pack(Object result) {
-        if (result == null || _resultClass == result.getClass())
+        if (result == null || _resultClass == result.getClass()) {
             return result;
+        }
         // special cases for efficient basic types where we want to avoid
         // creating an array for call to general pack method below
-        if (_resultClass == Object.class)
+        if (_resultClass == Object.class) {
             return result;
-        if (_resultClass == Object[].class)
-            return new Object[]{ result };
+        }
+        if (_resultClass == Object[].class) {
+            return new Object[] {result};
+        }
         if (_resultClass == HashMap.class || _resultClass == Map.class) {
-            HashMap<String,Object> map = new HashMap<>(1, 1F);
+            HashMap<String, Object> map = new HashMap<>(1, 1F);
             map.put(_aliases[0], result);
             return map;
         }
 
         // primitive or simple type?
-        if (_constructor == null && _sets == null)
+        if (_constructor == null && _sets == null) {
             return Filters.convert(result, _resultClass);
+        }
 
         // this is some complex case, so worth it to create the array and
         // use the general pack method
-        return packUserType(new Object[]{ result });
+        return packUserType(new Object[] {result});
     }
 
     /**
      * Pack the given array into an instance of the query's result class.
      */
     public Object pack(Object[] result) {
-        if (result == null || result.length == 0)
+        if (result == null || result.length == 0) {
             return null;
+        }
 
         // special cases for object arrays and maps
         if (_resultClass == Object[].class) {
@@ -239,22 +244,26 @@ public class ResultPacker {
         if (_resultClass.isArray()) {
             Class<?> elementType = _resultClass.getComponentType();
             Object castResult = Array.newInstance(elementType, result.length);
-            for (int i = 0; i < result.length; i++)
+            for (int i = 0; i < result.length; i++) {
                 Array.set(castResult, i, elementType.cast(result[i]));
+            }
             return castResult;
         }
-        if (_resultClass == Object.class)
+        if (_resultClass == Object.class) {
             return result[0];
+        }
         if (_resultClass == HashMap.class || _resultClass == Map.class) {
-            Map<String,Object> map = new HashMap<>(result.length);
-            for (int i = 0; i < _aliases.length; i++)
+            Map<String, Object> map = new HashMap<>(result.length);
+            for (int i = 0; i < _aliases.length; i++) {
                 map.put(_aliases[i], result[i]);
+            }
             return map;
         }
 
         // primitive or simple type?
-        if (_sets == null && _constructor == null)
+        if (_sets == null && _constructor == null) {
             return Filters.convert(result[0], _resultClass);
+        }
 
         // must be a user-defined type
         return packUserType(result);
@@ -266,32 +275,29 @@ public class ResultPacker {
     private Object packUserType(Object[] result) {
         try {
             // use the constructor first, if we have one
-            if (_constructor != null)
+            if (_constructor != null) {
                 return _constructor.newInstance(result);
+            }
 
             Object user = J2DoPrivHelper.newInstance(_resultClass);
             for (int i = 0; i < _aliases.length; i++) {
                 if (_sets[i] instanceof Method) {
                     Method meth = (Method) _sets[i];
-                    meth.invoke(user, new Object[]{ Filters.convert
-                        (result[i], meth.getParameterTypes()[0]) });
+                    meth.invoke(user, new Object[] {Filters.convert(result[i], meth.getParameterTypes()[0])});
                 } else if (_sets[i] instanceof Field) {
                     Field field = (Field) _sets[i];
-                    field.set(user, Filters.convert(result[i],
-                        field.getType()));
+                    field.set(user, Filters.convert(result[i], field.getType()));
                 } else if (_put != null) {
-                    _put.invoke(user, new Object[]{ _aliases[i], result[i] });
+                    _put.invoke(user, new Object[] {_aliases[i], result[i]});
                 }
             }
             return user;
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (IllegalAccessException iae) {
-            throw new UserException(_loc.get("pack-instantiation-err",
-                _resultClass), iae);
+            throw new UserException(_loc.get("pack-instantiation-err", _resultClass), iae);
         } catch (InstantiationException ie) {
-            throw new UserException(_loc.get("pack-instantiation-err",
-                _resultClass), ie);
+            throw new UserException(_loc.get("pack-instantiation-err", _resultClass), ie);
         } catch (Exception e) {
             throw new UserException(_loc.get("pack-err", _resultClass), e);
         }
@@ -300,12 +306,13 @@ public class ResultPacker {
     /**
      * Return the set method for the given property.
      */
-    private static Member findSet(String alias, Class<?> type, Field[] fields,
-        Method[] methods) {
-        if (StringUtil.isEmpty(alias))
+    private static Member findSet(String alias, Class<?> type, Field[] fields, Method[] methods) {
+        if (StringUtil.isEmpty(alias)) {
             return null;
-        if (type == Object.class)
+        }
+        if (type == Object.class) {
             type = null;
+        }
 
         // check public fields first
         Field field = null;
@@ -313,19 +320,20 @@ public class ResultPacker {
             // if we find a field with the exact name, either return it
             // if it's the right type or give up if it's not
             if (item.getName().equals(alias)) {
-                if (type == null
-                        || Filters.canConvert(type, item.getType(), true))
+                if (type == null || Filters.canConvert(type, item.getType(), true)) {
                     return item;
+                }
                 break;
             }
 
             // otherwise if we find a field with the right name but the
             // wrong case, record it and if we don't find an exact match
             // for a field or setter we'll use it
-            if (field == null && item.getName().equalsIgnoreCase(alias)
-                    && (type == null
-                    || Filters.canConvert(type, item.getType(), true)))
+            if (field == null
+                    && item.getName().equalsIgnoreCase(alias)
+                    && (type == null || Filters.canConvert(type, item.getType(), true))) {
                 field = item;
+            }
         }
 
         // check setter methods
@@ -334,11 +342,13 @@ public class ResultPacker {
         boolean eqName = false;
         Class<?>[] params;
         for (Method value : methods) {
-            if (!value.getName().equalsIgnoreCase(setName))
+            if (!value.getName().equalsIgnoreCase(setName)) {
                 continue;
+            }
             params = value.getParameterTypes();
-            if (params.length != 1)
+            if (params.length != 1) {
                 continue;
+            }
 
             if (type != null && params[0] == Object.class) {
                 // we found a generic object setter; now see if the name
@@ -349,26 +359,28 @@ public class ResultPacker {
                 if (value.getName().equals(setName)) {
                     eqName = true;
                     method = value;
-                }
-                else if (method == null)
+                } else if (method == null) {
                     method = value;
-            }
-            else if (type == null || Filters.canConvert(type, params[0], true)) {
+                }
+            } else if (type == null || Filters.canConvert(type, params[0], true)) {
                 // we found a setter with the right type; now see if the name
                 // is an exact match.  if so, return the setter.  if not,
                 // record the setter only if we haven't found a generic one
                 // with an exact name match
-                if (value.getName().equals(setName))
+                if (value.getName().equals(setName)) {
                     return value;
-                if (method == null || !eqName)
+                }
+                if (method == null || !eqName) {
                     method = value;
+                }
             }
         }
 
         // if we have an exact method name match, return it; otherwise favor
         // an inexact field to an inexact method
-        if (eqName || field == null)
+        if (eqName || field == null) {
             return method;
+        }
         return field;
     }
 
@@ -378,15 +390,15 @@ public class ResultPacker {
     private static Method findPut(Method[] methods) {
         Class<?>[] params;
         for (Method method : methods) {
-            if (!method.getName().equals("put"))
+            if (!method.getName().equals("put")) {
                 continue;
+            }
 
             params = method.getParameterTypes();
-            if (params.length == 2
-                    && params[0] == Object.class
-                    && params[1] == Object.class)
+            if (params.length == 2 && params[0] == Object.class && params[1] == Object.class) {
                 return method;
+            }
         }
-		return null;
-	}
+        return null;
+    }
 }

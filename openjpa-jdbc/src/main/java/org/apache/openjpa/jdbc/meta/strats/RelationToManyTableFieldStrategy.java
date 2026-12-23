@@ -52,19 +52,14 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public abstract class RelationToManyTableFieldStrategy
-    extends StoreCollectionFieldStrategy {
+public abstract class RelationToManyTableFieldStrategy extends StoreCollectionFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationToManyTableFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationToManyTableFieldStrategy.class);
 
     @Override
     protected ClassMapping[] getIndependentElementMappings(boolean traverse) {
-        return (traverse)
-            ? field.getElementMapping().getIndependentTypeMappings()
-            : ClassMapping.EMPTY_MAPPINGS;
+        return (traverse) ? field.getElementMapping().getIndependentTypeMappings() : ClassMapping.EMPTY_MAPPINGS;
     }
 
     @Override
@@ -73,20 +68,19 @@ public abstract class RelationToManyTableFieldStrategy
     }
 
     @Override
-    protected void selectElement(Select sel, ClassMapping elem,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode,
-        Joins joins) {
-        sel.select(elem, field.getElementMapping().getSelectSubclasses(),
-            store, fetch, eagerMode, joins);
+    protected void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
+        sel.select(elem, field.getElementMapping().getSelectSubclasses(), store, fetch, eagerMode, joins);
     }
 
     @Override
-    protected Object loadElement(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    protected Object loadElement(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         ClassMapping elem = res.getBaseMapping();
-        if (elem == null)
+        if (elem == null) {
             elem = field.getElementMapping().getIndependentTypeMappings()[0];
+        }
         return res.load(elem, store, fetch, joins);
     }
 
@@ -98,19 +92,19 @@ public abstract class RelationToManyTableFieldStrategy
     @Override
     protected Joins joinElementRelation(Joins joins, ClassMapping elem) {
         ValueMapping vm = field.getElementMapping();
-        return joins.joinRelation(field.getName(), vm.getForeignKey(elem),
-            elem, vm.getSelectSubclasses(), false, false);
+        return joins.joinRelation(
+                field.getName(), vm.getForeignKey(elem), elem, vm.getSelectSubclasses(), false, false);
     }
 
     @Override
     public void map(boolean adapt) {
         field.getValueInfo().assertNoSchemaComponents(field, !adapt);
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
 
         ValueMapping elem = field.getElementMapping();
-        if (elem.getTypeCode() != JavaTypes.PC || elem.isEmbeddedPC())
+        if (elem.getTypeCode() != JavaTypes.PC || elem.isEmbeddedPC()) {
             throw new MetaDataException(_loc.get("not-elem-relation", field));
+        }
 
         // check for named inverse
         FieldMapping mapped = field.getMappedByMapping();
@@ -118,25 +112,23 @@ public abstract class RelationToManyTableFieldStrategy
         boolean criteria = vinfo.getUseClassCriteria();
 
         OpenJPAConfiguration conf = field.getRepository().getConfiguration();
-        boolean isNonDefaultMappingAllowed = field.getRepository().
-            getMetaDataFactory().getDefaults().isNonDefaultMappingAllowed(conf);
+        boolean isNonDefaultMappingAllowed =
+                field.getRepository().getMetaDataFactory().getDefaults().isNonDefaultMappingAllowed(conf);
         // Bi-directional oneToMany relation with join table strategy
         // ==> should not mapped in the owner's table
         if (mapped != null) {
             if (!field.isBiMTo1JT()) {
                 if (mapped.getElement().getTypeCode() != JavaTypes.PC) {
-                    throw new MetaDataException(_loc.get("not-inv-relation-coll",
-                            field, mapped));
+                    throw new MetaDataException(_loc.get("not-inv-relation-coll", field, mapped));
                 }
                 field.getMappingInfo().assertNoSchemaComponents(field, !adapt);
                 vinfo.assertNoSchemaComponents(elem, !adapt);
 
                 mapped.resolve(MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
-                if (!mapped.isMapped() || mapped.isSerialized())
-                    throw new MetaDataException(_loc.get("mapped-by-unmapped",
-                            field, mapped));
-                field.setJoinForeignKey(mapped.getElementMapping().
-                        getForeignKey(field.getDefiningMapping()));
+                if (!mapped.isMapped() || mapped.isSerialized()) {
+                    throw new MetaDataException(_loc.get("mapped-by-unmapped", field, mapped));
+                }
+                field.setJoinForeignKey(mapped.getElementMapping().getForeignKey(field.getDefiningMapping()));
                 elem.setForeignKey(mapped.getJoinForeignKey());
                 elem.setUseClassCriteria(criteria);
                 field.setOrderColumn(mapped.getOrderColumn());
@@ -145,15 +137,17 @@ public abstract class RelationToManyTableFieldStrategy
         }
 
         if (mapped == null || field.isBiMTo1JT()) {
-            if (field.isBiMTo1JT())
+            if (field.isBiMTo1JT()) {
                 field.setBi1MJoinTableInfo();
+            }
             field.mapJoin(adapt, true);
             if (elem.getTypeMapping().isMapped()) {
                 ForeignKey fk = vinfo.getTypeJoin(elem, "element", false, adapt);
                 elem.setForeignKey(fk);
                 elem.setColumnIO(vinfo.getColumnIO());
-            } else
+            } else {
                 RelationStrategies.mapRelationToUnmappedPC(elem, "element", adapt);
+            }
             elem.setUseClassCriteria(criteria);
             elem.mapConstraints("element", adapt);
 
@@ -166,21 +160,20 @@ public abstract class RelationToManyTableFieldStrategy
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (field.getMappedBy() == null || field.isBiMTo1JT())
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (field.getMappedBy() == null || field.isBiMTo1JT()) {
             insert(sm, rm, sm.fetchObject(field.getIndex()));
+        }
     }
 
-    private void insert(OpenJPAStateManager sm, RowManager rm, Object vals)
-        throws SQLException {
+    private void insert(OpenJPAStateManager sm, RowManager rm, Object vals) throws SQLException {
         Collection coll = toCollection(vals);
-        if (coll == null || coll.isEmpty())
+        if (coll == null || coll.isEmpty()) {
             return;
+        }
 
         Row row = rm.getSecondaryRow(field.getTable(), Row.ACTION_INSERT);
-        row.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(),
-            sm);
+        row.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(), sm);
 
         ValueMapping elem = field.getElementMapping();
         StoreContext ctx = sm.getContext();
@@ -191,32 +184,33 @@ public abstract class RelationToManyTableFieldStrategy
         for (Iterator itr = coll.iterator(); itr.hasNext(); idx++) {
             esm = RelationStrategies.getStateManager(itr.next(), ctx);
             elem.setForeignKey(row, esm);
-            if (setOrder)
+            if (setOrder) {
                 row.setInt(order, idx);
+            }
             rm.flushSecondaryRow(row);
         }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (field.getMappedBy() != null && !field.isBiMTo1JT())
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (field.getMappedBy() != null && !field.isBiMTo1JT()) {
             return;
+        }
 
         Object obj = sm.fetchObject(field.getIndex());
         ChangeTracker ct = null;
         if (obj instanceof Proxy) {
             Proxy proxy = (Proxy) obj;
-            if (Proxies.isOwner(proxy, sm, field.getIndex()))
+            if (Proxies.isOwner(proxy, sm, field.getIndex())) {
                 ct = proxy.getChangeTracker();
+            }
         }
 
         Column order = field.getOrderColumn();
 
         // if no fine-grained change tracking or if an item was removed
         // from an ordered collection, delete and reinsert
-        if (ct == null || !ct.isTracking() ||
-            (order != null && !ct.getRemoved().isEmpty())) {
+        if (ct == null || !ct.isTracking() || (order != null && !ct.getRemoved().isEmpty())) {
             delete(sm, store, rm);
             insert(sm, rm, obj);
             return;
@@ -229,8 +223,7 @@ public abstract class RelationToManyTableFieldStrategy
         // delete the removes
         Collection rem = ct.getRemoved();
         if (!rem.isEmpty()) {
-            Row delRow = rm.getSecondaryRow(field.getTable(),
-                Row.ACTION_DELETE);
+            Row delRow = rm.getSecondaryRow(field.getTable(), Row.ACTION_DELETE);
             delRow.whereForeignKey(field.getJoinForeignKey(), sm);
 
             for (Object o : rem) {
@@ -243,29 +236,27 @@ public abstract class RelationToManyTableFieldStrategy
         // insert the adds
         Collection add = ct.getAdded();
         if (!add.isEmpty()) {
-            Row addRow = rm.getSecondaryRow(field.getTable(),
-                Row.ACTION_INSERT);
-            addRow.setForeignKey(field.getJoinForeignKey(),
-                field.getJoinColumnIO(), sm);
+            Row addRow = rm.getSecondaryRow(field.getTable(), Row.ACTION_INSERT);
+            addRow.setForeignKey(field.getJoinForeignKey(), field.getJoinColumnIO(), sm);
 
             int seq = ct.getNextSequence();
-            boolean setOrder = field.getOrderColumnIO().isInsertable(order,
-                false);
+            boolean setOrder = field.getOrderColumnIO().isInsertable(order, false);
             for (Iterator itr = add.iterator(); itr.hasNext(); seq++) {
                 esm = RelationStrategies.getStateManager(itr.next(), ctx);
                 elem.setForeignKey(addRow, esm);
-                if (setOrder)
+                if (setOrder) {
                     addRow.setInt(order, seq);
+                }
                 rm.flushSecondaryRow(addRow);
             }
-            if (order != null)
+            if (order != null) {
                 ct.setNextSequence(seq);
+            }
         }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getAllRows(field.getTable(), Row.ACTION_DELETE);
         row.whereForeignKey(field.getJoinForeignKey(), sm);
         rm.flushAllRows(row);
@@ -273,8 +264,7 @@ public abstract class RelationToManyTableFieldStrategy
 
     @Override
     public Object toDataStoreValue(Object val, JDBCStore store) {
-        return RelationStrategies.toDataStoreValue(field.getElementMapping(),
-            val, store);
+        return RelationStrategies.toDataStoreValue(field.getElementMapping(), val, store);
     }
 
     @Override
@@ -283,20 +273,20 @@ public abstract class RelationToManyTableFieldStrategy
     }
 
     @Override
-    public Joins joinRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinRelation(Joins joins, boolean forceOuter, boolean traverse) {
         ValueMapping elem = field.getElementMapping();
         ClassMapping[] clss = elem.getIndependentTypeMappings();
         if (clss.length != 1) {
-            if (traverse)
+            if (traverse) {
                 throw RelationStrategies.unjoinable(elem);
+            }
             return joins;
         }
-        if (forceOuter)
-            return joins.outerJoinRelation(field.getName(),
-                elem.getForeignKey(clss[0]), clss[0],
-                elem.getSelectSubclasses(), false, false);
-        return joins.joinRelation(field.getName(), elem.getForeignKey(clss[0]),
-            clss[0], elem.getSelectSubclasses(), false, false);
+        if (forceOuter) {
+            return joins.outerJoinRelation(
+                    field.getName(), elem.getForeignKey(clss[0]), clss[0], elem.getSelectSubclasses(), false, false);
+        }
+        return joins.joinRelation(
+                field.getName(), elem.getForeignKey(clss[0]), clss[0], elem.getSelectSubclasses(), false, false);
     }
 }

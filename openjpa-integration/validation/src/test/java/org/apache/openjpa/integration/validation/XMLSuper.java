@@ -25,6 +25,7 @@ public class XMLSuper {
     public void setSuperStrValue(String superStrValue) {
         this.superStrValue = superStrValue;
     }
+
     public String getSuperStrValue() {
         return superStrValue;
     }

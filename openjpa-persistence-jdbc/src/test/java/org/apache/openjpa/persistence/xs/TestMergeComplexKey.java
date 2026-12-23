@@ -28,7 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestMergeComplexKey extends SingleEMFTestCase {
-    Object[] props = new Object[] { AccountingHierarchy.class, AccountingHierarchyRate.class, CLEAR_TABLES };
+    Object[] props = new Object[] {AccountingHierarchy.class, AccountingHierarchyRate.class, CLEAR_TABLES};
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -58,7 +58,6 @@ class TestMergeComplexKey extends SingleEMFTestCase {
                 em.getTransaction().commit();
             }
         }
-
     }
 
     void createDate() {
@@ -72,7 +71,7 @@ class TestMergeComplexKey extends SingleEMFTestCase {
             accountingHierarchy.setShortDesc("TESTING");
 
             AccountingHierarchyRate accountingHierarchyRate =
-                new AccountingHierarchyRate("1", accountingHierarchy, BigDecimal.ONE, BigDecimal.TEN);
+                    new AccountingHierarchyRate("1", accountingHierarchy, BigDecimal.ONE, BigDecimal.TEN);
 
             accountingHierarchy.getAccRateList().add(accountingHierarchyRate);
 
@@ -91,6 +90,5 @@ class TestMergeComplexKey extends SingleEMFTestCase {
                 }
             }
         }
-
     }
 }

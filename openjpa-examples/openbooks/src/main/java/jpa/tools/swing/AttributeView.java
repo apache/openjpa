@@ -21,6 +21,7 @@ package jpa.tools.swing;
 import java.awt.Color;
 
 import jakarta.persistence.metamodel.Attribute;
+
 import javax.swing.JLabel;
 
 /**
@@ -31,16 +32,16 @@ import javax.swing.JLabel;
  */
 public class AttributeView extends JLabel {
     private static final long serialVersionUID = 1L;
-    private final Attribute<?,?> _attr;
+    private final Attribute<?, ?> _attr;
 
-    public AttributeView(Attribute<?,?> attr) {
+    public AttributeView(Attribute<?, ?> attr) {
         _attr = attr;
         Color color = MetamodelHelper.getColor(attr);
         setForeground(color);
         setText(MetamodelHelper.getDisplayName(attr));
     }
 
-    public Attribute<?,?> getAttribute() {
+    public Attribute<?, ?> getAttribute() {
         return _attr;
     }
 }

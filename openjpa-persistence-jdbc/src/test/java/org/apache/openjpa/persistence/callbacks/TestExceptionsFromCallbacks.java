@@ -30,8 +30,7 @@ import jakarta.persistence.RollbackException;
 
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
-import org.apache.openjpa.persistence.callbacks.ExceptionsFromCallbacksEntity.
-        CallbackTestException;
+import org.apache.openjpa.persistence.callbacks.ExceptionsFromCallbacksEntity.CallbackTestException;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,14 +47,13 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
     public void setUp() {
         super.setUp(ExceptionsFromCallbacksEntity.class, CLEAR_TABLES);
         Set<String> needEnhancement = Set.of(
-            "testPostUpdateExceptionDuringFlushWithNewInstance",
-            "testPreUpdateExceptionDuringFlushWithExistingFlushedInstance",
-            "testPreUpdateExceptionDuringCommitWithExistingFlushedInstance",
-            "testPostUpdateExceptionDuringFlushWithExistingFlushedInstance",
-            "testPostUpdateExceptionDuringCommitWithExistingFlushedInstance");
+                "testPostUpdateExceptionDuringFlushWithNewInstance",
+                "testPreUpdateExceptionDuringFlushWithExistingFlushedInstance",
+                "testPreUpdateExceptionDuringCommitWithExistingFlushedInstance",
+                "testPostUpdateExceptionDuringFlushWithExistingFlushedInstance",
+                "testPostUpdateExceptionDuringCommitWithExistingFlushedInstance");
         if (!PersistenceCapable.class.isAssignableFrom(ExceptionsFromCallbacksEntity.class)
-            && needEnhancement.contains(getTestName()))
-        {
+                && needEnhancement.contains(getTestName())) {
             // actually, we really only need redef
             fail("this test method does not work without enhancement");
         }
@@ -82,8 +80,9 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             assertTrue(em.getTransaction().isActive());
             assertTrue(em.getTransaction().getRollbackOnly());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -102,8 +101,9 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             assertTrue(em.getTransaction().isActive());
             assertTrue(em.getTransaction().getRollbackOnly());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -118,8 +118,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
         mutateAndFlush(em, o);
     }
 
-    private void mutateAndFlush(EntityManager em,
-        ExceptionsFromCallbacksEntity o) {
+    private void mutateAndFlush(EntityManager em, ExceptionsFromCallbacksEntity o) {
         o.setStringField("foo");
         flush(em);
     }
@@ -133,8 +132,9 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             assertTrue(em.getTransaction().isActive());
             assertTrue(em.getTransaction().getRollbackOnly());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -149,8 +149,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
         mutateAndCommit(em, o);
     }
 
-    private void mutateAndCommit(EntityManager em,
-        ExceptionsFromCallbacksEntity o) {
+    private void mutateAndCommit(EntityManager em, ExceptionsFromCallbacksEntity o) {
         o.setStringField("foo");
         commit(em);
     }
@@ -160,14 +159,14 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             em.getTransaction().commit();
             fail("commit should have failed");
         } catch (RollbackException re) {
-            assertEquals(CallbackTestException.class,
-                re.getCause().getClass());
+            assertEquals(CallbackTestException.class, re.getCause().getClass());
 
             // transaction should be rolled back at this point
             assertFalse(em.getTransaction().isActive());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -317,8 +316,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setThrowOnPreUpdate(true);
         mutateAndFlush(em, o);
     }
@@ -340,8 +338,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setThrowOnPreUpdate(true);
         mutateAndCommit(em, o);
     }
@@ -352,8 +349,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setThrowOnPostUpdate(true);
         mutateAndFlush(em, o);
     }
@@ -364,8 +360,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setThrowOnPostUpdate(true);
         mutateAndCommit(em, o);
     }
@@ -376,8 +371,7 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setStringField("foo");
         em.flush();
         o.setThrowOnPreUpdate(true);
@@ -388,13 +382,12 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
     }
 
     @Test
-    void preUpdateExceptionDuringCommitWithExistingFlushedInstance(){
+    void preUpdateExceptionDuringCommitWithExistingFlushedInstance() {
         Object oid = insert("new instance");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setStringField("foo");
         em.flush();
         o.setThrowOnPreUpdate(true);
@@ -404,13 +397,12 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
     }
 
     @Test
-    void postUpdateExceptionDuringFlushWithExistingFlushedInstance(){
+    void postUpdateExceptionDuringFlushWithExistingFlushedInstance() {
         Object oid = insert("new instance");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setStringField("foo");
         em.flush();
         o.setThrowOnPostUpdate(true);
@@ -421,14 +413,12 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
     }
 
     @Test
-    void postUpdateExceptionDuringCommitWithExistingFlushedInstance()
-    {
+    void postUpdateExceptionDuringCommitWithExistingFlushedInstance() {
         Object oid = insert("new instance");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ExceptionsFromCallbacksEntity o =
-            em.find(ExceptionsFromCallbacksEntity.class, oid);
+        ExceptionsFromCallbacksEntity o = em.find(ExceptionsFromCallbacksEntity.class, oid);
         o.setStringField("foo");
         em.flush();
         // no mutations; should not trigger a PostUpdate
@@ -458,8 +448,9 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             assertTrue(em.getTransaction().isActive());
             assertTrue(em.getTransaction().getRollbackOnly());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -479,8 +470,9 @@ public class TestExceptionsFromCallbacks extends SingleEMFTestCase {
             assertTrue(em.getTransaction().isActive());
             assertTrue(em.getTransaction().getRollbackOnly());
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

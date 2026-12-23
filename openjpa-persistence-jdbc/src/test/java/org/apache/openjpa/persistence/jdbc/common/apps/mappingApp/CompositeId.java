@@ -26,67 +26,57 @@ import java.io.Serializable;
  *
  */
 public class CompositeId implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
     public Integer id;
-	public String  name;
+    public String name;
 
-	public CompositeId ()
-	{
-	}
+    public CompositeId() {}
 
-	public CompositeId (String idString)
-	{
-		int index = idString.indexOf(':');
-		id = Integer.parseInt(idString.substring(0,index));
-		name = idString.substring(index+1);
-	}
+    public CompositeId(String idString) {
+        int index = idString.indexOf(':');
+        id = Integer.parseInt(idString.substring(0, index));
+        name = idString.substring(index + 1);
+    }
 
-	public CompositeId (Integer id, String name)
-	{
-		this.id   = id;
-		this.name = name;
-	}
+    public CompositeId(Integer id, String name) {
+        this.id = id;
+        this.name = name;
+    }
 
-	public Integer getId()
-	{
-		return id;
-	}
+    public Integer getId() {
+        return id;
+    }
 
-	public void setId(Integer id)
-	{
-		this.id = id;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public String getName()
-	{
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name)
-	{
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	@Override
-    public String toString()
-	{
-		return id + ":" + name;
-	}
+    @Override
+    public String toString() {
+        return id + ":" + name;
+    }
 
-	@Override
-	public boolean equals (Object other)
-	{
-		if (!(other instanceof CompositeId))
-			return false;
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof CompositeId)) {
+            return false;
+        }
 
-		CompositeId that = (CompositeId) other;
-		return id.equals(that.id) && name.equals(that.name);
-	}
+        CompositeId that = (CompositeId) other;
+        return id.equals(that.id) && name.equals(that.name);
+    }
 
-	@Override
-	public int hashCode ()
-	{
-		return id.hashCode()+name.hashCode();
-	}
+    @Override
+    public int hashCode() {
+        return id.hashCode() + name.hashCode();
+    }
 }

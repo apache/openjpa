@@ -44,12 +44,14 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            UnenhancedObOwnerProperty.class,
-            UnenhancedObOwnerField.class,
-            UnenhancedObAddress.class,
-            UnenhancedObZipCode.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                UnenhancedObOwnerProperty.class,
+                UnenhancedObOwnerField.class,
+                UnenhancedObAddress.class,
+                UnenhancedObZipCode.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -60,15 +62,12 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
      */
     @Test
     void propertyDotNotationOrderBy() {
-        UnenhancedObAddress addr1 = new UnenhancedObAddress(
-            "1 Network Drive", "Burlington", "MA",
-            new UnenhancedObZipCode("01801"));
-        UnenhancedObAddress addr2 = new UnenhancedObAddress(
-            "634 Goldstar Road", "Peabody", "MA",
-            new UnenhancedObZipCode("88444"));
-        UnenhancedObAddress addr3 = new UnenhancedObAddress(
-            "3212 Boston Road", "Chelmsford", "MA",
-            new UnenhancedObZipCode("01824"));
+        UnenhancedObAddress addr1 =
+                new UnenhancedObAddress("1 Network Drive", "Burlington", "MA", new UnenhancedObZipCode("01801"));
+        UnenhancedObAddress addr2 =
+                new UnenhancedObAddress("634 Goldstar Road", "Peabody", "MA", new UnenhancedObZipCode("88444"));
+        UnenhancedObAddress addr3 =
+                new UnenhancedObAddress("3212 Boston Road", "Chelmsford", "MA", new UnenhancedObZipCode("01824"));
 
         List<UnenhancedObAddress> addrList = new ArrayList<>();
         addrList.add(addr1);
@@ -77,8 +76,7 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        UnenhancedObOwnerProperty owner =
-            new UnenhancedObOwnerProperty("1", "owner1", addrList);
+        UnenhancedObOwnerProperty owner = new UnenhancedObOwnerProperty("1", "owner1", addrList);
         em.persist(owner);
         em.flush();
         em.getTransaction().commit();
@@ -87,8 +85,7 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
         // Clear cache and reload
         emf.getCache().evictAll();
         em = emf.createEntityManager();
-        UnenhancedObOwnerProperty found =
-            em.find(UnenhancedObOwnerProperty.class, "1");
+        UnenhancedObOwnerProperty found = em.find(UnenhancedObOwnerProperty.class, "1");
         assertNotNull(found);
         List<UnenhancedObAddress> actual = found.getAddressList();
         assertEquals(3, actual.size());
@@ -109,15 +106,12 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
      */
     @Test
     void fieldDotNotationOrderBy() {
-        UnenhancedObAddress addr1 = new UnenhancedObAddress(
-            "1 Network Drive", "Burlington", "MA",
-            new UnenhancedObZipCode("01801"));
-        UnenhancedObAddress addr2 = new UnenhancedObAddress(
-            "634 Goldstar Road", "Peabody", "MA",
-            new UnenhancedObZipCode("88444"));
-        UnenhancedObAddress addr3 = new UnenhancedObAddress(
-            "3212 Boston Road", "Chelmsford", "MA",
-            new UnenhancedObZipCode("01824"));
+        UnenhancedObAddress addr1 =
+                new UnenhancedObAddress("1 Network Drive", "Burlington", "MA", new UnenhancedObZipCode("01801"));
+        UnenhancedObAddress addr2 =
+                new UnenhancedObAddress("634 Goldstar Road", "Peabody", "MA", new UnenhancedObZipCode("88444"));
+        UnenhancedObAddress addr3 =
+                new UnenhancedObAddress("3212 Boston Road", "Chelmsford", "MA", new UnenhancedObZipCode("01824"));
 
         List<UnenhancedObAddress> addrList = new ArrayList<>();
         addrList.add(addr1);
@@ -126,8 +120,7 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        UnenhancedObOwnerField owner =
-            new UnenhancedObOwnerField("2", "owner2", addrList);
+        UnenhancedObOwnerField owner = new UnenhancedObOwnerField("2", "owner2", addrList);
         em.persist(owner);
         em.flush();
         em.getTransaction().commit();
@@ -136,8 +129,7 @@ class TestOrderByDotNotation extends SingleEMFTestCase {
         // Clear cache and reload
         emf.getCache().evictAll();
         em = emf.createEntityManager();
-        UnenhancedObOwnerField found =
-            em.find(UnenhancedObOwnerField.class, "2");
+        UnenhancedObOwnerField found = em.find(UnenhancedObOwnerField.class, "2");
         assertNotNull(found);
         List<UnenhancedObAddress> actual = found.getAddressList();
         assertEquals(3, actual.size());

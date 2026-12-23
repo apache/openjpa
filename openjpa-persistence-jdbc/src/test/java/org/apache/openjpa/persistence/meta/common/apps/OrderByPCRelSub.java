@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.meta.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class OrderByPCRelSub
-    extends OrderByPCRel {
+public class OrderByPCRelSub extends OrderByPCRel {
 
     private int sub;
 

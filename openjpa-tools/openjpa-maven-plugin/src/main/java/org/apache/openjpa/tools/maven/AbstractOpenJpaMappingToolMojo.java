@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.tools.maven;
 
-
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -100,24 +99,22 @@ public abstract class AbstractOpenJpaMappingToolMojo extends AbstractOpenJpaMojo
         // list of input files
         final String[] args = getFilePaths(files);
 
-        boolean ok = Configurations.runAgainstAllAnchors(opts,
-                new Configurations.Runnable() {
-                    @Override
-                    public boolean run(Options opts) throws IOException, SQLException {
-                        JDBCConfiguration conf = new JDBCConfigurationImpl();
-                        try {
-                            return MappingTool.run(conf, args, opts, Thread.currentThread().getContextClassLoader());
-                        } finally {
-                            conf.close();
-                        }
-                    }
+        boolean ok = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
+            @Override
+            public boolean run(Options opts) throws IOException, SQLException {
+                JDBCConfiguration conf = new JDBCConfigurationImpl();
+                try {
+                    return MappingTool.run(
+                            conf, args, opts, Thread.currentThread().getContextClassLoader());
+                } finally {
+                    conf.close();
                 }
-        );
+            }
+        });
 
         if (!ok) {
             throw new MojoExecutionException("The OpenJPA MappingTool detected an error!");
         }
-
     }
 
     /**
@@ -145,12 +142,10 @@ public abstract class AbstractOpenJpaMappingToolMojo extends AbstractOpenJpaMojo
                 for (Class<?> cls : classes) {
                     if (cls.getAnnotation(Entity.class) != null) {
                         getLog().debug("Found @Entity in class " + classPath);
-                    }
-                    else if (implementsPersistenceCapable(cls)) {
+                    } else if (implementsPersistenceCapable(cls)) {
                         getLog().debug("Found class " + classPath + " that implements interface "
                                 + PersistenceCapable.class.getName());
-                    }
-                    else {
+                    } else {
                         getLog().debug("Removing non-entity class " + classPath);
                         fileIt.remove();
                     }
@@ -158,7 +153,6 @@ public abstract class AbstractOpenJpaMappingToolMojo extends AbstractOpenJpaMojo
             }
         }
     }
-
 
     /**
      * @param cls the Class to check
@@ -176,5 +170,4 @@ public abstract class AbstractOpenJpaMappingToolMojo extends AbstractOpenJpaMojo
 
         return isPersistenceCapable;
     }
-
 }

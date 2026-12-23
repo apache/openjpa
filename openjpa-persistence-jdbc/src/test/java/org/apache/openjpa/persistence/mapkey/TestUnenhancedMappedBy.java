@@ -21,8 +21,6 @@ package org.apache.openjpa.persistence.mapkey;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import java.util.List;
-
 import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -38,10 +36,12 @@ class TestUnenhancedMappedBy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            UnenhancedMBEmployee.class,
-            UnenhancedMBDepartment.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                UnenhancedMBEmployee.class,
+                UnenhancedMBDepartment.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -53,10 +53,8 @@ class TestUnenhancedMappedBy extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedMBDepartment dept =
-            new UnenhancedMBDepartment(1, "Engineering");
-        UnenhancedMBEmployee emp =
-            new UnenhancedMBEmployee(1, "John", "Doe");
+        UnenhancedMBDepartment dept = new UnenhancedMBDepartment(1, "Engineering");
+        UnenhancedMBEmployee emp = new UnenhancedMBEmployee(1, "John", "Doe");
         emp.setSalary(50000f);
         emp.setDepartment(dept);
 
@@ -67,8 +65,7 @@ class TestUnenhancedMappedBy extends SingleEMFTestCase {
 
         // Verify basic find works
         em = emf.createEntityManager();
-        UnenhancedMBDepartment found =
-            em.find(UnenhancedMBDepartment.class, 1);
+        UnenhancedMBDepartment found = em.find(UnenhancedMBDepartment.class, 1);
         assertNotNull(found, "Department should be found");
         assertEquals("Engineering", found.getName());
         em.close();

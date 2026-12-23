@@ -25,16 +25,13 @@ import jakarta.persistence.Entity;
  *
  * @author Abe White
  */
-
 @Entity
-public class InterfaceTestImpl4
-    implements InterfaceTest2 {
+public class InterfaceTestImpl4 implements InterfaceTest2 {
 
     private String stringField;
     private int intField;
 
-    protected InterfaceTestImpl4() {
-    }
+    protected InterfaceTestImpl4() {}
 
     public InterfaceTestImpl4(String str) {
         this.stringField = str;

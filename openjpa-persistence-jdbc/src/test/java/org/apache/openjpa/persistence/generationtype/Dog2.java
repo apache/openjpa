@@ -28,10 +28,8 @@ import jakarta.persistence.Table;
 
 @Entity(name = "Dog2")
 @Table(name = "DOGAUTO", schema = "SCHEMA2")
-public class Dog2 implements Serializable
+public class Dog2 implements Serializable {
 
-{
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -46,13 +44,11 @@ public class Dog2 implements Serializable
 
     public Dog2() {
         super();
-
     }
 
     public Dog2(String name) {
         this.id2 = id2;
         this.name = name;
-
     }
 
     public int getId2() {
@@ -86,5 +82,4 @@ public class Dog2 implements Serializable
     public void setDomestic(boolean domestic) {
         this.domestic = domestic;
     }
-
 }

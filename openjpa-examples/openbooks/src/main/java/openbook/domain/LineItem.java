@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Column;
@@ -52,17 +51,15 @@ public class LineItem implements Serializable {
 
     @Id
     @OrderColumn
-    @Column(name="IDX") // index is keyword
+    @Column(name = "IDX") // index is keyword
     private int index;
 
-    @ManyToOne(optional=false)
+    @ManyToOne(optional = false)
     private Book book;
 
     private int quantity;
 
-    protected LineItem() {
-
-    }
+    protected LineItem() {}
 
     /**
      * Constructed as a line item for the given PurchaseOrder for the given Book for the given quantity.
@@ -74,14 +71,18 @@ public class LineItem implements Serializable {
      * @param quantity no. of books must be greater than zero.
      */
     LineItem(PurchaseOrder order, int i, Book book, int quantity) {
-        if (order == null)
+        if (order == null) {
             throw new NullPointerException("Can not create LineItem for null PurchaseOrder");
-        if (i < 1)
+        }
+        if (i < 1) {
             throw new IllegalArgumentException("Can not create LineItem with index " + i + ". Must be > 0");
-        if (book == null)
+        }
+        if (book == null) {
             throw new NullPointerException("Can not create LineItem for null Book");
-        if (quantity < 1)
+        }
+        if (quantity < 1) {
             throw new IllegalArgumentException("Can not create LineItem with quantity " + i + ". Must be > 0");
+        }
 
         this.order = order;
         this.index = i;
@@ -128,17 +129,18 @@ public class LineItem implements Serializable {
      *
      */
     public static class LineItemId implements Serializable {
-        
+
         private static final long serialVersionUID = 1L;
         long order;
         int index;
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
+            }
             if (other instanceof LineItemId) {
-                LineItemId that = (LineItemId)other;
+                LineItemId that = (LineItemId) other;
                 return order == that.order && index == that.index;
             }
             return false;

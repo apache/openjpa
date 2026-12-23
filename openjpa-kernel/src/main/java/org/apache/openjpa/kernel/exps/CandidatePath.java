@@ -37,11 +37,8 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-public class CandidatePath
-    extends Val
-    implements Path {
+public class CandidatePath extends Val implements Path {
 
-    
     private static final long serialVersionUID = 1L;
     protected LinkedList _actions = null;
     protected String _correlationVar = null;
@@ -52,19 +49,22 @@ public class CandidatePath
      */
     @Override
     public void get(FieldMetaData field, boolean nullTraversal) {
-        if (_actions == null)
+        if (_actions == null) {
             _actions = new LinkedList();
+        }
         _actions.add(new Traversal(field, nullTraversal));
     }
 
     @Override
     public Class getType() {
-        if (_actions == null)
+        if (_actions == null) {
             return getCandidateType();
+        }
 
         Object last = _actions.getLast();
-        if (last instanceof Class)
+        if (last instanceof Class) {
             return (Class) last;
+        }
         FieldMetaData fmd = ((Traversal) last).field;
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.COLLECTION:
@@ -72,10 +72,11 @@ public class CandidatePath
                 return fmd.getElement().getDeclaredType();
             case JavaTypes.ARRAY:
                 if (fmd.getDeclaredType() == byte[].class
-                    || fmd.getDeclaredType() == Byte[].class
-                    || fmd.getDeclaredType() == char[].class
-                    || fmd.getDeclaredType() == Character[].class)
+                        || fmd.getDeclaredType() == Byte[].class
+                        || fmd.getDeclaredType() == char[].class
+                        || fmd.getDeclaredType() == Character[].class) {
                     return fmd.getDeclaredType();
+                }
                 return fmd.getElement().getDeclaredType();
             default:
                 return fmd.getDeclaredType();
@@ -84,26 +85,28 @@ public class CandidatePath
 
     protected Class getCandidateType() {
         ClassMetaData meta = getMetaData();
-        if (meta == null)
+        if (meta == null) {
             return Object.class;
+        }
         return meta.getDescribedType();
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public FieldMetaData last() {
-        if (_actions == null)
+        if (_actions == null) {
             return null;
+        }
 
         ListIterator itr = _actions.listIterator(_actions.size());
         Object prev;
         while (itr.hasPrevious()) {
             prev = itr.previous();
-            if (prev instanceof Traversal)
+            if (prev instanceof Traversal) {
                 return ((Traversal) prev).field;
+            }
         }
         return null;
     }
@@ -112,16 +115,17 @@ public class CandidatePath
      * Cast this path to the given type.
      */
     public void castTo(Class type) {
-        if (_actions == null)
+        if (_actions == null) {
             _actions = new LinkedList();
+        }
         _actions.add(type);
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        if (_actions == null)
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        if (_actions == null) {
             return candidate;
+        }
 
         Object action;
         OpenJPAStateManager sm;
@@ -131,9 +135,9 @@ public class CandidatePath
 
             // fail on null value
             if (candidate == null) {
-                if (action instanceof Traversal
-                        && ((Traversal) action).nullTraversal)
+                if (action instanceof Traversal && ((Traversal) action).nullTraversal) {
                     return null;
+                }
                 throw new NullPointerException();
             }
 
@@ -147,10 +151,10 @@ public class CandidatePath
             // be proxyable
             sm = null;
             tmpBroker = null;
-            if (ImplHelper.isManageable(candidate))
-                sm = (OpenJPAStateManager) (ImplHelper.toPersistenceCapable(
-                        candidate, ctx.getConfiguration())).
-                        pcGetStateManager();
+            if (ImplHelper.isManageable(candidate)) {
+                sm = (OpenJPAStateManager)
+                        (ImplHelper.toPersistenceCapable(candidate, ctx.getConfiguration())).pcGetStateManager();
+            }
             if (sm == null) {
                 tmpBroker = ctx.getBroker();
                 tmpBroker.transactional(candidate, false, null);
@@ -161,13 +165,13 @@ public class CandidatePath
                 // get the specified field value and switch candidate
                 Traversal traversal = (Traversal) action;
                 candidate = sm.fetchField(traversal.field.getIndex(), true);
-            }
-            finally {
+            } finally {
                 // transactional does not clear the state, which is
                 // important since tmpCandidate might be also managed by
                 // another broker if it's a proxied non-pc instance
-                if (tmpBroker != null)
+                if (tmpBroker != null) {
                     tmpBroker.nontransactional(sm.getManagedInstance(), null);
+                }
             }
         }
         return candidate;
@@ -180,10 +184,12 @@ public class CandidatePath
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof CandidatePath))
+        }
+        if (!(other instanceof CandidatePath)) {
             return false;
+        }
         return Objects.equals(_actions, ((CandidatePath) other)._actions);
     }
 
@@ -207,19 +213,18 @@ public class CandidatePath
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
+            }
             return ((Traversal) other).field.equals(field);
         }
-	}
-
-    @Override
-    public void get(FieldMetaData fmd, XMLMetaData meta) {
     }
 
     @Override
-    public void get(XMLMetaData meta, String name) {
-    }
+    public void get(FieldMetaData fmd, XMLMetaData meta) {}
+
+    @Override
+    public void get(XMLMetaData meta, String name) {}
 
     @Override
     public XMLMetaData getXmlMapping() {
@@ -227,8 +232,7 @@ public class CandidatePath
     }
 
     @Override
-    public void setSchemaAlias(String schemaAlias) {
-    }
+    public void setSchemaAlias(String schemaAlias) {}
 
     @Override
     public String getSchemaAlias() {
@@ -236,8 +240,7 @@ public class CandidatePath
     }
 
     @Override
-    public void setSubqueryContext(Context conext, String correlationVar) {
-    }
+    public void setSubqueryContext(Context conext, String correlationVar) {}
 
     @Override
     public String getCorrelationVar() {

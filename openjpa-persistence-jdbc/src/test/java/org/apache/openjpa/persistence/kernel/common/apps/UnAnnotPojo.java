@@ -28,8 +28,7 @@ public class UnAnnotPojo {
     private String name;
     private int num;
 
-    public UnAnnotPojo() {
-    }
+    public UnAnnotPojo() {}
 
     public UnAnnotPojo(String name) {
         this.name = name;

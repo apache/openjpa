@@ -96,5 +96,4 @@ public class TestPropertyCacheModeNone extends AbstractCacheModeTestCase {
     protected Class<?>[] getExpectedNotInCache() {
         return expectedNotInCache;
     }
-
 }

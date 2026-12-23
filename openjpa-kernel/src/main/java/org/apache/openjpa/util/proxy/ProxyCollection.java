@@ -28,8 +28,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public interface ProxyCollection
-    extends Proxy, Collection {
+public interface ProxyCollection extends Proxy, Collection {
 
     /**
      * The collection element type.
@@ -39,6 +38,5 @@ public interface ProxyCollection
     /**
      * Create a new instance of this proxy type.
      */
-    ProxyCollection newInstance(Class elementType, Comparator comp,
-        boolean trackChanges, boolean autoOff);
+    ProxyCollection newInstance(Class elementType, Comparator comp, boolean trackChanges, boolean autoOff);
 }

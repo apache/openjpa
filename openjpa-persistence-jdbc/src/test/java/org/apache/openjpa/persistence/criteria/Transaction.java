@@ -22,7 +22,5 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_TRANSACTION")
-public class Transaction {
-
-}
+@Table(name = "CR_TRANSACTION")
+public class Transaction {}

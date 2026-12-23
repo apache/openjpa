@@ -33,19 +33,23 @@ import jakarta.persistence.Version;
  *
  */
 @Entity
-@Table(name="FETCHDEPT")
+@Table(name = "FETCHDEPT")
 public class Department implements Serializable {
 
     private static final long serialVersionUID = -5537435298484817651L;
 
     @Id
     private int deptno;
+
     @Version
     private int version;
+
     private String name;
-    @OneToMany(mappedBy="dept", cascade=CascadeType.ALL)
+
+    @OneToMany(mappedBy = "dept", cascade = CascadeType.ALL)
     private List<Employee> employees;
-    @OneToMany(mappedBy="dept", cascade=CascadeType.ALL)
+
+    @OneToMany(mappedBy = "dept", cascade = CascadeType.ALL)
     private List<Employee> employee2s;
 
     public Department() {
@@ -100,7 +104,7 @@ public class Department implements Serializable {
 
     @Override
     public String toString() {
-        return "[Department:depno=" + deptno + ", version=" + version + ", name=" + name +
-                        ", employees=" + employees + ", employee2s=" + employee2s+ ']';
+        return "[Department:depno=" + deptno + ", version=" + version + ", name=" + name + ", employees=" + employees
+                + ", employee2s=" + employee2s + ']';
     }
 }

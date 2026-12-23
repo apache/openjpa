@@ -41,7 +41,7 @@ class TestOptimizeIdCopy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Device.class,Hardware.class,Software.class, CLEAR_TABLES);
+        setUp(Device.class, Hardware.class, Software.class, CLEAR_TABLES);
     }
 
     /*

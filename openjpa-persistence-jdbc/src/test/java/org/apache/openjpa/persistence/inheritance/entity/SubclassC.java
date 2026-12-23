@@ -39,5 +39,4 @@ public class SubclassC extends MappedSuper {
     public String toString() {
         return super.toString() + ";classCName=" + classCName;
     }
-
 }

@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestEmbeddedId
-    extends SingleEMFTestCase {
+class TestEmbeddedId extends SingleEMFTestCase {
 
     EmbeddedIdClass _oid;
     EmbeddedIdClass _roid;
@@ -114,7 +113,7 @@ class TestEmbeddedId
         EmbeddedIdClass oid2 = e2.getId();
         // pcl: 30 October 2007: this fails currently; commenting out.
         // See OPENJPA-425
-        //assertEquals(oid2, em.getObjectId(e2));
+        // assertEquals(oid2, em.getObjectId(e2));
         assertEquals(6, oid2.getPk1());
         assertEquals(7, oid2.getPk2());
         em.close();
@@ -141,8 +140,9 @@ class TestEmbeddedId
             em.getTransaction().commit();
             fail("Committed with changed oid field.");
         } catch (RuntimeException re) {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
         em.close();
     }
@@ -159,8 +159,7 @@ class TestEmbeddedId
 
         em = emf.createEntityManager();
         em.getTransaction().begin();
-        EmbeddedIdEntity me = (EmbeddedIdEntity) em.mergeAll(e,
-            e.getRelation())[0];
+        EmbeddedIdEntity me = (EmbeddedIdEntity) em.mergeAll(e, e.getRelation())[0];
         assertNotSame(me, e);
         assertNotNull(me.getRelation());
         assertNotSame(me.getRelation(), e.getRelation());
@@ -177,18 +176,15 @@ class TestEmbeddedId
     @Test
     void query() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select e from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        Query q = em.createQuery("select e from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         EmbeddedIdEntity e = (EmbeddedIdEntity) q.getSingleResult();
         assertEquals(_oid, e.getId());
         assertEquals("e", e.getValue());
 
-        q = em.createQuery("select e.id.pk2 from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        q = em.createQuery("select e.id.pk2 from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         assertEquals(_oid.getPk2(), q.getSingleResult());
 
-        q = em.createQuery("select e.id from EmbeddedIdEntity e "
-            + "where e.id.pk1 = 1");
+        q = em.createQuery("select e.id from EmbeddedIdEntity e " + "where e.id.pk1 = 1");
         assertEquals(_oid, q.getSingleResult());
         em.close();
     }

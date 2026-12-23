@@ -39,42 +39,43 @@ import jakarta.persistence.Table;
  */
 @Entity
 @IdClass(ParentId.class)
-@Table(name="zparent")
+@Table(name = "zparent")
 public class Parent {
-	@Id
-	private long id;
-	@Id
-	private String name;
+    @Id
+    private long id;
+
+    @Id
+    private String name;
+
     @Id
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name="addrid")
+    @JoinColumn(name = "addrid")
     private Address addrId;
 
-	/**
+    /**
      * This field is mapped by the child. The child's table will hold a foreign
      * key linking to the primary key of this Parent's table. In JPA
      * terminology, that makes the Child the owner of this bi-directional
      * relationship.
-	 */
-	@OneToMany(mappedBy="parent", cascade = CascadeType.ALL)
-	private Collection<Child> children;
-
+     */
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    private Collection<Child> children;
 
     public long getId() {
-		return id;
-	}
+        return id;
+    }
 
     public void setId(long id) {
         this.id = id;
     }
 
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public void setAddrId(Address addr) {
         this.addrId = addr;
@@ -85,35 +86,37 @@ public class Parent {
     }
 
     public Collection<Child> getChildren() {
-		return children;
-	}
+        return children;
+    }
 
-	/**
+    /**
      * Creates and adds a child to this receiver. Creating child via the parent
      * is the preferred pattern to ensure referential integrity of domain model.
-	 */
-	public Child newChild(String name) {
-		Child child = new Child();
-		child.setName(name);
-		child.setParent(this);
-		if (children == null)
-			children = new ArrayList<>();
-		children.add(child);
-		return child;
-	}
+     */
+    public Child newChild(String name) {
+        Child child = new Child();
+        child.setName(name);
+        child.setParent(this);
+        if (children == null) {
+            children = new ArrayList<>();
+        }
+        children.add(child);
+        return child;
+    }
 
-	public boolean removeChild(Child child) {
-		return children != null && children.remove(child);
-	}
+    public boolean removeChild(Child child) {
+        return children != null && children.remove(child);
+    }
 
-	/**
+    /**
      * Unsafe way of adding a child. Does not warranty referential integrity.
      * The caller has to ensure bi-directionality of parent-child relation is
-	 * consistent.
-	 */
-	public void add(Child child) {
-		if (children == null)
-			children = new ArrayList<>();
-		children.add(child);
-	}
+     * consistent.
+     */
+    public void add(Child child) {
+        if (children == null) {
+            children = new ArrayList<>();
+        }
+        children.add(child);
+    }
 }

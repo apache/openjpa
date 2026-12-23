@@ -25,10 +25,8 @@ package org.apache.openjpa.lib.rop;
  */
 public class TestWindowResultList extends ResultListTest {
 
-
     @Override
     protected ResultList getResultList(ResultObjectProvider provider) {
         return new WindowResultList(provider, 10);
     }
-
 }

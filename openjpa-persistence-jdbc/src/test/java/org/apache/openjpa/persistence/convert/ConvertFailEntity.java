@@ -39,8 +39,7 @@ public class ConvertFailEntity {
     @Convert(converter = FailingConverter.class)
     private Integer status;
 
-    public ConvertFailEntity() {
-    }
+    public ConvertFailEntity() {}
 
     public ConvertFailEntity(String id, Integer status) {
         this.id = id;

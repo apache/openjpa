@@ -31,16 +31,16 @@ import org.apache.openjpa.persistence.LoadFetchGroup;
 @Entity
 @DiscriminatorValue("FETCH_GRP_TOBJCHILD")
 @FetchGroups({
-@FetchGroup(name = "g1", attributes = {
-@FetchAttribute(name = "childB")
-    }),
-@FetchGroup(name = "g2", attributes = {
-@FetchAttribute(name = "childC")
-    }),
-@FetchGroup(name = "g3", attributes = {
-@FetchAttribute(name = "childD")
-    })
-    })
+    @FetchGroup(
+            name = "g1",
+            attributes = {@FetchAttribute(name = "childB")}),
+    @FetchGroup(
+            name = "g2",
+            attributes = {@FetchAttribute(name = "childC")}),
+    @FetchGroup(
+            name = "g3",
+            attributes = {@FetchAttribute(name = "childD")})
+})
 public class FetchGroupTestObjectChild extends FetchGroupTestObject {
 
     private int childA;

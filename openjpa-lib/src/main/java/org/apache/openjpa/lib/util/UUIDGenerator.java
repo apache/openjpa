@@ -24,7 +24,6 @@ import java.security.SecureRandom;
 import java.util.Random;
 import java.util.UUID;
 
-
 /**
  * UUID value generator.  Type 1 generator is based on the time-based generator
  * in the Apache Commons Id project:  http://jakarta.apache.org/commons/sandbox
@@ -69,7 +68,7 @@ public class UUIDGenerator {
     private static final long MILLI_MULT = 10000L;
 
     // type of UUID -- time based
-    private final static byte TYPE_TIME_BASED = 0x10;
+    private static final byte TYPE_TIME_BASED = 0x10;
 
     // random number generator used to reduce conflicts with other JVMs, and
     // hasher for strings.
@@ -117,10 +116,10 @@ public class UUIDGenerator {
         IP = new byte[6];
         RANDOM.nextBytes(IP);
 
-        //OPENJPA-2055: account for the fact that 'getAddress'
-        //may return an IPv6 address which is 16 bytes wide.
-        for( int i = 0 ; i < ip.length; ++i ) {
-            IP[2+(i%4)] ^= ip[i];
+        // OPENJPA-2055: account for the fact that 'getAddress'
+        // may return an IPv6 address which is 16 bytes wide.
+        for (int i = 0; i < ip.length; ++i) {
+            IP[2 + (i % 4)] ^= ip[i];
         }
 
         type1Initialized = true;
@@ -158,23 +157,19 @@ public class UUIDGenerator {
             // Insert the resulting clock sequence into the uuid
             uuid[IDX_TIME_SEQ] = (byte) ((_seq & 0x3F00) >>> 8);
             uuid[IDX_VARIATION] |= 0x80;
-            uuid[IDX_TIME_SEQ+1] = (byte) (_seq & 0xFF);
-
+            uuid[IDX_TIME_SEQ + 1] = (byte) (_seq & 0xFF);
         }
 
         // have to break up time because bytes are spread through uuid
         byte[] timeBytes = Bytes.toBytes(now);
 
         // Copy time low
-        System.arraycopy(timeBytes, TS_TIME_LO_IDX, uuid, IDX_TIME_LO,
-                TS_TIME_LO_LEN);
+        System.arraycopy(timeBytes, TS_TIME_LO_IDX, uuid, IDX_TIME_LO, TS_TIME_LO_LEN);
         // Copy time mid
-        System.arraycopy(timeBytes, TS_TIME_MID_IDX, uuid, IDX_TIME_MID,
-                TS_TIME_MID_LEN);
+        System.arraycopy(timeBytes, TS_TIME_MID_IDX, uuid, IDX_TIME_MID, TS_TIME_MID_LEN);
         // Copy time hi
-        System.arraycopy(timeBytes, TS_TIME_HI_IDX, uuid, IDX_TIME_HI,
-                TS_TIME_HI_LEN);
-        //Set version (time-based)
+        System.arraycopy(timeBytes, TS_TIME_HI_IDX, uuid, IDX_TIME_HI, TS_TIME_HI_LEN);
+        // Set version (time-based)
         uuid[IDX_TYPE] |= TYPE_TIME_BASED; // 0001 0000
 
         return uuid;
@@ -197,8 +192,9 @@ public class UUIDGenerator {
      */
     private static void longToBytes(long longVal, byte[] buf, int sPos) {
         sPos += 7;
-        for(int i = 0; i < 8; i++)
-            buf[sPos-i] = (byte)(longVal >>> (i * 8));
+        for (int i = 0; i < 8; i++) {
+            buf[sPos - i] = (byte) (longVal >>> (i * 8));
+        }
     }
 
     /**
@@ -228,8 +224,9 @@ public class UUIDGenerator {
      */
     // package-visibility for testing
     static long getTime() {
-        if (RANDOM == null)
+        if (RANDOM == null) {
             initializeForType1();
+        }
         long newTime = getUUIDTime();
         if (newTime <= _lastMillis) {
             incrementSequence();
@@ -249,7 +246,7 @@ public class UUIDGenerator {
     private static long getUUIDTime() {
         if (_currentMillis != System.currentTimeMillis()) {
             _currentMillis = System.currentTimeMillis();
-            _counter = 0;  // reset counter
+            _counter = 0; // reset counter
         }
 
         // check to see if we have created too many uuid's for this timestamp
@@ -274,9 +271,7 @@ public class UUIDGenerator {
     private static void incrementSequence() {
         // increment, but if it's greater than its 14-bits, reset it
         if (++_seq > MAX_14BIT) {
-            _seq = (short) RANDOM.nextInt(MAX_14BIT);  // semi-random
+            _seq = (short) RANDOM.nextInt(MAX_14BIT); // semi-random
         }
     }
-
-
 }

@@ -27,7 +27,7 @@ import jakarta.persistence.MappedSuperclass;
 public class MappedSuperclassBase {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
     public long getId() {
@@ -38,4 +38,3 @@ public class MappedSuperclassBase {
         this.id = id;
     }
 }
-

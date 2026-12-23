@@ -31,8 +31,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @author Abe White
  * @since 0.4.0
  */
-public class DelegatingQueryCache
-    implements QueryCache {
+public class DelegatingQueryCache implements QueryCache {
 
     private final QueryCache _cache;
     private final DelegatingQueryCache _del;
@@ -45,14 +44,14 @@ public class DelegatingQueryCache
         this(cache, null);
     }
 
-    public DelegatingQueryCache(QueryCache cache,
-        RuntimeExceptionTranslator trans) {
+    public DelegatingQueryCache(QueryCache cache, RuntimeExceptionTranslator trans) {
         _cache = cache;
         _trans = trans;
-        if (cache instanceof DelegatingQueryCache)
+        if (cache instanceof DelegatingQueryCache) {
             _del = (DelegatingQueryCache) _cache;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -76,10 +75,12 @@ public class DelegatingQueryCache
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingQueryCache)
+        }
+        if (other instanceof DelegatingQueryCache) {
             other = ((DelegatingQueryCache) other).getInnermostDelegate();
+        }
         return Objects.equals(getInnermostDelegate(), other);
     }
 
@@ -92,8 +93,9 @@ public class DelegatingQueryCache
 
     @Override
     public void initialize(DataCacheManager mgr) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.initialize(mgr);
         } catch (RuntimeException re) {
@@ -103,8 +105,9 @@ public class DelegatingQueryCache
 
     @Override
     public void onTypesChanged(TypesChangedEvent e) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.onTypesChanged(e);
         } catch (RuntimeException re) {
@@ -114,8 +117,9 @@ public class DelegatingQueryCache
 
     @Override
     public QueryResult get(QueryKey qk) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.get(qk);
         } catch (RuntimeException re) {
@@ -125,8 +129,9 @@ public class DelegatingQueryCache
 
     @Override
     public QueryResult put(QueryKey qk, QueryResult oids) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.put(qk, oids);
         } catch (RuntimeException re) {
@@ -136,8 +141,9 @@ public class DelegatingQueryCache
 
     @Override
     public QueryResult remove(QueryKey qk) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.remove(qk);
         } catch (RuntimeException re) {
@@ -147,8 +153,9 @@ public class DelegatingQueryCache
 
     @Override
     public void clear() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.clear();
         } catch (RuntimeException re) {
@@ -158,8 +165,9 @@ public class DelegatingQueryCache
 
     @Override
     public boolean pin(QueryKey qk) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.pin(qk);
         } catch (RuntimeException re) {
@@ -169,8 +177,9 @@ public class DelegatingQueryCache
 
     @Override
     public boolean unpin(QueryKey qk) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.unpin(qk);
         } catch (RuntimeException re) {
@@ -180,8 +189,9 @@ public class DelegatingQueryCache
 
     @Override
     public void writeLock() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.writeLock();
         } catch (RuntimeException re) {
@@ -191,8 +201,9 @@ public class DelegatingQueryCache
 
     @Override
     public void writeUnlock() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.writeUnlock();
         } catch (RuntimeException re) {
@@ -202,8 +213,9 @@ public class DelegatingQueryCache
 
     @Override
     public void addTypesChangedListener(TypesChangedListener listen) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.addTypesChangedListener(listen);
         } catch (RuntimeException re) {
@@ -213,8 +225,9 @@ public class DelegatingQueryCache
 
     @Override
     public boolean removeTypesChangedListener(TypesChangedListener listen) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.removeTypesChangedListener(listen);
         } catch (RuntimeException re) {
@@ -224,19 +237,21 @@ public class DelegatingQueryCache
 
     @Override
     public void close() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.close();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 
     @Override
     public QueryStatistics<QueryKey> getStatistics() {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.getStatistics();
         } catch (RuntimeException re) {

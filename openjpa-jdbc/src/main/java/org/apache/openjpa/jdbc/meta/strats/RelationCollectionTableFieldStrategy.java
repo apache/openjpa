@@ -41,14 +41,11 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public class RelationCollectionTableFieldStrategy
-    extends RelationToManyTableFieldStrategy
-    implements LRSCollectionFieldStrategy {
+public class RelationCollectionTableFieldStrategy extends RelationToManyTableFieldStrategy
+        implements LRSCollectionFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RelationCollectionTableFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(RelationCollectionTableFieldStrategy.class);
 
     @Override
     public FieldMapping getFieldMapping() {
@@ -71,15 +68,15 @@ public class RelationCollectionTableFieldStrategy
     }
 
     @Override
-    public void selectElement(Select sel, ClassMapping elem, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
+    public void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins) {
         super.selectElement(sel, elem, store, fetch, eagerMode, joins);
     }
 
     @Override
-    public Object loadElement(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadElement(
+            OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return super.loadElement(sm, store, fetch, res, joins);
     }
 
@@ -100,30 +97,30 @@ public class RelationCollectionTableFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.COLLECTION
-            && field.getTypeCode() != JavaTypes.ARRAY)
+        if (field.getTypeCode() != JavaTypes.COLLECTION && field.getTypeCode() != JavaTypes.ARRAY) {
             throw new MetaDataException(_loc.get("not-coll", field));
+        }
         super.map(adapt);
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    	if (!field.isBidirectionalJoinTableMappingOwner())
-    		super.insert(sm, store, rm);
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.isBidirectionalJoinTableMappingOwner()) {
+            super.insert(sm, store, rm);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    	if (!field.isBidirectionalJoinTableMappingOwner())
-    		super.update(sm, store, rm);
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.isBidirectionalJoinTableMappingOwner()) {
+            super.update(sm, store, rm);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-    	if (!field.isBidirectionalJoinTableMappingOwner())
-    		super.delete(sm, store, rm);
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.isBidirectionalJoinTableMappingOwner()) {
+            super.delete(sm, store, rm);
+        }
     }
 }

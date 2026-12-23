@@ -23,13 +23,11 @@ import java.util.List;
 
 public class XMLOrderedManyToManyEntity implements IOrderedEntity, java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private int id;
 
     private List<INameEntity> entities;
-
 
     @Override
     public int getId() {
@@ -53,7 +51,7 @@ public class XMLOrderedManyToManyEntity implements IOrderedEntity, java.io.Seria
 
     @Override
     public void addEntity(INameEntity entity) {
-        if( entities == null) {
+        if (entities == null) {
             entities = new ArrayList<>();
         }
         entities.add(entity);
@@ -62,7 +60,7 @@ public class XMLOrderedManyToManyEntity implements IOrderedEntity, java.io.Seria
     @Override
     public INameEntity removeEntity(int location) {
         INameEntity rtnVal = null;
-        if( entities != null) {
+        if (entities != null) {
             rtnVal = entities.remove(location);
         }
         return rtnVal;
@@ -70,7 +68,7 @@ public class XMLOrderedManyToManyEntity implements IOrderedEntity, java.io.Seria
 
     @Override
     public void insertEntity(int location, INameEntity entity) {
-        if( entities == null) {
+        if (entities == null) {
             entities = new ArrayList<>();
         }
         entities.add(location, entity);

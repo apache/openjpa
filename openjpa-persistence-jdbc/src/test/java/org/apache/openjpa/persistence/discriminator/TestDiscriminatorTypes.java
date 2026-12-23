@@ -35,19 +35,24 @@ class TestDiscriminatorTypes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CharAbstractEntity.class, CharLeafEntity.class,
-                CharRootEntity.class, IntegerAbstractEntity.class,
-                IntegerLeafEntity.class, IntegerRootEntity.class,
-                StringAbstractEntity.class, StringLeafEntity.class,
-                StringRootEntity.class, CLEAR_TABLES);
+        super.setUp(
+                CharAbstractEntity.class,
+                CharLeafEntity.class,
+                CharRootEntity.class,
+                IntegerAbstractEntity.class,
+                IntegerLeafEntity.class,
+                IntegerRootEntity.class,
+                StringAbstractEntity.class,
+                StringLeafEntity.class,
+                StringRootEntity.class,
+                CLEAR_TABLES);
     }
 
     @Test
     void charDiscriminators() {
         EntityManager em = emf.createEntityManager(); // load types
 
-        Discriminator discrim = getMapping("CharAbstractEntity")
-                .getDiscriminator();
+        Discriminator discrim = getMapping("CharAbstractEntity").getDiscriminator();
         assertEquals('C', discrim.getValue()); // Generated
         assertEquals(JavaTypes.CHAR, discrim.getJavaType());
 
@@ -83,10 +88,8 @@ class TestDiscriminatorTypes extends SingleEMFTestCase {
     void intDiscriminators() {
         EntityManager em = emf.createEntityManager(); // load the types
 
-        Discriminator discrim = getMapping("IntegerAbstractEntity")
-                .getDiscriminator();
-        assertEquals("IntegerAbstractEntity".hashCode(), discrim
-                .getValue()); // Generated value
+        Discriminator discrim = getMapping("IntegerAbstractEntity").getDiscriminator();
+        assertEquals("IntegerAbstractEntity".hashCode(), discrim.getValue()); // Generated value
         assertEquals(JavaTypes.INT, discrim.getJavaType());
 
         discrim = getMapping("intLeaf").getDiscriminator();
@@ -109,10 +112,8 @@ class TestDiscriminatorTypes extends SingleEMFTestCase {
 
         em.clear();
 
-        IntegerLeafEntity leaf2 =
-                em.find(IntegerLeafEntity.class, leaf.getId());
-        IntegerRootEntity root2 =
-                em.find(IntegerRootEntity.class, root.getId());
+        IntegerLeafEntity leaf2 = em.find(IntegerLeafEntity.class, leaf.getId());
+        IntegerRootEntity root2 = em.find(IntegerRootEntity.class, root.getId());
 
         assertNotNull(leaf2);
         assertNotNull(root2);
@@ -122,8 +123,7 @@ class TestDiscriminatorTypes extends SingleEMFTestCase {
     @Test
     void stringDiscriminators() {
         EntityManager em = emf.createEntityManager(); // load the types
-        Discriminator discrim = getMapping("StringAbstractEntity")
-                .getDiscriminator();
+        Discriminator discrim = getMapping("StringAbstractEntity").getDiscriminator();
         assertEquals("StringAbstractEntity", discrim.getValue()); // Generated
         assertEquals(JavaTypes.STRING, discrim.getJavaType());
 
@@ -176,12 +176,13 @@ class TestDiscriminatorTypes extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        Query q = em.createQuery("select o from StringAbstractEntity o " +
-            "where exists (select o2 from StringLeafEntity o2)");
+        Query q = em.createQuery(
+                "select o from StringAbstractEntity o " + "where exists (select o2 from StringLeafEntity o2)");
         List<StringAbstractEntity> list = q.getResultList();
         assertEquals(0, list.size());
-        for (StringAbstractEntity entity : list)
+        for (StringAbstractEntity entity : list) {
             assertInstanceOf(StringLeafEntity.class, entity);
+        }
         em.close();
     }
 }

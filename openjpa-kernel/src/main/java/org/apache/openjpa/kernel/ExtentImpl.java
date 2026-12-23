@@ -44,8 +44,7 @@ import org.apache.openjpa.util.OpenJPAException;
  * @author Abe White
  * @author Patrick Linskey
  */
-public class ExtentImpl<T>
-    implements Extent<T> {
+public class ExtentImpl<T> implements Extent<T> {
 
     private static final ClassMetaData[] EMPTY_METAS = new ClassMetaData[0];
 
@@ -66,20 +65,21 @@ public class ExtentImpl<T>
      * @param type the candidate class
      * @param subs whether subclasses are included in the extent
      */
-    ExtentImpl(Broker broker, Class<T> type, boolean subs,
-        FetchConfiguration fetch) {
+    ExtentImpl(Broker broker, Class<T> type, boolean subs, FetchConfiguration fetch) {
         _broker = broker;
         _type = type;
         _subs = subs;
-        if (fetch != null)
+        if (fetch != null) {
             _fc = fetch;
-        else
+        } else {
             _fc = (FetchConfiguration) broker.getFetchConfiguration().clone();
+        }
         _ignore = broker.getIgnoreChanges();
-        if (broker.getMultithreaded())
+        if (broker.getMultithreaded()) {
             _lock = new ReentrantLock();
-        else
+        } else {
             _lock = null;
+        }
     }
 
     @Override
@@ -103,8 +103,9 @@ public class ExtentImpl<T>
         List<T> list = new ArrayList<>();
         Iterator<T> itr = iterator();
         try {
-            while (itr.hasNext())
+            while (itr.hasNext()) {
                 list.add(itr.next());
+            }
             return list;
         } finally {
             ImplHelper.close(itr);
@@ -119,39 +120,39 @@ public class ExtentImpl<T>
             // create an iterator chain; add pnew objects if transactional
             CloseableIteratorChain chain = new CloseableIteratorChain();
             boolean trans = !_ignore && _broker.isActive();
-            if (trans)
+            if (trans) {
                 chain.addIterator(new FilterNewIterator());
+            }
 
             // add database iterators for each implementing class
-            MetaDataRepository repos = _broker.getConfiguration().
-                getMetaDataRepositoryInstance();
-            ClassMetaData meta = repos.getMetaData(_type,
-                _broker.getClassLoader(), false);
+            MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+            ClassMetaData meta = repos.getMetaData(_type, _broker.getClassLoader(), false);
 
             ClassMetaData[] metas;
-            if (meta != null && (!_subs || !meta.isManagedInterface())
-                && (meta.isMapped() || (_subs
-                && meta.getMappedPCSubclassMetaDatas().length > 0)))
-                metas = new ClassMetaData[]{ meta };
-            else if (_subs && (meta == null || meta.isManagedInterface()))
-                metas = repos.getImplementorMetaDatas(_type,
-                    _broker.getClassLoader(), false);
-            else
+            if (meta != null
+                    && (!_subs || !meta.isManagedInterface())
+                    && (meta.isMapped() || (_subs && meta.getMappedPCSubclassMetaDatas().length > 0))) {
+                metas = new ClassMetaData[] {meta};
+            } else if (_subs && (meta == null || meta.isManagedInterface())) {
+                metas = repos.getImplementorMetaDatas(_type, _broker.getClassLoader(), false);
+            } else {
                 metas = EMPTY_METAS;
+            }
 
             ResultObjectProvider rop;
             for (ClassMetaData classMetaData : metas) {
-                rop = _broker.getStoreManager().executeExtent(classMetaData,
-                        _subs, _fc);
-                if (rop != null)
+                rop = _broker.getStoreManager().executeExtent(classMetaData, _subs, _fc);
+                if (rop != null) {
                     chain.addIterator(new ResultObjectProviderIterator(rop));
+                }
             }
 
             // filter deleted objects if transactional
-            if (trans)
+            if (trans) {
                 citr = new FilterDeletedIterator(chain);
-            else
+            } else {
                 citr = chain;
+            }
             citr.setRemoveOnClose(this);
         } catch (OpenJPAException ke) {
             throw ke;
@@ -161,8 +162,9 @@ public class ExtentImpl<T>
 
         lock();
         try {
-            if (_openItrs == null)
+            if (_openItrs == null) {
                 _openItrs = new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
+            }
             _openItrs.add(citr);
         } finally {
             unlock();
@@ -187,8 +189,9 @@ public class ExtentImpl<T>
 
     @Override
     public void closeAll() {
-        if (_openItrs == null)
+        if (_openItrs == null) {
             return;
+        }
 
         lock();
         try {
@@ -198,8 +201,7 @@ public class ExtentImpl<T>
                 citr.setRemoveOnClose(null);
                 try {
                     citr.close();
-                }
-                catch (Exception e) {
+                } catch (Exception e) {
                 }
             }
             _openItrs.clear();
@@ -214,21 +216,22 @@ public class ExtentImpl<T>
 
     @Override
     public void lock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.lock();
+        }
     }
 
     @Override
     public void unlock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.unlock();
+        }
     }
 
     /**
      * Closeable iterator.
      */
-    private interface CloseableIterator<T>
-        extends Closeable, Iterator<T> {
+    private interface CloseableIterator<T> extends Closeable, Iterator<T> {
 
         /**
          * Set the extent to remove self from on close.
@@ -239,9 +242,7 @@ public class ExtentImpl<T>
     /**
      * Closeable {@link IteratorChain}.
      */
-    private static class CloseableIteratorChain
-        extends IteratorChain
-        implements CloseableIterator {
+    private static class CloseableIteratorChain extends IteratorChain implements CloseableIterator {
 
         private ExtentImpl<?> _extent = null;
         private boolean _closed = false;
@@ -253,8 +254,9 @@ public class ExtentImpl<T>
 
         @Override
         public Object next() {
-            if (_closed)
+            if (_closed) {
                 throw new NoSuchElementException();
+            }
             return super.next();
         }
 
@@ -269,8 +271,7 @@ public class ExtentImpl<T>
         }
 
         @Override
-        public void close()
-            throws Exception {
+        public void close() throws Exception {
             if (_extent != null && _extent._openItrs != null) {
                 _extent.lock();
                 try {
@@ -281,17 +282,16 @@ public class ExtentImpl<T>
             }
 
             _closed = true;
-            for (Iterator itr = this; itr.hasNext();)
+            for (Iterator itr = this; itr.hasNext(); ) {
                 ((Closeable) itr.next()).close();
+            }
         }
     }
 
     /**
      * {@link FilterIterator} that skips deleted objects.
      */
-    private static class FilterDeletedIterator
-        extends FilterIterator
-        implements CloseableIterator, Predicate {
+    private static class FilterDeletedIterator extends FilterIterator implements CloseableIterator, Predicate {
 
         private ExtentImpl _extent = null;
         private boolean _closed = false;
@@ -308,8 +308,9 @@ public class ExtentImpl<T>
 
         @Override
         public Object next() {
-            if (_closed)
+            if (_closed) {
                 throw new NoSuchElementException();
+            }
             return super.next();
         }
 
@@ -324,8 +325,7 @@ public class ExtentImpl<T>
         }
 
         @Override
-        public void close()
-            throws Exception {
+        public void close() throws Exception {
             if (_extent != null && _extent._openItrs != null) {
                 _extent.lock();
                 try {
@@ -349,9 +349,7 @@ public class ExtentImpl<T>
      * Iterator over all new objects in this extent. This iterator is always
      * wrapped, so it doesn't need to keep track of whether it's closed.
      */
-    private class FilterNewIterator
-        extends FilterIterator
-        implements Closeable, Predicate {
+    private class FilterNewIterator extends FilterIterator implements Closeable, Predicate {
 
         public FilterNewIterator() {
             super(_broker.getTransactionalObjects().iterator());
@@ -359,20 +357,22 @@ public class ExtentImpl<T>
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
 
         @Override
         public boolean test(Object o) {
-            if (!_broker.isNew(o))
+            if (!_broker.isNew(o)) {
                 return false;
+            }
 
             Class<?> type = o.getClass();
-            if (!_subs && type != _type)
+            if (!_subs && type != _type) {
                 return false;
-            if (_subs && !_type.isAssignableFrom(type))
+            }
+            if (_subs && !_type.isAssignableFrom(type)) {
                 return false;
+            }
             return true;
-		}
-	}
+        }
+    }
 }

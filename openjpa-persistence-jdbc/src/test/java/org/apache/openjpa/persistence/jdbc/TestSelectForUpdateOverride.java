@@ -34,59 +34,54 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestSelectForUpdateOverride
-    extends SQLListenerTestCase {
+class TestSelectForUpdateOverride extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(AllFieldTypes.class,
-            "openjpa.Optimistic", "false",
-            "openjpa.LockManager", "pessimistic",
-            "openjpa.ReadLockLevel", "none");
+        setUp(
+                AllFieldTypes.class,
+                "openjpa.Optimistic",
+                "false",
+                "openjpa.LockManager",
+                "pessimistic",
+                "openjpa.ReadLockLevel",
+                "none");
     }
 
     @Test
     void selectForUpdateOverride() {
-        OpenJPAEntityManagerSPI em = (OpenJPAEntityManagerSPI)
-            OpenJPAPersistence.cast(emf.createEntityManager());
-        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration())
-            .getDBDictionaryInstance();
+        OpenJPAEntityManagerSPI em = (OpenJPAEntityManagerSPI) OpenJPAPersistence.cast(emf.createEntityManager());
+        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
 
         // hsql doesn't support locking; circumvent the test
-        if (dict instanceof HSQLDictionary)
+        if (dict instanceof HSQLDictionary) {
             return;
+        }
 
         sql.clear();
         try {
             em.getTransaction().begin();
-            OpenJPAPersistence.cast(em).getFetchPlan()
-                .setReadLockMode(LockModeType.WRITE);
+            OpenJPAPersistence.cast(em).getFetchPlan().setReadLockMode(LockModeType.WRITE);
             em.find(AllFieldTypes.class, 0);
             assertEquals(1, sql.size());
             if (dict instanceof DB2Dictionary) {
                 int db2server = ((DB2Dictionary) dict).getDb2ServerType();
                 if (db2server == DB2Dictionary.db2ISeriesV5R3OrEarlier
-                    || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
+                        || db2server == DB2Dictionary.db2UDBV81OrEarlier) {
                     assertEquals(1, sql.size());
                     assertContainsSQL(" optimize for 1 row FOR UPDATE");
                 }
                 // it is DB2 v82 or later
-                else if (db2server == DB2Dictionary.db2ZOSV8xOrLater
-                    || db2server == DB2Dictionary.db2UDBV82OrLater) {
+                else if (db2server == DB2Dictionary.db2ZOSV8xOrLater || db2server == DB2Dictionary.db2UDBV82OrLater) {
                     assertEquals(1, sql.size());
-                    assertContainsSQL(" optimize for 1 row"
-                        + " FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS");
-                }
-                else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
+                    assertContainsSQL(" optimize for 1 row" + " FOR READ ONLY WITH RS USE AND KEEP UPDATE LOCKS");
+                } else if (db2server == DB2Dictionary.db2ISeriesV5R4OrLater) {
                     assertEquals(1, sql.size());
-                    assertContainsSQL(" optimize for 1 row"
-                        + " FOR READ ONLY WITH RS USE AND KEEP EXCLUSIVE LOCKS"
-                        );
-                }
-                else {
+                    assertContainsSQL(" optimize for 1 row" + " FOR READ ONLY WITH RS USE AND KEEP EXCLUSIVE LOCKS");
+                } else {
                     fail("OpenJPA currently only supports per-query isolation "
-                        + "level configuration on the following databases: "
-                        + "DB2");
+                            + "level configuration on the following databases: "
+                            + "DB2");
                 }
             }
         } finally {

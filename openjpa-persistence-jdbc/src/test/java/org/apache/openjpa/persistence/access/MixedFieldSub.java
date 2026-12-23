@@ -31,14 +31,17 @@ import jakarta.persistence.Transient;
 
 @Entity
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="MixedFieldSub.query",
-        query="SELECT fs FROM MixedFieldSub fs WHERE " +
-        "fs.mid = :id AND fs.name = :name AND fs.createDate = :crtDate " +
-        "AND fs.myField = :myField"),
-    @NamedQuery(name="MixedFieldSub.badQuery",
-        query="SELECT fs FROM MixedFieldSub fs WHERE " +
-        "fs.mid = :id AND fs.name = :name AND fs.myFieldProp = :myField") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "MixedFieldSub.query",
+            query = "SELECT fs FROM MixedFieldSub fs WHERE "
+                    + "fs.mid = :id AND fs.name = :name AND fs.createDate = :crtDate "
+                    + "AND fs.myField = :myField"),
+    @NamedQuery(
+            name = "MixedFieldSub.badQuery",
+            query = "SELECT fs FROM MixedFieldSub fs WHERE "
+                    + "fs.mid = :id AND fs.name = :name AND fs.myFieldProp = :myField")
+})
 public class MixedFieldSub extends MixedMappedSuper {
 
     private String myField;
@@ -59,10 +62,12 @@ public class MixedFieldSub extends MixedMappedSuper {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MixedFieldSub) {
-            MixedFieldSub ps = (MixedFieldSub)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            MixedFieldSub ps = (MixedFieldSub) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;
@@ -75,5 +80,4 @@ public class MixedFieldSub extends MixedMappedSuper {
     public String getMyFieldProp() {
         return myField;
     }
-
 }

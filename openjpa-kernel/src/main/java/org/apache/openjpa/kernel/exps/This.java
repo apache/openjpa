@@ -25,19 +25,15 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class This
-    extends Val {
+class This extends Val {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return orig;
     }
 

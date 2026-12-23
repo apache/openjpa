@@ -26,7 +26,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="LIBVOLUNTEER")
+@Table(name = "LIBVOLUNTEER")
 public class Volunteer {
     @Id
     @GeneratedValue
@@ -43,12 +43,13 @@ public class Volunteer {
     }
 
     public Volunteer(Borrower borrower) {
-        if (borrower == null)
+        if (borrower == null) {
             throw new IllegalArgumentException("borrower cannot be null");
+        }
 
-        if (borrower.getVolunteer() != null)
-            throw new IllegalArgumentException(
-                    "borrower is already a volunteer");
+        if (borrower.getVolunteer() != null) {
+            throw new IllegalArgumentException("borrower is already a volunteer");
+        }
 
         this.borrower = borrower;
         borrower.setVolunteer(this);
@@ -63,10 +64,11 @@ public class Volunteer {
     }
 
     public void setHoursPerWeek(int hours) {
-        if (hours >= 0)
+        if (hours >= 0) {
             hours_per_week = hours;
-        else
+        } else {
             throw new IllegalArgumentException("hours must be >= 0");
+        }
     }
 
     @Override
@@ -85,14 +87,16 @@ public class Volunteer {
     @Override
     public boolean equals(Object other) {
         // standard fare
-        if (other == this)
+        if (other == this) {
             return true;
+        }
 
         // if the oid is 0, then this object is not persistent.
         // in that case, it cannot be considered equivalent to
         // other managed or unmanaged objects
-        if (oid == 0)
+        if (oid == 0) {
             return false;
+        }
 
         if (other instanceof Volunteer) {
             Volunteer ov = (Volunteer) other;

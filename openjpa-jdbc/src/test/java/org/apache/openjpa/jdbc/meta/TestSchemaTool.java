@@ -35,17 +35,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 public class TestSchemaTool {
     public static Collection<Object[]> data() {
-      return Arrays.asList(new Object[][] {
-          {"", List.of()},
-          {" ", List.of()},
-          {"org/apache/openjpa/jdbc/meta/testScript1", List.of()},
-          {"org/apache/openjpa/jdbc/meta/testScript2", List.of("SELECT * FROM Customers WHERE Country = 'Germany'")},
-          {"org/apache/openjpa/jdbc/meta/testScript3", List.of("SELECT * FROM Customers")},
-          {"org/apache/openjpa/jdbc/meta/testScript4", List.of()},
-          {"org/apache/openjpa/jdbc/meta/testScriptMulti1", List.of("SELECT * FROM MyTable")},
-          {"org/apache/openjpa/jdbc/meta/testScriptMulti2", List.of()},
-          {"org/apache/openjpa/jdbc/meta/testScriptCommented", List.of("SELECT * FROM Customer c  WHERE c.id = 1")}
-      });
+        return Arrays.asList(new Object[][] {
+            {"", List.of()},
+            {" ", List.of()},
+            {"org/apache/openjpa/jdbc/meta/testScript1", List.of()},
+            {"org/apache/openjpa/jdbc/meta/testScript2", List.of("SELECT * FROM Customers WHERE Country = 'Germany'")},
+            {"org/apache/openjpa/jdbc/meta/testScript3", List.of("SELECT * FROM Customers")},
+            {"org/apache/openjpa/jdbc/meta/testScript4", List.of()},
+            {"org/apache/openjpa/jdbc/meta/testScriptMulti1", List.of("SELECT * FROM MyTable")},
+            {"org/apache/openjpa/jdbc/meta/testScriptMulti2", List.of()},
+            {"org/apache/openjpa/jdbc/meta/testScriptCommented", List.of("SELECT * FROM Customer c  WHERE c.id = 1")}
+        });
     }
 
     @MethodSource("data")
@@ -71,8 +71,7 @@ public class TestSchemaTool {
         tool.setScriptToExecute(sqlScript);
         tool.run();
         if (expected.size() != sqlToRun.size()) {
-            fail("Expected list wasn't found: \r\n expected" + expected
-            + "\r\n actual: \r\n" + sqlToRun);
+            fail("Expected list wasn't found: \r\n expected" + expected + "\r\n actual: \r\n" + sqlToRun);
         }
         for (int i = 0; i < expected.size(); ++i) {
             assertEquals(expected.get(i), sqlToRun.get(i));

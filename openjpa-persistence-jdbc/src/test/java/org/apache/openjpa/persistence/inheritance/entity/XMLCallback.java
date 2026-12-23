@@ -23,7 +23,7 @@ package org.apache.openjpa.persistence.inheritance.entity;
  */
 public class XMLCallback extends XMLSuperCallback {
 
-    public transient static int prePersistCount = 0;
+    public static transient int prePersistCount = 0;
 
     public void prePersist() {
         prePersistCount++;

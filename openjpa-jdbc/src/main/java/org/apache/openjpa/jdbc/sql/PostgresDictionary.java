@@ -74,42 +74,39 @@ public class PostgresDictionary extends DBDictionary {
 
     private static final Localizer _loc = Localizer.forPackage(PostgresDictionary.class);
 
-
     private Method dbcpGetDelegate;
     private Method connectionUnwrap;
 
     protected Set<String> _timestampTypes = new HashSet<>();
 
-
     /**
      * SQL statement to load all sequence schema,name pairs from all schemas.
      */
-    public String allSequencesSQL = "SELECT NULL AS SEQUENCE_SCHEMA, relname " +
-        "AS SEQUENCE_NAME FROM pg_class WHERE relkind='S'";
+    public String allSequencesSQL =
+            "SELECT NULL AS SEQUENCE_SCHEMA, relname " + "AS SEQUENCE_NAME FROM pg_class WHERE relkind='S'";
 
     /**
      * SQL statement to load schema,name pairs for all sequences with a
      * certain name from all schemas.
      */
-    public String namedSequencesFromAllSchemasSQL = "SELECT NULL AS " +
-        "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class " +
-        "WHERE relkind='S' AND relname = ?";
+    public String namedSequencesFromAllSchemasSQL = "SELECT NULL AS "
+            + "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class " + "WHERE relkind='S' AND relname = ?";
 
     /**
      * SQL statement to load schema,name pairs from a named schema.
      */
-    public String allSequencesFromOneSchemaSQL = "SELECT NULL AS " +
-        "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class, " +
-        "pg_namespace WHERE relkind='S' AND pg_class.relnamespace = " +
-        "pg_namespace.oid AND nspname = ?";
+    public String allSequencesFromOneSchemaSQL =
+            "SELECT NULL AS " + "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class, "
+                    + "pg_namespace WHERE relkind='S' AND pg_class.relnamespace = "
+                    + "pg_namespace.oid AND nspname = ?";
 
     /**
      * SQL statement to load a sequence's schema,name pair from one schema.
      */
-    public String namedSequenceFromOneSchemaSQL = "SELECT NULL AS " +
-        "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class, " +
-        "pg_namespace WHERE relkind='S' AND pg_class.relnamespace = " +
-        "pg_namespace.oid AND relname = ? AND nspname = ?";
+    public String namedSequenceFromOneSchemaSQL =
+            "SELECT NULL AS " + "SEQUENCE_SCHEMA, relname AS SEQUENCE_NAME FROM pg_class, "
+                    + "pg_namespace WHERE relkind='S' AND pg_class.relnamespace = "
+                    + "pg_namespace.oid AND relname = ? AND nspname = ?";
 
     /**
      * Some Postgres drivers do not support the {@link Statement#setFetchSize}
@@ -127,7 +124,6 @@ public class PostgresDictionary extends DBDictionary {
      * }
      */
     public String isOwnedSequenceSQL = "SELECT pg_get_serial_sequence(?, ?)";
-
 
     public PostgresDictionary() {
         platform = "PostgreSQL";
@@ -181,37 +177,182 @@ public class PostgresDictionary extends DBDictionary {
         longVarcharTypeName = "TEXT";
         doubleTypeName = "DOUBLE PRECISION";
         timestampTypeName = "TIMESTAMP";
-        fixedSizeTypeNameSet.addAll(Arrays.asList("BOOL", "BYTEA", "NAME", "INT8", "INT2", "INT2VECTOR", "INT4",
-                "REGPROC", "TEXT", "OID", "TID", "XID", "CID", "OIDVECTOR",
-                "SET", "FLOAT4", "FLOAT8", "ABSTIME", "RELTIME", "TINTERVAL",
-                "MONEY", "JSON", "JSONB"));
+        fixedSizeTypeNameSet.addAll(Arrays.asList(
+                "BOOL",
+                "BYTEA",
+                "NAME",
+                "INT8",
+                "INT2",
+                "INT2VECTOR",
+                "INT4",
+                "REGPROC",
+                "TEXT",
+                "OID",
+                "TID",
+                "XID",
+                "CID",
+                "OIDVECTOR",
+                "SET",
+                "FLOAT4",
+                "FLOAT8",
+                "ABSTIME",
+                "RELTIME",
+                "TINTERVAL",
+                "MONEY",
+                "JSON",
+                "JSONB"));
         booleanRepresentation = BooleanRepresentationFactory.BOOLEAN;
 
         supportsLockingWithDistinctClause = false;
         supportsLockingWithOuterJoin = false;
 
-        reservedWordSet.addAll(Arrays.asList("ABORT", "ACL", "AGGREGATE", "APPEND", "ARCHIVE", "ARCH_STORE",
-                "BACKWARD", "BINARY", "CHANGE", "CLUSTER", "COPY", "DATABASE",
-                "DELIMITER", "DELIMITERS", "DO", "EXPLAIN", "EXTEND",
-                "FORWARD", "HEAVY", "INDEX", "INHERITS", "ISNULL", "LIGHT",
-                "LISTEN", "LOAD", "MERGE", "NOTHING", "NOTIFY", "NOTNULL",
-                "OID", "OIDS", "PURGE", "RECIPE", "RENAME", "REPLACE",
-                "RETRIEVE", "RETURNS", "RULE", "SETOF", "STDIN", "STDOUT",
-                "STORE", "VACUUM", "VERBOSE", "VERSION"));
+        reservedWordSet.addAll(Arrays.asList(
+                "ABORT",
+                "ACL",
+                "AGGREGATE",
+                "APPEND",
+                "ARCHIVE",
+                "ARCH_STORE",
+                "BACKWARD",
+                "BINARY",
+                "CHANGE",
+                "CLUSTER",
+                "COPY",
+                "DATABASE",
+                "DELIMITER",
+                "DELIMITERS",
+                "DO",
+                "EXPLAIN",
+                "EXTEND",
+                "FORWARD",
+                "HEAVY",
+                "INDEX",
+                "INHERITS",
+                "ISNULL",
+                "LIGHT",
+                "LISTEN",
+                "LOAD",
+                "MERGE",
+                "NOTHING",
+                "NOTIFY",
+                "NOTNULL",
+                "OID",
+                "OIDS",
+                "PURGE",
+                "RECIPE",
+                "RENAME",
+                "REPLACE",
+                "RETRIEVE",
+                "RETURNS",
+                "RULE",
+                "SETOF",
+                "STDIN",
+                "STDOUT",
+                "STORE",
+                "VACUUM",
+                "VERBOSE",
+                "VERSION"));
 
         // reservedWordSet subset that CANNOT be used as valid column names
         // (i.e., without surrounding them with double-quotes)
         // generated at 2021-05-03T10:44:58.562 via org.apache.openjpa.reservedwords.ReservedWordsIT
-        invalidColumnWordSet.addAll(Arrays.asList("ALL", "ANALYSE", "ANALYZE", "AND", "ANY", "ARRAY",
-                "AS", "ASC", "ASYMMETRIC", "AUTHORIZATION", "BINARY", "BOTH",
-                "CASE", "CAST", "CHECK", "COLLATE", "COLLATION", "COLUMN", "CONSTRAINT", "CREATE", "CROSS", "CURRENT_DATE", "CURRENT_ROLE",
-                "CURRENT_TIME", "CURRENT_TIMESTAMP", "CURRENT_USER", "DEFAULT", "DEFERRABLE", "DESC", "DISTINCT", "DO", "ELSE",
-                "END", "END-EXEC", "EXCEPT", "FALSE", "FETCH", "FOR", "FOREIGN", "FREEZE", "FROM", "FULL", "GRANT", "GROUP", "HAVING",
-                "ILIKE", "IN", "INITIALLY", "INNER", "INTERSECT", "INTO", "IS", "ISNULL", "JOIN", "LATERAL", "LEADING", "LEFT",
-                "LIKE", "LIMIT", "LOCALTIME", "LOCALTIMESTAMP", "NATURAL", "NOT", "NOTNULL", "NULL", "OFFSET", "ON", "ONLY", "OR",
-                "ORDER", "OUTER", "OVERLAPS", "PLACING", "PRIMARY", "REFERENCES", "RIGHT", "SELECT", "SESSION_USER", "SIMILAR",
-                "SOME", "SYMMETRIC", "TABLE", "TABLESAMPLE", "THEN", "TO", "TRAILING", "TRUE", "UNION", "UNIQUE", "USER", "USING",
-                "VERBOSE", "WHEN", "WHERE", "WINDOW", "WITH",
+        invalidColumnWordSet.addAll(Arrays.asList(
+                "ALL",
+                "ANALYSE",
+                "ANALYZE",
+                "AND",
+                "ANY",
+                "ARRAY",
+                "AS",
+                "ASC",
+                "ASYMMETRIC",
+                "AUTHORIZATION",
+                "BINARY",
+                "BOTH",
+                "CASE",
+                "CAST",
+                "CHECK",
+                "COLLATE",
+                "COLLATION",
+                "COLUMN",
+                "CONSTRAINT",
+                "CREATE",
+                "CROSS",
+                "CURRENT_DATE",
+                "CURRENT_ROLE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "CURRENT_USER",
+                "DEFAULT",
+                "DEFERRABLE",
+                "DESC",
+                "DISTINCT",
+                "DO",
+                "ELSE",
+                "END",
+                "END-EXEC",
+                "EXCEPT",
+                "FALSE",
+                "FETCH",
+                "FOR",
+                "FOREIGN",
+                "FREEZE",
+                "FROM",
+                "FULL",
+                "GRANT",
+                "GROUP",
+                "HAVING",
+                "ILIKE",
+                "IN",
+                "INITIALLY",
+                "INNER",
+                "INTERSECT",
+                "INTO",
+                "IS",
+                "ISNULL",
+                "JOIN",
+                "LATERAL",
+                "LEADING",
+                "LEFT",
+                "LIKE",
+                "LIMIT",
+                "LOCALTIME",
+                "LOCALTIMESTAMP",
+                "NATURAL",
+                "NOT",
+                "NOTNULL",
+                "NULL",
+                "OFFSET",
+                "ON",
+                "ONLY",
+                "OR",
+                "ORDER",
+                "OUTER",
+                "OVERLAPS",
+                "PLACING",
+                "PRIMARY",
+                "REFERENCES",
+                "RIGHT",
+                "SELECT",
+                "SESSION_USER",
+                "SIMILAR",
+                "SOME",
+                "SYMMETRIC",
+                "TABLE",
+                "TABLESAMPLE",
+                "THEN",
+                "TO",
+                "TRAILING",
+                "TRUE",
+                "UNION",
+                "UNIQUE",
+                "USER",
+                "USING",
+                "VERBOSE",
+                "WHEN",
+                "WHERE",
+                "WINDOW",
+                "WITH",
                 // end generated.
                 // The following keywords used to be defined as reserved words in the past, but now seem to work
                 // we still add them for compat reasons
@@ -221,7 +362,8 @@ public class PostgresDictionary extends DBDictionary {
         _timestampTypes.add("TIMESTAMP");
         _timestampTypes.add(timestampTypeName.toUpperCase(Locale.ENGLISH)); // handle user configured timestamp types.
 
-        indexPhysicalForeignKeys = true; // PostgreSQL does not automatically create an index for a foreign key so we will
+        indexPhysicalForeignKeys =
+                true; // PostgreSQL does not automatically create an index for a foreign key so we will
 
         // PostgreSQL requires to escape search strings
         requiresSearchStringEscapeForLike = true;
@@ -231,8 +373,6 @@ public class PostgresDictionary extends DBDictionary {
         supportsUuidType = true;
         uuidTypeName = "UUID";
     }
-
-
 
     /**
      * Returns {@code DROP SEQUENCE IF EXISTS <name>}.
@@ -246,7 +386,7 @@ public class PostgresDictionary extends DBDictionary {
      */
     @Override
     public String[] getDropSequenceSQL(org.apache.openjpa.jdbc.schema.Sequence seq) {
-        return new String[]{ "DROP SEQUENCE IF EXISTS " + getFullName(seq) };
+        return new String[] {"DROP SEQUENCE IF EXISTS " + getFullName(seq)};
     }
 
     /**
@@ -264,11 +404,10 @@ public class PostgresDictionary extends DBDictionary {
     protected Column newColumn(ResultSet colMeta) throws SQLException {
         Column col = super.newColumn(colMeta);
         if (col.getType() == Types.BIT) {
-            String typeName = col.getTypeIdentifier() == null ? null
+            String typeName = col.getTypeIdentifier() == null
+                    ? null
                     : col.getTypeIdentifier().getName();
-            if (typeName != null
-                    && ("bool".equalsIgnoreCase(typeName)
-                            || "boolean".equalsIgnoreCase(typeName))) {
+            if (typeName != null && ("bool".equalsIgnoreCase(typeName) || "boolean".equalsIgnoreCase(typeName))) {
                 col.setType(Types.BOOLEAN);
             }
         }
@@ -276,8 +415,7 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public Date getDate(ResultSet rs, int column)
-        throws SQLException {
+    public Date getDate(ResultSet rs, int column) throws SQLException {
         try {
             return super.getDate(rs, column);
         } catch (StringIndexOutOfBoundsException sioobe) {
@@ -291,8 +429,7 @@ public class PostgresDictionary extends DBDictionary {
             // rather than what the driver expects:
             // 2066-10-19 22:08:32.830
             String dateStr = rs.getString(column);
-            SimpleDateFormat fmt = new SimpleDateFormat(
-                "yyyy-MM-dd hh:mm:ss.SS");
+            SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss.SS");
             try {
                 return fmt.parse(dateStr);
             } catch (ParseException pe) {
@@ -302,8 +439,7 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public byte getByte(ResultSet rs, int column)
-        throws SQLException {
+    public byte getByte(ResultSet rs, int column) throws SQLException {
         // postgres does not perform automatic conversions, so attempting to
         // get a whole number out of a decimal will throw an exception.
         // fall back to performing manual conversion if the initial get fails
@@ -315,8 +451,7 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public short getShort(ResultSet rs, int column)
-        throws SQLException {
+    public short getShort(ResultSet rs, int column) throws SQLException {
         // postgres does not perform automatic conversions, so attempting to
         // get a whole number out of a decimal will throw an exception.
         // fall back to performing manual conversion if the initial get fails
@@ -328,8 +463,7 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public int getInt(ResultSet rs, int column)
-        throws SQLException {
+    public int getInt(ResultSet rs, int column) throws SQLException {
         // postgres does not perform automatic conversions, so attempting to
         // get a whole number out of a decimal will throw an exception.
         // fall back to performing manual conversion if the initial get fails
@@ -341,8 +475,7 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public long getLong(ResultSet rs, int column)
-        throws SQLException {
+    public long getLong(ResultSet rs, int column) throws SQLException {
         // postgres does not perform automatic conversions, so attempting to
         // get a whole number out of a decimal will throw an exception.
         // fall back to performing manual conversion if the initial get fails
@@ -388,8 +521,7 @@ public class PostgresDictionary extends DBDictionary {
         // underscore and contain only letters, digits, and underscores.
         // Identifiers with spaces, digits at start, or special chars
         // must keep their quotes to remain valid in PostgreSQL DDL.
-        if (n != null && n.length() > 2
-                && n.charAt(0) == '"' && n.charAt(n.length() - 1) == '"') {
+        if (n != null && n.length() > 2 && n.charAt(0) == '"' && n.charAt(n.length() - 1) == '"') {
             String unquoted = n.substring(1, n.length() - 1);
             if (isValidUnquotedIdentifier(unquoted)) {
                 n = unquoted;
@@ -429,17 +561,16 @@ public class PostgresDictionary extends DBDictionary {
      * Handle XML and bytea/oid columns in a PostgreSQL way.
      */
     @Override
-    public void setNull(PreparedStatement stmnt, int idx, int colType,
-        Column col)
-        throws SQLException {
+    public void setNull(PreparedStatement stmnt, int idx, int colType, Column col) throws SQLException {
         if (col != null && (col.isXML() || col.getJavaType() == JavaTypes.UUID_OBJ)) {
             stmnt.setNull(idx, Types.OTHER);
             return;
         }
 
         // OPENJPA-308
-        if (colType == Types.BLOB)
+        if (colType == Types.BLOB) {
             colType = Types.BINARY;
+        }
         stmnt.setNull(idx, colType);
     }
 
@@ -468,8 +599,8 @@ public class PostgresDictionary extends DBDictionary {
      * @see #setUnknown(PreparedStatement, int, Column, Object)
      */
     @Override
-    public void setTyped(PreparedStatement stmnt, int idx, Object val,
-        Column col, int type, JDBCStore store) throws SQLException {
+    public void setTyped(PreparedStatement stmnt, int idx, Object val, Column col, int type, JDBCStore store)
+            throws SQLException {
         if (type == JavaTypes.UUID_OBJ && val != null) {
             stmnt.setObject(idx, val.toString(), Types.OTHER);
             return;
@@ -486,15 +617,12 @@ public class PostgresDictionary extends DBDictionary {
      * (which the PG JDBC driver handles via the Large Object protocol).
      */
     @Override
-    public void setBytes(PreparedStatement stmnt, int idx, byte[] val,
-        Column col) throws SQLException {
+    public void setBytes(PreparedStatement stmnt, int idx, byte[] val, Column col) throws SQLException {
         if (val != null) {
             try {
-                String paramTypeName = stmnt.getParameterMetaData()
-                    .getParameterTypeName(idx);
+                String paramTypeName = stmnt.getParameterMetaData().getParameterTypeName(idx);
                 if ("oid".equalsIgnoreCase(paramTypeName)) {
-                    stmnt.setBlob(idx, new ByteArrayInputStream(val),
-                        (long) val.length);
+                    stmnt.setBlob(idx, new ByteArrayInputStream(val), (long) val.length);
                     return;
                 }
             } catch (SQLException e) {
@@ -543,15 +671,13 @@ public class PostgresDictionary extends DBDictionary {
         return super.getBytes(rs, column);
     }
 
-
     /**
      * PostgreSQL cannot store the null character (0x00) in CHAR/VARCHAR
      * columns. When storeCharsAsNumbers is false (native CHAR storage),
      * convert the Java default char value '\0' to a SQL NULL.
      */
     @Override
-    public void setChar(PreparedStatement stmnt, int idx, char val,
-        Column col) throws SQLException {
+    public void setChar(PreparedStatement stmnt, int idx, char val, Column col) throws SQLException {
         if (val == 0) {
             setNull(stmnt, idx, java.sql.Types.CHAR, col);
         } else {
@@ -560,24 +686,25 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
-        if (end != Long.MAX_VALUE)
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
+        if (end != Long.MAX_VALUE) {
             buf.append(" LIMIT ").appendValue(end - start);
-        if (start != 0)
+        }
+        if (start != 0) {
             buf.append(" OFFSET ").appendValue(start);
+        }
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("(POSITION(");
         find.appendTo(buf);
         buf.append(" IN ");
-        if (start != null)
+        if (start != null) {
             substring(buf, str, start, null);
-        else
+        } else {
             str.appendTo(buf);
+        }
         buf.append(")");
         if (start != null) {
             buf.append(" - 1 + ");
@@ -599,33 +726,32 @@ public class PostgresDictionary extends DBDictionary {
 
     @Override
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
-        if (DBIdentifier.isNull(schemaName) && DBIdentifier.isNull(sequenceName))
+        if (DBIdentifier.isNull(schemaName) && DBIdentifier.isNull(sequenceName)) {
             return allSequencesSQL;
-        else if (DBIdentifier.isNull(schemaName))
+        } else if (DBIdentifier.isNull(schemaName)) {
             return namedSequencesFromAllSchemasSQL;
-        else if (DBIdentifier.isNull(sequenceName))
+        } else if (DBIdentifier.isNull(sequenceName)) {
             return allSequencesFromOneSchemaSQL;
-        else
+        } else {
             return namedSequenceFromOneSchemaSQL;
+        }
     }
 
     @Override
-    public boolean isSystemSequence(String name, String schema,
-        boolean targetSchema) {
+    public boolean isSystemSequence(String name, String schema, boolean targetSchema) {
         return isSystemSequence(DBIdentifier.newTable(name), DBIdentifier.newSchema(schema), targetSchema);
     }
 
     @Override
-    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema,
-        boolean targetSchema) {
+    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema, boolean targetSchema) {
         return isSystemSequence(name, schema, targetSchema, null);
     }
 
     @Override
-    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema,
-        boolean targetSchema, Connection conn) {
-        if (super.isSystemSequence(name, schema, targetSchema))
+    public boolean isSystemSequence(DBIdentifier name, DBIdentifier schema, boolean targetSchema, Connection conn) {
+        if (super.isSystemSequence(name, schema, targetSchema)) {
             return true;
+        }
 
         return isOwnedSequence(name, schema, conn);
     }
@@ -641,8 +767,9 @@ public class PostgresDictionary extends DBDictionary {
 
         String strName = DBIdentifier.isNull(name) ? "" : name.getName();
         // basic check for SEQ suffix.  not SEQ, not an owned sequence
-        if (strName == null || !strName.toUpperCase(Locale.ENGLISH).endsWith("_SEQ"))
+        if (strName == null || !strName.toUpperCase(Locale.ENGLISH).endsWith("_SEQ")) {
             return false;
+        }
 
         // If no connection, use secondary method to determine ownership
         if (conn == null) {
@@ -655,7 +782,7 @@ public class PostgresDictionary extends DBDictionary {
         // considering all sequences suffixed with _seq are db owned.
         String[][] namePairs = buildNames(strName);
 
-        if(namePairs != null) { // unable to parse strName.
+        if (namePairs != null) { // unable to parse strName.
             try {
                 for (String[] namePair : namePairs) {
                     if (queryOwnership(conn, namePair, schema)) {
@@ -669,10 +796,11 @@ public class PostgresDictionary extends DBDictionary {
                 return isOwnedSequence(strName);
             }
         } else {
-            if(log.isTraceEnabled()) {
-                log.trace(String.format("Unable to query ownership for sequence %s using the connection. " +
-                                "Falling back to simpler detection based on the name",
-                    name.getName()));
+            if (log.isTraceEnabled()) {
+                log.trace(String.format(
+                        "Unable to query ownership for sequence %s using the connection. "
+                                + "Falling back to simpler detection based on the name",
+                        name.getName()));
             }
 
             return isOwnedSequence(strName);
@@ -680,8 +808,7 @@ public class PostgresDictionary extends DBDictionary {
         return false;
     }
 
-    private boolean queryOwnership(Connection conn, String[] namePair,
-        DBIdentifier schema) throws Throwable {
+    private boolean queryOwnership(Connection conn, String[] namePair, DBIdentifier schema) throws Throwable {
         PreparedStatement ps = null;
         ResultSet rs = null;
         try {
@@ -706,23 +833,23 @@ public class PostgresDictionary extends DBDictionary {
                 // Handle known/acceptable exceptions
                 // 42P01 - table does not exist
                 // 42703 - column does not exist within table
-                if ("42P01".equals(rse.getSQLState()) ||
-                    "42703".equals(rse.getSQLState())) {
+                if ("42P01".equals(rse.getSQLState()) || "42703".equals(rse.getSQLState())) {
                     return false;
                 }
             }
             throw t;
-        }
-        finally {
+        } finally {
             if (rs != null) {
                 try {
                     rs.close();
-                } catch (Throwable t) {}
+                } catch (Throwable t) {
+                }
             }
             if (ps != null) {
                 try {
                     ps.close();
-                } catch (Throwable t) {}
+                } catch (Throwable t) {
+                }
             }
         }
     }
@@ -741,15 +868,16 @@ public class PostgresDictionary extends DBDictionary {
         String[] parts = Normalizer.splitName(strName, "_");
 
         if (parts == null || parts.length < 3) {
-            if(log.isTraceEnabled()) {
-                log.trace(String.format("Unable to parse sequences from %s. Found %s parts. Returning null",
-                    strName, parts == null ? 0 : parts.length));
+            if (log.isTraceEnabled()) {
+                log.trace(String.format(
+                        "Unable to parse sequences from %s. Found %s parts. Returning null",
+                        strName, parts == null ? 0 : parts.length));
             }
             return null;
         }
         // Simple and most common case
         if (parts.length == 3) {
-            return new String[][] { {parts[0], parts[1]} };
+            return new String[][] {{parts[0], parts[1]}};
         }
         // If table or column names contain underscores, build a list
         // of possibilities
@@ -788,23 +916,22 @@ public class PostgresDictionary extends DBDictionary {
         // filter out generated sequences used for bigserial cols, which are
         // of the form <table>_<col>_seq
         int idx = (strName == null) ? -1 : strName.indexOf('_');
-        return idx != -1 && idx != strName.length() - 4
-            && strName.toUpperCase(Locale.ENGLISH).endsWith("_SEQ");
+        return idx != -1
+                && idx != strName.length() - 4
+                && strName.toUpperCase(Locale.ENGLISH).endsWith("_SEQ");
     }
 
     @Override
-    public boolean isSystemTable(String name, String schema,
-        boolean targetSchema) {
+    public boolean isSystemTable(String name, String schema, boolean targetSchema) {
         return isSystemTable(DBIdentifier.newTable(name), DBIdentifier.newSchema(schema), targetSchema);
     }
 
     @Override
-    public boolean isSystemTable(DBIdentifier name, DBIdentifier schema,
-        boolean targetSchema) {
+    public boolean isSystemTable(DBIdentifier name, DBIdentifier schema, boolean targetSchema) {
         // names starting with "pg_" are reserved for Postgresql internal use
         String strName = DBIdentifier.isNull(name) ? null : name.getName();
         return super.isSystemTable(name, schema, targetSchema)
-            || (strName != null && strName.toLowerCase(Locale.ENGLISH).startsWith("pg_"));
+                || (strName != null && strName.toLowerCase(Locale.ENGLISH).startsWith("pg_"));
     }
 
     @Override
@@ -817,20 +944,17 @@ public class PostgresDictionary extends DBDictionary {
         // names starting with "pg_" are reserved for Postgresql internal use
         String strName = DBIdentifier.isNull(name) ? null : name.getName();
         return super.isSystemIndex(name, table)
-            || (strName != null && strName.toLowerCase(Locale.ENGLISH).startsWith("pg_"));
+                || (strName != null && strName.toLowerCase(Locale.ENGLISH).startsWith("pg_"));
     }
 
     @Override
-    public Connection decorate(Connection conn)
-        throws SQLException {
+    public Connection decorate(Connection conn) throws SQLException {
         return new PostgresConnection(super.decorate(conn), this);
     }
 
     @Override
-    public InputStream getLOBStream(JDBCStore store, ResultSet rs,
-        int column) throws SQLException {
-        DelegatingConnection conn = (DelegatingConnection)store
-            .getConnection();
+    public InputStream getLOBStream(JDBCStore store, ResultSet rs, int column) throws SQLException {
+        DelegatingConnection conn = (DelegatingConnection) store.getConnection();
         conn.setAutoCommit(false);
         LargeObjectManager lom = getLargeObjectManager(conn);
         if (rs.getInt(column) != -1) {
@@ -842,8 +966,8 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public void insertBlobForStreamingLoad(Row row, Column col,
-        JDBCStore store, Object ob, Select sel) throws SQLException {
+    public void insertBlobForStreamingLoad(Row row, Column col, JDBCStore store, Object ob, Select sel)
+            throws SQLException {
         if (row.getAction() == Row.ACTION_INSERT) {
             insertPostgresBlob(row, col, store, ob);
         } else if (row.getAction() == Row.ACTION_UPDATE) {
@@ -851,20 +975,19 @@ public class PostgresDictionary extends DBDictionary {
         }
     }
 
-    private void insertPostgresBlob(Row row, Column col, JDBCStore store,
-        Object ob) throws SQLException {
+    private void insertPostgresBlob(Row row, Column col, JDBCStore store, Object ob) throws SQLException {
         if (ob != null) {
             col.setType(Types.INTEGER);
-            DelegatingConnection conn = (DelegatingConnection)store
-            .getConnection();
+            DelegatingConnection conn = (DelegatingConnection) store.getConnection();
             try {
                 conn.setAutoCommit(false);
                 LargeObjectManager lom = getLargeObjectManager(conn);
                 // The create method is valid in versions previous to 8.3
                 // in 8.3 this method is deprecated, use createLO
                 int oid = lom.create();
-                try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE); OutputStream os = lo.getOutputStream()) {
-                    copy((InputStream)ob, os);
+                try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE);
+                        OutputStream os = lo.getOutputStream()) {
+                    copy((InputStream) ob, os);
                 }
                 row.setInt(col, oid);
             } catch (IOException ioe) {
@@ -877,17 +1000,14 @@ public class PostgresDictionary extends DBDictionary {
         }
     }
 
-    private void updatePostgresBlob(Row row, Column col, JDBCStore store,
-        Object ob, Select sel) throws SQLException {
+    private void updatePostgresBlob(Row row, Column col, JDBCStore store, Object ob, Select sel) throws SQLException {
         JDBCFetchConfiguration fetch = store.getFetchConfiguration();
         SQLBuffer sql = sel.toSelect(true, fetch);
         ResultSet res = null;
-        DelegatingConnection conn =
-            (DelegatingConnection) store.getConnection();
+        DelegatingConnection conn = (DelegatingConnection) store.getConnection();
         PreparedStatement stmnt = null;
         try {
-            stmnt = sql.prepareStatement(conn, fetch,
-                ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE);
+            stmnt = sql.prepareStatement(conn, fetch, ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE);
             setTimeouts(stmnt, fetch, true);
             res = stmnt.executeQuery();
             if (!res.next()) {
@@ -898,7 +1018,8 @@ public class PostgresDictionary extends DBDictionary {
                 conn.setAutoCommit(false);
                 LargeObjectManager lom = getLargeObjectManager(conn);
                 if (ob != null) {
-                    try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE); OutputStream os = lo.getOutputStream()) {
+                    try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE);
+                            OutputStream os = lo.getOutputStream()) {
                         long size = copy((InputStream) ob, os);
                         lo.truncate((int) size);
                     }
@@ -910,8 +1031,9 @@ public class PostgresDictionary extends DBDictionary {
                 conn.setAutoCommit(false);
                 LargeObjectManager lom = getLargeObjectManager(conn);
                 oid = lom.create();
-                try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE); OutputStream os = lo.getOutputStream()) {
-                    copy((InputStream)ob, os);
+                try (LargeObject lo = lom.open(oid, LargeObjectManager.WRITE);
+                        OutputStream os = lo.getOutputStream()) {
+                    copy((InputStream) ob, os);
                 }
                 row.setInt(col, oid);
             }
@@ -919,20 +1041,30 @@ public class PostgresDictionary extends DBDictionary {
         } catch (IOException ioe) {
             throw new StoreException(ioe);
         } finally {
-            if (res != null)
-                try { res.close (); } catch (SQLException e) {}
-            if (stmnt != null)
-                try { stmnt.close (); } catch (SQLException e) {}
-            if (conn != null)
-                try { conn.close (); } catch (SQLException e) {}
+            if (res != null) {
+                try {
+                    res.close();
+                } catch (SQLException e) {
+                }
+            }
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException e) {
+                }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                }
+            }
         }
-
     }
 
     @Override
-    public void updateBlob(Select sel, JDBCStore store, InputStream is)
-        throws SQLException {
-        //Do nothing
+    public void updateBlob(Select sel, JDBCStore store, InputStream is) throws SQLException {
+        // Do nothing
     }
 
     @Override
@@ -940,12 +1072,10 @@ public class PostgresDictionary extends DBDictionary {
         JDBCFetchConfiguration fetch = store.getFetchConfiguration();
         SQLBuffer sql = sel.toSelect(true, fetch);
         ResultSet res = null;
-        DelegatingConnection conn =
-            (DelegatingConnection) store.getConnection();
+        DelegatingConnection conn = (DelegatingConnection) store.getConnection();
         PreparedStatement stmnt = null;
         try {
-            stmnt = sql.prepareStatement(conn, fetch,
-                ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE);
+            stmnt = sql.prepareStatement(conn, fetch, ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE);
             setTimeouts(stmnt, fetch, true);
             res = stmnt.executeQuery();
             if (!res.next()) {
@@ -958,15 +1088,26 @@ public class PostgresDictionary extends DBDictionary {
                 lom.delete(oid);
             }
         } finally {
-            if (res != null)
-                try { res.close (); } catch (SQLException e) {}
-            if (stmnt != null)
-                try { stmnt.close (); } catch (SQLException e) {}
-            if (conn != null)
-                try { conn.close (); } catch (SQLException e) {}
+            if (res != null) {
+                try {
+                    res.close();
+                } catch (SQLException e) {
+                }
+            }
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException e) {
+                }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                }
+            }
         }
     }
-
 
     @Override
     public LocalDate getLocalDate(ResultSet rs, int column) throws SQLException {
@@ -999,7 +1140,8 @@ public class PostgresDictionary extends DBDictionary {
         // PostgreSQL doesn't support OffsetTime natively.
         // The JDBC driver will automatically convert this to UTC which is the
         // internal normalised TimeZone PostgreSQL uses.
-        LocalTime utcTime = val.withOffsetSameInstant(OffsetDateTime.now().getOffset()).toLocalTime();
+        LocalTime utcTime =
+                val.withOffsetSameInstant(OffsetDateTime.now().getOffset()).toLocalTime();
         stmnt.setTime(idx, java.sql.Time.valueOf(utcTime));
     }
 
@@ -1028,7 +1170,8 @@ public class PostgresDictionary extends DBDictionary {
     }
 
     @Override
-    public void setOffsetDateTime(PreparedStatement stmnt, int idx, OffsetDateTime val, Column col) throws SQLException {
+    public void setOffsetDateTime(PreparedStatement stmnt, int idx, OffsetDateTime val, Column col)
+            throws SQLException {
         stmnt.setObject(idx, val);
     }
 
@@ -1054,8 +1197,9 @@ public class PostgresDictionary extends DBDictionary {
                 min = Integer.parseInt(majMin[1]);
             } catch (Exception e) {
                 // We don't understand the version format.
-                if (log.isWarnEnabled())
-                    log.warn(e.toString(),e);
+                if (log.isWarnEnabled()) {
+                    log.warn(e.toString(), e);
+                }
             }
         }
 
@@ -1087,7 +1231,7 @@ public class PostgresDictionary extends DBDictionary {
 
     @Override
     public boolean isFatalException(int subtype, SQLException ex) {
-        if ((subtype == StoreException.LOCK  && "57014".equals(ex.getSQLState()))) {
+        if ((subtype == StoreException.LOCK && "57014".equals(ex.getSQLState()))) {
             return false;
         }
         return super.isFatalException(subtype, ex);
@@ -1099,12 +1243,12 @@ public class PostgresDictionary extends DBDictionary {
      * with {@link Types#OTHER} as the third argument.
      */
     @Override
-    public void setClobString(PreparedStatement stmnt, int idx, String val,
-        Column col) throws SQLException {
-        if (col != null && col.isXML())
+    public void setClobString(PreparedStatement stmnt, int idx, String val, Column col) throws SQLException {
+        if (col != null && col.isXML()) {
             stmnt.setObject(idx, val, Types.OTHER);
-        else
+        } else {
             super.setClobString(stmnt, idx, val, col);
+        }
     }
 
     /**
@@ -1119,8 +1263,7 @@ public class PostgresDictionary extends DBDictionary {
      * @exception SQLException
      */
     @Override
-    public Object getObject(ResultSet rs, int column, Map map)
-        throws SQLException {
+    public Object getObject(ResultSet rs, int column, Map map) throws SQLException {
         Object obj = super.getObject(rs, column, map);
 
         if (obj == null) {
@@ -1130,14 +1273,16 @@ public class PostgresDictionary extends DBDictionary {
             try {
                 Method m = obj.getClass().getMethod("getType", (Class[]) null);
                 Object type = m.invoke(obj, (Object[]) null);
-                if(_timestampTypes.contains(((String) type).toUpperCase(Locale.ENGLISH))) {
+                if (_timestampTypes.contains(((String) type).toUpperCase(Locale.ENGLISH))) {
                     return rs.getTimestamp(column);
                 }
             } catch (Throwable t) {
-                if (t instanceof InvocationTargetException)
+                if (t instanceof InvocationTargetException) {
                     t = ((InvocationTargetException) t).getTargetException();
-                if (t instanceof SQLException)
+                }
+                if (t instanceof SQLException) {
                     throw (SQLException) t;
+                }
                 throw new SQLException(t.getMessage());
             }
         }
@@ -1161,18 +1306,20 @@ public class PostgresDictionary extends DBDictionary {
      *            indicates whether the right operand maps to XML
      */
     @Override
-    public void appendXmlComparison(SQLBuffer buf, String op, FilterValue lhs,
-        FilterValue rhs, boolean lhsxml, boolean rhsxml) {
+    public void appendXmlComparison(
+            SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs, boolean lhsxml, boolean rhsxml) {
         super.appendXmlComparison(buf, op, lhs, rhs, lhsxml, rhsxml);
-        if (lhsxml)
+        if (lhsxml) {
             appendXmlValue(buf, lhs);
-        else
+        } else {
             lhs.appendTo(buf);
+        }
         buf.append(" ").append(op).append(" ");
-        if (rhsxml)
+        if (rhsxml) {
             appendXmlValue(buf, rhs);
-        else
+        } else {
             rhs.appendTo(buf);
+        }
     }
 
     /**
@@ -1186,18 +1333,19 @@ public class PostgresDictionary extends DBDictionary {
     private void appendXmlValue(SQLBuffer buf, FilterValue val) {
         Class rc = Filters.wrap(val.getType());
         int type = getJDBCType(JavaTypes.getTypeCode(rc), false);
-        boolean isXmlAttribute = val.getXmlMapping() != null && val.getXmlMapping().isXmlAttribute();
+        boolean isXmlAttribute =
+                val.getXmlMapping() != null && val.getXmlMapping().isXmlAttribute();
         SQLBuffer newBufer = new SQLBuffer(this);
         newBufer.append("(xpath('/*/");
         val.appendTo(newBufer);
-        if (!isXmlAttribute)
+        if (!isXmlAttribute) {
             newBufer.append("/text()");
-        newBufer.append("',").
-            append(val.getColumnAlias(val.getFieldMapping().getColumns()[0])).
-            append("))[1]");
+        }
+        newBufer.append("',")
+                .append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
+                .append("))[1]");
         appendCast(buf, newBufer, type);
     }
-
 
     /**
      * Return a SQL string to act as a placeholder for the given column.
@@ -1243,19 +1391,18 @@ public class PostgresDictionary extends DBDictionary {
         Connection delegate = null;
         try {
             if (dbcpGetDelegate == null) {
-            	ClassLoader currentThreadCL = Thread.currentThread().getContextClassLoader();
+                ClassLoader currentThreadCL = Thread.currentThread().getContextClassLoader();
                 Class<?> dbcpConnectionClass =
-                    Class.forName("org.apache.commons.dbcp2.DelegatingConnection", true, currentThreadCL);
-                Class<?> poolingDataSource = Class.forName("org.apache.commons.dbcp2.PoolingDataSource", true, currentThreadCL);
-                Method setAccessToUnderlyingConnectionAllowed = poolingDataSource
-                        .getMethod("setAccessToUnderlyingConnectionAllowed",
-                                boolean.class);
+                        Class.forName("org.apache.commons.dbcp2.DelegatingConnection", true, currentThreadCL);
+                Class<?> poolingDataSource =
+                        Class.forName("org.apache.commons.dbcp2.PoolingDataSource", true, currentThreadCL);
+                Method setAccessToUnderlyingConnectionAllowed =
+                        poolingDataSource.getMethod("setAccessToUnderlyingConnectionAllowed", boolean.class);
 
                 Field this$0 = conn.getClass().getDeclaredField("this$0");
                 this$0.setAccessible(true);
                 Object poolingDataSourceObj = this$0.get(conn);
-                setAccessToUnderlyingConnectionAllowed.invoke(poolingDataSourceObj,
-                        true);
+                setAccessToUnderlyingConnectionAllowed.invoke(poolingDataSourceObj, true);
 
                 dbcpGetDelegate = dbcpConnectionClass.getMethod("getInnermostDelegate");
             }
@@ -1303,18 +1450,15 @@ public class PostgresDictionary extends DBDictionary {
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, boolean wrap)
-            throws SQLException {
-           return new PostgresPreparedStatement(super.prepareStatement(sql, false), PostgresConnection.this, _dict);
+        protected PreparedStatement prepareStatement(String sql, boolean wrap) throws SQLException {
+            return new PostgresPreparedStatement(super.prepareStatement(sql, false), PostgresConnection.this, _dict);
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, int rsType,
-            int rsConcur, boolean wrap)
-            throws SQLException {
-            return new PostgresPreparedStatement(super.prepareStatement(sql, rsType, rsConcur, false),
-                    PostgresConnection.this,
-                    _dict);
+        protected PreparedStatement prepareStatement(String sql, int rsType, int rsConcur, boolean wrap)
+                throws SQLException {
+            return new PostgresPreparedStatement(
+                    super.prepareStatement(sql, rsType, rsConcur, false), PostgresConnection.this, _dict);
         }
     }
 
@@ -1325,15 +1469,13 @@ public class PostgresDictionary extends DBDictionary {
 
         private final PostgresDictionary _dict;
 
-        public PostgresPreparedStatement(PreparedStatement ps,
-            Connection conn, PostgresDictionary dict) {
+        public PostgresPreparedStatement(PreparedStatement ps, Connection conn, PostgresDictionary dict) {
             super(ps, conn);
             _dict = dict;
         }
 
         @Override
-        protected ResultSet executeQuery(boolean wrap)
-            throws SQLException {
+        protected ResultSet executeQuery(boolean wrap) throws SQLException {
             try {
                 return super.executeQuery(wrap);
             } catch (SQLException se) {
@@ -1346,26 +1488,27 @@ public class PostgresDictionary extends DBDictionary {
 
                 // ResultSet should be empty: if not, then maybe an
                 // actual error occurred
-                if (rs == null)
+                if (rs == null) {
                     throw se;
+                }
 
                 return rs;
             }
         }
 
         @Override
-        public void setFetchSize(int i)
-            throws SQLException {
+        public void setFetchSize(int i) throws SQLException {
             // some postgres drivers do not support the setFetchSize method
             try {
-                if (_dict.supportsSetFetchSize)
+                if (_dict.supportsSetFetchSize) {
                     super.setFetchSize(i);
+                }
             } catch (SQLException e) {
                 _dict.supportsSetFetchSize = false;
-                if (_dict.log.isWarnEnabled())
+                if (_dict.log.isWarnEnabled()) {
                     _dict.log.warn(_loc.get("psql-no-set-fetch-size"), e);
+                }
             }
         }
     }
 }
-

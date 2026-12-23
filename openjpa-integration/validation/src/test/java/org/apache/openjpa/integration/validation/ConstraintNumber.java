@@ -29,7 +29,6 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-
 @Entity(name = "VNUMBER")
 @Table(name = "NUMBER_ENTITY")
 public class ConstraintNumber implements Serializable {
@@ -52,8 +51,7 @@ public class ConstraintNumber implements Serializable {
     private long minZero;
 
     @Basic
-    private long maxZero;   // @Max(value = 0) constraint is on the getter
-
+    private long maxZero; // @Max(value = 0) constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -86,12 +84,10 @@ public class ConstraintNumber implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintNumber() {
-    }
+    public ConstraintNumber() {}
 
     public long getId() {
         return id;

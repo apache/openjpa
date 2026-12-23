@@ -28,14 +28,15 @@ import org.apache.openjpa.enhance.UnenhancedCompoundPKFieldAccess.PK;
 @IdClass(PK.class)
 public class UnenhancedCompoundPKFieldAccess {
 
-    @Id private int id0;
-    @Id private int id1;
+    @Id
+    private int id0;
 
-    protected UnenhancedCompoundPKFieldAccess() {
-    }
+    @Id
+    private int id1;
 
-    public UnenhancedCompoundPKFieldAccess(
-        int i0, int i1) {
+    protected UnenhancedCompoundPKFieldAccess() {}
+
+    public UnenhancedCompoundPKFieldAccess(int i0, int i1) {
         id0 = i0;
         id1 = i1;
     }
@@ -53,8 +54,7 @@ public class UnenhancedCompoundPKFieldAccess {
         public int id0;
         public int id1;
 
-        public PK() {
-        }
+        public PK() {}
 
         public PK(int i0, int i1) {
             id0 = i0;
@@ -63,8 +63,7 @@ public class UnenhancedCompoundPKFieldAccess {
 
         @Override
         public String toString() {
-            return id0
-                + "::" + id1;
+            return id0 + "::" + id1;
         }
 
         @Override
@@ -77,14 +76,15 @@ public class UnenhancedCompoundPKFieldAccess {
 
         @Override
         public boolean equals(Object obj) {
-            if(this == obj)
+            if (this == obj) {
                 return true;
-            if(obj == null || obj.getClass() != getClass())
+            }
+            if (obj == null || obj.getClass() != getClass()) {
                 return false;
+            }
 
             PK other = (PK) obj;
-            return (id0 == other.id0)
-                && (id1 == other.id1);
+            return (id0 == other.id0) && (id1 == other.id1);
         }
     }
 }

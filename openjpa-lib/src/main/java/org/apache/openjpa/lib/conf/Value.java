@@ -53,14 +53,13 @@ public abstract class Value implements Cloneable {
     private boolean isDynamic = false;
     private String originalValue = null;
     private Set<String> otherNames = null;
-    private boolean _hidden  = false;
+    private boolean _hidden = false;
     private boolean _private = false;
 
     /**
      * Default constructor.
      */
-    public Value() {
-    }
+    public Value() {}
 
     /**
      * Constructor. Supply the property name.
@@ -94,8 +93,9 @@ public abstract class Value implements Cloneable {
      * @since 2.0.0
      */
     public void addEquivalentKey(String other) {
-        if (otherNames == null)
+        if (otherNames == null) {
             otherNames = new HashSet<>();
+        }
         otherNames.add(other);
     }
 
@@ -106,8 +106,7 @@ public abstract class Value implements Cloneable {
      * @since 2.0.0
      */
     public Set<String> getEquivalentKeys() {
-        return otherNames == null ? Collections.EMPTY_SET
-            : Collections.unmodifiableSet(otherNames);
+        return otherNames == null ? Collections.EMPTY_SET : Collections.unmodifiableSet(otherNames);
     }
 
     /**
@@ -118,11 +117,11 @@ public abstract class Value implements Cloneable {
      * @since 2.0.0
      */
     public List<String> getPropertyKeys() {
-        List<String> result = new ArrayList<>(1 +
-            (otherNames ==null ? 0 : otherNames.size()));
+        List<String> result = new ArrayList<>(1 + (otherNames == null ? 0 : otherNames.size()));
         result.add(getProperty());
-        if (otherNames != null)
+        if (otherNames != null) {
             result.addAll(otherNames);
+        }
         return Collections.unmodifiableList(result);
     }
 
@@ -132,8 +131,7 @@ public abstract class Value implements Cloneable {
      * @since 2.0.0
      */
     public boolean matches(String p) {
-        return getProperty().equals(p) ||
-          (otherNames != null && otherNames.contains(p));
+        return getProperty().equals(p) || (otherNames != null && otherNames.contains(p));
     }
 
     /**
@@ -149,9 +147,9 @@ public abstract class Value implements Cloneable {
      * already loaded key.
      */
     public void setLoadKey(String key) {
-        if (this.loadKey != null && key != null && !this.loadKey.equals(key))
-            throw new ParseException(s_loc.get("multiple-load-key",
-                loadKey, key));
+        if (this.loadKey != null && key != null && !this.loadKey.equals(key)) {
+            throw new ParseException(s_loc.get("multiple-load-key", loadKey, key));
+        }
         loadKey = key;
     }
 
@@ -170,7 +168,7 @@ public abstract class Value implements Cloneable {
      * To avoid potential side-effects, this method copies the array passed in.
      */
     public void setAliases(String[] aliases) {
-        String [] aStrings = new String[aliases.length];
+        String[] aStrings = new String[aliases.length];
         System.arraycopy(aliases, 0, aStrings, 0, aStrings.length);
         this.aliases = aStrings;
     }
@@ -188,8 +186,9 @@ public abstract class Value implements Cloneable {
      * Set an alias into a current alias list, returning the new list.
      */
     protected String[] setAlias(String key, String value, String[] aliases) {
-        if (aliases == null)
+        if (aliases == null) {
             aliases = EMPTY_ALIASES;
+        }
         for (int i = 0; i < aliases.length; i += 2) {
             if (key.equals(aliases[i])) {
                 aliases[i + 1] = value;
@@ -234,16 +233,19 @@ public abstract class Value implements Cloneable {
      * Alias the given setting.
      */
     protected String alias(String str, String[] aliases, boolean nullNotFound) {
-        if (str != null)
+        if (str != null) {
             str = str.trim();
-        if (aliases == null || aliases.length == 0)
+        }
+        if (aliases == null || aliases.length == 0) {
             return (nullNotFound) ? null : str;
+        }
 
-        boolean empty = str != null && str.length() == 0;
-        for (int i = 1; i < aliases.length; i += 2)
-            if (Objects.equals(str, aliases[i])
-                || (empty && aliases[i] == null))
+        boolean empty = str != null && str.isEmpty();
+        for (int i = 1; i < aliases.length; i += 2) {
+            if (Objects.equals(str, aliases[i]) || (empty && aliases[i] == null)) {
                 return aliases[i - 1];
+            }
+        }
         return (nullNotFound) ? null : str;
     }
 
@@ -257,24 +259,29 @@ public abstract class Value implements Cloneable {
     /**
      * Unalias the given setting.
      */
-    protected String unalias(String str, String[] aliases,
-        boolean nullNotFound) {
-        if (str != null)
+    protected String unalias(String str, String[] aliases, boolean nullNotFound) {
+        if (str != null) {
             str = str.trim();
+        }
 
-        boolean empty = str != null && str.length() == 0;
-        if (str == null || (empty && def != null))
+        boolean empty = str != null && str.isEmpty();
+        if (str == null || (empty && def != null)) {
             str = def;
-        if (aliases != null)
-            for (int i = 0; i < aliases.length; i += 2)
+        }
+        if (aliases != null) {
+            for (int i = 0; i < aliases.length; i += 2) {
                 if (Objects.equals(str, aliases[i])
-                    || Objects.equals(str, aliases[i + 1])
-                    || (empty && aliases[i] == null))
+                        || Objects.equals(str, aliases[i + 1])
+                        || (empty && aliases[i] == null)) {
                     return aliases[i + 1];
+                }
+            }
+        }
 
-        if (isAliasListComprehensive() && aliases != null)
-            throw new ParseException(s_loc.get("invalid-enumerated-config",
-                getProperty(), str, Arrays.asList(aliases)));
+        if (isAliasListComprehensive() && aliases != null) {
+            throw new ParseException(
+                    s_loc.get("invalid-enumerated-config", getProperty(), str, Arrays.asList(aliases)));
+        }
 
         return (nullNotFound) ? null : str;
     }
@@ -352,12 +359,12 @@ public abstract class Value implements Cloneable {
      *
      */
     public void setString(String val) {
-    	assertChangeable();
+        assertChangeable();
         String str = unalias(val);
         try {
             setInternalString(str);
             if (originalValue == null && val != null && !isDefault(val)) {
-            	originalValue = getString();
+                originalValue = getString();
             }
         } catch (ParseException pe) {
             throw pe;
@@ -378,13 +385,13 @@ public abstract class Value implements Cloneable {
      */
     public void setObject(Object obj) {
         // if setting to null set as string to get defaults into play
-        if (obj == null && def != null)
+        if (obj == null && def != null) {
             setString(null);
-        else {
+        } else {
             try {
                 setInternalObject(obj);
                 if (originalValue == null && obj != null && !isDefault(obj)) {
-                	originalValue = getString();
+                    originalValue = getString();
                 }
             } catch (ParseException pe) {
                 throw pe;
@@ -403,12 +410,12 @@ public abstract class Value implements Cloneable {
      * @since 1.1.0
      */
     public String getOriginalValue() {
-    	return (originalValue == null) ? getDefault() : originalValue;
+        return (originalValue == null) ? getDefault() : originalValue;
     }
 
     boolean isDefault(Object val) {
-    	String def = getDefault();
-    	return val != null && def != null && def.equals(val.toString());
+        String def = getDefault();
+        return val != null && def != null && def.equals(val.toString());
     }
 
     /**
@@ -442,16 +449,19 @@ public abstract class Value implements Cloneable {
      * Listener for value changes.
      */
     public void addListener(ValueListener listener) {
-    	if (listener == null)
-    		return;
-    	if (listeners == null)
-    		listeners = new ArrayList<>();
+        if (listener == null) {
+            return;
+        }
+        if (listeners == null) {
+            listeners = new ArrayList<>();
+        }
         listeners.add(listener);
     }
 
     public void removeListener(ValueListener listener) {
-    	if (listener == null)
-    		return;
+        if (listener == null) {
+            return;
+        }
         listeners.remove(listener);
     }
 
@@ -459,10 +469,11 @@ public abstract class Value implements Cloneable {
      * Subclasses should call this method when their internal value changes.
      */
     public void valueChanged() {
-        if (listeners == null)
-        	return;
+        if (listeners == null) {
+            return;
+        }
         for (ValueListener listener : listeners) {
-        	listener.valueChanged(this);
+            listener.valueChanged(this);
         }
     }
 
@@ -477,21 +488,22 @@ public abstract class Value implements Cloneable {
      * <LI>Configuration is read-only
      */
     protected void assertChangeable() {
-    	if (!isDynamic() && containsReadOnlyConfigurationAsListener()) {
-        	throw new RuntimeException(s_loc.get("veto-change",
-        		this.getProperty()).toString());
-       	}
+        if (!isDynamic() && containsReadOnlyConfigurationAsListener()) {
+            throw new RuntimeException(
+                    s_loc.get("veto-change", this.getProperty()).toString());
+        }
     }
 
     boolean containsReadOnlyConfigurationAsListener() {
-    	if (listeners == null)
-    		return false;
-    	for (ValueListener listener : listeners) {
-    		if (listener instanceof Configuration
-    		&& ((Configuration)listener).isReadOnly())
-    			return true;
-    	}
-    	return false;
+        if (listeners == null) {
+            return false;
+        }
+        for (ValueListener listener : listeners) {
+            if (listener instanceof Configuration && ((Configuration) listener).isReadOnly()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -501,7 +513,7 @@ public abstract class Value implements Cloneable {
      * @since 1.1.0
      */
     public void setDynamic(boolean flag) {
-    	isDynamic = flag;
+        isDynamic = flag;
     }
 
     /**
@@ -511,7 +523,7 @@ public abstract class Value implements Cloneable {
      * @since 1.1.0
      */
     public boolean isDynamic() {
-    	return isDynamic;
+        return isDynamic;
     }
 
     /**
@@ -536,17 +548,19 @@ public abstract class Value implements Cloneable {
      */
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof Value))
+        }
+        if (!(other instanceof Value)) {
             return false;
+        }
 
         Value o = (Value) other;
         String thisStr = (isDynamic()) ? getOriginalValue() : getString();
         String thatStr = (isDynamic()) ? o.getOriginalValue() : o.getString();
         return (isDynamic() == o.isDynamic())
-            && Objects.equals(prop, o.getProperty())
-            && Objects.equals(thisStr, thatStr);
+                && Objects.equals(prop, o.getProperty())
+                && Objects.equals(thisStr, thatStr);
     }
 
     @Override
@@ -596,6 +610,6 @@ public abstract class Value implements Cloneable {
 
     @Override
     public String toString() {
-        return getProperty()+ ":" + get() + "[" + getValueType().getName() + "]";
+        return getProperty() + ":" + get() + "[" + getValueType().getName() + "]";
     }
 }

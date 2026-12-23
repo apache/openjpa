@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public interface HorizAppD
-    extends HorizAppA {
+public interface HorizAppD extends HorizAppA {
 
     void setStringD(String stringD);
 
@@ -29,6 +28,3 @@ public interface HorizAppD
 
     int getIntD();
 }
-
-
-

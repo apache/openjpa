@@ -60,7 +60,7 @@ import org.apache.openjpa.lib.log.Log;
 // public class TradeJPADirect implements TradeServices, TradeDBServices {
 public class TradeJPADirect {
 
-    @PersistenceUnit(unitName="daytrader")
+    @PersistenceUnit(unitName = "daytrader")
     private static EntityManagerFactory emf;
 
     private static BigDecimal ZERO = new BigDecimal(0.0);
@@ -74,35 +74,38 @@ public class TradeJPADirect {
 
     public EntityManager getEm(EntityManagerFactory emf) {
         if (_poolEm) {
-            if (_em == null)
+            if (_em == null) {
                 _em = emf.createEntityManager();
+            }
             return _em;
         }
         return emf.createEntityManager();
     }
 
-    public void putEm(EntityManager em){
-        if(_poolEm)
+    public void putEm(EntityManager em) {
+        if (_poolEm) {
             em.clear();
-        else{
-            if(em.isOpen())
+        } else {
+            if (em.isOpen()) {
                 em.close();
+            }
         }
     }
-
 
     // constructor for OpenJPA junit tests
     public TradeJPADirect(Log log, EntityManagerFactory emf, boolean poolEm) {
         TradeJPADirect.log = log;
         TradeJPADirect.emf = emf;
         _poolEm = poolEm;
-        if (!initialized)
+        if (!initialized) {
             init();
+        }
     }
 
     public static synchronized void init() {
-        if (initialized)
+        if (initialized) {
             return;
+        }
 
         TradeConfig.setPublishQuotePriceChange(false);
         initialized = true;
@@ -110,14 +113,13 @@ public class TradeJPADirect {
 
     public static void destroy() {
         try {
-            if (!initialized)
+            if (!initialized) {
                 return;
+            }
             log.trace("TradeJPADirect:destroy");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("TradeJPADirect:destroy", e);
         }
-
     }
 
     public MarketSummaryDataBean getMarketSummary() {
@@ -129,8 +131,9 @@ public class TradeJPADirect {
         EntityManager entityManager = getEm(emf);
 
         try {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:getMarketSummary -- getting market summary");
+            }
 
             // Find Trade Stock Index Quotes (Top 100 quotes)
             // ordered by their change in value
@@ -140,8 +143,7 @@ public class TradeJPADirect {
             quotes = query.getResultList();
 
             QuoteDataBean[] quoteArray = (QuoteDataBean[]) quotes.toArray(new QuoteDataBean[quotes.size()]);
-            ArrayList<QuoteDataBean> topGainers = new ArrayList<>(
-                                                                              5);
+            ArrayList<QuoteDataBean> topGainers = new ArrayList<>(5);
             ArrayList<QuoteDataBean> topLosers = new ArrayList<>(5);
             // BigDecimal TSIA = FinancialUtils.ZERO;
             BigDecimal TSIA = (new BigDecimal(0.00)).setScale(2);
@@ -150,10 +152,12 @@ public class TradeJPADirect {
             double totalVolume = 0.0;
 
             if (quoteArray.length > 5) {
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 5; i++) {
                     topGainers.add(quoteArray[i]);
-                for (int i = quoteArray.length - 1; i >= quoteArray.length - 5; i--)
+                }
+                for (int i = quoteArray.length - 1; i >= quoteArray.length - 5; i--) {
                     topLosers.add(quoteArray[i]);
+                }
 
                 for (QuoteDataBean quote : quoteArray) {
                     BigDecimal price = quote.getPrice();
@@ -163,18 +167,18 @@ public class TradeJPADirect {
                     openTSIA = openTSIA.add(open);
                     totalVolume += volume;
                 }
-                TSIA = TSIA.divide(new BigDecimal(quoteArray.length),
-                    // FinancialUtils.ROUND);
-                    BigDecimal.ROUND_HALF_UP);
-                openTSIA = openTSIA.divide(new BigDecimal(quoteArray.length),
-                    // FinancialUtils.ROUND);
-                    BigDecimal.ROUND_HALF_UP);
+                TSIA = TSIA.divide(
+                        new BigDecimal(quoteArray.length),
+                        // FinancialUtils.ROUND);
+                        BigDecimal.ROUND_HALF_UP);
+                openTSIA = openTSIA.divide(
+                        new BigDecimal(quoteArray.length),
+                        // FinancialUtils.ROUND);
+                        BigDecimal.ROUND_HALF_UP);
             }
 
-            marketSummaryData = new MarketSummaryDataBean(TSIA, openTSIA,
-                                                          totalVolume, topGainers, topLosers);
-        }
-        catch (Exception e) {
+            marketSummaryData = new MarketSummaryDataBean(TSIA, openTSIA, totalVolume, topGainers, topLosers);
+        } catch (Exception e) {
             log.error("TradeJPADirect:getMarketSummary", e);
             throw new RuntimeException("TradeJPADirect:getMarketSummary -- error ", e);
         } finally {
@@ -193,8 +197,9 @@ public class TradeJPADirect {
         EntityManager entityManager = getEm(emf);
 
         try {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:buy - userID=" + userID + " symbol=" + symbol + " quantity=" + quantity);
+            }
 
             entityManager.getTransaction().begin();
 
@@ -214,18 +219,21 @@ public class TradeJPADirect {
             // commit the transaction before calling completeOrder
             entityManager.getTransaction().commit();
 
-            if (orderProcessingMode == TradeConfig.SYNCH)
+            if (orderProcessingMode == TradeConfig.SYNCH) {
                 completeOrder(order.getOrderID(), false);
-            else if (orderProcessingMode == TradeConfig.ASYNCH_2PHASE)
+            } else if (orderProcessingMode == TradeConfig.ASYNCH_2PHASE) {
                 queueOrder(order.getOrderID(), true);
+            }
         } catch (Exception e) {
             log.error("TradeJPADirect:buy(" + userID + "," + symbol + "," + quantity + ") --> failed", e);
             /* On exception - cancel the order */
             // TODO figure out how to do this with JPA
-            if (order != null)
+            if (order != null) {
                 order.cancel();
-            if (entityManager.getTransaction().isActive())
+            }
+            if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();
+            }
             // throw new EJBException(e);
             throw new RuntimeException(e);
         } finally {
@@ -240,16 +248,16 @@ public class TradeJPADirect {
         return order;
     }
 
-    public OrderDataBean sell(String userID, Integer holdingID,
-                              int orderProcessingMode) {
+    public OrderDataBean sell(String userID, Integer holdingID, int orderProcessingMode) {
         EntityManager entityManager = getEm(emf);
 
         OrderDataBean order = null;
         BigDecimal total;
         try {
             entityManager.getTransaction().begin();
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:sell - userID=" + userID + " holding=" + holdingID);
+            }
 
             AccountProfileDataBean profile = entityManager.find(AccountProfileDataBean.class, userID);
 
@@ -258,8 +266,8 @@ public class TradeJPADirect {
 
             if (holding == null) {
                 log.error("TradeJPADirect:sell User " + userID
-                          + " attempted to sell holding " + holdingID
-                          + " which has already been sold");
+                        + " attempted to sell holding " + holdingID
+                        + " which has already been sold");
 
                 OrderDataBean orderData = new OrderDataBean();
                 orderData.setOrderStatus("cancelled");
@@ -272,8 +280,7 @@ public class TradeJPADirect {
             QuoteDataBean quote = holding.getQuote();
             double quantity = holding.getQuantity();
 
-            order = createOrder(account, quote, holding, "sell", quantity,
-                                entityManager);
+            order = createOrder(account, quote, holding, "sell", quantity, entityManager);
             // UPDATE the holding purchase data to signify this holding is
             // "inflight" to be sold
             // -- could add a new holdingStatus attribute to holdingEJB
@@ -290,17 +297,18 @@ public class TradeJPADirect {
             // commit the transaction before calling completeOrder
             entityManager.getTransaction().commit();
 
-            if (orderProcessingMode == TradeConfig.SYNCH)
+            if (orderProcessingMode == TradeConfig.SYNCH) {
                 completeOrder(order.getOrderID(), false);
-            else if (orderProcessingMode == TradeConfig.ASYNCH_2PHASE)
+            } else if (orderProcessingMode == TradeConfig.ASYNCH_2PHASE) {
                 queueOrder(order.getOrderID(), true);
+            }
 
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("TradeJPADirect:sell(" + userID + "," + holdingID + ") --> failed", e);
             // TODO figure out JPA cancel
-            if (order != null)
+            if (order != null) {
                 order.cancel();
+            }
             entityManager.getTransaction().rollback();
             throw new RuntimeException("TradeJPADirect:sell(" + userID + "," + holdingID + ")", e);
         } finally {
@@ -309,9 +317,10 @@ public class TradeJPADirect {
             }
         }
 
-        if (!(order.getOrderStatus().equalsIgnoreCase("cancelled")))
-            //after the purchase or sell of a stock, update the stocks volume and price
+        if (!(order.getOrderStatus().equalsIgnoreCase("cancelled"))) {
+            // after the purchase or sell of a stock, update the stocks volume and price
             updateQuotePriceVolume(order.getSymbol(), TradeConfig.getRandomPriceChangeFactor(), order.getQuantity());
+        }
 
         return order;
     }
@@ -321,13 +330,13 @@ public class TradeJPADirect {
         throw new UnsupportedOperationException("TradeJPADirect:queueOrder() not implemented for this runtime mode");
     }
 
-    public OrderDataBean completeOrder(Integer orderID, boolean twoPhase)
-    throws Exception {
+    public OrderDataBean completeOrder(Integer orderID, boolean twoPhase) throws Exception {
         EntityManager entityManager = getEm(emf);
         OrderDataBean order = null;
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:completeOrder - orderId=" + orderID + " twoPhase=" + twoPhase);
+        }
 
         try {
             order = entityManager.find(OrderDataBean.class, orderID);
@@ -350,11 +359,12 @@ public class TradeJPADirect {
 
             String userID = account.getProfile().getUserID();
 
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:completeOrder--> Completing Order "
-                          + order.getOrderID() + "\n\t Order info: " + order
-                          + "\n\t Account info: " + account + "\n\t Quote info: "
-                          + quote + "\n\t Holding info: " + holding);
+                        + order.getOrderID() + "\n\t Order info: " + order
+                        + "\n\t Account info: " + account + "\n\t Quote info: "
+                        + quote + "\n\t Holding info: " + holding);
+            }
 
             HoldingDataBean newHolding = null;
             if (order.isBuy()) {
@@ -382,8 +392,7 @@ public class TradeJPADirect {
                     order.cancel();
                     entityManager.getTransaction().commit();
                     return order;
-                }
-                else {
+                } else {
                     entityManager.remove(holding);
                     order.setHolding(null);
                 }
@@ -394,16 +403,18 @@ public class TradeJPADirect {
             entityManager.persist(order);
             entityManager.getTransaction().commit();
 
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:completeOrder--> Completed Order "
-                          + order.getOrderID() + "\n\t Order info: " + order
-                          + "\n\t Account info: " + account + "\n\t Quote info: "
-                          + quote + "\n\t Holding info: " + newHolding);
+                        + order.getOrderID() + "\n\t Order info: " + order
+                        + "\n\t Account info: " + account + "\n\t Quote info: "
+                        + quote + "\n\t Holding info: " + newHolding);
+            }
 
         } catch (Exception e) {
             log.error("TradeJPADirect:completeOrder() failed for orderID=" + orderID, e);
-            if (entityManager.getTransaction().isActive())
+            if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();
+            }
         } finally {
             if (entityManager != null) {
                 putEm(entityManager);
@@ -416,8 +427,9 @@ public class TradeJPADirect {
     public void cancelOrder(Integer orderID, boolean twoPhase) {
         EntityManager entityManager = getEm(emf);
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:cancelOrder - orderId=" + orderID + " twoPhase=" + twoPhase);
+        }
 
         OrderDataBean order = entityManager.find(OrderDataBean.class, orderID);
         /*
@@ -427,8 +439,7 @@ public class TradeJPADirect {
             entityManager.getTransaction().begin();
             order.cancel();
             entityManager.getTransaction().commit();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             entityManager.getTransaction().rollback();
         } finally {
             putEm(entityManager);
@@ -436,16 +447,17 @@ public class TradeJPADirect {
     }
 
     public void orderCompleted(String userID, Integer orderID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeAction:orderCompleted - userID=" + userID + " orderID=" + orderID);
+        }
     }
 
     public Collection<OrderDataBean> getOrders(String userID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getOrders - userID=" + userID);
+        }
         EntityManager entityManager = getEm(emf);
-        AccountProfileDataBean profile = entityManager.find(
-                                                           AccountProfileDataBean.class, userID);
+        AccountProfileDataBean profile = entityManager.find(AccountProfileDataBean.class, userID);
         AccountDataBean account = profile.getAccount();
         putEm(entityManager);
         return account.getOrders();
@@ -453,8 +465,9 @@ public class TradeJPADirect {
 
     public Collection<OrderDataBean> getClosedOrders(String userID) {
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getClosedOrders - userID=" + userID);
+        }
         EntityManager entityManager = getEm(emf);
 
         try {
@@ -465,8 +478,7 @@ public class TradeJPADirect {
              * managed transaction
              */
             entityManager.getTransaction().begin();
-            Query query = entityManager
-                          .createNamedQuery("orderejb.closedOrders");
+            Query query = entityManager.createNamedQuery("orderejb.closedOrders");
             query.setParameter("userID", userID);
 
             entityManager.getTransaction().commit();
@@ -480,8 +492,7 @@ public class TradeJPADirect {
             }
 
             if (TradeConfig.jpaLayer == TradeConfig.OPENJPA) {
-                Query updateStatus = entityManager
-                                     .createNamedQuery("orderejb.completeClosedOrders");
+                Query updateStatus = entityManager.createNamedQuery("orderejb.completeClosedOrders");
                 /*
                  * managed transaction
                  */
@@ -491,13 +502,11 @@ public class TradeJPADirect {
 
                     updateStatus.executeUpdate();
                     entityManager.getTransaction().commit();
-                }
-                catch (Exception e) {
+                } catch (Exception e) {
                     entityManager.getTransaction().rollback();
                     putEm(entityManager);
                 }
-            }
-            else if (TradeConfig.jpaLayer == TradeConfig.HIBERNATE) {
+            } else if (TradeConfig.jpaLayer == TradeConfig.HIBERNATE) {
                 /*
                  * Add logic to do update orders operation, because JBoss5'
                  * Hibernate 3.3.1GA DB2Dialect and MySQL5Dialect do not work
@@ -505,23 +514,23 @@ public class TradeJPADirect {
                  * in OrderDatabean
                  */
                 Query findaccountid = entityManager.createNativeQuery(
-                                            "select "
-                                            + "a.ACCOUNTID, "
-                                            + "a.LOGINCOUNT, "
-                                            + "a.LOGOUTCOUNT, "
-                                            + "a.LASTLOGIN, "
-                                            + "a.CREATIONDATE, "
-                                            + "a.BALANCE, "
-                                            + "a.OPENBALANCE, "
-                                            + "a.PROFILE_USERID "
-                                            + "from accountejb a where a.profile_userid = ?",
-                                            org.apache.openjpa.integration.daytrader.AccountDataBean.class);
+                        "select "
+                                + "a.ACCOUNTID, "
+                                + "a.LOGINCOUNT, "
+                                + "a.LOGOUTCOUNT, "
+                                + "a.LASTLOGIN, "
+                                + "a.CREATIONDATE, "
+                                + "a.BALANCE, "
+                                + "a.OPENBALANCE, "
+                                + "a.PROFILE_USERID "
+                                + "from accountejb a where a.profile_userid = ?",
+                        org.apache.openjpa.integration.daytrader.AccountDataBean.class);
                 findaccountid.setParameter(1, userID);
                 AccountDataBean account = (AccountDataBean) findaccountid.getSingleResult();
                 Integer accountid = account.getAccountID();
-                Query updateStatus = entityManager.createNativeQuery(
-                        "UPDATE orderejb o SET o.orderStatus = 'completed' WHERE "
-                        + "o.orderStatus = 'closed' AND o.ACCOUNT_ACCOUNTID  = ?");
+                Query updateStatus =
+                        entityManager.createNativeQuery("UPDATE orderejb o SET o.orderStatus = 'completed' WHERE "
+                                + "o.orderStatus = 'closed' AND o.ACCOUNT_ACCOUNTID  = ?");
                 updateStatus.setParameter(1, accountid);
                 updateStatus.executeUpdate();
             }
@@ -541,8 +550,7 @@ public class TradeJPADirect {
         }
     }
 
-    public QuoteDataBean createQuote(String symbol, String companyName,
-                                     BigDecimal price) {
+    public QuoteDataBean createQuote(String symbol, String companyName, BigDecimal price) {
         EntityManager entityManager = getEm(emf);
         QuoteDataBean quote = null;
         try {
@@ -554,25 +562,27 @@ public class TradeJPADirect {
             entityManager.persist(quote);
             entityManager.getTransaction().commit();
 
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:createQuote-->" + quote);
+            }
             return quote;
         } catch (Exception e) {
             log.error("TradeJPADirect:createQuote -- exception creating Quote=" + quote, e);
-            if (entityManager.getTransaction().isActive())
+            if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();
+            }
             throw new RuntimeException(e);
         } finally {
             if (entityManager != null) {
                 putEm(entityManager);
             }
         }
-
     }
 
     public QuoteDataBean getQuote(String symbol) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getQuote - symbol=" + symbol);
+        }
         EntityManager entityManager = getEm(emf);
 
         QuoteDataBean qdb = entityManager.find(QuoteDataBean.class, symbol);
@@ -584,26 +594,27 @@ public class TradeJPADirect {
     }
 
     public Collection<QuoteDataBean> getAllQuotes() {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getAllQuotes");
+        }
         EntityManager entityManager = getEm(emf);
 
         Query query = entityManager.createNamedQuery("quoteejb.allQuotes");
 
         if (entityManager != null) {
             putEm(entityManager);
-
         }
         return query.getResultList();
     }
 
-    public QuoteDataBean updateQuotePriceVolume(String symbol,
-                                                BigDecimal changeFactor, double sharesTraded) {
-        if (!TradeConfig.getUpdateQuotePrices())
+    public QuoteDataBean updateQuotePriceVolume(String symbol, BigDecimal changeFactor, double sharesTraded) {
+        if (!TradeConfig.getUpdateQuotePrices()) {
             return new QuoteDataBean();
+        }
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:updateQuote - symbol=" + symbol + "changeFactor=" + changeFactor);
+        }
 
         /*
          * Add logic to determine JPA layer, because JBoss5' Hibernate 3.3.1GA
@@ -643,8 +654,7 @@ public class TradeJPADirect {
             entityManager.getTransaction().begin();
             entityManager.merge(quote);
             entityManager.getTransaction().commit();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             entityManager.getTransaction().rollback();
         } finally {
             if (entityManager != null) {
@@ -658,8 +668,9 @@ public class TradeJPADirect {
     }
 
     public Collection<HoldingDataBean> getHoldings(String userID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getHoldings - userID=" + userID);
+        }
         EntityManager entityManager = getEm(emf);
         /*
          * managed transaction
@@ -684,8 +695,9 @@ public class TradeJPADirect {
     }
 
     public HoldingDataBean getHolding(Integer holdingID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getHolding - holdingID=" + holdingID);
+        }
         HoldingDataBean holding;
         EntityManager entityManager = getEm(emf);
         holding = entityManager.find(HoldingDataBean.class, holdingID);
@@ -694,8 +706,9 @@ public class TradeJPADirect {
     }
 
     public AccountDataBean getAccountData(String userID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getAccountData - userID=" + userID);
+        }
 
         EntityManager entityManager = getEm(emf);
 
@@ -714,8 +727,9 @@ public class TradeJPADirect {
     }
 
     public AccountProfileDataBean getAccountProfileData(String userID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:getProfileData - userID=" + userID);
+        }
         EntityManager entityManager = getEm(emf);
 
         AccountProfileDataBean apb = entityManager.find(AccountProfileDataBean.class, userID);
@@ -727,8 +741,9 @@ public class TradeJPADirect {
 
         EntityManager entityManager = getEm(emf);
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:updateAccountProfileData - profileData=" + profileData);
+        }
         /*
          * // Retrieve the previous account profile in order to get account
          * data... hook it into new object AccountProfileDataBean temp =
@@ -757,8 +772,7 @@ public class TradeJPADirect {
             entityManager.getTransaction().begin();
             entityManager.merge(temp);
             entityManager.getTransaction().commit();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             entityManager.getTransaction().rollback();
         } finally {
             putEm(entityManager);
@@ -767,8 +781,7 @@ public class TradeJPADirect {
         return temp;
     }
 
-    public AccountDataBean login(String userID, String password)
-    throws Exception {
+    public AccountDataBean login(String userID, String password) throws Exception {
 
         EntityManager entityManager = getEm(emf);
 
@@ -785,20 +798,23 @@ public class TradeJPADirect {
 
         AccountDataBean account = profile.getAccount();
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:login - userID=" + userID + " password=" + password);
+        }
 
         account.login(password);
         entityManager.getTransaction().commit();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:login(" + userID + "," + password + ") success" + account);
+        }
         putEm(entityManager);
         return account;
     }
 
     public void logout(String userID) {
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:logout - userID=" + userID);
+        }
         EntityManager entityManager = getEm(emf);
 
         AccountProfileDataBean profile = entityManager.find(AccountProfileDataBean.class, userID);
@@ -811,26 +827,32 @@ public class TradeJPADirect {
             entityManager.getTransaction().begin();
             account.logout();
             entityManager.getTransaction().commit();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             entityManager.getTransaction().rollback();
         } finally {
             putEm(entityManager);
         }
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:logout(" + userID + ") success");
+        }
     }
 
-    public AccountDataBean register(String userID, String password, String fullname,
-                                    String address, String email, String creditcard,
-                                    BigDecimal openBalance) {
+    public AccountDataBean register(
+            String userID,
+            String password,
+            String fullname,
+            String address,
+            String email,
+            String creditcard,
+            BigDecimal openBalance) {
         AccountDataBean account = null;
         AccountProfileDataBean profile = null;
         EntityManager entityManager = getEm(emf);
 
         if (log.isTraceEnabled()) {
-            //Log.trace("TradeJPADirect:register", userID, password, fullname, address, email, creditcard, openBalance);
+            // Log.trace("TradeJPADirect:register", userID, password, fullname, address, email, creditcard,
+            // openBalance);
             log.trace("TradeJPADirect:register - userID=" + userID);
         }
 
@@ -839,12 +861,10 @@ public class TradeJPADirect {
         if (profile != null) {
             log.error("Failed to register new Account - AccountProfile with userID(" + userID + ") already exists");
             return null;
-        }
-        else {
-        	profile = new AccountProfileDataBean(userID, password, fullname,
-                                                 address, email, creditcard);
-            account = new AccountDataBean(0, 0, null, new Timestamp(System.currentTimeMillis()),
-                    openBalance, openBalance, userID);
+        } else {
+            profile = new AccountProfileDataBean(userID, password, fullname, address, email, creditcard);
+            account = new AccountDataBean(
+                    0, 0, null, new Timestamp(System.currentTimeMillis()), openBalance, openBalance, userID);
             profile.setAccount(account);
             account.setProfile(profile);
             /*
@@ -855,21 +875,19 @@ public class TradeJPADirect {
                 entityManager.persist(profile);
                 entityManager.persist(account);
                 entityManager.getTransaction().commit();
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 log.error("Failed to create account and profile for userId=" + userID, e);
                 entityManager.getTransaction().rollback();
             } finally {
                 putEm(entityManager);
             }
-
         }
 
         return account;
     }
 
     // @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
-    //public RunStatsDataBean resetTrade(boolean deleteAll) throws Exception {
+    // public RunStatsDataBean resetTrade(boolean deleteAll) throws Exception {
     public void resetTrade(boolean deleteAll) throws Exception {
         // return(new TradeJDBCDirect(false)).resetTrade(deleteAll);
         new RuntimeException("TradeJPADirect:resetTrade - not implemented in JPA mode");
@@ -879,54 +897,63 @@ public class TradeJPADirect {
      * NO LONGER USE
      */
 
-    private void publishQuotePriceChange(QuoteDataBean quote,
-                                         BigDecimal oldPrice, BigDecimal changeFactor, double sharesTraded) {
-        if (!TradeConfig.getPublishQuotePriceChange())
+    private void publishQuotePriceChange(
+            QuoteDataBean quote, BigDecimal oldPrice, BigDecimal changeFactor, double sharesTraded) {
+        if (!TradeConfig.getPublishQuotePriceChange()) {
             return;
+        }
         log.error("TradeJPADirect:publishQuotePriceChange - is not implemented for this runtime mode");
         throw new UnsupportedOperationException(
-            "TradeJPADirect:publishQuotePriceChange - is not implemented for this runtime mode");
+                "TradeJPADirect:publishQuotePriceChange - is not implemented for this runtime mode");
     }
 
     /*
      * new Method() that takes EntityManager as a parameter
      */
-    private OrderDataBean createOrder(AccountDataBean account,
-                                      QuoteDataBean quote, HoldingDataBean holding, String orderType,
-                                      double quantity, EntityManager entityManager) {
+    private OrderDataBean createOrder(
+            AccountDataBean account,
+            QuoteDataBean quote,
+            HoldingDataBean holding,
+            String orderType,
+            double quantity,
+            EntityManager entityManager) {
         OrderDataBean order;
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:createOrder(orderID=" + " account="
-                      + ((account == null) ? null : account.getAccountID())
-                      + " quote=" + ((quote == null) ? null : quote.getSymbol())
-                      + " orderType=" + orderType + " quantity=" + quantity);
-        try {
-            order = new OrderDataBean(orderType,
-                                      "open",
-                                      new Timestamp(System.currentTimeMillis()),
-                                      null,
-                                      quantity,
-                                      // quote.getPrice().setScale(FinancialUtils.SCALE, FinancialUtils.ROUND),
-                                      quote.getPrice().setScale(2, BigDecimal.ROUND_HALF_UP),
-                                      TradeConfig.getOrderFee(orderType),
-                                      account,
-                                      quote,
-                                      holding);
-                entityManager.persist(order);
+                    + ((account == null) ? null : account.getAccountID())
+                    + " quote=" + ((quote == null) ? null : quote.getSymbol())
+                    + " orderType=" + orderType + " quantity=" + quantity);
         }
-        catch (Exception e) {
+        try {
+            order = new OrderDataBean(
+                    orderType,
+                    "open",
+                    new Timestamp(System.currentTimeMillis()),
+                    null,
+                    quantity,
+                    // quote.getPrice().setScale(FinancialUtils.SCALE, FinancialUtils.ROUND),
+                    quote.getPrice().setScale(2, BigDecimal.ROUND_HALF_UP),
+                    TradeConfig.getOrderFee(orderType),
+                    account,
+                    quote,
+                    holding);
+            entityManager.persist(order);
+        } catch (Exception e) {
             log.error("TradeJPADirect:createOrder -- failed to create Order", e);
             throw new RuntimeException("TradeJPADirect:createOrder -- failed to create Order", e);
         }
         return order;
     }
 
-    private HoldingDataBean createHolding(AccountDataBean account,
-                                          QuoteDataBean quote, double quantity, BigDecimal purchasePrice,
-                                          EntityManager entityManager) throws Exception {
-        HoldingDataBean newHolding = new HoldingDataBean(quantity,
-                                                         purchasePrice, new Timestamp(System.currentTimeMillis()),
-                                                         account, quote);
+    private HoldingDataBean createHolding(
+            AccountDataBean account,
+            QuoteDataBean quote,
+            double quantity,
+            BigDecimal purchasePrice,
+            EntityManager entityManager)
+            throws Exception {
+        HoldingDataBean newHolding =
+                new HoldingDataBean(quantity, purchasePrice, new Timestamp(System.currentTimeMillis()), account, quote);
         try {
             /*
              * manage transactions
@@ -934,22 +961,22 @@ public class TradeJPADirect {
             entityManager.getTransaction().begin();
             entityManager.persist(newHolding);
             entityManager.getTransaction().commit();
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace("TradeJPADirect:createHolding(account=" + ((account == null) ? null : account.getAccountID())
-                          + " quote=" + ((quote == null) ? null : quote.getSymbol())
-                          + " quantity=" + quantity + " purchasePrice=" + purchasePrice + ")");
-        }
-        catch (Exception e) {
+                        + " quote=" + ((quote == null) ? null : quote.getSymbol())
+                        + " quantity=" + quantity + " purchasePrice=" + purchasePrice + ")");
+            }
+        } catch (Exception e) {
             log.error("createHolding() failed for newHolding=" + newHolding, e);
             entityManager.getTransaction().rollback();
         }
         return newHolding;
     }
 
-    public double investmentReturn(double investment, double NetValue)
-    throws Exception {
-        if (log.isTraceEnabled())
+    public double investmentReturn(double investment, double NetValue) throws Exception {
+        if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:investmentReturn");
+        }
 
         double diff = NetValue - investment;
         double ir = diff / investment;
@@ -984,10 +1011,9 @@ public class TradeJPADirect {
     /**
      * TradeBuildDB needs this abstracted method
      */
-    public boolean recreateDBTables(Object[] sqlBuffer, java.io.PrintWriter out)
-    throws Exception {
+    public boolean recreateDBTables(Object[] sqlBuffer, java.io.PrintWriter out) throws Exception {
         log.error("TradeJPADirect:recreateDBTables - is not implemented in JPA mode");
-        //return(new TradeJDBCDirect(false)).recreateDBTables(sqlBuffer, out);
+        // return(new TradeJDBCDirect(false)).recreateDBTables(sqlBuffer, out);
         new RuntimeException("TradeJPADirect:recreateDBTables - is not implemented in JPA mode");
         return false;
     }
@@ -1000,5 +1026,4 @@ public class TradeJPADirect {
     public int getMode() {
         return TradeConfig.JPA;
     }
-
 }

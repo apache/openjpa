@@ -38,7 +38,7 @@ public class Department implements Externalizable {
 
     private Collection<Employee> employees;
 
-    @OneToMany(cascade=CascadeType.ALL, mappedBy="department")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "department")
     public Collection<Employee> getEmployees() {
         return employees;
     }
@@ -63,13 +63,12 @@ public class Department implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + "] first=" + getName();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + "] first=" + getName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         name = (String) in.readObject();
     }

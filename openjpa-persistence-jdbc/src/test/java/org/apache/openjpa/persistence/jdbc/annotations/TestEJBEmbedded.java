@@ -52,16 +52,18 @@ class TestEJBEmbedded extends SingleEMFTestCase {
 
     static {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 1000; i++) {
             buf.append('a');
+        }
         CLOB = buf.toString();
     }
 
     @BeforeEach
     public void setUp() {
-        setUp(EmbedOwner.class, EmbedValue.class, CLEAR_TABLES
-//        ,"openjpa.Log","SQL=trace"
-        );
+        setUp(
+                EmbedOwner.class, EmbedValue.class, CLEAR_TABLES
+                //        ,"openjpa.Log","SQL=trace"
+                );
     }
 
     @Test
@@ -99,8 +101,7 @@ class TestEJBEmbedded extends SingleEMFTestCase {
 
     @Test
     void embeddedMetaData() {
-        ClassMetaData ownerMeta =
-            JPAFacadeHelper.getMetaData(emf, EmbedOwner.class);
+        ClassMetaData ownerMeta = JPAFacadeHelper.getMetaData(emf, EmbedOwner.class);
         FieldMetaData fmd = ownerMeta.getField("embed");
         ClassMetaData embeddedMeta = fmd.getDefiningMetaData();
         assertNotNull(embeddedMeta);
@@ -149,7 +150,7 @@ class TestEJBEmbedded extends SingleEMFTestCase {
             assertEquals(0, embedCollection.size());
             em.close();
         } finally {
-            if(tempEmf!=null){
+            if (tempEmf != null) {
                 emf.close();
                 emf = tempEmf;
             }
@@ -169,26 +170,25 @@ class TestEJBEmbedded extends SingleEMFTestCase {
     @Test
     void mappingTransferAndOverride() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping
-            (EmbedOwner.class, null, true);
-        assertEquals("OWN_BASIC", cls.getFieldMapping("basic").
-            getColumns()[0].getName());
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbedOwner.class, null, true);
+        assertEquals("OWN_BASIC", cls.getFieldMapping("basic").getColumns()[0].getName());
         ClassMapping embed = cls.getFieldMapping("embed").getEmbeddedMapping();
-        assertEquals("EMB_BLOB", embed.getFieldMapping("blob").
-            getColumns()[0].getName());
-        assertEquals("OVER_BASIC", embed.getFieldMapping("basic").
-            getColumns()[0].getName());
-        assertEquals("OVER_OWNER", embed.getFieldMapping("owner").
-            getColumns()[0].getName());
+        assertEquals("EMB_BLOB", embed.getFieldMapping("blob").getColumns()[0].getName());
+        assertEquals(
+                "OVER_BASIC", embed.getFieldMapping("basic").getColumns()[0].getName());
+        assertEquals(
+                "OVER_OWNER", embed.getFieldMapping("owner").getColumns()[0].getName());
 
         FieldMapping fm = embed.getFieldMapping("clob");
         DBDictionary dict = conf.getDBDictionaryInstance();
         if (dict.getPreferredType(Types.CLOB) == Types.CLOB) {
-            if (dict.maxEmbeddedClobSize > 0)
+            if (dict.maxEmbeddedClobSize > 0) {
                 assertInstanceOf(MaxEmbeddedClobFieldStrategy.class, fm.getStrategy());
-            else
+            } else {
                 assertInstanceOf(ClobValueHandler.class, fm.getHandler());
-        } else
+            }
+        } else {
             assertInstanceOf(StringFieldStrategy.class, fm.getStrategy());
+        }
     }
 }

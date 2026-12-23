@@ -35,15 +35,13 @@ import org.junit.jupiter.api.Test;
 
 class TestJPAValidation {
 
-
     /**
      * Shows usage of BV constraints with JPA at pre-update, pre-remove,
      * and pre-persist lifecycle events.
      */
     @Test
     void validation() {
-        EntityManagerFactory emf =
-            Persistence.createEntityManagerFactory("BeanValidation");
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("BeanValidation");
         EntityManager em = emf.createEntityManager();
 
         // Create a valid location
@@ -89,7 +87,7 @@ class TestJPAValidation {
             img.setFileName("Winter_01.jpg");
             em.getTransaction().commit();
             fail();
-        }  catch (ConstraintViolationException cve) {
+        } catch (ConstraintViolationException cve) {
             // Handle the exception.  The commit failed so the transaction
             // was already rolled back.
             System.out.println("Update failed as expected");
@@ -108,7 +106,7 @@ class TestJPAValidation {
             img.setType(null);
             em.remove(img);
             fail();
-        }  catch (ConstraintViolationException cve) {
+        } catch (ConstraintViolationException cve) {
             // Rollback the active transaction and handle the exception
             em.getTransaction().rollback();
             System.out.println("Remove failed as expected");
@@ -121,25 +119,24 @@ class TestJPAValidation {
 
     // Handles constraint violations by printing out violation information
     private static void handleConstraintViolation(ConstraintViolationException cve) {
-      Set<ConstraintViolation<?>> cvs = cve.getConstraintViolations();
-      for (ConstraintViolation<?> cv : cvs) {
-          System.out.println("------------------------------------------------");
-          System.out.println("Violation: " + cv.getMessage());
-          System.out.println("Entity: " + cv.getRootBeanClass().getSimpleName());
-          // The violation occurred on a leaf bean (embeddable)
-          if (cv.getLeafBean() != null && cv.getRootBean() != cv.getLeafBean()) {
-              System.out.println("Embeddable: " + cv.getLeafBean().getClass().getSimpleName());
-          }
-          System.out.println("Attribute: " + cv.getPropertyPath());
-          System.out.println("Invalid value: " + cv.getInvalidValue());
-          System.out.println("------------------------------------------------");
-      }
+        Set<ConstraintViolation<?>> cvs = cve.getConstraintViolations();
+        for (ConstraintViolation<?> cv : cvs) {
+            System.out.println("------------------------------------------------");
+            System.out.println("Violation: " + cv.getMessage());
+            System.out.println("Entity: " + cv.getRootBeanClass().getSimpleName());
+            // The violation occurred on a leaf bean (embeddable)
+            if (cv.getLeafBean() != null && cv.getRootBean() != cv.getLeafBean()) {
+                System.out.println("Embeddable: " + cv.getLeafBean().getClass().getSimpleName());
+            }
+            System.out.println("Attribute: " + cv.getPropertyPath());
+            System.out.println("Invalid value: " + cv.getInvalidValue());
+            System.out.println("------------------------------------------------");
+        }
     }
 
     // Mock image loading utility...  simply loads the GIF89a header to satisfy the
     // constraint validator.
     private static void loadImage(Image img) {
-        img.setData(new byte[] { 'G', 'I', 'F', '8', '9', 'a' });
+        img.setData(new byte[] {'G', 'I', 'F', '8', '9', 'a'});
     }
-
 }

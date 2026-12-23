@@ -32,51 +32,45 @@ import org.junit.jupiter.api.Test;
 class TestEJBInverseOneToOne extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(InvertA.class);
-		deleteAll(InvertB.class);
-	}
+    void setUp() {
+        deleteAll(InvertA.class);
+        deleteAll(InvertB.class);
+    }
 
+    private static Object insertData(EntityManager pm) {
+        InvertA a;
+        InvertB b;
+        a = new InvertA(1);
+        b = new InvertB(2);
+        a.setTest("testA");
+        b.setTest("testB");
+        b.setInvertA(a);
 
-	private static Object insertData (EntityManager pm)
-	{
-		InvertA a;
-		InvertB b;
-		a = new InvertA (1);
-		b = new InvertB (2);
-		a.setTest ("testA");
-		b.setTest ("testB");
-		b.setInvertA (a);
+        EntityTransaction t = pm.getTransaction();
+        t.begin();
+        pm.persist(b);
+        // pm.makeTransactional (b);
 
-		EntityTransaction t = pm.getTransaction ();
-		t.begin ();
-		pm.persist(b);
-		//pm.makeTransactional (b);
-
-		return (pm.find(InvertB.class, 2));
-	}
-
+        return (pm.find(InvertB.class, 2));
+    }
 
     @Test
-    void load()
-	{
-		InvertA a;
-		InvertB b;
-		Object aId;
-		Object bId;
+    void load() {
+        InvertA a;
+        InvertB b;
+        Object aId;
+        Object bId;
 
-		EntityManager pm = currentEntityManager();
-		aId = insertData (pm);
-		endTx(pm);
-		endEm(pm);
+        EntityManager pm = currentEntityManager();
+        aId = insertData(pm);
+        endTx(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		b = (InvertB) aId;
+        pm = currentEntityManager();
+        startTx(pm);
+        b = (InvertB) aId;
 
-		assertNotNull(b.getInvertA().getTest());
+        assertNotNull(b.getInvertA().getTest());
         assertEquals("testA", b.getInvertA().getTest());
-	}
-
+    }
 }

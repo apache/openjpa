@@ -45,13 +45,11 @@ class TestBooleanValue extends SingleEMFTestCase {
         em.getTransaction().commit();
         Column boolCol = getMapping(EntityBool.class).getTable().getColumn("dummy");
         DBIdentifier boolColId = boolCol.getIdentifier();
-        Query q =
-            em.createNativeQuery("Select "
-                    + ((JDBCConfiguration) emf.getConfiguration())
-                        .getDBDictionaryInstance().getPlaceholderValueString(
-                            boolCol)
-                    + " FROM EntityBool a UNION ALL Select a." + boolColId.getName()  + " " +
-                    		"FROM EntityBool a");
+        Query q = em.createNativeQuery("Select "
+                + ((JDBCConfiguration) emf.getConfiguration())
+                        .getDBDictionaryInstance()
+                        .getPlaceholderValueString(boolCol)
+                + " FROM EntityBool a UNION ALL Select a." + boolColId.getName() + " " + "FROM EntityBool a");
         q.getResultList();
         em.close();
     }

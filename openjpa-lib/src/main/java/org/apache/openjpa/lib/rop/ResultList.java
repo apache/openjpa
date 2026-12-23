@@ -52,16 +52,16 @@ public interface ResultList<E> extends List<E>, Serializable, Closeable {
     /**
      * Set the opaque user object to this receiver.
      */
-    void   setUserObject(Object opaque);
+    void setUserObject(Object opaque);
 
     /**
      * Close the list.
      */
-    @Override void close();
+    @Override
+    void close();
 
     /**
      * Returns true if the list has been closed.
      */
     boolean isClosed();
 }
-

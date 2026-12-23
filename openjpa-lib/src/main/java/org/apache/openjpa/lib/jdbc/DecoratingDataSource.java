@@ -34,8 +34,7 @@ import javax.sql.DataSource;
  */
 public class DecoratingDataSource extends DelegatingDataSource {
 
-    private List<ConnectionDecorator> _decorators =
-        new CopyOnWriteArrayList<>();
+    private List<ConnectionDecorator> _decorators = new CopyOnWriteArrayList<>();
 
     /**
      * Constructor. Supply wrapped data source.
@@ -56,16 +55,18 @@ public class DecoratingDataSource extends DelegatingDataSource {
      * Add a connection decorator.
      */
     public void addDecorator(ConnectionDecorator decorator) {
-        if (decorator != null)
+        if (decorator != null) {
             _decorators.add(decorator);
+        }
     }
 
     /**
      * Add multiple connection decorators efficiently.
      */
     public void addDecorators(Collection<ConnectionDecorator> decorators) {
-        if (decorators != null)
+        if (decorators != null) {
             _decorators.addAll(decorators);
+        }
     }
 
     /**
@@ -89,14 +90,13 @@ public class DecoratingDataSource extends DelegatingDataSource {
     }
 
     @Override
-    public Connection getConnection(String user, String pass)
-        throws SQLException {
+    public Connection getConnection(String user, String pass) throws SQLException {
         Connection conn = super.getConnection(user, pass);
         return decorate(conn);
     }
 
     private Connection decorate(Connection conn) throws SQLException {
-        for(ConnectionDecorator decorator : _decorators) {
+        for (ConnectionDecorator decorator : _decorators) {
             conn = decorator.decorate(conn);
         }
         return conn;

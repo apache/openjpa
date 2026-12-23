@@ -82,8 +82,7 @@ public class OpenJPAPersistenceUtil {
      * not have an identifier assigned or is not managed by any of the
      * entity managers of the entity manager factory.
      */
-    public static Object getIdentifier(OpenJPAEntityManagerFactory emf,
-        Object entity) {
+    public static Object getIdentifier(OpenJPAEntityManagerFactory emf, Object entity) {
 
         PersistenceCapable pc = toPC(entity, emf);
         if (pc != null) {
@@ -171,10 +170,11 @@ public class OpenJPAPersistenceUtil {
     public static void load(OpenJPAEntityManagerFactory emf, Object entity) {
         if (isManagedBy(emf, entity)) {
             PersistenceCapable pc = toPC(entity, emf);
-            if (pc != null && pc.pcGetGenericContext() instanceof Broker broker && !broker.isClosed()
+            if (pc != null
+                    && pc.pcGetGenericContext() instanceof Broker broker
+                    && !broker.isClosed()
                     && pc.pcGetStateManager() instanceof OpenJPAStateManager sm) {
-                load(JPAFacadeHelper.toEntityManager(broker), sm,
-                    Collections.newSetFromMap(new IdentityHashMap<>()));
+                load(JPAFacadeHelper.toEntityManager(broker), sm, Collections.newSetFromMap(new IdentityHashMap<>()));
             }
         }
     }
@@ -184,8 +184,7 @@ public class OpenJPAPersistenceUtil {
      * that are not loaded yet, then does the same for the instances reached
      * through these fields.
      */
-    private static void load(OpenJPAEntityManager em, OpenJPAStateManager sm,
-        Set<OpenJPAStateManager> visited) {
+    private static void load(OpenJPAEntityManager em, OpenJPAStateManager sm, Set<OpenJPAStateManager> visited) {
         if (!visited.add(sm) || sm.isDeleted()) {
             return;
         }
@@ -207,13 +206,12 @@ public class OpenJPAPersistenceUtil {
                 loadAll(em, map.keySet().toArray(), visited);
                 loadAll(em, map.values().toArray(), visited);
             } else {
-                loadAll(em, new Object[] { value }, visited);
+                loadAll(em, new Object[] {value}, visited);
             }
         }
     }
 
-    private static void loadAll(OpenJPAEntityManager em, Object[] values,
-        Set<OpenJPAStateManager> visited) {
+    private static void loadAll(OpenJPAEntityManager em, Object[] values, Set<OpenJPAStateManager> visited) {
         for (Object value : values) {
             OpenJPAStateManager vsm = getStateManager(value);
             if (vsm != null) {
@@ -269,7 +267,7 @@ public class OpenJPAPersistenceUtil {
         if (pc != null) {
             StateManager sm = pc.pcGetStateManager();
             if (sm != null && sm instanceof OpenJPAStateManager) {
-                return isLoaded((OpenJPAStateManager)sm, attr, null);
+                return isLoaded((OpenJPAStateManager) sm, attr, null);
             }
         }
         return LoadState.UNKNOWN;
@@ -288,9 +286,8 @@ public class OpenJPAPersistenceUtil {
         }
         return null;
     }
-    
-    private static LoadState isLoaded(OpenJPAStateManager sm, String attr,
-        HashSet<OpenJPAStateManager> pcs) {
+
+    private static LoadState isLoaded(OpenJPAStateManager sm, String attr, HashSet<OpenJPAStateManager> pcs) {
         boolean isLoaded = true;
         try {
             BitSet loadSet = sm.getLoaded();
@@ -301,7 +298,7 @@ public class OpenJPAPersistenceUtil {
                     return LoadState.UNKNOWN;
                 }
                 // Otherwise, return the load state
-                if(!loadSet.get(fmd.getIndex())) {
+                if (!loadSet.get(fmd.getIndex())) {
                     return LoadState.NOT_LOADED;
                 }
             }
@@ -331,13 +328,13 @@ public class OpenJPAPersistenceUtil {
     }
 
     private static boolean requiresFetch(OpenJPAStateManager sm, FieldMetaData fmd) {
-        if (sm instanceof StateManagerImpl)
-            return ((StateManagerImpl)sm).requiresFetch(fmd);
+        if (sm instanceof StateManagerImpl) {
+            return ((StateManagerImpl) sm).requiresFetch(fmd);
+        }
         return fmd.isInDefaultFetchGroup();
     }
 
-    private static HashSet<OpenJPAStateManager> addToLoadSet(
-        HashSet<OpenJPAStateManager> pcs, OpenJPAStateManager sm) {
+    private static HashSet<OpenJPAStateManager> addToLoadSet(HashSet<OpenJPAStateManager> pcs, OpenJPAStateManager sm) {
         if (pcs == null) {
             pcs = new HashSet<>();
         }
@@ -345,13 +342,13 @@ public class OpenJPAPersistenceUtil {
         return pcs;
     }
 
-    private static boolean isLoadedField(OpenJPAStateManager sm,
-        FieldMetaData fmd, HashSet<OpenJPAStateManager> pcs) {
+    private static boolean isLoadedField(OpenJPAStateManager sm, FieldMetaData fmd, HashSet<OpenJPAStateManager> pcs) {
         BitSet loadSet = sm.getLoaded();
 
         // Simple load state check for the field
-        if (!loadSet.get(fmd.getIndex()))
+        if (!loadSet.get(fmd.getIndex())) {
             return false;
+        }
 
         Object field = sm.fetchField(fmd.getIndex(), false);
 
@@ -359,36 +356,33 @@ public class OpenJPAPersistenceUtil {
         OpenJPAStateManager ofsm = getStateManager(field);
 
         // Prevent circular load state evaluation for this sm.
-        if (ofsm != null && pcs.contains(ofsm))
+        if (ofsm != null && pcs.contains(ofsm)) {
             return true;
+        }
 
         // If a collection type, determine if it is loaded
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.COLLECTION:
-                return isLoadedCollection(sm, fmd.getElement(),
-                    (Collection<?>)field, pcs);
+                return isLoadedCollection(sm, fmd.getElement(), (Collection<?>) field, pcs);
             case JavaTypes.MAP:
-                return isLoadedMap(sm, fmd,
-                    (Map<?,?>)field, pcs);
+                return isLoadedMap(sm, fmd, (Map<?, ?>) field, pcs);
             case JavaTypes.ARRAY:
-                return isLoadedArray(sm, fmd.getElement(),
-                    (Object[])field, pcs);
+                return isLoadedArray(sm, fmd.getElement(), (Object[]) field, pcs);
         }
         // If other PC type, determine if it is loaded
         if (ofsm != null && fmd.isDeclaredTypePC()) {
-            return isLoaded(ofsm, null, pcs) ==
-                LoadState.LOADED;
+            return isLoaded(ofsm, null, pcs) == LoadState.LOADED;
         }
 
         return true;
     }
 
-    private static boolean isLoadedCollection(OpenJPAStateManager sm,
-        ValueMetaData vmd, Collection<?> coll, HashSet<OpenJPAStateManager> pcs) {
+    private static boolean isLoadedCollection(
+            OpenJPAStateManager sm, ValueMetaData vmd, Collection<?> coll, HashSet<OpenJPAStateManager> pcs) {
 
         // This field passed the load state check in isLoadedField, so
         // if any of these conditions are true the collection is loaded.
-        if (sm == null || coll == null || coll.size() == 0) {
+        if (sm == null || coll == null || coll.isEmpty()) {
             return true;
         }
 
@@ -398,9 +392,8 @@ public class OpenJPAPersistenceUtil {
         return isLoadedArray(sm, vmd, arr, pcs);
     }
 
-    private static boolean isLoadedArray(OpenJPAStateManager sm,
-        ValueMetaData vmd, Object[] arr,
-        HashSet<OpenJPAStateManager> pcs) {
+    private static boolean isLoadedArray(
+            OpenJPAStateManager sm, ValueMetaData vmd, Object[] arr, HashSet<OpenJPAStateManager> pcs) {
 
         // This field passed the load state check in isLoadedField, so
         // if any of these conditions are true the array is loaded.
@@ -410,7 +403,7 @@ public class OpenJPAPersistenceUtil {
 
         // Not a collection of PC's
         if (!vmd.isDeclaredTypePC()) {
-          return true;
+            return true;
         }
 
         for (Object pc : arr) {
@@ -418,18 +411,19 @@ public class OpenJPAPersistenceUtil {
             if (esm == null) {
                 return true;
             }
-            if (!(isLoaded(esm, null, pcs) == LoadState.LOADED))
+            if (!(isLoaded(esm, null, pcs) == LoadState.LOADED)) {
                 return false;
+            }
         }
         return true;
     }
 
-    private static boolean isLoadedMap(OpenJPAStateManager sm,
-        FieldMetaData fmd, Map<?,?> map, HashSet<OpenJPAStateManager> pcs) {
+    private static boolean isLoadedMap(
+            OpenJPAStateManager sm, FieldMetaData fmd, Map<?, ?> map, HashSet<OpenJPAStateManager> pcs) {
 
         // This field passed the load state check in isLoadedField, so
         // if any of these conditions are true the map is loaded.
-        if (sm == null || map == null || map.size() == 0) {
+        if (sm == null || map == null || map.isEmpty()) {
             return true;
         }
 
@@ -438,7 +432,7 @@ public class OpenJPAPersistenceUtil {
 
         // Map is does not contain PCs in either keys or values
         if (!(keyIsPC || valIsPC)) {
-          return true;
+            return true;
         }
 
         Object[] arr = map.keySet().toArray();
@@ -449,8 +443,9 @@ public class OpenJPAPersistenceUtil {
                 if (ksm == null) {
                     return true;
                 }
-                if (!(isLoaded(ksm, null, pcs) == LoadState.LOADED))
+                if (!(isLoaded(ksm, null, pcs) == LoadState.LOADED)) {
                     return false;
+                }
             }
             if (valIsPC) {
                 Object value = map.get(key);
@@ -458,8 +453,9 @@ public class OpenJPAPersistenceUtil {
                 if (vsm == null) {
                     return true;
                 }
-                if (!(isLoaded(vsm, null, pcs) == LoadState.LOADED))
+                if (!(isLoaded(vsm, null, pcs) == LoadState.LOADED)) {
                     return false;
+                }
             }
         }
         return true;
@@ -474,6 +470,6 @@ public class OpenJPAPersistenceUtil {
         if (sm == null || !(sm instanceof OpenJPAStateManager)) {
             return null;
         }
-        return (OpenJPAStateManager)sm;
+        return (OpenJPAStateManager) sm;
     }
 }

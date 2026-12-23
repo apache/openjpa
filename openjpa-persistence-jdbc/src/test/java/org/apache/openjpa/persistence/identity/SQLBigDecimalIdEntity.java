@@ -31,8 +31,9 @@ import jakarta.persistence.Id;
 public class SQLBigDecimalIdEntity {
 
     @Id
-    @Column(precision=15)
+    @Column(precision = 15)
     private BigDecimal id;
+
     private int data;
 
     public BigDecimal getId() {

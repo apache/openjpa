@@ -18,58 +18,48 @@
  */
 package org.apache.openjpa.persistence.annotations.common.apps.annotApp.ddtype;
 
-public class DefaultCallbackListener
-{
-	public DefaultCallbackListener()
-	{}
+public class DefaultCallbackListener {
+    public DefaultCallbackListener() {}
 
-//	@PrePersist
-	public void prePersist(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-prepersist");
-	}
+    //	@PrePersist
+    public void prePersist(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-prepersist");
+    }
 
-//	@PostPersist
-	public void postPersist(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-postpersist");
-	}
+    //	@PostPersist
+    public void postPersist(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-postpersist");
+    }
 
-//	@PostRemove
-	public void postRemove(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-postremove");
-	}
+    //	@PostRemove
+    public void postRemove(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-postremove");
+    }
 
-//	@PreRemove
-	public void preRemove(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-preremove");
-	}
+    //	@PreRemove
+    public void preRemove(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-preremove");
+    }
 
-//	@PostUpdate
-	public void postUpdate(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-postupdate");
-	}
+    //	@PostUpdate
+    public void postUpdate(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-postupdate");
+    }
 
-//	@PreUpdate
-	public void preUpdate(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-preupdate");
-	}
+    //	@PreUpdate
+    public void preUpdate(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-preupdate");
+    }
 
-//	@PostLoad
-	public void postLoad(Object obj)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def-postload");
-	}
-
+    //	@PostLoad
+    public void postLoad(Object obj) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def-postload");
+    }
 }

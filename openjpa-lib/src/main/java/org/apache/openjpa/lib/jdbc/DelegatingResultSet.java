@@ -57,15 +57,17 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     private final Statement _stmnt;
 
     public DelegatingResultSet(ResultSet rs, Statement stmnt) {
-        if (rs == null)
+        if (rs == null) {
             throw new IllegalArgumentException();
+        }
 
         _stmnt = stmnt;
         _rs = rs;
-        if (_rs instanceof DelegatingResultSet)
+        if (_rs instanceof DelegatingResultSet) {
             _del = (DelegatingResultSet) _rs;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -89,10 +91,12 @@ public class DelegatingResultSet implements ResultSet, Closeable {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingResultSet)
+        }
+        if (other instanceof DelegatingResultSet) {
             other = ((DelegatingResultSet) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -104,8 +108,9 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -518,14 +523,12 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public void updateAsciiStream(int a, InputStream in, int b)
-        throws SQLException {
+    public void updateAsciiStream(int a, InputStream in, int b) throws SQLException {
         _rs.updateAsciiStream(a, in, b);
     }
 
     @Override
-    public void updateBinaryStream(int a, InputStream in, int b)
-        throws SQLException {
+    public void updateBinaryStream(int a, InputStream in, int b) throws SQLException {
         _rs.updateBinaryStream(a, in, b);
     }
 
@@ -535,14 +538,13 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public void updateCharacterStream(int a, Reader reader, int b)
-        throws SQLException {
+    public void updateCharacterStream(int a, Reader reader, int b) throws SQLException {
         _rs.updateCharacterStream(a, reader, b);
     }
 
     @Override
     public void updateClob(int a, Clob clob) throws SQLException {
-       _rs.updateClob(a, clob);
+        _rs.updateClob(a, clob);
     }
 
     @Override
@@ -626,20 +628,17 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public void updateAsciiStream(String a, InputStream in, int b)
-        throws SQLException {
+    public void updateAsciiStream(String a, InputStream in, int b) throws SQLException {
         _rs.updateAsciiStream(a, in, b);
     }
 
     @Override
-    public void updateBinaryStream(String a, InputStream in, int b)
-        throws SQLException {
+    public void updateBinaryStream(String a, InputStream in, int b) throws SQLException {
         _rs.updateBinaryStream(a, in, b);
     }
 
     @Override
-    public void updateCharacterStream(String a, Reader reader, int b)
-        throws SQLException {
+    public void updateCharacterStream(String a, Reader reader, int b) throws SQLException {
         _rs.updateCharacterStream(a, reader, b);
     }
 
@@ -694,8 +693,7 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public Object getObject(int a, Map<String, Class<?>> b) throws
-            SQLException {
+    public Object getObject(int a, Map<String, Class<?>> b) throws SQLException {
         return _rs.getObject(a, b);
     }
 
@@ -720,8 +718,7 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public Object getObject(String a, Map<String, Class<?>> b) throws
-            SQLException {
+    public Object getObject(String a, Map<String, Class<?>> b) throws SQLException {
         return _rs.getObject(a, b);
     }
 
@@ -813,8 +810,7 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     }
 
     @Override
-    public void updateArray(String columnName, Array array)
-        throws SQLException {
+    public void updateArray(String columnName, Array array) throws SQLException {
         _rs.updateArray(columnName, array);
     }
 
@@ -827,10 +823,11 @@ public class DelegatingResultSet implements ResultSet, Closeable {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return (T) getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -1076,13 +1073,12 @@ public class DelegatingResultSet implements ResultSet, Closeable {
     // Java 7 methods follow
 
     @Override
-    public <T>T getObject(String columnLabel, Class<T> type) throws SQLException{
+    public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
         return _rs.getObject(columnLabel, type);
     }
 
     @Override
-    public <T>T getObject(int columnIndex, Class<T> type) throws SQLException{
+    public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
         return _rs.getObject(columnIndex, type);
     }
 }
-

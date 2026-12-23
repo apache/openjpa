@@ -73,24 +73,33 @@ public class Filters {
      * Return the correct wrapper type for the given class.
      */
     public static Class<?> wrap(Class<?> c) {
-        if (!c.isPrimitive())
+        if (!c.isPrimitive()) {
             return c;
-        if (c == int.class)
+        }
+        if (c == int.class) {
             return Integer.class;
-        if (c == float.class)
+        }
+        if (c == float.class) {
             return Float.class;
-        if (c == double.class)
+        }
+        if (c == double.class) {
             return Double.class;
-        if (c == long.class)
+        }
+        if (c == long.class) {
             return Long.class;
-        if (c == boolean.class)
+        }
+        if (c == boolean.class) {
             return Boolean.class;
-        if (c == short.class)
+        }
+        if (c == short.class) {
             return Short.class;
-        if (c == byte.class)
+        }
+        if (c == byte.class) {
             return Byte.class;
-        if (c == char.class)
+        }
+        if (c == char.class) {
             return Character.class;
+        }
         return c;
     }
 
@@ -99,24 +108,33 @@ public class Filters {
      * wrapper.
      */
     public static Class<?> unwrap(Class<?> c) {
-        if (c.isPrimitive() || c == String.class)
+        if (c.isPrimitive() || c == String.class) {
             return c;
-        if (c == Integer.class)
+        }
+        if (c == Integer.class) {
             return int.class;
-        if (c == Float.class)
+        }
+        if (c == Float.class) {
             return float.class;
-        if (c == Double.class)
+        }
+        if (c == Double.class) {
             return double.class;
-        if (c == Long.class)
+        }
+        if (c == Long.class) {
             return long.class;
-        if (c == Boolean.class)
+        }
+        if (c == Boolean.class) {
             return boolean.class;
-        if (c == Short.class)
+        }
+        if (c == Short.class) {
             return short.class;
-        if (c == Byte.class)
+        }
+        if (c == Byte.class) {
             return byte.class;
-        if (c == Character.class)
+        }
+        if (c == Character.class) {
             return char.class;
+        }
         return c;
     }
 
@@ -125,12 +143,14 @@ public class Filters {
      * to before performing any operations between them.
      */
     public static Class<?> promote(Class<?> c1, Class<?> c2) {
-        if (c1 == c2)
+        if (c1 == c2) {
             return unwrap(c1);
+        }
         Class<?> w1 = wrap(c1);
         Class<?> w2 = wrap(c2);
-        if (w1 == w2)
+        if (w1 == w2) {
             return unwrap(c1);
+        }
 
         // not numbers?
         boolean w1Number = Number.class.isAssignableFrom(w1);
@@ -139,62 +159,78 @@ public class Filters {
             // the only non-numeric promotion we do is string to char,
             // or from char/string to number
             if (!w1Number) {
-                if (w2Number && (w1 == Character.class || w1 == String.class))
-                    return (w2 == Byte.class || w2 == Short.class)
-                        ? Integer.class : unwrap(c2);
-                if (!w2Number && w1 == Character.class && w2 == String.class)
+                if (w2Number && (w1 == Character.class || w1 == String.class)) {
+                    return (w2 == Byte.class || w2 == Short.class) ? Integer.class : unwrap(c2);
+                }
+                if (!w2Number && w1 == Character.class && w2 == String.class) {
                     return String.class;
-                if (w2Number)
+                }
+                if (w2Number) {
                     return unwrap(c2);
+                }
             }
             if (!w2Number) {
-                if (w1Number && (w2 == Character.class || w2 == String.class))
-                    return (w1 == Byte.class || w1 == Short.class)
-                        ? Integer.class : unwrap(c1);
-                if (!w1Number && w2 == Character.class && w1 == String.class)
+                if (w1Number && (w2 == Character.class || w2 == String.class)) {
+                    return (w1 == Byte.class || w1 == Short.class) ? Integer.class : unwrap(c1);
+                }
+                if (!w1Number && w2 == Character.class && w1 == String.class) {
                     return String.class;
-                if (w1Number)
+                }
+                if (w1Number) {
                     return unwrap(c1);
+                }
             }
 
             // if neither are numbers, use least-derived of the two.  if neither
             // is assignable from the other but one is a standard type, assume
             // the other can be converted to that standard type
             if (!w1Number && !w2Number) {
-                if (w1 == Object.class)
+                if (w1 == Object.class) {
                     return unwrap(c2);
-                if (w2 == Object.class)
+                }
+                if (w2 == Object.class) {
                     return unwrap(c1);
-                if (w1.isAssignableFrom(w2))
+                }
+                if (w1.isAssignableFrom(w2)) {
                     return unwrap(c1);
-                if (w2.isAssignableFrom(w1))
+                }
+                if (w2.isAssignableFrom(w1)) {
                     return unwrap(c2);
-                if (isNonstandardType(w1))
+                }
+                if (isNonstandardType(w1)) {
                     return (isNonstandardType(w2)) ? Object.class : unwrap(c2);
-                if (isNonstandardType(w2))
+                }
+                if (isNonstandardType(w2)) {
                     return (isNonstandardType(w1)) ? Object.class : unwrap(c1);
+                }
             }
             return Object.class;
         }
 
-        if (w1 == BigDecimal.class || w2 == BigDecimal.class)
+        if (w1 == BigDecimal.class || w2 == BigDecimal.class) {
             return BigDecimal.class;
+        }
         if (w1 == BigInteger.class) {
-            if (w2 == Float.class || w2 == Double.class)
+            if (w2 == Float.class || w2 == Double.class) {
                 return BigDecimal.class;
+            }
             return BigInteger.class;
         }
         if (w2 == BigInteger.class) {
-            if (w1 == Float.class || w1 == Double.class)
+            if (w1 == Float.class || w1 == Double.class) {
                 return BigDecimal.class;
+            }
             return BigInteger.class;
         }
-        if (w1 == Double.class || w2 == Double.class)
+        if (w1 == Double.class || w2 == Double.class) {
             return double.class;
-        if (w1 == Float.class || w2 == Float.class)
+        }
+        if (w1 == Float.class || w2 == Float.class) {
             return float.class;
-        if (w1 == Long.class || w2 == Long.class)
+        }
+        if (w1 == Long.class || w2 == Long.class) {
             return long.class;
+        }
         return int.class;
     }
 
@@ -210,8 +246,7 @@ public class Filters {
     public static Class<?> promoteArithmetic(Class<?> c1, Class<?> c2) {
         Class<?> w1 = wrap(c1);
         Class<?> w2 = wrap(c2);
-        if ((isBigNumber(w1) && isFloatingPoint(w2))
-            || (isFloatingPoint(w1) && isBigNumber(w2))) {
+        if ((isBigNumber(w1) && isFloatingPoint(w2)) || (isFloatingPoint(w1) && isBigNumber(w2))) {
             return (w1 == Double.class || w2 == Double.class) ? double.class : float.class;
         }
         return promote(c1, c2);
@@ -253,18 +288,17 @@ public class Filters {
      * Return whether the given type is not a standard persistent type.
      */
     private static boolean isNonstandardType(Class<?> c) {
-        switch (JavaTypes.getTypeCode(c))
-        {
-        case JavaTypes.ARRAY:
-        case JavaTypes.COLLECTION:
-        case JavaTypes.MAP:
-        case JavaTypes.PC:
-        case JavaTypes.PC_UNTYPED:
-        case JavaTypes.OID:
-        case JavaTypes.OBJECT:
-            return true;
-        default:
-            return false;
+        switch (JavaTypes.getTypeCode(c)) {
+            case JavaTypes.ARRAY:
+            case JavaTypes.COLLECTION:
+            case JavaTypes.MAP:
+            case JavaTypes.PC:
+            case JavaTypes.PC_UNTYPED:
+            case JavaTypes.OID:
+            case JavaTypes.OBJECT:
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -273,34 +307,44 @@ public class Filters {
      * an instance of the second.
      */
     public static boolean canConvert(Class<?> c1, Class<?> c2, boolean strict) {
-        if (c1 == c2)
+        if (c1 == c2) {
             return true;
+        }
         c1 = wrap(c1);
         c2 = wrap(c2);
-        if (c2.isAssignableFrom(c1))
+        if (c2.isAssignableFrom(c1)) {
             return true;
+        }
 
         boolean c1Number = Number.class.isAssignableFrom(c1);
         boolean c2Number = Number.class.isAssignableFrom(c2);
-        if (c1Number && c2Number)
+        if (c1Number && c2Number) {
             return true;
-        if ((c1Number && (c2 == Character.class
-            || (!strict && c2 == String.class)))
-            || (c2Number && (c1 == Character.class
-            || (!strict && c1 == String.class))))
+        }
+        if ((c1Number && (c2 == Character.class || (!strict && c2 == String.class)))
+                || (c2Number && (c1 == Character.class || (!strict && c1 == String.class)))) {
             return true;
-        if (c1 == String.class && c2 == Character.class)
+        }
+        if (c1 == String.class && c2 == Character.class) {
             return true;
-        if (c2 == String.class)
+        }
+        if (c2 == String.class) {
             return !strict;
-        if (c1 == String.class && isTemporalType(c2))
+        }
+        if (c1 == String.class && isTemporalType(c2)) {
             return true;
-        if ((c1 == java.util.Date.class || c1 == java.sql.Date.class || c1 == java.sql.Time.class) && c2 == java.sql.Timestamp.class)
+        }
+        if ((c1 == java.util.Date.class || c1 == java.sql.Date.class || c1 == java.sql.Time.class)
+                && c2 == java.sql.Timestamp.class) {
             return false;
-        if ((c1 == java.util.Date.class || c1 == java.sql.Date.class || c1 == java.sql.Timestamp.class) && c2 == java.sql.Time.class)
+        }
+        if ((c1 == java.util.Date.class || c1 == java.sql.Date.class || c1 == java.sql.Timestamp.class)
+                && c2 == java.sql.Time.class) {
             return false;
-        if (isTemporalType(c1) && isTemporalType(c2))
+        }
+        if (isTemporalType(c1) && isTemporalType(c2)) {
             return true;
+        }
         return false;
     }
 
@@ -329,14 +373,17 @@ public class Filters {
      * @param type the target type
      */
     public static Object convert(Object o, Class<?> type, boolean strictNumericConversion) {
-        if (o == null)
+        if (o == null) {
             return null;
-        if (o.getClass() == type)
+        }
+        if (o.getClass() == type) {
             return o;
+        }
 
         type = wrap(type);
-        if (type.isAssignableFrom(o.getClass()))
+        if (type.isAssignableFrom(o.getClass())) {
             return o;
+        }
 
         // the non-numeric conversions we do are to string, or from
         // string/char to number, or calendar/date
@@ -346,41 +393,33 @@ public class Filters {
         if (!num) {
             if (type == String.class) {
                 return o.toString();
-            }
-            else if (type == Boolean.class && o instanceof String) {
+            } else if (type == Boolean.class && o instanceof String) {
                 return Boolean.valueOf(o.toString());
-            }
-            else if (type == Integer.class && o instanceof String) {
+            } else if (type == Integer.class && o instanceof String) {
                 try {
                     return Integer.valueOf(o.toString());
+                } catch (NumberFormatException e) {
+                    throw new ClassCastException(
+                            _loc.get("cant-convert", o, o.getClass(), type).getMessage());
                 }
-                catch (NumberFormatException e) {
-                    throw new ClassCastException(_loc.get("cant-convert", o, o.getClass(), type).getMessage());
-                }
-            }
-            else if (type == Character.class) {
+            } else if (type == Character.class) {
                 String str = o.toString();
                 if (str != null && str.length() == 1) {
                     return str.charAt(0);
                 }
-            }
-            else if (Calendar.class.isAssignableFrom(type) && o instanceof Date d) {
+            } else if (Calendar.class.isAssignableFrom(type) && o instanceof Date d) {
                 Calendar cal = Calendar.getInstance();
                 cal.setTime(d);
                 return cal;
-            }
-            else if (Date.class.isAssignableFrom(type) && o instanceof Calendar c) {
+            } else if (Date.class.isAssignableFrom(type) && o instanceof Calendar c) {
                 return c.getTime();
-            }
-            else if (o instanceof Date d && type == Timestamp.class) {
+            } else if (o instanceof Date d && type == Timestamp.class) {
                 return new Timestamp(d.getTime());
-            }
-            else if (Number.class.isAssignableFrom(type)) {
+            } else if (Number.class.isAssignableFrom(type)) {
                 Integer i = null;
                 if (o instanceof Character c) {
                     i = Integer.valueOf(c);
-                }
-                else if (o instanceof String s && s.length() == 1) {
+                } else if (o instanceof String s && s.length() == 1) {
                     i = Integer.valueOf(s);
                 }
 
@@ -420,7 +459,10 @@ public class Filters {
                     if (o instanceof java.sql.Time t) {
                         return t.toLocalTime().atOffset(OffsetDateTime.now().getOffset());
                     } else if (o instanceof java.util.Date d) {
-                        return toInstant(d).atZone(ZoneId.systemDefault()).toOffsetDateTime().toOffsetTime();
+                        return toInstant(d)
+                                .atZone(ZoneId.systemDefault())
+                                .toOffsetDateTime()
+                                .toOffsetTime();
                     } else if (o instanceof CharSequence c) {
                         return OffsetTime.parse(c);
                     }
@@ -437,18 +479,20 @@ public class Filters {
             } else if (o instanceof String && isJDBCTemporalSyntax(o.toString())) {
                 try {
                     Object temporal = parseJDBCTemporalSyntax(o.toString());
-                    if (temporal != null && type.isAssignableFrom(temporal.getClass()))
+                    if (temporal != null && type.isAssignableFrom(temporal.getClass())) {
                         return temporal;
+                    }
                 } catch (IllegalArgumentException e) {
 
                 }
             } else if (o instanceof String str && type.isEnum()) {
                 // Enum value might be righ-padded with spaces as it happens in HSQL
-                return Enum.valueOf((Class<Enum>)type, str.endsWith(" ") ? str.trim() : str);
+                return Enum.valueOf((Class<Enum>) type, str.endsWith(" ") ? str.trim() : str);
             }
         }
         if (!num) {
-            throw new ClassCastException(_loc.get("cant-convert", o, o.getClass(), type).getMessage());
+            throw new ClassCastException(
+                    _loc.get("cant-convert", o, o.getClass(), type).getMessage());
         }
 
         if (type == Integer.class && allowNumericConversion(o.getClass(), type, strictNumericConversion)) {
@@ -485,7 +529,8 @@ public class Filters {
         } else if (!strictNumericConversion) {
             return ((Number) o).intValue();
         } else {
-            throw new ClassCastException(_loc.get("cant-convert", o, o.getClass(), type).getMessage());
+            throw new ClassCastException(
+                    _loc.get("cant-convert", o, o.getClass(), type).getMessage());
         }
     }
 
@@ -513,14 +558,27 @@ public class Filters {
     }
 
     private static boolean allowNumericConversion(Class<?> actual, Class<?> target, boolean strict) {
-        if (!strict || actual == target)
+        if (!strict || actual == target) {
             return true;
-        if (actual == Byte.class)    return false;
-        if (actual == Double.class)  return target == Float.class;
-        if (actual == Float.class)   return target == Double.class;
-        if (actual == Integer.class) return target == Long.class || target == Short.class;
-        if (actual == Long.class)    return target == Integer.class || target == Short.class;
-        if (actual == Short.class)   return target == Long.class || target == Integer.class;
+        }
+        if (actual == Byte.class) {
+            return false;
+        }
+        if (actual == Double.class) {
+            return target == Float.class;
+        }
+        if (actual == Float.class) {
+            return target == Double.class;
+        }
+        if (actual == Integer.class) {
+            return target == Long.class || target == Short.class;
+        }
+        if (actual == Long.class) {
+            return target == Integer.class || target == Short.class;
+        }
+        if (actual == Short.class) {
+            return target == Long.class || target == Integer.class;
+        }
         return false;
     }
 
@@ -663,8 +721,9 @@ public class Filters {
                 return Math.pow(n1, n2);
             case OP_ROUND:
                 BigDecimal bg = new BigDecimal(Float.toString(n1));
-                return bg.setScale(Math.toIntExact(Math.round(n2)), RoundingMode.HALF_EVEN).floatValue();
-        default:
+                return bg.setScale(Math.toIntExact(Math.round(n2)), RoundingMode.HALF_EVEN)
+                        .floatValue();
+            default:
                 throw new InternalException();
         }
         return tot;
@@ -696,7 +755,8 @@ public class Filters {
                 break;
             case OP_ROUND:
                 BigDecimal bg = new BigDecimal(Double.toString(n1));
-                return bg.setScale(Math.toIntExact(Math.round(n2)), RoundingMode.HALF_EVEN).doubleValue();
+                return bg.setScale(Math.toIntExact(Math.round(n2)), RoundingMode.HALF_EVEN)
+                        .doubleValue();
             default:
                 throw new InternalException();
         }
@@ -791,15 +851,17 @@ public class Filters {
      * error messages
      */
     public static List<String> parseDeclaration(String dec, char split, String decType) {
-        if (dec == null)
+        if (dec == null) {
             return null;
+        }
 
         // watch for common mixups between commas and semis
         char bad = (char) 0;
-        if (split == ',')
+        if (split == ',') {
             bad = ';';
-        else if (split == ';')
+        } else if (split == ';') {
             bad = ',';
+        }
 
         char sentinal = ' ';
         char cur;
@@ -808,16 +870,18 @@ public class Filters {
         List<String> results = new ArrayList<>(6);
         for (int i = 0; i < dec.length(); i++) {
             cur = dec.charAt(i);
-            if (cur == bad)
+            if (cur == bad) {
                 throw new UserException(_loc.get("bad-dec", dec, decType));
+            }
             if (cur == ' ' && skipSpace) {
                 start++;
                 continue;
             }
 
             skipSpace = false;
-            if (cur != sentinal)
+            if (cur != sentinal) {
                 continue;
+            }
 
             // if looking for spaces, look for split char, or vice versa
             sentinal = (sentinal == ' ') ? split : ' ';
@@ -827,12 +891,14 @@ public class Filters {
         }
 
         // add last token, if any
-        if (start < dec.length())
+        if (start < dec.length()) {
             results.add(dec.substring(start));
+        }
 
         // if not an even number of elements, something is wrong
-        if (results.isEmpty() || results.size() % 2 != 0)
+        if (results.isEmpty() || results.size() % 2 != 0) {
             throw new UserException(_loc.get("bad-dec", dec, decType));
+        }
 
         return results;
     }
@@ -844,8 +910,9 @@ public class Filters {
      * this method call).
      */
     public static List<String> splitExpressions(String str, char split, int expected) {
-        if (str == null)
+        if (str == null) {
             return null;
+        }
 
         List<String> exps = null;
         int parenDepth = 0;
@@ -868,22 +935,24 @@ public class Filters {
             switch (c) {
                 case '\'':
                 case '"':
-                    if (string && quote == c)
+                    if (string && quote == c) {
                         string = false;
-                    else if (!string) {
+                    } else if (!string) {
                         quote = c;
                         string = true;
                     }
                     nonspace = true;
                     break;
                 case '(':
-                    if (!string)
+                    if (!string) {
                         parenDepth++;
+                    }
                     nonspace = true;
                     break;
                 case ')':
-                    if (!string)
+                    if (!string) {
                         parenDepth--;
+                    }
                     nonspace = true;
                     break;
                 case ' ':
@@ -891,8 +960,9 @@ public class Filters {
                 case '\n':
                 case '\r':
                     if (c == split && !string && parenDepth == 0 && nonspace) {
-                        if (exps == null)
+                        if (exps == null) {
                             exps = new ArrayList<>(expected);
+                        }
                         exps.add(str.substring(begin, pos).trim());
                         begin = pos + 1;
                         nonspace = false;
@@ -900,8 +970,9 @@ public class Filters {
                     break;
                 default:
                     if (c == split && !string && parenDepth == 0) {
-                        if (exps == null)
+                        if (exps == null) {
                             exps = new ArrayList<>(expected);
+                        }
                         exps.add(str.substring(begin, pos).trim());
                         begin = pos + 1;
                     }
@@ -917,8 +988,9 @@ public class Filters {
 
         // add last expression and return array
         String last = str.substring(begin).trim();
-        if (last.length() > 0)
+        if (last.length() > 0) {
             exps.add(last);
+        }
         return exps;
     }
 
@@ -927,12 +999,14 @@ public class Filters {
      * to maintain only base metadatas in the list. The given list may be null.
      */
     public static List<ClassMetaData> addAccessPathMetaDatas(List<ClassMetaData> metas, ClassMetaData[] path) {
-        if (path == null || path.length == 0)
+        if (path == null || path.length == 0) {
             return metas;
+        }
 
         // create set of base class metadatas in access path
-        if (metas == null)
+        if (metas == null) {
             metas = new ArrayList<>();
+        }
         int last = metas.size();
 
         // for every element in the path of this executor, compare it
@@ -949,8 +1023,7 @@ public class Filters {
                 if (meta.getDescribedType().isAssignableFrom(classMetaData.getDescribedType())) {
                     // list already contains base class
                     add = false;
-                }
-                else if (classMetaData.getDescribedType().isAssignableFrom(meta.getDescribedType())) {
+                } else if (classMetaData.getDescribedType().isAssignableFrom(meta.getDescribedType())) {
                     // this element replaces its subclass
                     add = false;
                     metas.set(j, classMetaData);
@@ -960,8 +1033,9 @@ public class Filters {
             // if no base class of current path element already in
             // list and path element didn't replace a subclass in the
             // list, then add it now as a new base
-            if (add)
+            if (add) {
                 metas.add(classMetaData);
+            }
         }
         return metas;
     }
@@ -971,23 +1045,25 @@ public class Filters {
      * The hint can be an aggregate listener instance or class name.
      */
     public static AggregateListener hintToAggregateListener(Object hint, ClassLoader loader) {
-        if (hint == null)
+        if (hint == null) {
             return null;
-        if (hint instanceof AggregateListener)
+        }
+        if (hint instanceof AggregateListener) {
             return (AggregateListener) hint;
+        }
 
         Exception cause = null;
         if (hint instanceof String) {
             try {
                 return (AggregateListener) J2DoPrivHelper.newInstance(Class.forName((String) hint, true, loader));
             } catch (Exception e) {
-                if (e instanceof PrivilegedActionException)
+                if (e instanceof PrivilegedActionException) {
                     e = ((PrivilegedActionException) e).getException();
+                }
                 cause = e;
             }
         }
-        throw new UserException(_loc.get("bad-agg-listener-hint", hint,
-            hint.getClass())).setCause(cause);
+        throw new UserException(_loc.get("bad-agg-listener-hint", hint, hint.getClass())).setCause(cause);
     }
 
     /**
@@ -996,12 +1072,15 @@ public class Filters {
      * collection, or comma-separated class names.
      */
     public static AggregateListener[] hintToAggregateListeners(Object hint, ClassLoader loader) {
-        if (hint == null)
+        if (hint == null) {
             return null;
-        if (hint instanceof AggregateListener[])
+        }
+        if (hint instanceof AggregateListener[]) {
             return (AggregateListener[]) hint;
-        if (hint instanceof AggregateListener)
-            return new AggregateListener[]{ (AggregateListener) hint };
+        }
+        if (hint instanceof AggregateListener) {
+            return new AggregateListener[] {(AggregateListener) hint};
+        }
         if (hint instanceof Collection) {
             Collection<AggregateListener> c = (Collection<AggregateListener>) hint;
             return c.toArray(new AggregateListener[c.size()]);
@@ -1012,17 +1091,18 @@ public class Filters {
             String[] clss = StringUtil.split((String) hint, ",", 0);
             AggregateListener[] aggs = new AggregateListener[clss.length];
             try {
-                for (int i = 0; i < clss.length; i++)
+                for (int i = 0; i < clss.length; i++) {
                     aggs[i] = (AggregateListener) J2DoPrivHelper.newInstance(Class.forName(clss[i], true, loader));
+                }
                 return aggs;
             } catch (Exception e) {
-                if (e instanceof PrivilegedActionException)
+                if (e instanceof PrivilegedActionException) {
                     e = ((PrivilegedActionException) e).getException();
+                }
                 cause = e;
             }
         }
-        throw new UserException(_loc.get("bad-agg-listener-hint", hint,
-            hint.getClass())).setCause(cause);
+        throw new UserException(_loc.get("bad-agg-listener-hint", hint, hint.getClass())).setCause(cause);
     }
 
     /**
@@ -1030,23 +1110,25 @@ public class Filters {
      * The hint can be a filter listener instance or class name.
      */
     public static FilterListener hintToFilterListener(Object hint, ClassLoader loader) {
-        if (hint == null)
+        if (hint == null) {
             return null;
-        if (hint instanceof FilterListener)
+        }
+        if (hint instanceof FilterListener) {
             return (FilterListener) hint;
+        }
 
         Exception cause = null;
         if (hint instanceof String) {
             try {
                 return (FilterListener) J2DoPrivHelper.newInstance(Class.forName((String) hint, true, loader));
             } catch (Exception e) {
-                if (e instanceof PrivilegedActionException)
+                if (e instanceof PrivilegedActionException) {
                     e = ((PrivilegedActionException) e).getException();
+                }
                 cause = e;
             }
         }
-        throw new UserException(_loc.get("bad-filter-listener-hint", hint,
-            hint.getClass())).setCause(cause);
+        throw new UserException(_loc.get("bad-filter-listener-hint", hint, hint.getClass())).setCause(cause);
     }
 
     /**
@@ -1055,12 +1137,15 @@ public class Filters {
      * collection, or comma-separated class names.
      */
     public static FilterListener[] hintToFilterListeners(Object hint, ClassLoader loader) {
-        if (hint == null)
+        if (hint == null) {
             return null;
-        if (hint instanceof FilterListener[])
+        }
+        if (hint instanceof FilterListener[]) {
             return (FilterListener[]) hint;
-        if (hint instanceof FilterListener)
-            return new FilterListener[]{ (FilterListener) hint };
+        }
+        if (hint instanceof FilterListener) {
+            return new FilterListener[] {(FilterListener) hint};
+        }
         if (hint instanceof Collection) {
             Collection<FilterListener> c = (Collection<FilterListener>) hint;
             return c.toArray(new FilterListener[c.size()]);
@@ -1071,25 +1156,27 @@ public class Filters {
             String[] clss = StringUtil.split((String) hint, ",", 0);
             FilterListener[] filts = new FilterListener[clss.length];
             try {
-                for (int i = 0; i < clss.length; i++)
+                for (int i = 0; i < clss.length; i++) {
                     filts[i] = (FilterListener) J2DoPrivHelper.newInstance(Class.forName(clss[i], true, loader));
+                }
                 return filts;
             } catch (Exception e) {
-                if (e instanceof PrivilegedActionException)
+                if (e instanceof PrivilegedActionException) {
                     e = ((PrivilegedActionException) e).getException();
+                }
                 cause = e;
             }
         }
-        throw new UserException(_loc.get("bad-filter-listener-hint", hint,
-            hint.getClass())).setCause(cause);
+        throw new UserException(_loc.get("bad-filter-listener-hint", hint, hint.getClass())).setCause(cause);
     }
 
     /**
      * Return the value of the property named by the hint key.
      */
     public static Object hintToGetter(Object target, String hintKey) {
-        if (target == null || hintKey == null)
+        if (target == null || hintKey == null) {
             return null;
+        }
 
         Method getter = Reflection.findGetter(target.getClass(), hintKey, true);
         return Reflection.get(target, getter);
@@ -1099,20 +1186,21 @@ public class Filters {
      * Set the value of the property named by the hint key.
      */
     public static void hintToSetter(Object target, String hintKey, Object value) {
-        if (target == null || hintKey == null)
+        if (target == null || hintKey == null) {
             return;
+        }
 
         Method setter = Reflection.findSetter(target.getClass(), hintKey, true);
         if (value instanceof String) {
-            if ("null".equals(value))
+            if ("null".equals(value)) {
                 value = null;
-            else {
+            } else {
                 try {
                     value = StringUtil.parse((String) value, setter.getParameterTypes()[0]);
                 } catch (Exception e) {
-                    throw new UserException(_loc.get("bad-setter-hint-arg",
-                        hintKey, value, setter.getParameterTypes()[0])).
-                        setCause(e);
+                    throw new UserException(
+                                    _loc.get("bad-setter-hint-arg", hintKey, value, setter.getParameterTypes()[0]))
+                            .setCause(e);
                 }
             }
         }
@@ -1158,10 +1246,11 @@ public class Filters {
      * @return the string with terminal sequences removed.
      */
     public static String clip(String s, String first, String last, boolean fail) {
-        if (s == null)
+        if (s == null) {
             return s;
+        }
         if (s.startsWith(first) && s.endsWith(last)) {
-            return s.substring(first.length(), s.length()-last.length()).trim();
+            return s.substring(first.length(), s.length() - last.length()).trim();
         }
         if (fail) {
             throw new IllegalArgumentException(s + " is not valid escape syntax for JDBC");
@@ -1174,29 +1263,33 @@ public class Filters {
      */
     public static boolean isTemporalType(Class<?> c) {
         return c != null
-            && (Date.class.isAssignableFrom(c)
-             || Time.class.isAssignableFrom(c)
-             || Timestamp.class.isAssignableFrom(c)
-             || Calendar.class.isAssignableFrom(c)
-             || LocalDate.class == c  // java.time classes are final, so we can compare with ==
-             || LocalDateTime.class == c
-             || LocalTime.class == c
-             || OffsetTime.class ==c
-             || OffsetDateTime.class == c);
+                && (Date.class.isAssignableFrom(c)
+                        || Time.class.isAssignableFrom(c)
+                        || Timestamp.class.isAssignableFrom(c)
+                        || Calendar.class.isAssignableFrom(c)
+                        || LocalDate.class == c // java.time classes are final, so we can compare with ==
+                        || LocalDateTime.class == c
+                        || LocalTime.class == c
+                        || OffsetTime.class == c
+                        || OffsetDateTime.class == c);
     }
 
     public static Object getDefaultForNull(Class<?> nType) {
-        if (nType == Long.class)
+        if (nType == Long.class) {
             return 0L;
-        if (nType == Integer.class)
+        }
+        if (nType == Integer.class) {
             return 0;
-        if (nType == Double.class)
+        }
+        if (nType == Double.class) {
             return 0.0;
-        if (nType == Float.class)
+        }
+        if (nType == Float.class) {
             return 0.0F;
-        if (nType == Short.class)
+        }
+        if (nType == Short.class) {
             return (short) 0;
+        }
         return null;
     }
-
 }

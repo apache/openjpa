@@ -33,22 +33,19 @@ class TestEnhancementConfiguration extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported",
-            UnenhancedFieldAccess.class, CLEAR_TABLES);
+        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported", UnenhancedFieldAccess.class, CLEAR_TABLES);
     }
 
     @Test
     void enhancementConfiguration() {
         try {
-            assertFalse(ImplHelper.isManagedType(emf.getConfiguration(),
-                UnenhancedFieldAccess.class));
+            assertFalse(ImplHelper.isManagedType(emf.getConfiguration(), UnenhancedFieldAccess.class));
             emf.createEntityManager().close();
-            fail("should not be possible to fully-initialize a system " +
-                "that depends on unenhanced types but disables runtime" +
-                "redefinition.");
+            fail("should not be possible to fully-initialize a system "
+                    + "that depends on unenhanced types but disables runtime"
+                    + "redefinition.");
         } catch (Exception e) {
-            assertTrue(e.getMessage().contains(
-                "This configuration disallows runtime optimization"));
+            assertTrue(e.getMessage().contains("This configuration disallows runtime optimization"));
         }
     }
 }

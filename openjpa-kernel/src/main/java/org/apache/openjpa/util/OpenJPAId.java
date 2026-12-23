@@ -28,8 +28,7 @@ import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashMap;
  *
  * @author Steve Kim
  */
-public abstract class OpenJPAId
-    implements Comparable, Serializable {
+public abstract class OpenJPAId implements Comparable, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -37,7 +36,7 @@ public abstract class OpenJPAId
 
     // cache the types' generated hash codes
     private static ConcurrentReferenceHashMap _typeCache =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
 
     protected Class type;
     protected boolean subs = true;
@@ -46,8 +45,7 @@ public abstract class OpenJPAId
     // user-given ids with non-exact types match ids with exact types
     private int _typeHash = 0;
 
-    protected OpenJPAId() {
-    }
+    protected OpenJPAId() {}
 
     protected OpenJPAId(Class type) {
         this.type = type;
@@ -129,14 +127,15 @@ public abstract class OpenJPAId
 
     @Override
     public boolean equals(Object o) {
-        if (o == this)
+        if (o == this) {
             return true;
-        if (o == null || getClass() != o.getClass())
+        }
+        if (o == null || getClass() != o.getClass()) {
             return false;
+        }
 
         OpenJPAId id = (OpenJPAId) o;
-        return idEquals(id) && (id.type.isAssignableFrom(type)
-            || (subs && type.isAssignableFrom(id.type)));
+        return idEquals(id) && (id.type.isAssignableFrom(type) || (subs && type.isAssignableFrom(id.type)));
     }
 
     @Override
@@ -146,10 +145,12 @@ public abstract class OpenJPAId
 
     @Override
     public int compareTo(Object other) {
-        if (other == this)
+        if (other == this) {
             return 0;
-        if (other == null)
+        }
+        if (other == null) {
             return 1;
-        return ((Comparable) getIdObject()).compareTo(((OpenJPAId) other).getIdObject ());
-	}
+        }
+        return ((Comparable) getIdObject()).compareTo(((OpenJPAId) other).getIdObject());
+    }
 }

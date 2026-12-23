@@ -47,11 +47,14 @@ public class SimpleTransactionManager implements TransactionManager {
     public void begin() throws NotSupportedException, SystemException {
         SimpleTransaction txn = getTransaction();
         int status = txn.getStatus();
-        if (status == Status.STATUS_COMMITTED || status == Status.STATUS_ROLLEDBACK || status == Status.STATUS_UNKNOWN
-         || status == Status.STATUS_ACTIVE)
+        if (status == Status.STATUS_COMMITTED
+                || status == Status.STATUS_ROLLEDBACK
+                || status == Status.STATUS_UNKNOWN
+                || status == Status.STATUS_ACTIVE) {
             txn.setStatus(Status.STATUS_ACTIVE);
-        else
+        } else {
             throw new IllegalStateException("Can not begin " + txn);
+        }
     }
 
     /**
@@ -60,8 +63,9 @@ public class SimpleTransactionManager implements TransactionManager {
      *
      */
     @Override
-    public void commit() throws HeuristicMixedException, HeuristicRollbackException, IllegalStateException,
-            RollbackException, SecurityException, SystemException {
+    public void commit()
+            throws HeuristicMixedException, HeuristicRollbackException, IllegalStateException, RollbackException,
+                    SecurityException, SystemException {
         assertActiveTransaction();
         try {
             getTransaction().commit();
@@ -70,7 +74,6 @@ public class SimpleTransactionManager implements TransactionManager {
         } finally {
             txns.set(null);
         }
-
     }
 
     /**
@@ -78,8 +81,9 @@ public class SimpleTransactionManager implements TransactionManager {
      */
     @Override
     public int getStatus() throws SystemException {
-        if (txns.get() == null)
+        if (txns.get() == null) {
             return Status.STATUS_NO_TRANSACTION;
+        }
         return getTransaction().getStatus();
     }
 
@@ -155,8 +159,8 @@ public class SimpleTransactionManager implements TransactionManager {
     }
 
     void assertActiveTransaction() throws IllegalStateException, SystemException {
-        if (getStatus() == Status.STATUS_NO_TRANSACTION)
+        if (getStatus() == Status.STATUS_NO_TRANSACTION) {
             throw new IllegalStateException("No transaction on " + Thread.currentThread());
+        }
     }
-
 }

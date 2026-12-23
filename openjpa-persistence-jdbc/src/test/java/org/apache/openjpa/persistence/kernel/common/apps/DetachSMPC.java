@@ -30,16 +30,15 @@ import org.apache.openjpa.persistence.PersistentCollection;
 import org.apache.openjpa.persistence.jdbc.KeyColumn;
 
 @Entity
-public class DetachSMPC
-    implements Serializable {
+public class DetachSMPC implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private int intField;
 
     @PersistentCollection
     private Set relSet = new HashSet();
+
     @KeyColumn(name = "strngkey")
     private Map stringIntMap = new TreeMap();
 

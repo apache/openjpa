@@ -35,45 +35,42 @@ import org.apache.openjpa.persistence.Persistent;
 import org.apache.openjpa.persistence.jdbc.Strategy;
 
 @Entity
-@Table(name="authority")
-@NamedQueries( {
-       @NamedQuery(name = "AllIonAuthorities", query = "SELECT x FROM IonAuthority x")
-})
+@Table(name = "authority")
+@NamedQueries({@NamedQuery(name = "AllIonAuthorities", query = "SELECT x FROM IonAuthority x")})
 public class Authority {
-@Id
-       @GeneratedValue(strategy = GenerationType.AUTO)
-       @Column(name = "ID")
-       private Integer id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "ID")
+    private Integer id;
 
-       @Enumerated( EnumType.STRING )
-       @Column(nullable=false, length=128, updatable=true, insertable=true)
-       @Persistent
-       @Strategy("org.apache.openjpa.jdbc.meta.strats.EnumValueHandler")
-       private AuthorityValues authorityName;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 128, updatable = true, insertable = true)
+    @Persistent
+    @Strategy("org.apache.openjpa.jdbc.meta.strats.EnumValueHandler")
+    private AuthorityValues authorityName;
 
+    @XmlType(name = "IonAuthorityValues")
+    @XmlEnum
+    public enum AuthorityValues {
+        AUTH1,
+        AUTH2,
+    }
 
-       @XmlType(name = "IonAuthorityValues")
-       @XmlEnum
-       public enum AuthorityValues {
+    public Authority() {}
 
-          AUTH1,
-          AUTH2,
-       }
+    public Authority(AuthorityValues auth) {
+        authorityName = auth;
+    }
 
-       public Authority() {}
-       public Authority(AuthorityValues auth) {
-           authorityName = auth;
-       }
+    public Integer getId() {
+        return id;
+    }
 
-       public Integer getId() {
-           return id;
-       }
+    public void setAuthorityName(AuthorityValues auth) {
+        authorityName = auth;
+    }
 
-       public void setAuthorityName(AuthorityValues auth) {
-           authorityName = auth;
-       }
-
-       public AuthorityValues getAuthorityName() {
-           return authorityName;
-       }
+    public AuthorityValues getAuthorityName() {
+        return authorityName;
+    }
 }

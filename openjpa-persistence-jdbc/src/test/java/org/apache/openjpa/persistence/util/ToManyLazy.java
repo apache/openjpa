@@ -25,8 +25,7 @@ import jakarta.persistence.Id;
 @Entity
 public class ToManyLazy {
 
-    public ToManyLazy() {
-    }
+    public ToManyLazy() {}
 
     public ToManyLazy(String n) {
         setName(n);

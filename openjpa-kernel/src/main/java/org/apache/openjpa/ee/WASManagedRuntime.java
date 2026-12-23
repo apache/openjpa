@@ -18,10 +18,6 @@
  */
 package org.apache.openjpa.ee;
 
-import javax.naming.Context;
-import javax.naming.InitialContext;
-
-import com.ibm.websphere.jtaextensions.ExtendedJTATransaction;
 import jakarta.transaction.HeuristicMixedException;
 import jakarta.transaction.HeuristicRollbackException;
 import jakarta.transaction.InvalidTransactionException;
@@ -31,6 +27,9 @@ import jakarta.transaction.Status;
 import jakarta.transaction.Synchronization;
 import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
 import javax.transaction.xa.XAResource;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
@@ -41,6 +40,7 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.NoTransactionException;
 
+import com.ibm.websphere.jtaextensions.ExtendedJTATransaction;
 
 /**
  * {@link ManagedRuntime} implementation that allows synchronization with a
@@ -57,11 +57,9 @@ import org.apache.openjpa.util.NoTransactionException;
  *
  * @author Kevin Sutter
  */
-public class WASManagedRuntime extends AbstractManagedRuntime
-        implements ManagedRuntime, Configurable {
+public class WASManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime, Configurable {
 
-    private static final Localizer _loc =
-        Localizer.forPackage(WASManagedRuntime.class);
+    private static final Localizer _loc = Localizer.forPackage(WASManagedRuntime.class);
 
     private com.ibm.websphere.jtaextensions.ExtendedJTATransaction _extendedTransaction = null;
     private OpenJPAConfiguration _conf = null;
@@ -72,8 +70,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
      * wrapper
      */
     @Override
-    public jakarta.transaction.TransactionManager getTransactionManager()
-        throws Exception {
+    public jakarta.transaction.TransactionManager getTransactionManager() throws Exception {
         return new WASTransaction();
     }
 
@@ -90,8 +87,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
      * <LI>GetStatus</LI>
      * </UL>
      */
-    class WASTransaction implements jakarta.transaction.TransactionManager,
-        jakarta.transaction.Transaction {
+    class WASTransaction implements jakarta.transaction.TransactionManager, jakarta.transaction.Transaction {
 
         @Override
         public int getStatus() throws SystemException {
@@ -103,8 +99,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
                     rval = Status.STATUS_NO_TRANSACTION;
                 }
             } catch (Exception e) {
-                throw new NoTransactionException(_loc
-                        .get("was-transaction-id-exception")).setCause(e);
+                throw new NoTransactionException(_loc.get("was-transaction-id-exception")).setCause(e);
             }
             return rval;
         }
@@ -127,13 +122,12 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          */
         @Override
         public void registerSynchronization(Synchronization arg0)
-            throws IllegalStateException, RollbackException, SystemException {
+                throws IllegalStateException, RollbackException, SystemException {
             if (_extendedTransaction != null) {
                 try {
                     _extendedTransaction.registerSynchronizationCallback(new WASSynchronization(arg0));
                 } catch (Exception e) {
-                    throw new InvalidStateException(_loc
-                        .get("was-reflection-exception")).setCause(e);
+                    throw new InvalidStateException(_loc.get("was-reflection-exception")).setCause(e);
                 }
             } else {
                 throw new InvalidStateException(_loc.get("was-lookup-error"));
@@ -151,8 +145,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
             try {
                 return _extendedTransaction.getGlobalId();
             } catch (Exception e) {
-                throw new InvalidStateException(_loc
-                    .get("was-reflection-exception")).setCause(e);
+                throw new InvalidStateException(_loc.get("was-reflection-exception")).setCause(e);
             }
         }
 
@@ -162,8 +155,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          */
         @Override
         public void begin() throws NotSupportedException, SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "begin"));
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "begin"));
         }
 
         /**
@@ -171,11 +163,10 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * IllegalStateException
          */
         @Override
-        public void commit() throws HeuristicMixedException,
-            HeuristicRollbackException, IllegalStateException,
-            RollbackException, SecurityException, SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "commit"));
+        public void commit()
+                throws HeuristicMixedException, HeuristicRollbackException, IllegalStateException, RollbackException,
+                        SecurityException, SystemException {
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "commit"));
         }
 
         /**
@@ -183,10 +174,9 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * IllegalStateException
          */
         @Override
-        public void resume(Transaction arg0) throws IllegalStateException,
-            InvalidTransactionException, SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "resume"));
+        public void resume(Transaction arg0)
+                throws IllegalStateException, InvalidTransactionException, SystemException {
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "resume"));
         }
 
         /**
@@ -196,8 +186,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * original exception being lost.
          */
         @Override
-        public void rollback() throws IllegalStateException, SecurityException,
-            SystemException {
+        public void rollback() throws IllegalStateException, SecurityException, SystemException {
             if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("was-unsupported-op", "rollback"));
             }
@@ -210,8 +199,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * original exception being lost.
          */
         @Override
-        public void setRollbackOnly() throws IllegalStateException,
-            SystemException {
+        public void setRollbackOnly() throws IllegalStateException, SystemException {
             if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("was-unsupported-op", "setRollbackOnly"));
             }
@@ -223,8 +211,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          */
         @Override
         public void setTransactionTimeout(int arg0) throws SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "setTransactionTimeout"));
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "setTransactionTimeout"));
         }
 
         /**
@@ -233,8 +220,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          */
         @Override
         public Transaction suspend() throws SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "suspend"));
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "suspend"));
         }
 
         /**
@@ -242,10 +228,8 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * IllegalStateException
          */
         @Override
-        public boolean delistResource(XAResource arg0, int arg1)
-            throws IllegalStateException, SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "delistResource"));
+        public boolean delistResource(XAResource arg0, int arg1) throws IllegalStateException, SystemException {
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "delistResource"));
         }
 
         /**
@@ -254,9 +238,8 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          */
         @Override
         public boolean enlistResource(XAResource arg0)
-            throws IllegalStateException, RollbackException, SystemException {
-            throw new InvalidStateException(_loc.get("was-unsupported-op",
-                "enlistResource"));
+                throws IllegalStateException, RollbackException, SystemException {
+            throw new InvalidStateException(_loc.get("was-unsupported-op", "enlistResource"));
         }
     }
 
@@ -289,8 +272,7 @@ public class WASManagedRuntime extends AbstractManagedRuntime
          * AfterCompletion wrapper. Translates the WAS proprietary call to a
          * jakarta.transaction.Synchronization call.
          */
-        public void afterCompletion(int localTransactionId,
-            byte[] globalTransactionId, boolean committed) {
+        public void afterCompletion(int localTransactionId, byte[] globalTransactionId, boolean committed) {
             if (_sync != null) {
                 if (committed) {
                     _sync.afterCompletion(Status.STATUS_COMMITTED);
@@ -329,13 +311,13 @@ public class WASManagedRuntime extends AbstractManagedRuntime
         try {
             Context ctx = new InitialContext();
             try {
-                _extendedTransaction = (ExtendedJTATransaction) ctx.lookup("java:comp/websphere/ExtendedJTATransaction");
+                _extendedTransaction =
+                        (ExtendedJTATransaction) ctx.lookup("java:comp/websphere/ExtendedJTATransaction");
             } finally {
                 ctx.close();
             }
         } catch (Exception e) {
-            throw new InvalidStateException(_loc
-                .get("was-reflection-exception"), e).setFatal(true);
+            throw new InvalidStateException(_loc.get("was-reflection-exception"), e).setFatal(true);
         }
     }
 
@@ -350,25 +332,21 @@ public class WASManagedRuntime extends AbstractManagedRuntime
     /**
      * Class that will be modified
      */
-    static final String CLASS =
-        "org.apache.openjpa.ee.WASManagedRuntime$WASSynchronization";
+    static final String CLASS = "org.apache.openjpa.ee.WASManagedRuntime$WASSynchronization";
 
     /**
      * Interface which will be added
      */
-    static final String INTERFACE =
-        "com.ibm.websphere.jtaextensions.SynchronizationCallback";
+    static final String INTERFACE = "com.ibm.websphere.jtaextensions.SynchronizationCallback";
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // there is no generic support for setting the rollback cause
         getTransactionManager().getTransaction().setRollbackOnly();
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // there is no generic support for setting the rollback cause
         return null;
     }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.meta;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,23 +42,20 @@ import org.junit.jupiter.api.Test;
  * @author Abe White
  * @author Pinaki Poddar (added binding query parameter tests)
  */
-public class TestExternalValues
-    extends AbstractTestCase {
+public class TestExternalValues extends AbstractTestCase {
 
     public TestExternalValues() {
         super("metacactusapp");
     }
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         deleteAll(ExternalValues.class);
     }
 
     @Test
     void insert() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         ExternalValues pc = new ExternalValues();
@@ -95,8 +91,7 @@ public class TestExternalValues
 
     @Test
     void complexStrings() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         ExternalValues pc = new ExternalValues();
@@ -116,8 +111,7 @@ public class TestExternalValues
 
     @Test
     void allNull() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         ExternalValues pc = new ExternalValues();
@@ -133,16 +127,14 @@ public class TestExternalValues
 
     @Test
     void positionalBindingQueryParameterEqualsDeclaredType() {
-        UUID uuid = new UUID(1,4);
+        UUID uuid = new UUID(1, 4);
         createInstance(uuid);
 
         EntityManager em = currentEntityManager();
         String jpql = "SELECT p FROM ExternalValues p WHERE p.uuid=?1";
-        List<ExternalValues> result = em.createQuery(jpql)
-                                        .setParameter(1, uuid)
-                                        .getResultList();
+        List<ExternalValues> result = em.createQuery(jpql).setParameter(1, uuid).getResultList();
         assertFalse(result.isEmpty());
-        for (ExternalValues x:result) {
+        for (ExternalValues x : result) {
             assertEquals(uuid, x.getUuid());
             assertEquals(uuid, x.getUuid2());
         }
@@ -150,16 +142,15 @@ public class TestExternalValues
 
     @Test
     void namedBindingQueryParameterEqualsDeclaredType() {
-        UUID uuid = new UUID(2,4);
+        UUID uuid = new UUID(2, 4);
         createInstance(uuid);
 
         EntityManager em = currentEntityManager();
         String jpql = "SELECT p FROM ExternalValues p WHERE p.uuid=:uuid";
-        List<ExternalValues> result = em.createQuery(jpql)
-                                        .setParameter("uuid", uuid)
-                                        .getResultList();
+        List<ExternalValues> result =
+                em.createQuery(jpql).setParameter("uuid", uuid).getResultList();
         assertFalse(result.isEmpty());
-        for (ExternalValues pc:result) {
+        for (ExternalValues pc : result) {
             assertEquals(uuid, pc.getUuid());
             assertEquals(uuid, pc.getUuid2());
         }
@@ -167,34 +158,32 @@ public class TestExternalValues
 
     @Test
     void positionalBindingQueryParameterNotEqualsExternalizedType() {
-        UUID uuid = new UUID(1,4);
+        UUID uuid = new UUID(1, 4);
         createInstance(uuid);
 
         EntityManager em = currentEntityManager();
         String jpql = "SELECT p FROM ExternalValues p WHERE p.uuid=?1";
-        Query query = em.createQuery(jpql)
-                        .setParameter(1, uuid.toString());
+        Query query = em.createQuery(jpql).setParameter(1, uuid.toString());
 
         try {
             query.getResultList();
             fail("Expected ArgumentException");
-       } catch (ArgumentException ex) {
-           // expected
-       }
+        } catch (ArgumentException ex) {
+            // expected
+        }
     }
 
     @Test
     void namedBindingQueryParameterNotEqualsExternalizedType() {
-        UUID uuid = new UUID(2,4);
+        UUID uuid = new UUID(2, 4);
         createInstance(uuid);
 
         EntityManager em = currentEntityManager();
         String jpql = "SELECT p FROM ExternalValues p WHERE p.uuid=:uuid";
-        Query query = em.createQuery(jpql)
-                        .setParameter("uuid", uuid.toString());
+        Query query = em.createQuery(jpql).setParameter("uuid", uuid.toString());
         try {
-             query.getResultList();
-             fail("Expected ArgumentException");
+            query.getResultList();
+            fail("Expected ArgumentException");
         } catch (ArgumentException ex) {
             // expected
         }

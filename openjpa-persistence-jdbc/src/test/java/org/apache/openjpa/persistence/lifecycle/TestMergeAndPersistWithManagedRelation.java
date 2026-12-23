@@ -28,8 +28,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestMergeAndPersistWithManagedRelation
-    extends SingleEMTestCase {
+class TestMergeAndPersistWithManagedRelation extends SingleEMTestCase {
 
     private long childId;
 

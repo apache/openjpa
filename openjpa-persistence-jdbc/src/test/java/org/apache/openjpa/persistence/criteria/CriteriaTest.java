@@ -40,14 +40,48 @@ public abstract class CriteriaTest extends AbstractCriteriaTestCase {
     protected OpenJPACriteriaBuilder cb;
     protected EntityManager em;
 
-    protected static Class<?>[] CLASSES =
-        { Account.class, Address.class, A.class, B.class, CompUser.class, Contact.class, Contractor.class,
-            Course.class, CreditCard.class, Customer.class, C.class, Department.class, DependentId.class,
-            Dependent.class, D.class, Employee.class, Exempt.class, FemaleUser.class, FrequentFlierPlan.class,
-            Item.class, LineItem.class, Magazine.class, MaleUser.class, Manager.class, Movie.class, Order.class,
-            Person.class, Phone.class, Photo.class, Product.class, Publisher.class, Request.class, Semester.class,
-            Student.class, TransactionHistory.class, Transaction.class, VideoStore.class, Foo.class, Bar.class,
-            EntityWithIdClass.class};
+    protected static Class<?>[] CLASSES = {
+        Account.class,
+        Address.class,
+        A.class,
+        B.class,
+        CompUser.class,
+        Contact.class,
+        Contractor.class,
+        Course.class,
+        CreditCard.class,
+        Customer.class,
+        C.class,
+        Department.class,
+        DependentId.class,
+        Dependent.class,
+        D.class,
+        Employee.class,
+        Exempt.class,
+        FemaleUser.class,
+        FrequentFlierPlan.class,
+        Item.class,
+        LineItem.class,
+        Magazine.class,
+        MaleUser.class,
+        Manager.class,
+        Movie.class,
+        Order.class,
+        Person.class,
+        Phone.class,
+        Photo.class,
+        Product.class,
+        Publisher.class,
+        Request.class,
+        Semester.class,
+        Student.class,
+        TransactionHistory.class,
+        Transaction.class,
+        VideoStore.class,
+        Foo.class,
+        Bar.class,
+        EntityWithIdClass.class
+    };
 
     protected Class<?>[] getDomainClasses() {
         return CLASSES;
@@ -107,5 +141,4 @@ public abstract class CriteriaTest extends AbstractCriteriaTestCase {
     protected void setEntityManager(EntityManager em) {
         this.em = em;
     }
-
 }

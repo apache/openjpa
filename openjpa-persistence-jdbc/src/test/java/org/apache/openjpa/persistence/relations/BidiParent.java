@@ -33,7 +33,6 @@ import jakarta.persistence.OrderBy;
 @Entity
 public class BidiParent implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -42,11 +41,11 @@ public class BidiParent implements Serializable {
 
     private String name;
 
-    @OneToMany(mappedBy="oneToManyParent")
+    @OneToMany(mappedBy = "oneToManyParent")
     @OrderBy("name ASC")
     private List<BidiChild> oneToManyChildren = new ArrayList<>();
 
-    @OneToOne(fetch=FetchType.LAZY, mappedBy="oneToOneParent")
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "oneToOneParent")
     private BidiChild oneToOneChild;
 
     public long getId() {

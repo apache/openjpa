@@ -51,5 +51,4 @@ public class XMLAssocOverEntityB {
     public List<XMLAssocOverEntityA> getEaList() {
         return eaList;
     }
-
 }

@@ -23,5 +23,9 @@ package org.apache.openjpa.persistence.mapkey;
  * Mirrors TCK Numbers enum.
  */
 public enum UnenhancedMKENumbers {
-    one, two, three, four, five
+    one,
+    two,
+    three,
+    four,
+    five
 }

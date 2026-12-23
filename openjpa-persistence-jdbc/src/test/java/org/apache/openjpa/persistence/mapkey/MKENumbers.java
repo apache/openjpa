@@ -19,5 +19,9 @@
 package org.apache.openjpa.persistence.mapkey;
 
 public enum MKENumbers {
-    one, two, three, four, five
+    one,
+    two,
+    three,
+    four,
+    five
 }

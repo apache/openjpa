@@ -32,6 +32,7 @@ import jakarta.jms.TopicConnectionFactory;
 import jakarta.jms.TopicPublisher;
 import jakarta.jms.TopicSession;
 import jakarta.jms.TopicSubscriber;
+
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -51,12 +52,10 @@ import org.apache.openjpa.util.UserException;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public class JMSRemoteCommitProvider
-    extends AbstractRemoteCommitProvider
-    implements Configurable, GenericConfigurable, ExceptionListener {
+public class JMSRemoteCommitProvider extends AbstractRemoteCommitProvider
+        implements Configurable, GenericConfigurable, ExceptionListener {
 
-    private static Localizer s_loc = Localizer.forPackage
-        (JMSRemoteCommitProvider.class);
+    private static Localizer s_loc = Localizer.forPackage(JMSRemoteCommitProvider.class);
 
     private String _topicName = "topic/OpenJPACommitProviderTopic";
     private String _tcfName = "java:/ConnectionFactory";
@@ -103,17 +102,18 @@ public class JMSRemoteCommitProvider
             _ctxProps = new Properties();
             _ctxProps.putAll(opts);
             opts.clear();
-        } else
+        } else {
             _ctxProps = null;
+        }
     }
 
     /**
      * Returns a new {@link Context} object for use by this provider.
      */
-    protected Context newContext()
-        throws NamingException {
-        if (_ctxProps == null)
+    protected Context newContext() throws NamingException {
+        if (_ctxProps == null) {
             return new InitialContext();
+        }
         return new InitialContext(_ctxProps);
     }
 
@@ -123,11 +123,13 @@ public class JMSRemoteCommitProvider
     public void broadcast(RemoteCommitEvent event) {
         try {
             _publisher.publish(createMessage(event));
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("jms-sent-update", _topicName));
+            }
         } catch (JMSException jmse) {
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(s_loc.get("jms-send-error", _topicName), jmse);
+            }
         }
     }
 
@@ -136,13 +138,14 @@ public class JMSRemoteCommitProvider
         try {
             if (_connection != null) {
                 _connection.close();
-                if (log.isInfoEnabled())
+                if (log.isInfoEnabled()) {
                     log.info(s_loc.get("jms-close-listener", _topicName));
+                }
             }
-        }
-        catch (JMSException jmse) {
-            if (log.isWarnEnabled())
+        } catch (JMSException jmse) {
+            if (log.isWarnEnabled()) {
                 log.warn(s_loc.get("jms-close-error", _topicName), jmse);
+            }
         } finally {
             _connection = null;
         }
@@ -164,35 +167,32 @@ public class JMSRemoteCommitProvider
     protected void connect() {
         try {
             Context ctx = newContext();
-            TopicConnectionFactory tcf =
-                (TopicConnectionFactory) ctx.lookup(_tcfName);
+            TopicConnectionFactory tcf = (TopicConnectionFactory) ctx.lookup(_tcfName);
             Topic topic = (Topic) ctx.lookup(_topicName);
             ctx.close();
 
             _connection = tcf.createTopicConnection();
 
             // false == not transacted.
-            _session = _connection.createTopicSession
-                (false, Session.AUTO_ACKNOWLEDGE);
+            _session = _connection.createTopicSession(false, Session.AUTO_ACKNOWLEDGE);
 
             // create a publisher
             _publisher = _session.createPublisher(topic);
 
             // create a subscriber.
-            TopicSubscriber s = _session.createSubscriber(topic, null,
-                /* noLocal: */ true);
+            TopicSubscriber s = _session.createSubscriber(topic, null, /* noLocal: */ true);
 
             MessageListener l = getMessageListener();
             s.setMessageListener(l);
             _connection.start();
             _connection.setExceptionListener(this);
-            if (log.isInfoEnabled())
+            if (log.isInfoEnabled()) {
                 log.info(s_loc.get("jms-start-listener", _topicName));
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
-            throw new UserException(s_loc.get("jms-provider-config",
-                _topicName, _tcfName), e).setFatal(true);
+            throw new UserException(s_loc.get("jms-provider-config", _topicName, _tcfName), e).setFatal(true);
         }
     }
 
@@ -207,41 +207,43 @@ public class JMSRemoteCommitProvider
             @Override
             public void onMessage(Message m) {
                 if (!(m instanceof ObjectMessage)) {
-                    if (log.isWarnEnabled())
-                        log.warn(s_loc.get("jms-receive-error-3",
-                            _topicName, m.getClass().getName()));
+                    if (log.isWarnEnabled()) {
+                        log.warn(s_loc.get(
+                                "jms-receive-error-3", _topicName, m.getClass().getName()));
+                    }
                     return;
                 }
 
-                ClassLoader saveCls = Thread.currentThread()
-                    .getContextClassLoader();
+                ClassLoader saveCls = Thread.currentThread().getContextClassLoader();
                 try {
-                    if (saveCls != _appClassLoader)
-                        Thread.currentThread().setContextClassLoader(
-                            _appClassLoader);
+                    if (saveCls != _appClassLoader) {
+                        Thread.currentThread().setContextClassLoader(_appClassLoader);
+                    }
                     ObjectMessage om = (ObjectMessage) m;
                     Object o = om.getObject();
 
                     if (o instanceof RemoteCommitEvent) {
-                    	if (log.isTraceEnabled())
-                    		log.trace(s_loc.get("jms-received-update",
-                    				_topicName));
+                        if (log.isTraceEnabled()) {
+                            log.trace(s_loc.get("jms-received-update", _topicName));
+                        }
 
-                    	RemoteCommitEvent rce = (RemoteCommitEvent) o;
-                    	fireEvent(rce);
+                        RemoteCommitEvent rce = (RemoteCommitEvent) o;
+                        fireEvent(rce);
                     } else {
-                    	if (log.isWarnEnabled())
-                    		log.warn(s_loc.get("jms-receive-error-2",
-                                    o.getClass().getName(), _topicName));
+                        if (log.isWarnEnabled()) {
+                            log.warn(s_loc.get(
+                                    "jms-receive-error-2", o.getClass().getName(), _topicName));
+                        }
                     }
                 } catch (JMSException jmse) {
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(s_loc.get("jms-receive-error-1"), jmse);
+                    }
                 } finally {
-                    if (saveCls != _appClassLoader)
+                    if (saveCls != _appClassLoader) {
                         Thread.currentThread().setContextClassLoader(saveCls);
+                    }
                 }
-
             }
         };
     }
@@ -250,30 +252,32 @@ public class JMSRemoteCommitProvider
      * Returns a new {@link Message} to send to the topic. This
      * implementation creates an {@link ObjectMessage}.
      */
-    protected Message createMessage(RemoteCommitEvent event)
-        throws JMSException {
+    protected Message createMessage(RemoteCommitEvent event) throws JMSException {
         return _session.createObjectMessage(event);
     }
 
     @Override
     public void onException(JMSException ex) {
-        if (log.isWarnEnabled())
+        if (log.isWarnEnabled()) {
             log.warn(s_loc.get("jms-listener-error", _topicName), ex);
-        if (_reconnectAttempts <= 0)
+        }
+        if (_reconnectAttempts <= 0) {
             return;
+        }
 
         close();
         boolean connected = false;
         for (int i = 0; !connected && i < _reconnectAttempts; i++) {
             try {
-                if (log.isInfoEnabled())
-                    log.info(s_loc.get("jms-reconnect-attempt", _topicName,
-                        String.valueOf(i + 1)));
+                if (log.isInfoEnabled()) {
+                    log.info(s_loc.get("jms-reconnect-attempt", _topicName, String.valueOf(i + 1)));
+                }
                 connect();
                 connected = true;
             } catch (Exception e) {
-                if (log.isInfoEnabled())
+                if (log.isInfoEnabled()) {
                     log.info(s_loc.get("jms-reconnect-fail", _topicName), e);
+                }
                 try {
                     Thread.sleep(1000);
                 } catch (InterruptedException ie) {
@@ -282,10 +286,10 @@ public class JMSRemoteCommitProvider
             }
         }
 
-        if (!connected && log.isErrorEnabled())
-            log.error(s_loc.get("jms-cant-reconnect", _topicName,
-                String.valueOf(_reconnectAttempts)));
-        else if (connected && log.isInfoEnabled())
+        if (!connected && log.isErrorEnabled()) {
+            log.error(s_loc.get("jms-cant-reconnect", _topicName, String.valueOf(_reconnectAttempts)));
+        } else if (connected && log.isInfoEnabled()) {
             log.info(s_loc.get("jms-reconnected", _topicName));
-	}
+        }
+    }
 }

@@ -33,12 +33,13 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "OJPA3014_ENT3")
-@SequenceGenerator(name = QualifiedSeqGenEntity.GENERATOR,
-    sequenceName = QualifiedSeqGenEntity.SEQUENCE,
-    catalog = QualifiedSeqGenEntity.CATALOG,
-    schema = QualifiedSeqGenEntity.SCHEMA,
-    initialValue = 50,
-    allocationSize = 3)
+@SequenceGenerator(
+        name = QualifiedSeqGenEntity.GENERATOR,
+        sequenceName = QualifiedSeqGenEntity.SEQUENCE,
+        catalog = QualifiedSeqGenEntity.CATALOG,
+        schema = QualifiedSeqGenEntity.SCHEMA,
+        initialValue = 50,
+        allocationSize = 3)
 public class QualifiedSeqGenEntity {
 
     public static final String GENERATOR = "OJPA3014Gen3";

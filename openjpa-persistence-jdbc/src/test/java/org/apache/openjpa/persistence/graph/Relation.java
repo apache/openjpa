@@ -39,7 +39,7 @@ import java.util.Properties;
  * @author Pinaki Poddar
  *
  */
-public interface Relation<V1,V2> {
+public interface Relation<V1, V2> {
     /**
      * Gets the immutable source vertex.
      *
@@ -55,13 +55,12 @@ public interface Relation<V1,V2> {
      */
     V2 getTarget();
 
-
     /**
      * Adds the given key-value pair, overwriting any prior value associated to the same key.
      *
      * @return the same relation for <em>fluent</em> method-chaining
      */
-    Relation<V1,V2> addAttribute(String key, Object value);
+    Relation<V1, V2> addAttribute(String key, Object value);
 
     /**
      * Affirms if an attribute value has been associated with the given key.
@@ -84,7 +83,7 @@ public interface Relation<V1,V2> {
      *
      * @return the modified relation for <em>fluent</em> method chaining.
      */
-    Relation<V1,V2> removeAttribute(String key);
+    Relation<V1, V2> removeAttribute(String key);
 
     /**
      * Gets the key-value pairs associated with this relation.

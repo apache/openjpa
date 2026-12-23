@@ -73,9 +73,10 @@ abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression, Ser
     @Override
     public Selection<X> alias(String alias) {
         assertValidName(alias);
-        if (isAliased())
-            throw new IllegalStateException(this + " has been aliased to [" + _alias
-                    + ". Can not alias again to " + alias);
+        if (isAliased()) {
+            throw new IllegalStateException(
+                    this + " has been aliased to [" + _alias + ". Can not alias again to " + alias);
+        }
         _alias = alias;
         _autoAliased = false;
         return this;
@@ -86,8 +87,9 @@ abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression, Ser
      * by calling {@linkplain #alias(String)}.
      */
     void setAutoAlias(String alias) {
-        if (isAliased())
+        if (isAliased()) {
             throw new IllegalStateException(this + " has been aliased. Can not set alias internally");
+        }
         _alias = alias;
         _autoAliased = true;
     }
@@ -125,13 +127,16 @@ abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression, Ser
     }
 
     void assertValidName(String name) {
-        if (name == null || name.trim().length() == 0)
+        if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("empty name is invalid");
-        if (ReservedWords.isKeyword(name))
+        }
+        if (ReservedWords.isKeyword(name)) {
             throw new IllegalArgumentException("reserved word " + name + " is not valid");
+        }
         Character ch = ReservedWords.hasSpecialCharacter(name);
-        if (ch != null)
+        if (ch != null) {
             throw new IllegalArgumentException(name + " contains reserved symbol " + ch);
+        }
     }
 
     //  ------------------------------------------------------------------------------------
@@ -156,6 +161,6 @@ abstract class SelectionImpl<X> implements Selection<X>, CriteriaExpression, Ser
 
     @Override
     public void acceptVisit(CriteriaExpressionVisitor visitor) {
-        Expressions.acceptVisit(visitor, this, (Expression<?>[])null);
+        Expressions.acceptVisit(visitor, this, (Expression<?>[]) null);
     }
 }

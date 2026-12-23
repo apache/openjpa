@@ -27,8 +27,7 @@ public class Secret {
 
     private String value;
 
-    public Secret() {
-    }
+    public Secret() {}
 
     public Secret(String value) {
         this.value = value;

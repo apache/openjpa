@@ -30,8 +30,7 @@ import org.apache.openjpa.kernel.exps.Expression;
  *
  * @author Abe White
  */
-interface Exp
-    extends Expression {
+interface Exp extends Expression {
 
     /**
      * Initialize the expression. This method should recursively
@@ -48,12 +47,10 @@ interface Exp
      * Append the SQL for this expression to the given buffer. The SQL
      * should optionally include any joins this expression needs.
      */
-    void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf);
+    void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf);
 
     /**
      * Select just the columns for this expression.
      */
-    void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks);
+    void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks);
 }

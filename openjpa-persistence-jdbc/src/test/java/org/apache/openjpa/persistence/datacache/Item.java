@@ -24,7 +24,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="CACHE_EXC_ITEM")
+@Table(name = "CACHE_EXC_ITEM")
 public class Item {
 
     @Id

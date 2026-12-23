@@ -153,8 +153,7 @@ public interface StoreContext {
      * parameter
      * @see #find(Object,boolean,FindCallbacks)
      */
-    Object[] findAll(Collection<Object> oids, boolean validate,
-        FindCallbacks call);
+    Object[] findAll(Collection<Object> oids, boolean validate, FindCallbacks call);
 
     /**
      * Return the object with the given oid. If present, the
@@ -169,16 +168,14 @@ public interface StoreContext {
      * if a cached instance has been deleted concurrently. These options
      * are controllable through the given <code>OID_XXX</code> flags.
      */
-    Object find(Object oid, FetchConfiguration fetch, BitSet exclude,
-        Object edata, int flags);
+    Object find(Object oid, FetchConfiguration fetch, BitSet exclude, Object edata, int flags);
 
     /**
      * Return the objects with the given oids.
      *
      * @see #find(Object,FetchConfiguration,BitSet,Object,int)
      */
-    Object[] findAll(Collection<Object> oids, FetchConfiguration fetch,
-        BitSet exclude, Object edata, int flags);
+    Object[] findAll(Collection<Object> oids, FetchConfiguration fetch, BitSet exclude, Object edata, int flags);
 
     /**
      * Return an iterator over all instances of the given type. The iterator
@@ -186,8 +183,7 @@ public interface StoreContext {
      * when no longer needed. This method delegates to
      * {@link StoreManager#executeExtent}.
      */
-    Iterator<Object> extentIterator(Class<?> cls, boolean subs,
-        FetchConfiguration fetch, boolean ignoreChanges);
+    Iterator<Object> extentIterator(Class<?> cls, boolean subs, FetchConfiguration fetch, boolean ignoreChanges);
 
     /**
      * Immediately load the given object's persistent fields. One might
@@ -221,8 +217,7 @@ public interface StoreContext {
      * @param ownerMeta the value in which the object is embedded
      * @return the state manager for the embedded instance
      */
-    OpenJPAStateManager embed(Object obj, Object id,
-        OpenJPAStateManager owner, ValueMetaData ownerMeta);
+    OpenJPAStateManager embed(Object obj, Object id, OpenJPAStateManager owner, ValueMetaData ownerMeta);
 
     /**
      * Return the application or datastore identity class the given persistent
@@ -459,14 +454,14 @@ public interface StoreContext {
     /**
      * Synchronizes on an internal lock if the
      * <code>Multithreaded</code> flag is set to true. Make sure to call
-	 * {@link #unlock} in a finally clause of the same method.
-	 */
-	void lock ();
+     * {@link #unlock} in a finally clause of the same method.
+     */
+    void lock();
 
-	/**
-	 * Releases the internal lock.
-	 */
-	void unlock ();
+    /**
+     * Releases the internal lock.
+     */
+    void unlock();
 
     /**
      * Return the 'JTA' connectionFactoryName
@@ -532,7 +527,6 @@ public interface StoreContext {
      */
     boolean getAllowReferenceToSiblingContext();
 
-
     /**
      * Set to <code>true</code> if the merge operation should trigger
      * a &#064;PostLoad lifecycle event.
@@ -548,5 +542,4 @@ public interface StoreContext {
      * @since 2.2
      */
     boolean getPostLoadOnMerge();
-
 }

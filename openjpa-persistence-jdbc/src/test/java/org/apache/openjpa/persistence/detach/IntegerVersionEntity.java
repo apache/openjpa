@@ -27,6 +27,7 @@ public class IntegerVersionEntity {
 
     @Id
     private int id;
+
     private String name;
 
     @Version

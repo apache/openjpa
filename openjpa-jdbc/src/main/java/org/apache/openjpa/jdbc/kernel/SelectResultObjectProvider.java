@@ -32,8 +32,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @author Abe White
  */
-public abstract class SelectResultObjectProvider
-    implements ResultObjectProvider {
+public abstract class SelectResultObjectProvider implements ResultObjectProvider {
 
     private final SelectExecutor _sel;
     private final JDBCStore _store;
@@ -49,8 +48,7 @@ public abstract class SelectResultObjectProvider
      * @param store the store to delegate loading to
      * @param fetch the fetch configuration, or null for the default
      */
-    public SelectResultObjectProvider(SelectExecutor sel, JDBCStore store,
-        JDBCFetchConfiguration fetch) {
+    public SelectResultObjectProvider(SelectExecutor sel, JDBCStore store, JDBCFetchConfiguration fetch) {
         _sel = sel;
         _store = store;
         _fetch = fetch;
@@ -82,48 +80,47 @@ public abstract class SelectResultObjectProvider
                 } catch (SQLException se) {
                     throw SQLExceptions.getStore(se, _store.getDBDictionary());
                 }
-            } else
+            } else {
                 ra = _sel.supportsRandomAccess(_fetch.getReadLockLevel() > 0);
+            }
             _ra = (ra) ? Boolean.TRUE : Boolean.FALSE;
         }
         return _ra;
     }
 
     @Override
-    public void open()
-        throws SQLException {
+    public void open() throws SQLException {
         _res = _sel.execute(_store, _fetch);
     }
 
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         return _res.next();
     }
 
     @Override
-    public boolean absolute(int pos)
-        throws SQLException {
+    public boolean absolute(int pos) throws SQLException {
         return _res.absolute(pos);
     }
 
     @Override
-    public int size()
-        throws SQLException {
+    public int size() throws SQLException {
         if (_size == -1) {
             // if res is null, don't cache size
-            if (_res == null)
+            if (_res == null) {
                 return Integer.MAX_VALUE;
+            }
 
             switch (_fetch.getLRSSize()) {
                 case LRSSizes.SIZE_UNKNOWN:
                     _size = Integer.MAX_VALUE;
                     break;
                 case LRSSizes.SIZE_LAST:
-                    if (supportsRandomAccess())
+                    if (supportsRandomAccess()) {
                         _size = _res.size();
-                    else
+                    } else {
                         _size = Integer.MAX_VALUE;
+                    }
                     break;
                 default: // query
                     _size = _sel.getCount(_store);
@@ -137,13 +134,13 @@ public abstract class SelectResultObjectProvider
      * it internally.
      */
     protected void setSize(int size) {
-        if (_size == -1)
+        if (_size == -1) {
             _size = size;
+        }
     }
 
     @Override
-    public void reset()
-        throws SQLException {
+    public void reset() throws SQLException {
         close();
         open();
     }
@@ -158,8 +155,9 @@ public abstract class SelectResultObjectProvider
 
     @Override
     public void handleCheckedException(Exception e) {
-        if (e instanceof SQLException)
+        if (e instanceof SQLException) {
             throw SQLExceptions.getStore((SQLException) e, _store.getDBDictionary(), _fetch.getReadLockLevel());
+        }
         throw new StoreException(e);
     }
 }

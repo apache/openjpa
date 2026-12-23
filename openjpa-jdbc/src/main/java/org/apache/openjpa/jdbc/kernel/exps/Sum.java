@@ -39,18 +39,15 @@ class Sum extends NullableAggregateUnaryOp { // OPENJPA-1794
      */
     @Override
     protected Class getType(Class c) {
-        if (c == Integer.class ||
-            c == int.class ||
-            c == Short.class ||
-            c == short.class ||
-            c == Byte.class ||
-            c == byte.class) {
+        if (c == Integer.class
+                || c == int.class
+                || c == Short.class
+                || c == short.class
+                || c == Byte.class
+                || c == byte.class) {
             return Long.class;
         }
-        if (c == Float.class ||
-            c == float.class ||
-            c == Double.class ||
-            c == double.class ) {
+        if (c == Float.class || c == float.class || c == Double.class || c == double.class) {
             return Double.class;
         }
         return c;

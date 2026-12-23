@@ -43,11 +43,13 @@ class TestUnenhancedDerivedIdEx2b extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedDID2bEmployee.class,
-            UnenhancedDID2bDependent.class,
-            UnenhancedDID2bDependentId.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                DROP_TABLES,
+                UnenhancedDID2bEmployee.class,
+                UnenhancedDID2bDependent.class,
+                UnenhancedDID2bDependentId.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
     }
 
     @Test
@@ -60,12 +62,12 @@ class TestUnenhancedDerivedIdEx2b extends SingleEMFTestCase {
             final UnenhancedDID2bEmployeeId eId2 = new UnenhancedDID2bEmployeeId("C", "foo");
             final UnenhancedDID2bEmployee employee1 = new UnenhancedDID2bEmployee(eId1);
             final UnenhancedDID2bEmployee employee2 = new UnenhancedDID2bEmployee(eId2);
-            final UnenhancedDID2bDependent dep1 = new UnenhancedDID2bDependent(
-                new UnenhancedDID2bDependentId("Obama", eId1), employee1);
-            final UnenhancedDID2bDependent dep2 = new UnenhancedDID2bDependent(
-                new UnenhancedDID2bDependentId("Michelle", eId1), employee1);
-            final UnenhancedDID2bDependent dep3 = new UnenhancedDID2bDependent(
-                new UnenhancedDID2bDependentId("John", eId2), employee2);
+            final UnenhancedDID2bDependent dep1 =
+                    new UnenhancedDID2bDependent(new UnenhancedDID2bDependentId("Obama", eId1), employee1);
+            final UnenhancedDID2bDependent dep2 =
+                    new UnenhancedDID2bDependent(new UnenhancedDID2bDependentId("Michelle", eId1), employee1);
+            final UnenhancedDID2bDependent dep3 =
+                    new UnenhancedDID2bDependent(new UnenhancedDID2bDependentId("John", eId2), employee2);
 
             em.persist(dep1);
             em.persist(dep2);
@@ -75,22 +77,23 @@ class TestUnenhancedDerivedIdEx2b extends SingleEMFTestCase {
             em.flush();
 
             // Find
-            UnenhancedDID2bDependent newDependent = em.find(UnenhancedDID2bDependent.class,
-                new UnenhancedDID2bDependentId("Obama", new UnenhancedDID2bEmployeeId("Java", "Duke")));
+            UnenhancedDID2bDependent newDependent = em.find(
+                    UnenhancedDID2bDependent.class,
+                    new UnenhancedDID2bDependentId("Obama", new UnenhancedDID2bEmployeeId("Java", "Duke")));
             assertNotNull(newDependent, "Should find dependent by EmbeddedId key");
             em.refresh(newDependent);
 
             // Query 1
             List depList = em.createQuery(
-                "Select d from UnenhancedDID2bDependent d where d.id.name='Obama' and d.emp.firstName='Java'")
-                .getResultList();
+                            "Select d from UnenhancedDID2bDependent d where d.id.name='Obama' and d.emp.firstName='Java'")
+                    .getResultList();
             assertTrue(depList.size() > 0, "Query 1 should return results");
             assertSame(dep1, depList.get(0), "Should be same managed instance");
 
             // Query 2 (navigating into embedded id)
             List depList2 = em.createQuery(
-                "Select d from UnenhancedDID2bDependent d where d.id.name='Obama' and d.id.empPK.firstName='Java'")
-                .getResultList();
+                            "Select d from UnenhancedDID2bDependent d where d.id.name='Obama' and d.id.empPK.firstName='Java'")
+                    .getResultList();
             assertTrue(depList2.size() > 0, "Query 2 should return results");
             assertSame(dep1, depList2.get(0), "Should be same managed instance");
 

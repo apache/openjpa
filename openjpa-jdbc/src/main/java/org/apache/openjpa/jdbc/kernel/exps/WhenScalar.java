@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Catalina Wei
  */
-public class WhenScalar
-    implements Exp {
+public class WhenScalar implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -65,8 +63,7 @@ public class WhenScalar
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.appendTo(sel, ctx, bstate.state1, buf, 0);
         buf.append(" THEN ");
@@ -74,8 +71,7 @@ public class WhenScalar
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, pks);
         _val2.selectColumns(sel, ctx, bstate.state2, pks);
@@ -93,4 +89,3 @@ public class WhenScalar
         return Val.WHENSCALAR_VAL;
     }
 }
-

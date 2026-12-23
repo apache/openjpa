@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.inheritance.entity;
+
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
@@ -44,5 +45,4 @@ public class PTEmployee extends Employee {
     public void setHourlyWage(float hourlyWage) {
         this.hourlyWage = hourlyWage;
     }
-
 }

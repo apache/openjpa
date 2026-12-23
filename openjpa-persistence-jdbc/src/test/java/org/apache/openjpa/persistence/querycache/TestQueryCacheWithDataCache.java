@@ -36,8 +36,16 @@ public class TestQueryCacheWithDataCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, QCEntityM2O.class, QCEntity.class, "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm", "openjpa.QueryCache", "true");
+        super.setUp(
+                DROP_TABLES,
+                QCEntityM2O.class,
+                QCEntity.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.QueryCache",
+                "true");
     }
 
     /*

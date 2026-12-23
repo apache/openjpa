@@ -24,8 +24,7 @@ import java.util.Map;
 import jakarta.persistence.Entity;
 
 @Entity
-public class JoinTableMapPC
-    implements MappedByMapPC {
+public class JoinTableMapPC implements MappedByMapPC {
 
     private String name;
     private Map helpers = new HashMap();

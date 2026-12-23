@@ -31,7 +31,7 @@ import jakarta.persistence.Version;
 
 @Entity
 public class UuidGeneratedEntity {
-    
+
     @Id
     @GeneratedValue
     @Column(name = "id_")
@@ -53,7 +53,7 @@ public class UuidGeneratedEntity {
 
     @ManyToOne
     private UuidGeneratedEntity parent;
-     
+
     public UuidGeneratedEntity() {
         super();
     }
@@ -97,7 +97,7 @@ public class UuidGeneratedEntity {
     public void setParent(UuidGeneratedEntity parent) {
         this.parent = parent;
     }
-    
+
     public Long getVersion() {
         return version;
     }
@@ -105,5 +105,4 @@ public class UuidGeneratedEntity {
     public void setVersion(Long version) {
         this.version = version;
     }
-    
 }

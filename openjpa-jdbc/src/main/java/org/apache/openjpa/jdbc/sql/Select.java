@@ -39,8 +39,7 @@ import org.apache.openjpa.kernel.exps.Value;
  *
  * @author Abe White
  */
-public interface Select
-    extends SelectExecutor {
+public interface Select extends SelectExecutor {
 
     /**
      * Constant indicating to batch the select using an inner join.
@@ -210,8 +209,7 @@ public interface Select
      * join table
      * @since 4.3.0
      */
-    default JoinCondition joinCondition(Joins varJoins, Joins joins,
-        Table varTable, boolean joinTable) {
+    default JoinCondition joinCondition(Joins varJoins, Joins joins, Table varTable, boolean joinTable) {
         return null;
     }
 
@@ -372,17 +370,20 @@ public interface Select
      * This method should be called after all where conditions are added in
      * case the given mapping batches other selects.
      */
-    void select(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager);
+    void select(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager);
 
     /**
      * Select the columns of the given mapping, possibly including subclasses.
      * This method should be called after all where conditions are added in
      * case the given mapping batches other selects.
      */
-    void select(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-        Joins joins);
+    void select(
+            ClassMapping mapping,
+            int subclasses,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            Joins joins);
 
     /**
      * Select the given column as one that can be used to get a count of
@@ -433,8 +434,8 @@ public interface Select
      * when eagerly traversing the entire result of the select or when
      * not using an LRSSize setting of <code>count</code>.
      */
-    void selectIdentifier(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager);
+    void selectIdentifier(
+            ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager);
 
     /**
      * Select the columns of the given mapping, possibly including subclasses.
@@ -445,9 +446,13 @@ public interface Select
      * when eagerly traversing the entire result of the select or when
      * not using an LRSSize setting of <code>count</code>.
      */
-    void selectIdentifier(ClassMapping mapping, int subclasses,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-        Joins joins);
+    void selectIdentifier(
+            ClassMapping mapping,
+            int subclasses,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            Joins joins);
 
     /**
      * Select the primary key columns of the given mapping, joining to
@@ -478,8 +483,7 @@ public interface Select
      * construct an object id.
      * Optionally selects ordering data if not already selected.
      */
-    int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-        boolean sel);
+    int orderByPrimaryKey(ClassMapping mapping, boolean asc, boolean sel);
 
     /**
      * Select and order on the primary key columns of the given mapping,
@@ -487,8 +491,7 @@ public interface Select
      * construct an object id.
      * Optionally selects ordering data if not already selected.
      */
-    int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-        Joins joins, boolean sel);
+    int orderByPrimaryKey(ClassMapping mapping, boolean asc, Joins joins, boolean sel);
 
     /**
      * Order by the given column.
@@ -500,8 +503,7 @@ public interface Select
      * Order by the given column.
      * Optionally selects ordering data if not already selected.
      */
-    boolean orderBy(Column col, boolean asc, Joins joins,
-        boolean sel);
+    boolean orderBy(Column col, boolean asc, Joins joins, boolean sel);
 
     /**
      * Order by the given columns.
@@ -519,15 +521,13 @@ public interface Select
      * Add an ORDER BY clause.
      * Optionally selects ordering data if not already selected.
      */
-    boolean orderBy(SQLBuffer sql, boolean asc, boolean sel,
-            Value selAs);
+    boolean orderBy(SQLBuffer sql, boolean asc, boolean sel, Value selAs);
 
     /**
      * Add an ORDER BY clause.
      * Optionally selects ordering data if not already selected.
      */
-    boolean orderBy(SQLBuffer sql, boolean asc, Joins joins,
-        boolean sel, Value selAs);
+    boolean orderBy(SQLBuffer sql, boolean asc, Joins joins, boolean sel, Value selAs);
 
     /**
      * Add an ORDER BY clause.
@@ -566,8 +566,7 @@ public interface Select
      * primary key, we will recursively join to its superclass until we find
      * an ancestor that does.
      */
-    void wherePrimaryKey(Object oid, ClassMapping mapping,
-        JDBCStore store);
+    void wherePrimaryKey(Object oid, ClassMapping mapping, JDBCStore store);
 
     /**
      * Add where conditions setting the given foreign key to the given
@@ -575,8 +574,7 @@ public interface Select
      *
      * @see #wherePrimaryKey
      */
-    void whereForeignKey(ForeignKey fk, Object oid,
-        ClassMapping mapping, JDBCStore store);
+    void whereForeignKey(ForeignKey fk, Object oid, ClassMapping mapping, JDBCStore store);
 
     /**
      * Add the given where conditions.
@@ -667,15 +665,13 @@ public interface Select
      * Group by the columns of the given mapping, possibly including subclasses.
      * Assumes EAGER_NONE.
      */
-    void groupBy(ClassMapping mapping, int subclasses, JDBCStore store,
-        JDBCFetchConfiguration fetch);
+    void groupBy(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch);
 
     /**
      * Group by the columns of the given mapping, possibly including subclasses.
      * Assumes EAGER_NONE.
      */
-    void groupBy(ClassMapping mapping, int subclasses, JDBCStore store,
-        JDBCFetchConfiguration fetch, Joins joins);
+    void groupBy(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins);
 
     /**
      * Return a SELECT with the same joins and where conditions as this one.
@@ -703,8 +699,7 @@ public interface Select
      * @param toMany whether the eager join is to-many
      * @param sels number of selects to UNION together; ignored if &lt;= 1
      */
-    SelectExecutor eagerClone(FieldMapping key, int eagerType,
-        boolean toMany, int sels);
+    SelectExecutor eagerClone(FieldMapping key, int eagerType, boolean toMany, int sels);
 
     /**
      * Return the eager select for the given key.
@@ -746,7 +741,8 @@ public interface Select
     /**
      * Implement toString to generate SQL string for profiling/debuggging.
      */
-    @Override String toString();
+    @Override
+    String toString();
 
     /**
      * Return the alias for the given column, without creating new table alias
@@ -817,5 +813,5 @@ public interface Select
      */
     List getExcludedJoinedTableClassMeta();
 
-    DBDictionary getDictionary() ;
+    DBDictionary getDictionary();
 }

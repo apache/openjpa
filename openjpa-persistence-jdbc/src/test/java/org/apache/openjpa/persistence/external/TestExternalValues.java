@@ -112,8 +112,7 @@ class TestExternalValues extends SingleEMFTestCase {
             while (t.getCause() != null) {
                 t = t.getCause();
             }
-            assertTrue(t.getMessage().contains(
-                    "was not found in the list of ExternalValues"));
+            assertTrue(t.getMessage().contains("was not found in the list of ExternalValues"));
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();

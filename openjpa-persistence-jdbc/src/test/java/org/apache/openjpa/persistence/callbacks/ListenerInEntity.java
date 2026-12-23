@@ -31,7 +31,8 @@ import jakarta.persistence.PreUpdate;
 
 @Entity
 public class ListenerInEntity {
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private long id;
 
     private int value;

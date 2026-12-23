@@ -59,9 +59,7 @@ import org.apache.openjpa.util.UserException;
  * @see JDBCSeq
  * @see AbstractJDBCSeq
  */
-public class NativeJDBCSeq
-    extends AbstractJDBCSeq
-    implements Configurable {
+public class NativeJDBCSeq extends AbstractJDBCSeq implements Configurable {
 
     public static final String ACTION_DROP = "drop";
     public static final String ACTION_ADD = "add";
@@ -173,20 +171,23 @@ public class NativeJDBCSeq
     public void addSchema(ClassMapping mapping, SchemaGroup group) {
         // sequence already exists?
         QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(_seqName);
-        if (group.isKnownSequence(path))
+        if (group.isKnownSequence(path)) {
             return;
+        }
 
         DBIdentifier schemaName = getSchemaIdentifier();
         if (DBIdentifier.isEmpty(schemaName)) {
             schemaName = path.getSchemaName();
-            if (DBIdentifier.isEmpty(schemaName))
+            if (DBIdentifier.isEmpty(schemaName)) {
                 schemaName = Schemas.getNewTableSchemaIdentifier(_conf);
+            }
         }
 
         // create table in this group
         Schema schema = group.getSchema(schemaName);
-        if (schema == null)
+        if (schema == null) {
             schema = group.addSchema(schemaName);
+        }
         schema.importSequence(_seq);
     }
 
@@ -201,8 +202,7 @@ public class NativeJDBCSeq
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
@@ -226,8 +226,7 @@ public class NativeJDBCSeq
     }
 
     @Override
-    protected synchronized Object nextInternal(JDBCStore store, ClassMapping mapping)
-        throws SQLException {
+    protected synchronized Object nextInternal(JDBCStore store, ClassMapping mapping) throws SQLException {
         if (!alterIncrementBy) {
             allocateInternal(0, store, mapping);
             alterIncrementBy = true;
@@ -248,7 +247,7 @@ public class NativeJDBCSeq
      */
     @Override
     protected synchronized void allocateInternal(int additional, JDBCStore store, ClassMapping mapping)
-        throws SQLException {
+            throws SQLException {
         Connection conn = getConnection(store);
         boolean checkIncrement = false;
         try {
@@ -327,8 +326,9 @@ public class NativeJDBCSeq
             if (dbIncrement < 1) {
                 log.warn(_loc.get("seq-increment-unknown", _seqName));
             } else {
-                log.warn(_loc.get("seq-increment-too-small", new Object[]{ _seqName,
-                    String.valueOf(dbIncrement), String.valueOf(_allocate), String.valueOf(needed) }));
+                log.warn(_loc.get("seq-increment-too-small", new Object[] {
+                    _seqName, String.valueOf(dbIncrement), String.valueOf(_allocate), String.valueOf(needed)
+                }));
             }
         }
         alreadyLoggedAlterSeqDisabled = true;
@@ -349,8 +349,9 @@ public class NativeJDBCSeq
         DBIdentifier schemaName = _schema;
         if (DBIdentifier.isEmpty(schemaName)) {
             schemaName = path.getSchemaName();
-            if (DBIdentifier.isEmpty(schemaName))
+            if (DBIdentifier.isEmpty(schemaName)) {
                 schemaName = Schemas.getNewTableSchemaIdentifier(_conf);
+            }
         }
 
         // build the sequence in one of the designated schemas
@@ -367,11 +368,11 @@ public class NativeJDBCSeq
     /**
      * Creates the sequence in the DB.
      */
-    public void refreshSequence()
-        throws SQLException {
+    public void refreshSequence() throws SQLException {
         Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-        if (log.isInfoEnabled())
+        if (log.isInfoEnabled()) {
             log.info(_loc.get("make-native-seq"));
+        }
 
         // create the sequence
         SchemaTool tool = new SchemaTool(_conf);
@@ -382,11 +383,11 @@ public class NativeJDBCSeq
     /**
      * Drops the sequence in the DB.
      */
-    public void dropSequence()
-        throws SQLException {
+    public void dropSequence() throws SQLException {
         Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-        if (log.isInfoEnabled())
+        if (log.isInfoEnabled()) {
             log.info(_loc.get("drop-native-seq"));
+        }
 
         // drop the table
         SchemaTool tool = new SchemaTool(_conf);
@@ -397,8 +398,7 @@ public class NativeJDBCSeq
     /**
      * Return the next sequence value.
      */
-    private long getSequence(Connection conn)
-        throws SQLException {
+    private long getSequence(Connection conn) throws SQLException {
         DBDictionary dict = _conf.getDBDictionaryInstance();
         PreparedStatement stmnt = null;
         ResultSet rs = null;
@@ -406,17 +406,26 @@ public class NativeJDBCSeq
             stmnt = conn.prepareStatement(_select);
             dict.setTimeouts(stmnt, _conf, false);
             rs = stmnt.executeQuery();
-            if (rs.next())
+            if (rs.next()) {
                 return rs.getLong(1);
+            }
 
             // no row !?
             throw new UserException(_loc.get("invalid-seq-sql", _select));
         } finally {
             // clean up our resources
-            if (rs != null)
-                try { rs.close(); } catch (SQLException se) {}
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se) {}
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se) {
+                }
+            }
         }
     }
 
@@ -460,12 +469,10 @@ public class NativeJDBCSeq
      * <li><i>get</i>: Print the next sequence value.</li>
      * </ul>
      */
-    public static void main(String[] args)
-        throws Exception {
+    public static void main(String[] args) throws Exception {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -486,9 +493,7 @@ public class NativeJDBCSeq
     /**
      * Run the tool. Returns false if invalid options were given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts)
-        throws Exception {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts) throws Exception {
         String action = opts.removeProperty("action", "a", null);
         Configurations.populateConfiguration(conf, opts);
         return run(conf, args, action);
@@ -497,21 +502,20 @@ public class NativeJDBCSeq
     /**
      * Run the tool. Returns false if an invalid option was given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        String action)
-        throws Exception {
-        if (args.length != 0)
+    public static boolean run(JDBCConfiguration conf, String[] args, String action) throws Exception {
+        if (args.length != 0) {
             return false;
+        }
 
         NativeJDBCSeq seq = new NativeJDBCSeq();
         String props = Configurations.getProperties(conf.getSequence());
         Configurations.configureInstance(seq, conf, props);
 
-        if (ACTION_DROP.equals(action))
+        if (ACTION_DROP.equals(action)) {
             seq.dropSequence();
-        else if (ACTION_ADD.equals(action))
+        } else if (ACTION_ADD.equals(action)) {
             seq.refreshSequence();
-        else if (ACTION_GET.equals(action)) {
+        } else if (ACTION_GET.equals(action)) {
             Connection conn = conf.getDataSource2(null).getConnection();
             try {
                 long cur = seq.getSequence(conn);
@@ -519,10 +523,14 @@ public class NativeJDBCSeq
                 System.out.println(cur);
                 // STOP - ALLOW PRINT STATEMENTS
             } finally {
-                try { conn.close(); } catch (SQLException se) {}
+                try {
+                    conn.close();
+                } catch (SQLException se) {
+                }
             }
-        } else
+        } else {
             return false;
+        }
         return true;
     }
 
@@ -545,5 +553,4 @@ public class NativeJDBCSeq
     public DBIdentifier getSchemaIdentifier() {
         return _schema;
     }
-
 }

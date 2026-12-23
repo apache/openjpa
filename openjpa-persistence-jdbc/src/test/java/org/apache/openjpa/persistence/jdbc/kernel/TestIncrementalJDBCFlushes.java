@@ -43,66 +43,57 @@ class TestIncrementalJDBCFlushes extends BaseJDBCTest {
 
     private EntityManagerFactory emf;
 
-
     @BeforeEach
     void setUp() {
         emf = getEmf(getProps());
 
-        EntityManager em =emf.createEntityManager();
-        deleteAll(RuntimeTest1.class,em);
+        EntityManager em = emf.createEntityManager();
+        deleteAll(RuntimeTest1.class, em);
     }
 
-
     @Test
-    void flushHappened() throws Exception{
+    void flushHappened() throws Exception {
 
-
-
-        EntityManager em =emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
         startTx(em);
         RuntimeTest1 a = new RuntimeTest1("a-name", 10);
         em.persist(a);
         em.flush();
         JDBCStore store = (JDBCStore) getStoreManager(em, true);
         Connection conn = store.getConnection();
-        ClassMapping mapping = store.getConfiguration().
-                getMappingRepositoryInstance().getMapping(RuntimeTest1.class,
-                null, true);
+        ClassMapping mapping =
+                store.getConfiguration().getMappingRepositoryInstance().getMapping(RuntimeTest1.class, null, true);
         FieldMapping fm = mapping.getFieldMapping("stringField");
-        String tableName =
-            store.getConfiguration().getDBDictionaryInstance().getFullName(
-                    fm.getTable(), false);
+        String tableName = store.getConfiguration().getDBDictionaryInstance().getFullName(fm.getTable(), false);
         String colName = fm.getColumns()[0].getName();
         Statement st = conn.createStatement();
-        ResultSet rs = st.executeQuery("SELECT " + colName + " FROM "
-                + tableName + " WHERE " + colName + " = 'a-name'");
+        ResultSet rs =
+                st.executeQuery("SELECT " + colName + " FROM " + tableName + " WHERE " + colName + " = 'a-name'");
         int count = 0;
-        while (rs.next())
+        while (rs.next()) {
             count++;
+        }
         assertEquals(1, count);
         rollbackTx(em);
         endEm(em);
-
-
     }
 
     private StoreManager getStoreManager(EntityManager em, boolean innermost) {
-        DelegatingStoreManager mgr =
-            JPAFacadeHelper.toBroker(em).getStoreManager();
-        if (innermost)
+        DelegatingStoreManager mgr = JPAFacadeHelper.toBroker(em).getStoreManager();
+        if (innermost) {
             return mgr.getInnermostDelegate();
+        }
         return mgr;
     }
 
     private Map getProps() {
-        Map props=new HashMap();
+        Map props = new HashMap();
         props.put("openjpa.DataCache", "true");
         props.put("openjpa.RemoteCommitProvider", "sjvm");
         props.put("openjpa.FlushBeforeQueries", "true");
         props.put("javax.jdo.option.IgnoreCache", "false");
-        //propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
-        //CacheTestBroker.class.getName());
+        // propsMap.put("openjpa.BrokerImpl", "kodo.datacache.CacheTestBroker");
+        // CacheTestBroker.class.getName());
         return props;
     }
-
 }

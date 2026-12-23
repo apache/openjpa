@@ -43,9 +43,7 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Abe White
  */
-public class Version
-    implements VersionStrategy, MetaDataContext, MetaDataModes {
-
+public class Version implements VersionStrategy, MetaDataContext, MetaDataModes {
 
     private static final long serialVersionUID = 1L;
 
@@ -103,8 +101,9 @@ public class Version
         if (strategy != null) {
             try {
                 strategy.setVersion(this);
-                if (adapt != null)
+                if (adapt != null) {
                     strategy.map(adapt);
+                }
             } catch (RuntimeException re) {
                 // reset strategy
                 _strategy = orig;
@@ -131,8 +130,9 @@ public class Version
      * Columns used for versioning.
      */
     public void setColumns(Column[] cols) {
-        if (cols == null)
+        if (cols == null) {
             cols = Schemas.EMPTY_COLUMNS;
+        }
         _cols = cols;
     }
 
@@ -196,9 +196,12 @@ public class Version
             // erase explicit strategy if it is standard version strategy for
             // field type
             if (_info.getStrategy() != null
-                && _info.getStrategy().equals(getMappingRepository().
-                defaultStrategy(this, fm).getAlias()))
+                    && _info.getStrategy()
+                            .equals(getMappingRepository()
+                                    .defaultStrategy(this, fm)
+                                    .getAlias())) {
                 _info.setStrategy(null);
+            }
 
             fm.getMappingInfo().clear();
             fm.getValueInfo().clear();
@@ -227,26 +230,30 @@ public class Version
      * Resolve mode.
      */
     public void setResolve(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _resMode = mode;
-        else if (on)
+        } else if (on) {
             _resMode |= mode;
-        else
+        } else {
             _resMode &= ~mode;
+        }
     }
 
     /**
      * Resolve mapping information.
      */
     public boolean resolve(int mode) {
-        if ((_resMode & mode) == mode)
+        if ((_resMode & mode) == mode) {
             return true;
+        }
         int cur = _resMode;
         _resMode |= mode;
-        if ((mode & MODE_MAPPING) != 0 && (cur & MODE_MAPPING) == 0)
+        if ((mode & MODE_MAPPING) != 0 && (cur & MODE_MAPPING) == 0) {
             resolveMapping();
-        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0)
+        }
+        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0) {
             _strategy.initialize();
+        }
         return false;
     }
 
@@ -256,25 +263,30 @@ public class Version
     private void resolveMapping() {
         // if there is a version field, copy mapping info from it
         FieldMapping fm = _mapping.getVersionFieldMapping();
-        if (fm != null)
+        if (fm != null) {
             _info.copy(fm.getValueInfo());
+        }
 
         // map strategy
         MappingRepository repos = getMappingRepository();
-        if (_strategy == null)
+        if (_strategy == null) {
             repos.getStrategyInstaller().installStrategy(this);
+        }
         Log log = repos.getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("strategy", this, _strategy.getAlias()));
+        }
 
         // mark columns as mapped
         Column[] cols = getColumns();
         ColumnIO io = getColumnIO();
         for (int i = 0; i < cols.length; i++) {
-            if (io.isInsertable(i, false))
+            if (io.isInsertable(i, false)) {
                 cols[i].setFlag(Column.FLAG_DIRECT_INSERT, true);
-            if (io.isUpdatable(i, false))
+            }
+            if (io.isUpdatable(i, false)) {
                 cols[i].setFlag(Column.FLAG_DIRECT_UPDATE, true);
+            }
         }
     }
 
@@ -298,20 +310,17 @@ public class Version
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().insert(sm, store, rm);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().update(sm, store, rm);
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().delete(sm, store, rm);
     }
 
@@ -331,20 +340,17 @@ public class Version
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customInsert(sm, store);
     }
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customUpdate(sm, store);
     }
 
     @Override
-    public void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customDelete(sm, store);
     }
 
@@ -359,14 +365,12 @@ public class Version
     }
 
     @Override
-    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res)
-        throws SQLException {
+    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res) throws SQLException {
         return assertStrategy().load(sm, store, res);
     }
 
     @Override
-    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins)
-        throws SQLException {
+    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins) throws SQLException {
         return assertStrategy().load(sm, store, res, joins);
     }
 
@@ -376,9 +380,7 @@ public class Version
     }
 
     @Override
-    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store,
-        boolean updateVersion)
-        throws SQLException {
+    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store, boolean updateVersion) throws SQLException {
         return assertStrategy().checkVersion(sm, store, updateVersion);
     }
 
@@ -388,8 +390,9 @@ public class Version
     }
 
     private VersionStrategy assertStrategy() {
-        if (_strategy == null)
+        if (_strategy == null) {
             throw new InternalException();
+        }
         return _strategy;
     }
 
@@ -405,7 +408,7 @@ public class Version
      * @since 1.0.0
      */
     @Override
-    public Map<Column,?> getBulkUpdateValues() {
+    public Map<Column, ?> getBulkUpdateValues() {
         return _strategy.getBulkUpdateValues();
     }
 }

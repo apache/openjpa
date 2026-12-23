@@ -36,8 +36,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  * @author Abe White
  * @since 0.4.0
  */
-public interface FieldStrategy
-    extends Strategy {
+public interface FieldStrategy extends Strategy {
 
     /**
      * Set the class mapping using this strategy. This will be called before
@@ -55,24 +54,23 @@ public interface FieldStrategy
      *
      * @see Select
      */
-    int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch);
+    int supportsSelect(Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch);
 
     /**
      * Fill in parallel eager select for related objects.
      *
      * @see #select
      */
-    void selectEagerParallel(SelectExecutor sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode);
+    void selectEagerParallel(
+            SelectExecutor sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode);
 
     /**
      * Fill in joined select to related objects.
      *
      * @see #select
      */
-    void selectEagerJoin(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode);
+    void selectEagerJoin(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode);
 
     /**
      * Whether the eager joins or selects used by this field are to-many.
@@ -93,8 +91,7 @@ public interface FieldStrategy
      * (if any), 0 if it selected data but does not
      * require it, or &lt; 0 if no data was selected
      */
-    int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode);
+    int select(Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode);
 
     /**
      * Load the batched eager result.
@@ -103,32 +100,26 @@ public interface FieldStrategy
      * method may return a processed result form that will be
      * passed to subsequent calls
      */
-    Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object res)
-        throws SQLException;
+    Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object res)
+            throws SQLException;
 
     /**
      * Load the joined eager result.
      */
-    void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException;
+    void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException;
 
     /**
      * Load virtual row data; the given result is not guaranteed to contain
      * data for this field, so the field mapping should make sure the
      * result contains its needed column data before loading.
      */
-    void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException;
+    void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res) throws SQLException;
 
     /**
      * Load secondary data using a connection from the store manager.
      */
-    void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException;
+    void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException;
 
     ///////////
     // Queries
@@ -207,8 +198,7 @@ public interface FieldStrategy
      * @param traverse if true, throw proper exception if it is not
      * possible for this mapping to traverse into the related type
      */
-    Joins joinRelation(Joins joins, boolean forceOuter,
-        boolean traverse);
+    Joins joinRelation(Joins joins, boolean forceOuter, boolean traverse);
 
     /**
      * Join this value's table to the table for the related first class object
@@ -217,24 +207,20 @@ public interface FieldStrategy
      * @param traverse if true, throw proper exception if it is not
      * possible for this mapping to traverse into the related type
      */
-    Joins joinKeyRelation(Joins joins, boolean forceOuter,
-        boolean traverse);
+    Joins joinKeyRelation(Joins joins, boolean forceOuter, boolean traverse);
 
     /**
      * Load this field value using the given result. The result
      * will contain the columns from {@link ValueMapping#getColumns}.
      */
-    Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException;
+    Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins) throws SQLException;
 
     /**
      * Load this field's key value using the given result. The result will
      * contain the columns from {@link ValueMapping#getColumns}.
      */
-    Object loadKeyProjection(JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException;
+    Object loadKeyProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException;
 
     //////////////
     // Versioning
@@ -251,7 +237,5 @@ public interface FieldStrategy
      * current DB value must equal the given previous value. Only versionable
      * mappings must implement this method meaningfully.
      */
-    void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException;
+    void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException;
 }

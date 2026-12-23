@@ -29,20 +29,17 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class ObjectIdClassStrategy
-    extends AbstractClassStrategy {
+public class ObjectIdClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (ObjectIdClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(ObjectIdClassStrategy.class);
 
     @Override
     public void map(boolean adapt) {
         ValueMapping vm = cls.getEmbeddingMapping();
-        if (vm == null || vm.getType() != cls.getDescribedType()
-            || vm.getTypeCode() != JavaTypes.OID)
+        if (vm == null || vm.getType() != cls.getDescribedType() || vm.getTypeCode() != JavaTypes.OID) {
             throw new MetaDataException(_loc.get("not-oid", cls));
+        }
 
         ClassMappingInfo info = cls.getMappingInfo();
         info.assertNoSchemaComponents(cls, true);

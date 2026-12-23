@@ -25,40 +25,38 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class ConcurrentEntityLeft {
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	private String strData;
+    private String strData;
 
-	@ManyToOne
-	@JoinColumn(name="right_id", referencedColumnName="id")
-	private ConcurrentEntityRight rightEntity;
+    @ManyToOne
+    @JoinColumn(name = "right_id", referencedColumnName = "id")
+    private ConcurrentEntityRight rightEntity;
 
-	public ConcurrentEntityLeft() {
+    public ConcurrentEntityLeft() {}
 
-	}
+    public int getId() {
+        return id;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public String getStrData() {
+        return strData;
+    }
 
-	public String getStrData() {
-		return strData;
-	}
+    public void setStrData(String strData) {
+        this.strData = strData;
+    }
 
-	public void setStrData(String strData) {
-		this.strData = strData;
-	}
+    public ConcurrentEntityRight getRightEntity() {
+        return rightEntity;
+    }
 
-	public ConcurrentEntityRight getRightEntity() {
-		return rightEntity;
-	}
-
-	public void setRightEntity(ConcurrentEntityRight rightEntity) {
-		this.rightEntity = rightEntity;
-	}
+    public void setRightEntity(ConcurrentEntityRight rightEntity) {
+        this.rightEntity = rightEntity;
+    }
 }

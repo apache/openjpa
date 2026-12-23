@@ -25,7 +25,7 @@ import org.apache.openjpa.persistence.test.AllowFailure;
  *
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestCacheMultiThreadedLoad extends CacheLoadTest {
 
     public TestCacheMultiThreadedLoad() {

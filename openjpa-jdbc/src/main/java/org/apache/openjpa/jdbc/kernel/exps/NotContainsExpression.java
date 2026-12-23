@@ -31,10 +31,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class NotContainsExpression
-    implements Exp {
+class NotContainsExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp;
 
@@ -53,8 +51,7 @@ class NotContainsExpression
     /**
      * Expression state.
      */
-    private static class NotContainsExpState
-        extends ExpState {
+    private static class NotContainsExpState extends ExpState {
 
         public final Map contains;
 
@@ -64,8 +61,7 @@ class NotContainsExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         DBDictionary dict = ctx.store.getDBDictionary();
         dict.assertSupport(dict.supportsSubselect, "SupportsSubselect");
 
@@ -75,24 +71,22 @@ class NotContainsExpression
         sub.setContext(sel.ctx());
         // the context select should still belong to parent
         sub.ctx().setSelect(sel);
-        ExpState estate = _exp.initialize(sub, ctx, ((NotContainsExpState)
-            state).contains);
+        ExpState estate = _exp.initialize(sub, ctx, ((NotContainsExpState) state).contains);
         sub.where(sub.and(null, estate.joins));
 
         SQLBuffer where = new SQLBuffer(dict).append("(");
         _exp.appendTo(sub, ctx, estate, where);
-        if (where.getSQL().length() > 1)
+        if (where.getSQL().length() > 1) {
             sub.where(where.append(")"));
+        }
 
         buf.append("0 = ");
         buf.appendCount(sub, ctx.fetch);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-        ExpState estate = _exp.initialize(sel, ctx, ((NotContainsExpState)
-            state).contains);
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        ExpState estate = _exp.initialize(sel, ctx, ((NotContainsExpState) state).contains);
         _exp.selectColumns(sel, ctx, estate, true);
     }
 

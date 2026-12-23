@@ -34,8 +34,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     private final DatabaseMetaData _metaData;
     private final Connection _conn;
 
-    public DelegatingDatabaseMetaData(DatabaseMetaData metaData,
-        Connection conn) {
+    public DelegatingDatabaseMetaData(DatabaseMetaData metaData, Connection conn) {
         _conn = conn;
         _metaData = metaData;
     }
@@ -44,9 +43,9 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
      * Return the base underlying database metadata.
      */
     public DatabaseMetaData getInnermostDelegate() {
-        return _metaData instanceof DelegatingDatabaseMetaData ?
-            ((DelegatingDatabaseMetaData) _metaData).getInnermostDelegate()
-            : _metaData;
+        return _metaData instanceof DelegatingDatabaseMetaData
+                ? ((DelegatingDatabaseMetaData) _metaData).getInnermostDelegate()
+                : _metaData;
     }
 
     @Override
@@ -56,11 +55,12 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingDatabaseMetaData)
-            other = ((DelegatingDatabaseMetaData) other)
-                .getInnermostDelegate();
+        }
+        if (other instanceof DelegatingDatabaseMetaData) {
+            other = ((DelegatingDatabaseMetaData) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -102,11 +102,9 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getBestRowIdentifier(String catalog,
-        String schema, String table, int scope, boolean nullable)
-        throws SQLException {
-        return _metaData.getBestRowIdentifier(catalog, schema,
-            table, scope, nullable);
+    public ResultSet getBestRowIdentifier(String catalog, String schema, String table, int scope, boolean nullable)
+            throws SQLException {
+        return _metaData.getBestRowIdentifier(catalog, schema, table, scope, nullable);
     }
 
     @Override
@@ -125,17 +123,15 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getColumnPrivileges(String catalog, String schema,
-        String table, String columnNamePattern) throws SQLException {
-        return _metaData.getColumnPrivileges(catalog, schema,
-            table, columnNamePattern);
+    public ResultSet getColumnPrivileges(String catalog, String schema, String table, String columnNamePattern)
+            throws SQLException {
+        return _metaData.getColumnPrivileges(catalog, schema, table, columnNamePattern);
     }
 
     @Override
-    public ResultSet getColumns(String catalog, String schemaPattern,
-        String tableNamePattern, String columnNamePattern) throws SQLException {
-        return _metaData.getColumns(catalog, schemaPattern,
-            tableNamePattern, columnNamePattern);
+    public ResultSet getColumns(String catalog, String schemaPattern, String tableNamePattern, String columnNamePattern)
+            throws SQLException {
+        return _metaData.getColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern);
     }
 
     @Override
@@ -144,11 +140,16 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getCrossReference(String primaryCatalog,
-        String primarySchema, String primaryTable, String foreignCatalog,
-        String foreignSchema, String foreignTable) throws SQLException {
-        return _metaData.getCrossReference(primaryCatalog, primarySchema,
-            primaryTable, foreignCatalog, foreignSchema, foreignTable);
+    public ResultSet getCrossReference(
+            String primaryCatalog,
+            String primarySchema,
+            String primaryTable,
+            String foreignCatalog,
+            String foreignSchema,
+            String foreignTable)
+            throws SQLException {
+        return _metaData.getCrossReference(
+                primaryCatalog, primarySchema, primaryTable, foreignCatalog, foreignSchema, foreignTable);
     }
 
     @Override
@@ -187,8 +188,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getExportedKeys(String catalog, String schema,
-        String table) throws SQLException {
+    public ResultSet getExportedKeys(String catalog, String schema, String table) throws SQLException {
         return _metaData.getExportedKeys(catalog, schema, table);
     }
 
@@ -203,16 +203,14 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getImportedKeys(String catalog, String schema,
-        String table) throws SQLException {
+    public ResultSet getImportedKeys(String catalog, String schema, String table) throws SQLException {
         return _metaData.getImportedKeys(catalog, schema, table);
     }
 
     @Override
-    public ResultSet getIndexInfo(String catalog, String schema,
-        String table, boolean unique, boolean approximate) throws SQLException {
-        return _metaData.getIndexInfo(catalog, schema, table, unique,
-            approximate);
+    public ResultSet getIndexInfo(String catalog, String schema, String table, boolean unique, boolean approximate)
+            throws SQLException {
+        return _metaData.getIndexInfo(catalog, schema, table, unique, approximate);
     }
 
     @Override
@@ -321,24 +319,21 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getPrimaryKeys(String catalog, String schema, String table)
-        throws SQLException {
+    public ResultSet getPrimaryKeys(String catalog, String schema, String table) throws SQLException {
         return _metaData.getPrimaryKeys(catalog, schema, table);
     }
 
     @Override
-    public ResultSet getProcedureColumns(String catalog, String schemaPattern,
-        String procedureNamePattern, String columnNamePattern)
-        throws SQLException {
-        return _metaData.getProcedureColumns(catalog, schemaPattern,
-            procedureNamePattern, columnNamePattern);
+    public ResultSet getProcedureColumns(
+            String catalog, String schemaPattern, String procedureNamePattern, String columnNamePattern)
+            throws SQLException {
+        return _metaData.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern);
     }
 
     @Override
-    public ResultSet getProcedures(String catalog, String schemaPattern,
-        String procedureNamePattern) throws SQLException {
-        return _metaData.getProcedures(catalog, schemaPattern,
-            procedureNamePattern);
+    public ResultSet getProcedures(String catalog, String schemaPattern, String procedureNamePattern)
+            throws SQLException {
+        return _metaData.getProcedures(catalog, schemaPattern, procedureNamePattern);
     }
 
     @Override
@@ -377,17 +372,15 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getTablePrivileges(String catalog,
-        String schemaPattern, String tableNamePattern) throws SQLException {
-        return _metaData.getTablePrivileges(catalog, schemaPattern,
-            tableNamePattern);
+    public ResultSet getTablePrivileges(String catalog, String schemaPattern, String tableNamePattern)
+            throws SQLException {
+        return _metaData.getTablePrivileges(catalog, schemaPattern, tableNamePattern);
     }
 
     @Override
-    public ResultSet getTables(String catalog, String schemaPattern,
-        String tableNamePattern, String[] types) throws SQLException {
-        return _metaData.getTables(catalog, schemaPattern,
-            tableNamePattern, types);
+    public ResultSet getTables(String catalog, String schemaPattern, String tableNamePattern, String[] types)
+            throws SQLException {
+        return _metaData.getTables(catalog, schemaPattern, tableNamePattern, types);
     }
 
     @Override
@@ -406,10 +399,9 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getUDTs(String catalog, String schemaPattern,
-        String typeNamePattern, int[] types) throws SQLException {
-        return _metaData.getUDTs(catalog, schemaPattern,
-            typeNamePattern, types);
+    public ResultSet getUDTs(String catalog, String schemaPattern, String typeNamePattern, int[] types)
+            throws SQLException {
+        return _metaData.getUDTs(catalog, schemaPattern, typeNamePattern, types);
     }
 
     @Override
@@ -423,8 +415,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getVersionColumns(String catalog,
-        String schema, String table) throws SQLException {
+    public ResultSet getVersionColumns(String catalog, String schema, String table) throws SQLException {
         return _metaData.getVersionColumns(catalog, schema, table);
     }
 
@@ -569,8 +560,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsCatalogsInPrivilegeDefinitions()
-        throws SQLException {
+    public boolean supportsCatalogsInPrivilegeDefinitions() throws SQLException {
         return _metaData.supportsCatalogsInPrivilegeDefinitions();
     }
 
@@ -595,8 +585,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsConvert(int fromType, int toType)
-        throws SQLException {
+    public boolean supportsConvert(int fromType, int toType) throws SQLException {
         return _metaData.supportsConvert(fromType, toType);
     }
 
@@ -611,21 +600,17 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsDataDefinitionAndDataManipulationTransactions()
-        throws SQLException {
-        return _metaData
-            .supportsDataDefinitionAndDataManipulationTransactions();
+    public boolean supportsDataDefinitionAndDataManipulationTransactions() throws SQLException {
+        return _metaData.supportsDataDefinitionAndDataManipulationTransactions();
     }
 
     @Override
-    public boolean supportsDataManipulationTransactionsOnly()
-        throws SQLException {
+    public boolean supportsDataManipulationTransactionsOnly() throws SQLException {
         return _metaData.supportsDataManipulationTransactionsOnly();
     }
 
     @Override
-    public boolean supportsDifferentTableCorrelationNames()
-        throws SQLException {
+    public boolean supportsDifferentTableCorrelationNames() throws SQLException {
         return _metaData.supportsDifferentTableCorrelationNames();
     }
 
@@ -745,8 +730,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsResultSetConcurrency(int type, int concurrency)
-        throws SQLException {
+    public boolean supportsResultSetConcurrency(int type, int concurrency) throws SQLException {
         return _metaData.supportsResultSetConcurrency(type, concurrency);
     }
 
@@ -816,8 +800,7 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public boolean supportsTransactionIsolationLevel(int level)
-        throws SQLException {
+    public boolean supportsTransactionIsolationLevel(int level) throws SQLException {
         return _metaData.supportsTransactionIsolationLevel(level);
     }
 
@@ -874,29 +857,24 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getSuperTypes(String catalog, String schemaPattern,
-        String typeNamePattern) throws SQLException {
+    public ResultSet getSuperTypes(String catalog, String schemaPattern, String typeNamePattern) throws SQLException {
         return _metaData.getSuperTypes(catalog, schemaPattern, typeNamePattern);
     }
 
     @Override
-    public ResultSet getSuperTables(String catalog, String schemaPattern,
-        String tableNamePattern) throws SQLException {
-        return _metaData.getSuperTables(catalog, schemaPattern,
-            tableNamePattern);
+    public ResultSet getSuperTables(String catalog, String schemaPattern, String tableNamePattern) throws SQLException {
+        return _metaData.getSuperTables(catalog, schemaPattern, tableNamePattern);
     }
 
     @Override
-    public ResultSet getAttributes(String catalog, String schemaPattern,
-        String typeNamePattern, String attributeNamePattern)
-        throws SQLException {
-        return _metaData.getAttributes(catalog, schemaPattern, typeNamePattern,
-            attributeNamePattern);
+    public ResultSet getAttributes(
+            String catalog, String schemaPattern, String typeNamePattern, String attributeNamePattern)
+            throws SQLException {
+        return _metaData.getAttributes(catalog, schemaPattern, typeNamePattern, attributeNamePattern);
     }
 
     @Override
-    public boolean supportsResultSetHoldability(int holdability)
-        throws SQLException {
+    public boolean supportsResultSetHoldability(int holdability) throws SQLException {
         return _metaData.supportsResultSetHoldability(holdability);
     }
 
@@ -956,10 +934,11 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return (T) getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -973,15 +952,15 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getFunctionColumns(String catalog, String schemaPattern,
-            String functionNamePattern, String columnNamePattern)
+    public ResultSet getFunctionColumns(
+            String catalog, String schemaPattern, String functionNamePattern, String columnNamePattern)
             throws SQLException {
         return _metaData.getFunctionColumns(catalog, schemaPattern, functionNamePattern, columnNamePattern);
     }
 
     @Override
-    public ResultSet getFunctions(String catalog, String schemaPattern,
-            String functionNamePattern) throws SQLException {
+    public ResultSet getFunctions(String catalog, String schemaPattern, String functionNamePattern)
+            throws SQLException {
         return _metaData.getFunctions(catalog, schemaPattern, functionNamePattern);
     }
 
@@ -1008,8 +987,9 @@ public class DelegatingDatabaseMetaData implements DatabaseMetaData {
     }
 
     @Override
-    public ResultSet getPseudoColumns(String catalog, String schemaPattern,
-            String tableNamepattern, String columnNamePattern) throws SQLException {
+    public ResultSet getPseudoColumns(
+            String catalog, String schemaPattern, String tableNamepattern, String columnNamePattern)
+            throws SQLException {
         return _metaData.getPseudoColumns(catalog, schemaPattern, tableNamepattern, columnNamePattern);
     }
 }

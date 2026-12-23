@@ -30,8 +30,7 @@ import java.util.NoSuchElementException;
  *
  * @author Abe White
  */
-public class LazyForwardResultList extends AbstractSequentialResultList
-    implements ResultList {
+public class LazyForwardResultList extends AbstractSequentialResultList implements ResultList {
 
     private static final int OPEN = 0;
     private static final int CLOSED = 1;
@@ -78,10 +77,12 @@ public class LazyForwardResultList extends AbstractSequentialResultList
         assertOpen();
 
         // optimization for getting sequntially
-        if (index == _list.size())
+        if (index == _list.size()) {
             addNext();
-        if (index < _list.size())
+        }
+        if (index < _list.size()) {
             return _list.get(index);
+        }
 
         return super.get(index);
     }
@@ -94,10 +95,12 @@ public class LazyForwardResultList extends AbstractSequentialResultList
     @Override
     public int size() {
         assertOpen();
-        if (_size != -1)
+        if (_size != -1) {
             return _size;
-        if (_state != OPEN)
+        }
+        if (_state != OPEN) {
             return _list.size();
+        }
         try {
             _size = _rop.size();
             return _size;
@@ -141,9 +144,11 @@ public class LazyForwardResultList extends AbstractSequentialResultList
 
     public Object writeReplace() throws ObjectStreamException {
         // fully traverse results
-        if (_state == OPEN)
-            for (Iterator itr = itr(_list.size()); itr.hasNext();)
+        if (_state == OPEN) {
+            for (Iterator itr = itr(_list.size()); itr.hasNext(); ) {
                 itr.next();
+            }
+        }
         return _list;
     }
 
@@ -171,8 +176,9 @@ public class LazyForwardResultList extends AbstractSequentialResultList
 
         public Itr(int index) {
             _idx = Math.min(index, _list.size());
-            while (_idx < index)
+            while (_idx < index) {
                 next();
+            }
         }
 
         @Override
@@ -187,10 +193,12 @@ public class LazyForwardResultList extends AbstractSequentialResultList
 
         @Override
         public boolean hasNext() {
-            if (_list.size() > _idx)
+            if (_list.size() > _idx) {
                 return true;
-            if (_state != OPEN)
+            }
+            if (_state != OPEN) {
                 return false;
+            }
             return addNext();
         }
 
@@ -201,15 +209,17 @@ public class LazyForwardResultList extends AbstractSequentialResultList
 
         @Override
         public Object previous() {
-            if (_idx == 0)
+            if (_idx == 0) {
                 throw new NoSuchElementException();
+            }
             return _list.get(--_idx);
         }
 
         @Override
         public Object next() {
-            if (!hasNext())
+            if (!hasNext()) {
                 throw new NoSuchElementException();
+            }
             return _list.get(_idx++);
         }
     }

@@ -28,11 +28,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Args
-    extends Val
-    implements Arguments {
+class Args extends Val implements Arguments {
 
-    
     private static final long serialVersionUID = 1L;
     private final List<Value> _args = new ArrayList<>(3);
 
@@ -40,16 +37,16 @@ class Args
      * Constructor. Supply values being combined.
      */
     public Args(Value val1, Value val2) {
-        this(new Value[]{val1, val2});
+        this(new Value[] {val1, val2});
     }
 
-    public Args(Value...values) {
+    public Args(Value... values) {
         if (values == null) {
-           return;
+            return;
         }
         for (Value v : values) {
             if (v instanceof Args) {
-                _args.addAll(((Args)v)._args);
+                _args.addAll(((Args) v)._args);
             } else {
                 _args.add(v);
             }
@@ -68,21 +65,21 @@ class Args
 
     public Class[] getTypes() {
         Class[] c = new Class[_args.size()];
-        for (int i = 0; i < _args.size(); i++)
+        for (int i = 0; i < _args.size(); i++) {
             c[i] = ((Val) _args.get(i)).getType();
+        }
         return c;
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object[] vals = new Object[_args.size()];
-        for (int i = 0; i < _args.size(); i++)
+        for (int i = 0; i < _args.size(); i++) {
             vals[i] = ((Val) _args.get(i)).eval(candidate, orig, ctx, params);
+        }
         return vals;
     }
 

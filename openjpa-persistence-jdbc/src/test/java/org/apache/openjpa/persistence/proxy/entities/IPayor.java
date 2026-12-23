@@ -18,8 +18,8 @@
  */
 package org.apache.openjpa.persistence.proxy.entities;
 
-public interface IPayor extends IAnnuityObject{
-	String getName();
-	void setName(String name);
+public interface IPayor extends IAnnuityObject {
+    String getName();
 
+    void setName(String name);
 }

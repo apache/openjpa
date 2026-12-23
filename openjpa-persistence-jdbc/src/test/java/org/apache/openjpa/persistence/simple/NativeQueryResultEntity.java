@@ -33,58 +33,42 @@ import jakarta.persistence.SqlResultSetMapping;
  * Entity with JPA 3.2 inline result set mapping on @NamedNativeQuery.
  */
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findAll",
-    query = "SELECT id, name FROM NativeQueryResultEntity",
-    entities = @EntityResult(
-        entityClass = NativeQueryResultEntity.class,
-        fields = {
-            @FieldResult(name = "id", column = "id"),
-            @FieldResult(name = "name", column = "name")
-        }
-    )
-)
+        name = "NativeQueryResultEntity.findAll",
+        query = "SELECT id, name FROM NativeQueryResultEntity",
+        entities =
+                @EntityResult(
+                        entityClass = NativeQueryResultEntity.class,
+                        fields = {@FieldResult(name = "id", column = "id"), @FieldResult(name = "name", column = "name")
+                        }))
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findNames",
-    query = "SELECT name FROM NativeQueryResultEntity",
-    columns = @ColumnResult(name = "name")
-)
+        name = "NativeQueryResultEntity.findNames",
+        query = "SELECT name FROM NativeQueryResultEntity",
+        columns = @ColumnResult(name = "name"))
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findLocked",
-    query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
-    entities = @EntityResult(
-        entityClass = NativeQueryResultEntity.class,
-        lockMode = LockModeType.PESSIMISTIC_WRITE
-    )
-)
+        name = "NativeQueryResultEntity.findLocked",
+        query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
+        entities =
+                @EntityResult(entityClass = NativeQueryResultEntity.class, lockMode = LockModeType.PESSIMISTIC_WRITE))
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findUnlocked",
-    query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
-    entities = @EntityResult(
-        entityClass = NativeQueryResultEntity.class,
-        lockMode = LockModeType.NONE
-    )
-)
+        name = "NativeQueryResultEntity.findUnlocked",
+        query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
+        entities = @EntityResult(entityClass = NativeQueryResultEntity.class, lockMode = LockModeType.NONE))
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findTypedColumns",
-    query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
-    columns = {
-        @ColumnResult(name = "id", type = BigDecimal.class),
-        @ColumnResult(name = "name", type = String.class)
-    }
-)
+        name = "NativeQueryResultEntity.findTypedColumns",
+        query = "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
+        columns = {
+            @ColumnResult(name = "id", type = BigDecimal.class),
+            @ColumnResult(name = "name", type = String.class)
+        })
 @NamedNativeQuery(
-    name = "NativeQueryResultEntity.findTypedIds",
-    query = "SELECT id FROM NativeQueryResultEntity",
-    columns = @ColumnResult(name = "id", type = Integer.class)
-)
+        name = "NativeQueryResultEntity.findTypedIds",
+        query = "SELECT id FROM NativeQueryResultEntity",
+        columns = @ColumnResult(name = "id", type = Integer.class))
 @SqlResultSetMapping(
-    name = "NativeQueryResultEntity.lockedWithTypedId",
-    entities = @EntityResult(
-        entityClass = NativeQueryResultEntity.class,
-        lockMode = LockModeType.PESSIMISTIC_WRITE
-    ),
-    columns = @ColumnResult(name = "id", type = Integer.class)
-)
+        name = "NativeQueryResultEntity.lockedWithTypedId",
+        entities =
+                @EntityResult(entityClass = NativeQueryResultEntity.class, lockMode = LockModeType.PESSIMISTIC_WRITE),
+        columns = @ColumnResult(name = "id", type = Integer.class))
 @Entity
 public class NativeQueryResultEntity {
 

@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.Date;
 
@@ -27,7 +26,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @jakarta.persistence.MappedSuperclass
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @IdClass(PartyId.class)
 public class Party1 {
 
@@ -41,7 +40,7 @@ public class Party1 {
     protected String ArchiveStatus;
     protected Date CreateDate;
 
-    public Party1(){}
+    public Party1() {}
 
     public String getPartyName() {
         return this.partyName;
@@ -55,11 +54,11 @@ public class Party1 {
         return this.id;
     }
 
-    public void setId(int id){
+    public void setId(int id) {
         this.id = id;
     }
 
-    public void setArchiveStatus(String s){
+    public void setArchiveStatus(String s) {
         this.ArchiveStatus = s;
     }
 
@@ -70,7 +69,6 @@ public class Party1 {
     public String getStatus() {
         return this.Status;
     }
-
 
     public String getArchiveStatus() {
         return this.ArchiveStatus;

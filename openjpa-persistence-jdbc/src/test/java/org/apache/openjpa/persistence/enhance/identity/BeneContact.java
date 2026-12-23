@@ -32,20 +32,19 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import jakarta.persistence.Version;
 
-
 @Entity
-@Table(name="DI_BENE_CONTACT")
+@Table(name = "DI_BENE_CONTACT")
 public class BeneContact {
 
-	private static final long serialVersionUID = 4571838649566012594L;
+    private static final long serialVersionUID = 4571838649566012594L;
 
-	private BeneContactId id;
+    private BeneContactId id;
 
-	private Beneficiary beneficiary;
+    private Beneficiary beneficiary;
 
-	private String email;
+    private String email;
 
-	private String phone;
+    private String phone;
 
     private Date lastUpdateDate;
 
@@ -69,41 +68,41 @@ public class BeneContact {
         this.lastUpdateDate = lastUpdateDate;
     }
 
-    @Column(name="EMAIL")
-	public String getEmail() {
-		return email;
-	}
+    @Column(name = "EMAIL")
+    public String getEmail() {
+        return email;
+    }
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-    @Column(name="PHONE")
-	public String getPhone() {
-		return phone;
-	}
+    @Column(name = "PHONE")
+    public String getPhone() {
+        return phone;
+    }
 
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
     @EmbeddedId
-	public BeneContactId getId() {
-		return id;
-	}
+    public BeneContactId getId() {
+        return id;
+    }
 
-	public void setId(BeneContactId id) {
-		this.id = id;
-	}
+    public void setId(BeneContactId id) {
+        this.id = id;
+    }
 
-    @ManyToOne(targetEntity=Beneficiary.class, fetch=FetchType.EAGER)
-    @JoinColumn(name="ID")
+    @ManyToOne(targetEntity = Beneficiary.class, fetch = FetchType.EAGER)
+    @JoinColumn(name = "ID")
     @MapsId("beneficiaryPK")
-	public Beneficiary getBeneficiary() {
-		return beneficiary;
-	}
+    public Beneficiary getBeneficiary() {
+        return beneficiary;
+    }
 
-	public void setBeneficiary(Beneficiary beneficiary) {
-		this.beneficiary = beneficiary;
-	}
+    public void setBeneficiary(Beneficiary beneficiary) {
+        this.beneficiary = beneficiary;
+    }
 }

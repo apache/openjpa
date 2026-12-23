@@ -106,5 +106,4 @@ public interface QueryCacheInstrument {
      * @return entries
      */
     long count();
-
 }

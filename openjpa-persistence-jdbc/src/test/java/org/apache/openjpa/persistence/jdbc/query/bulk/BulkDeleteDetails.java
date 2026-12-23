@@ -34,8 +34,7 @@ public class BulkDeleteDetails {
     private String note;
 
     @ElementCollection
-    @CollectionTable(name = "BULK_OWNER_LABELS",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "BULK_OWNER_LABELS", joinColumns = @JoinColumn(name = "OWNER_ID"))
     private Set<String> labels = new HashSet<>();
 
     public String getNote() {

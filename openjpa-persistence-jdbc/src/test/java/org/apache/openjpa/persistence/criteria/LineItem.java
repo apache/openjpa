@@ -26,8 +26,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_LI")
-
+@Table(name = "CR_LI")
 public class LineItem {
     @Id
     @GeneratedValue
@@ -35,14 +34,14 @@ public class LineItem {
 
     private double price;
 
-	@ManyToOne
-	private Order order;
+    @ManyToOne
+    private Order order;
 
     private int quantity;
 
     private double cost;
 
-    @ManyToOne (fetch=FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     Product product;
 
     public long getId() {
@@ -88,5 +87,4 @@ public class LineItem {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-
 }

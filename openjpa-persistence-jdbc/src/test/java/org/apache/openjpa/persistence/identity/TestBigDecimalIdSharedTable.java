@@ -48,11 +48,12 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(SharedTableBigDecimalId.class,
-              SharedTableBigIntegerId.class,
-              PropertyBigDecimalIdEntity.class,
-              PropertyBigIntegerIdEntity.class,
-              DROP_TABLES);
+        setUp(
+                SharedTableBigDecimalId.class,
+                SharedTableBigIntegerId.class,
+                PropertyBigDecimalIdEntity.class,
+                PropertyBigIntegerIdEntity.class,
+                DROP_TABLES);
     }
 
     /**
@@ -73,11 +74,9 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
         // Find in a new EM to force DB load
         em = emf.createEntityManager();
-        SharedTableBigDecimalId found =
-            em.find(SharedTableBigDecimalId.class, id);
+        SharedTableBigDecimalId found = em.find(SharedTableBigDecimalId.class, id);
         assertNotNull(found, "BigDecimal ID entity should be found");
-        assertEquals(0,
-            id.compareTo(found.getValue()), "Value should match");
+        assertEquals(0, id.compareTo(found.getValue()), "Value should match");
         em.close();
     }
 
@@ -92,15 +91,13 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        SharedTableBigIntegerId entity =
-            new SharedTableBigIntegerId(id, value);
+        SharedTableBigIntegerId entity = new SharedTableBigIntegerId(id, value);
         em.persist(entity);
         em.getTransaction().commit();
         em.close();
 
         em = emf.createEntityManager();
-        SharedTableBigIntegerId found =
-            em.find(SharedTableBigIntegerId.class, id);
+        SharedTableBigIntegerId found = em.find(SharedTableBigIntegerId.class, id);
         assertNotNull(found, "BigInteger ID entity should be found");
         assertEquals(id, found.getValue(), "Value should match");
         em.close();
@@ -117,18 +114,15 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        PropertyBigDecimalIdEntity entity =
-            new PropertyBigDecimalIdEntity(id, value);
+        PropertyBigDecimalIdEntity entity = new PropertyBigDecimalIdEntity(id, value);
         em.persist(entity);
         em.getTransaction().commit();
         em.close();
 
         em = emf.createEntityManager();
-        PropertyBigDecimalIdEntity found =
-            em.find(PropertyBigDecimalIdEntity.class, id);
+        PropertyBigDecimalIdEntity found = em.find(PropertyBigDecimalIdEntity.class, id);
         assertNotNull(found, "Property BigDecimal ID entity should be found");
-        assertEquals(0,
-            id.compareTo(found.getBigDecimal()), "Value should match");
+        assertEquals(0, id.compareTo(found.getBigDecimal()), "Value should match");
         em.close();
     }
 
@@ -143,15 +137,13 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        PropertyBigIntegerIdEntity entity =
-            new PropertyBigIntegerIdEntity(id, value);
+        PropertyBigIntegerIdEntity entity = new PropertyBigIntegerIdEntity(id, value);
         em.persist(entity);
         em.getTransaction().commit();
         em.close();
 
         em = emf.createEntityManager();
-        PropertyBigIntegerIdEntity found =
-            em.find(PropertyBigIntegerIdEntity.class, id);
+        PropertyBigIntegerIdEntity found = em.find(PropertyBigIntegerIdEntity.class, id);
         assertNotNull(found, "Property BigInteger ID entity should be found");
         assertEquals(id, found.getBigInteger(), "Value should match");
         em.close();
@@ -175,10 +167,8 @@ class TestBigDecimalIdSharedTable extends SingleEMFTestCase {
 
         // Load both in a single EM session
         em = emf.createEntityManager();
-        SharedTableBigDecimalId decFound =
-            em.find(SharedTableBigDecimalId.class, decId);
-        SharedTableBigIntegerId intFound =
-            em.find(SharedTableBigIntegerId.class, intId);
+        SharedTableBigDecimalId decFound = em.find(SharedTableBigDecimalId.class, decId);
+        SharedTableBigIntegerId intFound = em.find(SharedTableBigIntegerId.class, intId);
 
         assertNotNull(decFound, "BigDecimal entity should be found");
         assertNotNull(intFound, "BigInteger entity should be found");

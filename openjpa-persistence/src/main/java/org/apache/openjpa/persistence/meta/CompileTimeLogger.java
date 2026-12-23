@@ -33,7 +33,12 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  */
 public class CompileTimeLogger {
-    private static enum Level {TRACE, INFO, WARN, ERROR}
+    private enum Level {
+        TRACE,
+        INFO,
+        WARN,
+        ERROR
+    }
 
     private static Localizer _loc = Localizer.forPackage(CompileTimeLogger.class);
     private static Level DEFAULT_LEVEL = Level.WARN;
@@ -47,15 +52,15 @@ public class CompileTimeLogger {
             logLevel = DEFAULT_LEVEL.ordinal();
             return;
         }
-        if ("trace".equalsIgnoreCase(level))
+        if ("trace".equalsIgnoreCase(level)) {
             logLevel = Level.TRACE.ordinal();
-        else if ("info".equalsIgnoreCase(level))
+        } else if ("info".equalsIgnoreCase(level)) {
             logLevel = Level.INFO.ordinal();
-        else if ("warn".equalsIgnoreCase(level))
+        } else if ("warn".equalsIgnoreCase(level)) {
             logLevel = Level.WARN.ordinal();
-        else if ("error".equalsIgnoreCase(level))
+        } else if ("error".equalsIgnoreCase(level)) {
             logLevel = Level.ERROR.ordinal();
-        else {
+        } else {
             logLevel = DEFAULT_LEVEL.ordinal();
             warn(_loc.get("mmg-bad-log", level, DEFAULT_LEVEL));
         }
@@ -79,12 +84,12 @@ public class CompileTimeLogger {
 
     public void error(Localizer.Message message, Throwable t) {
         log(Level.ERROR, message, Diagnostic.Kind.ERROR);
-        if (t != null)
+        if (t != null) {
             t.printStackTrace();
+        }
     }
 
-    private void log(Level level, Localizer.Message message,
-        Diagnostic.Kind kind) {
+    private void log(Level level, Localizer.Message message, Diagnostic.Kind kind) {
         if (logLevel <= level.ordinal()) {
             messager.printMessage(kind, message.toString());
         }

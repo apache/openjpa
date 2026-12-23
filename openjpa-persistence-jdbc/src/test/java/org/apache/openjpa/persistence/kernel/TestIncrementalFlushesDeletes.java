@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -131,11 +129,11 @@ class TestIncrementalFlushesDeletes extends BaseKernelTest {
         assertState(PCState.PNEWFLUSHEDDELETEDFLUSHED, true);
     }
 
-/*
-* 	### some remaining test deletes:
-*		PDirty => PDeleted => PDeletedFlushed
-*       PDirty => (change and flush) PDirty => PDeleted => PDeletedFlushed
-*		PClean => PDeleted => PDeletedFlushed
-*		Hollow => PDeleted => PDeletedFlushed
-*/
+    /*
+     * 	### some remaining test deletes:
+     *		PDirty => PDeleted => PDeletedFlushed
+     *       PDirty => (change and flush) PDirty => PDeleted => PDeletedFlushed
+     *		PClean => PDeleted => PDeletedFlushed
+     *		Hollow => PDeleted => PDeletedFlushed
+     */
 }

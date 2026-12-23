@@ -42,15 +42,11 @@ public class ConvertEmbedCollectionEntity {
     private String id;
 
     @ElementCollection
-    @CollectionTable(name = "CONV_EMBED_COLL_ADDR",
-        joinColumns = @JoinColumn(name = "ENTITY_ID"))
-    @Converts(value = {
-        @Convert(attributeName = "street", converter = DotConverter.class)
-    })
+    @CollectionTable(name = "CONV_EMBED_COLL_ADDR", joinColumns = @JoinColumn(name = "ENTITY_ID"))
+    @Converts(value = {@Convert(attributeName = "street", converter = DotConverter.class)})
     private List<ConvertAddress> addresses = new ArrayList<>();
 
-    public ConvertEmbedCollectionEntity() {
-    }
+    public ConvertEmbedCollectionEntity() {}
 
     public ConvertEmbedCollectionEntity(String id) {
         this.id = id;

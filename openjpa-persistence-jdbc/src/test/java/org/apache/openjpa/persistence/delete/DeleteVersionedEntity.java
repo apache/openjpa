@@ -35,8 +35,7 @@ public class DeleteVersionedEntity {
 
     private String name;
 
-    protected DeleteVersionedEntity() {
-    }
+    protected DeleteVersionedEntity() {}
 
     public DeleteVersionedEntity(int id, String name) {
         this.id = id;

@@ -38,8 +38,7 @@ public class CompoundRefEmbeddedTargetKey implements Serializable {
     @Column(name = "id2")
     private String id2;
 
-    public CompoundRefEmbeddedTargetKey() {
-    }
+    public CompoundRefEmbeddedTargetKey() {}
 
     public CompoundRefEmbeddedTargetKey(String id1, String id2) {
         this.id1 = id1;

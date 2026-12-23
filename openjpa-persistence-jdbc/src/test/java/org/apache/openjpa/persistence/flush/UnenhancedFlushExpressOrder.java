@@ -30,8 +30,7 @@ public class UnenhancedFlushExpressOrder extends UnenhancedFlushOrder {
 
     private String carrier;
 
-    public UnenhancedFlushExpressOrder() {
-    }
+    public UnenhancedFlushExpressOrder() {}
 
     public UnenhancedFlushExpressOrder(String id, UnenhancedFlushCustomer customer) {
         super(id, customer);

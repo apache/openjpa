@@ -46,8 +46,7 @@ import org.apache.openjpa.jdbc.schema.PrimaryKey;
  * data validity errors.</li>
  * </ul>
  */
-public class FoxProDictionary
-    extends DBDictionary {
+public class FoxProDictionary extends DBDictionary {
 
     public FoxProDictionary() {
         platform = "Visual FoxPro";
@@ -89,19 +88,17 @@ public class FoxProDictionary
     }
 
     @Override
-    public String getString(ResultSet rs, int column)
-        throws SQLException {
+    public String getString(ResultSet rs, int column) throws SQLException {
         // foxpro doesn't auto-truncate values.
         String str = rs.getString(column);
-        if (str != null)
+        if (str != null) {
             str = str.trim();
+        }
         return str;
     }
 
     @Override
-    public void setNull(PreparedStatement stmnt, int idx, int colType,
-        Column col)
-        throws SQLException {
+    public void setNull(PreparedStatement stmnt, int idx, int colType, Column col) throws SQLException {
         // ensure that blob/clob is handled with safe methods.
         switch (colType) {
             case Types.BLOB:
@@ -119,10 +116,11 @@ public class FoxProDictionary
     protected String appendSize(Column col, String typeName) {
         // foxpro does not like unsized column declarations.
         if (col.getSize() == 0) {
-            if ("CHARACTER".equals(typeName))
+            if ("CHARACTER".equals(typeName)) {
                 col.setSize(240);
-            else if ("NUMERIC".equals(typeName))
+            } else if ("NUMERIC".equals(typeName)) {
                 col.setSize(19);
+            }
         }
         return super.appendSize(col, typeName);
     }
@@ -140,50 +138,70 @@ public class FoxProDictionary
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, String columnName, Connection conn)
-        throws SQLException {
-        return getColumns(meta, DBIdentifier.newCatalog(catalog), DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(tableName), DBIdentifier.newColumn(columnName), conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            String catalog,
+            String schemaName,
+            String tableName,
+            String columnName,
+            Connection conn)
+            throws SQLException {
+        return getColumns(
+                meta,
+                DBIdentifier.newCatalog(catalog),
+                DBIdentifier.newSchema(schemaName),
+                DBIdentifier.newTable(tableName),
+                DBIdentifier.newColumn(columnName),
+                conn);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog,
-        DBIdentifier schemaName, DBIdentifier tableName, DBIdentifier columnName, Connection conn)
-        throws SQLException {
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
         try {
-            Column[] cols = super.getColumns(meta, catalog, schemaName,
-                tableName, columnName, conn);
+            Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
             for (int i = 0; cols != null && i < cols.length; i++) {
                 // foxpro returns an odd type "11" code for DATETIME fields
-                if (cols[i].getType() == 11)
+                if (cols[i].getType() == 11) {
                     cols[i].setType(Types.TIMESTAMP);
                     // MEMO maps to LONGVARCHAR during reverse analysis
-                else if ("MEMO".equals(cols[i].getTypeIdentifier().getName()))
+                } else if ("MEMO".equals(cols[i].getTypeIdentifier().getName())) {
                     cols[i].setType(Types.CLOB);
+                }
             }
             return cols;
         } catch (SQLException se) {
             // foxpro throws an exception if the table specified in the
             // column list is not found
-            if (se.getErrorCode() == 562)
+            if (se.getErrorCode() == 562) {
                 return null;
+            }
             throw se;
         }
     }
 
     @Override
-    public PrimaryKey[] getPrimaryKeys(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, Connection conn)
-        throws SQLException {
+    public PrimaryKey[] getPrimaryKeys(
+            DatabaseMetaData meta, String catalog, String schemaName, String tableName, Connection conn)
+            throws SQLException {
         // this combination does not reliably return PK information
         return null;
     }
 
     @Override
-    public PrimaryKey[] getPrimaryKeys(DatabaseMetaData meta, DBIdentifier catalog,
-        DBIdentifier schemaName, DBIdentifier tableName, Connection conn)
-        throws SQLException {
+    public PrimaryKey[] getPrimaryKeys(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            Connection conn)
+            throws SQLException {
         // this combination does not reliably return PK information
         return null;
     }

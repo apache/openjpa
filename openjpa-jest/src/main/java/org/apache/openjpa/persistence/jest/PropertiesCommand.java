@@ -30,7 +30,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.w3c.dom.Document;
 
-
 /**
  * Represents configuration properties in HTML.
  *
@@ -55,19 +54,22 @@ public class PropertiesCommand extends AbstractCommand {
         HttpServletResponse response = ctx.getResponse();
         response.setContentType(MIME_TYPE_XML);
 
-        Map<String,Object> properties = ctx.getPersistenceContext().getProperties();
+        Map<String, Object> properties = ctx.getPersistenceContext().getProperties();
         removeBadEntries(properties);
         PropertiesFormatter formatter = new PropertiesFormatter();
-        String caption = _loc.get("properties-caption", ctx.getPersistenceUnitName()).toString();
+        String caption =
+                _loc.get("properties-caption", ctx.getPersistenceUnitName()).toString();
         Document xml = formatter.createXML(caption, "", "", properties);
         formatter.write(xml, response.getOutputStream());
         response.setStatus(HttpURLConnection.HTTP_OK);
     }
 
-    private void removeBadEntries(Map<String,Object> map) {
+    private void removeBadEntries(Map<String, Object> map) {
         Iterator<String> keys = map.keySet().iterator();
         while (keys.hasNext()) {
-            if (keys.next().indexOf(DOT) == -1) keys.remove();
+            if (keys.next().indexOf(DOT) == -1) {
+                keys.remove();
+            }
         }
     }
 

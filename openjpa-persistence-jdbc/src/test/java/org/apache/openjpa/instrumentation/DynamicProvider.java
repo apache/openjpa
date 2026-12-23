@@ -23,7 +23,7 @@ import org.apache.openjpa.lib.instrumentation.Instrument;
 
 public class DynamicProvider extends AbstractInstrumentationProvider {
 
-    public static final String[] DYNAMIC_INSTRUMENT_ALIASES = { };
+    public static final String[] DYNAMIC_INSTRUMENT_ALIASES = {};
 
     @Override
     public void start() {
@@ -34,7 +34,7 @@ public class DynamicProvider extends AbstractInstrumentationProvider {
     public void stop() {
         setStarted(false);
         for (Instrument inst : getInstruments()) {
-           stopInstrument(inst);
+            stopInstrument(inst);
         }
     }
 

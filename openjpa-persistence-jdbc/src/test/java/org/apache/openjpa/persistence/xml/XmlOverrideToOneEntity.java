@@ -1,4 +1,3 @@
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -35,11 +34,11 @@ public class XmlOverrideToOneEntity {
     int id;
 
     @OneToOne
-    @JoinColumn(name="o2o")
+    @JoinColumn(name = "o2o")
     XmlOverrideToOneEntity otherO2O;
 
     @ManyToOne
-    @JoinColumn(name="m2o")
+    @JoinColumn(name = "m2o")
     XmlOverrideToOneEntity otherM2O;
 
     @Version
@@ -64,5 +63,4 @@ public class XmlOverrideToOneEntity {
     public void setOtherM2O(XmlOverrideToOneEntity otherM2O) {
         this.otherM2O = otherM2O;
     }
-
 }

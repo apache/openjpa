@@ -37,106 +37,104 @@ import java.util.LinkedList;
  * @author Pinaki Poddar
  *
  */
-abstract class AbstractPath extends ExpressionImpl implements
-		PathExpression {
-	
-    private static final long serialVersionUID = 1L;
-    protected final AbstractPath  _parent;
-	protected final Object 		  _part2;
-	protected final PathOperator  _operator;
-	protected final QueryDefinitionImpl _owner;
+abstract class AbstractPath extends ExpressionImpl implements PathExpression {
 
-	protected AbstractPath(QueryDefinitionImpl owner, AbstractPath parent,
-	    PathOperator op, Object part2) {
-		_owner = owner;
-		_parent = parent;
-		_part2  = part2;
-		_operator = op;
-	}
+    private static final long serialVersionUID = 1L;
+    protected final AbstractPath _parent;
+    protected final Object _part2;
+    protected final PathOperator _operator;
+    protected final QueryDefinitionImpl _owner;
+
+    protected AbstractPath(QueryDefinitionImpl owner, AbstractPath parent, PathOperator op, Object part2) {
+        _owner = owner;
+        _parent = parent;
+        _part2 = part2;
+        _operator = op;
+    }
 
     // ------------------------------------------------------------------------
     // Path related functions.
     // ------------------------------------------------------------------------
 
-	final QueryDefinitionImpl getOwner() {
-		return _owner;
-	}
-	/**
+    final QueryDefinitionImpl getOwner() {
+        return _owner;
+    }
+    /**
      * Gets the parent from which this receiver has been derived. Can be null
-	 * for a root path.
-	 */
-	public AbstractPath getParent() {
-		return _parent;
-	}
+     * for a root path.
+     */
+    public AbstractPath getParent() {
+        return _parent;
+    }
 
-	/**
-	 * Gets operator that derived this receiver from its parent.
-	 */
-	public PathOperator getOperator() {
-		return _operator;
-	}
+    /**
+     * Gets operator that derived this receiver from its parent.
+     */
+    public PathOperator getOperator() {
+        return _operator;
+    }
 
-	/**
-	 * Gets the last segment of this path.
-	 * Concrete implementation should return a covariant type.
-	 */
-	public Object getLastSegment() {
-		return _part2;
-	}
+    /**
+     * Gets the last segment of this path.
+     * Concrete implementation should return a covariant type.
+     */
+    public Object getLastSegment() {
+        return _part2;
+    }
 
     // -----------------------------------------------------------------------
     // Implementation of PathExpression
     // -----------------------------------------------------------------------
-	@Override
+    @Override
     public Aggregate avg() {
-		return new AverageExpression(this);
-	}
+        return new AverageExpression(this);
+    }
 
-	@Override
+    @Override
     public Aggregate count() {
-		return new CountExpression(this);
-	}
+        return new CountExpression(this);
+    }
 
-	@Override
+    @Override
     public Predicate isEmpty() {
-		return new IsEmptyExpression(this);
-	}
+        return new IsEmptyExpression(this);
+    }
 
-	@Override
+    @Override
     public Aggregate max() {
-		return new MaxExpression(this);
-	}
+        return new MaxExpression(this);
+    }
 
-	@Override
+    @Override
     public Aggregate min() {
-		return new MinExpression(this);
-	}
+        return new MinExpression(this);
+    }
 
-	@Override
+    @Override
     public Expression size() {
-		return new SizeExpression(this);
-	}
+        return new SizeExpression(this);
+    }
 
-	@Override
+    @Override
     public Aggregate sum() {
-		return new SumExpression(this);
-	}
+        return new SumExpression(this);
+    }
 
-	@Override
+    @Override
     public Expression type() {
-		return new TypeExpression(this);
-	}
+        return new TypeExpression(this);
+    }
 
-	LinkedList<AbstractPath> split() {
-		return _split(this, new LinkedList<>());
-	}
+    LinkedList<AbstractPath> split() {
+        return _split(this, new LinkedList<>());
+    }
 
-	private LinkedList<AbstractPath> _split(AbstractPath path,
-		LinkedList<AbstractPath> list) {
-		if (path == null)
-			return list;
-		_split(path.getParent(), list);
-		list.add(path);
-		return list;
-	}
+    private LinkedList<AbstractPath> _split(AbstractPath path, LinkedList<AbstractPath> list) {
+        if (path == null) {
+            return list;
+        }
+        _split(path.getParent(), list);
+        list.add(path);
+        return list;
+    }
 }

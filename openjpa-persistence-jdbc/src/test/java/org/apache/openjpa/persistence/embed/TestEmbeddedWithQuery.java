@@ -36,11 +36,17 @@ import org.junit.jupiter.api.Test;
 class TestEmbeddedWithQuery extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(EParent.class, EChild.class, EGeneric.class,
-            "openjpa.MaxFetchDepth", "1",
-            "openjpa.jdbc.EagerFetchMode", "none",
-            "openjpa.jdbc.SubclassFetchMode", "none",
-            CLEAR_TABLES);
+        setUp(
+                EParent.class,
+                EChild.class,
+                EGeneric.class,
+                "openjpa.MaxFetchDepth",
+                "1",
+                "openjpa.jdbc.EagerFetchMode",
+                "none",
+                "openjpa.jdbc.SubclassFetchMode",
+                "none",
+                CLEAR_TABLES);
         populate();
     }
 
@@ -49,10 +55,9 @@ class TestEmbeddedWithQuery extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         try {
-            String queryStr =
-                    "SELECT id AS idparent, longVal AS idchild, CAST(NULL AS CHAR)  as missing FROM EGENERIC";
-                    //"SELECT 1 as idparent, 2 as idchild,CAST(NULL AS CHAR) as missing "
-                    // FROM sysibm.sysdummy1";
+            String queryStr = "SELECT id AS idparent, longVal AS idchild, CAST(NULL AS CHAR)  as missing FROM EGENERIC";
+            // "SELECT 1 as idparent, 2 as idchild,CAST(NULL AS CHAR) as missing "
+            // FROM sysibm.sysdummy1";
             Query q1 = em.createNativeQuery(queryStr, EParent.class);
 
             List resultList = q1.getResultList();

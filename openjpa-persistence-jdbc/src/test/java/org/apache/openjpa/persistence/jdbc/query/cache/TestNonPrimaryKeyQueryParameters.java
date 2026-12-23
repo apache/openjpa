@@ -52,134 +52,132 @@ import org.junit.jupiter.api.Test;
  * @author David Blevins
  */
 class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
-	private static final int FULLTIME_EMPLOYEE_COUNT = 3;
-	private static final int PARTTIME_EMPLOYEE_COUNT = 2;
+    private static final int FULLTIME_EMPLOYEE_COUNT = 3;
+    private static final int PARTTIME_EMPLOYEE_COUNT = 2;
     private static final int LINEITEM_PER_INVOICE = 1;
-	private static final String DEPT_NAME = "ENGINEERING";
+    private static final String DEPT_NAME = "ENGINEERING";
 
     @BeforeEach
     public void setUp() {
-		super.setUp(CLEAR_TABLES, Department.class, Employee.class,
-				FullTimeEmployee.class, PartTimeEmployee.class,
-				Invoice.class, LineItem.class,
-				"openjpa.jdbc.QuerySQLCache", "true");
-		createDepartment(DEPT_NAME);
-		createInvoice();
-		sql.clear();
-	}
+        super.setUp(
+                CLEAR_TABLES,
+                Department.class,
+                Employee.class,
+                FullTimeEmployee.class,
+                PartTimeEmployee.class,
+                Invoice.class,
+                LineItem.class,
+                "openjpa.jdbc.QuerySQLCache",
+                "true");
+        createDepartment(DEPT_NAME);
+        createInvoice();
+        sql.clear();
+    }
 
     @Test
     void selectQueryWithPrimaryKeyParameter() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		Query query = em
-                .createQuery("SELECT d from Department d where d.name=?1");
-		query.setParameter(1, DEPT_NAME);
-		Department dept = (Department) query.getSingleResult();
+        Query query = em.createQuery("SELECT d from Department d where d.name=?1");
+        query.setParameter(1, DEPT_NAME);
+        Department dept = (Department) query.getSingleResult();
 
-        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees()
-                .size());
-        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees()
-				.size());
-		assertSQL(".* AND t0.TYPE = .*");
-		em.close();
-	}
+        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees().size());
+        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees().size());
+        assertSQL(".* AND t0.TYPE = .*");
+        em.close();
+    }
 
     @Test
     void selectQueryWithNoParameter() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		Query query = em.createQuery("SELECT d from Department d");
+        Query query = em.createQuery("SELECT d from Department d");
 
-		Department dept = (Department) query.getSingleResult();
+        Department dept = (Department) query.getSingleResult();
 
-        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees()
-                .size());
-        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees()
-				.size());
+        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees().size());
+        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees().size());
 
-		assertSQL(".* AND t0.TYPE = .*");
-		em.close();
-	}
+        assertSQL(".* AND t0.TYPE = .*");
+        em.close();
+    }
 
     @Test
     void find() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		Department dept = em.find(Department.class, DEPT_NAME);
+        Department dept = em.find(Department.class, DEPT_NAME);
 
-        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees()
-                .size());
-        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees()
-				.size());
+        assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees().size());
+        assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees().size());
 
-		assertSQL(".* AND t0.TYPE = .*");
+        assertSQL(".* AND t0.TYPE = .*");
 
         Invoice invoice = em.find(Invoice.class, new InvoiceKey(1, "Red"));
         List<LineItem> list = invoice.getLineItems();
         assertEquals(LINEITEM_PER_INVOICE, list.size());
-		em.close();
-	}
+        em.close();
+    }
 
     @Test
     void selectSubClass() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
         Query query = em.createQuery("SELECT e from FullTimeEmployee e");
-        assertEquals(FULLTIME_EMPLOYEE_COUNT,
-                query.getResultList().size());
+        assertEquals(FULLTIME_EMPLOYEE_COUNT, query.getResultList().size());
 
-		query = em.createQuery("SELECT e from PartTimeEmployee e");
-        assertEquals(PARTTIME_EMPLOYEE_COUNT,
-                query.getResultList().size());
+        query = em.createQuery("SELECT e from PartTimeEmployee e");
+        assertEquals(PARTTIME_EMPLOYEE_COUNT, query.getResultList().size());
 
-		assertSQL(".* WHERE t0.TYPE = .*");
-	}
+        assertSQL(".* WHERE t0.TYPE = .*");
+    }
 
     @Test
     void selectBaseClass() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-		Query query = em.createQuery("SELECT e from Employee e");
-        assertEquals(FULLTIME_EMPLOYEE_COUNT + PARTTIME_EMPLOYEE_COUNT,
+        Query query = em.createQuery("SELECT e from Employee e");
+        assertEquals(
+                FULLTIME_EMPLOYEE_COUNT + PARTTIME_EMPLOYEE_COUNT,
                 query.getResultList().size());
-		assertNotSQL(".* WHERE t0.TYPE = .*");
-	}
+        assertNotSQL(".* WHERE t0.TYPE = .*");
+    }
 
-	private void createDepartment(String deptName) {
-		if (count(Department.class) > 0)
-			return;
+    private void createDepartment(String deptName) {
+        if (count(Department.class) > 0) {
+            return;
+        }
 
-		Department dept = new Department();
-		dept.setName(deptName);
+        Department dept = new Department();
+        dept.setName(deptName);
 
-		for (int i = 1; i <= FULLTIME_EMPLOYEE_COUNT; i++) {
-			FullTimeEmployee e = new FullTimeEmployee();
-			e.setSsn("888-PP-001" + i);
-			e.setSalary(100000);
-			dept.addEmployee(e);
-		}
-		for (int i = 1; i <= PARTTIME_EMPLOYEE_COUNT; i++) {
-			PartTimeEmployee e = new PartTimeEmployee();
-			e.setSsn("999-PP-001" + i);
-			e.setHourlyWage(20);
-			dept.addEmployee(e);
-		}
+        for (int i = 1; i <= FULLTIME_EMPLOYEE_COUNT; i++) {
+            FullTimeEmployee e = new FullTimeEmployee();
+            e.setSsn("888-PP-001" + i);
+            e.setSalary(100000);
+            dept.addEmployee(e);
+        }
+        for (int i = 1; i <= PARTTIME_EMPLOYEE_COUNT; i++) {
+            PartTimeEmployee e = new PartTimeEmployee();
+            e.setSsn("999-PP-001" + i);
+            e.setHourlyWage(20);
+            dept.addEmployee(e);
+        }
 
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		em.persist(dept);
-		em.getTransaction().commit();
-		em.close();
-
-	}
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.persist(dept);
+        em.getTransaction().commit();
+        em.close();
+    }
 
     private void createInvoice() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
         Invoice invoice = new Invoice(1, "Red", 1.30);
-        for (int i = 1;  i <= LINEITEM_PER_INVOICE; i++) {
+        for (int i = 1; i <= LINEITEM_PER_INVOICE; i++) {
             LineItem item = new LineItem(String.valueOf(i), 10);
             item.setInvoice(invoice);
             invoice.getLineItems().add(item);

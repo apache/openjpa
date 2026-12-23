@@ -26,33 +26,33 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 
-import jakarta.persistence.EntityManager;
-
 /**
- * Allows augmentation of databases, if they don't have support to some 
+ * Allows augmentation of databases, if they don't have support to some
  * necessary functions, such as DerbyDb's lack of POWER and ROUND
  */
 public class DatabaseHelper {
 
-    private static final String CREATE_DERBYDB_POWER_FUNCTION_SQL = "CREATE FUNCTION POWER(a DOUBLE, b DOUBLE) " + 
-            "RETURNS DOUBLE PARAMETER STYLE JAVA NO SQL LANGUAGE JAVA EXTERNAL NAME 'java.lang.Math.pow'";
+    private static final String CREATE_DERBYDB_POWER_FUNCTION_SQL = "CREATE FUNCTION POWER(a DOUBLE, b DOUBLE) "
+            + "RETURNS DOUBLE PARAMETER STYLE JAVA NO SQL LANGUAGE JAVA EXTERNAL NAME 'java.lang.Math.pow'";
 
     private static final String DROP_DERBYDB_POWER_FUNCTION_SQL = "DROP FUNCTION POWER";
-    
-    private static final String CREATE_DERBYDB_ROUND_FUNCTION_SQL = "CREATE FUNCTION ROUND(a DOUBLE, b INTEGER) " + 
-            "RETURNS DOUBLE PARAMETER STYLE JAVA NO SQL LANGUAGE JAVA " + 
-            "EXTERNAL NAME 'org.apache.openjpa.persistence.common.utils.DatabaseHelper.roundFunction'";
-    
+
+    private static final String CREATE_DERBYDB_ROUND_FUNCTION_SQL =
+            "CREATE FUNCTION ROUND(a DOUBLE, b INTEGER) " + "RETURNS DOUBLE PARAMETER STYLE JAVA NO SQL LANGUAGE JAVA "
+                    + "EXTERNAL NAME 'org.apache.openjpa.persistence.common.utils.DatabaseHelper.roundFunction'";
+
     private static final String DROP_DERBYDB_ROUND_FUNCTION_SQL = "DROP FUNCTION ROUND";
 
     /**
      * Creates the POWER function on DerbyDB, ignoring exceptions if it already exists.
-     * 
+     *
      */
     public static void createPowerFunctionIfNecessary(EntityManager em, DBDictionary dict) {
         if (dict instanceof DerbyDictionary) {
@@ -67,7 +67,7 @@ public class DatabaseHelper {
 
     /**
      * Drops the POWER function on DerbyDB.
-     * 
+     *
      */
     public static void dropPowerFunction(EntityManager em, DBDictionary dict) {
         if (dict instanceof DerbyDictionary) {
@@ -81,7 +81,7 @@ public class DatabaseHelper {
 
     /**
      * Creates the ROUND function on DerbyDB, ignoring exceptions if it already exists.
-     * 
+     *
      */
     public static void createRoundFunctionIfNecessary(EntityManager em, DBDictionary dict) {
         if (dict instanceof DerbyDictionary) {
@@ -102,7 +102,6 @@ public class DatabaseHelper {
                 // swallowing because this is just a clean-up
             }
         }
-
     }
 
     /**
@@ -116,15 +115,14 @@ public class DatabaseHelper {
     /**
      * Convenience method to execute SQL statements. Does not close EntityManager
      * after executing.
-     * 
+     *
      * @param em EntityManager whose connection will be extracted
      * @param ignoreExceptions indicate if exceptions should be ignored during executions
      * @param timeoutSecs timeout, in seconds, of execution
      * @param sql SQL to be executed
      * @throws SQLException
      */
-    static void exec(EntityManager em, boolean ignoreExceptions, int timeoutSecs, String sql)
-        throws SQLException {
+    static void exec(EntityManager em, boolean ignoreExceptions, int timeoutSecs, String sql) throws SQLException {
         Statement s = null;
         try {
             assertNotNull(em);
@@ -150,6 +148,4 @@ public class DatabaseHelper {
             }
         }
     }
-
-
 }

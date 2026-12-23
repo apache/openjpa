@@ -28,8 +28,7 @@ import org.apache.openjpa.jdbc.schema.Column;
  * FoxPro driver. This will not work with any other combination of JDBC/ODBC
  * server and ODBC driver.
  */
-public class AccessDictionary
-    extends DBDictionary {
+public class AccessDictionary extends DBDictionary {
 
     public AccessDictionary() {
         platform = "Microsoft Access";
@@ -72,17 +71,15 @@ public class AccessDictionary
         setTrailingDelimiter("]");
     }
 
-
     @Override
-    public void setLong(PreparedStatement stmnt, int idx, long val, Column col)
-        throws SQLException {
+    public void setLong(PreparedStatement stmnt, int idx, long val, Column col) throws SQLException {
         // the access driver disallows setLong for some reason; use
         // setInt if possible, otherwise use setDouble
 
-        if (val < Integer.MAX_VALUE && val > Integer.MIN_VALUE)
+        if (val < Integer.MAX_VALUE && val > Integer.MIN_VALUE) {
             stmnt.setInt(idx, (int) val);
-        else
+        } else {
             stmnt.setDouble(idx, val);
+        }
     }
 }
-

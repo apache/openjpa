@@ -23,13 +23,13 @@ import jakarta.inject.Inject;
 import jakarta.persistence.PrePersist;
 
 public class CDICacheableListener {
-	
-	@Inject @QualifiedCDI
-	private Instance<Integer> randomInstance;
-	
-	@PrePersist
-	public void prePersist(CDIListenedEntity entity) {
-		entity.setCacheableCDIListenerId(this.hashCode());
-	}
-	
+
+    @Inject
+    @QualifiedCDI
+    private Instance<Integer> randomInstance;
+
+    @PrePersist
+    public void prePersist(CDIListenedEntity entity) {
+        entity.setCacheableCDIListenerId(this.hashCode());
+    }
 }

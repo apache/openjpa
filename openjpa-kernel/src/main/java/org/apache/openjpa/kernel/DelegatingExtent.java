@@ -35,8 +35,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @since 0.4.0
  * @author Abe White
  */
-public class DelegatingExtent<T>
-    implements Extent<T> {
+public class DelegatingExtent<T> implements Extent<T> {
 
     private final Extent<T> _extent;
     private final DelegatingExtent<T> _del;
@@ -54,10 +53,11 @@ public class DelegatingExtent<T>
      */
     public DelegatingExtent(Extent<T> extent, RuntimeExceptionTranslator trans) {
         _extent = extent;
-        if (extent instanceof DelegatingExtent)
+        if (extent instanceof DelegatingExtent) {
             _del = (DelegatingExtent<T>) extent;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -82,10 +82,12 @@ public class DelegatingExtent<T>
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingExtent)
+        }
+        if (other instanceof DelegatingExtent) {
             other = ((DelegatingExtent<T>) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -192,6 +194,6 @@ public class DelegatingExtent<T>
             _extent.unlock();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 }

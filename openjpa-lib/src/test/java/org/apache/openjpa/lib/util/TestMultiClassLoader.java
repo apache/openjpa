@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.lib.util;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.net.URL;
@@ -49,8 +50,7 @@ class TestMultiClassLoader {
         assertEquals(2, _loader.size());
         assertFalse(_loader.isEmpty());
         assertSame(_loader.getClassLoaders()[0], SYSTEM_LOADER);
-        assertEquals(Thread.currentThread().getContextClassLoader(),
-            _loader.getClassLoaders()[1]);
+        assertEquals(Thread.currentThread().getContextClassLoader(), _loader.getClassLoaders()[1]);
         assertSame(_loader.getClassLoader(0), SYSTEM_LOADER);
         assertFalse(_loader.addClassLoader(MultiClassLoader.THREAD_LOADER));
 
@@ -81,12 +81,10 @@ class TestMultiClassLoader {
         assertTrue(_loader.addClassLoaders(1, loader2));
         ClassLoader[] loaders = _loader.getClassLoaders();
         assertSame(loaders[0], SYSTEM_LOADER);
-        assertEquals(Thread.currentThread().getContextClassLoader(),
-            loaders[3]);
+        assertEquals(Thread.currentThread().getContextClassLoader(), loaders[3]);
         assertEquals(foo, loaders[1]);
         assertEquals(foo2, loaders[2]);
     }
-
 
     /**
      * Test finding resources.
@@ -98,21 +96,22 @@ class TestMultiClassLoader {
         assertNotNull(_loader.getResource("foo"));
     }
 
-
     private static final class FooLoader extends ClassLoader {
 
         @Override
         protected Class findClass(String name) throws ClassNotFoundException {
-            if ("foo".equals(name))
+            if ("foo".equals(name)) {
                 return Integer.class;
+            }
             throw new ClassNotFoundException(name);
         }
 
         @Override
         protected URL findResource(String name) {
             try {
-                if ("foo".equals(name))
+                if ("foo".equals(name)) {
                     return new URL("file:///dev/null");
+                }
             } catch (Exception e) {
             }
             return null;

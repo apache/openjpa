@@ -21,10 +21,8 @@ package org.apache.openjpa.jdbc.kernel.exps;
 /**
  * Exponential value.
  */
-public class Exponential
-    extends UnaryOp {
+public class Exponential extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -49,4 +47,3 @@ public class Exponential
         return Val.EXP_VAL;
     }
 }
-

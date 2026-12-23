@@ -26,10 +26,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @since 0.3.0
  * @author Abe White
  */
-public class MetaDataException
-    extends UserException {
+public class MetaDataException extends UserException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public MetaDataException() {

@@ -48,11 +48,15 @@ public class DecimalScaleEntity {
     @Column(scale = 2)
     private Double doubleScale;
 
-    public DecimalScaleEntity() {
-    }
+    public DecimalScaleEntity() {}
 
-    public DecimalScaleEntity(long id, BigDecimal amount, BigDecimal unsized,
-        BigDecimal scaleOnly, BigInteger bigInteger, Double doubleScale) {
+    public DecimalScaleEntity(
+            long id,
+            BigDecimal amount,
+            BigDecimal unsized,
+            BigDecimal scaleOnly,
+            BigInteger bigInteger,
+            Double doubleScale) {
         this.id = id;
         this.amount = amount;
         this.unsized = unsized;

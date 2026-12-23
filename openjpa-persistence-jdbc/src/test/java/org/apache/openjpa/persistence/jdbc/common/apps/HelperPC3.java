@@ -25,47 +25,40 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 
-
 /**
  *	<p>Persistent type used in testing.</p>
  *
  *	@author		Abe White
  */
 @Entity
-@Table(name="HELPERPC3")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class HelperPC3
-{
-	@Column(name="strngfld", length=50)
-	private String stringField;
+@Table(name = "HELPERPC3")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class HelperPC3 {
+    @Column(name = "strngfld", length = 50)
+    private String stringField;
 
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	public HelperPC3()
-	{
-	}
+    public HelperPC3() {}
 
-	public HelperPC3(int id)
-	{
-		this.id = id;
-	}
+    public HelperPC3(int id) {
+        this.id = id;
+    }
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

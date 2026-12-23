@@ -23,13 +23,13 @@ import java.util.EnumSet;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.ee.ManagedRuntime;
 
-public interface OpenJPAEntityManagerSPI
-    extends OpenJPAEntityManager {
+public interface OpenJPAEntityManagerSPI extends OpenJPAEntityManager {
 
     /**
      * Return the configuration associated with this entity manager.
      */
-    @Override OpenJPAConfiguration getConfiguration();
+    @Override
+    OpenJPAConfiguration getConfiguration();
 
     /**
      * Return the managed runtime in use.
@@ -43,12 +43,14 @@ public interface OpenJPAEntityManagerSPI
     /**
      * Register a listener for transaction-related events.
      */
-    @Override void addTransactionListener(Object listener);
+    @Override
+    void addTransactionListener(Object listener);
 
     /**
      * Remove a listener for transaction-related events.
      */
-    @Override void removeTransactionListener(Object listener);
+    @Override
+    void removeTransactionListener(Object listener);
 
     /**
      * The {@link CallbackMode} flags for handling transaction listener
@@ -77,12 +79,14 @@ public interface OpenJPAEntityManagerSPI
      * classes. If the classes are null, all events will be propagated to
      * the listener.
      */
-    @Override void addLifecycleListener(Object listener, Class... classes);
+    @Override
+    void addLifecycleListener(Object listener, Class... classes);
 
     /**
      * Remove a listener for lifecycle-related events.
      */
-    @Override void removeLifecycleListener(Object listener);
+    @Override
+    void removeLifecycleListener(Object listener);
 
     /**
      * The {@link CallbackMode} flags for handling lifecycle listener
@@ -106,7 +110,6 @@ public interface OpenJPAEntityManagerSPI
      */
     void setLifecycleListenerCallbackMode(EnumSet<CallbackMode> modes);
 
-
     /**
      * Affirms if this receiver is caching database queries.
      *
@@ -122,5 +125,4 @@ public interface OpenJPAEntityManagerSPI
      * @since 2.0.0
      */
     void setQuerySQLCache(boolean flag);
-
 }

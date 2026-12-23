@@ -25,32 +25,31 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class LineItemPK implements Serializable {
-	private static final long serialVersionUID = -8657894635702714413L;
+    private static final long serialVersionUID = -8657894635702714413L;
 
-	@Column( name = "ORDER_ID", nullable = false )
-	private Long orderId;
+    @Column(name = "ORDER_ID", nullable = false)
+    private Long orderId;
 
-	@Column( name = "ITEM_ID", nullable = false )
-	private Long itemId;
+    @Column(name = "ITEM_ID", nullable = false)
+    private Long itemId;
 
-	public LineItemPK() {
-	}
+    public LineItemPK() {}
 
-	public Long getOrderId() {
-		return orderId;
-	}
+    public Long getOrderId() {
+        return orderId;
+    }
 
-	public void setOrderId(Long orderId) {
-		this.orderId = orderId;
-	}
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
 
-	public Long getItemId() {
-		return itemId;
-	}
+    public Long getItemId() {
+        return itemId;
+    }
 
-	public void setItemId(Long itemId) {
-		this.itemId = itemId;
-	}
+    public void setItemId(Long itemId) {
+        this.itemId = itemId;
+    }
 
     @Override
     public int hashCode() {
@@ -63,23 +62,30 @@ public class LineItemPK implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         LineItemPK other = (LineItemPK) obj;
         if (itemId == null) {
-            if (other.itemId != null)
+            if (other.itemId != null) {
                 return false;
-        } else if (!itemId.equals(other.itemId))
+            }
+        } else if (!itemId.equals(other.itemId)) {
             return false;
+        }
         if (orderId == null) {
-            if (other.orderId != null)
+            if (other.orderId != null) {
                 return false;
-        } else if (!orderId.equals(other.orderId))
+            }
+        } else if (!orderId.equals(other.orderId)) {
             return false;
+        }
         return true;
     }
 }

@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.enhance;
 
-public interface UnenhancedSubtype
-    extends UnenhancedType {
+public interface UnenhancedSubtype extends UnenhancedType {
 
     UnenhancedType getRelated();
 

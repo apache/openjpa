@@ -50,8 +50,7 @@ public interface DBIdentifierUtil extends IdentifierUtil {
      * Note: If the name is delimited, make sure the ending delimiter is
      * not stripped off.
      */
-    DBIdentifier makeIdentifierValid(DBIdentifier sname, NameSet set, int maxLen,
-        boolean checkForUniqueness);
+    DBIdentifier makeIdentifierValid(DBIdentifier sname, NameSet set, int maxLen, boolean checkForUniqueness);
 
     /**
      * Shortens the given name to the given maximum length, then checks that
@@ -65,8 +64,7 @@ public interface DBIdentifierUtil extends IdentifierUtil {
      * Note: If the name is delimited, make sure the ending delimiter is
      * not stripped off.
      */
-    DBIdentifier makeNameValid(String name, NameSet set, int maxLen,
-        int nameType, boolean checkForUniqueness);
+    DBIdentifier makeNameValid(String name, NameSet set, int maxLen, int nameType, boolean checkForUniqueness);
 
     /**
      * Returns a valid column name/identifier, based upon the configuration and
@@ -76,8 +74,7 @@ public interface DBIdentifierUtil extends IdentifierUtil {
      * @param maxLen
      * @param checkForUniqueness
      */
-    DBIdentifier getValidColumnIdentifier(DBIdentifier name, Table table, int maxLen,
-        boolean checkForUniqueness);
+    DBIdentifier getValidColumnIdentifier(DBIdentifier name, Table table, int maxLen, boolean checkForUniqueness);
 
     /**
      * Returns a valid index identifier, based upon the configuration and
@@ -177,7 +174,7 @@ public interface DBIdentifierUtil extends IdentifierUtil {
      * @param resultId
      * @param names
      */
-    DBIdentifier append(DBIdentifierType resultId, DBIdentifier...names);
+    DBIdentifier append(DBIdentifierType resultId, DBIdentifier... names);
 
     /**
      * Returns a generated key sequence identifier for the column.

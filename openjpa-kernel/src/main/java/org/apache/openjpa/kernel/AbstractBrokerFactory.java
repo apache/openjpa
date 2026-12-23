@@ -33,6 +33,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.Transaction;
+import jakarta.transaction.TransactionManager;
+
 import org.apache.openjpa.audit.Auditor;
 import org.apache.openjpa.conf.BrokerValue;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
@@ -64,11 +69,6 @@ import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.OpenJPAException;
 import org.apache.openjpa.util.UserException;
 
-import jakarta.transaction.Status;
-import jakarta.transaction.Synchronization;
-import jakarta.transaction.Transaction;
-import jakarta.transaction.TransactionManager;
-
 /**
  * Abstract implementation of the {@link BrokerFactory}
  * that must be subclassed for a specific runtime.
@@ -81,22 +81,20 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     private static final Localizer _loc = Localizer.forPackage(AbstractBrokerFactory.class);
 
     // static mapping of configurations to pooled broker factories
-    private static final Map<Object,AbstractBrokerFactory> _pool =
-       Collections.synchronizedMap(new HashMap<>());
+    private static final Map<Object, AbstractBrokerFactory> _pool = Collections.synchronizedMap(new HashMap<>());
 
     // configuration
     private final OpenJPAConfiguration _conf;
     private transient boolean _readOnly = false;
     private transient boolean _closed = false;
     private transient RuntimeException _closedException = null;
-    private Map<Object,Object> _userObjects = null;
+    private Map<Object, Object> _userObjects = null;
 
     // internal lock: spec forbids synchronization on this object
     private final ReentrantLock _lock = new ReentrantLock();
 
     // maps global transactions to associated brokers
-    private transient ConcurrentHashMap<Object,Collection<Broker>>
-        _transactional = new ConcurrentHashMap<>();
+    private transient ConcurrentHashMap<Object, Collection<Broker>> _transactional = new ConcurrentHashMap<>();
 
     // weak-ref tracking of open brokers
     private transient Set<Broker> _brokers;
@@ -116,15 +114,15 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     // key under which this instance can be stored in the broker pool
     // and later identified
     private Object _poolKey;
-    
+
     /**
      * Return an internal factory pool key for the given configuration.
      *
      * @since 1.1.0
      */
-    protected static Object toPoolKey(Map<String,Object> map) {
+    protected static Object toPoolKey(Map<String, Object> map) {
         Object key = Configurations.getProperty("Id", map);
-        return ( key != null) ? key : map;
+        return (key != null) ? key : map;
     }
 
     /**
@@ -133,7 +131,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * @since 1.1.0
      */
     protected static void pool(Object key, AbstractBrokerFactory factory) {
-        synchronized(_pool) {
+        synchronized (_pool) {
             _pool.put(key, factory);
             factory.setPoolKey(key);
             factory.makeReadOnly();
@@ -188,26 +186,32 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     }
 
     @Override
-    public Broker newBroker(String user, String pass, boolean managed, int connRetainMode, boolean findExisting,
-        String cf1Name, String cf2Name) {
+    public Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cf1Name,
+            String cf2Name) {
         try {
             assertOpen();
 
-            if(StringUtil.isNotEmpty(cf1Name)) {
+            if (StringUtil.isNotEmpty(cf1Name)) {
                 // If the cfName has been set on the broker try looking up now.
                 try {
                     _conf.getConnectionFactory();
-                }
-                catch(UserException ue) {
-                     // try setting the broker's CF into the configuration.
+                } catch (UserException ue) {
+                    // try setting the broker's CF into the configuration.
                     _conf.setConnectionFactoryName(cf1Name);
                 }
             }
             makeReadOnly();
 
             Broker broker = null;
-            if (findExisting)
+            if (findExisting) {
                 broker = findBroker(user, pass, managed);
+            }
             if (broker == null) {
                 broker = newBrokerImpl(user, pass);
                 broker.setConnectionFactoryName(cf1Name);
@@ -233,10 +237,11 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         // if we're using remote events, register the event manager so
         // that it can broadcast commit notifications from the broker
         RemoteCommitEventManager remote = _conf.getRemoteCommitEventManager();
-        if (remote.areRemoteEventsEnabled())
+        if (remote.areRemoteEventsEnabled()) {
             broker.addTransactionListener(remote);
+        }
 
-       loadPersistentTypes(broker.getClassLoader());
+        loadPersistentTypes(broker.getClassLoader());
         _brokers.add(broker);
         _conf.setReadOnly(Configuration.INIT_STATE_FROZEN);
     }
@@ -246,7 +251,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      */
     protected void addListeners(Broker broker) {
         if (_lifecycleListeners != null && !_lifecycleListeners.isEmpty()) {
-            for (Map.Entry<Object,Class<?>[]> entry : _lifecycleListeners.entrySet()) {
+            for (Map.Entry<Object, Class<?>[]> entry : _lifecycleListeners.entrySet()) {
                 broker.addLifecycleListener(entry.getKey(), entry.getValue());
             }
         }
@@ -270,8 +275,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             return;
         }
 
-        ClassLoader loader = _conf.getClassResolverInstance().
-            getClassLoader(getClass(), envLoader);
+        ClassLoader loader = _conf.getClassResolverInstance().getClassLoader(getClass(), envLoader);
         if (!_persistentTypesLoaded) {
             // the first load prepares the unenhanced types; callers racing
             // for it (the first brokers, the metamodel) must not prepare
@@ -280,8 +284,8 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             try {
                 if (!_persistentTypesLoaded) {
                     Collection<Class<?>> toRedefine = new ArrayList<>();
-                    Collection<Class<?>> clss = _conf.getMetaDataRepositoryInstance().
-                        loadPersistentTypes(false, loader, _conf.isInitializeEagerly());
+                    Collection<Class<?>> clss = _conf.getMetaDataRepositoryInstance()
+                            .loadPersistentTypes(false, loader, _conf.isInitializeEagerly());
                     if (clss.isEmpty()) {
                         _pcClassNames = Collections.emptyList();
                     } else {
@@ -331,8 +335,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     }
 
     private boolean needsSub(Class<?> cls) {
-        return !cls.isInterface()
-            && !PersistenceCapable.class.isAssignableFrom(cls);
+        return !cls.isInterface() && !PersistenceCapable.class.isAssignableFrom(cls);
     }
 
     @Override
@@ -340,8 +343,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         lock();
         try {
             assertOpen();
-            if (_lifecycleListeners == null)
+            if (_lifecycleListeners == null) {
                 _lifecycleListeners = new HashMap<>(7);
+            }
             _lifecycleListeners.put(listener, classes);
         } finally {
             unlock();
@@ -353,8 +357,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         lock();
         try {
             assertOpen();
-            if (_lifecycleListeners != null)
+            if (_lifecycleListeners != null) {
                 _lifecycleListeners.remove(listener);
+            }
         } finally {
             unlock();
         }
@@ -365,8 +370,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         lock();
         try {
             assertOpen();
-            if (_transactionListeners == null)
+            if (_transactionListeners == null) {
                 _transactionListeners = new LinkedList<>();
+            }
             _transactionListeners.add(listener);
         } finally {
             unlock();
@@ -378,8 +384,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         lock();
         try {
             assertOpen();
-            if (_transactionListeners != null)
+            if (_transactionListeners != null) {
                 _transactionListeners.remove(listener);
+            }
         } finally {
             unlock();
         }
@@ -403,30 +410,32 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
 
             // remove from factory pool
             synchronized (_pool) {
-                if (_pool.get(_poolKey) == this)
+                if (_pool.get(_poolKey) == this) {
                     _pool.remove(_poolKey);
+                }
             }
 
             // close all brokers
             for (Broker broker : _brokers) {
                 // Check for null because _brokers may contain weak references
-                if ((broker != null) && (!broker.isClosed()))
+                if ((broker != null) && (!broker.isClosed())) {
                     broker.close();
+                }
             }
             if (_conf.isBeanWrapperFactoryAvailable()) {
-            	_conf.getBeanWrapperFactory().dispose();
-            }            
+                _conf.getBeanWrapperFactory().dispose();
+            }
             if (_conf.metaDataRepositoryAvailable()) {
                 // remove metadata repository from listener list
-                PCRegistry.removeRegisterClassListener
-                    (_conf.getMetaDataRepositoryInstance());
+                PCRegistry.removeRegisterClassListener(_conf.getMetaDataRepositoryInstance());
             }
 
             _conf.close();
             _closed = true;
             Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 _closedException = new IllegalStateException();
+            }
         } finally {
             unlock();
         }
@@ -438,9 +447,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * <code>OpenJPA JDBC Edition: Oracle Database</code>
      */
     @Override
-    public Map<String,Object> getProperties() {
+    public Map<String, Object> getProperties() {
         // required props are VendorName and VersionNumber
-        Map<String,Object> props = _conf.toProperties(true);
+        Map<String, Object> props = _conf.toProperties(true);
         // Remove null values — callers (including TCK's displayMap) may
         // not expect them and the JPA spec does not require null entries.
         props.values().removeIf(Objects::isNull);
@@ -471,11 +480,13 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         lock();
         try {
             assertOpen();
-            if (val == null)
+            if (val == null) {
                 return (_userObjects == null) ? null : _userObjects.remove(key);
+            }
 
-            if (_userObjects == null)
+            if (_userObjects == null) {
                 _userObjects = new HashMap<>();
+            }
             return _userObjects.put(key, val);
         } finally {
             unlock();
@@ -491,36 +502,36 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     public void unlock() {
         _lock.unlock();
     }
-    
+
     @Override
     public void createPersistenceStructure(boolean createSchemas) {
-    	throw new UnsupportedOperationException("This BrokerFactory does not implement schema creation.");
+        throw new UnsupportedOperationException("This BrokerFactory does not implement schema creation.");
     }
-    
+
     @Override
     public void dropPersistenceStructure(boolean dropSchemas) {
-    	throw new UnsupportedOperationException("This BrokerFactory does not implement schema dropping.");
+        throw new UnsupportedOperationException("This BrokerFactory does not implement schema dropping.");
     }
-    
+
     @Override
     public void validatePersistenceStructure() throws Exception {
-    	throw new UnsupportedOperationException("This BrokerFactory does not implement schema validation.");
+        throw new UnsupportedOperationException("This BrokerFactory does not implement schema validation.");
     }
-    
+
     @Override
     public void truncateData() {
-    	throw new UnsupportedOperationException("This BrokerFactory does not implement data truncation.");
+        throw new UnsupportedOperationException("This BrokerFactory does not implement data truncation.");
     }
 
     /**
      * Replaces the factory with this JVMs pooled version if it exists. Also
      * freezes the factory.
      */
-    protected Object readResolve()
-        throws ObjectStreamException {
+    protected Object readResolve() throws ObjectStreamException {
         AbstractBrokerFactory factory = getPooledFactoryForKey(_poolKey);
-        if (factory != null)
+        if (factory != null) {
             return factory;
+        }
 
         // reset these transient fields to empty values
         _transactional = new ConcurrentHashMap<>();
@@ -538,13 +549,14 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
 
     private Set<Broker> newBrokerSet() {
         BrokerValue bv;
-        if (_conf instanceof OpenJPAConfigurationImpl)
+        if (_conf instanceof OpenJPAConfigurationImpl) {
             bv = ((OpenJPAConfigurationImpl) _conf).brokerPlugin;
-        else
+        } else {
             bv = (BrokerValue) _conf.getValue(BrokerValue.KEY);
+        }
 
         if (FinalizingBrokerImpl.class.isAssignableFrom(bv.getTemplateBrokerType(_conf))) {
-            return MapBackedSet.mapBackedSet(new ConcurrentHashMap(), new Object() { });
+            return MapBackedSet.mapBackedSet(new ConcurrentHashMap(), new Object() {});
         } else {
             return new ConcurrentReferenceHashSet<>(ReferenceStrength.WEAK);
         }
@@ -570,8 +582,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * is created.
      */
     protected Broker findBroker(String user, String pass, boolean managed) {
-        if (managed)
+        if (managed) {
             return findTransactionalBroker(user, pass);
+        }
         return null;
     }
 
@@ -582,9 +595,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      */
     protected BrokerImpl newBrokerImpl(String user, String pass) {
         BrokerImpl broker = _conf.newBrokerInstance(user, pass);
-        if (broker == null)
-            throw new UserException(_loc.get("no-broker-class",
-                _conf.getBrokerImpl()));
+        if (broker == null) {
+            throw new UserException(_loc.get("no-broker-class", _conf.getBrokerImpl()));
+        }
 
         return broker;
     }
@@ -596,8 +609,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * and will be re-called each time the factory is deserialized into a JVM
      * that has no configuration for this data store.
      */
-    protected void setup() {
-    }
+    protected void setup() {}
 
     /////////////
     // Utilities
@@ -612,14 +624,14 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         ManagedRuntime mr = _conf.getManagedRuntimeInstance();
         Object txKey;
         try {
-            trans = mr.getTransactionManager().
-                getTransaction();
+            trans = mr.getTransactionManager().getTransaction();
             txKey = mr.getTransactionKey();
 
             if (trans == null
-                || trans.getStatus() == Status.STATUS_NO_TRANSACTION
-                || trans.getStatus() == Status.STATUS_UNKNOWN)
+                    || trans.getStatus() == Status.STATUS_NO_TRANSACTION
+                    || trans.getStatus() == Status.STATUS_UNKNOWN) {
                 return null;
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
@@ -632,8 +644,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             // can never be active on multiple concurrent threads.
             for (Broker broker : brokers) {
                 if (Objects.equals(broker.getConnectionUserName(), user)
-                 && Objects.equals(broker.getConnectionPassword(), pass))
+                        && Objects.equals(broker.getConnectionPassword(), pass)) {
                     return broker;
+                }
             }
         }
         return null;
@@ -660,14 +673,16 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * Freezes the configuration of this factory.
      */
     public void makeReadOnly() {
-        if (_readOnly)
+        if (_readOnly) {
             return;
+        }
 
         lock();
         try {
             // check again
-            if (_readOnly)
+            if (_readOnly) {
                 return;
+            }
             _readOnly = true;
 
             Log log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
@@ -675,17 +690,22 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
                 log.info(getFactoryInitializationBanner());
             }
             if (log.isTraceEnabled()) {
-                Map<String,Object> props = _conf.toProperties(true);
+                Map<String, Object> props = _conf.toProperties(true);
                 String lineSep = J2DoPrivHelper.getLineSeparator();
                 StringBuilder buf = new StringBuilder();
-                Map.Entry<?,?> entry;
-                for (Iterator<Map.Entry<String,Object>> itr = props.entrySet().iterator(); itr.hasNext();) {
+                Map.Entry<?, ?> entry;
+                for (Iterator<Map.Entry<String, Object>> itr = props.entrySet().iterator(); itr.hasNext(); ) {
                     entry = itr.next();
                     Object value = entry.getValue();
-                    buf.append(entry.getKey()).append(": ")
-                       .append(value != null && value.getClass().isArray() ? Arrays.toString((Object[])value) : value);
-                    if (itr.hasNext())
+                    buf.append(entry.getKey())
+                            .append(": ")
+                            .append(
+                                    value != null && value.getClass().isArray()
+                                            ? Arrays.toString((Object[]) value)
+                                            : value);
+                    if (itr.hasNext()) {
                         buf.append(lineSep);
+                    }
                 }
                 log.trace(_loc.get("factory-properties", buf.toString()));
             }
@@ -709,9 +729,8 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             }
             // fire an event for all the broker factory listeners
             // registered on the configuration.
-            _conf.getBrokerFactoryEventManager().fireEvent(
-                new BrokerFactoryEvent(this,
-                    BrokerFactoryEvent.BROKER_FACTORY_CREATED));
+            _conf.getBrokerFactoryEventManager()
+                    .fireEvent(new BrokerFactoryEvent(this, BrokerFactoryEvent.BROKER_FACTORY_CREATED));
         } catch (RuntimeException e) {
             // if the db connection is not available we need to reset the state
             _readOnly = false;
@@ -736,12 +755,11 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     @Override
     public void assertOpen() {
         if (_closed) {
-            if (_closedException == null)  // TRACE not enabled
-                throw new InvalidStateException(_loc
-                        .get("closed-factory-notrace"));
-            else
-                throw new InvalidStateException(_loc.get("closed-factory"))
-                        .setCause(_closedException);
+            if (_closedException == null) { // TRACE not enabled
+                throw new InvalidStateException(_loc.get("closed-factory-notrace"));
+            } else {
+                throw new InvalidStateException(_loc.get("closed-factory")).setCause(_closedException);
+            }
         }
     }
 
@@ -756,8 +774,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      */
     private void assertNoActiveTransaction() {
         Collection<Throwable> excs;
-        if (_transactional.isEmpty())
+        if (_transactional.isEmpty()) {
             return;
+        }
 
         excs = new ArrayList<>(_transactional.size());
         for (Collection<Broker> brokers : _transactional.values()) {
@@ -766,9 +785,10 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             }
         }
 
-        if (!excs.isEmpty())
-            throw new InvalidStateException(_loc.get("nested-exceps")).
-                setNestedThrowables(excs.toArray(new Throwable[excs.size()]));
+        if (!excs.isEmpty()) {
+            throw new InvalidStateException(_loc.get("nested-exceps"))
+                    .setNestedThrowables(excs.toArray(new Throwable[excs.size()]));
+        }
     }
 
     /**
@@ -787,15 +807,17 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             }
             trans = tm.getTransaction();
             if (trans != null
-                && (trans.getStatus() == Status.STATUS_NO_TRANSACTION
-                || trans.getStatus() == Status.STATUS_UNKNOWN))
+                    && (trans.getStatus() == Status.STATUS_NO_TRANSACTION
+                            || trans.getStatus() == Status.STATUS_UNKNOWN)) {
                 trans = null;
+            }
 
             if (trans == null && begin) {
                 tm.begin();
                 trans = tm.getTransaction();
-            } else if (trans == null)
+            } else if (trans == null) {
                 return false;
+            }
 
             // synch broker and trans
             trans.registerSynchronization(broker);
@@ -828,7 +850,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
     public Collection<Broker> getOpenBrokers() {
         return Collections.unmodifiableCollection(_brokers);
     }
-    
+
     /**
      * Release <code>broker</code> from any internal data structures. This
      * is invoked by <code>broker</code> after the broker is fully closed.
@@ -863,8 +885,7 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      * Simple synchronization listener to remove completed transactions
      * from our cache.
      */
-    private class RemoveTransactionSync
-        implements Synchronization {
+    private class RemoveTransactionSync implements Synchronization {
 
         private final Object _trans;
 
@@ -873,23 +894,23 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         }
 
         @Override
-        public void beforeCompletion() {
-        }
+        public void beforeCompletion() {}
 
         @Override
         public void afterCompletion(int status) {
-            _transactional.remove (_trans);
-		}
-	}
+            _transactional.remove(_trans);
+        }
+    }
 
     /**
      * Method insures that deserialized EMF has this reference re-instantiated
      */
     private Collection<ClassLoader> getPcClassLoaders() {
-       if (_pcClassLoaders == null)
-         _pcClassLoaders = new ConcurrentReferenceHashSet<>(ReferenceStrength.WEAK);
+        if (_pcClassLoaders == null) {
+            _pcClassLoaders = new ConcurrentReferenceHashSet<>(ReferenceStrength.WEAK);
+        }
 
-       return _pcClassLoaders;
+        return _pcClassLoaders;
     }
 
     /**
@@ -924,13 +945,18 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
      */
     @Override
     public void postCreationCallback() {
-    	Auditor auditor = _conf.getAuditorInstance();
-    	if (auditor != null) {
-    		addTransactionListener(new AuditManager(auditor));
-    	}
+        Auditor auditor = _conf.getAuditorInstance();
+        if (auditor != null) {
+            addTransactionListener(new AuditManager(auditor));
+        }
         if (_conf.isInitializeEagerly()) {
-            newBroker(_conf.getConnectionUserName(), _conf.getConnectionPassword(),
-                _conf.isConnectionFactoryModeManaged(), _conf.getConnectionRetainModeConstant(), false).close();
+            newBroker(
+                            _conf.getConnectionUserName(),
+                            _conf.getConnectionPassword(),
+                            _conf.isConnectionFactoryModeManaged(),
+                            _conf.getConnectionRetainModeConstant(),
+                            false)
+                    .close();
         }
 
         // Don't get a MetaDataRepository yet if not preloading because it is possible that someone has extended the MDR
@@ -957,4 +983,3 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
         }
     }
 }
-

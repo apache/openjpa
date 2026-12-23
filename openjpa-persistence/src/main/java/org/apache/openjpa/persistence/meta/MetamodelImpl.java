@@ -109,7 +109,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
                 continue;
             }
 
-        	ClassMetaData meta = repos.getMetaData(cls, null, false);
+            ClassMetaData meta = repos.getMetaData(cls, null, false);
             if (meta == null) {
                 // OPENJPA-2940 / OPENJPA-2992: a class listed in a <class>
                 // element that resolves to no metadata is skipped rather
@@ -130,18 +130,19 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
             }
             PersistenceType type = getPersistenceType(meta);
             switch (type) {
-            case ENTITY:
-                find(cls, _entities, ENTITY, false);
-                if (meta.isEmbeddable())
+                case ENTITY:
+                    find(cls, _entities, ENTITY, false);
+                    if (meta.isEmbeddable()) {
+                        find(cls, _embeddables, EMBEDDABLE, false);
+                    }
+                    break;
+                case EMBEDDABLE:
                     find(cls, _embeddables, EMBEDDABLE, false);
-                break;
-            case EMBEDDABLE:
-                find(cls, _embeddables, EMBEDDABLE, false);
-                break;
-            case MAPPED_SUPERCLASS:
-                find(cls, _mappedsupers, MAPPED_SUPERCLASS, false);
-                break;
-            default:
+                    break;
+                case MAPPED_SUPERCLASS:
+                    find(cls, _mappedsupers, MAPPED_SUPERCLASS, false);
+                    break;
+                default:
             }
         }
     }
@@ -171,7 +172,8 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     }
 
     private void readObject(ObjectInputStream in) throws InvalidObjectException {
-        throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+        throw new InvalidObjectException(
+                _loc.get("serial-proxy-required", getClass().getName()).getMessage());
     }
 
     /**
@@ -179,12 +181,12 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * the same name, preferring the metamodel it was written from, then the one that manages most
      * of its classes.
      */
-    private record SerializedMetamodel(String unitName, String id, Set<String> managedClasses)
-        implements Serializable {
+    private record SerializedMetamodel(String unitName, String id, Set<String> managedClasses) implements Serializable {
         private Object readResolve() throws ObjectStreamException {
             MetamodelImpl model = EntityManagerFactoryImpl.findMetamodel(unitName, id, managedClasses);
             if (model == null) {
-                throw new InvalidObjectException(_loc.get("serial-no-unit", unitName).getMessage());
+                throw new InvalidObjectException(
+                        _loc.get("serial-no-unit", unitName).getMessage());
             }
             return model;
         }
@@ -199,25 +201,25 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      */
     @Override
     public <X> EmbeddableType<X> embeddable(Class<X> clazz) {
-        EmbeddableType<X> result =
-            (EmbeddableType<X>)find(clazz, _embeddables, EMBEDDABLE, false);
+        EmbeddableType<X> result = (EmbeddableType<X>) find(clazz, _embeddables, EMBEDDABLE, false);
         if (result == null) {
-            throw new IllegalArgumentException(
-                _loc.get("type-not-embeddable",
-                    clazz == null ? "null" : clazz.getName()).getMessage());
+            throw new IllegalArgumentException(_loc.get("type-not-embeddable", clazz == null ? "null" : clazz.getName())
+                    .getMessage());
         }
         return result;
     }
 
-	@Override
-	public EntityType<?> entity(String entityName) {
-		return getEntityValuesOnly()
-				.parallelStream()
-				.filter(et -> et.getName().contentEquals(entityName))
-				.findFirst()
-				.orElseThrow(() -> new IllegalArgumentException(_loc.get("invalid_entity_argument",
-	                    "load", entityName == null ? "null" : Exceptions.toString(entityName)).getMessage()));
-	}
+    @Override
+    public EntityType<?> entity(String entityName) {
+        return getEntityValuesOnly().parallelStream()
+                .filter(et -> et.getName().contentEquals(entityName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(_loc.get(
+                                "invalid_entity_argument",
+                                "load",
+                                entityName == null ? "null" : Exceptions.toString(entityName))
+                        .getMessage()));
+    }
 
     /**
      *  Return the metamodel entity type representing the entity.
@@ -227,12 +229,10 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      */
     @Override
     public <X> EntityType<X> entity(Class<X> clazz) {
-        EntityType<X> result =
-            (EntityType<X>) find(clazz, _entities, ENTITY, false);
+        EntityType<X> result = (EntityType<X>) find(clazz, _entities, ENTITY, false);
         if (result == null) {
-            throw new IllegalArgumentException(
-                _loc.get("type-not-entity",
-                    clazz == null ? "null" : clazz.getName()).getMessage());
+            throw new IllegalArgumentException(_loc.get("type-not-entity", clazz == null ? "null" : clazz.getName())
+                    .getMessage());
         }
         return result;
     }
@@ -297,14 +297,16 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      */
     @Override
     public <X> ManagedType<X> managedType(Class<X> clazz) {
-        if (_embeddables.containsKey(clazz))
+        if (_embeddables.containsKey(clazz)) {
             return (EmbeddableType<X>) _embeddables.get(clazz);
-        if (_entities.containsKey(clazz))
+        }
+        if (_entities.containsKey(clazz)) {
             return (EntityType<X>) _entities.get(clazz);
-        if (_mappedsupers.containsKey(clazz))
+        }
+        if (_mappedsupers.containsKey(clazz)) {
             return (MappedSuperclassType<X>) _mappedsupers.get(clazz);
-        throw new IllegalArgumentException(_loc.get("type-not-managed", clazz)
-            .getMessage());
+        }
+        throw new IllegalArgumentException(_loc.get("type-not-managed", clazz).getMessage());
     }
 
     /**
@@ -320,10 +322,12 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
         try {
             return managedType(cls);
         } catch (IllegalArgumentException ex) {
-            if (_basics.containsKey(cls))
-                return (Type<X>)_basics.get(cls);
-            if (_pseudos.containsKey(cls))
-                return (Type<X>)_pseudos.get(cls);
+            if (_basics.containsKey(cls)) {
+                return (Type<X>) _basics.get(cls);
+            }
+            if (_pseudos.containsKey(cls)) {
+                return (Type<X>) _pseudos.get(cls);
+            }
             if (java.util.Map.class.isAssignableFrom(cls)) {
                 Types.PseudoEntity<X> pseudo = new Types.PseudoEntity(cls, this);
                 _pseudos.put(cls, pseudo);
@@ -337,12 +341,15 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     }
 
     public static PersistenceType getPersistenceType(ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return BASIC;
-        if (meta.isAbstract())
+        }
+        if (meta.isAbstract()) {
             return MAPPED_SUPERCLASS;
-        if (meta.isEmbeddable())
+        }
+        if (meta.isEmbeddable()) {
             return EMBEDDABLE;
+        }
         return ENTITY;
     }
 
@@ -350,8 +357,8 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * Looks up the given container for the managed type representing the given Java class.
      * The managed type may become instantiated as a side-effect.
      */
-    private <V extends ManagedType<?>> V find(Class<?> cls, Map<Class<?>,V> container,
-            PersistenceType expected, boolean implFind) {
+    private <V extends ManagedType<?>> V find(
+            Class<?> cls, Map<Class<?>, V> container, PersistenceType expected, boolean implFind) {
         if (container.containsKey(cls)) {
             if (implFind || expected != ENTITY || !_embeddables.containsKey(cls)) {
                 return container.get(cls);
@@ -372,53 +379,58 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * @param container
      * @param expected
      */
-    private <X,V extends ManagedType<?>> void instantiate(Class<X> cls, ClassMetaData meta,
-            Map<Class<?>,V> container, PersistenceType expected) {
+    private <X, V extends ManagedType<?>> void instantiate(
+            Class<X> cls, ClassMetaData meta, Map<Class<?>, V> container, PersistenceType expected) {
         PersistenceType actual = getPersistenceType(meta);
         if (actual != expected) {
-            if (!meta.isEmbeddable() || actual != PersistenceType.ENTITY ||
-                expected != PersistenceType.EMBEDDABLE)
-                throw new IllegalArgumentException( _loc.get("type-wrong-category",
-                    cls, actual, expected).getMessage());
+            if (!meta.isEmbeddable() || actual != PersistenceType.ENTITY || expected != PersistenceType.EMBEDDABLE) {
+                throw new IllegalArgumentException(
+                        _loc.get("type-wrong-category", cls, actual, expected).getMessage());
+            }
         }
         switch (actual) {
-        case EMBEDDABLE:
-            Types.Embeddable<X> embedded = new Types.Embeddable<>(meta, this);
-            _embeddables.put(cls, embedded);
-            populate(embedded);
+            case EMBEDDABLE:
+                Types.Embeddable<X> embedded = new Types.Embeddable<>(meta, this);
+                _embeddables.put(cls, embedded);
+                populate(embedded);
             // no break : embeddables are stored as both entity and embeddable containers
-        case ENTITY:
-        	Types.Entity<X> entity = new Types.Entity<>(meta, this);
-            _entities.put(cls, entity);
-            _entitiesOnlySet = null;
-            populate(entity);
-            break;
-        case MAPPED_SUPERCLASS:
-            Types.MappedSuper<X> mapped = new Types.MappedSuper<>(meta, this);
-            _mappedsupers.put(cls, mapped);
-            populate(mapped);
-            break;
-        default:
-            throw new InternalException(cls.getName());
+            case ENTITY:
+                Types.Entity<X> entity = new Types.Entity<>(meta, this);
+                _entities.put(cls, entity);
+                _entitiesOnlySet = null;
+                populate(entity);
+                break;
+            case MAPPED_SUPERCLASS:
+                Types.MappedSuper<X> mapped = new Types.MappedSuper<>(meta, this);
+                _mappedsupers.put(cls, mapped);
+                populate(mapped);
+                break;
+            default:
+                throw new InternalException(cls.getName());
         }
     }
 
     public <T> Set<T> unmodifiableSet(Collection<T> coll) {
         HashSet<T> result = new HashSet<>();
-        for (T t : coll)
+        for (T t : coll) {
             result.add(t);
+        }
         return result;
     }
 
     static CollectionType categorizeCollection(Class<?> cls) {
-        if (Set.class.isAssignableFrom(cls))
+        if (Set.class.isAssignableFrom(cls)) {
             return CollectionType.SET;
-        if (List.class.isAssignableFrom(cls))
+        }
+        if (List.class.isAssignableFrom(cls)) {
             return CollectionType.LIST;
-        if (Collection.class.isAssignableFrom(cls))
+        }
+        if (Collection.class.isAssignableFrom(cls)) {
             return CollectionType.COLLECTION;
-        if (Map.class.isAssignableFrom(cls))
+        }
+        if (Map.class.isAssignableFrom(cls)) {
             return CollectionType.MAP;
+        }
 
         throw new InternalException(cls.getName() + " not a collection");
     }
@@ -429,16 +441,19 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     public <X> void populate(AbstractManagedType<X> type) {
         Class<X> cls = type.getJavaType();
         Class<?> mcls = repos.getMetaModel(cls, true);
-        if (mcls == null)
+        if (mcls == null) {
             return;
+        }
         StaticMetamodel anno = mcls.getAnnotation(StaticMetamodel.class);
-        if (anno == null)
-            throw new IllegalArgumentException(_loc.get("meta-class-no-anno",
-                    mcls.getName(), cls.getName(), StaticMetamodel.class.getName()).getMessage());
+        if (anno == null) {
+            throw new IllegalArgumentException(
+                    _loc.get("meta-class-no-anno", mcls.getName(), cls.getName(), StaticMetamodel.class.getName())
+                            .getMessage());
+        }
 
         if (cls != anno.value()) {
-            throw new IllegalStateException(_loc.get("meta-class-mismatch",
-                    mcls.getName(), cls.getName(), anno.value()).getMessage());
+            throw new IllegalStateException(_loc.get("meta-class-mismatch", mcls.getName(), cls.getName(), anno.value())
+                    .getMessage());
         }
 
         for (Field mf : mcls.getDeclaredFields()) {
@@ -452,7 +467,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
                 continue;
             }
             if (TypedQueryReference.class.isAssignableFrom(mf.getType())
-                || EntityGraph.class.isAssignableFrom(mf.getType())) {
+                    || EntityGraph.class.isAssignableFrom(mf.getType())) {
                 // set by populateNamedReferences
                 _namedReferenceFields.put(mf, cls);
                 continue;
@@ -460,8 +475,8 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
             if (!Attribute.class.isAssignableFrom(mf.getType())) {
                 Log log = repos.getLog();
                 if (log.isTraceEnabled()) {
-                    log.trace(_loc.get("meta-field-not-param", mcls, mf.getName(),
-                        toTypeName(mf.getGenericType())).getMessage());
+                    log.trace(_loc.get("meta-field-not-param", mcls, mf.getName(), toTypeName(mf.getGenericType()))
+                            .getMessage());
                 }
                 continue;
             }
@@ -477,11 +492,15 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
                 // populate the static field with persistent type information
                 mf.set(null, f);
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("meta-field-mismatch",
-                        new Object[] { mf.getName(), mcls.getName(),
-                            mfType == null ? toTypeName(mf.getGenericType()) : toTypeName(mfType),
-                            f == null ? "none" : f.getJavaType().getName() })
-                        .getMessage(), e);
+                throw new RuntimeException(
+                        _loc.get("meta-field-mismatch", new Object[] {
+                                    mf.getName(),
+                                    mcls.getName(),
+                                    mfType == null ? toTypeName(mf.getGenericType()) : toTypeName(mfType),
+                                    f == null ? "none" : f.getJavaType().getName()
+                                })
+                                .getMessage(),
+                        e);
             }
         }
     }
@@ -498,7 +517,8 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * @param queries the named queries with the classes that declare them
      * @param graphs the named entity graphs with their entity types
      */
-    public void populateNamedReferences(Supplier<? extends Collection<NamedReference>> queries,
+    public void populateNamedReferences(
+            Supplier<? extends Collection<NamedReference>> queries,
             Supplier<? extends Collection<NamedReference>> graphs) {
         Map<String, List<NamedReference>> queryFields = null;
         Map<String, List<NamedReference>> graphFields = null;
@@ -528,8 +548,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
         }
     }
 
-    private static Map<String, List<NamedReference>> byFieldName(Collection<NamedReference> refs,
-            boolean query) {
+    private static Map<String, List<NamedReference>> byFieldName(Collection<NamedReference> refs, boolean query) {
         Map<String, List<NamedReference>> result = new HashMap<>();
         for (NamedReference ref : refs) {
             String fieldName = query ? toQueryReferenceFieldName(ref.name()) : toEntityGraphFieldName(ref.name());
@@ -543,8 +562,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * type among those whose names give the name of the field. Returns null and logs a warning
      * if the choice is ambiguous.
      */
-    private NamedReference selectNamedReference(Field mf, Class<?> managedType,
-            List<NamedReference> candidates) {
+    private NamedReference selectNamedReference(Field mf, Class<?> managedType, List<NamedReference> candidates) {
         if (candidates == null || candidates.isEmpty()) {
             return null;
         }
@@ -568,8 +586,12 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
             }
             Log log = repos.getLog();
             if (log.isWarnEnabled()) {
-                log.warn(_loc.get("meta-field-ambiguous-name", mf.getDeclaringClass().getName(), mf.getName(),
-                    names).getMessage());
+                log.warn(_loc.get(
+                                "meta-field-ambiguous-name",
+                                mf.getDeclaringClass().getName(),
+                                mf.getName(),
+                                names)
+                        .getMessage());
             }
         }
         return declared;
@@ -583,8 +605,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * null if not known
      * @param value the TypedQueryReference or EntityGraph
      */
-    public record NamedReference(String name, Class<?> declaringType, Object value) {
-    }
+    public record NamedReference(String name, Class<?> declaringType, Object value) {}
 
     /**
      * Gets the name of the JPA 3.2 metamodel field that holds the TypedQueryReference of the
@@ -637,9 +658,13 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     }
 
     private String managedTypeFieldMismatch(Field mf, AbstractManagedType<?> type) {
-        return _loc.get("meta-class-field-mismatch", new Object[] { mf.getName(),
-            mf.getDeclaringClass().getName(), toTypeName(mf.getGenericType()), type.getPersistenceType() })
-            .getMessage();
+        return _loc.get("meta-class-field-mismatch", new Object[] {
+                    mf.getName(),
+                    mf.getDeclaringClass().getName(),
+                    toTypeName(mf.getGenericType()),
+                    type.getPersistenceType()
+                })
+                .getMessage();
     }
 
     /**
@@ -653,15 +678,17 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     ParameterizedType getParameterizedType(Field mf) {
         java.lang.reflect.Type t = mf.getGenericType();
         if (!(t instanceof ParameterizedType)) {
-        	repos.getLog().warn(_loc.get("meta-field-not-param",
-            mf.getDeclaringClass(), mf.getName(), toTypeName(t)).getMessage());
-        	return null;
+            repos.getLog()
+                    .warn(_loc.get("meta-field-not-param", mf.getDeclaringClass(), mf.getName(), toTypeName(t))
+                            .getMessage());
+            return null;
         }
-        ParameterizedType mfType = (ParameterizedType)t;
+        ParameterizedType mfType = (ParameterizedType) t;
         java.lang.reflect.Type[] args = mfType.getActualTypeArguments();
         if (args.length < 2) {
-            throw new IllegalStateException(_loc.get("meta-field-less-param",
-            mf.getDeclaringClass(), mf.getName(), toTypeName(t)).getMessage());
+            throw new IllegalStateException(
+                    _loc.get("meta-field-less-param", mf.getDeclaringClass(), mf.getName(), toTypeName(t))
+                            .getMessage());
         }
 
         return mfType;
@@ -672,8 +699,7 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      */
     String toTypeName(java.lang.reflect.Type type) {
         if (type instanceof GenericArrayType) {
-            return toTypeName(((GenericArrayType)type).
-                getGenericComponentType())+"[]";
+            return toTypeName(((GenericArrayType) type).getGenericComponentType()) + "[]";
         }
         if (type instanceof Class<?> cls) {
             return cls.getName();
@@ -681,13 +707,15 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
         if (!(type instanceof ParameterizedType)) {
             return type.getTypeName();
         }
-        ParameterizedType pType = (ParameterizedType)type;
+        ParameterizedType pType = (ParameterizedType) type;
         java.lang.reflect.Type[] args = pType.getActualTypeArguments();
         StringBuilder tmp = new StringBuilder(pType.getRawType().toString());
         for (int i = 0; i < args.length; i++) {
             tmp.append((i == 0) ? '<' : ',');
             tmp.append(toTypeName(args[i]));
-            if (i == args.length-1) tmp.append('>');
+            if (i == args.length - 1) {
+                tmp.append('>');
+            }
         }
         return tmp.toString();
     }
@@ -700,21 +728,20 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
      * @param mField
      * @param member
      */
-    void validate(Field metaField, FieldMetaData fmd) {
+    void validate(Field metaField, FieldMetaData fmd) {}
 
-    }
-
-    <X,Y> void validate(Field mField, Member<X, Y> member) {
+    <X, Y> void validate(Field mField, Member<X, Y> member) {
         if (!ParameterizedType.class.isInstance(mField.getGenericType())) {
-            throw new IllegalArgumentException(_loc.get("meta-bad-field",
-                mField).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("meta-bad-field", mField).getMessage());
         }
-        ParameterizedType mfType = (ParameterizedType)mField.getGenericType();
+        ParameterizedType mfType = (ParameterizedType) mField.getGenericType();
         java.lang.reflect.Type[] args = mfType.getActualTypeArguments();
         java.lang.reflect.Type owner = args[0];
-        if (member.getDeclaringType().getJavaType() != owner)
-            throw new IllegalArgumentException(_loc.get("meta-bad-field-owner",
-                    mField, owner).getMessage());
+        if (member.getDeclaringType().getJavaType() != owner) {
+            throw new IllegalArgumentException(
+                    _loc.get("meta-bad-field-owner", mField, owner).getMessage());
+        }
     }
 
     @Override
@@ -741,5 +768,4 @@ public class MetamodelImpl implements Metamodel, Resolver, Serializable {
     public QueryContext getQueryContext() {
         throw new UnsupportedOperationException();
     }
-
 }

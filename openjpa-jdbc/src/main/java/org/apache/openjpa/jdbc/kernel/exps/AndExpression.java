@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class AndExpression
-    implements Exp {
+class AndExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp1;
     private final Exp _exp2;
@@ -53,28 +51,30 @@ class AndExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         boolean paren1 = _exp1 instanceof OrExpression;
         boolean paren2 = _exp2 instanceof OrExpression;
-        if (paren1)
+        if (paren1) {
             buf.append("(");
+        }
         _exp1.appendTo(sel, ctx, bstate.state1, buf);
-        if (paren1)
+        if (paren1) {
             buf.append(")");
+        }
         buf.append(" AND ");
-        if (paren2)
+        if (paren2) {
             buf.append("(");
+        }
         _exp2.appendTo(sel, ctx, bstate.state2, buf);
-        if (paren2)
+        if (paren2) {
             buf.append(")");
+        }
         sel.append(buf, state.joins);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _exp1.selectColumns(sel, ctx, bstate.state1, pks);
         _exp2.selectColumns(sel, ctx, bstate.state2, pks);

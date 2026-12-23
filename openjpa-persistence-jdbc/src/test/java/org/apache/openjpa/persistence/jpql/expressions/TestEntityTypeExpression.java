@@ -51,13 +51,14 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        Address[] add = new Address[]{
+        Address[] add = new Address[] {
             new Address("43 Sansome", "SF", "United-Kingdom", "94104"),
             new Address("24 Mink", "ANTIOCH", "USA", "94513"),
             new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
             new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
             new Address("23 Bellflower", "Ogui", null, "02000"),
-            new Address("22 Montgomery", "SF", null, "50054") };
+            new Address("22 Montgomery", "SF", null, "50054")
+        };
 
         CompUser user1 = createUser("Seetha", "MAC", add[0], 36, true);
         CompUser user2 = createUser("Shannon", "PC", add[1], 36, false);
@@ -89,11 +90,11 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         String query = "select a from Address a where type(a) = ?1";
         List rs = null;
         try {
-            rs =  em.createQuery(query).setParameter(1, Address.class).getResultList();
+            rs = em.createQuery(query).setParameter(1, Address.class).getResultList();
             fail("Should have thrown an exception here.");
-        } catch(Exception e) {
+        } catch (Exception e) {
             // as expected
-            //System.out.println(e.getMessage());
+            // System.out.println(e.getMessage());
         }
     }
 
@@ -117,27 +118,26 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         params2.add(19);
         String param3 = "PC";
 
-        query = "SELECT e FROM CompUser e where TYPE(e) in ?1 and e.age in ?2" +
-                " and e.computerName = ?3 ORDER By e.name";
-        rs = em.createQuery(query).
-            setParameter(1, params).
-            setParameter(2, params2).
-            setParameter(3, param3).getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) in ?1 and e.age in ?2"
+                + " and e.computerName = ?3 ORDER By e.name";
+        rs = em.createQuery(query)
+                .setParameter(1, params)
+                .setParameter(2, params2)
+                .setParameter(3, param3)
+                .getResultList();
         user = rs.get(0);
         assertEquals("Shannon", user.getName());
 
-        query = "SELECT e FROM CompUser e where TYPE(e) in ?1 and e.age in ?2" +
-                " ORDER By e.name";
-        rs = em.createQuery(query).
-            setParameter(1, params).
-            setParameter(2, params2).getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) in ?1 and e.age in ?2" + " ORDER By e.name";
+        rs = em.createQuery(query)
+                .setParameter(1, params)
+                .setParameter(2, params2)
+                .getResultList();
         user = rs.get(0);
         assertEquals("Famzy", user.getName());
 
-        query = "SELECT e FROM CompUser e where TYPE(e) in :value " +
-                "ORDER BY e.age";
-        rs = em.createQuery(query).
-            setParameter("value", params).getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) in :value " + "ORDER BY e.age";
+        rs = em.createQuery(query).setParameter("value", params).getResultList();
         user = rs.get(0);
         assertEquals("Jacob", user.getName());
 
@@ -147,27 +147,22 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         assertEquals(MaleUser.class, type);
 
         query = "SELECT TYPE(e) FROM CompUser e where TYPE(e) = ?1";
-        rs = em.createQuery(query).
-            setParameter(1, FemaleUser.class).getResultList();
+        rs = em.createQuery(query).setParameter(1, FemaleUser.class).getResultList();
         type = rs.get(0);
         assertEquals(FemaleUser.class, type);
 
         query = "SELECT TYPE(e) FROM MaleUser e where TYPE(e) = ?1";
-        rs = em.createQuery(query).
-            setParameter(1, MaleUser.class).getResultList();
+        rs = em.createQuery(query).setParameter(1, MaleUser.class).getResultList();
         type = rs.get(0);
         assertEquals(MaleUser.class, type);
 
-        query = "SELECT e, FemaleUser, a FROM Address a, FemaleUser e " +
-            " where e.address IS NOT NULL";
+        query = "SELECT e, FemaleUser, a FROM Address a, FemaleUser e " + " where e.address IS NOT NULL";
         List<Object> rs2 = em.createQuery(query).getResultList();
         type = ((Object[]) rs2.get(0))[1];
         assertEquals(FemaleUser.class, type);
 
-        query = "SELECT e FROM CompUser e where TYPE(e) = :type " +
-            " ORDER BY e.name";
-        rs =  em.createQuery(query).
-            setParameter("type", FemaleUser.class).getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) = :type " + " ORDER BY e.name";
+        rs = em.createQuery(query).setParameter("type", FemaleUser.class).getResultList();
         assertEquals(3, rs.size());
         user = rs.get(0);
         assertEquals("Famzy", user.getName());
@@ -177,30 +172,25 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         assertEquals("Shannon", user.getName());
 
         query = "SELECT e FROM CompUser e where TYPE(e) = ?1 ORDER BY e.name";
-        rs = em.createQuery(query).
-            setParameter(1, FemaleUser.class).getResultList();
+        rs = em.createQuery(query).setParameter(1, FemaleUser.class).getResultList();
         user = rs.get(0);
         assertEquals("Famzy", user.getName());
 
-        query = "SELECT e FROM CompUser e where TYPE(e) in (?1)" +
-            " ORDER BY e.name DESC";
-        rs = em.createQuery(query).
-            setParameter(1, MaleUser.class).getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) in (?1)" + " ORDER BY e.name DESC";
+        rs = em.createQuery(query).setParameter(1, MaleUser.class).getResultList();
         user = rs.get(0);
         assertEquals("Ugo", user.getName());
 
-        query = "SELECT e FROM CompUser e where TYPE(e) in (?1, ?2)" +
-                " ORDER BY e.name DESC";
-        rs = em.createQuery(query).
-            setParameter(1, FemaleUser.class).setParameter(2, MaleUser.class).
-            getResultList();
+        query = "SELECT e FROM CompUser e where TYPE(e) in (?1, ?2)" + " ORDER BY e.name DESC";
+        rs = em.createQuery(query)
+                .setParameter(1, FemaleUser.class)
+                .setParameter(2, MaleUser.class)
+                .getResultList();
         user = rs.get(0);
         assertEquals("Ugo", user.getName());
 
-        query = "select sum(e.age) FROM CompUser e GROUP BY e.age" +
-            " HAVING ABS(e.age) = :param";
-        Long sum = (Long) em.createQuery(query).
-            setParameter("param", 36.0).getSingleResult();
+        query = "select sum(e.age) FROM CompUser e GROUP BY e.age" + " HAVING ABS(e.age) = :param";
+        Long sum = (Long) em.createQuery(query).setParameter("param", 36.0).getSingleResult();
         assertEquals(72, sum.intValue());
 
         String[] queries = {
@@ -213,11 +203,7 @@ public class TestEntityTypeExpression extends AbstractTestCase {
             "SELECT TYPE(a.user) FROM Address a",
             "SELECT MaleUser FROM CompUser e",
             "SELECT MaleUser FROM Address a",
-            "SELECT " +
-                " CASE TYPE(e) WHEN FemaleUser THEN 'Female' " +
-                " ELSE 'Male' " +
-                " END " +
-                " FROM CompUser e",
+            "SELECT " + " CASE TYPE(e) WHEN FemaleUser THEN 'Female' " + " ELSE 'Male' " + " END " + " FROM CompUser e",
         };
 
         for (String s : queries) {
@@ -230,8 +216,7 @@ public class TestEntityTypeExpression extends AbstractTestCase {
         endEm(em);
     }
 
-    public CompUser createUser(String name, String cName, Address add, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, Address add, int age, boolean isMale) {
         CompUser user = null;
         if (isMale) {
             user = new MaleUser();

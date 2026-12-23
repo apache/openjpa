@@ -24,27 +24,22 @@ package org.apache.openjpa.persistence.jdbc.query.procedure;
 public abstract class AbstractProcedureList implements ProcedureList {
 
     public static void addXToCharlie() throws Exception {
-        Exception e =
-            new Exception("Method not implemented by inheriting class");
+        Exception e = new Exception("Method not implemented by inheriting class");
         throw e;
     }
 
-    public static void addSuffixToName(String name, String suffix)
-        throws Exception {
-        Exception e =
-            new Exception("Method not implemented by inheriting class");
+    public static void addSuffixToName(String name, String suffix) throws Exception {
+        Exception e = new Exception("Method not implemented by inheriting class");
         throw e;
     }
 
     public static void getAllApplicants() throws Exception {
-        Exception e =
-            new Exception("Method not implemented by inheriting class");
+        Exception e = new Exception("Method not implemented by inheriting class");
         throw e;
     }
 
     public static void getTwoApplicants() throws Exception {
-        Exception e =
-            new Exception("Method not implemented by inheriting class");
+        Exception e = new Exception("Method not implemented by inheriting class");
         throw e;
     }
 }

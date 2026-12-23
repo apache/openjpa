@@ -25,14 +25,12 @@
 // Generated on: 2006.10.04 at 03:08:16 PM PDT
 //
 
-
 package org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
-
 
 /**
  * <p>Java class for ShortAddress complex type.
@@ -62,9 +60,4 @@ import jakarta.xml.bind.annotation.XmlType;
 @XmlRootElement
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ShortAddress")
-public class ShortAddress
-    extends Address
-{
-
-
-}
+public class ShortAddress extends Address {}

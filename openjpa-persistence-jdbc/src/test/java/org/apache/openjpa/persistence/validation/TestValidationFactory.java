@@ -57,14 +57,12 @@ class TestValidationFactory extends SingleEMFTestCase {
 
         // create our EMF
         emf = OpenJPAPersistence.createEntityManagerFactory(
-            "simple-none-mode",
-            "org/apache/openjpa/persistence/validation/persistence.xml");
+                "simple-none-mode", "org/apache/openjpa/persistence/validation/persistence.xml");
         assertNotNull(emf);
         // verify default validation mode
         OpenJPAConfiguration conf = emf.getConfiguration();
         assertNotNull(conf);
-        assertNull(conf.getValidationFactoryInstance(),
-            "Default ValidationFactory");
+        assertNull(conf.getValidationFactoryInstance(), "Default ValidationFactory");
         closeEMF(emf);
     }
 
@@ -80,22 +78,17 @@ class TestValidationFactory extends SingleEMFTestCase {
 
         // create the Map to test overrides
         //   Just use current class object, as we have no provider to test with
-        Map<String,Object> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.factory",
-            this.getClass());
+        Map<String, Object> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.factory", this.getClass());
 
         // create our EMF
         emf = OpenJPAPersistence.createEntityManagerFactory(
-            "simple-none-mode",
-            "org/apache/openjpa/persistence/validation/persistence.xml",
-            props);
+                "simple-none-mode", "org/apache/openjpa/persistence/validation/persistence.xml", props);
         assertNotNull(emf);
         // verify same "validation factory" object is returned
         OpenJPAConfiguration conf = emf.getConfiguration();
         assertNotNull(conf);
-        assertEquals(this.getClass(),
-            conf.getValidationFactoryInstance(),
-            "ValidationFactory");
+        assertEquals(this.getClass(), conf.getValidationFactoryInstance(), "ValidationFactory");
         closeEMF(emf);
     }
 
@@ -111,22 +104,17 @@ class TestValidationFactory extends SingleEMFTestCase {
 
         // create the Map to test overrides
         //   Just use current class object, as we have no provider to test with
-        Map<String,Object> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.factory",
-            this.getClass());
+        Map<String, Object> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.factory", this.getClass());
 
         // create our EMF
         emf = OpenJPAPersistence.createEntityManagerFactory(
-            "simple-auto-mode",
-            "org/apache/openjpa/persistence/validation/persistence.xml",
-            props);
+                "simple-auto-mode", "org/apache/openjpa/persistence/validation/persistence.xml", props);
         assertNotNull(emf);
         // verify same "validation factory" object is returned
         OpenJPAConfiguration conf = emf.getConfiguration();
         assertNotNull(conf);
-        assertEquals(this.getClass(),
-            conf.getValidationFactoryInstance(),
-            "ValidationFactory");
+        assertEquals(this.getClass(), conf.getValidationFactoryInstance(), "ValidationFactory");
         closeEMF(emf);
     }
 
@@ -142,33 +130,25 @@ class TestValidationFactory extends SingleEMFTestCase {
 
         // create the Map to test overrides
         //   Just use current class object, as we have no provider to test with
-        Map<String,Object> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.factory",
-            this.getClass());
-        props.put("jakarta.persistence.validation.mode",
-            String.valueOf(ValidationMode.CALLBACK));
+        Map<String, Object> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.factory", this.getClass());
+        props.put("jakarta.persistence.validation.mode", String.valueOf(ValidationMode.CALLBACK));
 
         try {
             // create our EMF
             emf = OpenJPAPersistence.createEntityManagerFactory(
-                "simple-callback-mode",
-                "org/apache/openjpa/persistence/validation/persistence.xml",
-                props);
+                    "simple-callback-mode", "org/apache/openjpa/persistence/validation/persistence.xml", props);
             assertNotNull(emf);
             // verify validation mode
             OpenJPAConfiguration conf = emf.getConfiguration();
             assertNotNull(conf);
-            assertEquals(String.valueOf(ValidationMode.CALLBACK),
-                conf.getValidationMode(),
-                "Validation mode");
-            fail("Expected an exception when ValidationMode=CALLBACK and " +
-                "an invalid ValidatorFactory is provided.");
+            assertEquals(String.valueOf(ValidationMode.CALLBACK), conf.getValidationMode(), "Validation mode");
+            fail("Expected an exception when ValidationMode=CALLBACK and "
+                    + "an invalid ValidatorFactory is provided.");
         } catch (PersistenceException e) {
             // expected
-            getLog().trace("testValidationFactory4() - caught expected " +
-                "PersistenceException", e);
+            getLog().trace("testValidationFactory4() - caught expected " + "PersistenceException", e);
         }
         closeEMF(emf);
     }
-
 }

@@ -22,7 +22,7 @@ import jakarta.persistence.Basic;
 import jakarta.persistence.Entity;
 
 @Entity
-public class SubclassF extends BaseClass3 implements ManagedIface2  {
+public class SubclassF extends BaseClass3 implements ManagedIface2 {
 
     @Basic
     private String classFName;
@@ -40,8 +40,7 @@ public class SubclassF extends BaseClass3 implements ManagedIface2  {
 
     @Override
     public String toString() {
-        return super.toString() + ";classFName=" + classFName +
-            ";intFieldSup=" + intFieldSup;
+        return super.toString() + ";classFName=" + classFName + ";intFieldSup=" + intFieldSup;
     }
 
     @Override

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.lib.util;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
@@ -41,16 +40,12 @@ class TestParameterTemplate {
         templ.setParameter("bar", "Y");
         templ.setParameter("booz", "Z");
         String tmpdir = System.getProperty("java.io.tmpdir");
-        assertEquals("{foo$Xbar{Y}biz bazZbooz" + tmpdir + "{ack}",
-            templ.toString());
+        assertEquals("{foo$Xbar{Y}biz bazZbooz" + tmpdir + "{ack}", templ.toString());
 
         templ.clearParameters();
         templ.setParameter("foo", "AA");
         templ.setParameter("bar", "BB");
         templ.setParameter("booz", "CC");
-        assertEquals("{foo$AAbar{BB}biz bazCCbooz" + tmpdir + "{ack}",
-            templ.toString());
+        assertEquals("{foo$AAbar{BB}biz bazCCbooz" + tmpdir + "{ack}", templ.toString());
     }
-
 }
-

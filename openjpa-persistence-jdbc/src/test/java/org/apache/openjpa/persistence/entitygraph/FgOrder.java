@@ -68,12 +68,35 @@ public class FgOrder {
         this.comment = comment;
     }
 
-    public int getId() { return id; }
-    public String getReference() { return reference; }
-    public String getComment() { return comment; }
-    public FgCustomer getPrimary() { return primary; }
-    public void setPrimary(FgCustomer primary) { this.primary = primary; }
-    public FgCustomer getSecondary() { return secondary; }
-    public void setSecondary(FgCustomer secondary) { this.secondary = secondary; }
-    public List<FgItem> getItems() { return items; }
+    public int getId() {
+        return id;
+    }
+
+    public String getReference() {
+        return reference;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public FgCustomer getPrimary() {
+        return primary;
+    }
+
+    public void setPrimary(FgCustomer primary) {
+        this.primary = primary;
+    }
+
+    public FgCustomer getSecondary() {
+        return secondary;
+    }
+
+    public void setSecondary(FgCustomer secondary) {
+        this.secondary = secondary;
+    }
+
+    public List<FgItem> getItems() {
+        return items;
+    }
 }

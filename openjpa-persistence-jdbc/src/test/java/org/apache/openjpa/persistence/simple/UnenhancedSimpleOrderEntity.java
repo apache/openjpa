@@ -45,20 +45,40 @@ public class UnenhancedSimpleOrderEntity implements java.io.Serializable {
     }
 
     @Id
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public int getTotal() { return total; }
-    public void setTotal(int total) { this.total = total; }
-    public String getDescription() { return description; }
-    public void setDescription(String d) { this.description = d; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getTotal() {
+        return total;
+    }
+
+    public void setTotal(int total) {
+        this.total = total;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String d) {
+        this.description = d;
+    }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         UnenhancedSimpleOrderEntity that = (UnenhancedSimpleOrderEntity) o;
-        return id == that.id && total == that.total
-            && java.util.Objects.equals(description, that.description);
+        return id == that.id && total == that.total && java.util.Objects.equals(description, that.description);
     }
 
     @Override

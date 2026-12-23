@@ -37,9 +37,9 @@ public abstract class AbstractGraph<E> extends AbstractSet<E> implements Graph<E
      */
     @Override
     public boolean remove(Object e) {
-        E node = (E)e;
+        E node = (E) e;
         Set<Relation<E, E>> rs = getRelationsTo(node);
-        for (Relation<E,E> r : rs) {
+        for (Relation<E, E> r : rs) {
             delink(r.getSource(), node);
         }
         return super.remove(e);

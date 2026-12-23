@@ -27,8 +27,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class AppIdSubF
-    extends AppIdSubB {
+public class AppIdSubF extends AppIdSubB {
 
     private String stringFieldF;
 
@@ -41,20 +40,20 @@ public class AppIdSubF
     }
 
     /*
-     public static class ID
-         extends AppIdSubB.ID
-     {
-         public ID ()
-         {
-             super ();
-         }
+    public static class ID
+        extends AppIdSubB.ID
+    {
+        public ID ()
+        {
+            super ();
+        }
 
 
-         public ID (String str)
-         {
-             super ();
-             fromString (str);
-         }
-     }
-     */
+        public ID (String str)
+        {
+            super ();
+            fromString (str);
+        }
+    }
+    */
 }

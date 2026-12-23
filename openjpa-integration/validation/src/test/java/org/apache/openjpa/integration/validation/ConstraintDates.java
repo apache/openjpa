@@ -32,7 +32,6 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Past;
 
-
 @Entity(name = "VDATES")
 @Table(name = "DATES_ENTITY")
 public class ConstraintDates implements Serializable {
@@ -46,13 +45,11 @@ public class ConstraintDates implements Serializable {
 
     // Eight hours in the past
     @Transient
-    private static final Date PAST_DATE = new Date(
-        CURRENT_DATE.getTime() - (8 * 3600 * 1000));
+    private static final Date PAST_DATE = new Date(CURRENT_DATE.getTime() - (8 * 3600 * 1000));
 
     // Eight hours in the future
     @Transient
-    private static final Date FUTURE_DATE = new Date(
-        CURRENT_DATE.getTime() + (8* 3600 * 1000));
+    private static final Date FUTURE_DATE = new Date(CURRENT_DATE.getTime() + (8 * 3600 * 1000));
 
     @Id
     @GeneratedValue
@@ -64,7 +61,6 @@ public class ConstraintDates implements Serializable {
 
     @Basic
     private GregorianCalendar pastCalendar; // @Past constraint is on the getter
-
 
     /*
      * Some helper methods to create the entities to test with
@@ -98,7 +94,6 @@ public class ConstraintDates implements Serializable {
         ConstraintDates c = new ConstraintDates();
         return c;
     }
-
 
     /*
      * Main entity code

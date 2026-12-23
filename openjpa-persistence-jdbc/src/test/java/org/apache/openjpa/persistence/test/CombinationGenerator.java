@@ -46,66 +46,66 @@ import java.util.List;
  *
  */
 public class CombinationGenerator {
-	private List<List<?>> dimensions = new ArrayList<>();
+    private List<List<?>> dimensions = new ArrayList<>();
 
-	/**
-	 * Adds a dimension. null or empty argument has no effect.
-	 */
-	public void addDimension(List dim) {
-		if (dim == null || dim.isEmpty()) {
-			return;
+    /**
+     * Adds a dimension. null or empty argument has no effect.
+     */
+    public void addDimension(List dim) {
+        if (dim == null || dim.isEmpty()) {
+            return;
         }
-		dimensions.add(dim);
-	}
+        dimensions.add(dim);
+    }
 
-	/**
-	 * Adds a dimension. null or empty argument has no effect.
-	 */
-	public void addDimension(Object[] dim) {
-		if (dim == null || dim.length == 0) {
-			return;
+    /**
+     * Adds a dimension. null or empty argument has no effect.
+     */
+    public void addDimension(Object[] dim) {
+        if (dim == null || dim.length == 0) {
+            return;
         }
-		dimensions.add(Arrays.asList(dim));
-	}
+        dimensions.add(Arrays.asList(dim));
+    }
 
-	/**
-	 * Generates all combinations.
-	 * Each array element is a list which has elements in the same order as
-	 * the dimensions were added.
-	 */
-	public List<?>[] generate() {
-		int comboSize = getSize();
-		int dimsSize = dimensions.size();
-		List[] result = new ArrayList[comboSize];
-		for (int i = 0; i < comboSize; i++) {
-			List elem = new ArrayList<>(dimsSize);
-			for (int j=0; j < dimsSize; j++) {
-				elem.add(null);
+    /**
+     * Generates all combinations.
+     * Each array element is a list which has elements in the same order as
+     * the dimensions were added.
+     */
+    public List<?>[] generate() {
+        int comboSize = getSize();
+        int dimsSize = dimensions.size();
+        List[] result = new ArrayList[comboSize];
+        for (int i = 0; i < comboSize; i++) {
+            List elem = new ArrayList<>(dimsSize);
+            for (int j = 0; j < dimsSize; j++) {
+                elem.add(null);
             }
-			result[i] = elem;
-		}
-		int dimRepeatingStep = 1;
-		for (int dimIndex = 0; dimIndex < dimsSize; dimIndex++) {
-			List dimValueList = dimensions.get(dimIndex);
-			int valuListSize = dimValueList.size();
-			for (int j = 0; j < comboSize; j++) {
-                result[j].set(dimIndex, dimValueList.get((j / dimRepeatingStep) % valuListSize));
-			}
-			dimRepeatingStep *= valuListSize;
-		}
-		return result;
-	}
-
-	/**
-	 * Gets the total number of combinations generated. The total number is
-	 * the product of cardinality of each dimension.
-	 *
-	 */
-	public int getSize() {
-		int size = 1;
-		for (List d : dimensions) {
-			size *= d.size();
+            result[i] = elem;
         }
-		return size;
-	}
+        int dimRepeatingStep = 1;
+        for (int dimIndex = 0; dimIndex < dimsSize; dimIndex++) {
+            List dimValueList = dimensions.get(dimIndex);
+            int valuListSize = dimValueList.size();
+            for (int j = 0; j < comboSize; j++) {
+                result[j].set(dimIndex, dimValueList.get((j / dimRepeatingStep) % valuListSize));
+            }
+            dimRepeatingStep *= valuListSize;
+        }
+        return result;
+    }
+
+    /**
+     * Gets the total number of combinations generated. The total number is
+     * the product of cardinality of each dimension.
+     *
+     */
+    public int getSize() {
+        int size = 1;
+        for (List d : dimensions) {
+            size *= d.size();
+        }
+        return size;
+    }
 }

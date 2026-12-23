@@ -43,4 +43,3 @@ public class EntityBoolChar {
         return id;
     }
 }
-

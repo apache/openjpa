@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.embed;
+
 import java.io.Serializable;
 
 import jakarta.persistence.AttributeOverride;
@@ -30,25 +31,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TBL4A")
+@Table(name = "TBL4A")
 public class EntityA_Embed_Coll_Embed implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name="intVal1", column=@Column(name="A1")),
-        @AttributeOverride(name="intVal2", column=@Column(name="A2")),
-        @AttributeOverride(name="intVal3", column=@Column(name="A3"))
+        @AttributeOverride(name = "intVal1", column = @Column(name = "A1")),
+        @AttributeOverride(name = "intVal2", column = @Column(name = "A2")),
+        @AttributeOverride(name = "intVal3", column = @Column(name = "A3"))
     })
     protected Embed_Coll_Embed embed;
 
@@ -84,4 +85,3 @@ public class EntityA_Embed_Coll_Embed implements Serializable {
         this.embed = embed;
     }
 }
-

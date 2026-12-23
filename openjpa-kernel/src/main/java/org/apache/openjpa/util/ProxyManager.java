@@ -81,8 +81,7 @@ public interface ProxyManager {
      * will allow only addition of elements assignable from the given
      * element type and will use the given comparator, if it is not null.
      */
-    Proxy newCollectionProxy(Class type, Class elementType,
-        Comparator compare, boolean autoOff);
+    Proxy newCollectionProxy(Class type, Class elementType, Comparator compare, boolean autoOff);
 
     /**
      * Return a new map of the same type as the given one
@@ -95,8 +94,7 @@ public interface ProxyManager {
      * allow only addition of keys/values assignable from the given
      * keyType/valueType, and will use the given comparator, if it is not null.
      */
-    Proxy newMapProxy(Class type, Class keyType, Class valueType,
-        Comparator compare, boolean autoOff);
+    Proxy newMapProxy(Class type, Class keyType, Class valueType, Comparator compare, boolean autoOff);
 
     /**
      * Return a copy of the given object with the same information, or null if
@@ -112,7 +110,7 @@ public interface ProxyManager {
      *
      * @since 0.2.5
      */
-    Proxy newCustomProxy (Object obj, boolean autoOff);
+    Proxy newCustomProxy(Object obj, boolean autoOff);
 
     /**
      * Returns whether this proxy manager is enabled for delayed collection

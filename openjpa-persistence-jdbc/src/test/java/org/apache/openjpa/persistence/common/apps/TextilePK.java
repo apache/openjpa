@@ -28,14 +28,13 @@ import jakarta.persistence.GenerationType;
 @Embeddable
 public class TextilePK implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="ID_TXE", length=4)
+
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID_TXE", length = 4)
     private Integer textileId;
 
-    public TextilePK() {
-    }
+    public TextilePK() {}
 
     public Integer getTextileId() {
         return textileId;

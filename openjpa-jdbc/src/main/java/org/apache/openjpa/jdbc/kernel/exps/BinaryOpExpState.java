@@ -25,8 +25,7 @@ import org.apache.openjpa.jdbc.sql.Joins;
  *
  * @author Abe White
  */
-class BinaryOpExpState
-    extends ExpState {
+class BinaryOpExpState extends ExpState {
 
     /**
      * State for first expression/value.
@@ -38,8 +37,7 @@ class BinaryOpExpState
      */
     public ExpState state2;
 
-    public BinaryOpExpState() {
-    }
+    public BinaryOpExpState() {}
 
     public BinaryOpExpState(Joins joins, ExpState state1, ExpState state2) {
         super(joins);

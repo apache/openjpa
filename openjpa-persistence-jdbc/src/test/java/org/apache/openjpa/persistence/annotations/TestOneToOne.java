@@ -34,13 +34,11 @@ import org.junit.jupiter.api.Test;
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestOneToOne extends AnnotationTestCase
-{
+public class TestOneToOne extends AnnotationTestCase {
 
-	public TestOneToOne()
-	{
-		super("annotationcactusapp");
-	}
+    public TestOneToOne() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {
@@ -50,7 +48,7 @@ public class TestOneToOne extends AnnotationTestCase
 
     @Test
     void oneToOne() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc = new AnnoTest1(5);
         AnnoTest2 pc2 = new AnnoTest2(15, "foo");
@@ -60,7 +58,7 @@ public class TestOneToOne extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         pc2 = pc.getOneOne();
         assertNotNull(pc2);
@@ -71,7 +69,7 @@ public class TestOneToOne extends AnnotationTestCase
 
     @Test
     void selfOneToOne() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc = new AnnoTest1(5);
         AnnoTest1 pc2 = new AnnoTest1(15);
@@ -81,7 +79,7 @@ public class TestOneToOne extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         pc2 = pc.getSelfOneOne();
         assertNotNull(pc2);
@@ -91,7 +89,7 @@ public class TestOneToOne extends AnnotationTestCase
 
     @Test
     void pKJoinSelfOneToOne() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc = new AnnoTest1(5);
         AnnoTest1 pc2 = new AnnoTest1(15);
@@ -101,7 +99,7 @@ public class TestOneToOne extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         pc2 = pc.getSelfOneOne();
         assertNotNull(pc2);
@@ -111,7 +109,7 @@ public class TestOneToOne extends AnnotationTestCase
 
     @Test
     void otherTableOneToOne() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc = new AnnoTest1(5);
         AnnoTest2 pc2 = new AnnoTest2(15, "foo");
@@ -121,7 +119,7 @@ public class TestOneToOne extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         pc2 = pc.getOtherTableOneOne();
         assertNotNull(pc2);
@@ -132,7 +130,7 @@ public class TestOneToOne extends AnnotationTestCase
 
     @Test
     void inverseOneToOne() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc = new AnnoTest1(5);
         AnnoTest2 pc2 = new AnnoTest2(15, "foo");
@@ -142,7 +140,7 @@ public class TestOneToOne extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         pc2 = pc.getInverseOwnerOneOne();
         assertNotNull(pc2);

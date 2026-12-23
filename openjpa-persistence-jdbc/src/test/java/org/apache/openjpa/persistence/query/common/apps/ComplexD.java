@@ -34,23 +34,24 @@ public class ComplexD {
 
     private String stringD;
     private int intD;
+
     @Temporal(TemporalType.DATE)
     private Date dateD;
+
     private Set es = new TreeSet();
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ComplexC c;
 
-    public ComplexD() {
+    public ComplexD() {}
 
-    }
-
-    public ComplexD(String stringD, int intD, Date dateD, ComplexE[] es,
-        ComplexC c) {
+    public ComplexD(String stringD, int intD, Date dateD, ComplexE[] es, ComplexC c) {
         this.stringD = stringD;
         this.intD = intD;
         this.dateD = dateD;
-        if (es != null)
+        if (es != null) {
             this.es.addAll(Arrays.asList(es));
+        }
         this.c = c;
     }
 
@@ -94,4 +95,3 @@ public class ComplexD {
         return this.c;
     }
 }
-

@@ -30,17 +30,13 @@ import org.apache.openjpa.meta.MetaDataRepository;
  *
  * @since 1.1.0
  */
-public class MetaDataRepositoryValue
-    extends PluginValue {
+public class MetaDataRepositoryValue extends PluginValue {
 
     private static final String KEY = "MetaDataRepository";
 
     public MetaDataRepositoryValue() {
         super(KEY, false);
-        String[] aliases = new String[] {
-            "default",
-            MetaDataRepository.class.getName()
-        };
+        String[] aliases = new String[] {"default", MetaDataRepository.class.getName()};
         setAliases(aliases);
         setDefault(aliases[0]);
         setString(aliases[0]);
@@ -51,24 +47,23 @@ public class MetaDataRepositoryValue
         MetaDataRepository repos = null;
         OpenJPAConfiguration conf = (OpenJPAConfiguration) c;
 
-        Object[] os = (Object[]) CacheMarshallersValue.getMarshallerById(
-            conf, MetaDataCacheMaintenance.class.getName())
-            .load();
+        Object[] os = (Object[]) CacheMarshallersValue.getMarshallerById(conf, MetaDataCacheMaintenance.class.getName())
+                .load();
         if (os != null) {
             repos = (MetaDataRepository) os[0];
-            if (os[1] != null)
+            if (os[1] != null) {
                 // It's a bit odd that we do this in MetaDataRepositoryValue.
                 // We need to serialize all the various bits of configuration
                 // together; maybe we can move the caching logic somewhere
                 // else?
                 conf.getQueryCompilationCacheInstance().putAll((Map) os[1]);
+            }
         }
 
-        if (repos == null)
+        if (repos == null) {
             return super.instantiate(type, c, fatal);
-        else
+        } else {
             return repos;
+        }
     }
-
-
 }

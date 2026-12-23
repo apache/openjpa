@@ -26,7 +26,6 @@ import jakarta.persistence.EnumeratedValue;
  * while the value declared by the enum is a Character.
  */
 public enum EnumeratedValueCharStatus {
-
     ACTIVE('A'),
     INACTIVE('I'),
     PENDING('P');

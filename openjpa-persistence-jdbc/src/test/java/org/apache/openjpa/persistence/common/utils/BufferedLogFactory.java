@@ -31,8 +31,7 @@ import org.apache.openjpa.lib.log.LogFactoryImpl;
  *
  * @author Marc Prud'hommeaux
  */
-public class BufferedLogFactory
-    extends LogFactoryImpl {
+public class BufferedLogFactory extends LogFactoryImpl {
 
     private int bufferSize = 10000;
     private List<String> buffer = new ArrayList<>();
@@ -68,11 +67,11 @@ public class BufferedLogFactory
     }
 
     public void assertLogMessage(String regex) {
-    	AbstractTestCase.assertMatches(regex, getBuffer());
+        AbstractTestCase.assertMatches(regex, getBuffer());
     }
 
     public void assertNoLogMessage(String regex) {
-    	AbstractTestCase.assertNotMatches(regex, getBuffer());
+        AbstractTestCase.assertNotMatches(regex, getBuffer());
     }
 
     public void setBufferSize(int bufferSize) {
@@ -83,8 +82,7 @@ public class BufferedLogFactory
         return this.bufferSize;
     }
 
-    public class BufferedLog
-        extends LogFactoryImpl.LogImpl {
+    public class BufferedLog extends LogFactoryImpl.LogImpl {
 
         @Override
         protected void log(short level, String message, Throwable t) {
@@ -92,8 +90,9 @@ public class BufferedLogFactory
             buffer.add(message);
 
             // trim to max buffer length
-            while (buffer.size() > getBufferSize())
+            while (buffer.size() > getBufferSize()) {
                 buffer.iterator().remove();
+            }
 
             if (disallowedMessages.size() > 0) {
                 for (String regex : disallowedMessages) {

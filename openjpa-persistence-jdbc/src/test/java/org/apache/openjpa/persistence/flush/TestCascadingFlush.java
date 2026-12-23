@@ -37,7 +37,6 @@ import jakarta.persistence.EntityManager;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +49,8 @@ public class TestCascadingFlush extends SingleEMFTestCase {
         setUp(Assignment.class, ClassPeriod.class, Course.class, SubTopic.class, Topic.class, CLEAR_TABLES);
 
         try {
-            supportsNativeSequence = ((JDBCConfiguration) emf
-                .getConfiguration()).getDBDictionaryInstance()
-                .nextSequenceQuery != null;
+            supportsNativeSequence =
+                    ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().nextSequenceQuery != null;
         } catch (Throwable t) {
             supportsNativeSequence = false;
         }
@@ -111,20 +109,18 @@ public class TestCascadingFlush extends SingleEMFTestCase {
             Course tmpCourse = em.find(Course.class, courseId);
             Course course = null;
             try {
-                course = (Course)roundtrip(tmpCourse, false);
+                course = (Course) roundtrip(tmpCourse, false);
             } catch (Throwable t) {
                 fail("Failed to serialize and deserialize persistent object.");
             }
             assertNotEquals(course, tmpCourse);
             verifyCascadingFlush(em, course);
-        }
-        finally {
+        } finally {
             if (em != null) {
                 em.close();
             }
         }
     }
-
 
     private void verifyCascadingFlush(EntityManager em, Course course) {
         try {
@@ -233,7 +229,6 @@ public class TestCascadingFlush extends SingleEMFTestCase {
 
     public static void addClassPeriod(Course course) {
 
-
         Assignment assignment = new Assignment();
         assignment.setAssignmentText("Read pages 442-645");
 
@@ -299,8 +294,7 @@ public class TestCascadingFlush extends SingleEMFTestCase {
         em.getTransaction().commit();
     }
 
-    public static Object roundtrip(Object orig, boolean validateEquality)
-        throws IOException, ClassNotFoundException {
+    public static Object roundtrip(Object orig, boolean validateEquality) throws IOException, ClassNotFoundException {
         assertNotNull(orig);
 
         ByteArrayOutputStream bout = new ByteArrayOutputStream();

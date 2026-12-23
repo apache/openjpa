@@ -60,5 +60,4 @@ public class ContactInfo {
     public void setPhone(Phone phone) {
         this.phone = phone;
     }
-
 }

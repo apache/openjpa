@@ -37,19 +37,19 @@ public class LazyEntity {
     @Id
     private int id;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String name;
 
     @Embedded
     private LazyEmbed lazyEmbed;
 
-    @ElementCollection(fetch=FetchType.LAZY)
+    @ElementCollection(fetch = FetchType.LAZY)
     private List<LazyEmbed> lazyEmbedColl;
 
-    @OneToMany(fetch=FetchType.LAZY, cascade=CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<RelEntity> relEntities;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private RelEntity relEntity;
 
     @Transient

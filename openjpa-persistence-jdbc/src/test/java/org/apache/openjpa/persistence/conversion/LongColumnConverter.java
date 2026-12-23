@@ -21,5 +21,4 @@ package org.apache.openjpa.persistence.conversion;
 import jakarta.persistence.AttributeConverter;
 
 /** An AttributeConverter that fixes the database type to a number. */
-public interface LongColumnConverter<X> extends AttributeConverter<X, Long> {
-}
+public interface LongColumnConverter<X> extends AttributeConverter<X, Long> {}

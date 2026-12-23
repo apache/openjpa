@@ -40,8 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @AllowFailure(message = "excluded")
-class TestDynamicClassRegistration
-    extends AbstractCachedEMFTestCase {
+class TestDynamicClassRegistration extends AbstractCachedEMFTestCase {
 
     private OpenJPAEntityManagerFactorySPI emf1;
 
@@ -58,17 +57,13 @@ class TestDynamicClassRegistration
     }
 
     @Test
-    void enhancedDynamicClassRegistration()
-        throws Exception {
-        assertTrue(
-            PersistenceCapable.class.isAssignableFrom(SimpleEntity.class));
+    void enhancedDynamicClassRegistration() throws Exception {
+        assertTrue(PersistenceCapable.class.isAssignableFrom(SimpleEntity.class));
 
         // trigger class initialization. We could just do 'new SimpleEntity()'.
-        Class.forName(SimpleEntity.class.getName(), true,
-            getClass().getClassLoader());
+        Class.forName(SimpleEntity.class.getName(), true, getClass().getClassLoader());
 
-        ClassMetaData meta =
-            JPAFacadeHelper.getMetaData(emf1, SimpleEntity.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf1, SimpleEntity.class);
         assertNotNull(meta);
         EntityManager em = emf1.createEntityManager();
         jakarta.persistence.Query q = em.createQuery("select o from simple o");
@@ -77,21 +72,16 @@ class TestDynamicClassRegistration
 
     @Test
     void unenhancedDynamicClassRegistration() {
-        assertFalse(PersistenceCapable.class.isAssignableFrom(
-            UnenhancedFieldAccess.class));
+        assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedFieldAccess.class));
 
         // trigger class initialization
         ManagedClassSubclasser.prepareUnenhancedClasses(
-            emf1.getConfiguration(),
-            Collections.singleton(UnenhancedFieldAccess.class),
-            null);
+                emf1.getConfiguration(), Collections.singleton(UnenhancedFieldAccess.class), null);
 
-        ClassMetaData meta =
-            JPAFacadeHelper.getMetaData(emf1, UnenhancedFieldAccess.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf1, UnenhancedFieldAccess.class);
         assertNotNull(meta);
         EntityManager em = emf1.createEntityManager();
-        jakarta.persistence.Query q = em.createQuery(
-            "select o from UnenhancedFieldAccess o");
+        jakarta.persistence.Query q = em.createQuery("select o from UnenhancedFieldAccess o");
         em.close();
     }
 }

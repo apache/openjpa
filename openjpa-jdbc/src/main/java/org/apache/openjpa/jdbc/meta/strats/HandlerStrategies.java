@@ -47,14 +47,12 @@ import org.apache.openjpa.util.InvalidStateException;
  */
 public class HandlerStrategies {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (HandlerStrategies.class);
+    private static final Localizer _loc = Localizer.forPackage(HandlerStrategies.class);
 
     /**
      * Map the given value.
      */
-    public static Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public static Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         ValueMappingInfo vinfo = vm.getValueInfo();
         vinfo.assertNoJoin(vm, true);
         vinfo.assertNoForeignKey(vm, !adapt);
@@ -63,8 +61,7 @@ public class HandlerStrategies {
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         Column[] cols = vm.getHandler().map(vm, colName.getName(), io, adapt);
         if (cols.length > 0 && cols[0].getTable() == null) {
-            cols = vinfo.getColumns(vm, colName, cols,
-                vm.getFieldMapping().getTable(), adapt);
+            cols = vinfo.getColumns(vm, colName, cols, vm.getFieldMapping().getTable(), adapt);
             if (vinfo.isImplicitRelation()) {
                 for (Column col : cols) {
                     col.setImplicitRelation(true);
@@ -91,21 +88,23 @@ public class HandlerStrategies {
      * Return false if the given value can not be set, for example, due to
      * null constraints on the columns.
      */
-    public static boolean set(ValueMapping vm, Object val, JDBCStore store,
-        Row row, Column[] cols, ColumnIO io, boolean nullNone)
-        throws SQLException {
-        if (!canSetAny(row, io, cols))
+    public static boolean set(
+            ValueMapping vm, Object val, JDBCStore store, Row row, Column[] cols, ColumnIO io, boolean nullNone)
+            throws SQLException {
+        if (!canSetAny(row, io, cols)) {
             return false;
+        }
 
         ValueHandler handler = vm.getHandler();
         val = handler.toDataStoreValue(vm, val, store);
         boolean isSet = false;
         if (val == null) {
-            for (int i = 0; i < cols.length; i++)
+            for (int i = 0; i < cols.length; i++) {
                 if (canSet(row, io, i, true)) {
                     isSet = true;
                     set(row, cols[i], null, handler, nullNone);
                 }
+            }
         } else if (cols.length == 1) {
             if (canSet(row, io, 0, val == null)) {
                 isSet = true;
@@ -113,11 +112,12 @@ public class HandlerStrategies {
             }
         } else {
             Object[] vals = (Object[]) val;
-            for (int i = 0; i < vals.length; i++)
+            for (int i = 0; i < vals.length; i++) {
                 if (canSet(row, io, i, vals[i] == null)) {
                     isSet = true;
                     set(row, cols[i], vals[i], handler, nullNone);
                 }
+            }
         }
         return isSet;
     }
@@ -125,12 +125,13 @@ public class HandlerStrategies {
     /**
      * Return true if the given column index is settable.
      */
-    private static boolean canSet(Row row, ColumnIO io, int i,
-        boolean nullValue) {
-        if (row.getAction() == Row.ACTION_INSERT)
-        	return io.isInsertable(i, nullValue);
-        if (row.getAction() == Row.ACTION_UPDATE)
-        	return io.isUpdatable(i, nullValue);
+    private static boolean canSet(Row row, ColumnIO io, int i, boolean nullValue) {
+        if (row.getAction() == Row.ACTION_INSERT) {
+            return io.isInsertable(i, nullValue);
+        }
+        if (row.getAction() == Row.ACTION_UPDATE) {
+            return io.isUpdatable(i, nullValue);
+        }
         return true;
     }
 
@@ -138,10 +139,12 @@ public class HandlerStrategies {
      * Return true if the any column up to the given index is settable.
      */
     private static boolean canSetAny(Row row, ColumnIO io, Column[] cols) {
-        if (row.getAction() == Row.ACTION_INSERT)
+        if (row.getAction() == Row.ACTION_INSERT) {
             return io.isAnyInsertable(cols, false);
-        if (row.getAction() == Row.ACTION_UPDATE)
+        }
+        if (row.getAction() == Row.ACTION_UPDATE) {
             return io.isAnyUpdatable(cols, false);
+        }
         return true;
     }
 
@@ -149,15 +152,13 @@ public class HandlerStrategies {
      * Set a value into a row, taking care not to override column defaults
      * with nulls unless the user wants us to.
      */
-    private static void set(Row row, Column col, Object val,
-        ValueHandler handler, boolean nullNone)
-        throws SQLException {
-        if (val == null)
+    private static void set(Row row, Column col, Object val, ValueHandler handler, boolean nullNone)
+            throws SQLException {
+        if (val == null) {
             row.setNull(col, nullNone);
-        else if (col.isRelationId() && handler instanceof RelationId)
-            row.setRelationId(col, (OpenJPAStateManager) val,
-                (RelationId) handler);
-        else {
+        } else if (col.isRelationId() && handler instanceof RelationId) {
+            row.setRelationId(col, (OpenJPAStateManager) val, (RelationId) handler);
+        } else {
             // When multiple entities share the same table column with
             // different type handlers (e.g., @MapKeyEnumerated ORDINAL
             // vs STRING), the column's java type may not match the
@@ -166,8 +167,7 @@ public class HandlerStrategies {
             int colType = col.getJavaType();
             if (colType == JavaTypes.STRING && !(val instanceof String)) {
                 val = val.toString();
-            } else if ((colType == JavaTypes.SHORT || colType == JavaTypes.INT)
-                    && val instanceof String) {
+            } else if ((colType == JavaTypes.SHORT || colType == JavaTypes.INT) && val instanceof String) {
                 try {
                     val = Integer.parseInt((String) val);
                 } catch (NumberFormatException e) {
@@ -181,51 +181,58 @@ public class HandlerStrategies {
     /**
      * Add where conditions to the given row.
      */
-    public static void where(ValueMapping vm, Object val, JDBCStore store,
-        Row row, Column[] cols)
-        throws SQLException {
-        if (cols.length == 0)
+    public static void where(ValueMapping vm, Object val, JDBCStore store, Row row, Column[] cols) throws SQLException {
+        if (cols.length == 0) {
             return;
+        }
 
         val = toDataStoreValue(vm, val, cols, store);
-        if (val == null)
+        if (val == null) {
             for (Column col : cols) {
                 row.whereNull(col);
             }
-        else if (cols.length == 1)
+        } else if (cols.length == 1) {
             where(row, cols[0], val);
-        else {
+        } else {
             Object[] vals = (Object[]) val;
-            for (int i = 0; i < vals.length; i++)
+            for (int i = 0; i < vals.length; i++) {
                 where(row, cols[i], vals[i]);
+            }
         }
     }
 
     /**
      * Set a where condition on the given row.
      */
-    private static void where(Row row, Column col, Object val)
-        throws SQLException {
-        if (val == null)
+    private static void where(Row row, Column col, Object val) throws SQLException {
+        if (val == null) {
             row.whereNull(col);
-        else
+        } else {
             row.whereObject(col, val);
+        }
     }
 
     /**
      * Load the Object value from the given result.
      */
-    public static Object loadObject(ValueMapping vm, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res,
-        Joins joins, Column[] cols, boolean objectValueRequiresLoad)
-        throws SQLException {
-        if (cols.length == 0)
-            throw new InvalidStateException(_loc.get("cant-project-owned",
-                vm));
+    public static Object loadObject(
+            ValueMapping vm,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Result res,
+            Joins joins,
+            Column[] cols,
+            boolean objectValueRequiresLoad)
+            throws SQLException {
+        if (cols.length == 0) {
+            throw new InvalidStateException(_loc.get("cant-project-owned", vm));
+        }
 
         Object val = loadDataStore(vm, res, joins, cols);
-        if (objectValueRequiresLoad)
+        if (objectValueRequiresLoad) {
             return vm.getHandler().toObjectValue(vm, val, sm, store, fetch);
+        }
         return vm.getHandler().toObjectValue(vm, val);
     }
 
@@ -234,19 +241,19 @@ public class HandlerStrategies {
      * <b>not</b> process the loaded value through
      * {@link ValueHandler#toObjectValue}.
      */
-    public static Object loadDataStore(ValueMapping vm, Result res,
-        Joins joins, Column[] cols)
-        throws SQLException {
-        if (cols.length == 0)
+    public static Object loadDataStore(ValueMapping vm, Result res, Joins joins, Column[] cols) throws SQLException {
+        if (cols.length == 0) {
             return null;
-        if (cols.length == 1)
+        }
+        if (cols.length == 1) {
             return res.getObject(cols[0], vm.getHandler().getResultArgument(vm), joins);
+        }
 
         Object[] vals = new Object[cols.length];
         Object[] args = (Object[]) vm.getHandler().getResultArgument(vm);
-        for (int i = 0; i < cols.length; i++)
-            vals[i] = res.getObject(cols[i], (args == null) ? null : args[i],
-                joins);
+        for (int i = 0; i < cols.length; i++) {
+            vals[i] = res.getObject(cols[i], (args == null) ? null : args[i], joins);
+        }
         return vals;
     }
 
@@ -254,13 +261,13 @@ public class HandlerStrategies {
      * Convert the given object to its datastore value(s). Relation ids are
      * converted to their final values immediately.
      */
-    public static Object toDataStoreValue(ValueMapping vm, Object val,
-        Column[] cols, JDBCStore store) {
+    public static Object toDataStoreValue(ValueMapping vm, Object val, Column[] cols, JDBCStore store) {
         ValueHandler handler = vm.getHandler();
         val = handler.toDataStoreValue(vm, val, store);
         if (val == null) {
-            if (cols.length > 1)
+            if (cols.length > 1) {
                 return new Object[cols.length];
+            }
             return null;
         }
 
@@ -268,17 +275,17 @@ public class HandlerStrategies {
         // datastore value immediately
         Object[] vals;
         for (int i = 0; i < cols.length; i++) {
-            if (!cols[i].isRelationId())
+            if (!cols[i].isRelationId()) {
                 continue;
-            if (!(handler instanceof RelationId))
+            }
+            if (!(handler instanceof RelationId)) {
                 break;
+            }
             if (cols.length == 1) {
-                val = ((RelationId) handler).toRelationDataStoreValue
-                    ((OpenJPAStateManager) val, cols[i]);
+                val = ((RelationId) handler).toRelationDataStoreValue((OpenJPAStateManager) val, cols[i]);
             } else {
                 vals = (Object[]) val;
-                vals[i] = ((RelationId) handler).toRelationDataStoreValue
-                    ((OpenJPAStateManager) vals[i], cols[i]);
+                vals[i] = ((RelationId) handler).toRelationDataStoreValue((OpenJPAStateManager) vals[i], cols[i]);
             }
         }
         return val;
@@ -290,8 +297,10 @@ public class HandlerStrategies {
      */
     public static void assertJoinable(ValueMapping vm) {
         ClassMapping rel = vm.getTypeMapping();
-        if (rel != null && (rel.getTable() == null
-            || !rel.getTable().equals(vm.getFieldMapping().getTable())))
+        if (rel != null
+                && (rel.getTable() == null
+                        || !rel.getTable().equals(vm.getFieldMapping().getTable()))) {
             throw RelationStrategies.unjoinable(vm);
+        }
     }
 }

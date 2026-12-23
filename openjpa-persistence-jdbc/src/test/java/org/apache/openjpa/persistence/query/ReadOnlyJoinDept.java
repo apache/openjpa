@@ -34,8 +34,7 @@ public class ReadOnlyJoinDept {
 
     private String name;
 
-    public ReadOnlyJoinDept() {
-    }
+    public ReadOnlyJoinDept() {}
 
     public ReadOnlyJoinDept(int id, String name) {
         this.id = id;

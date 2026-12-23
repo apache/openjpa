@@ -48,9 +48,8 @@ class TestQueryByExample extends CriteriaTest {
         // If using an Oracle DB, use sql92 syntax in order to get a correct
         // comparison of SQL.  This may not work on Oracle JDBC drivers
         // prior to 10.x
-        OpenJPAEntityManagerSPI ojem = (OpenJPAEntityManagerSPI)em;
-        dict = ((JDBCConfiguration) ojem.getConfiguration())
-            .getDBDictionaryInstance();
+        OpenJPAEntityManagerSPI ojem = (OpenJPAEntityManagerSPI) em;
+        dict = ((JDBCConfiguration) ojem.getConfiguration()).getDBDictionaryInstance();
         if (dict instanceof OracleDictionary) {
             dict.setJoinSyntax("sql92");
         }
@@ -69,11 +68,11 @@ class TestQueryByExample extends CriteriaTest {
         CriteriaQuery<Employee> q = cb.createQuery(Employee.class);
 
         Employee example = new Employee();
-        example.setSalary(1000+100);
+        example.setSalary(1000 + 100);
         example.setRating(1);
 
         ComparisonStyle style = null;
-        Attribute<?,?>[] excludes = null;
+        Attribute<?, ?>[] excludes = null;
         q.where(cb.qbe(q.from(Employee.class), example, style, excludes));
 
         assertEquivalence(q, jpql);
@@ -86,11 +85,11 @@ class TestQueryByExample extends CriteriaTest {
         CriteriaQuery<Employee> q = cb.createQuery(Employee.class);
 
         Employee example = new Employee();
-        example.setSalary(1000+100);
+        example.setSalary(1000 + 100);
         example.setRating(1);
 
         ComparisonStyle style = null;
-        Attribute<?,?>[] excludes = {Employee_.rating};
+        Attribute<?, ?>[] excludes = {Employee_.rating};
         q.where(cb.qbe(q.from(Employee.class), example, style, excludes));
 
         assertEquivalence(q, jpql);
@@ -106,7 +105,7 @@ class TestQueryByExample extends CriteriaTest {
         example.setRating(1);
 
         ComparisonStyle style = null;
-        Attribute<?,?>[] excludes = null;
+        Attribute<?, ?>[] excludes = null;
         q.where(cb.qbe(q.from(Employee.class), example, style, excludes));
 
         executeAndCompareSQL(q, "WHERE (t0.rating = ?)");
@@ -123,7 +122,7 @@ class TestQueryByExample extends CriteriaTest {
         example.setRating(1);
 
         ComparisonStyle style = cb.qbeStyle();
-        Attribute<?,?>[] excludes = null;
+        Attribute<?, ?>[] excludes = null;
         q.where(cb.qbe(q.from(Employee.class), example, style.setExcludeDefault(false), excludes));
 
         executeAndCompareSQL(q, "WHERE (t0.rating = ? AND t0.salary = ?)");
@@ -143,9 +142,8 @@ class TestQueryByExample extends CriteriaTest {
         dept.setName("ExampleDept");
         example.setDepartment(dept);
 
-
         ComparisonStyle style = cb.qbeStyle();
-        Attribute<?,?>[] excludes = null;
+        Attribute<?, ?>[] excludes = null;
         q.where(cb.qbe(q.from(Employee.class), example, style, excludes));
 
         executeAndCompareSQL(q, "WHERE (t1.name = ? AND t0.rating = ? AND t0.salary = ?)");
@@ -164,12 +162,14 @@ class TestQueryByExample extends CriteriaTest {
         example.setDepartment(null);
 
         ComparisonStyle style = cb.qbeStyle();
-        Attribute<?,?>[] excludes = {Employee_.frequentFlierPlan, Employee_.manager, Employee_.spouse};
-        q.where(cb.qbe(q.from(Employee.class), example, style.setExcludeNull(false).setExcludeDefault(false),
-                excludes));
+        Attribute<?, ?>[] excludes = {Employee_.frequentFlierPlan, Employee_.manager, Employee_.spouse};
+        q.where(cb.qbe(
+                q.from(Employee.class), example, style.setExcludeNull(false).setExcludeDefault(false), excludes));
 
-        executeAndCompareSQL(q, "WHERE (1 <> 1 AND t0.DEPARTMENT_DEPTNO IS NULL "
-                + "AND t0.name = ? AND t0.rating = ? AND t0.salary = ?)");
+        executeAndCompareSQL(
+                q,
+                "WHERE (1 <> 1 AND t0.DEPARTMENT_DEPTNO IS NULL "
+                        + "AND t0.name = ? AND t0.rating = ? AND t0.salary = ?)");
     }
 
     @Test
@@ -191,22 +191,26 @@ class TestQueryByExample extends CriteriaTest {
         example.setContactInfo(contact);
 
         ComparisonStyle style = cb.qbeStyle();
-        Attribute<?,?>[] excludes = {Employee_.department, Employee_.frequentFlierPlan,
-                Employee_.manager, Employee_.spouse};
+        Attribute<?, ?>[] excludes = {
+            Employee_.department, Employee_.frequentFlierPlan, Employee_.manager, Employee_.spouse
+        };
         q.where(cb.qbe(q.from(Employee.class), example, style, excludes));
 
-        executeAndCompareSQL(q, "WHERE (t1.city = ? AND t1.country = ? AND t1.state = ? "
-                + "AND t0.name = ? AND t0.rating = ? AND t0.salary = ?)");
+        executeAndCompareSQL(
+                q,
+                "WHERE (t1.city = ? AND t1.country = ? AND t1.state = ? "
+                        + "AND t0.name = ? AND t0.rating = ? AND t0.salary = ?)");
     }
 
     @Override
     void executeAndCompareSQL(CriteriaQuery<?> q, String expected) {
         auditor.clear();
         em.createQuery(q).getResultList();
-        assertEquals(1,auditor.getSQLs().size());
+        assertEquals(1, auditor.getSQLs().size());
         String actual = extract("WHERE", auditor.getSQLs().get(0));
-        if (dict instanceof DB2Dictionary)
+        if (dict instanceof DB2Dictionary) {
             return;
+        }
         assertEquals(expected, actual);
     }
 

@@ -26,7 +26,6 @@ import java.util.Arrays;
 import org.apache.openjpa.enhance.Reflection;
 import org.apache.openjpa.lib.util.Localizer;
 
-
 /**
  * A strategy to fill data into a {@link ResultShape}.
  * <BR>
@@ -43,7 +42,6 @@ public interface FillStrategy<T> {
 
     T fill(Object[] data, Class<?>[] types, String[] aliases);
 
-
     /**
      * Fills an array of given type.
      *
@@ -51,9 +49,12 @@ public interface FillStrategy<T> {
      */
     class Array<T> implements FillStrategy<T> {
         private final Class<?> cls;
+
         public Array(Class<T> arrayCls) {
-            if (arrayCls == null || !arrayCls.isArray())
-                throw new IllegalArgumentException(_loc.get("fill-bad-array", arrayCls).getMessage());
+            if (arrayCls == null || !arrayCls.isArray()) {
+                throw new IllegalArgumentException(
+                        _loc.get("fill-bad-array", arrayCls).getMessage());
+            }
             this.cls = arrayCls.getComponentType();
         }
 
@@ -61,7 +62,7 @@ public interface FillStrategy<T> {
         public T fill(Object[] values, Class<?>[] types, String[] aliases) {
             Object array = java.lang.reflect.Array.newInstance(cls, values.length);
             System.arraycopy(values, 0, array, 0, values.length);
-            return (T)array;
+            return (T) array;
         }
     }
 
@@ -75,8 +76,9 @@ public interface FillStrategy<T> {
         private final Method putMethod;
 
         public Map(Method put) {
-            if (put == null || put.getParameterTypes().length != 2)
+            if (put == null || put.getParameterTypes().length != 2) {
                 throw new IllegalArgumentException(_loc.get("fill-bad-put", put).getMessage());
+            }
             putMethod = put;
         }
 
@@ -85,18 +87,22 @@ public interface FillStrategy<T> {
             int i = 0;
             try {
                 Object map = putMethod.getDeclaringClass().newInstance();
-                for (i = 0; i < values.length; i++)
+                for (i = 0; i < values.length; i++) {
                     putMethod.invoke(map, aliases[i], values[i]);
-                return (T)map;
+                }
+                return (T) map;
             } catch (InvocationTargetException t) {
-                throw new RuntimeException(_loc.get("fill-map-error", putMethod, aliases[i], values[i]).getMessage(),
-                    t.getTargetException());
+                throw new RuntimeException(
+                        _loc.get("fill-map-error", putMethod, aliases[i], values[i])
+                                .getMessage(),
+                        t.getTargetException());
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("fill-map-error", putMethod, aliases[i], values[i]).getMessage(),
+                throw new RuntimeException(
+                        _loc.get("fill-map-error", putMethod, aliases[i], values[i])
+                                .getMessage(),
                         e);
             }
         }
-
     }
 
     /**
@@ -113,7 +119,6 @@ public interface FillStrategy<T> {
         public NewInstance(Class<T> cls) {
             this.cls = cls;
         }
-
 
         /**
          * Finds a constructor of the given class with given argument types.
@@ -139,16 +144,18 @@ public interface FillStrategy<T> {
                     if (paramTypes.length == types.length) {
                         for (int i = 0; i < paramTypes.length; i++) {
                             match = Filters.wrap(paramTypes[i]).isAssignableFrom(Filters.wrap(types[i]));
-                            if (!match)
+                            if (!match) {
                                 break;
                             }
                         }
-                        if (match) {
-                            return (Constructor<X>)cons;
-                        }
+                    }
+                    if (match) {
+                        return (Constructor<X>) cons;
+                    }
                 }
             }
-            throw new RuntimeException(_loc.get("fill-ctor-none", cls, Arrays.toString(types)).getMessage());
+            throw new RuntimeException(
+                    _loc.get("fill-ctor-none", cls, Arrays.toString(types)).getMessage());
         }
 
         @Override
@@ -162,11 +169,12 @@ public interface FillStrategy<T> {
                 }
                 return cons.newInstance(values);
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("fill-ctor-error", cons, Arrays.toString(values),
-                        Arrays.toString(types)).getMessage(), e);
+                throw new RuntimeException(
+                        _loc.get("fill-ctor-error", cons, Arrays.toString(values), Arrays.toString(types))
+                                .getMessage(),
+                        e);
             }
         }
-
     }
 
     /**
@@ -192,22 +200,27 @@ public interface FillStrategy<T> {
                 for (i = 0; i < values.length; i++) {
                     if (setters[i] == null) {
                         setters[i] = Reflection.findSetter(cls, aliases[i], false);
-                        if (setters[i] == null)
-                            throw new RuntimeException(_loc.get("fill-bean-setter", cls, aliases[i]).getMessage());
+                        if (setters[i] == null) {
+                            throw new RuntimeException(_loc.get("fill-bean-setter", cls, aliases[i])
+                                    .getMessage());
+                        }
                     }
                     setters[i].invoke(bean, Filters.convert(values[i], types[i]));
                 }
                 return bean;
             } catch (InvocationTargetException t) {
-                throw new RuntimeException(_loc.get("fill-bean-error", setters[i], values[i], types[i]).getMessage(),
+                throw new RuntimeException(
+                        _loc.get("fill-bean-error", setters[i], values[i], types[i])
+                                .getMessage(),
                         t.getTargetException());
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("fill-bean-error", setters[i], values[i], types[i]).getMessage(),
+                throw new RuntimeException(
+                        _loc.get("fill-bean-error", setters[i], values[i], types[i])
+                                .getMessage(),
                         e);
             }
         }
     }
-
 
     /**
      * Populate an instance by simply assigning the 0-th element of the input values.
@@ -216,10 +229,12 @@ public interface FillStrategy<T> {
         @Override
         public T fill(Object[] values, Class<?>[] types, String[] aliases) {
             try {
-                return (T)values[0];
+                return (T) values[0];
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("fill-assign-error", Arrays.toString(values),
-                        Arrays.toString(types)).getMessage(), e);
+                throw new RuntimeException(
+                        _loc.get("fill-assign-error", Arrays.toString(values), Arrays.toString(types))
+                                .getMessage(),
+                        e);
             }
         }
     }
@@ -237,8 +252,10 @@ public interface FillStrategy<T> {
         public Factory(ObjectFactory<T> factory, Method put) {
             this.factory = factory;
             this.putMethod = put;
-            if (put == null || put.getParameterTypes().length != 2)
-                throw new IllegalArgumentException(_loc.get("fill-factory-bad-put", put).getMessage());
+            if (put == null || put.getParameterTypes().length != 2) {
+                throw new IllegalArgumentException(
+                        _loc.get("fill-factory-bad-put", put).getMessage());
+            }
             Class<?> keyType = putMethod.getParameterTypes()[0];
             this.isArray = keyType == int.class || keyType == Integer.class;
         }
@@ -255,11 +272,15 @@ public interface FillStrategy<T> {
                 }
                 return result;
             } catch (InvocationTargetException t) {
-                throw new RuntimeException(_loc.get("fill-factory-error", new Object[]{putMethod, key, values[i],
-                        types[i]}).getMessage(), t.getTargetException());
+                throw new RuntimeException(
+                        _loc.get("fill-factory-error", new Object[] {putMethod, key, values[i], types[i]})
+                                .getMessage(),
+                        t.getTargetException());
             } catch (Exception e) {
-                throw new RuntimeException(_loc.get("fill-factory-error", new Object[]{putMethod, key, values[i],
-                        types[i]}).getMessage(), e);
+                throw new RuntimeException(
+                        _loc.get("fill-factory-error", new Object[] {putMethod, key, values[i], types[i]})
+                                .getMessage(),
+                        e);
             }
         }
     }

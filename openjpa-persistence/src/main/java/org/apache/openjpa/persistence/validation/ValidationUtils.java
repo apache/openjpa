@@ -26,7 +26,6 @@ import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.Localizer.Message;
 import org.apache.openjpa.validation.ValidationUnavailableException;
 
-
 /**
  * Validation helper routines and wrappers to remove runtime dependencies
  * on the Bean Valdiation APIs or a implementation.
@@ -38,8 +37,7 @@ import org.apache.openjpa.validation.ValidationUnavailableException;
  */
 public class ValidationUtils {
 
-    private static final Localizer _loc = Localizer.forPackage(
-        ValidationUtils.class);
+    private static final Localizer _loc = Localizer.forPackage(ValidationUtils.class);
 
     /**
      * Setup Validation support by determining if the jakarta.validation APIs
@@ -56,39 +54,30 @@ public class ValidationUtils {
         // only try creating a Validator for JPA2 and if not mode==NONE
         if (conf.getSpecificationInstance().getVersion() < 2) {
             if (log.isTraceEnabled()) {
-                log.trace("Not creating a ValidatorImpl because " +
-                    "this app is using the JPA 1.0 Spec");
+                log.trace("Not creating a ValidatorImpl because " + "this app is using the JPA 1.0 Spec");
             }
-        }
-        else if (!(String.valueOf(ValidationMode.NONE)
-                .equalsIgnoreCase(conf.getValidationMode()))) {
+        } else if (!(String.valueOf(ValidationMode.NONE).equalsIgnoreCase(conf.getValidationMode()))) {
             // we'll use this in the exception handlers
-            boolean bValRequired = String.valueOf(ValidationMode.CALLBACK)
-                .equalsIgnoreCase(conf.getValidationMode());
+            boolean bValRequired = String.valueOf(ValidationMode.CALLBACK).equalsIgnoreCase(conf.getValidationMode());
             try {
                 // see if the jakarta.validation spec api is available
                 if (log.isTraceEnabled()) {
-                    log.trace("Trying to load jakarta.validation APIs " +
-                        "based on the ValidationMode="
-                        + conf.getValidationMode());
+                    log.trace("Trying to load jakarta.validation APIs " + "based on the ValidationMode="
+                            + conf.getValidationMode());
                 }
                 @SuppressWarnings("unused")
-                Class<?> c = Class.forName(
-                    "jakarta.validation.ValidationException");
+                Class<?> c = Class.forName("jakarta.validation.ValidationException");
             } catch (ClassNotFoundException e) {
                 if (bValRequired) {
                     // fatal error - ValidationMode requires a validator
                     Message msg = _loc.get("vlem-creation-error");
                     log.error(msg, e);
                     // rethrow as a more descriptive/identifiable exception
-                    throw new ValidationUnavailableException(
-                        msg.getMessage(),
-                        new RuntimeException(e), true);
+                    throw new ValidationUnavailableException(msg.getMessage(), new RuntimeException(e), true);
                 } else {
                     // no optional validation provider, so just trace output
                     if (log.isTraceEnabled()) {
-                        log.trace(_loc.get("vlem-creation-warn",
-                            "No available jakarta.validation APIs"));
+                        log.trace(_loc.get("vlem-creation-warn", "No available jakarta.validation APIs"));
                     }
                     return brc;
                 }
@@ -110,22 +99,19 @@ public class ValidationUtils {
                     Message msg = _loc.get("vlem-creation-error");
                     log.error(msg, e);
                     // rethrow as a more descriptive/identifiable exception
-                    throw new ValidationUnavailableException(
-                        msg.getMessage(),
-                        e, true);
+                    throw new ValidationUnavailableException(msg.getMessage(), e, true);
 
                 } else {
                     // unexpected, but validation is optional,
                     // so just log it as a warning
                     String msg = e.getMessage();
-                    log.warn(_loc.get("vlem-creation-warn", msg == null ? e : msg ));
+                    log.warn(_loc.get("vlem-creation-warn", msg == null ? e : msg));
                     return brc;
                 }
             }
         } else {
             if (log.isTraceEnabled()) {
-                log.trace("Not creating a ValidatorImpl because " +
-                    "ValidationMode=" + conf.getValidationMode());
+                log.trace("Not creating a ValidatorImpl because " + "ValidationMode=" + conf.getValidationMode());
             }
         }
         return brc;
@@ -138,12 +124,13 @@ public class ValidationUtils {
      * @return true of the exception is a constraint violation exception
      */
     public static boolean isConstraintViolationException(Exception e) {
-        if (e == null)
+        if (e == null) {
             return false;
+        }
 
-        if (e.getClass().getName().equals(
-            "jakarta.validation.ConstraintViolationException"))
+        if (e.getClass().getName().equals("jakarta.validation.ConstraintViolationException")) {
             return true;
+        }
 
         return false;
     }

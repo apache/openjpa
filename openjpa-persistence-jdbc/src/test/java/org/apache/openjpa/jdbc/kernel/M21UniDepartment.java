@@ -25,12 +25,12 @@ import jakarta.persistence.Version;
 @Entity
 public class M21UniDepartment {
 
-	@Id
-	private String deptid;
+    @Id
+    private String deptid;
 
-	String name;
+    String name;
 
-	public String getDeptid() {
+    public String getDeptid() {
         return deptid;
     }
 
@@ -55,15 +55,15 @@ public class M21UniDepartment {
     }
 
     @Version
-	private int version;
+    private int version;
 
-	private String costCode;
+    private String costCode;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

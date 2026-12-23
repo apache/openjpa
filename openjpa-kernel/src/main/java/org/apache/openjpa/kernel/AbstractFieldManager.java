@@ -27,8 +27,7 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Abe White
  */
-abstract class AbstractFieldManager
-    implements FieldManager {
+abstract class AbstractFieldManager implements FieldManager {
 
     @Override
     public boolean fetchBooleanField(int field) {

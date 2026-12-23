@@ -264,36 +264,36 @@ public interface CaseExpression {
     /**
      * Add else to a case expression. A case expression must have an else
      * clause.
-	 *
-	 * @param arg -
+     *
+     * @param arg -
      *            corresponds to the result of the case expression if the when
      *            condition is not satisfied
      * @return Expression corresponding to the case expression with the added
-	 *         clause
-	 */
-	Expression elseCase(Calendar arg);
+     *         clause
+     */
+    Expression elseCase(Calendar arg);
 
-	/**
-	 * Add else to a case expression. A case expression must have an else
-	 * clause.
-	 *
-	 * @param arg -
+    /**
+     * Add else to a case expression. A case expression must have an else
+     * clause.
+     *
+     * @param arg -
      *            corresponds to the result of the case expression if the when
-	 *            condition is not satisfied
+     *            condition is not satisfied
      * @return Expression corresponding to the case expression with the added
-	 *         clause
-	 */
-	Expression elseCase(Class arg);
+     *         clause
+     */
+    Expression elseCase(Class arg);
 
-	/**
-	 * Add else to a case expression. A case expression must have an else
-	 * clause.
-	 *
-	 * @param arg -
+    /**
+     * Add else to a case expression. A case expression must have an else
+     * clause.
+     *
+     * @param arg -
      *            corresponds to the result of the case expression if the when
-	 *            condition is not satisfied
+     *            condition is not satisfied
      * @return Expression corresponding to the case expression with the added
-	 *         clause
-	 */
-	Expression elseCase(Enum<?> arg);
+     *         clause
+     */
+    Expression elseCase(Enum<?> arg);
 }

@@ -32,8 +32,9 @@ public abstract class CheckCommentBase {
     @Id
     private long id;
 
-    @Column(name = "CC_BASE_AMOUNT",
-        check = @CheckConstraint(name = "CC_BASE_AMOUNT_CHK", constraint = "CC_BASE_AMOUNT >= 0"))
+    @Column(
+            name = "CC_BASE_AMOUNT",
+            check = @CheckConstraint(name = "CC_BASE_AMOUNT_CHK", constraint = "CC_BASE_AMOUNT >= 0"))
     private int amount;
 
     public long getId() {

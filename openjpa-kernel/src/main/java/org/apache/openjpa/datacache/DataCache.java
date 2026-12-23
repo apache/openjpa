@@ -40,8 +40,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public interface DataCache
-    extends Closeable, Clearable {
+public interface DataCache extends Closeable, Clearable {
 
     /**
      * The name of the default data cache: <code>default</code>
@@ -100,8 +99,11 @@ public interface DataCache
      * @param deletes A collection of object IDs that have been deleted
      * and must therefore be dropped from the cache.
      */
-    void commit(Collection<DataCachePCData> additions, Collection<DataCachePCData> newUpdates,
-        Collection<DataCachePCData> existingUpdates, Collection<Object> deletes);
+    void commit(
+            Collection<DataCachePCData> additions,
+            Collection<DataCachePCData> newUpdates,
+            Collection<DataCachePCData> existingUpdates,
+            Collection<Object> deletes);
 
     /**
      * Returns <code>true</code> if this cache contains data
@@ -181,7 +183,8 @@ public interface DataCache
      * for clearing the cache. Meaningful changes to the state of the
      * cache should be made via the {@link #commit} method.
      */
-    @Override void clear();
+    @Override
+    void clear();
 
     /**
      * Pin the value stored under <code>oid</code> into the cache.
@@ -260,17 +263,18 @@ public interface DataCache
 
     /**
      * Free the resources used by this cache.
-	 */
-	@Override void close ();
+     */
+    @Override
+    void close();
 
     /**
-	 * Gets objects from the caches for a given list of keys.
-	 * The returned map has the same keys as the given keys.
-	 * If the cache does not contain data for a specific key,
-	 * the returned map still contains the key with a null value.
-	 *
+     * Gets objects from the caches for a given list of keys.
+     * The returned map has the same keys as the given keys.
+     * If the cache does not contain data for a specific key,
+     * the returned map still contains the key with a null value.
+     *
      */
-    Map<Object,DataCachePCData> getAll(List<Object> keys);
+    Map<Object, DataCachePCData> getAll(List<Object> keys);
 
     /**
      * Gets the named partition. Note that a partition itself is another cache.

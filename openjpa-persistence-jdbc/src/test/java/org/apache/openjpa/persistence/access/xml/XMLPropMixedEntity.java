@@ -54,10 +54,10 @@ public class XMLPropMixedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLPropMixedEntity) {
-            XMLPropMixedEntity ps = (XMLPropMixedEntity)obj;
+            XMLPropMixedEntity ps = (XMLPropMixedEntity) obj;
             return getEmbedProp().equals(ps.getEmbedProp())
-                && getId() == ps.getId() &&
-                getName().equals(ps.getName());
+                    && getId() == ps.getId()
+                    && getName().equals(ps.getName());
         }
         return false;
     }
@@ -77,6 +77,4 @@ public class XMLPropMixedEntity {
     public XMLEmbedMixedAccess getEma() {
         return ema;
     }
-
-
 }

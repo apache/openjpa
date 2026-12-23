@@ -27,7 +27,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_MGR")
+@Table(name = "CR_MGR")
 public class Manager {
     @Id
     @GeneratedValue
@@ -67,5 +67,4 @@ public class Manager {
     public void setSalary(BigDecimal salary) {
         this.salary = salary;
     }
-
 }

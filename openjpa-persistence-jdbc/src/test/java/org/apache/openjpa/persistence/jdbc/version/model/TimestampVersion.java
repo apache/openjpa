@@ -51,5 +51,4 @@ public class TimestampVersion {
     public void setVersion(Timestamp version) {
         this.version = version;
     }
-
 }

@@ -34,10 +34,10 @@ import org.apache.openjpa.util.InternalException;
  */
 public class SliceInfo implements Serializable {
     private static final long serialVersionUID = 1L;
-    private final boolean  _isReplicated;
-	private String[] _slices;
+    private final boolean _isReplicated;
+    private String[] _slices;
 
-	private static transient Localizer _loc = Localizer.forPackage(SliceInfo.class);
+    private static transient Localizer _loc = Localizer.forPackage(SliceInfo.class);
 
     /**
      * Generic constructor given one or more slice names.
@@ -45,8 +45,9 @@ public class SliceInfo implements Serializable {
      */
     public SliceInfo(boolean replicated, String[] slices) {
         super();
-        if (slices == null || slices.length == 0)
+        if (slices == null || slices.length == 0) {
             throw new InternalException();
+        }
         _isReplicated = replicated;
         _slices = slices;
     }
@@ -57,18 +58,19 @@ public class SliceInfo implements Serializable {
      */
     public SliceInfo(boolean replicated, List<String> slices) {
         super();
-        if (slices == null || slices.isEmpty())
+        if (slices == null || slices.isEmpty()) {
             throw new InternalException();
+        }
         _isReplicated = replicated;
         _slices = slices.toArray(new String[slices.size()]);
     }
 
-	/**
+    /**
      * Constructor for non-replicated instance that is stored in a single slice.
-	 */
+     */
     public SliceInfo(String slice) {
-		this(false, new String[]{slice});
-	}
+        this(false, new String[] {slice});
+    }
 
     /**
      * Constructor for replicated instance that is stored in one or more slices.
@@ -84,30 +86,32 @@ public class SliceInfo implements Serializable {
     /**
      * Affirms if this receiver designates replicated instances.
      */
-	public boolean isReplicated() {
-		return _isReplicated;
-	}
+    public boolean isReplicated() {
+        return _isReplicated;
+    }
 
-	/**
-	 * Gets the name of the slice(s) held by this receiver.
-	 */
-	public String[] getSlices() {
-		return _slices;
-	}
+    /**
+     * Gets the name of the slice(s) held by this receiver.
+     */
+    public String[] getSlices() {
+        return _slices;
+    }
 
-	/**
+    /**
      * Sets this receiver as the given StateManager's internal instance-level
      * data. If the given StateManager had existing instance-level data that is
-	 * not a SliceInfo then raise an exception.
-	 */
-	public SliceInfo setInto(OpenJPAStateManager sm) {
-		if (sm == null)
-			throw new NullPointerException();
-		Object previous = sm.setImplData(this, true);
-		if (previous == null || previous instanceof SliceInfo)
-			return (SliceInfo)previous;
-        throw new InternalException(_loc.get("unknown-impl-data", previous,
-		    previous.getClass().getName(), sm.getPersistenceCapable())
-		    .getMessage());
-	}
+     * not a SliceInfo then raise an exception.
+     */
+    public SliceInfo setInto(OpenJPAStateManager sm) {
+        if (sm == null) {
+            throw new NullPointerException();
+        }
+        Object previous = sm.setImplData(this, true);
+        if (previous == null || previous instanceof SliceInfo) {
+            return (SliceInfo) previous;
+        }
+        throw new InternalException(
+                _loc.get("unknown-impl-data", previous, previous.getClass().getName(), sm.getPersistenceCapable())
+                        .getMessage());
+    }
 }

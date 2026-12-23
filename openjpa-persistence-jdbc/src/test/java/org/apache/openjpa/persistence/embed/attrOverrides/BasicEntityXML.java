@@ -34,8 +34,7 @@ public class BasicEntityXML {
         return id;
     }
 
-    public void setListIntAttrOverEmbed(
-        List<BasicEmbedXML> listIntAttrOverEmbed) {
+    public void setListIntAttrOverEmbed(List<BasicEmbedXML> listIntAttrOverEmbed) {
         this.listIntAttrOverEmbed = listIntAttrOverEmbed;
     }
 

@@ -18,12 +18,12 @@
  */
 package org.apache.openjpa.event;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
@@ -67,14 +67,14 @@ class TestTCPRemoteCommitProvider {
         // Prefer a non-loopback address so the test doesn't depend on
         // how the loopback interface is configured.
         Optional<InetAddress> address = NetworkInterface.networkInterfaces()
-            .flatMap(NetworkInterface::inetAddresses)
-            .filter(addr -> !addr.isLoopbackAddress())
-            .findFirst();
+                .flatMap(NetworkInterface::inetAddresses)
+                .filter(addr -> !addr.isLoopbackAddress())
+                .findFirst();
         if (address.isEmpty()) {
             Optional<InetAddress> fallback = NetworkInterface.networkInterfaces()
-                .flatMap(NetworkInterface::inetAddresses)
-                .filter(InetAddress::isLoopbackAddress)
-                .findFirst();
+                    .flatMap(NetworkInterface::inetAddresses)
+                    .filter(InetAddress::isLoopbackAddress)
+                    .findFirst();
             address = address.or(() -> fallback);
         }
         return address.orElseThrow(() -> new AssertionError("No local addresses found on this host"));
@@ -82,8 +82,8 @@ class TestTCPRemoteCommitProvider {
 
     private static Object getPrivateField(Object target, String fieldName) throws Exception {
         Field field = target instanceof TCPRemoteCommitProvider
-            ? TCPRemoteCommitProvider.class.getDeclaredField(fieldName)
-            : target.getClass().getDeclaredField(fieldName);
+                ? TCPRemoteCommitProvider.class.getDeclaredField(fieldName)
+                : target.getClass().getDeclaredField(fieldName);
         field.setAccessible(true);
         return field.get(target);
     }
@@ -111,8 +111,8 @@ class TestTCPRemoteCommitProvider {
         assertNotNull(bindAddress);
         // The resolved address must be one of this host's addresses.
         boolean isLocal = NetworkInterface.networkInterfaces()
-            .flatMap(NetworkInterface::inetAddresses)
-            .anyMatch(bindAddress::equals);
+                .flatMap(NetworkInterface::inetAddresses)
+                .anyMatch(bindAddress::equals);
         assertTrue(isLocal, "Bind address " + bindAddress + " is not a local address");
     }
 
@@ -164,8 +164,8 @@ class TestTCPRemoteCommitProvider {
      */
     private static List<String> addressStrings(TCPRemoteCommitProvider provider) {
         return provider._addresses.stream()
-            .map(TCPRemoteCommitProvider.HostAddress::toString)
-            .toList();
+                .map(TCPRemoteCommitProvider.HostAddress::toString)
+                .toList();
     }
 
     @Test
@@ -477,7 +477,7 @@ class TestTCPRemoteCommitProvider {
     }
 
     private static void assertNotRefreshedOnAcceptThread(TCPRemoteCommitProvider provider, List<Thread> fetchThreads)
-        throws Exception {
+            throws Exception {
         Object listener = getPrivateField(provider, "_listener");
         Thread acceptThread = (Thread) getPrivateField(listener, "_acceptThread");
         assertFalse(fetchThreads.contains(acceptThread));

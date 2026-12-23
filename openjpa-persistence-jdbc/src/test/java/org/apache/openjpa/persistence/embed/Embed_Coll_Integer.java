@@ -31,7 +31,7 @@ public class Embed_Coll_Integer {
     protected int intVal3;
 
     @ElementCollection // use default table name
-    //@CollectionTable
+    // @CollectionTable
     protected Set<Integer> otherIntVals = new HashSet<>();
 
     public int getIntVal1() {

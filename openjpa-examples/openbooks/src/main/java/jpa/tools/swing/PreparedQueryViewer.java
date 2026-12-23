@@ -33,8 +33,9 @@ public class PreparedQueryViewer extends JTable {
     private static final long serialVersionUID = 1L;
 
     public PreparedQueryViewer(OpenJPAEntityManagerFactory emf) {
-        super(new QueryStatisticsModel(((OpenJPAEntityManagerFactorySPI)emf).getConfiguration()
-                .getQuerySQLCacheInstance().getStatistics()));
+        super(new QueryStatisticsModel(((OpenJPAEntityManagerFactorySPI) emf)
+                .getConfiguration()
+                .getQuerySQLCacheInstance()
+                .getStatistics()));
     }
-
 }

@@ -73,8 +73,9 @@ public class SimpleResultList extends AbstractNonSequentialResultList {
     @Override
     public Object getInternal(int index) {
         try {
-            if (!_rop.absolute(index))
+            if (!_rop.absolute(index)) {
                 return PAST_END;
+            }
             return _rop.getResultObject();
         } catch (RuntimeException re) {
             close();
@@ -89,8 +90,9 @@ public class SimpleResultList extends AbstractNonSequentialResultList {
     @Override
     public int size() {
         assertOpen();
-        if (_size != -1)
+        if (_size != -1) {
             return _size;
+        }
         try {
             _size = _rop.size();
             return _size;
@@ -105,8 +107,9 @@ public class SimpleResultList extends AbstractNonSequentialResultList {
     }
 
     public Object writeReplace() throws ObjectStreamException {
-        if (_closed)
+        if (_closed) {
             return this;
+        }
 
         // load results into list
         List list = new ArrayList();

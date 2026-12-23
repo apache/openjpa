@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import jakarta.persistence.EntityExistsException;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.PostgresDictionary;
@@ -33,22 +36,20 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityManager;
-
 class TestGeneratedValues extends SingleEMFTestCase {
     DBDictionary _dict;
 
     @BeforeEach
     public void setUp() {
         setUp(GeneratedValues.class, CLEAR_TABLES);
-        _dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        _dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
     }
 
     @Test
     void defaultValues() {
-        if (_dict instanceof PostgresDictionary)
+        if (_dict instanceof PostgresDictionary) {
             return;
+        }
 
         EntityManager em = emf.createEntityManager();
 
@@ -93,7 +94,7 @@ class TestGeneratedValues extends SingleEMFTestCase {
         } catch (InvalidStateException | EntityExistsException ise) {
             // expected result
             return;
-        }  // also ok
+        } // also ok
         finally {
             closeEM(em);
         }
@@ -116,7 +117,7 @@ class TestGeneratedValues extends SingleEMFTestCase {
         } catch (InvalidStateException | EntityExistsException ise) {
             // expected result
             return;
-        }  // also ok
+        } // also ok
         finally {
             closeEM(em);
         }
@@ -147,22 +148,23 @@ class TestGeneratedValues extends SingleEMFTestCase {
         fail();
     }
 
-//    @Test void customSequenceGenerator() {
-//        EntityManager em = emf.createEntityManager();
-//
-//        GeneratedValues gv = new GeneratedValues();
-//
-//        em.getTransaction().begin();
-//        em.persist(gv);
-//        em.getTransaction().commit();
-//
-//        assertNotEquals(0, gv.getCustomSeqField());
-//    }
+    //    @Test void customSequenceGenerator() {
+    //        EntityManager em = emf.createEntityManager();
+    //
+    //        GeneratedValues gv = new GeneratedValues();
+    //
+    //        em.getTransaction().begin();
+    //        em.persist(gv);
+    //        em.getTransaction().commit();
+    //
+    //        assertNotEquals(0, gv.getCustomSeqField());
+    //    }
 
     @Test
     void customSequenceGeneratorWithIndirection() {
-        if (_dict instanceof PostgresDictionary)
+        if (_dict instanceof PostgresDictionary) {
             return;
+        }
         EntityManager em = emf.createEntityManager();
 
         GeneratedValues gv = new GeneratedValues();
@@ -177,8 +179,9 @@ class TestGeneratedValues extends SingleEMFTestCase {
 
     @Test
     void uuidGenerators() {
-        if (_dict instanceof PostgresDictionary)
+        if (_dict instanceof PostgresDictionary) {
             return;
+        }
 
         EntityManager em = emf.createEntityManager();
 
@@ -226,10 +229,13 @@ class TestGeneratedValues extends SingleEMFTestCase {
      * Verify a uuid string is 16 characters long and is the expected type.
      */
     private boolean isStringUUID(String value, int type) {
-        if (value.length() != 16)
+        if (value.length() != 16) {
             return false;
-        byte version = (byte)(value.charAt(6) >>> 4);
-        if (type != version) return false;
+        }
+        byte version = (byte) (value.charAt(6) >>> 4);
+        if (type != version) {
+            return false;
+        }
         return true;
     }
 
@@ -238,21 +244,22 @@ class TestGeneratedValues extends SingleEMFTestCase {
      * of hex digits and is the correct version.
      */
     private boolean isHexUUID(String value, int type) {
-        if (value.length() != 32)
+        if (value.length() != 32) {
             return false;
+        }
         char[] chArr = value.toCharArray();
-        for (int i = 0; i < 32; i++)
-        {
+        for (int i = 0; i < 32; i++) {
             char ch = chArr[i];
-            if (!(Character.isDigit(ch) ||
-                (ch >= 'a' && ch <= 'f') ||
-                (ch >= 'A' && ch <= 'F')))
+            if (!(Character.isDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F'))) {
                 return false;
+            }
             if (i == 12) {
-                if (type == 1 && ch != '1')
+                if (type == 1 && ch != '1') {
                     return false;
-                if (type == 4 && ch != '4')
+                }
+                if (type == 4 && ch != '4') {
                     return false;
+                }
             }
         }
         return true;

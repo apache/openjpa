@@ -22,7 +22,6 @@ import java.io.Serializable;
 
 import jakarta.persistence.Embeddable;
 
-
 /**
  * Entity identity used to test compound primary keys using entity as
  * relationship to more than one level.
@@ -36,7 +35,7 @@ import jakarta.persistence.Embeddable;
  */
 @Embeddable
 public final class BookId1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     private String name;
     private String library;
@@ -44,10 +43,9 @@ public final class BookId1 implements Serializable {
     public BookId1() {}
 
     public BookId1(String name, String library) {
-    	this.name = name;
-    	this.library = library;
+        this.name = name;
+        this.library = library;
     }
-
 
     @Override
     public boolean equals(Object o) {
@@ -55,7 +53,7 @@ public final class BookId1 implements Serializable {
             return false;
         }
 
-        BookId1 other = (BookId1)o;
+        BookId1 other = (BookId1) o;
 
         if (!(getName().equals(other.getName()))) {
             return false;
@@ -90,6 +88,6 @@ public final class BookId1 implements Serializable {
     }
 
     private int safeHash(Object o) {
-    	return (o == null) ? 31 : o.hashCode();
+        return (o == null) ? 31 : o.hashCode();
     }
 }

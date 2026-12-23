@@ -81,7 +81,7 @@ public class CacheStatisticsImpl implements CacheStatisticsSPI {
     }
 
     @Override
-    public long getReadCount(String str){
+    public long getReadCount(String str) {
         return getCount(stats, str, READ);
     }
 
@@ -99,6 +99,7 @@ public class CacheStatisticsImpl implements CacheStatisticsSPI {
     public long getWriteCount(Class<?> c) {
         return getWriteCount(c.getName());
     }
+
     @Override
     public long getWriteCount(String str) {
         return getCount(stats, str, WRITE);
@@ -164,7 +165,7 @@ public class CacheStatisticsImpl implements CacheStatisticsSPI {
     @Override
     public Map<String, long[]> toMap() {
         Map<String, long[]> res = new HashMap<>();
-        for(Entry<String, long[]> s  : stats.entrySet()){
+        for (Entry<String, long[]> s : stats.entrySet()) {
             res.put(s.getKey(), s.getValue());
         }
         return res;

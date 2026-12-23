@@ -49,8 +49,9 @@ public abstract class AbstractEntity {
     }
 
     public void addItem(ConcreteEntity ce) {
-        if (items == null)
+        if (items == null) {
             items = new LinkedHashSet<>();
+        }
         items.add(ce);
     }
 }

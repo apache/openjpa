@@ -22,10 +22,7 @@ package org.apache.openjpa.persistence.jest;
 import java.io.IOException;
 import java.util.Map;
 
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
-
 
 /**
  * Interface for JEST commands. A JEST command denotes a JPA operation such as <code>find</code>,
@@ -60,7 +57,10 @@ public interface JESTCommand {
     /**
      * Supported format monikers.
      */
-    public static enum Format {xml, json}
+    enum Format {
+        xml,
+        json
+    }
 
     /**
      * Get the execution context of this command.
@@ -85,13 +85,12 @@ public interface JESTCommand {
      */
     void process() throws ProcessingException, IOException;
 
-
     /**
      * Get this command's arguments.
      *
      * @exception IllegalStateException if accessed prior to parsing.
      */
-    Map<String,String> getArguments();
+    Map<String, String> getArguments();
 
     /**
      * Get the value of this command's argument of the given name.
@@ -101,7 +100,6 @@ public interface JESTCommand {
      * @exception IllegalStateException if accessed prior to parsing.
      */
     String getArgument(String key);
-
 
     /**
      * Affirm this command contains an argument of the given name.
@@ -115,7 +113,7 @@ public interface JESTCommand {
      *
      * @exception IllegalStateException if accessed prior to parsing.
      */
-    Map<String,String> getQualifiers();
+    Map<String, String> getQualifiers();
 
     /**
      * Get the value of this command's qualifier of the given name.
@@ -132,5 +130,4 @@ public interface JESTCommand {
      * @exception IllegalStateException if accessed prior to parsing.
      */
     boolean hasQualifier(String key);
-
 }

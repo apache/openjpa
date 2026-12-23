@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.tools.maven;
 
-
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -41,19 +40,18 @@ import org.codehaus.plexus.util.FileUtils;
  *
  * @version $Id$
  */
-public abstract class AbstractOpenJpaMojo extends AbstractMojo
-{
+public abstract class AbstractOpenJpaMojo extends AbstractMojo {
     /**
      * The working directory for putting persistence.xml and
      * other stuff into if we need to.
      */
-    @Parameter(property="openjpa.workdir", defaultValue="${project.build.directory}/openjpa-work", required=true)
+    @Parameter(property = "openjpa.workdir", defaultValue = "${project.build.directory}/openjpa-work", required = true)
     protected File workDir;
 
     /**
      * Location where <code>persistence-enabled</code> classes are located.
      */
-    @Parameter(property="openjpa.classes", defaultValue="${project.build.outputDirectory}", required=true)
+    @Parameter(property = "openjpa.classes", defaultValue = "${project.build.outputDirectory}", required = true)
     protected File classes;
 
     /**
@@ -61,7 +59,7 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * This may be used to restrict the OpenJPA tasks to e.g. a single package which
      * contains all the entities.
      */
-    @Parameter(defaultValue="**/*.class")
+    @Parameter(defaultValue = "**/*.class")
     private String includes;
 
     /**
@@ -69,7 +67,7 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * This option may be used to stop OpenJPA tasks from scanning non-JPA classes
      * (which usually leads to warnings such as "Type xxx has no metadata")
      */
-    @Parameter(defaultValue="")
+    @Parameter(defaultValue = "")
     private String excludes;
 
     /**
@@ -92,9 +90,8 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * If not specified then OpenJPA will run against 'all anchors'.
      * Means it will use all persistenceunits of all persistence.xml files it finds.
      */
-    @Parameter(defaultValue="${openjpa.persistenceUnitName}")
+    @Parameter(defaultValue = "${openjpa.persistenceUnitName}")
     private String persistenceUnitName;
-
 
     /**
      * <p>This setting can be used to override any openjpa.ConnectionDriverName set in the
@@ -138,26 +135,25 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
     /** the string used for passing information about the connectionProperties */
     protected static final String OPTION_CONNECTION_PROPERTIES = "ConnectionProperties";
 
-
     /**
      * List of all class path elements that will be searched for the
      * <code>persistence-enabled</code> classes and resources expected by
      * PCEnhancer.
      */
-    @Parameter(defaultValue="${project.compileClasspathElements}", required=true, readonly=true)
+    @Parameter(defaultValue = "${project.compileClasspathElements}", required = true, readonly = true)
     protected List<String> compileClasspathElements;
 
     /**
      * Setting this parameter to <code>true</code> will force
      * the execution of this mojo, even if it would get skipped usually.
      */
-    @Parameter(property="forceOpenJpaExecution", defaultValue="false", required=true)
+    @Parameter(property = "forceOpenJpaExecution", defaultValue = "false", required = true)
     private boolean forceMojoExecution;
 
     /**
      * The Maven Project Object
      */
-    @Parameter(defaultValue="${project}", required=true, readonly=true)
+    @Parameter(defaultValue = "${project}", required = true, readonly = true)
     protected MavenProject project;
 
     /** the properties option is used for passing information about the persistence.xml file location */
@@ -173,14 +169,13 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * When <code>true</code>, skip the execution.
      * @since 1.0
      */
-    @Parameter(defaultValue="false")
+    @Parameter(defaultValue = "false")
     private boolean skip;
 
     /**
      * default ct
      */
-    public AbstractOpenJpaMojo()
-    {
+    public AbstractOpenJpaMojo() {
         super();
     }
 
@@ -188,8 +183,7 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * The File where the class files of the entities to enhance reside
      * @return normaly the entity classes are located in target/classes
      */
-    protected File getEntityClasses()
-    {
+    protected File getEntityClasses() {
         return classes;
     }
 
@@ -197,8 +191,7 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * This function retrieves the injected classpath elements for the current mojo.
      * @return List of classpath elements for the compile phase
      */
-    protected List<String> getClasspathElements()
-    {
+    protected List<String> getClasspathElements() {
         return compileClasspathElements;
     }
 
@@ -219,17 +212,14 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      *
      * @return <code>true</code> if the mojo execution should be skipped.
      */
-    protected boolean skipMojo()
-    {
-        if ( skip )
-        {
-            getLog().info( "Skip sql execution" );
+    protected boolean skipMojo() {
+        if (skip) {
+            getLog().info("Skip sql execution");
             return true;
         }
 
-        if ( !forceMojoExecution && project != null && "pom".equals( project.getPackaging() ) )
-        {
-            getLog().info( "Skipping sql execution for project with packaging type 'pom'" );
+        if (!forceMojoExecution && project != null && "pom".equals(project.getPackaging())) {
+            getLog().info("Skipping sql execution for project with packaging type 'pom'");
             return true;
         }
 
@@ -240,47 +230,38 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * This function will usually get called by {@link #getOptions()}
      * @return the Options filled with the initial values
      */
-    protected Options createOptions() throws MojoExecutionException
-    {
+    protected Options createOptions() throws MojoExecutionException {
         Options opts = new Options();
-        if ( toolProperties != null )
-        {
-          opts.putAll( toolProperties );
+        if (toolProperties != null) {
+            opts.putAll(toolProperties);
         }
 
         String persistenceXmlResource = "META-INF/persistence.xml";
 
-        if ( persistenceXmlFile != null && persistenceXmlFile.length() > 0)
-        {
+        if (persistenceXmlFile != null && persistenceXmlFile.length() > 0) {
             fixPersistenceXmlIfNeeded(Thread.currentThread().getContextClassLoader());
-            opts.put( OPTION_PROPERTIES_FILE, persistenceXmlFile );
+            opts.put(OPTION_PROPERTIES_FILE, persistenceXmlFile);
             getLog().debug("using special persistence XML file: " + persistenceXmlFile);
             persistenceXmlResource = persistenceXmlFile;
         }
 
         if (persistenceUnitName != null && persistenceUnitName.length() > 0) {
             opts.put(OPTION_PROPERTIES, persistenceXmlResource + "#" + persistenceUnitName);
-        }
-
-
-        else if (!new File(classes, "META-INF/persistence.xml").exists())
-        { // use default but try from classpath
+        } else if (!new File(classes, "META-INF/persistence.xml").exists()) { // use default but try from classpath
             persistenceXmlFile = "META-INF/persistence.xml";
             if (!fixPersistenceXmlIfNeeded(Thread.currentThread().getContextClassLoader())) {
                 persistenceXmlFile = null;
             } else {
-                opts.put( OPTION_PROPERTIES_FILE, persistenceXmlFile );
+                opts.put(OPTION_PROPERTIES_FILE, persistenceXmlFile);
             }
         }
 
-        if ( connectionDriverName != null )
-        {
-            opts.put( OPTION_CONNECTION_DRIVER_NAME, connectionDriverName );
+        if (connectionDriverName != null) {
+            opts.put(OPTION_CONNECTION_DRIVER_NAME, connectionDriverName);
         }
 
-        if ( connectionProperties != null )
-        {
-            opts.put( OPTION_CONNECTION_PROPERTIES, connectionProperties );
+        if (connectionProperties != null) {
+            opts.put(OPTION_CONNECTION_PROPERTIES, connectionProperties);
         }
 
         return opts;
@@ -292,32 +273,27 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * @param loader
      * @throws MojoExecutionException
      */
-    private boolean fixPersistenceXmlIfNeeded(final ClassLoader loader) throws MojoExecutionException
-    {
-        return !new File(persistenceXmlFile).exists() &&
-                (findPersistenceXmlFromLoader(loader)
-                    || findPersistenceXmlInArtifacts(project.getCompileArtifacts())
-                    || findPersistenceXmlInArtifacts(project.getRuntimeArtifacts()));
+    private boolean fixPersistenceXmlIfNeeded(final ClassLoader loader) throws MojoExecutionException {
+        return !new File(persistenceXmlFile).exists()
+                && (findPersistenceXmlFromLoader(loader)
+                        || findPersistenceXmlInArtifacts(project.getCompileArtifacts())
+                        || findPersistenceXmlInArtifacts(project.getRuntimeArtifacts()));
     }
 
     private boolean findPersistenceXmlFromLoader(final ClassLoader loader) throws MojoExecutionException {
         final URL url = loader.getResource(persistenceXmlFile);
         if (url != null) // copy file to be sure to set persistenceXmlFile to a file
         {
-            final File tmpPersistenceXml = new File(workDir,
-                    "persistence" + System.currentTimeMillis() + ".xml");
-            if (!tmpPersistenceXml.getParentFile().exists() && !tmpPersistenceXml.getParentFile().mkdirs())
-            {
-                throw new MojoExecutionException("Can't create "
-                        + tmpPersistenceXml.getParentFile().getAbsolutePath());
+            final File tmpPersistenceXml = new File(workDir, "persistence" + System.currentTimeMillis() + ".xml");
+            if (!tmpPersistenceXml.getParentFile().exists()
+                    && !tmpPersistenceXml.getParentFile().mkdirs()) {
+                throw new MojoExecutionException(
+                        "Can't create " + tmpPersistenceXml.getParentFile().getAbsolutePath());
             }
 
-            try
-            {
+            try {
                 FileUtils.copyURLToFile(url, tmpPersistenceXml);
-            }
-            catch (final IOException e)
-            {
+            } catch (final IOException e) {
                 throw new MojoExecutionException(e.getMessage(), e);
             }
 
@@ -330,18 +306,14 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
     private boolean findPersistenceXmlInArtifacts(final List<Artifact> artifacts) throws MojoExecutionException {
         for (final Artifact artifact : artifacts) {
             final File file = artifact.getFile();
-            if (file != null && file.exists())
-            {
+            if (file != null && file.exists()) {
                 try // find the persistence.xml using a fake classloader to not need to play with URLs
                 {
-                    if (findPersistenceXmlFromLoader(new URLClassLoader(new URL[] { file.toURI().toURL() },
-                                                                ClassLoader.getSystemClassLoader())))
-                    {
+                    if (findPersistenceXmlFromLoader(
+                            new URLClassLoader(new URL[] {file.toURI().toURL()}, ClassLoader.getSystemClassLoader()))) {
                         return true;
                     }
-                }
-                catch (final MalformedURLException e)
-                {
+                } catch (final MalformedURLException e) {
                     // no-op
                 }
             }
@@ -355,30 +327,25 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      *
      * @throws MojoExecutionException on any error inside the mojo
      */
-    protected void extendRealmClasspath()
-        throws MojoExecutionException
-    {
+    protected void extendRealmClasspath() throws MojoExecutionException {
         List<URL> urls = new ArrayList<>();
 
-        for(String fileName: getClasspathElements()) {
+        for (String fileName : getClasspathElements()) {
             File pathElem = new File(fileName);
-            try
-            {
+            try {
                 URL url = pathElem.toURI().toURL();
-                urls.add( url );
-                getLog().debug( "Added classpathElement URL " + url );
-            }
-            catch ( MalformedURLException e )
-            {
-                throw new MojoExecutionException( "Error in adding the classpath " + pathElem, e );
+                urls.add(url);
+                getLog().debug("Added classpathElement URL " + url);
+            } catch (MalformedURLException e) {
+                throw new MojoExecutionException("Error in adding the classpath " + pathElem, e);
             }
         }
 
-        ClassLoader jpaRealm =
-            new URLClassLoader( (URL[]) urls.toArray( new URL[urls.size()] ), getClass().getClassLoader() );
+        ClassLoader jpaRealm = new URLClassLoader(
+                (URL[]) urls.toArray(new URL[urls.size()]), getClass().getClassLoader());
 
         // set the new ClassLoader as default for this Thread
-        Thread.currentThread().setContextClassLoader( jpaRealm );
+        Thread.currentThread().setContextClassLoader(jpaRealm);
     }
 
     /**
@@ -389,18 +356,16 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * @throws MojoExecutionException if there was an error scanning class file
      *             resources.
      */
-    protected List<File> findEntityClassFiles() throws MojoExecutionException
-    {
+    protected List<File> findEntityClassFiles() throws MojoExecutionException {
         List<File> files = new ArrayList<>();
 
-        try
-        {
-            files = (List<File>) FileUtils.getFiles( getEntityClasses(), includes, excludes );
-        }
-        catch ( IOException e )
-        {
-            throw new MojoExecutionException( "Error while scanning for '" + includes + "' in " + "'"
-                                              + getEntityClasses().getAbsolutePath() + "'.", e );
+        try {
+            files = (List<File>) FileUtils.getFiles(getEntityClasses(), includes, excludes);
+        } catch (IOException e) {
+            throw new MojoExecutionException(
+                    "Error while scanning for '" + includes + "' in " + "'"
+                            + getEntityClasses().getAbsolutePath() + "'.",
+                    e);
         }
 
         return files;
@@ -410,17 +375,13 @@ public abstract class AbstractOpenJpaMojo extends AbstractMojo
      * @param files List of files
      * @return the paths of the given files as String[]
      */
-    protected String[] getFilePaths( List<File> files )
-    {
-        String[] args = new String[ files.size() ];
-        for ( int i = 0; i < files.size(); i++ )
-        {
-            File file = files.get( i );
+    protected String[] getFilePaths(List<File> files) {
+        String[] args = new String[files.size()];
+        for (int i = 0; i < files.size(); i++) {
+            File file = files.get(i);
 
-            args[ i ] = file.getAbsolutePath();
+            args[i] = file.getAbsolutePath();
         }
         return args;
     }
-
-
 }

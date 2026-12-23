@@ -21,9 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class HorizAppMultiB
-    extends HorizAppMultiA
-    implements HorizAppB {
+public class HorizAppMultiB extends HorizAppMultiA implements HorizAppB {
 
     private String stringB;
     private int intB;
@@ -48,10 +46,8 @@ public class HorizAppMultiB
         return this.intB;
     }
 
-    public static class ID
-        extends HorizAppMultiA.ID {
+    public static class ID extends HorizAppMultiA.ID {
 
-        
         private static final long serialVersionUID = 1L;
 
         public ID() {

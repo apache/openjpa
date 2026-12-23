@@ -35,7 +35,6 @@ public class PColl_EntityC {
 
     public int getId() {
         return id;
-
     }
 
     public void setId(int id) {

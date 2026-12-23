@@ -55,11 +55,9 @@ import org.apache.openjpa.util.OptimisticException;
  *
  * @author Abe White
  */
-public class PreparedStatementManagerImpl
-    implements PreparedStatementManager {
+public class PreparedStatementManagerImpl implements PreparedStatementManager {
 
-    private final static Localizer _loc = Localizer
-        .forPackage(PreparedStatementManagerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(PreparedStatementManagerImpl.class);
 
     protected final JDBCStore _store;
     protected final Connection _conn;
@@ -76,8 +74,9 @@ public class PreparedStatementManagerImpl
         _store = store;
         _dict = store.getDBDictionary();
         _conn = conn;
-        if (store.getConfiguration() != null)
+        if (store.getConfiguration() != null) {
             _log = store.getConfiguration().getLog(JDBCConfiguration.LOG_JDBC);
+        }
     }
 
     @Override
@@ -88,8 +87,9 @@ public class PreparedStatementManagerImpl
     @Override
     public void flush(RowImpl row) {
         try {
-            if (!row.isFlushed())
+            if (!row.isFlushed()) {
                 flushInternal(row);
+            }
         } catch (SQLException se) {
             _exceptions.add(SQLExceptions.getStore(se, _dict));
         } catch (OpenJPAException ke) {
@@ -107,8 +107,7 @@ public class PreparedStatementManagerImpl
     /**
      * Flush the given row immediately.
      */
-    protected void flushAndUpdate(RowImpl row)
-    throws SQLException {
+    protected void flushAndUpdate(RowImpl row) throws SQLException {
         Column[] autoAssign = getAutoAssignColumns(row);
         String[] autoAssignColNames = getAutoAssignColNames(autoAssign, row);
 
@@ -117,8 +116,9 @@ public class PreparedStatementManagerImpl
         PreparedStatement stmnt = prepareStatement(sql, autoAssignColNames);
 
         // setup parameters and execute statement
-        if (stmnt != null)
+        if (stmnt != null) {
             row.flush(stmnt, _dict, _store);
+        }
         try {
             int count = executeUpdate(stmnt, sql, row);
             if (count != 1) {
@@ -128,30 +128,27 @@ public class PreparedStatementManagerImpl
                 // row's deletion. With a version the DELETE carries an
                 // optimistic condition in its WHERE clause, so count=0 must
                 // still surface as an OptimisticException.
-                if (count == 0 && row.getAction() == Row.ACTION_DELETE
-                    && !hasVersion(row)) {
+                if (count == 0 && row.getAction() == Row.ACTION_DELETE && !hasVersion(row)) {
                     // row already gone - not an error
                 } else {
                     logSQLWarnings(stmnt);
                     Object failed = row.getFailedObject();
-                    if (failed != null)
+                    if (failed != null) {
                         _exceptions.add(new OptimisticException(failed));
-                    else if (row.getAction() == Row.ACTION_INSERT)
-                        throw new SQLException(_loc.get(
-                            "update-failed-no-failed-obj",
-                            String.valueOf(count), sql).getMessage());
+                    } else if (row.getAction() == Row.ACTION_INSERT) {
+                        throw new SQLException(_loc.get("update-failed-no-failed-obj", String.valueOf(count), sql)
+                                .getMessage());
+                    }
                 }
             }
-            if (autoAssignColNames != null)
-                populateAutoAssignCols(stmnt, autoAssign, autoAssignColNames,
-                    row);
-            else {
-                StateManagerImpl sm = (StateManagerImpl)row.getPrimaryKey();
+            if (autoAssignColNames != null) {
+                populateAutoAssignCols(stmnt, autoAssign, autoAssignColNames, row);
+            } else {
+                StateManagerImpl sm = (StateManagerImpl) row.getPrimaryKey();
                 if (sm != null) {
-                    ClassMapping meta = (ClassMapping)sm.getMetaData();
+                    ClassMapping meta = (ClassMapping) sm.getMetaData();
                     if (hasGeneratedKey(meta)) {
-                        sm.setObjectId(ApplicationIds.create(
-                            sm.getPersistenceCapable(), meta));
+                        sm.setObjectId(ApplicationIds.create(sm.getPersistenceCapable(), meta));
                     }
                 }
             }
@@ -176,11 +173,11 @@ public class PreparedStatementManagerImpl
      */
     protected boolean hasVersion(RowImpl row) {
         OpenJPAStateManager sm = row.getPrimaryKey();
-        if (sm == null || !(sm.getMetaData() instanceof ClassMapping))
+        if (sm == null || !(sm.getMetaData() instanceof ClassMapping)) {
             return false;
+        }
         Version version = ((ClassMapping) sm.getMetaData()).getVersion();
-        return version != null
-            && version.getStrategy() != NoneVersionStrategy.getInstance();
+        return version != null && version.getStrategy() != NoneVersionStrategy.getInstance();
     }
 
     private boolean hasGeneratedKey(ClassMapping meta) {
@@ -189,9 +186,9 @@ public class PreparedStatementManagerImpl
             ClassMapping pkMeta = pk.getTypeMapping();
             if (pkMeta != null) {
                 return hasGeneratedKey(pkMeta);
-            }
-            else if (pk.getValueStrategy() == ValueStrategies.AUTOASSIGN)
+            } else if (pk.getValueStrategy() == ValueStrategies.AUTOASSIGN) {
                 return true;
+            }
         }
         return false;
     }
@@ -202,9 +199,9 @@ public class PreparedStatementManagerImpl
      * from the result set associated with the stmnt. If not, a separate
      * sql to select the key will be issued from DBDictionary.
      */
-    protected List<Object> populateAutoAssignCols(PreparedStatement stmnt,
-        Column[] autoAssign, DBIdentifier[] autoAssignColNames, RowImpl row)
-        throws SQLException {
+    protected List<Object> populateAutoAssignCols(
+            PreparedStatement stmnt, Column[] autoAssign, DBIdentifier[] autoAssignColNames, RowImpl row)
+            throws SQLException {
         List<Object> vals = null;
         if (_dict.supportsGetGeneratedKeys) {
             // set auto assign values to id col
@@ -214,56 +211,50 @@ public class PreparedStatementManagerImpl
         return vals;
     }
 
-    protected List<Object> populateAutoAssignCols(PreparedStatement stmnt,
-        Column[] autoAssign, String[] autoAssignColNames, RowImpl row)
-        throws SQLException {
-        return populateAutoAssignCols(stmnt, autoAssign,
-            DBIdentifier.toArray(autoAssignColNames, DBIdentifierType.COLUMN), row);
+    protected List<Object> populateAutoAssignCols(
+            PreparedStatement stmnt, Column[] autoAssign, String[] autoAssignColNames, RowImpl row)
+            throws SQLException {
+        return populateAutoAssignCols(
+                stmnt, autoAssign, DBIdentifier.toArray(autoAssignColNames, DBIdentifierType.COLUMN), row);
     }
 
-    protected void setObjectId(List vals, Column[] autoAssign,
-        String[] autoAssignColNames, RowImpl row)
-        throws SQLException{
+    protected void setObjectId(List vals, Column[] autoAssign, String[] autoAssignColNames, RowImpl row)
+            throws SQLException {
         setObjectId(vals, autoAssign, DBIdentifier.toArray(autoAssignColNames, DBIdentifierType.COLUMN), row);
     }
 
-    protected void setObjectId(List vals, Column[] autoAssign,
-        DBIdentifier[] autoAssignColNames, RowImpl row)
-        throws SQLException{
+    protected void setObjectId(List vals, Column[] autoAssign, DBIdentifier[] autoAssignColNames, RowImpl row)
+            throws SQLException {
         OpenJPAStateManager sm = row.getPrimaryKey();
         ClassMapping mapping = (ClassMapping) sm.getMetaData();
         Object val = null;
         for (int i = 0; i < autoAssign.length; i++) {
-            if (_dict.supportsGetGeneratedKeys && vals != null &&
-                vals.size() > 0)
+            if (_dict.supportsGetGeneratedKeys && vals != null && vals.size() > 0) {
                 val = vals.get(i);
-            else
+            } else {
                 val = _dict.getGeneratedKey(autoAssign[i], _conn);
-            mapping.assertJoinable(autoAssign[i]).setAutoAssignedValue(sm,
-                _store, autoAssign[i], val);
+            }
+            mapping.assertJoinable(autoAssign[i]).setAutoAssignedValue(sm, _store, autoAssign[i], val);
         }
-        sm.setObjectId(
-            ApplicationIds.create(sm.getPersistenceCapable(), mapping));
+        sm.setObjectId(ApplicationIds.create(sm.getPersistenceCapable(), mapping));
     }
 
     /**
      * This method will only be called when the database supports
      * getGeneratedKeys.
      */
-    protected List<Object> getGeneratedKeys(PreparedStatement stmnt,
-        String[] autoAssignColNames)
-        throws SQLException {
+    protected List<Object> getGeneratedKeys(PreparedStatement stmnt, String[] autoAssignColNames) throws SQLException {
         return getGeneratedKeys(stmnt, DBIdentifier.toArray(autoAssignColNames, DBIdentifierType.COLUMN));
     }
 
-    protected List<Object> getGeneratedKeys(PreparedStatement stmnt,
-        DBIdentifier[] autoAssignColNames)
-        throws SQLException {
+    protected List<Object> getGeneratedKeys(PreparedStatement stmnt, DBIdentifier[] autoAssignColNames)
+            throws SQLException {
         ResultSet rs = stmnt.getGeneratedKeys();
         List<Object> vals = new ArrayList<>();
         while (rs.next()) {
-            for (int i = 0; i < autoAssignColNames.length; i++)
+            for (int i = 0; i < autoAssignColNames.length; i++) {
                 vals.add(rs.getObject(i + 1));
+            }
         }
         rs.close();
         return vals;
@@ -271,33 +262,31 @@ public class PreparedStatementManagerImpl
 
     protected Column[] getAutoAssignColumns(RowImpl row) {
         Column[] autoAssign = null;
-        if (row.getAction() == Row.ACTION_INSERT)
+        if (row.getAction() == Row.ACTION_INSERT) {
             autoAssign = row.getTable().getAutoAssignedColumns();
+        }
         return autoAssign;
     }
 
     protected String[] getAutoAssignColNames(Column[] autoAssign, RowImpl row) {
         String[] autoAssignColNames = null;
-        if (autoAssign != null && autoAssign.length > 0
-            && row.getPrimaryKey() != null) {
+        if (autoAssign != null && autoAssign.length > 0 && row.getPrimaryKey() != null) {
             autoAssignColNames = new String[autoAssign.length];
-            for (int i = 0; i < autoAssign.length; i++)
-                autoAssignColNames[i] =
-                    _dict.convertSchemaCase(autoAssign[i].getIdentifier());
+            for (int i = 0; i < autoAssign.length; i++) {
+                autoAssignColNames[i] = _dict.convertSchemaCase(autoAssign[i].getIdentifier());
+            }
         }
         return autoAssignColNames;
     }
 
     @Override
-    public void flush() {
-    }
+    public void flush() {}
 
     /**
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing update.
      */
-    protected int executeUpdate(PreparedStatement stmnt, String sql,
-        RowImpl row) throws SQLException {
+    protected int executeUpdate(PreparedStatement stmnt, String sql, RowImpl row) throws SQLException {
         return stmnt.executeUpdate();
     }
 
@@ -305,22 +294,20 @@ public class PreparedStatementManagerImpl
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(String sql)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(String sql) throws SQLException {
         return prepareStatement(sql, null);
     }
     /**
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(String sql,
-        String[] autoAssignColNames)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(String sql, String[] autoAssignColNames) throws SQLException {
         // pass in AutoAssignColumn names
-        if (autoAssignColNames != null && _dict.supportsGetGeneratedKeys)
+        if (autoAssignColNames != null && _dict.supportsGetGeneratedKeys) {
             return _conn.prepareStatement(sql, autoAssignColNames);
-        else
+        } else {
             return _conn.prepareStatement(sql);
+        }
     }
 
     /**
@@ -328,7 +315,7 @@ public class PreparedStatementManagerImpl
      * log any SQL warnings that result from the execution of a SQL statement.
      */
     protected void logSQLWarnings(PreparedStatement stmt) {
-        logSQLWarnings((Statement)stmt);
+        logSQLWarnings((Statement) stmt);
     }
 
     protected void logSQLWarnings(Statement stmt) {
@@ -339,7 +326,8 @@ public class PreparedStatementManagerImpl
                     _log.trace(_loc.get("sql-warning", warn.getMessage()));
                     warn = warn.getNextWarning();
                 }
-            } catch (SQLException e) {}
+            } catch (SQLException e) {
+            }
         }
     }
 }

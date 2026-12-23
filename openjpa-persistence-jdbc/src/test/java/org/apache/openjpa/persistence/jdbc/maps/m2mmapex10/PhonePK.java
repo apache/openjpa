@@ -24,12 +24,13 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class PhonePK implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     String areaCode;
     String phoneNum;
 
     public PhonePK() {}
+
     public PhonePK(String areaCode, String phoneNum) {
         this.areaCode = areaCode;
         this.phoneNum = phoneNum;
@@ -45,14 +46,16 @@ public class PhonePK implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof PhonePK))
+        }
+        if (!(o instanceof PhonePK)) {
             return false;
+        }
         PhonePK pk = (PhonePK) o;
-        if (pk.areaCode.equals(areaCode) &&
-            pk.phoneNum.equals(phoneNum))
+        if (pk.areaCode.equals(areaCode) && pk.phoneNum.equals(phoneNum)) {
             return true;
+        }
         return false;
     }
 

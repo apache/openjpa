@@ -54,12 +54,12 @@ public class ValidatorImpl extends AbstractValidator {
     private Map<Integer, Class<?>[]> _validationGroups = new HashMap<>();
 
     // Lookup table for event to group property mapping
-    private static HashMap<String, Integer> _vgMapping = new HashMap<> ();
+    private static HashMap<String, Integer> _vgMapping = new HashMap<>();
 
     static {
         _vgMapping.put(JPAProperties.VALIDATE_PRE_PERSIST, LifecycleEvent.BEFORE_PERSIST);
-        _vgMapping.put(JPAProperties.VALIDATE_PRE_REMOVE,  LifecycleEvent.BEFORE_DELETE);
-        _vgMapping.put(JPAProperties.VALIDATE_PRE_UPDATE,  LifecycleEvent.BEFORE_UPDATE);
+        _vgMapping.put(JPAProperties.VALIDATE_PRE_REMOVE, LifecycleEvent.BEFORE_DELETE);
+        _vgMapping.put(JPAProperties.VALIDATE_PRE_UPDATE, LifecycleEvent.BEFORE_UPDATE);
     }
 
     /**
@@ -73,18 +73,18 @@ public class ValidatorImpl extends AbstractValidator {
 
     public ValidatorImpl(Configuration conf) {
         if (conf instanceof OpenJPAConfiguration) {
-            _conf = (OpenJPAConfiguration)conf;
+            _conf = (OpenJPAConfiguration) conf;
             _log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
             Object validatorFactory = _conf.getValidationFactoryInstance();
             String mode = _conf.getValidationMode();
             _mode = Enum.valueOf(ValidationMode.class, mode);
             if (validatorFactory != null) {
                 if (validatorFactory instanceof ValidatorFactory) {
-                    _validatorFactory = (ValidatorFactory)validatorFactory;
+                    _validatorFactory = (ValidatorFactory) validatorFactory;
                 } else {
                     // Supplied object was not an instance of a ValidatorFactory
                     throw new IllegalArgumentException(
-                        _loc.get("invalid-factory").getMessage());
+                            _loc.get("invalid-factory").getMessage());
                 }
             }
         }
@@ -98,8 +98,7 @@ public class ValidatorImpl extends AbstractValidator {
      *        null to use the default factory.
      * @param mode ValdiationMode enum value
      */
-    public ValidatorImpl(ValidatorFactory validatorFactory,
-        ValidationMode mode) {
+    public ValidatorImpl(ValidatorFactory validatorFactory, ValidationMode mode) {
         if (mode != null) {
             _mode = mode;
         }
@@ -120,34 +119,32 @@ public class ValidatorImpl extends AbstractValidator {
             }
             if (_validatorFactory != null) {
                 // use our TraversableResolver instead of BV provider one
-                _validator = _validatorFactory.usingContext().
-                    traversableResolver(new TraversableResolverImpl()).
-                    getValidator();
+                _validator = _validatorFactory
+                        .usingContext()
+                        .traversableResolver(new TraversableResolverImpl())
+                        .getValidator();
             } else {
                 // A default ValidatorFactory could not be created.
-                throw new RuntimeException(
-                    _loc.get("no-default-factory").getMessage());
+                throw new RuntimeException(_loc.get("no-default-factory").getMessage());
             }
 
             // throw an exception if we have no Validator
             if (_validator == null) {
                 // A Validator provider could not be created.
-                throw new RuntimeException(
-                    _loc.get("no-validator").getMessage());
+                throw new RuntimeException(_loc.get("no-validator").getMessage());
             }
 
             if (_conf != null) {
                 addValidationGroup(JPAProperties.VALIDATE_PRE_PERSIST, _conf.getValidationGroupPrePersist());
-                addValidationGroup(JPAProperties.VALIDATE_PRE_UPDATE,  _conf.getValidationGroupPreUpdate());
-                addValidationGroup(JPAProperties.VALIDATE_PRE_REMOVE,  _conf.getValidationGroupPreRemove());
+                addValidationGroup(JPAProperties.VALIDATE_PRE_UPDATE, _conf.getValidationGroupPreUpdate());
+                addValidationGroup(JPAProperties.VALIDATE_PRE_REMOVE, _conf.getValidationGroupPreRemove());
             } else {
                 // add in default validation groups, which can be over-ridden later
                 addDefaultValidationGroups();
             }
         } else {
             // A Validator should not be created based on the supplied ValidationMode.
-            throw new RuntimeException(
-                _loc.get("no-validation").getMessage());
+            throw new RuntimeException(_loc.get("no-validation").getMessage());
         }
     }
 
@@ -159,7 +156,7 @@ public class ValidatorImpl extends AbstractValidator {
      * @param validationGroupName
      * @param vgs
      */
-    public void addValidationGroup(String validationGroupName, Class<?>...vgs) {
+    public void addValidationGroup(String validationGroupName, Class<?>... vgs) {
         Integer event = findEvent(validationGroupName);
         if (event != null) {
             _validationGroups.put(event, vgs);
@@ -167,7 +164,7 @@ public class ValidatorImpl extends AbstractValidator {
         } else {
             // There were no events found for group "{0}".
             throw new IllegalArgumentException(
-                _loc.get("no-group-events", validationGroupName).getMessage());
+                    _loc.get("no-group-events", validationGroupName).getMessage());
         }
     }
 
@@ -199,7 +196,7 @@ public class ValidatorImpl extends AbstractValidator {
         } else {
             // There were no events found for group "{0}".
             throw new IllegalArgumentException(
-                _loc.get("no-group-events", validationGroupName).getMessage());
+                    _loc.get("no-group-events", validationGroupName).getMessage());
         }
     }
 
@@ -211,7 +208,7 @@ public class ValidatorImpl extends AbstractValidator {
      */
     private Class<?>[] getValidationGroup(String vgName, String group) {
         Class<?>[] vgGrp = null;
-        if (group == null || group.trim().length() == 0) {
+        if (group == null || group.trim().isEmpty()) {
             return null;
         }
         String[] strClasses = group.split(",");
@@ -219,11 +216,12 @@ public class ValidatorImpl extends AbstractValidator {
             vgGrp = new Class<?>[strClasses.length];
             for (int i = 0; i < strClasses.length; i++) {
                 try {
-                    vgGrp[i] =  Class.forName(StringUtil.trim(strClasses[i]));
+                    vgGrp[i] = Class.forName(StringUtil.trim(strClasses[i]));
                 } catch (Throwable t) {
                     throw new IllegalArgumentException(
-                        _loc.get("invalid-validation-group", StringUtil.trim(strClasses[i]),
-                            vgName).getMessage(), t);
+                            _loc.get("invalid-validation-group", StringUtil.trim(strClasses[i]), vgName)
+                                    .getMessage(),
+                            t);
                 }
             }
         }
@@ -272,18 +270,19 @@ public class ValidatorImpl extends AbstractValidator {
      */
     @Override
     public <T> ValidationException validate(T arg0, int event) {
-        if (!isValidating(event))
+        if (!isValidating(event)) {
             return null;
+        }
         Set<ConstraintViolation<T>> violations = _validator.validate(arg0, getValidationGroup(event));
 
         if (violations != null && violations.size() > 0) {
             return new ValidationException(
-                new ConstraintViolationException(
-                    // A validation constraint failure occurred for class "{0}".
-                    _loc.get("validate-failed",
-                        arg0.getClass().getName()).getMessage(),
-                    (Set) violations),
-                true);
+                    new ConstraintViolationException(
+                            // A validation constraint failure occurred for class "{0}".
+                            _loc.get("validate-failed", arg0.getClass().getName())
+                                    .getMessage(),
+                            (Set) violations),
+                    true);
         }
         return null;
     }
@@ -299,22 +298,20 @@ public class ValidatorImpl extends AbstractValidator {
      *         constraint violations.
      */
     @Override
-    public <T> ValidationException validateProperty(T arg0, String property,
-        int event) {
-        if (!isValidating(event))
+    public <T> ValidationException validateProperty(T arg0, String property, int event) {
+        if (!isValidating(event)) {
             return null;
-        Set<ConstraintViolation<T>> violations =
-            _validator.validateProperty(arg0, property,
-                getValidationGroup(event));
+        }
+        Set<ConstraintViolation<T>> violations = _validator.validateProperty(arg0, property, getValidationGroup(event));
         if (violations != null && violations.size() > 0) {
             return new ValidationException(
-                new ConstraintViolationException(
-                    // A validation constraint failure occurred for
-                    // property "{1}" in class "{0}".
-                    _loc.get("valdiate-property-failed",
-                        arg0.getClass().getName(),property).getMessage(),
-                    (Set) violations),
-                true);
+                    new ConstraintViolationException(
+                            // A validation constraint failure occurred for
+                            // property "{1}" in class "{0}".
+                            _loc.get("valdiate-property-failed", arg0.getClass().getName(), property)
+                                    .getMessage(),
+                            (Set) violations),
+                    true);
         }
         return null;
     }
@@ -331,22 +328,20 @@ public class ValidatorImpl extends AbstractValidator {
      *         constraint violations.
      */
     @Override
-    public <T> ValidationException validateValue(Class<T> arg0,
-        String arg1, Object arg2, int event)  {
-        if (!isValidating(event))
+    public <T> ValidationException validateValue(Class<T> arg0, String arg1, Object arg2, int event) {
+        if (!isValidating(event)) {
             return null;
-        Set<ConstraintViolation<T>> violations =
-            _validator.validateValue(arg0, arg1, arg2,
-                getValidationGroup(event));
+        }
+        Set<ConstraintViolation<T>> violations = _validator.validateValue(arg0, arg1, arg2, getValidationGroup(event));
         if (violations != null && violations.size() > 0) {
             return new ValidationException(
-                new ConstraintViolationException(
-                    // A validation constraint failure occurred for
-                    // value "{2}" of property "{1}" in class "{0}".
-                    _loc.get("validate-value-failed", arg0.getName(),
-                        arg1, arg2.toString()).getMessage(),
-                    (Set) violations),
-                true);
+                    new ConstraintViolationException(
+                            // A validation constraint failure occurred for
+                            // value "{2}" of property "{1}" in class "{0}".
+                            _loc.get("validate-value-failed", arg0.getName(), arg1, arg2.toString())
+                                    .getMessage(),
+                            (Set) violations),
+                    true);
         }
         return null;
     }
@@ -377,8 +372,9 @@ public class ValidatorImpl extends AbstractValidator {
         try {
             factory = Validation.buildDefaultValidatorFactory();
         } catch (jakarta.validation.ValidationException e) {
-            if (_log != null && _log.isTraceEnabled())
+            if (_log != null && _log.isTraceEnabled()) {
                 _log.trace(_loc.get("factory-create-failed"), e);
+            }
         }
         return factory;
     }
@@ -388,6 +384,6 @@ public class ValidatorImpl extends AbstractValidator {
     // validation group)
     private void addDefaultValidationGroups() {
         addValidationGroup(JPAProperties.VALIDATE_PRE_PERSIST, jakarta.validation.groups.Default.class);
-        addValidationGroup(JPAProperties.VALIDATE_PRE_UPDATE,  jakarta.validation.groups.Default.class);
+        addValidationGroup(JPAProperties.VALIDATE_PRE_UPDATE, jakarta.validation.groups.Default.class);
     }
 }

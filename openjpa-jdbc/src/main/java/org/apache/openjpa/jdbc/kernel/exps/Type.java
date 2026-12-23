@@ -34,18 +34,17 @@ import org.apache.openjpa.util.InternalException;
  * @author Catalina Wei
  * @since 2.0.0
  */
-class Type
-    extends UnaryOp {
+class Type extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
     Discriminator _disc = null;
 
     public Type(Val val) {
         super(val);
         setMetaData(val.getMetaData());
-        if (getMetaData() != null)
+        if (getMetaData() != null) {
             _disc = ((ClassMapping) getMetaData()).getDiscriminator();
+        }
     }
 
     /**
@@ -58,8 +57,7 @@ class Type
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         Object type = null;
         if (_disc != null && _disc.getColumns().length > 0) {
             type = res.getObject(_disc.getColumns()[0], null, state.joins);
@@ -76,30 +74,28 @@ class Type
                     return sub.getDescribedType();
                 }
             }
-        }
-        else
+        } else {
             type = getValue().load(ctx, state, res);
+        }
         return (type == null) ? null : type.getClass();
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, null, null);
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-        if (_disc != null && _disc.getColumns().length > 0)
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        if (_disc != null && _disc.getColumns().length > 0) {
             sel.select(_disc.getColumns(), state.joins);
-        else
+        } else {
             getValue().select(sel, ctx, state, pks);
+        }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         getValue().calculateValue(sel, ctx, state, null, null);
         getValue().appendType(sel, ctx, state, sql);
         sel.append(sql, state.joins);

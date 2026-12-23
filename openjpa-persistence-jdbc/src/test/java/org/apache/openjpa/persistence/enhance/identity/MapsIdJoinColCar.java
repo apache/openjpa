@@ -37,8 +37,7 @@ public class MapsIdJoinColCar {
     @OneToOne
     private MapsIdJoinColBoss boss;
 
-    public MapsIdJoinColCar() {
-    }
+    public MapsIdJoinColCar() {}
 
     public MapsIdJoinColCar(MapsIdJoinColBossDepId id, MapsIdJoinColBoss boss) {
         this.id = id;

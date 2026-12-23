@@ -29,7 +29,6 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.AssertFalse;
 import jakarta.validation.constraints.AssertTrue;
 
-
 @Entity(name = "VBOOLEAN")
 @Table(name = "BOOLEAN_ENTITY")
 public class ConstraintBoolean implements Serializable {
@@ -46,8 +45,7 @@ public class ConstraintBoolean implements Serializable {
     private Boolean trueRequired;
 
     @Basic
-    private Boolean falseRequired;  // @AssertFalse constraint is on the getter
-
+    private Boolean falseRequired; // @AssertFalse constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -73,12 +71,10 @@ public class ConstraintBoolean implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintBoolean() {
-    }
+    public ConstraintBoolean() {}
 
     public long getId() {
         return id;
@@ -100,5 +96,4 @@ public class ConstraintBoolean implements Serializable {
     public void setFalseRequired(Boolean b) {
         falseRequired = b;
     }
-
 }

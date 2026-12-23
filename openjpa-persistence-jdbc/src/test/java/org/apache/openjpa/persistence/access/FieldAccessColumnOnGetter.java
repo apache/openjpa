@@ -49,11 +49,9 @@ public abstract class FieldAccessColumnOnGetter implements Serializable {
 
     private Date hireDate;
 
-    public FieldAccessColumnOnGetter() {
-    }
+    public FieldAccessColumnOnGetter() {}
 
-    public FieldAccessColumnOnGetter(int id, String firstName,
-            String lastName, Date hireDate) {
+    public FieldAccessColumnOnGetter(int id, String firstName, String lastName, Date hireDate) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;

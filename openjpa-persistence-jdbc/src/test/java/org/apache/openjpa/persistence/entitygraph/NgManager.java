@@ -27,8 +27,7 @@ public class NgManager extends NgEmployee {
     @Basic(fetch = FetchType.LAZY)
     private String bonus;
 
-    public NgManager() {
-    }
+    public NgManager() {}
 
     public NgManager(long id, String name, NgDepartment dept, String bonus) {
         super(id, name, dept);

@@ -27,49 +27,45 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Transient;
 
-
 @Entity
-public class Department implements Serializable
-{
-	@Transient
-	private static final long serialVersionUID = 1L;
+public class Department implements Serializable {
+    @Transient
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	@ManyToMany(mappedBy="department")
-	private List<Student> slist;
+    @ManyToMany(mappedBy = "department")
+    private List<Student> slist;
 
-	public Department(){}
+    public Department() {}
 
-	public Department(int id)
-	{
-		this.id = id;
-	}
+    public Department(int id) {
+        this.id = id;
+    }
 
-	public Department(String name, List<Student> slist, int id)
-	{
-		this.name = name;
-		this.slist = slist;
-		this.id = id;
-	}
+    public Department(String name, List<Student> slist, int id) {
+        this.name = name;
+        this.slist = slist;
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public List<Student> getSlist() {
-		return slist;
-	}
+    public List<Student> getSlist() {
+        return slist;
+    }
 
-	public void setSlist(List<Student> slist) {
-		this.slist = slist;
-	}
+    public void setSlist(List<Student> slist) {
+        this.slist = slist;
+    }
 }

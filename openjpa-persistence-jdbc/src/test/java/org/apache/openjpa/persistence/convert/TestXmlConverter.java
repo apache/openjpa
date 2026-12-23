@@ -39,16 +39,20 @@ class TestXmlConverter extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/convert/xml-converter-orm.xml",
-            XmlAutoApplyEntity.class, AutoApplyStringConverter.class,
-            AutoApplyColorConverter.class, DROP_TABLES);
+        setUp(
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/convert/xml-converter-orm.xml",
+                XmlAutoApplyEntity.class,
+                AutoApplyStringConverter.class,
+                AutoApplyColorConverter.class,
+                DROP_TABLES);
     }
 
     @Test
     void converterElementsAreApplied() {
         ClassMapping cm = getMapping(XmlAutoApplyEntity.class);
-        assertEquals(XmlAutoApplyStringConverter.class, cm.getFieldMapping("name").getConverter());
+        assertEquals(
+                XmlAutoApplyStringConverter.class, cm.getFieldMapping("name").getConverter());
         assertNull(cm.getFieldMapping("color").getConverter());
     }
 
@@ -62,8 +66,8 @@ class TestXmlConverter extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         try (EntityManager em = emf.createEntityManager()) {
-            Object[] row = (Object[]) em.createNativeQuery(
-                "SELECT NAME, COLOR FROM XML_AUTO_CONV").getSingleResult();
+            Object[] row = (Object[]) em.createNativeQuery("SELECT NAME, COLOR FROM XML_AUTO_CONV")
+                    .getSingleResult();
             assertEquals("XA_abc", row[0]);
             Number ordinal = assertInstanceOf(Number.class, row[1], "ordinal column holds " + row[1]);
             assertEquals(ConvertColor.GREEN.ordinal(), ordinal.intValue());

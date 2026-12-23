@@ -25,7 +25,6 @@
 // Generated on: 2006.10.04 at 03:08:16 PM PDT
 //
 
-
 package org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -33,7 +32,6 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
-
 
 /**
  * <p>Java class for USA_Address complex type.
@@ -59,16 +57,14 @@ import jakarta.xml.bind.annotation.XmlType;
  */
 @XmlRootElement
 @XmlAccessorType(XmlAccessType.FIELD)
-@XmlType(name = "USA_Address", propOrder = {
-    "state",
-    "zip"
-})
-public class USAAddress
-    extends Address
-{
+@XmlType(
+        name = "USA_Address",
+        propOrder = {"state", "zip"})
+public class USAAddress extends Address {
 
     @XmlElement(name = "state")
     protected String state;
+
     @XmlElement(name = "zip")
     protected int zip;
 
@@ -115,10 +111,10 @@ public class USAAddress
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append(super.toString())
-            .append("\n         ")
-            .append(this.state)
-            .append(" ")
-            .append(this.zip);
+                .append("\n         ")
+                .append(this.state)
+                .append(" ")
+                .append(this.zip);
         return sb.toString();
     }
 }

@@ -50,8 +50,14 @@ class TestEntityGraph extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EGEmployee.class, EGEmployee2.class, EGEmployee3.class,
-              EGDepartment.class, EGTeam.class, TargetedIFaceRelationParent.class, CLEAR_TABLES);
+        setUp(
+                EGEmployee.class,
+                EGEmployee2.class,
+                EGEmployee3.class,
+                EGDepartment.class,
+                EGTeam.class,
+                TargetedIFaceRelationParent.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -194,8 +200,7 @@ class TestEntityGraph extends SingleEMFTestCase {
     void nameDefaultsToEntityName() {
         EntityManager em = emf.createEntityManager();
         try {
-            List<EntityGraph<? super EGEmployee2>> egs =
-                em.getEntityGraphs(EGEmployee2.class);
+            List<EntityGraph<? super EGEmployee2>> egs = em.getEntityGraphs(EGEmployee2.class);
             assertEquals(1, egs.size(), "Expected 1 named entity graph");
             assertEquals("EGEmployee2", egs.get(0).getName());
         } finally {
@@ -212,8 +217,7 @@ class TestEntityGraph extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             EntityGraph<EGEmployee2> eg = em.createEntityGraph(EGEmployee2.class);
-            assertNull(eg.getName(),
-                "Name should be null for dynamically created graph");
+            assertNull(eg.getName(), "Name should be null for dynamically created graph");
         } finally {
             em.close();
         }
@@ -227,8 +231,7 @@ class TestEntityGraph extends SingleEMFTestCase {
     void getEntityGraphsClass() {
         EntityManager em = emf.createEntityManager();
         try {
-            List<EntityGraph<? super EGEmployee3>> egs =
-                em.getEntityGraphs(EGEmployee3.class);
+            List<EntityGraph<? super EGEmployee3>> egs = em.getEntityGraphs(EGEmployee3.class);
 
             List<String> names = new ArrayList<>();
             for (EntityGraph<?> eg : egs) {
@@ -334,21 +337,34 @@ class TestEntityGraph extends SingleEMFTestCase {
     @Test
     void addSubgraphByNameUsesElementAndKeyType() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(EGEmployee.class,
-                em.createEntityGraph(EGDepartment.class).addSubgraph("employees").getClassType());
-            assertEquals(EGEmployee.class,
-                em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees").getClassType());
-            assertEquals(EGEmployee.class,
-                em.createEntityGraph(EGTeam.class).addElementSubgraph("membersByName").getClassType());
-            assertEquals(EGDepartment.class,
-                em.createEntityGraph(EGTeam.class).addKeySubgraph("leadsByDepartment").getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    em.createEntityGraph(EGDepartment.class)
+                            .addSubgraph("employees")
+                            .getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    em.createEntityGraph(EGDepartment.class)
+                            .addElementSubgraph("employees")
+                            .getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    em.createEntityGraph(EGTeam.class)
+                            .addElementSubgraph("membersByName")
+                            .getClassType());
+            assertEquals(
+                    EGDepartment.class,
+                    em.createEntityGraph(EGTeam.class)
+                            .addKeySubgraph("leadsByDepartment")
+                            .getClassType());
 
             EntityGraph<EGDepartment> eg = em.createEntityGraph(EGDepartment.class);
             Subgraph<EGEmployee> employees = eg.addSubgraph("employees");
             employees.addAttributeNodes("firstName");
             Subgraph<EGDepartment> department = employees.addSubgraph("department");
             assertEquals(EGDepartment.class, department.getClassType());
-            assertEquals(EGEmployee.class, department.addElementSubgraph("employees").getClassType());
+            assertEquals(
+                    EGEmployee.class, department.addElementSubgraph("employees").getClassType());
             assertEquals(EGEmployee.class, department.addSubgraph("employees").getClassType());
 
             Subgraph<EGEmployee> members = em.createEntityGraph(EGTeam.class).addElementSubgraph("membersByName");
@@ -367,21 +383,31 @@ class TestEntityGraph extends SingleEMFTestCase {
             EntityType<EGEmployee> emp = em.getMetamodel().entity(EGEmployee.class);
 
             EntityGraph<EGDepartment> eg = em.createEntityGraph(EGDepartment.class);
-            assertEquals(EGEmployee.class, eg.addSubgraph(dept.getList("employees")).getClassType());
-            assertEquals(EGEmployee.class,
-                eg.addElementSubgraph(dept.getList("employees", EGEmployee.class)).getClassType());
-            assertEquals(EGDepartment.class,
-                em.createEntityGraph(EGTeam.class)
-                    .addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
-                    .getClassType());
+            assertEquals(
+                    EGEmployee.class, eg.addSubgraph(dept.getList("employees")).getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    eg.addElementSubgraph(dept.getList("employees", EGEmployee.class))
+                            .getClassType());
+            assertEquals(
+                    EGDepartment.class,
+                    em.createEntityGraph(EGTeam.class)
+                            .addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
+                            .getClassType());
 
-            Subgraph<EGEmployee> employees = em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
+            Subgraph<EGEmployee> employees =
+                    em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
             Subgraph<EGDepartment> department =
-                employees.addSubgraph(emp.getSingularAttribute("department", EGDepartment.class));
+                    employees.addSubgraph(emp.getSingularAttribute("department", EGDepartment.class));
             assertEquals(EGDepartment.class, department.getClassType());
-            assertEquals(EGEmployee.class, department.addSubgraph(dept.getList("employees")).getClassType());
-            assertEquals(EGEmployee.class,
-                department.addElementSubgraph(dept.getList("employees", EGEmployee.class)).getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    department.addSubgraph(dept.getList("employees")).getClassType());
+            assertEquals(
+                    EGEmployee.class,
+                    department
+                            .addElementSubgraph(dept.getList("employees", EGEmployee.class))
+                            .getClassType());
         }
     }
 
@@ -396,18 +422,27 @@ class TestEntityGraph extends SingleEMFTestCase {
             Subgraph<EGTeam> parent = em.createEntityGraph(EGTeam.class).addSubgraph("parent");
             assertEquals(EGTeam.class, parent.getClassType());
 
-            assertEquals(EGEmployee.class, parent.addSubgraph(team.getMap("membersByName")).getClassType());
-            assertEquals(EGEmployee.class, parent.addElementSubgraph("membersByName").getClassType());
-            assertEquals(EGDepartment.class, parent.addKeySubgraph("leadsByDepartment").getClassType());
-            assertEquals(EGDepartment.class,
-                parent.addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
-                    .getClassType());
-            assertEquals(EGDepartment.class, parent.addKeySubgraph(team.getMap("leadsByDepartment")).getClassType());
-            assertThrows(IllegalArgumentException.class,
-                () -> parent.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
+            assertEquals(
+                    EGEmployee.class,
+                    parent.addSubgraph(team.getMap("membersByName")).getClassType());
+            assertEquals(
+                    EGEmployee.class, parent.addElementSubgraph("membersByName").getClassType());
+            assertEquals(
+                    EGDepartment.class,
+                    parent.addKeySubgraph("leadsByDepartment").getClassType());
+            assertEquals(
+                    EGDepartment.class,
+                    parent.addMapKeySubgraph(team.getMap("leadsByDepartment", EGDepartment.class, EGEmployee.class))
+                            .getClassType());
+            assertEquals(
+                    EGDepartment.class,
+                    parent.addKeySubgraph(team.getMap("leadsByDepartment")).getClassType());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> parent.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
             assertThrows(IllegalArgumentException.class, () -> parent.addKeySubgraph(team.getMap("membersByName")));
-            assertThrows(IllegalArgumentException.class,
-                () -> parent.addKeySubgraph(team.getSingularAttribute("name")));
+            assertThrows(
+                    IllegalArgumentException.class, () -> parent.addKeySubgraph(team.getSingularAttribute("name")));
         }
     }
 
@@ -418,15 +453,17 @@ class TestEntityGraph extends SingleEMFTestCase {
     @Test
     void addSubgraphUsesTargetEntityOfRelation() {
         try (EntityManager em = emf.createEntityManager()) {
-            EntityType<TargetedIFaceRelationParent> type =
-                em.getMetamodel().entity(TargetedIFaceRelationParent.class);
+            EntityType<TargetedIFaceRelationParent> type = em.getMetamodel().entity(TargetedIFaceRelationParent.class);
             EntityGraph<TargetedIFaceRelationParent> eg = em.createEntityGraph(TargetedIFaceRelationParent.class);
             Subgraph<Object> iface = eg.addSubgraph("iface");
             assertEquals(TargetedIFaceRelationParent.class, iface.getClassType());
-            assertEquals(TargetedIFaceRelationParent.class,
-                eg.addSubgraph(type.getSingularAttribute("iface")).getClassType());
+            assertEquals(
+                    TargetedIFaceRelationParent.class,
+                    eg.addSubgraph(type.getSingularAttribute("iface")).getClassType());
             iface.addAttributeNodes("name");
-            assertEquals(TargetedIFaceRelationParent.class, iface.addSubgraph("iface").getClassType());
+            assertEquals(
+                    TargetedIFaceRelationParent.class,
+                    iface.addSubgraph("iface").getClassType());
         }
     }
 
@@ -442,11 +479,13 @@ class TestEntityGraph extends SingleEMFTestCase {
             assertThrows(IllegalArgumentException.class, () -> eg.addKeySubgraph("membersByName"));
             assertThrows(IllegalArgumentException.class, () -> eg.addKeySubgraph("name"));
             EntityType<EGTeam> team = em.getMetamodel().entity(EGTeam.class);
-            assertThrows(IllegalArgumentException.class,
-                () -> eg.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> eg.addMapKeySubgraph(team.getMap("membersByName", String.class, EGEmployee.class)));
             assertTrue(eg.getAttributeNodes().isEmpty());
 
-            Subgraph<EGEmployee> employees = em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
+            Subgraph<EGEmployee> employees =
+                    em.createEntityGraph(EGDepartment.class).addElementSubgraph("employees");
             assertThrows(IllegalArgumentException.class, () -> employees.addSubgraph("firstName"));
             assertThrows(IllegalArgumentException.class, () -> employees.addElementSubgraph("lastName"));
             assertThrows(IllegalArgumentException.class, () -> employees.addKeySubgraph("department"));

@@ -85,10 +85,8 @@ class TestPostPersistCallback extends SingleEMFTestCase {
 
     @Test
     void postPersistCalledAfterPersist() {
-        super.setUp(CLEAR_TABLES, PostPersistEntity.class,
-            "openjpa.Callbacks", "PostPersistCallbackImmediate=true");
-        assertTrue(emf.getConfiguration().getCallbackOptionsInstance()
-            .getPostPersistCallbackImmediate());
+        super.setUp(CLEAR_TABLES, PostPersistEntity.class, "openjpa.Callbacks", "PostPersistCallbackImmediate=true");
+        assertTrue(emf.getConfiguration().getCallbackOptionsInstance().getPostPersistCallbackImmediate());
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         PostPersistEntity pc = new PostPersistEntity();

@@ -18,23 +18,10 @@
  */
 package org.apache.openjpa.junit.jupiter.internal;
 
-import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
-import org.apache.openjpa.enhance.PCEnhancer;
-import org.apache.openjpa.enhance.PersistenceCapable;
-import org.apache.openjpa.lib.log.JULLogFactory;
-import org.apache.openjpa.lib.log.LogFactory;
-import org.apache.openjpa.lib.log.LogFactoryImpl;
-import org.apache.openjpa.lib.log.SLF4JLogFactory;
-import org.apache.openjpa.meta.MetaDataRepository;
-import org.apache.openjpa.persistence.PersistenceMetaDataFactory;
-import org.apache.openjpa.util.asm.AsmHelper;
-import org.apache.openjpa.util.asm.ClassNodeTracker;
-import org.apache.openjpa.util.asm.EnhancementProject;
-import org.apache.xbean.asm9.AnnotationVisitor;
-import org.apache.xbean.asm9.ClassReader;
-import org.apache.xbean.asm9.Type;
-import org.apache.xbean.asm9.shade.commons.EmptyVisitor;
-import org.apache.xbean.finder.ClassLoaders;
+import static java.util.Arrays.asList;
+import static org.apache.xbean.asm9.ClassReader.SKIP_CODE;
+import static org.apache.xbean.asm9.ClassReader.SKIP_DEBUG;
+import static org.apache.xbean.asm9.ClassReader.SKIP_FRAMES;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -55,10 +42,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
-import static java.util.Arrays.asList;
-import static org.apache.xbean.asm9.ClassReader.SKIP_CODE;
-import static org.apache.xbean.asm9.ClassReader.SKIP_DEBUG;
-import static org.apache.xbean.asm9.ClassReader.SKIP_FRAMES;
+import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
+import org.apache.openjpa.enhance.PCEnhancer;
+import org.apache.openjpa.enhance.PersistenceCapable;
+import org.apache.openjpa.lib.log.JULLogFactory;
+import org.apache.openjpa.lib.log.LogFactory;
+import org.apache.openjpa.lib.log.LogFactoryImpl;
+import org.apache.openjpa.lib.log.SLF4JLogFactory;
+import org.apache.openjpa.meta.MetaDataRepository;
+import org.apache.openjpa.persistence.PersistenceMetaDataFactory;
+import org.apache.openjpa.util.asm.AsmHelper;
+import org.apache.openjpa.util.asm.ClassNodeTracker;
+import org.apache.openjpa.util.asm.EnhancementProject;
+import org.apache.xbean.asm9.AnnotationVisitor;
+import org.apache.xbean.asm9.ClassReader;
+import org.apache.xbean.asm9.Type;
+import org.apache.xbean.asm9.shade.commons.EmptyVisitor;
+import org.apache.xbean.finder.ClassLoaders;
 
 public class OpenJPADirectoriesEnhancer implements Runnable {
     private static final Logger LOGGER = Logger.getLogger(OpenJPADirectoriesEnhancer.class.getName());
@@ -79,8 +79,8 @@ public class OpenJPADirectoriesEnhancer implements Runnable {
     @Override
     public void run() {
         final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        final OpenJpaClassLoader enhancementClassLoader = new OpenJpaClassLoader(
-                classLoader, createLogFactory(classLoader));
+        final OpenJpaClassLoader enhancementClassLoader =
+                new OpenJpaClassLoader(classLoader, createLogFactory(classLoader));
         final Thread thread = Thread.currentThread();
         thread.setContextClassLoader(enhancementClassLoader);
         try {
@@ -156,7 +156,7 @@ public class OpenJPADirectoriesEnhancer implements Runnable {
         });
     }
 
-    private static abstract class BaseClassLoader extends ClassLoader {
+    private abstract static class BaseClassLoader extends ClassLoader {
         private BaseClassLoader(final ClassLoader parent) {
             super(parent);
         }
@@ -226,7 +226,8 @@ public class OpenJPADirectoriesEnhancer implements Runnable {
         }
 
         @Override
-        protected synchronized Class<?> doLoadClass(final String name, final boolean resolve) throws ClassNotFoundException {
+        protected synchronized Class<?> doLoadClass(final String name, final boolean resolve)
+                throws ClassNotFoundException {
             final Class<?> clazz = findLoadedClass(name);
             if (clazz != null) {
                 if (resolve) {
@@ -268,7 +269,8 @@ public class OpenJPADirectoriesEnhancer implements Runnable {
                 final PCEnhancer enhancer = new PCEnhancer(
                         repos.getConfiguration(),
                         new EnhancementProject().loadClass(classBytes, tmpLoader),
-                        repos, tmpLoader);
+                        repos,
+                        tmpLoader);
                 if (enhancer.run() == PCEnhancer.ENHANCE_NONE) {
                     return null;
                 }
@@ -282,29 +284,37 @@ public class OpenJPADirectoriesEnhancer implements Runnable {
         private boolean isJpaButNotEnhanced(final byte[] classBytes) {
             try (final InputStream stream = new ByteArrayInputStream(classBytes)) {
                 final ClassReader reader = new ClassReader(stream);
-                reader.accept(new EmptyVisitor() {
-                    @Override
-                    public void visit(final int version, final int access, final String name,
-                                      final String signature, final String superName, final String[] interfaces) {
-                        if (interfaces != null && asList(interfaces).contains(PERSITENCE_CAPABLE)) {
-                            throw new AlreadyEnhanced(); // exit
-                        }
-                        super.visit(version, access, name, signature, superName, interfaces);
-                    }
+                reader.accept(
+                        new EmptyVisitor() {
+                            @Override
+                            public void visit(
+                                    final int version,
+                                    final int access,
+                                    final String name,
+                                    final String signature,
+                                    final String superName,
+                                    final String[] interfaces) {
+                                if (interfaces != null && asList(interfaces).contains(PERSITENCE_CAPABLE)) {
+                                    throw new AlreadyEnhanced(); // exit
+                                }
+                                super.visit(version, access, name, signature, superName, interfaces);
+                            }
 
-                    @Override
-                    public AnnotationVisitor visitAnnotation(final String descriptor, final boolean visible) {
-                        if (ENTITY.equals(descriptor) ||
-                                EMBEDDABLE.equals(descriptor) ||
-                                MAPPED_SUPERCLASS.equals(descriptor) ||
-                                ENTITY2.equals(descriptor) ||
-                                EMBEDDABLE2.equals(descriptor) ||
-                                MAPPED_SUPERCLASS2.equals(descriptor)) {
-                            throw new MissingEnhancement(); // we already went into visit() so we miss the enhancement
-                        }
-                        return new EmptyVisitor().visitAnnotation(descriptor, visible);
-                    }
-                }, SKIP_DEBUG + SKIP_CODE + SKIP_FRAMES);
+                            @Override
+                            public AnnotationVisitor visitAnnotation(final String descriptor, final boolean visible) {
+                                if (ENTITY.equals(descriptor)
+                                        || EMBEDDABLE.equals(descriptor)
+                                        || MAPPED_SUPERCLASS.equals(descriptor)
+                                        || ENTITY2.equals(descriptor)
+                                        || EMBEDDABLE2.equals(descriptor)
+                                        || MAPPED_SUPERCLASS2.equals(descriptor)) {
+                                    throw new MissingEnhancement(); // we already went into visit() so we miss the
+                                    // enhancement
+                                }
+                                return new EmptyVisitor().visitAnnotation(descriptor, visible);
+                            }
+                        },
+                        SKIP_DEBUG + SKIP_CODE + SKIP_FRAMES);
                 return false;
             } catch (final IOException e) {
                 throw new IllegalStateException(e);

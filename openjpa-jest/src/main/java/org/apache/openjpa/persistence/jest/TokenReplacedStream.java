@@ -51,17 +51,18 @@ public class TokenReplacedStream {
     }
 
     public void replace(Reader in, Writer out, String... prs) throws IOException {
-        if (prs.length%2 != 0)
+        if (prs.length % 2 != 0) {
             throw new IllegalArgumentException("Even number of pattern/string pairs: " + Arrays.toString(prs)
-                + ". Must be even number of arguments.");
-        Pattern[] patterns = new Pattern[prs.length/2];
+                    + ". Must be even number of arguments.");
+        }
+        Pattern[] patterns = new Pattern[prs.length / 2];
         for (int i = 0; i < prs.length; i += 2) {
-            patterns[i/2] = new Pattern(prs[i], prs[i+1]);
+            patterns[i / 2] = new Pattern(prs[i], prs[i + 1]);
         }
 
         StringBuilder tmp = new StringBuilder();
-        for (int c = 0; (c = in.read()) != -1;) {
-            int cursor = match((char)c, patterns);
+        for (int c = 0; (c = in.read()) != -1; ) {
+            int cursor = match((char) c, patterns);
             if (cursor < 0) { // no pattern recognized at all
                 if (tmp.length() > 0) { // append  partial match then discard partial memory
                     for (int j = 0; j < tmp.length(); j++) {
@@ -69,7 +70,7 @@ public class TokenReplacedStream {
                     }
                     tmp.delete(0, tmp.length());
                 }
-                out.write((char)c); // directly output
+                out.write((char) c); // directly output
             } else {
                 Pattern p = matched(patterns); // has any pattern matched completely
                 if (p != null) { // a pattern matched completely
@@ -80,7 +81,7 @@ public class TokenReplacedStream {
                     reset(patterns);
                     tmp.delete(0, tmp.length());
                 } else {
-                    tmp.append((char)c); // remember partial match
+                    tmp.append((char) c); // remember partial match
                 }
             }
         }
@@ -92,9 +93,10 @@ public class TokenReplacedStream {
      * @param patterns an array of patterns
      * @return -1 if character matched no pattern
      */
-    int match(char c, Pattern...patterns) {
-        if (patterns == null)
+    int match(char c, Pattern... patterns) {
+        if (patterns == null) {
             return -1;
+        }
         int result = -1;
         for (Pattern p : patterns) {
             result = Math.max(result, p.match(c));
@@ -106,11 +108,14 @@ public class TokenReplacedStream {
      * Gets the pattern if any in matched state
      * @param patterns
      */
-    Pattern matched(Pattern...patterns) {
-        if (patterns == null)
+    Pattern matched(Pattern... patterns) {
+        if (patterns == null) {
             return null;
+        }
         for (Pattern p : patterns) {
-            if (p.isMatched()) return p;
+            if (p.isMatched()) {
+                return p;
+            }
         }
         return null;
     }
@@ -119,9 +124,10 @@ public class TokenReplacedStream {
      * Resets all the patterns.
      * @param patterns
      */
-    void reset(Pattern...patterns) {
-        if (patterns == null)
+    void reset(Pattern... patterns) {
+        if (patterns == null) {
             return;
+        }
         for (Pattern p : patterns) {
             p.reset();
         }
@@ -136,10 +142,12 @@ public class TokenReplacedStream {
          * Construct a pattern and its replacement.
          */
         public Pattern(String s, String replace) {
-            if (s == null || s.length() == 0)
+            if (s == null || s.isEmpty()) {
                 throw new IllegalArgumentException("Pattern [" + s + "] can not be empty or null ");
-            if (replace == null)
+            }
+            if (replace == null) {
                 throw new IllegalArgumentException("Replacement [" + replace + "] is null for pattern [" + s + "]");
+            }
             chars = s.toCharArray();
             _cursor = -1;
             _replace = replace;
@@ -169,7 +177,7 @@ public class TokenReplacedStream {
          * A pattern is fully matched when the matching length is equal to the length of the pattern string.
          */
         public boolean isMatched() {
-            return _cursor == chars.length-1;
+            return _cursor == chars.length - 1;
         }
 
         /**
@@ -184,5 +192,4 @@ public class TokenReplacedStream {
             return new String(chars) + ":" + _cursor;
         }
     }
-
 }

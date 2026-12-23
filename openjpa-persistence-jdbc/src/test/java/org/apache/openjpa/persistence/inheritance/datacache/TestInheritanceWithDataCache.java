@@ -33,9 +33,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestInheritanceWithDataCache extends SingleEMFTestCase {
-    Object[] props =
-        new Object[] { FTEmployee.class, Employee.class, Manager.class, PTEmployee.class, Department.class,
-            "openjpa.DataCache", "true", CLEAR_TABLES };
+    Object[] props = new Object[] {
+        FTEmployee.class,
+        Employee.class,
+        Manager.class,
+        PTEmployee.class,
+        Department.class,
+        "openjpa.DataCache",
+        "true",
+        CLEAR_TABLES
+    };
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -71,6 +78,5 @@ class TestInheritanceWithDataCache extends SingleEMFTestCase {
         } finally {
             em.close();
         }
-
     }
 }

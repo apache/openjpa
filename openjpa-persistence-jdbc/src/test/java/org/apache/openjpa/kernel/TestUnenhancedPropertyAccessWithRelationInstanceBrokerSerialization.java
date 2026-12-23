@@ -22,10 +22,9 @@ import org.apache.openjpa.enhance.UnenhancedPropertyAccess;
 import org.apache.openjpa.enhance.UnenhancedPropertyAccessSubclass;
 import org.apache.openjpa.persistence.test.AllowFailure;
 
-@AllowFailure(message="excluded")
+@AllowFailure(message = "excluded")
 public class TestUnenhancedPropertyAccessWithRelationInstanceBrokerSerialization
-    extends AbstractUnenhancedRelationBrokerSerializationTest
-        <UnenhancedPropertyAccessSubclass> {
+        extends AbstractUnenhancedRelationBrokerSerializationTest<UnenhancedPropertyAccessSubclass> {
 
     @Override
     protected Class getSecondaryType() {
@@ -39,8 +38,7 @@ public class TestUnenhancedPropertyAccessWithRelationInstanceBrokerSerialization
 
     @Override
     protected UnenhancedPropertyAccessSubclass newManagedInstance() {
-        UnenhancedPropertyAccessSubclass e =
-            new UnenhancedPropertyAccessSubclass();
+        UnenhancedPropertyAccessSubclass e = new UnenhancedPropertyAccessSubclass();
         e.setStringField("foo");
         UnenhancedPropertyAccess related = new UnenhancedPropertyAccess();
         related.setStringField("bar");

@@ -52,7 +52,6 @@ public class TestMapsIdXml extends SingleEMFTestCase {
         return "mapsId-pu";
     }
 
-
     /**
      * This is spec 2.4.1.2 Example 1, case(b)
      */
@@ -66,8 +65,9 @@ public class TestMapsIdXml extends SingleEMFTestCase {
     public void createObj1Xml() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             createEmployee1Xml(em, eId1++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -116,8 +116,7 @@ public class TestMapsIdXml extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
-        String jpql = "select d from Dependent1Xml d where d.id.name = 'dep_1' "
-            + "AND d.emp.name = 'emp_1'";
+        String jpql = "select d from Dependent1Xml d where d.id.name = 'dep_1' " + "AND d.emp.name = 'emp_1'";
         Query q = em.createQuery(jpql);
         List<Dependent1Xml> ds = q.getResultList();
         for (Dependent1Xml d : ds) {
@@ -130,8 +129,9 @@ public class TestMapsIdXml extends SingleEMFTestCase {
     public void assertDependent1Xml(Dependent1Xml d) {
         DependentId1Xml id = d.getId();
         Dependent1Xml d0 = deps1xml.get(id.getName());
-        if (d0.id.empPK == 0)
+        if (d0.id.empPK == 0) {
             d0.id.empPK = d0.emp.getEmpId();
+        }
         assertEquals(d0, d);
     }
 }

@@ -28,8 +28,7 @@ package org.apache.openjpa.util;
  *
  * @author Abe White
  */
-public interface MapChangeTracker
-    extends ChangeTracker {
+public interface MapChangeTracker extends ChangeTracker {
 
     /**
      * Whether to track keys or values. Defaults to keys.

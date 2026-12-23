@@ -48,13 +48,13 @@ class TestTimestampVersion extends SingleEMFTestCase {
 
     @Test
     void queryOnVersion() {
-	    EntityManager em = emf.createEntityManager();
-	    String pql = "SELECT s FROM TimestampedEntity s WHERE s.version < :endDate";
+        EntityManager em = emf.createEntityManager();
+        String pql = "SELECT s FROM TimestampedEntity s WHERE s.version < :endDate";
         Query queryObj = em.createQuery(pql);
         Timestamp t1 = new Timestamp((new Date()).getTime());
         queryObj.setParameter("endDate", t1);
         List<TimestampedEntity> scenarioList = queryObj.getResultList();
-	}
+    }
 
     @Test
     void bulkUpdateOnTimestampedVersion() {
@@ -75,16 +75,17 @@ class TestTimestampVersion extends SingleEMFTestCase {
         Timestamp oldVersion = pc.getVersion();
         String jpql = "UPDATE TimestampedEntity t SET t.name=:newname WHERE t.name=:oldname";
         em.createQuery(jpql)
-          .setParameter("newname", "Updated")
-          .setParameter("oldname", "Original")
-          .executeUpdate();
+                .setParameter("newname", "Updated")
+                .setParameter("oldname", "Original")
+                .executeUpdate();
         em.getTransaction().commit();
 
         em.getTransaction().begin();
         em.refresh(pc);
         Timestamp newVersion = pc.getVersion();
-        assertTrue(newVersion.after(oldVersion),
-            "Expected newVersion=" + newVersion.toString() + " to be after oldVersion=" + oldVersion.toString());
+        assertTrue(
+                newVersion.after(oldVersion),
+                "Expected newVersion=" + newVersion.toString() + " to be after oldVersion=" + oldVersion.toString());
     }
 
     @Test
@@ -100,16 +101,14 @@ class TestTimestampVersion extends SingleEMFTestCase {
         int oldVersion = pc.getVersion();
         String jpql = "UPDATE NumericVersionedEntity t SET t.name=:newname WHERE t.name=:oldname";
         em.createQuery(jpql)
-          .setParameter("newname", "Updated")
-          .setParameter("oldname", "Original")
-          .executeUpdate();
+                .setParameter("newname", "Updated")
+                .setParameter("oldname", "Original")
+                .executeUpdate();
         em.getTransaction().commit();
 
         em.getTransaction().begin();
         em.refresh(pc);
         int newVersion = pc.getVersion();
-        assertEquals(newVersion, oldVersion+1);
+        assertEquals(newVersion, oldVersion + 1);
     }
-
-
 }

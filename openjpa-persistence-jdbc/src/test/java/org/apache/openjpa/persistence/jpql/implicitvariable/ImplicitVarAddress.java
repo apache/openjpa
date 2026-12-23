@@ -24,8 +24,7 @@ import jakarta.persistence.Embeddable;
 public class ImplicitVarAddress {
     private String city;
 
-    public ImplicitVarAddress() {
-    }
+    public ImplicitVarAddress() {}
 
     public ImplicitVarAddress(String city) {
         this.city = city;

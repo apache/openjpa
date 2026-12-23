@@ -52,18 +52,18 @@ class TestDateTemporalTypeParameter extends SingleEMFTestCase {
     void calendarAndDateParametersAreBoundWithoutTimeOfDay() {
         Calendar now = Calendar.getInstance();
         now.set(Calendar.HOUR_OF_DAY, 13);
-        java.sql.Date today = java.sql.Date.valueOf(LocalDate.of(now.get(Calendar.YEAR),
-            now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
+        java.sql.Date today = java.sql.Date.valueOf(
+                LocalDate.of(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
         persistEntity20(today);
 
         try (EntityManager em = emf.createEntityManager()) {
             Query q = em.createQuery("SELECT e FROM Entity20 e WHERE e.sqlDate = ?1")
-                .setParameter(1, now, TemporalType.DATE);
+                    .setParameter(1, now, TemporalType.DATE);
             assertEquals(today, q.getParameterValue(1));
             assertIds(q.getResultList());
 
             q = em.createQuery("SELECT e FROM Entity20 e WHERE e.sqlDate = :d")
-                .setParameter("d", now.getTime(), TemporalType.DATE);
+                    .setParameter("d", now.getTime(), TemporalType.DATE);
             assertEquals(today, q.getParameterValue("d"));
             assertIds(q.getResultList());
 
@@ -81,8 +81,8 @@ class TestDateTemporalTypeParameter extends SingleEMFTestCase {
     void dateAttributesAreStoredWithoutTimeOfDay() {
         Calendar now = Calendar.getInstance();
         now.set(Calendar.HOUR_OF_DAY, 13);
-        java.sql.Date today = java.sql.Date.valueOf(LocalDate.of(now.get(Calendar.YEAR),
-            now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
+        java.sql.Date today = java.sql.Date.valueOf(
+                LocalDate.of(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -93,14 +93,30 @@ class TestDateTemporalTypeParameter extends SingleEMFTestCase {
             em.getTransaction().commit();
             em.clear();
 
-            assertEquals(1, em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.dateDateField = :d")
-                .setParameter("d", now, TemporalType.DATE).getResultList().size());
-            assertEquals(1, em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.calendarDateField = :d")
-                .setParameter("d", now, TemporalType.DATE).getResultList().size());
-            assertEquals(1, em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.dateDateField = :d")
-                .setParameter("d", today).getResultList().size());
-            assertEquals(1, em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.calendarDateField = :d")
-                .setParameter("d", today).getResultList().size());
+            assertEquals(
+                    1,
+                    em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.dateDateField = :d")
+                            .setParameter("d", now, TemporalType.DATE)
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.calendarDateField = :d")
+                            .setParameter("d", now, TemporalType.DATE)
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.dateDateField = :d")
+                            .setParameter("d", today)
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("SELECT t FROM TemporalFieldTypes t WHERE t.calendarDateField = :d")
+                            .setParameter("d", today)
+                            .getResultList()
+                            .size());
         }
     }
 
@@ -108,18 +124,21 @@ class TestDateTemporalTypeParameter extends SingleEMFTestCase {
     void sqlDateWithTimeOfDayIsBoundWithoutIt() {
         Calendar now = Calendar.getInstance();
         now.set(Calendar.HOUR_OF_DAY, 13);
-        java.sql.Date today = java.sql.Date.valueOf(LocalDate.of(now.get(Calendar.YEAR),
-            now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
+        java.sql.Date today = java.sql.Date.valueOf(
+                LocalDate.of(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)));
         java.sql.Date withTimeOfDay = new java.sql.Date(now.getTimeInMillis());
         persistEntity20(withTimeOfDay);
 
         try (EntityManager em = emf.createEntityManager()) {
             assertIds(em.createQuery("SELECT e FROM Entity20 e WHERE e.sqlDate = :d")
-                .setParameter("d", today).getResultList());
+                    .setParameter("d", today)
+                    .getResultList());
             assertIds(em.createQuery("SELECT e FROM Entity20 e WHERE e.sqlDate = :d")
-                .setParameter("d", withTimeOfDay).getResultList());
+                    .setParameter("d", withTimeOfDay)
+                    .getResultList());
             assertIds(em.createQuery("SELECT e FROM Entity20 e WHERE e.sqlDate = :d")
-                .setParameter("d", now, TemporalType.DATE).getResultList());
+                    .setParameter("d", now, TemporalType.DATE)
+                    .getResultList());
         }
     }
 

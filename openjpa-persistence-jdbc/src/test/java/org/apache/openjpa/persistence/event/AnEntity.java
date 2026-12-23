@@ -24,13 +24,13 @@ import jakarta.persistence.Version;
 
 @Entity
 public class AnEntity {
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public int getVersion() {
+    public int getVersion() {
         return version;
     }
 
@@ -40,24 +40,24 @@ public class AnEntity {
 
     private String name;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	@Override
-    public String toString(){
-		return "id = " + id + ", name = " + name;
-	}
+    @Override
+    public String toString() {
+        return "id = " + id + ", name = " + name;
+    }
 }

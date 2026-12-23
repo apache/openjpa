@@ -25,8 +25,8 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MERCHANDISE_PQC")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Table(name = "MERCHANDISE_PQC")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class Merchandise {
     @Id
     private long id;

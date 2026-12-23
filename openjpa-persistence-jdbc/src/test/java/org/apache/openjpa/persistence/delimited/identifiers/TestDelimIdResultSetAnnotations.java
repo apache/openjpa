@@ -24,9 +24,9 @@ import java.util.List;
 
 import jakarta.persistence.Query;
 
+import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
-import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
@@ -52,13 +52,13 @@ class TestDelimIdResultSetAnnotations extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.Car.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Pontiac.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Chevrolet.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Car2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Pontiac2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Chevrolet2.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.Car.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Pontiac.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Chevrolet.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Car2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Pontiac2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Chevrolet2.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -114,24 +114,21 @@ class TestDelimIdResultSetAnnotations extends SQLListenerTestCase {
     }
 
     private void resultSetQuery() {
-        String query =
-            "SELECT c.\"id\", c.\"car model\", c.\"car color\", " +
-            "c.\"discr col\", c.\"model year\" " +
-            "FROM \"Car\" c ";
-        Query q = em.createNativeQuery(query,"AnnoCarResultSet");
-        List<Object[]> results = (List<Object[]>)q.getResultList();
-        assertEquals(2,results.size());
+        String query = "SELECT c.\"id\", c.\"car model\", c.\"car color\", " + "c.\"discr col\", c.\"model year\" "
+                + "FROM \"Car\" c ";
+        Query q = em.createNativeQuery(query, "AnnoCarResultSet");
+        List<Object[]> results = (List<Object[]>) q.getResultList();
+        assertEquals(2, results.size());
 
         for (Object[] result : results) {
             assertEquals(2, result.length);
             assertInstanceOf(Car2.class, result[0]);
             assertInstanceOf(String.class, result[1]);
-            Car2 car2 = (Car2)result[0];
-            String modelYear = (String)result[1];
+            Car2 car2 = (Car2) result[0];
+            String modelYear = (String) result[1];
             if (car2.getModel().equals("G6")) {
                 assertEquals("2005", modelYear);
-            }
-            else if (car2.getModel().equals("Malibu")) {
+            } else if (car2.getModel().equals("Malibu")) {
                 assertEquals("2009", modelYear);
             }
         }

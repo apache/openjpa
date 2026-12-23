@@ -30,8 +30,7 @@ public class UnenhancedBulkDeleteNote implements Serializable {
 
     public String text;
 
-    public UnenhancedBulkDeleteNote() {
-    }
+    public UnenhancedBulkDeleteNote() {}
 
     public UnenhancedBulkDeleteNote(String text) {
         this.text = text;

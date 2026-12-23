@@ -26,12 +26,13 @@ import jakarta.persistence.OneToOne;
 public class Entity5 {
     @Id
     private long id;
+
     private String name;
+
     @OneToOne
     private Entity6 e6;
 
-    public Entity5() {
-    }
+    public Entity5() {}
 
     public Entity5(long id, String name) {
         this.id = id;
@@ -61,5 +62,4 @@ public class Entity5 {
     public void setE6(Entity6 e6) {
         this.e6 = e6;
     }
-
 }

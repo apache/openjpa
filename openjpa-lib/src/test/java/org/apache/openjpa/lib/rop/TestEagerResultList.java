@@ -33,5 +33,4 @@ public class TestEagerResultList extends ResultListTest {
     protected ResultList getResultList(ResultObjectProvider provider) {
         return new EagerResultList(provider);
     }
-
 }

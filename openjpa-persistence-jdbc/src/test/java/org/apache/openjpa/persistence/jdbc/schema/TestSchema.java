@@ -43,7 +43,6 @@ import org.apache.openjpa.jdbc.schema.Table;
 import org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest;
 import org.junit.jupiter.api.Test;
 
-
 class TestSchema extends BaseJDBCTest {
 
     private Schema _schema = new SchemaGroup().addSchema("schema");
@@ -320,5 +319,4 @@ class TestSchema extends BaseJDBCTest {
         assertEquals(1, idx2.getColumns().length);
         assertEquals(0, table.getForeignKeys().length);
     }
-
 }

@@ -39,8 +39,7 @@ public class FkoLink {
     @JoinColumn(name = "NEXT_ID")
     private FkoLink next;
 
-    public FkoLink() {
-    }
+    public FkoLink() {}
 
     public FkoLink(String id) {
         this.id = id;

@@ -26,7 +26,4 @@ package org.apache.openjpa.event;
  * @since 0.2.5.0
  */
 public interface TransactionListener
-    extends BeginTransactionListener, FlushTransactionListener,
-    EndTransactionListener {
-
-}
+        extends BeginTransactionListener, FlushTransactionListener, EndTransactionListener {}

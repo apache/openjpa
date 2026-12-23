@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
@@ -81,11 +80,13 @@ public class ShoppingCart implements Serializable {
      * @param quantity a positive quantity.
      */
     public void addItem(Book book, int quantity) {
-        if (book == null)
+        if (book == null) {
             throw new NullPointerException("Can not add null Book to " + this);
-        if (quantity < 1)
-            throw new IllegalArgumentException("Can not add " + quantity + " " + book + " to " + this +
-               " Added qunatity must be greater than zero");
+        }
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Can not add " + quantity + " " + book + " to " + this
+                    + " Added qunatity must be greater than zero");
+        }
         int current = items.containsKey(book) ? items.get(book) : 0;
         items.put(book, current + quantity);
     }
@@ -98,11 +99,13 @@ public class ShoppingCart implements Serializable {
      * If the resultant quantity becomes zero of negative, the book is removed from the cart.
      */
     public void changeQuantity(Book book, int delta) {
-        if (book == null)
+        if (book == null) {
             throw new NullPointerException("Can not change quantity for null Book in " + this);
-        if (!items.containsKey(book))
-            throw new IllegalArgumentException("Can not change quantity for " + book + " becuase the book does not " +
-                    "exist in " + this);
+        }
+        if (!items.containsKey(book)) {
+            throw new IllegalArgumentException(
+                    "Can not change quantity for " + book + " becuase the book does not " + "exist in " + this);
+        }
         int current = items.containsKey(book) ? items.get(book) : 0;
         if (current + delta <= 0) {
             items.remove(book);
@@ -117,11 +120,13 @@ public class ShoppingCart implements Serializable {
      * @param book book a non-null Book that must exist in this cart.
      */
     public void remove(Book book) {
-        if (book == null)
+        if (book == null) {
             throw new NullPointerException("Can not remove null Book from " + this);
-        if (!items.containsKey(book))
-            throw new IllegalArgumentException("Can not remove " + book + " becuase the book does not " +
-                    "exist in " + this);
+        }
+        if (!items.containsKey(book)) {
+            throw new IllegalArgumentException(
+                    "Can not remove " + book + " becuase the book does not " + "exist in " + this);
+        }
         items.remove(book);
     }
 
@@ -135,9 +140,9 @@ public class ShoppingCart implements Serializable {
 
     public int getTotalCount() {
         int sum = 0;
-        for (Integer q : items.values())
+        for (Integer q : items.values()) {
             sum += q.intValue();
+        }
         return sum;
     }
-
 }

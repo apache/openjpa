@@ -32,10 +32,8 @@ import org.apache.openjpa.persistence.jdbc.Index;
  * This is a test entity to demonstrate OPENJPA-2179
  */
 @Entity
-public class Lecturer implements Serializable
-{
+public class Lecturer implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id

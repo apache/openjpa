@@ -59,12 +59,12 @@ public class Members {
      * An attribute of a Java type. A persistent attribute is realized as a field and getter/setter
      * method of a Java class. This implementation adapts kernel's {@link FieldMetaData} construct
      * to meet the JPA API contract.
-	 *
-	 *
+     *
+     *
      * @param <X> The type that contains this attribute
      * @param <Y> The type of this attribute
-	 */
-    public static abstract class Member<X, Y> implements Attribute<X, Y>, Comparable<Member<X,Y>>, Serializable {
+     */
+    public abstract static class Member<X, Y> implements Attribute<X, Y>, Comparable<Member<X, Y>>, Serializable {
         private static final long serialVersionUID = 1L;
 
         public final transient AbstractManagedType<X> owner;
@@ -87,7 +87,7 @@ public class Members {
         @Override
         @SuppressWarnings("unchecked")
         public final ManagedType<X> getDeclaringType() {
-            return (ManagedType<X>)owner.model.managedType(fmd.getDeclaringType());
+            return (ManagedType<X>) owner.model.managedType(fmd.getDeclaringType());
         }
 
         /**
@@ -104,7 +104,7 @@ public class Members {
         @Override
         @SuppressWarnings("unchecked")
         public final Class<Y> getJavaType() {
-            return (Class<Y>)fmd.getDeclaredType();
+            return (Class<Y>) fmd.getDeclaredType();
         }
 
         /**
@@ -120,9 +120,7 @@ public class Members {
          */
         @SuppressWarnings("unchecked")
         public final Type<Y> getType() {
-            return owner.model.getType(isCollection()
-            	 ? fmd.getElement().getDeclaredType()
-            	 : fmd.getDeclaredType());
+            return owner.model.getType(isCollection() ? fmd.getElement().getDeclaredType() : fmd.getDeclaredType());
         }
 
         /**
@@ -134,12 +132,11 @@ public class Members {
             // For singular attributes, check the declared type.
             // For plural attributes, check the element type.
             ClassMetaData typeMetaData = fmd.isDeclaredTypePC()
-                ? fmd.getDeclaredTypeMetaData()
-                : fmd.getElement().isDeclaredTypePC()
-                    ? fmd.getElement().getDeclaredTypeMetaData()
-                    : null;
-            if (typeMetaData == null)
+                    ? fmd.getDeclaredTypeMetaData()
+                    : fmd.getElement().isDeclaredTypePC() ? fmd.getElement().getDeclaredTypeMetaData() : null;
+            if (typeMetaData == null) {
                 return false;
+            }
             // Embeddable types are not associations per JPA spec
             return !typeMetaData.isEmbeddable();
         }
@@ -150,9 +147,7 @@ public class Members {
         @Override
         public final boolean isCollection() {
             int typeCode = fmd.getDeclaredTypeCode();
-            return  typeCode == JavaTypes.COLLECTION
-                 || typeCode == JavaTypes.MAP
-                 || typeCode == JavaTypes.ARRAY;
+            return typeCode == JavaTypes.COLLECTION || typeCode == JavaTypes.MAP || typeCode == JavaTypes.ARRAY;
         }
 
         /**
@@ -160,10 +155,12 @@ public class Members {
          */
         @Override
         public PersistentAttributeType getPersistentAttributeType() {
-            if (fmd.isEmbeddedPC())
+            if (fmd.isEmbeddedPC()) {
                 return PersistentAttributeType.EMBEDDED;
-            if (fmd.isElementCollection())
+            }
+            if (fmd.isElementCollection()) {
                 return PersistentAttributeType.ELEMENT_COLLECTION;
+            }
             return PersistentAttributeType.BASIC;
         }
 
@@ -174,7 +171,7 @@ public class Members {
 
         @Override
         public String toString() {
-        	return fmd.getFullName(true);
+            return fmd.getFullName(true);
         }
 
         /**
@@ -185,7 +182,8 @@ public class Members {
         }
 
         private void readObject(ObjectInputStream in) throws InvalidObjectException {
-            throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+            throw new InvalidObjectException(
+                    _loc.get("serial-proxy-required", getClass().getName()).getMessage());
         }
     }
 
@@ -193,7 +191,12 @@ public class Members {
      * Kinds of attribute implementations.
      */
     private enum MemberKind {
-        SINGULAR, COLLECTION, LIST, SET, KEY, MAP;
+        SINGULAR,
+        COLLECTION,
+        LIST,
+        SET,
+        KEY,
+        MAP;
 
         static MemberKind of(Member<?, ?> member) {
             if (member instanceof KeyAttributeImpl<?, ?>) {
@@ -231,13 +234,16 @@ public class Members {
      * for the same field, or to a new attribute if the owner does not list it.
      */
     private record SerializedMember(MemberKind kind, AbstractManagedType<?> owner, FieldRef field)
-        implements Serializable {
+            implements Serializable {
         @SuppressWarnings("unchecked")
         private Object readResolve() throws ObjectStreamException {
             FieldMetaData fmd = field.resolve(owner.model.getRepository());
             if (fmd == null) {
-                throw new InvalidObjectException(_loc.get("serial-no-field", field.name(),
-                    owner.getJavaType().getName()).getMessage());
+                throw new InvalidObjectException(_loc.get(
+                                "serial-no-field",
+                                field.name(),
+                                owner.getJavaType().getName())
+                        .getMessage());
             }
             if (owner.meta != null) {
                 for (Attribute<?, ?> attr : owner.getAttributes()) {
@@ -254,15 +260,16 @@ public class Members {
      * Where an embedded type is held by the field that embeds it.
      */
     private enum Slot {
-        VALUE, ELEMENT, KEY
+        VALUE,
+        ELEMENT,
+        KEY
     }
 
     /**
      * Serialized reference to the metadata of a field, by the class that defines the field or,
      * for a field of an embedded type, by the field that embeds that type.
      */
-    private record FieldRef(Class<?> definingType, FieldRef embedding, Slot slot, String name)
-        implements Serializable {
+    private record FieldRef(Class<?> definingType, FieldRef embedding, Slot slot, String name) implements Serializable {
 
         static FieldRef of(FieldMetaData fmd) {
             ClassMetaData defining = fmd.getDefiningMetaData();
@@ -271,8 +278,9 @@ public class Members {
                 return new FieldRef(defining.getDescribedType(), null, Slot.VALUE, fmd.getName());
             }
             FieldMetaData owner = embedding.getFieldMetaData();
-            Slot slot = embedding == owner.getElement() ? Slot.ELEMENT
-                : embedding == owner.getKey() ? Slot.KEY : Slot.VALUE;
+            Slot slot = embedding == owner.getElement()
+                    ? Slot.ELEMENT
+                    : embedding == owner.getKey() ? Slot.KEY : Slot.VALUE;
             return new FieldRef(null, of(owner), slot, fmd.getName());
         }
 
@@ -296,15 +304,13 @@ public class Members {
         }
     }
 
-
     /**
      * Represents single-valued persistent attributes.
      *
      * @param <X> The type containing the represented attribute
      * @param <T> The type of the represented attribute
      */
-    public static final class SingularAttributeImpl<X, T> extends Member<X, T>
-        implements SingularAttribute<X, T> {
+    public static final class SingularAttributeImpl<X, T> extends Member<X, T> implements SingularAttribute<X, T> {
 
         public SingularAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
@@ -339,9 +345,7 @@ public class Members {
          */
         @Override
         public BindableType getBindableType() {
-            return isAssociation()
-                ? BindableType.ENTITY_TYPE
-                : BindableType.SINGULAR_ATTRIBUTE;
+            return isAssociation() ? BindableType.ENTITY_TYPE : BindableType.SINGULAR_ATTRIBUTE;
         }
 
         /**
@@ -362,27 +366,27 @@ public class Members {
          */
         @Override
         public PersistentAttributeType getPersistentAttributeType() {
-            if (!fmd.isDeclaredTypePC())
+            if (!fmd.isDeclaredTypePC()) {
                 return super.getPersistentAttributeType();
+            }
             if (fmd.getValue().isEmbedded() && fmd.getAssociationType() == 0) {
                 return PersistentAttributeType.EMBEDDED;
             }
 
             return fmd.getMappedByMetaData() == null || !fmd.getType().isAssignableFrom(Collection.class)
-                 ? PersistentAttributeType.ONE_TO_ONE
-                 : PersistentAttributeType.ONE_TO_MANY;
+                    ? PersistentAttributeType.ONE_TO_ONE
+                    : PersistentAttributeType.ONE_TO_MANY;
         }
     }
 
     /**
      * Root of multi-cardinality attribute.
      *
-	 * @param <X> the type that owns this member
-	 * @param <C> the container type that holds this member (e.g. java.util.Set&lt;Employee&gt;)
+     * @param <X> the type that owns this member
+     * @param <C> the container type that holds this member (e.g. java.util.Set&lt;Employee&gt;)
      * @param <E> the type of the element held by this member (e.g. Employee).
      */
-    public static abstract class PluralAttributeImpl<X, C, E> extends Member<X, C>
-        implements PluralAttribute<X, C, E> {
+    public abstract static class PluralAttributeImpl<X, C, E> extends Member<X, C> implements PluralAttribute<X, C, E> {
 
         public PluralAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
@@ -415,7 +419,6 @@ public class Members {
             return fmd.getElement().getDeclaredType();
         }
 
-
         @Override
         public PersistentAttributeType getPersistentAttributeType() {
             return PersistentAttributeType.ONE_TO_MANY;
@@ -425,9 +428,8 @@ public class Members {
     /**
      * Represents attributes declared as java.util.Collection&lt;E&gt;.
      */
-    public static class CollectionAttributeImpl<X, E>
-        extends PluralAttributeImpl<X, java.util.Collection<E>, E>
-        implements CollectionAttribute<X, E> {
+    public static class CollectionAttributeImpl<X, E> extends PluralAttributeImpl<X, java.util.Collection<E>, E>
+            implements CollectionAttribute<X, E> {
 
         public CollectionAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
@@ -442,9 +444,8 @@ public class Members {
     /**
      * Represents attributes declared as java.util.List&lt;E&gt;.
      */
-    public static class ListAttributeImpl<X, E>
-        extends PluralAttributeImpl<X, java.util.List<E>, E>
-        implements ListAttribute<X, E> {
+    public static class ListAttributeImpl<X, E> extends PluralAttributeImpl<X, java.util.List<E>, E>
+            implements ListAttribute<X, E> {
 
         public ListAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
@@ -459,9 +460,8 @@ public class Members {
     /**
      * Represents attributes declared as java.util.Set&lt;E&gt;.
      */
-    public static class SetAttributeImpl<X, E>
-        extends PluralAttributeImpl<X, java.util.Set<E>, E>
-        implements SetAttribute<X, E> {
+    public static class SetAttributeImpl<X, E> extends PluralAttributeImpl<X, java.util.Set<E>, E>
+            implements SetAttribute<X, E> {
 
         public SetAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
@@ -480,24 +480,23 @@ public class Members {
      * @param <X> the declaring type of the original java.util.Map&lt;K,V&gt; attribute
      * @param <K> the type of the key of the original java.util.Map&lt;K,V&gt; attribute
      */
-    public static class KeyAttributeImpl<X,K> extends SetAttributeImpl<X, K> {
-        public KeyAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd){
+    public static class KeyAttributeImpl<X, K> extends SetAttributeImpl<X, K> {
+        public KeyAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public Class<K> getBindableJavaType() {
-            return (Class<K>)fmd.getKey().getDeclaredType();
+            return (Class<K>) fmd.getKey().getDeclaredType();
         }
     }
 
     /**
      * Represents attributes declared as java.util.Map&lt;K,V&gt; in managed type &lt;X&gt;.
      */
-    public static class MapAttributeImpl<X, K, V>
-        extends PluralAttributeImpl<X, java.util.Map<K, V>, V>
-        implements MapAttribute<X, K, V> {
+    public static class MapAttributeImpl<X, K, V> extends PluralAttributeImpl<X, java.util.Map<K, V>, V>
+            implements MapAttribute<X, K, V> {
 
         public MapAttributeImpl(AbstractManagedType<X> owner, FieldMetaData fmd) {
             super(owner, fmd);

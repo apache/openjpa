@@ -34,9 +34,9 @@ public class Item3 {
     int id;
 
     @ElementCollection
-    @MapKeyColumn(name="IMAGE_NAME")
-    @Column(name="IMAGE_FILENAME")
-    @CollectionTable(name="IMAGE_MAPPING")
+    @MapKeyColumn(name = "IMAGE_NAME")
+    @Column(name = "IMAGE_FILENAME")
+    @CollectionTable(name = "IMAGE_MAPPING")
     Map<String, String> images = new HashMap<>();
 
     public int getId() {

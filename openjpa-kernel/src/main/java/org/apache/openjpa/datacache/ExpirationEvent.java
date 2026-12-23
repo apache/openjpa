@@ -28,10 +28,8 @@ import java.util.EventObject;
  * @since 0.3.0
  * @author Abe White
  */
-public class ExpirationEvent
-    extends EventObject {
+public class ExpirationEvent extends EventObject {
 
-    
     private static final long serialVersionUID = 1L;
     private final Object _key;
     private final boolean _expired;
@@ -63,5 +61,5 @@ public class ExpirationEvent
      */
     public boolean getExpired() {
         return _expired;
-	}
+    }
 }

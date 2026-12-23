@@ -25,10 +25,9 @@ import jakarta.persistence.InheritanceType;
 
 import org.apache.openjpa.persistence.models.company.IFullTimeEmployee;
 
-@Entity(name="JI_FullTimeEmployee")
-@Inheritance(strategy=InheritanceType.JOINED)
-public class FullTimeEmployee extends Employee
-    implements IFullTimeEmployee {
+@Entity(name = "JI_FullTimeEmployee")
+@Inheritance(strategy = InheritanceType.JOINED)
+public class FullTimeEmployee extends Employee implements IFullTimeEmployee {
     @Basic
     private float salary;
 

@@ -43,8 +43,7 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class DepthFirstAnalysis {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (DepthFirstAnalysis.class);
+    private static final Localizer _loc = Localizer.forPackage(DepthFirstAnalysis.class);
 
     private final Graph _graph;
     private final Map<Object, NodeInfo> _nodeInfo = new HashMap<>();
@@ -59,23 +58,24 @@ public class DepthFirstAnalysis {
 
         // initialize node infos
         Collection<Object> nodes = graph.getNodes();
-        for (Object node : nodes)
+        for (Object node : nodes) {
             _nodeInfo.put(node, new NodeInfo());
+        }
 
         // visit all nodes -- see intro to algo's book
         NodeInfo info;
         for (Object node : nodes) {
             info = _nodeInfo.get(node);
-            if (info.color == NodeInfo.COLOR_WHITE)
+            if (info.color == NodeInfo.COLOR_WHITE) {
                 visit(graph, node, info, 0, new LinkedList<>());
+            }
         }
     }
 
     /**
      * Visit a node.  See Introduction to Algorithms book for details.
      */
-    private int visit(Graph graph, Object node, NodeInfo info, int time,
-        List<Edge> path) {
+    private int visit(Graph graph, Object node, NodeInfo info, int time, List<Edge> path) {
         // discover node
         info.color = NodeInfo.COLOR_GRAY;
 
@@ -84,8 +84,8 @@ public class DepthFirstAnalysis {
         int maxChildTime = time - 1;
         int childTime;
         for (Edge edge : edges) {
-        	Object other = edge.getOther(node);
-        	NodeInfo otherInfo = _nodeInfo.get(other);
+            Object other = edge.getOther(node);
+            NodeInfo otherInfo = _nodeInfo.get(other);
             if (otherInfo.color == NodeInfo.COLOR_WHITE) {
                 // undiscovered node; recurse into it
                 path.add(edge);
@@ -134,8 +134,7 @@ public class DepthFirstAnalysis {
      * as if edges creating the cycles did not exist.
      */
     public List<Object> getSortedNodes() {
-        Map.Entry<Object,NodeInfo>[] entries =
-        	_nodeInfo.entrySet().toArray(new Map.Entry[_nodeInfo.size()]);
+        Map.Entry<Object, NodeInfo>[] entries = _nodeInfo.entrySet().toArray(new Map.Entry[_nodeInfo.size()]);
         Arrays.sort(entries, new NodeInfoComparator(_comp));
         return new NodeList(entries);
     }
@@ -150,13 +149,14 @@ public class DepthFirstAnalysis {
         for (Object node : _graph.getNodes()) {
             for (Edge edge : _graph.getEdgesFrom(node)) {
                 if (edge.getType() == type) {
-                    if (typed == null)
+                    if (typed == null) {
                         typed = new ArrayList<>();
+                    }
                     typed.add(edge);
                 }
             }
         }
-        if(typed == null ) {
+        if (typed == null) {
             typed = Collections.emptyList();
         }
         return typed;
@@ -168,8 +168,9 @@ public class DepthFirstAnalysis {
      */
     public int getFinishedTime(Object node) {
         NodeInfo info = _nodeInfo.get(node);
-        if (info == null)
+        if (info == null) {
             return -1;
+        }
         return info.finished;
     }
 
@@ -208,14 +209,14 @@ public class DepthFirstAnalysis {
         if (path != null && !edge.getFrom().equals(edge.getTo())) {
             // Not a single edge loop
             pos = findNodeInPath(edge.getTo(), path);
-            assert (pos >= 0): _loc.get("node-not-on-path", edge, edge.getTo());
+            assert (pos >= 0) : _loc.get("node-not-on-path", edge, edge.getTo());
         } else {
-            assert (edge.getFrom().equals(edge.getTo())):
-                _loc.get("edge-no-loop", edge).getMessage();
+            assert (edge.getFrom().equals(edge.getTo()))
+                    : _loc.get("edge-no-loop", edge).getMessage();
             path = null;
         }
         List<Edge> cycle = buildCycle(edge, path, pos);
-        assert (cycle != null): _loc.get("cycle-null", edge).getMessage();
+        assert (cycle != null) : _loc.get("cycle-null", edge).getMessage();
         return cycle;
     }
 
@@ -230,8 +231,7 @@ public class DepthFirstAnalysis {
      * @return True if a cycle has been found. The cycle will be contained in
      * the <code>path</code> parameter.
      */
-    private boolean cycleForForwardEdge(Graph graph, Object node,
-        Object cycleTo, List<Edge> path) {
+    private boolean cycleForForwardEdge(Graph graph, Object node, Object cycleTo, List<Edge> path) {
         boolean found = false;
         Collection<Edge> edges = graph.getEdgesFrom(node);
         for (Edge edge : edges) {
@@ -242,7 +242,7 @@ public class DepthFirstAnalysis {
                     // Cycle complete
                     path.add(edge);
                     found = true;
-                } else if (!path.contains(edge)){
+                } else if (!path.contains(edge)) {
                     // Walk this edge
                     path.add(edge);
                     found = cycleForForwardEdge(graph, other, cycleTo, path);
@@ -267,7 +267,7 @@ public class DepthFirstAnalysis {
         int pos = -1;
         if (path != null) {
             for (int i = 0; i < path.size(); i++) {
-                if ( path.get(i).getFrom().equals(node)) {
+                if (path.get(i).getFrom().equals(node)) {
                     pos = i;
                 }
             }
@@ -288,7 +288,7 @@ public class DepthFirstAnalysis {
         Collection<Edge> edges = getEdges(Edge.TYPE_FORWARD);
         if (!edges.isEmpty()) {
             for (Edge edge : edges) {
-                if (edge.getCycle() != null)  {
+                if (edge.getCycle() != null) {
                     return false;
                 }
             }
@@ -299,8 +299,7 @@ public class DepthFirstAnalysis {
     /**
      * Comparator for topologically sorting entries in the node info map.
      */
-    private static class NodeInfoComparator
-        implements Comparator<Map.Entry<Object,NodeInfo>> {
+    private static class NodeInfoComparator implements Comparator<Map.Entry<Object, NodeInfo>> {
 
         private final Comparator<Object> _subComp;
 
@@ -309,14 +308,15 @@ public class DepthFirstAnalysis {
         }
 
         @Override
-        public int compare(Map.Entry<Object,NodeInfo> e1, Map.Entry<Object,NodeInfo> e2) {
+        public int compare(Map.Entry<Object, NodeInfo> e1, Map.Entry<Object, NodeInfo> e2) {
             NodeInfo n1 = e1.getValue();
             NodeInfo n2 = e2.getValue();
 
             // sort by finished order
             int ret = n1.finished - n2.finished;
-            if (ret == 0 && _subComp != null)
+            if (ret == 0 && _subComp != null) {
                 ret = _subComp.compare(e1.getKey(), e2.getKey());
+            }
             return ret;
         }
     }
@@ -324,8 +324,7 @@ public class DepthFirstAnalysis {
     /**
      *	List of node-to-nodeinfo entries that exposes just the nodes.
      */
-    private static class NodeList
-        extends AbstractList<Object> {
+    private static class NodeList extends AbstractList<Object> {
 
         private final Map.Entry<Object, NodeInfo>[] _entries;
 
@@ -341,6 +340,6 @@ public class DepthFirstAnalysis {
         @Override
         public int size() {
             return _entries.length;
-		}
-	}
+        }
+    }
 }

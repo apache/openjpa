@@ -41,8 +41,7 @@ public class UnenhancedDID2aEmployee implements Serializable {
     @Id
     String lastName;
 
-    public UnenhancedDID2aEmployee() {
-    }
+    public UnenhancedDID2aEmployee() {}
 
     public UnenhancedDID2aEmployee(UnenhancedDID2aEmployeeId eId) {
         this(eId.getFirstName(), eId.getLastName());

@@ -29,10 +29,15 @@ import org.junit.jupiter.api.Test;
 class TestSecondaryTable extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(Parent.class, PChild.class, PChildBi.class
-        // Hard code to 2.0 p.xml value. If the p.xml is 1.0, this value will be changed to false, and the test
-        // won't fail.
-            , "openjpa.Compatibility", "NonDefaultMappingAllowed=true");
+        setUp(
+                Parent.class,
+                PChild.class,
+                PChildBi.class
+                // Hard code to 2.0 p.xml value. If the p.xml is 1.0, this value will be changed to false, and the test
+                // won't fail.
+                ,
+                "openjpa.Compatibility",
+                "NonDefaultMappingAllowed=true");
     }
 
     /**

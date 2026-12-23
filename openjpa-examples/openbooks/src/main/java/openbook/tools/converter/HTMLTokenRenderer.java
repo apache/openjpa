@@ -62,24 +62,25 @@ import openbook.tools.util.TextProcessingUtility;
  *
  */
 public class HTMLTokenRenderer implements TokenRenderer {
-    private String stylesheet        = "java.css";
-    private boolean showLineNumber   = true;
+    private String stylesheet = "java.css";
+    private boolean showLineNumber = true;
     private boolean anchorLineNumber = false;
-    private boolean addLineBreak     = true;
+    private boolean addLineBreak = true;
     private boolean addExplicitSpace = true;
-    private String lineNumberFormat  = "%04d";
+    private String lineNumberFormat = "%04d";
 
     /**
      * The CSS named styles.
      */
-    public static final String CSS_CUSTOM      = "custom";
-    public static final String CSS_KEYWORD     = "keyword";
-    public static final String CSS_ANNOTATION  = "annotation";
-    public static final String CSS_ENUM        = "enum";
-    public static final String CSS_COMMENT     = "comment";
-    public static final String CSS_LITERAL     = "literal";
-    public static final String CSS_DECIMAL     = "decimal";
-    public static final String CSS_LINE_NO     = "lineno";
+    public static final String CSS_CUSTOM = "custom";
+
+    public static final String CSS_KEYWORD = "keyword";
+    public static final String CSS_ANNOTATION = "annotation";
+    public static final String CSS_ENUM = "enum";
+    public static final String CSS_COMMENT = "comment";
+    public static final String CSS_LITERAL = "literal";
+    public static final String CSS_DECIMAL = "decimal";
+    public static final String CSS_LINE_NO = "lineno";
 
     private Set<String> customIdentifiers = new HashSet<>();
 
@@ -92,7 +93,7 @@ public class HTMLTokenRenderer implements TokenRenderer {
      */
     @Override
     public String endLine(int line) {
-        return  addLineBreak ?  HTML_BR_TAG + NEW_LINE : NEW_LINE;
+        return addLineBreak ? HTML_BR_TAG + NEW_LINE : NEW_LINE;
     }
 
     /**
@@ -105,7 +106,7 @@ public class HTMLTokenRenderer implements TokenRenderer {
             result = span(CSS_LINE_NO, String.format(lineNumberFormat, line) + fillWhiteSpace("    "));
         }
         if (anchorLineNumber) {
-            result = "<A name=" + quote("line."+line) + ">" + result + "</A>";
+            result = "<A name=" + quote("line." + line) + ">" + result + "</A>";
         }
         return result;
     }
@@ -116,45 +117,45 @@ public class HTMLTokenRenderer implements TokenRenderer {
         String result = "";
         int type = token.getType();
         switch (type) {
-        case JavaParser.Identifier:
-        case 73: // annotation symbol @
-            if (customIdentifiers.contains(text)) {
-                result = span(CSS_CUSTOM, text);
-            } else if (decision == 66 || decision == 14) {
-                result = span(CSS_ANNOTATION, text);
-            } else if (decision == 28) {
-                result = span(CSS_ENUM, text);
-            } else {
-                result = text;
-            }
-            break;
-        case JavaParser.COMMENT:
-        case JavaParser.LINE_COMMENT :
-            result = span(CSS_COMMENT, TextProcessingUtility.replaceHTMLSpecialCharacters(text));
-            break;
-        case JavaParser.StringLiteral :
-        case JavaParser.CharacterLiteral:
-            result = span(CSS_LITERAL, text);
-            break;
-        case JavaParser.DecimalLiteral:
-        case JavaParser.HexDigit:
-        case JavaParser.HexLiteral:
-            result = span(CSS_DECIMAL, text);
-            break;
-        default:
-            if (isWhiteSpace(text)) {
-                result = fillWhiteSpace(text);
-            } else if (text.length() == 1) {
-                if (text.charAt(0) == '>') {
-                    result = "&gt;";
-                } else if (text.charAt(0) == '<') {
-                    result = "&lt;";
+            case JavaParser.Identifier:
+            case 73: // annotation symbol @
+                if (customIdentifiers.contains(text)) {
+                    result = span(CSS_CUSTOM, text);
+                } else if (decision == 66 || decision == 14) {
+                    result = span(CSS_ANNOTATION, text);
+                } else if (decision == 28) {
+                    result = span(CSS_ENUM, text);
                 } else {
                     result = text;
                 }
-            } else {
-                result = span(CSS_KEYWORD, text);
-            }
+                break;
+            case JavaParser.COMMENT:
+            case JavaParser.LINE_COMMENT:
+                result = span(CSS_COMMENT, TextProcessingUtility.replaceHTMLSpecialCharacters(text));
+                break;
+            case JavaParser.StringLiteral:
+            case JavaParser.CharacterLiteral:
+                result = span(CSS_LITERAL, text);
+                break;
+            case JavaParser.DecimalLiteral:
+            case JavaParser.HexDigit:
+            case JavaParser.HexLiteral:
+                result = span(CSS_DECIMAL, text);
+                break;
+            default:
+                if (isWhiteSpace(text)) {
+                    result = fillWhiteSpace(text);
+                } else if (text.length() == 1) {
+                    if (text.charAt(0) == '>') {
+                        result = "&gt;";
+                    } else if (text.charAt(0) == '<') {
+                        result = "&lt;";
+                    } else {
+                        result = text;
+                    }
+                } else {
+                    result = span(CSS_KEYWORD, text);
+                }
         }
         return result;
     }
@@ -164,13 +165,14 @@ public class HTMLTokenRenderer implements TokenRenderer {
     }
 
     String quote(String s) {
-        return "\""+s+"\"";
+        return "\"" + s + "\"";
     }
 
     boolean isWhiteSpace(String txt) {
         for (int i = 0; i < txt.length(); i++) {
-            if (!Character.isWhitespace(txt.charAt(i)))
-               return false;
+            if (!Character.isWhitespace(txt.charAt(i))) {
+                return false;
+            }
         }
         return true;
     }
@@ -179,12 +181,12 @@ public class HTMLTokenRenderer implements TokenRenderer {
         StringBuilder space = new StringBuilder();
         for (int i = 0; i < txt.length(); i++) {
             char ch = txt.charAt(i);
-            if (ch != '\r' && ch != '\n')
+            if (ch != '\r' && ch != '\n') {
                 space.append(addExplicitSpace ? HTML_SPACE : ch);
+            }
         }
         return space.toString();
     }
-
 
     /**
      * Gets the opening &lt;BODY&gt; and &lt;HTML&gt; tags and the &lt;link type="stylesheet"&gt; clause.
@@ -194,7 +196,7 @@ public class HTMLTokenRenderer implements TokenRenderer {
         return insertLines(
                 "<HTML>",
                 "<HEAD>",
-                "<link rel="+ quote("stylesheet")+ " type=" + quote("text/css") + " href=" + quote(stylesheet) + ">",
+                "<link rel=" + quote("stylesheet") + " type=" + quote("text/css") + " href=" + quote(stylesheet) + ">",
                 "</HEAD>",
                 "<BODY>");
     }
@@ -207,10 +209,12 @@ public class HTMLTokenRenderer implements TokenRenderer {
         return insertLines(" ", "</BODY>", "</HTML>");
     }
 
-    private String insertLines(String...lines) {
+    private String insertLines(String... lines) {
         StringBuilder buf = new StringBuilder();
         for (String line : lines) {
-            if (buf.length() != 0) buf.append(NEW_LINE);
+            if (buf.length() != 0) {
+                buf.append(NEW_LINE);
+            }
             buf.append(line);
         }
         return buf.toString();

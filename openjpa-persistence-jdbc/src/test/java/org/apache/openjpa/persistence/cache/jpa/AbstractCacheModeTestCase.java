@@ -70,8 +70,8 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
      *            Whether entities with no @Cacheable annotation should be in
      *            the cache (varies per config).
      */
-    protected void assertCacheContents(Cache cache, boolean expectCacheables, boolean expectUncacheables,
-        boolean expectUnspecified) {
+    protected void assertCacheContents(
+            Cache cache, boolean expectCacheables, boolean expectUncacheables, boolean expectUnspecified) {
         assertCacheables(cache, expectCacheables);
         assertUncacheables(cache, expectUncacheables);
         assertUnspecified(cache, expectUnspecified);
@@ -175,17 +175,19 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
      */
     @Test
     void readModeByass() {
-        assertSqlInc(new Action() {
-            @Override
-            public void run() {
-                EntityManager em = getEntityManagerFactory().createEntityManager();
-                em.setProperty(RETRIEVE_MODE_PROP, CacheRetrieveMode.BYPASS);
-                for (Class<?> cls : persistentTypes) {
-                    em.find(cls, 1);
-                }
-                em.close();
-            }
-        }, persistentTypes.length);
+        assertSqlInc(
+                new Action() {
+                    @Override
+                    public void run() {
+                        EntityManager em = getEntityManagerFactory().createEntityManager();
+                        em.setProperty(RETRIEVE_MODE_PROP, CacheRetrieveMode.BYPASS);
+                        for (Class<?> cls : persistentTypes) {
+                            em.find(cls, 1);
+                        }
+                        em.close();
+                    }
+                },
+                persistentTypes.length);
     }
 
     /**
@@ -224,23 +226,29 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
                     em.close();
                 }
             });
-            assertSqlInc(new Action() {
-                @Override
-                public void run() {
-                    EntityManager em = getEntityManagerFactory().createEntityManager();
-                    for (Class<?> cls : getExpectedNotInCache()) {
-                        assertCached(getEntityManagerFactory().getCache(), cls, 1, false);
-                        assertNotNull(em.find(cls, 1, CacheRetrieveMode.USE));
-                    }
-                    em.close();
-                }
-            }, getExpectedNotInCache().length);
+            assertSqlInc(
+                    new Action() {
+                        @Override
+                        public void run() {
+                            EntityManager em = getEntityManagerFactory().createEntityManager();
+                            for (Class<?> cls : getExpectedNotInCache()) {
+                                assertCached(getEntityManagerFactory().getCache(), cls, 1, false);
+                                assertNotNull(em.find(cls, 1, CacheRetrieveMode.USE));
+                            }
+                            em.close();
+                        }
+                    },
+                    getExpectedNotInCache().length);
         }
     }
 
-    public void updateAndFind(Class<? extends CacheEntity> classToUpdate, int idToUpdate,
-            Class<? extends CacheEntity> classToFind, int idToFind,
-            CacheStoreMode storeMode, CacheRetrieveMode retrieveMode) {
+    public void updateAndFind(
+            Class<? extends CacheEntity> classToUpdate,
+            int idToUpdate,
+            Class<? extends CacheEntity> classToFind,
+            int idToFind,
+            CacheStoreMode storeMode,
+            CacheRetrieveMode retrieveMode) {
         EntityManager em = getEntityManagerFactory().createEntityManager();
 
         if (storeMode != null) {
@@ -297,8 +305,12 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
      * @param version
      *            Expected starting version of for both entities
      */
-    public void entityManagerStoreModeTest(CacheStoreMode tran1StoreMode, CacheStoreMode tran2StoreMode,
-        boolean cacheUpdatedForTran1, boolean cacheUpdatedForTran2, int version) {
+    public void entityManagerStoreModeTest(
+            CacheStoreMode tran1StoreMode,
+            CacheStoreMode tran2StoreMode,
+            boolean cacheUpdatedForTran1,
+            boolean cacheUpdatedForTran2,
+            int version) {
         updateAndFind(CacheableEntity.class, 1, XmlCacheableEntity.class, 1, tran1StoreMode, null);
         updateAndFind(XmlCacheableEntity.class, 1, CacheableEntity.class, 1, tran2StoreMode, null);
 
@@ -316,13 +328,13 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
         // updated in this case.
         em = getEntityManagerFactory().createEntityManager();
         em.setProperty(RETRIEVE_MODE_PROP, CacheRetrieveMode.BYPASS);
-        CacheableEntity ceFromDB =
-            (CacheableEntity) em.createNativeQuery("Select * from CacheableEntity where ID = 1", CacheableEntity.class)
-                .getSingleResult();
+        CacheableEntity ceFromDB = (CacheableEntity)
+                em.createNativeQuery("Select * from CacheableEntity where ID = 1", CacheableEntity.class)
+                        .getSingleResult();
 
-        XmlCacheableEntity xceFromDB =
-            (XmlCacheableEntity) em.createNativeQuery("Select * from XmlCacheableEntity where ID = 1",
-                XmlCacheableEntity.class).getSingleResult();
+        XmlCacheableEntity xceFromDB = (XmlCacheableEntity)
+                em.createNativeQuery("Select * from XmlCacheableEntity where ID = 1", XmlCacheableEntity.class)
+                        .getSingleResult();
 
         assertEquals(version + 1, ceFromDB.getVersion());
         assertEquals(version + 1, xceFromDB.getVersion());
@@ -360,10 +372,18 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
             String e1Sql = "UPDATE CacheableEntity SET VERSN=?1 WHERE ID=?2";
             String e2Sql = "UPDATE XmlCacheableEntity SET VERSN=?1 WHERE ID=?2";
             em.getTransaction().begin();
-            assertEquals(1, em.createNativeQuery(e1Sql).setParameter(1, e1Version + 1).setParameter(2, e1.getId())
-                .executeUpdate());
-            assertEquals(1, em.createNativeQuery(e2Sql).setParameter(1, e2Version + 1).setParameter(2, e2.getId())
-                .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createNativeQuery(e1Sql)
+                            .setParameter(1, e1Version + 1)
+                            .setParameter(2, e1.getId())
+                            .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createNativeQuery(e2Sql)
+                            .setParameter(1, e2Version + 1)
+                            .setParameter(2, e2.getId())
+                            .executeUpdate());
             em.getTransaction().commit();
             em.refresh(e1);
             em.refresh(e2);
@@ -433,17 +453,17 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
 
             EntityManager em = getEntityManagerFactory().createEntityManager();
             String query;
-            for(Class<?> cls : persistentTypes) {
+            for (Class<?> cls : persistentTypes) {
                 query = "Select e from " + getAlias(cls) + " e";
                 List<?> res = em.createQuery(query).getResultList();
-                assertNotNull(res, String.format("Expected to find some results when running query %s",query));
-                assertTrue(res.size() != 0,String.format("Expected more than 0 results running query %s",query) ) ;
+                assertNotNull(res, String.format("Expected to find some results when running query %s", query));
+                assertTrue(res.size() != 0, String.format("Expected more than 0 results running query %s", query));
             }
-            for(Class<?> cls : getExpectedInCache()) {
+            for (Class<?> cls : getExpectedInCache()) {
                 assertCached(getEntityManagerFactory().getCache(), cls, 1, true);
             }
 
-            for(Class<?> cls : getExpectedNotInCache()) {
+            for (Class<?> cls : getExpectedNotInCache()) {
                 assertCached(getEntityManagerFactory().getCache(), cls, 1, false);
             }
             em.close();
@@ -458,15 +478,15 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
             getEntityManagerFactory().getQueryResultCache().evictAll();
 
             EntityManager em = getEntityManagerFactory().createEntityManager();
-            for(Class<?> cls : persistentTypes) {
-                assertNotNull(em.find(cls, 1),
-                		String.format("Expected to find %s::%d from database or from cache", cls, 1));
+            for (Class<?> cls : persistentTypes) {
+                assertNotNull(
+                        em.find(cls, 1), String.format("Expected to find %s::%d from database or from cache", cls, 1));
             }
-            for(Class<?> cls : getExpectedInCache()) {
+            for (Class<?> cls : getExpectedInCache()) {
                 assertCached(getEntityManagerFactory().getCache(), cls, 1, true);
             }
 
-            for(Class<?> cls : getExpectedNotInCache()) {
+            for (Class<?> cls : getExpectedNotInCache()) {
                 assertCached(getEntityManagerFactory().getCache(), cls, 1, false);
             }
             em.close();
@@ -474,9 +494,10 @@ public abstract class AbstractCacheModeTestCase extends AbstractCacheTestCase {
     }
 
     private String getAlias(Class<?> cls) {
-        ClassMapping mapping =
-            (ClassMapping) getEntityManagerFactory().getConfiguration().getMetaDataRepositoryInstance().getMetaData(
-                cls, null, true);
+        ClassMapping mapping = (ClassMapping) getEntityManagerFactory()
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(cls, null, true);
         return mapping.getTypeAlias();
     }
 }

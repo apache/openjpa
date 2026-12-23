@@ -53,8 +53,7 @@ public class DateTimeTypesEntity {
     private Instant instantVal;
     private Year yearVal;
 
-    public DateTimeTypesEntity() {
-    }
+    public DateTimeTypesEntity() {}
 
     public Long getId() {
         return id;

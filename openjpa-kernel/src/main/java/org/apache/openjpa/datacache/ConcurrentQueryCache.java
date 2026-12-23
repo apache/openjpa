@@ -32,11 +32,8 @@ import org.apache.openjpa.util.CacheMap;
  *
  * @since 0.4.1
  */
-public class ConcurrentQueryCache
-    extends AbstractQueryCache
-    implements RemoteCommitListener {
+public class ConcurrentQueryCache extends AbstractQueryCache implements RemoteCommitListener {
 
-    
     private static final long serialVersionUID = 1L;
     private CacheMap _cache;
     protected boolean _lru = false;
@@ -159,8 +156,8 @@ public class ConcurrentQueryCache
 
     @Override
     protected Collection keySet() {
-        return _cache.keySet ();
-	}
+        return _cache.keySet();
+    }
 
     /**
      * Returns the eviction policy of the query cache

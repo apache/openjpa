@@ -30,8 +30,7 @@ public class XmlConvertKey {
 
     private String code;
 
-    public XmlConvertKey() {
-    }
+    public XmlConvertKey() {}
 
     public XmlConvertKey(String code) {
         this.code = code;

@@ -54,8 +54,7 @@ public class Window {
     @ElementCollection
     private List<String> panes = new ArrayList<>();
 
-    public Window() {
-    }
+    public Window() {}
 
     public Window(int id, String label) {
         this.id = id;

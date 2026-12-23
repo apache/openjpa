@@ -32,9 +32,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="CR_VSTR")
+@Table(name = "CR_VSTR")
 public class VideoStore {
     @Id
     @GeneratedValue
@@ -46,10 +45,9 @@ public class VideoStore {
     private Address location;
 
     @ElementCollection
-    @CollectionTable(name="INVENTORY",
-        joinColumns=@JoinColumn(name="STORE"))
-    @Column(name="COPIES_IN_STOCK")
-    @MapKeyJoinColumn(name="MOVIE", referencedColumnName="ID")
+    @CollectionTable(name = "INVENTORY", joinColumns = @JoinColumn(name = "STORE"))
+    @Column(name = "COPIES_IN_STOCK")
+    @MapKeyJoinColumn(name = "MOVIE", referencedColumnName = "ID")
     private Map<Movie, Integer> videoInventory = new HashMap<>();
 
     public int getId() {
@@ -83,5 +81,4 @@ public class VideoStore {
     public void setLocation(Address location) {
         this.location = location;
     }
-
 }

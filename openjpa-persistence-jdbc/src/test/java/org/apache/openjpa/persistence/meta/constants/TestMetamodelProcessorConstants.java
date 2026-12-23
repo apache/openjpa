@@ -132,8 +132,7 @@ class TestMetamodelProcessorConstants {
         assertEquals("MBook.findByName", constants.get("QUERY_MBOOK_FIND_BY_NAME"), constants.toString());
         assertEquals("MBook.findByURL", constants.get("QUERY_MBOOK_FIND_BY_URL"), constants.toString());
         assertEquals("isbn13Lookup", constants.get("QUERY_ISBN13LOOKUP"), constants.toString());
-        assertEquals("MBook.titleAndAuthor", constants.get("MAPPING_MBOOK_TITLE_AND_AUTHOR"),
-            constants.toString());
+        assertEquals("MBook.titleAndAuthor", constants.get("MAPPING_MBOOK_TITLE_AND_AUTHOR"), constants.toString());
         assertEquals(5, constants.size(), constants.toString());
     }
 
@@ -147,8 +146,7 @@ class TestMetamodelProcessorConstants {
         // URL is the name of the attribute field itself
         assertFalse(constants.containsKey("URL"), constants.toString());
         // ab_c and abC map to the same constant name, only one of them gets it
-        assertTrue("ab_c".equals(constants.get("AB_C")) || "abC".equals(constants.get("AB_C")),
-            constants.toString());
+        assertTrue("ab_c".equals(constants.get("AB_C")) || "abC".equals(constants.get("AB_C")), constants.toString());
         // query and mapping constants keep their names, the attribute constants are skipped
         assertEquals("all", constants.get("QUERY_ALL"), constants.toString());
         assertEquals("names", constants.get("MAPPING_NAMES"), constants.toString());
@@ -176,8 +174,8 @@ class TestMetamodelProcessorConstants {
         generate(type, source);
         Path classes = tmp.resolve("classes");
         Map<String, String> constants = new TreeMap<>();
-        try (URLClassLoader loader = new URLClassLoader(new URL[] { classes.toUri().toURL() },
-            getClass().getClassLoader())) {
+        try (URLClassLoader loader = new URLClassLoader(
+                new URL[] {classes.toUri().toURL()}, getClass().getClassLoader())) {
             for (Field f : loader.loadClass("p." + type + "_").getDeclaredFields()) {
                 if (Modifier.isFinal(f.getModifiers()) && f.getType() == String.class) {
                     constants.put(f.getName(), (String) f.get(null));
@@ -216,13 +214,11 @@ class TestMetamodelProcessorConstants {
 
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-        try (StandardJavaFileManager fm = compiler.getStandardFileManager(diagnostics, null,
-            StandardCharsets.UTF_8)) {
-            boolean ok = compiler.getTask(null, fm, diagnostics, options, null,
-                fm.getJavaFileObjects(entity.toFile())).call();
+        try (StandardJavaFileManager fm = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
+            boolean ok = compiler.getTask(null, fm, diagnostics, options, null, fm.getJavaFileObjects(entity.toFile()))
+                    .call();
             assertTrue(ok, "compilation failed: " + diagnostics.getDiagnostics());
         }
-        return new String(Files.readAllBytes(generated.resolve("p").resolve(type + "_.java")),
-            StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(generated.resolve("p").resolve(type + "_.java")), StandardCharsets.UTF_8);
     }
 }

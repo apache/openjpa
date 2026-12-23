@@ -21,7 +21,6 @@ package org.apache.openjpa.persistence.strategy.value;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-
 /**
  * Similar to {@link ValueStrategyEntity} but this time
  * we do not annotate any &#064;Strategy but we give it via the

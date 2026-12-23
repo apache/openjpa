@@ -77,5 +77,4 @@ public class Item implements Serializable {
     public void setItemPrice(java.math.BigDecimal itemPrice) {
         this.itemPrice = itemPrice;
     }
-
 }

@@ -49,7 +49,7 @@ class TestUnwrap extends SingleEMFTestCase {
     @Test
     void validQueryUnwrap() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        Query query = em.createQuery(QueryLanguages.LANG_SQL,"");
+        Query query = em.createQuery(QueryLanguages.LANG_SQL, "");
 
         Class[] validCasts = new Class[] {
             org.apache.openjpa.persistence.OpenJPAQuery.class,
@@ -94,9 +94,7 @@ class TestUnwrap extends SingleEMFTestCase {
     void validOtherUnwrap() {
         EntityManager em = emf.createEntityManager();
 
-        Class<?>[] validCasts = new Class[] {
-            java.sql.Connection.class
-        };
+        Class<?>[] validCasts = new Class[] {java.sql.Connection.class};
         for (Class<?> c : validCasts) {
             Object unwrapped = em.unwrap(c);
             assertTrue(c.isInstance(unwrapped));
@@ -107,7 +105,10 @@ class TestUnwrap extends SingleEMFTestCase {
 
     @Test
     void connectionUnwrap() throws Exception {
-        String dbDict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().getClass().getName();
+        String dbDict = ((JDBCConfiguration) emf.getConfiguration())
+                .getDBDictionaryInstance()
+                .getClass()
+                .getName();
 
         EntityManager em = emf.createEntityManager();
         OpenJPAEntityManager oem = em.unwrap(OpenJPAEntityManager.class);
@@ -123,7 +124,8 @@ class TestUnwrap extends SingleEMFTestCase {
                     "org.apache.derby.impl.jdbc.EmbedConnection40",
                     "org.apache.derby.impl.jdbc.EmbedConnection30",
                     "org.apache.derby.iapi.jdbc.BrokeredConnection40",
-                    "org.apache.derby.iapi.jdbc.BrokeredConnection30" };
+                    "org.apache.derby.iapi.jdbc.BrokeredConnection30"
+                };
                 for (String ct : connectionTypes) {
                     try {
                         Class cls = Class.forName(ct);
@@ -147,7 +149,7 @@ class TestUnwrap extends SingleEMFTestCase {
                         // Swallow
                     }
 
-                   assertTrue(pass);
+                    assertTrue(pass);
                 }
             }
         } finally {
@@ -187,10 +189,7 @@ class TestUnwrap extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         Class<?>[] invalidCasts = new Class[] {
-            Object.class,
-            Properties.class,
-            Map.class,
-            null,
+            Object.class, Properties.class, Map.class, null,
         };
         for (Class<?> c : invalidCasts) {
             try {
@@ -216,15 +215,12 @@ class TestUnwrap extends SingleEMFTestCase {
         OpenJPAEntityManager em = emf.createEntityManager();
 
         Class<?>[] invalidCasts = new Class[] {
-            Object.class,
-            Properties.class,
-            Map.class,
-            null,
+            Object.class, Properties.class, Map.class, null,
         };
         for (Class<?> c : invalidCasts) {
             try {
                 em.getTransaction().begin();
-                Query query = em.createQuery(QueryLanguages.LANG_SQL,"");
+                Query query = em.createQuery(QueryLanguages.LANG_SQL, "");
                 query.unwrap(c);
                 fail("Expected to fail to unwarp with invalid " + c);
             } catch (PersistenceException e) {
@@ -235,5 +231,4 @@ class TestUnwrap extends SingleEMFTestCase {
         }
         em.close();
     }
-
 }

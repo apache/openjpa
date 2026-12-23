@@ -29,15 +29,17 @@ import jakarta.persistence.NamedSubgraph;
 
 @Entity
 @NamedEntityGraph(name = "NgEmployee.all", includeAllAttributes = true)
-@NamedEntityGraph(name = "NgEmployee.nested",
-    attributeNodes = @NamedAttributeNode(value = "dept", subgraph = "d"),
-    subgraphs = {
-        @NamedSubgraph(name = "d", attributeNodes = @NamedAttributeNode(value = "company", subgraph = "c")),
-        @NamedSubgraph(name = "c", type = NgCompany.class, attributeNodes = @NamedAttributeNode("address"))
-    })
-@NamedEntityGraph(name = "NgEmployee.sub",
-    subclassSubgraphs = @NamedSubgraph(name = "m", type = NgManager.class,
-        attributeNodes = @NamedAttributeNode("bonus")))
+@NamedEntityGraph(
+        name = "NgEmployee.nested",
+        attributeNodes = @NamedAttributeNode(value = "dept", subgraph = "d"),
+        subgraphs = {
+            @NamedSubgraph(name = "d", attributeNodes = @NamedAttributeNode(value = "company", subgraph = "c")),
+            @NamedSubgraph(name = "c", type = NgCompany.class, attributeNodes = @NamedAttributeNode("address"))
+        })
+@NamedEntityGraph(
+        name = "NgEmployee.sub",
+        subclassSubgraphs =
+                @NamedSubgraph(name = "m", type = NgManager.class, attributeNodes = @NamedAttributeNode("bonus")))
 public class NgEmployee {
     @Id
     private long id;
@@ -48,8 +50,7 @@ public class NgEmployee {
     @ManyToOne(fetch = FetchType.LAZY)
     private NgDepartment dept;
 
-    public NgEmployee() {
-    }
+    public NgEmployee() {}
 
     public NgEmployee(long id, String name, NgDepartment dept) {
         this.id = id;

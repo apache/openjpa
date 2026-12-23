@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class OrExpression
-    implements Exp {
+class OrExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp1;
     private final Exp _exp2;
@@ -51,14 +49,16 @@ class OrExpression
         // when OR'ing expressions each expression gets its own copy of the
         // contains counts, cause it's OK for each to use the same aliases
         Map contains2 = null;
-        if (contains != null)
+        if (contains != null) {
             contains2 = new HashMap(contains);
+        }
 
         ExpState s1 = _exp1.initialize(sel, ctx, contains);
         ExpState s2 = _exp2.initialize(sel, ctx, contains2);
         ExpState ret = new BinaryOpExpState(sel.or(s1.joins, s2.joins), s1, s2);
-        if (contains == null)
+        if (contains == null) {
             return ret;
+        }
 
         // combine the contains counts from the copy into the main map
         Map.Entry entry;
@@ -67,32 +67,33 @@ class OrExpression
             entry = (Map.Entry) o;
             val2 = (Integer) entry.getValue();
             val1 = (Integer) contains.get(entry.getKey());
-            if (val1 == null || val2 > val1)
+            if (val1 == null || val2 > val1) {
                 contains.put(entry.getKey(), val2);
+            }
         }
         return ret;
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         boolean paren = bstate.joins != null && !bstate.joins.isEmpty();
-        if (paren)
+        if (paren) {
             buf.append("(");
+        }
 
         _exp1.appendTo(sel, ctx, bstate.state1, buf);
         buf.append(" OR ");
         _exp2.appendTo(sel, ctx, bstate.state2, buf);
 
-        if (paren)
+        if (paren) {
             buf.append(")");
+        }
         sel.append(buf, bstate.joins);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _exp1.selectColumns(sel, ctx, bstate.state1, pks);
         _exp2.selectColumns(sel, ctx, bstate.state2, pks);

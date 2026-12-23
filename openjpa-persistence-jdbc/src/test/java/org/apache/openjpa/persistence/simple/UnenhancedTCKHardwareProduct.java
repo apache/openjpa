@@ -28,8 +28,7 @@ import jakarta.persistence.Entity;
  */
 @Entity
 @DiscriminatorValue("HW")
-public class UnenhancedTCKHardwareProduct extends UnenhancedTCKProduct
-    implements java.io.Serializable {
+public class UnenhancedTCKHardwareProduct extends UnenhancedTCKProduct implements java.io.Serializable {
 
     private int modelNumber;
 

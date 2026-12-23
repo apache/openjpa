@@ -42,30 +42,43 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "FKA_HOLDER")
-@AssociationOverride(name = "ref",
-    joinColumns = @JoinColumn(name = "FKA_HREF_ID", foreignKey = @ForeignKey(name = "FKA_HREF_INNER_FK")),
-    foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+@AssociationOverride(
+        name = "ref",
+        joinColumns = @JoinColumn(name = "FKA_HREF_ID", foreignKey = @ForeignKey(name = "FKA_HREF_INNER_FK")),
+        foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
 public class FkAnnoHolder extends FkAnnoBase {
 
     @Id
     private long id;
 
     @ManyToOne
-    @JoinColumns(value = @JoinColumn(name = "FKA_PAIR_ID", referencedColumnName = "ID",
-        foreignKey = @ForeignKey(name = "FKA_PAIR_INNER_FK")), foreignKey = @ForeignKey(name = "FKA_PAIR_FK"))
+    @JoinColumns(
+            value =
+                    @JoinColumn(
+                            name = "FKA_PAIR_ID",
+                            referencedColumnName = "ID",
+                            foreignKey = @ForeignKey(name = "FKA_PAIR_INNER_FK")),
+            foreignKey = @ForeignKey(name = "FKA_PAIR_FK"))
     private FkAnnoTarget pair;
 
     @ManyToOne
-    @JoinColumns(value = @JoinColumn(name = "FKA_LOOSE_ID", referencedColumnName = "ID"),
-        foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    @JoinColumns(
+            value = @JoinColumn(name = "FKA_LOOSE_ID", referencedColumnName = "ID"),
+            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private FkAnnoTarget loose;
 
     @ElementCollection
-    @CollectionTable(name = "FKA_LEVELS", joinColumns = @JoinColumn(name = "FKA_LEVELS_HOLDER"),
-        foreignKey = @ForeignKey(name = "FKA_LEVELS_FK",
-            foreignKeyDefinition = "FOREIGN KEY (FKA_LEVELS_HOLDER) REFERENCES FKA_HOLDER (ID) ON DELETE CASCADE"))
-    @MapKeyJoinColumns(value = @MapKeyJoinColumn(name = "FKA_LEVEL_KEY"),
-        foreignKey = @ForeignKey(name = "FKA_MAPKEYS_FK"))
+    @CollectionTable(
+            name = "FKA_LEVELS",
+            joinColumns = @JoinColumn(name = "FKA_LEVELS_HOLDER"),
+            foreignKey =
+                    @ForeignKey(
+                            name = "FKA_LEVELS_FK",
+                            foreignKeyDefinition =
+                                    "FOREIGN KEY (FKA_LEVELS_HOLDER) REFERENCES FKA_HOLDER (ID) ON DELETE CASCADE"))
+    @MapKeyJoinColumns(
+            value = @MapKeyJoinColumn(name = "FKA_LEVEL_KEY"),
+            foreignKey = @ForeignKey(name = "FKA_MAPKEYS_FK"))
     @Column(name = "FKA_LEVEL")
     private Map<FkAnnoTarget, String> levels = new HashMap<>();
 

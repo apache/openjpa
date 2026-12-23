@@ -35,21 +35,18 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.QueryHint;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSE1xmLfEgrNormal"
-            , query="SELECT c FROM LSE1xmLfEgr c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSE1xmLfEgrExtended"
-            , query="SELECT c FROM LSE1xmLfEgr c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSE1xmLfEgrNormal",
+                    query = "SELECT c FROM LSE1xmLfEgr c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSE1xmLfEgrExtended",
+                    query = "SELECT c FROM LSE1xmLfEgr c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
 public class LSE1xmLfEgr implements Externalizable {
 
@@ -61,7 +58,7 @@ public class LSE1xmLfEgr implements Externalizable {
 
     private String firstName;
 
-    @OneToMany(fetch=FetchType.EAGER) //(mappedBy="ownerOne")
+    @OneToMany(fetch = FetchType.EAGER) // (mappedBy="ownerOne")
     private Collection<LSE1xmRt> uniRight = new HashSet<>();
 
     public int getId() {
@@ -99,13 +96,12 @@ public class LSE1xmLfEgr implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + ", firstName=" + firstName + "] ownedMany=" + getUniRight();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + ", firstName=" + firstName + "] ownedMany=" + getUniRight();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = in.readUTF();

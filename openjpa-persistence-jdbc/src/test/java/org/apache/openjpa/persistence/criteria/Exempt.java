@@ -35,5 +35,4 @@ public class Exempt extends Employee {
     public Date getHireDate() {
         return hireDate;
     }
-
 }

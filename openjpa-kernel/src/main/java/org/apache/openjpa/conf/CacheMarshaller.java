@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.conf;
 
-
 import org.apache.openjpa.lib.conf.Configurable;
 import org.apache.openjpa.lib.conf.Configuration;
 
@@ -63,8 +62,7 @@ public interface CacheMarshaller {
      * {@link org.apache.openjpa.lib.conf.GenericConfigurable}, it will be taken
      * through the appropriate lifecycle.
      */
-    void setValidationPolicy(String policy)
-        throws InstantiationException, IllegalAccessException;
+    void setValidationPolicy(String policy) throws InstantiationException, IllegalAccessException;
 
     /**
      * Validation policies are responsible for computing whether or not a
@@ -77,7 +75,7 @@ public interface CacheMarshaller {
      * {@link Configurable} in order to receive the current
      * {@link Configuration}.
      */
-    public interface ValidationPolicy {
+    interface ValidationPolicy {
         /**
          * Returns an object that this policy considers to be valid, based
          * on <code>o</code>. If <code>o</code> is not valid, this method

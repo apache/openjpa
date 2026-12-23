@@ -43,7 +43,7 @@ public class Image {
         this.id = id;
     }
 
-    @NotNull(message="Image file name must not be null.")
+    @NotNull(message = "Image file name must not be null.")
     public String getFileName() {
         return fileName;
     }

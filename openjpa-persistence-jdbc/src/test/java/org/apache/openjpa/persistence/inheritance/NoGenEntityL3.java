@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.inheritance;
 import jakarta.persistence.Entity;
 
 @Entity
-public class NoGenEntityL3
-    extends NoGenMappedSuperclassL2 {
+public class NoGenEntityL3 extends NoGenMappedSuperclassL2 {
 
     private int l3data;
 
@@ -34,4 +33,3 @@ public class NoGenEntityL3
         l3data = data;
     }
 }
-

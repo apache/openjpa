@@ -24,13 +24,12 @@ import jakarta.persistence.FetchType;
 
 import org.apache.openjpa.persistence.models.company.IPartTimeEmployee;
 
-@Entity(name="LAZ_PartTimeEmployee")
-public class PartTimeEmployee extends Employee
-    implements IPartTimeEmployee {
-    @Basic(fetch=FetchType.LAZY)
+@Entity(name = "LAZ_PartTimeEmployee")
+public class PartTimeEmployee extends Employee implements IPartTimeEmployee {
+    @Basic(fetch = FetchType.LAZY)
     private float wage;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private int weeklyHours;
 
     @Override
@@ -42,7 +41,6 @@ public class PartTimeEmployee extends Employee
     public float getWage() {
         return this.wage;
     }
-
 
     @Override
     public void setWeeklyHours(int weeklyHours) {

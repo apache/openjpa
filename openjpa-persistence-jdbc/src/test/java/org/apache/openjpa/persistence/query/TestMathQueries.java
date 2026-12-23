@@ -50,8 +50,7 @@ class TestMathQueries extends BaseQueryTest {
         endTx(pm);
 
         for (long i = 0; i < 100; i++) {
-            OpenJPAQuery q =
-                pm.createQuery("SELECT q FROM QueryTest1 q WHERE q.numb = :ind")
+            OpenJPAQuery q = pm.createQuery("SELECT q FROM QueryTest1 q WHERE q.numb = :ind")
                     .setParameter("ind", i);
             List l = q.getResultList();
             assertSize(1, l);
@@ -63,18 +62,13 @@ class TestMathQueries extends BaseQueryTest {
         try {
 
             OpenJPAQuery q1, q2;
-            q1 = getEM().createQuery(
-                "SELECT q FROM QueryTest1 q WHERE q.numb * q.numb = 25");
-            q2 = getEM().createQuery(
-                "SELECT q FROM QueryTest1 q WHERE q.numb * q.numb > 25");
+            q1 = getEM().createQuery("SELECT q FROM QueryTest1 q WHERE q.numb * q.numb = 25");
+            q2 = getEM().createQuery("SELECT q FROM QueryTest1 q WHERE q.numb * q.numb > 25");
 
             assertSize(95, q2.getResultList());
             assertSize(1, q1.getResultList());
-        }
-        catch (Exception e) {
-            bug(AbstractTestCase.Platform.EMPRESS, 890, e,
-                "Empress cannot handle certain "
-                    + "aggregate functions");
+        } catch (Exception e) {
+            bug(AbstractTestCase.Platform.EMPRESS, 890, e, "Empress cannot handle certain " + "aggregate functions");
         }
     }
 }

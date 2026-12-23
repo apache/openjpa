@@ -25,8 +25,8 @@ package org.apache.openjpa.audit;
  *
  */
 public enum AuditableOperation {
-	CREATE,
-	UPDATE,
-	DELETE,
-	ALL
+    CREATE,
+    UPDATE,
+    DELETE,
+    ALL
 }

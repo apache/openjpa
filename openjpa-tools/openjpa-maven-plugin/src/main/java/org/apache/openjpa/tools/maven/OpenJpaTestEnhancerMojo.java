@@ -33,8 +33,11 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
  * @version $Id: OpenJpaTestEnhancerMojo.java 9137 2009-02-28 21:55:03Z struberg $
  * @since 1.1
  */
-@Mojo(name="test-enhance", defaultPhase=LifecyclePhase.PROCESS_TEST_CLASSES,
-      requiresDependencyResolution=ResolutionScope.TEST, threadSafe = true)
+@Mojo(
+        name = "test-enhance",
+        defaultPhase = LifecyclePhase.PROCESS_TEST_CLASSES,
+        requiresDependencyResolution = ResolutionScope.TEST,
+        threadSafe = true)
 public class OpenJpaTestEnhancerMojo extends AbstractOpenJpaEnhancerMojo {
 
     /**
@@ -42,13 +45,13 @@ public class OpenJpaTestEnhancerMojo extends AbstractOpenJpaEnhancerMojo {
      * <code>persistence-enabled</code> classes and resources expected by
      * PCEnhancer.
      */
-    @Parameter(defaultValue="${project.testClasspathElements}", required=true, readonly=true)
+    @Parameter(defaultValue = "${project.testClasspathElements}", required = true, readonly = true)
     protected List<String> testClasspathElements;
 
     /**
      * This is where compiled test classes go.
      */
-    @Parameter(defaultValue="${project.build.testOutputDirectory}", required=true, readonly=true)
+    @Parameter(defaultValue = "${project.build.testOutputDirectory}", required = true, readonly = true)
     private File testClasses;
 
     /**
@@ -56,7 +59,7 @@ public class OpenJpaTestEnhancerMojo extends AbstractOpenJpaEnhancerMojo {
      * set if maven got invoked with the -Dmaven.test.skip=true option
      * because no compiled test clases are available in this case.
      */
-    @Parameter(defaultValue="${maven.test.skip}", readonly=true)
+    @Parameter(defaultValue = "${maven.test.skip}", readonly = true)
     private boolean skipTestEnhancement;
 
     /**
@@ -69,7 +72,6 @@ public class OpenJpaTestEnhancerMojo extends AbstractOpenJpaEnhancerMojo {
     protected List<String> getClasspathElements() {
         return testClasspathElements;
     }
-
 
     /**
      * The File where the class files of the entities to enhance reside
@@ -91,6 +93,4 @@ public class OpenJpaTestEnhancerMojo extends AbstractOpenJpaEnhancerMojo {
 
         return skip;
     }
-
-
 }

@@ -36,11 +36,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-class Extension
-    extends AbstractVal
-    implements Val, Exp {
+class Extension extends AbstractVal implements Val, Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final JDBCFilterListener _listener;
     private final Val _target;
@@ -52,8 +49,7 @@ class Extension
     /**
      * Constructor.
      */
-    public Extension(JDBCFilterListener listener, Val target,
-        Val arg, ClassMapping candidate) {
+    public Extension(JDBCFilterListener listener, Val target, Val arg, ClassMapping candidate) {
         _listener = listener;
         _target = target;
         _arg = arg;
@@ -82,18 +78,21 @@ class Extension
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Class targetClass = (_target == null) ? null : _target.getType();
         return _listener.getType(targetClass, getArgTypes());
     }
 
     private Class[] getArgTypes() {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).getTypes();
-        return new Class[]{ _arg.getType() };
+        }
+        return new Class[] {_arg.getType()};
     }
 
     @Override
@@ -111,27 +110,26 @@ class Extension
         // related object, not the 1-1 field itself
         ExpState targetState = null;
         ExpState argState = null;
-        if (_target != null)
+        if (_target != null) {
             targetState = _target.initialize(sel, ctx, JOIN_REL);
-        if (_arg != null)
+        }
+        if (_arg != null) {
             argState = _arg.initialize(sel, ctx, JOIN_REL);
+        }
         Joins j1 = (targetState == null) ? null : targetState.joins;
         Joins j2 = (argState == null) ? null : argState.joins;
-        return new ExtensionExpState(sel.and(j1, j2), targetState,
-            argState);
+        return new ExtensionExpState(sel.and(j1, j2), targetState, argState);
     }
 
     /**
      * Expression state.
      */
-    private static class ExtensionExpState
-        extends ExpState {
+    private static class ExtensionExpState extends ExpState {
 
         public final ExpState targetState;
         public final ExpState argState;
 
-        public ExtensionExpState(Joins joins, ExpState targetState,
-            ExpState argState) {
+        public ExtensionExpState(Joins joins, ExpState targetState, ExpState argState) {
             super(joins);
             this.targetState = targetState;
             this.argState = argState;
@@ -139,19 +137,19 @@ class Extension
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         ExtensionExpState estate = (ExtensionExpState) state;
-        if (_target != null)
+        if (_target != null) {
             _target.selectColumns(sel, ctx, estate.targetState, true);
-        if (_arg != null)
+        }
+        if (_arg != null) {
             _arg.selectColumns(sel, ctx, estate.argState, true);
+        }
     }
 
     @Override
@@ -160,8 +158,7 @@ class Extension
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -173,20 +170,19 @@ class Extension
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         ExtensionExpState estate = (ExtensionExpState) state;
-        if (_target != null)
+        if (_target != null) {
             _target.calculateValue(sel, ctx, estate.targetState, null, null);
-        if (_arg != null)
+        }
+        if (_arg != null) {
             _arg.calculateValue(sel, ctx, estate.argState, null, null);
+        }
     }
 
     @Override
@@ -195,33 +191,32 @@ class Extension
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ExtensionExpState estate = (ExtensionExpState) state;
-        FilterValue target = (_target == null) ? null
-            : new FilterValueImpl(sel, ctx, estate.targetState, _target);
-        _listener.appendTo(sql, target, getArgs(sel, ctx, estate.argState),
-            _candidate, ctx.store);
+        FilterValue target = (_target == null) ? null : new FilterValueImpl(sel, ctx, estate.targetState, _target);
+        _listener.appendTo(sql, target, getArgs(sel, ctx, estate.argState), _candidate, ctx.store);
         sel.append(sql, state.joins);
     }
 
     private FilterValue[] getArgs(Select sel, ExpContext ctx, ExpState state) {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).newFilterValues(sel, ctx, state);
-        return new FilterValue[] {
-            new FilterValueImpl(sel, ctx, state, _arg)
-        };
+        }
+        return new FilterValue[] {new FilterValueImpl(sel, ctx, state, _arg)};
     }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter((Exp) this);
-        if (_target != null)
+        if (_target != null) {
             _target.acceptVisit(visitor);
-        if (_arg != null)
+        }
+        if (_arg != null) {
             _arg.acceptVisit(visitor);
+        }
         visitor.exit((Exp) this);
     }
 
@@ -235,8 +230,7 @@ class Extension
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         calculateValue(sel, ctx, state, null, null);
         appendTo(sel, ctx, state, sql, 0);
         sel.append(sql, state.joins);

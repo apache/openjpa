@@ -56,9 +56,8 @@ public class MappedSuperProperty {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MappedSuperProperty) {
-            MappedSuperProperty ps = (MappedSuperProperty)obj;
-            return getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            MappedSuperProperty ps = (MappedSuperProperty) obj;
+            return getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

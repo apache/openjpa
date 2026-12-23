@@ -27,6 +27,7 @@ import java.sql.Statement;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+
 import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -37,17 +38,15 @@ import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestOracleXmlColumn extends AbstractPersistenceTestCase {
 
     private static String projectStr = "project";
-    private static String xmlData =
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-        + "<" + projectStr + " xmlns=\"http://maven.apache.org/POM/4.0.0\" "
-        + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
-        + "xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 "
-        + "http://maven.apache.org/maven-v4_0_0.xsd\">"
-        + "</" + projectStr + ">";
+    private static String xmlData = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+            + "<" + projectStr + " xmlns=\"http://maven.apache.org/POM/4.0.0\" "
+            + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
+            + "xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 "
+            + "http://maven.apache.org/maven-v4_0_0.xsd\">"
+            + "</" + projectStr + ">";
 
     private boolean skipTest(DBDictionary dict) {
         return !(dict instanceof OracleDictionary);
@@ -77,8 +76,7 @@ class TestOracleXmlColumn extends AbstractPersistenceTestCase {
             // assume the table did not exist.
         }
 
-        ddl =
-            "CREATE TABLE XmlColEntity (ID NUMBER NOT NULL, XMLCOLUMN " + dict.xmlTypeName
+        ddl = "CREATE TABLE XmlColEntity (ID NUMBER NOT NULL, XMLCOLUMN " + dict.xmlTypeName
                 + ", VERSION NUMBER, PRIMARY KEY (ID))";
         stmt.execute(ddl);
         String insertSql = "INSERT into XmlColEntity (ID, XMLCOLUMN, VERSION) VALUES (42, '" + xmlData + "', 1)";
@@ -93,10 +91,8 @@ class TestOracleXmlColumn extends AbstractPersistenceTestCase {
     void crudXmlColumn() throws Exception {
         // This test will fail with Oracle JDBC driver version 11.2.0.1.0.
         // It passes with 10.2.0.1.0 (maybe others).
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(XmlColEntity.class,
-                "openjpa.jdbc.SchemaFactory", "native",
-                "openjpa.jdbc.SynchronizeMappings",  "");
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                XmlColEntity.class, "openjpa.jdbc.SchemaFactory", "native", "openjpa.jdbc.SynchronizeMappings", "");
 
         JDBCConfiguration conf = ((JDBCConfiguration) emf.getConfiguration());
         DBDictionary dict = conf.getDBDictionaryInstance();
@@ -131,10 +127,8 @@ class TestOracleXmlColumn extends AbstractPersistenceTestCase {
     void existingColumn() throws Exception {
         // This test will fail with Oracle JDBC driver version 11.2.0.1.0.
         // It passes with 10.2.0.1.0 (maybe others).
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(XmlColEntity.class,
-                "openjpa.jdbc.SchemaFactory", "native",
-                "openjpa.jdbc.SynchronizeMappings",  "");
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                XmlColEntity.class, "openjpa.jdbc.SchemaFactory", "native", "openjpa.jdbc.SynchronizeMappings", "");
 
         JDBCConfiguration conf = ((JDBCConfiguration) emf.getConfiguration());
         DBDictionary dict = conf.getDBDictionaryInstance();
@@ -155,7 +149,10 @@ class TestOracleXmlColumn extends AbstractPersistenceTestCase {
     }
 
     private String xmlResult(String xml) {
-        xml = xml.replace("\r", "").replace("\n", "").replace("/>", "></" + projectStr + ">").trim();
+        xml = xml.replace("\r", "")
+                .replace("\n", "")
+                .replace("/>", "></" + projectStr + ">")
+                .trim();
         return xml;
     }
 }

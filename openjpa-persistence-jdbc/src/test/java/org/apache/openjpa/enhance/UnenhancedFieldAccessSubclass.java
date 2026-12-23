@@ -23,14 +23,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
 
 @Entity
-public class UnenhancedFieldAccessSubclass
-    extends UnenhancedFieldAccess
-    implements UnenhancedSubtype {
+public class UnenhancedFieldAccessSubclass extends UnenhancedFieldAccess implements UnenhancedSubtype {
 
-    
     private static final long serialVersionUID = 1L;
+
     @OneToOne(cascade = CascadeType.ALL)
     private UnenhancedFieldAccess related;
+
     private int intField;
 
     @Override
@@ -55,8 +54,7 @@ public class UnenhancedFieldAccessSubclass
 
     @Override
     public Object clone() throws CloneNotSupportedException {
-        UnenhancedFieldAccessSubclass un =
-            (UnenhancedFieldAccessSubclass) super.clone();
+        UnenhancedFieldAccessSubclass un = (UnenhancedFieldAccessSubclass) super.clone();
         un.setRelated((UnenhancedType) getRelated().clone());
         return un;
     }

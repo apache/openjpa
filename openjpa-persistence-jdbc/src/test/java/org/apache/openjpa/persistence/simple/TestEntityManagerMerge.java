@@ -57,8 +57,7 @@ class TestEntityManagerMerge extends SingleEMTestCase {
         // Attempt to merge this updated object into the PC.  Should be ignored.
         AllFieldTypes mergedObject = em.merge(testObject);
         assertEquals(mergedObject, testObject, "mergedObject and testObject are not equal");
-        assertSame(mergedObject, testObject,
-                "mergedObject and testObject are not ==");
+        assertSame(mergedObject, testObject, "mergedObject and testObject are not ==");
         assertTrue(em.contains(testObject), "testObject not found in pc");
         assertTrue(em.contains(mergedObject), "mergedObject not found in pc");
 
@@ -66,14 +65,12 @@ class TestEntityManagerMerge extends SingleEMTestCase {
         testObject.setStringField("yet another update");
         AllFieldTypes mergedObject2 = em.merge(testObject);
         assertEquals(mergedObject2, testObject, "mergedObject2 and testObject are not equal");
-        assertSame(mergedObject2, testObject,
-                "mergedObject2 and testObject are not ==");
+        assertSame(mergedObject2, testObject, "mergedObject2 and testObject are not ==");
         assertTrue(em.contains(testObject), "testObject not found in pc");
         assertTrue(em.contains(mergedObject2), "mergedObject2 not found in pc");
 
         // Rollback
         rollback();
-
     }
 
     /**
@@ -104,8 +101,7 @@ class TestEntityManagerMerge extends SingleEMTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        p = (Person) em.createQuery("Select p from Person p where p.id = 102")
-                .getSingleResult();
+        p = (Person) em.createQuery("Select p from Person p where p.id = 102").getSingleResult();
 
         assertNotNull(p);
         assertEquals("Jane", p.getForename());

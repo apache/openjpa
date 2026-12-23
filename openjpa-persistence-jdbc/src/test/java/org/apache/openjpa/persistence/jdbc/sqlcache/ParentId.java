@@ -27,8 +27,7 @@ public class ParentId implements java.io.Serializable {
 
     private Integer hashcode = null;
 
-    public ParentId() {
-    }
+    public ParentId() {}
 
     public long getId() {
         return id;
@@ -37,7 +36,6 @@ public class ParentId implements java.io.Serializable {
     public void setiId(long id) {
         this.id = id;
     }
-
 
     public String getName() {
         return name;
@@ -63,9 +61,7 @@ public class ParentId implements java.io.Serializable {
 
         if (o instanceof ParentId) {
             ParentId oId = (ParentId) o;
-            if (    oId.id == this.id &&
-                    oId.name.equals(this.name) &&
-                    oId.addrId == this.addrId) {
+            if (oId.id == this.id && oId.name.equals(this.name) && oId.addrId == this.addrId) {
                 return true;
             }
         }
@@ -81,5 +77,4 @@ public class ParentId implements java.io.Serializable {
         }
         return hashcode;
     }
-
 }

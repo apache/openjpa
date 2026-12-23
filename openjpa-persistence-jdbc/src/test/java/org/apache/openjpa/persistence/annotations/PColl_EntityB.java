@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.annotations;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;

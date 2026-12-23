@@ -31,31 +31,33 @@ import jakarta.persistence.Version;
  *
  */
 @Entity
-@Table(name="EX_POBJECT")
+@Table(name = "EX_POBJECT")
 public class PObject {
-	@Id
-	private long id;
-	private String name;
-	@Version
-	private int version;
+    @Id
+    private long id;
 
-	public String getName() {
-		return name;
-	}
+    private String name;
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    @Version
+    private int version;
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public int getVersion() {
+        return version;
+    }
 }

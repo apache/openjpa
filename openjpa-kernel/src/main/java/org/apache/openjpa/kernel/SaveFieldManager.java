@@ -40,11 +40,8 @@ import org.apache.openjpa.util.Serialization;
  *
  * @author Abe White
  */
-public class SaveFieldManager
-    extends ClearFieldManager
-    implements Serializable {
+public class SaveFieldManager extends ClearFieldManager implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private final StateManagerImpl _sm;
     private final BitSet _unloaded;
@@ -71,13 +68,15 @@ public class SaveFieldManager
         // otherwise, we need to record already-dirty persistent fields as
         // ones we won't be able to restore
         FieldMetaData[] fields = _sm.getMetaData().getFields();
-        if (_sm.isNew() || !_sm.isPersistent() || dirty == null)
+        if (_sm.isNew() || !_sm.isPersistent() || dirty == null) {
             _unloaded = new BitSet(fields.length);
-        else {
+        } else {
             _unloaded = (BitSet) dirty.clone();
-            for (int i = 0; i < fields.length; i++)
-                if (fields[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+            for (int i = 0; i < fields.length; i++) {
+                if (fields[i].getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
                     _unloaded.clear(i);
+                }
+            }
         }
     }
 
@@ -108,8 +107,9 @@ public class SaveFieldManager
         }
 
         // already saved?
-        if (_saved != null && _saved.get(field))
+        if (_saved != null && _saved.get(field)) {
             return false;
+        }
 
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         boolean mutable = isMutable(fmd);
@@ -117,33 +117,35 @@ public class SaveFieldManager
         // if this is not an inverse field and the proper restore flag is
         // not set, skip it
 
-        if (_sm.getBroker().getInverseManager() == null
-            || fmd.getInverseMetaDatas().length == 0) {
+        if (_sm.getBroker().getInverseManager() == null || fmd.getInverseMetaDatas().length == 0) {
             // use sm's restore directive, not broker's
             int restore = _sm.getBroker().getRestoreState();
-            if (restore == RestoreState.RESTORE_NONE
-                || (mutable && restore == RestoreState.RESTORE_IMMUTABLE)) {
+            if (restore == RestoreState.RESTORE_NONE || (mutable && restore == RestoreState.RESTORE_IMMUTABLE)) {
                 _unloaded.set(field);
                 return false;
             }
         }
 
         // prepare to save the field
-        if (_state == null)
+        if (_state == null) {
             _state = _sm.getPersistenceCapable().pcNewInstance(_sm, true);
-        if (_saved == null)
+        }
+        if (_saved == null) {
             _saved = new BitSet(_sm.getMetaData().getFields().length);
+        }
 
         _saved.set(field);
 
         // if mutable, return true to indicate that the field needs to be
         // copied by providing and replacing it using this field manager
-        if (mutable)
+        if (mutable) {
             return true;
+        }
 
         // immutable fields can just be copied over
-        if (_copyField == null)
+        if (_copyField == null) {
             _copyField = new int[1];
+        }
         _copyField[0] = field;
         getState().pcCopyFields(_sm.getPersistenceCapable(), _copyField);
         return false;
@@ -157,17 +159,20 @@ public class SaveFieldManager
     public boolean restoreField(int field) {
         // if the given field needs to be unloaded, return true so that it gets
         // replaced with a default value
-        if (_unloaded.get(field))
+        if (_unloaded.get(field)) {
             return true;
+        }
 
         // if the field was not saved, it must not have gotten dirty; just
         // return false so that the current value is kept
-        if (_saved == null || !_saved.get(field))
+        if (_saved == null || !_saved.get(field)) {
             return false;
+        }
 
         // copy the saved field over
-        if (_copyField == null)
+        if (_copyField == null) {
             _copyField = new int[1];
+        }
         _copyField[0] = field;
         _sm.getPersistenceCapable().pcCopyFields(getState(), _copyField);
         return false;
@@ -190,9 +195,11 @@ public class SaveFieldManager
         }
         // an embedded value without a state manager of this instance is not
         // dirty checked itself
-        if (current != null && _sm.getMetaData().getField(field).isEmbeddedPC()
-            && !(current instanceof PersistenceCapable pc
-            && pc.pcGetStateManager() instanceof StateManagerImpl sm && sm.getOwner() == _sm)) {
+        if (current != null
+                && _sm.getMetaData().getField(field).isEmbeddedPC()
+                && !(current instanceof PersistenceCapable pc
+                        && pc.pcGetStateManager() instanceof StateManagerImpl sm
+                        && sm.getOwner() == _sm)) {
             return false;
         }
         return Objects.deepEquals(current, old);
@@ -222,7 +229,7 @@ public class SaveFieldManager
             fm.storeObjectField(field, copy);
             _sm.replaceField(_checkedState, fm, field);
         } else {
-            _checkedState.pcCopyFields(_sm.getPersistenceCapable(), new int[]{ field });
+            _checkedState.pcCopyFields(_sm.getPersistenceCapable(), new int[] {field});
         }
         _checked.set(field);
     }
@@ -256,12 +263,11 @@ public class SaveFieldManager
                     return null;
                 }
                 Object copied = copy(fmd, val);
-                if ((copied == null || copied == val) && !fmd.isConvertedObject()
-                    && val instanceof Serializable) {
+                if ((copied == null || copied == val) && !fmd.isConvertedObject() && val instanceof Serializable) {
                     // copy a value that cannot be proxied through serialization
                     try {
-                        copied = Serialization.deserialize(Serialization.serialize(val, _sm.getBroker()),
-                            _sm.getBroker());
+                        copied = Serialization.deserialize(
+                                Serialization.serialize(val, _sm.getBroker()), _sm.getBroker());
                     } catch (RuntimeException e) {
                         return null;
                     }
@@ -340,8 +346,7 @@ public class SaveFieldManager
      * be copied.
      */
     private Object copy(FieldMetaData fmd, Object curVal) {
-        ProxyManager proxy = _sm.getBroker().getConfiguration().
-            getProxyManagerInstance();
+        ProxyManager proxy = _sm.getBroker().getConfiguration().getProxyManagerInstance();
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.ARRAY:
                 return proxy.copyArray(curVal);
@@ -369,8 +374,7 @@ public class SaveFieldManager
         _sm.writePC(oos, _state);
     }
 
-    private void readObject(ObjectInputStream ois)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
         ois.defaultReadObject();
         _state = _sm.readPC(ois);
     }

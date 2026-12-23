@@ -39,7 +39,6 @@ import javax.swing.UIDefaults;
 import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
 
-
 /**
  * Assorted utility methods.
  *
@@ -58,31 +57,33 @@ public class SwingHelper {
     public static void position(Component c, Component parent) {
         Dimension d = c.getPreferredSize();
         if (parent == null) {
-            Dimension s =  Toolkit.getDefaultToolkit().getScreenSize();
-            c.setLocation(s.width/2 - d.width/2,  s.height/2 - d.height/2);
+            Dimension s = Toolkit.getDefaultToolkit().getScreenSize();
+            c.setLocation(s.width / 2 - d.width / 2, s.height / 2 - d.height / 2);
         } else {
             Point p = parent.getLocationOnScreen();
             int pw = parent.getWidth();
             int ph = parent.getHeight();
-            c.setLocation(p.x + pw/2 - d.width/2, p.y + ph/2 - d.height/2);
+            c.setLocation(p.x + pw / 2 - d.width / 2, p.y + ph / 2 - d.height / 2);
         }
     }
 
     private static int[] factors = {1000, 1000, 1000, 1000, 60, 60, 24};
 
     public static String getTimeString(long value, TimeUnit unit) {
-        if (value <= 0)
+        if (value <= 0) {
             return "";
+        }
         int i = unit.ordinal();
         TimeUnit[] units = TimeUnit.values();
         TimeUnit next = null;
         int factor = -1;
-        if (i < factors.length -1) {
-            next = units[i+1];
-            factor = factors[i+1];
-            long nextValue = value/factor;
-            if (nextValue > 0)
-                return getTimeString(value/factor, next) + " " + getTimeString(value%factor, unit);
+        if (i < factors.length - 1) {
+            next = units[i + 1];
+            factor = factors[i + 1];
+            long nextValue = value / factor;
+            if (nextValue > 0) {
+                return getTimeString(value / factor, next) + " " + getTimeString(value % factor, unit);
+            }
         }
 
         return value + toString(unit);
@@ -90,17 +91,17 @@ public class SwingHelper {
 
     public static String toString(TimeUnit unit) {
         switch (unit) {
-        case HOURS:
-        case DAYS:
-        case MINUTES:
-        case SECONDS:
-            return unit.toString().substring(0,1).toLowerCase(Locale.ROOT);
-        case MILLISECONDS:
-            return "ms";
-        case MICROSECONDS:
-            return "micros";
-        case NANOSECONDS:
-            return "ns";
+            case HOURS:
+            case DAYS:
+            case MINUTES:
+            case SECONDS:
+                return unit.toString().substring(0, 1).toLowerCase(Locale.ROOT);
+            case MILLISECONDS:
+                return "ms";
+            case MICROSECONDS:
+                return "micros";
+            case NANOSECONDS:
+                return "ns";
         }
         return "";
     }
@@ -140,11 +141,8 @@ public class SwingHelper {
 
             if ((key instanceof String) && (((String) key).endsWith(".font"))) {
                 FontUIResource font = (FontUIResource) UIManager.get(key);
-                defaults.put (key, new FontUIResource(font.getFontName(), font.getStyle(), fontSize));
+                defaults.put(key, new FontUIResource(font.getFontName(), font.getStyle(), fontSize));
             }
         }
-     }
-
-
-
+    }
 }

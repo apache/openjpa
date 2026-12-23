@@ -32,15 +32,20 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestDerivedIdentity  extends SQLListenerTestCase {
+public class TestDerivedIdentity extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EBigDecimalID.class, EDBigDecimalID.class,
-            EBigIntegerID.class, EDBigIntegerID.class,
-            EDateID.class, EDDateID.class,
-            ESQLDateID.class, EDSQLDateID.class,
-            CLEAR_TABLES);
+        setUp(
+                EBigDecimalID.class,
+                EDBigDecimalID.class,
+                EBigIntegerID.class,
+                EDBigIntegerID.class,
+                EDateID.class,
+                EDDateID.class,
+                ESQLDateID.class,
+                EDSQLDateID.class,
+                CLEAR_TABLES);
         populate();
     }
 
@@ -48,14 +53,14 @@ public class TestDerivedIdentity  extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
 
         for (int i = 0; i < 2; i++) {
-            long time = (long) (System.currentTimeMillis() / 1000)+i*1317;
+            long time = (long) (System.currentTimeMillis() / 1000) + i * 1317;
             BigDecimal did = new BigDecimal(time);
             EBigDecimalID e1 = new EBigDecimalID(did);
             EDBigDecimalID e2 = new EDBigDecimalID(e1);
             em.persist(e1);
             em.persist(e2);
 
-            int time2 = (int) (System.currentTimeMillis() / 1000)+i*7131;
+            int time2 = (int) (System.currentTimeMillis() / 1000) + i * 7131;
             BigInteger iid = new BigInteger(Integer.toString(time2));
             EBigIntegerID e3 = new EBigIntegerID(iid);
             EDBigIntegerID e4 = new EDBigIntegerID(e3);
@@ -106,21 +111,18 @@ public class TestDerivedIdentity  extends SQLListenerTestCase {
                 if (e instanceof EDDateID) {
                     name = ((EDDateID) e).getName();
                     oid = ((EDDateID) e).getRid().getId();
-                }
-                else if (e instanceof EDBigDecimalID) {
+                } else if (e instanceof EDBigDecimalID) {
                     name = ((EDBigDecimalID) e).getName();
                     oid = ((EDBigDecimalID) e).getRid().getId();
-                }
-                else if (e instanceof EDBigIntegerID) {
+                } else if (e instanceof EDBigIntegerID) {
                     name = ((EDBigIntegerID) e).getName();
                     oid = ((EDBigIntegerID) e).getRid().getId();
-                }
-                else if (e instanceof EDSQLDateID) {
+                } else if (e instanceof EDSQLDateID) {
                     name = ((EDSQLDateID) e).getName();
                     oid = ((EDSQLDateID) e).getRid().getId();
                 }
-                //System.out.println(name);
-                //System.out.println(oid.toString());
+                // System.out.println(name);
+                // System.out.println(oid.toString());
                 assertTrue(name.startsWith("Rel"));
             }
         }
@@ -128,4 +130,3 @@ public class TestDerivedIdentity  extends SQLListenerTestCase {
         em.close();
     }
 }
-

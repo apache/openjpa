@@ -32,4 +32,3 @@ import java.lang.annotation.Target;
 public @interface OrderBy {
     String value() default "";
 }
-

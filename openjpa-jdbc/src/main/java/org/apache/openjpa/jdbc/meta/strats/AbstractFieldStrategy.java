@@ -39,15 +39,11 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public abstract class AbstractFieldStrategy
-    extends AbstractStrategy
-    implements FieldStrategy {
+public abstract class AbstractFieldStrategy extends AbstractStrategy implements FieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractFieldStrategy.class);
 
     /**
      * The owning field mapping.
@@ -58,9 +54,9 @@ public abstract class AbstractFieldStrategy
      * Throws an informative exception if the field declares a mapped-by value.
      */
     protected void assertNotMappedBy() {
-        if (field != null && field.getMappedBy() != null)
-            throw new MetaDataException(_loc.get("cant-mapped-by", field,
-                getAlias()));
+        if (field != null && field.getMappedBy() != null) {
+            throw new MetaDataException(_loc.get("cant-mapped-by", field, getAlias()));
+        }
     }
 
     @Override
@@ -69,20 +65,18 @@ public abstract class AbstractFieldStrategy
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
         return 0;
     }
 
     @Override
-    public void selectEagerJoin(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
-    }
+    public void selectEagerJoin(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {}
 
     @Override
-    public void selectEagerParallel(SelectExecutor sel, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
-    }
+    public void selectEagerParallel(
+            SelectExecutor sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {}
 
     @Override
     public boolean isEagerSelectToMany() {
@@ -90,35 +84,27 @@ public abstract class AbstractFieldStrategy
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         return -1;
     }
 
     @Override
-    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object res)
-        throws SQLException {
+    public Object loadEagerParallel(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object res)
+            throws SQLException {
         return res;
     }
 
     @Override
-    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
-    }
+    public void loadEagerJoin(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {}
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
-    }
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {}
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException {
-    }
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {}
 
     @Override
     public Object toDataStoreValue(Object val, JDBCStore store) {
@@ -176,28 +162,24 @@ public abstract class AbstractFieldStrategy
     }
 
     @Override
-    public Joins joinRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinRelation(Joins joins, boolean forceOuter, boolean traverse) {
         return joins;
     }
 
     @Override
-    public Joins joinKeyRelation(Joins joins, boolean forceOuter,
-        boolean traverse) {
+    public Joins joinKeyRelation(Joins joins, boolean forceOuter, boolean traverse) {
         return joins;
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return null;
     }
 
     @Override
-    public Object loadKeyProjection(JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadKeyProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return null;
     }
 
@@ -207,8 +189,5 @@ public abstract class AbstractFieldStrategy
     }
 
     @Override
-    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException {
-    }
+    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException {}
 }

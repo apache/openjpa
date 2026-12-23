@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.enhance;
 
-public class TestUnenhancedPropertyAccess
-    extends AbstractUnenhancedClassTest {
+public class TestUnenhancedPropertyAccess extends AbstractUnenhancedClassTest {
 
     @Override
     protected Class<? extends UnenhancedType> getUnenhancedClass() {

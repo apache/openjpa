@@ -34,8 +34,7 @@ import org.apache.openjpa.meta.ValueStrategies;
  *
  * @author Abe White
  */
-public interface StoreManager
-    extends Closeable {
+public interface StoreManager extends Closeable {
 
     int VERSION_LATER = 1;
     int VERSION_EARLIER = 2;
@@ -146,8 +145,7 @@ public interface StoreManager
      * @return true if the matching instance exists in the data
      * store, false otherwise
      */
-    boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object edata);
+    boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object edata);
 
     /**
      * Load the given state manager.
@@ -174,8 +172,7 @@ public interface StoreManager
      * @return false if the object no longer exists in the
      * database, true otherwise
      */
-    boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object edata);
+    boolean load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object edata);
 
     /**
      * Initialize, load, or validate the existance of all of the given
@@ -221,8 +218,8 @@ public interface StoreManager
      * which no data store record exists
      * @see org.apache.openjpa.util.ImplHelper#loadAll
      */
-    Collection<Object> loadAll(Collection<OpenJPAStateManager> sms, PCState state, int load,
-        FetchConfiguration fetch, Object edata);
+    Collection<Object> loadAll(
+            Collection<OpenJPAStateManager> sms, PCState state, int load, FetchConfiguration fetch, Object edata);
 
     /**
      * Notification that the given state manager is about to change its
@@ -231,8 +228,7 @@ public interface StoreManager
      *
      * @since 0.3.0
      */
-    void beforeStateChange(OpenJPAStateManager sm, PCState fromState,
-        PCState toState);
+    void beforeStateChange(OpenJPAStateManager sm, PCState fromState, PCState toState);
 
     /**
      * Flush the given state manager collection to the datastore, returning
@@ -287,8 +283,7 @@ public interface StoreManager
      * @see org.apache.openjpa.util.ImplHelper#generateFieldValue
      * @since 0.4.0
      */
-    boolean assignField(OpenJPAStateManager sm, int field,
-        boolean preFlush);
+    boolean assignField(OpenJPAStateManager sm, int field, boolean preFlush);
 
     /**
      * Return the persistent class for the given data store identity value.
@@ -354,8 +349,7 @@ public interface StoreManager
      * unmapped type with mapped subclasses. If the provider is iterated
      * within a data store transaction, returned instances should be locked.
      */
-    ResultObjectProvider executeExtent(ClassMetaData meta,
-        boolean subclasses, FetchConfiguration fetch);
+    ResultObjectProvider executeExtent(ClassMetaData meta, boolean subclasses, FetchConfiguration fetch);
 
     /**
      * Return a query implementation suitable for this store. If the query
@@ -430,5 +424,6 @@ public interface StoreManager
      *
      * @since 0.2.5
      */
-    @Override void close ();
+    @Override
+    void close();
 }

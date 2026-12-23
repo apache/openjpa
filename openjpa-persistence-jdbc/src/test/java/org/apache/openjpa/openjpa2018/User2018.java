@@ -25,6 +25,7 @@ import jakarta.persistence.Id;
 @Entity
 public class User2018 {
 
-    @Id @GeneratedValue Long id;
+    @Id
+    @GeneratedValue
+    Long id;
 }
-

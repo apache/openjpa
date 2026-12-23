@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.criteria;
 
-
 /**
  * Defines a comparison style to be applied for query-by-example attribute comparison.
  *
@@ -28,10 +27,10 @@ package org.apache.openjpa.persistence.criteria;
  *
  */
 public interface ComparisonStyle {
-    public static enum StringComparisonMode {
-        EXACT,            // compares exactly preserving case
+    enum StringComparisonMode {
+        EXACT, // compares exactly preserving case
         CASE_INSENSITIVE, // compares ignoring case
-        LIKE              // compares with LIKE() operator
+        LIKE // compares with LIKE() operator
     }
 
     /**
@@ -82,7 +81,6 @@ public interface ComparisonStyle {
      * Affirms if the default-valued attribute be excluded from comparison.
      * Defaults to true.
      */
-
     boolean excludeDefault();
 
     /**
@@ -104,7 +102,7 @@ public interface ComparisonStyle {
      * Default implementation.
      *
      */
-    static class Default implements ComparisonStyle {
+    class Default implements ComparisonStyle {
         private boolean excludeDefault = true;
         private boolean excludeNull = true;
         private boolean excludeIdentity = true;
@@ -159,7 +157,6 @@ public interface ComparisonStyle {
         @Override
         public boolean excludeIdentity() {
             return excludeIdentity;
-
         }
 
         @Override
@@ -171,7 +168,6 @@ public interface ComparisonStyle {
         @Override
         public boolean excludeVersion() {
             return excludeVersion;
-
         }
 
         @Override
@@ -181,5 +177,3 @@ public interface ComparisonStyle {
         }
     }
 }
-
-

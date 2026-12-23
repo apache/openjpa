@@ -23,212 +23,212 @@ import java.util.Date;
 import java.util.LinkedList;
 
 public class CaseExpressionImpl implements CaseExpression, Visitable {
-	
+
     private static final long serialVersionUID = 1L;
     private LinkedList<WhenClause> _whens = new LinkedList<>();
-	private final Object _caseOperand;
+    private final Object _caseOperand;
 
-	public CaseExpressionImpl() {
-		this(null);
-	}
+    public CaseExpressionImpl() {
+        this(null);
+    }
 
-	public CaseExpressionImpl(Object caseOperand) {
-		_caseOperand = caseOperand;
-	}
+    public CaseExpressionImpl(Object caseOperand) {
+        _caseOperand = caseOperand;
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Expression arg) {
-		return new ElseExpression(this, arg);
-	}
+        return new ElseExpression(this, arg);
+    }
 
-	@Override
+    @Override
     public Expression elseCase(String arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Number arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Date arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Calendar arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Class arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public Expression elseCase(Enum<?> arg) {
-		return new ElseExpression(this, new ConstantExpression(arg));
-	}
+        return new ElseExpression(this, new ConstantExpression(arg));
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Expression then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Number then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(String then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Date then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Calendar then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Class then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression then(Enum<?> then) {
-		assertThenState();
-		_whens.getLast().setThen(then);
-		return this;
-	}
+        assertThenState();
+        _whens.getLast().setThen(then);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Predicate when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Expression when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Number when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(String when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Date when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Calendar when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Class when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	@Override
+    @Override
     public CaseExpression when(Enum<?> when) {
-		assertWhenState();
-		WhenClause clause = new WhenClause(when);
-		_whens.add(clause);
-		return this;
-	}
+        assertWhenState();
+        WhenClause clause = new WhenClause(when);
+        _whens.add(clause);
+        return this;
+    }
 
-	void assertWhenState() {
-		boolean ok = _whens.isEmpty() || _whens.getLast().hasThen();
-		if (!ok)
+    void assertWhenState() {
+        boolean ok = _whens.isEmpty() || _whens.getLast().hasThen();
+        if (!ok) {
             throw new IllegalStateException("when() can not be called now");
-	}
+        }
+    }
 
-	void assertThenState() {
-		boolean ok = !_whens.isEmpty() && !_whens.getLast().hasThen();
-		if (!ok)
+    void assertThenState() {
+        boolean ok = !_whens.isEmpty() && !_whens.getLast().hasThen();
+        if (!ok) {
             throw new IllegalStateException("then() can not be called now");
-	}
+        }
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		StringBuilder tmp = new StringBuilder("CASE ");
-		if (_caseOperand != null) {
-			tmp.append(toJPQL(ctx, _caseOperand));
-		}
-		for (WhenClause when : _whens) {
-			tmp.append(when.toJPQL(ctx));
-		}
-		return tmp.toString();
-	}
+        StringBuilder tmp = new StringBuilder("CASE ");
+        if (_caseOperand != null) {
+            tmp.append(toJPQL(ctx, _caseOperand));
+        }
+        for (WhenClause when : _whens) {
+            tmp.append(when.toJPQL(ctx));
+        }
+        return tmp.toString();
+    }
 
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
-		return asExpression(ctx);
-	}
+        return asExpression(ctx);
+    }
 
-	@Override
+    @Override
     public String asJoinable(AliasContext ctx) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public String getAliasHint(AliasContext ctx) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-
-
-	String toJPQL(AliasContext ctx, Object o) {
-		if (o instanceof Visitable) {
-			return ((Visitable)o).asExpression(ctx);
-		}
-		return o.toString();
-	}
+    String toJPQL(AliasContext ctx, Object o) {
+        if (o instanceof Visitable) {
+            return ((Visitable) o).asExpression(ctx);
+        }
+        return o.toString();
+    }
 }

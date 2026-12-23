@@ -46,10 +46,13 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
 
     private EntityManagerFactory newEmf(int batchLimit) {
         return createEMF(
-            DeleteUnversionedEntity.class, DeleteVersionedEntity.class,
-            "openjpa.jdbc.SynchronizeMappings", "buildSchema",
-            "openjpa.jdbc.DBDictionary", "batchLimit=" + batchLimit,
-            CLEAR_TABLES);
+                DeleteUnversionedEntity.class,
+                DeleteVersionedEntity.class,
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema",
+                "openjpa.jdbc.DBDictionary",
+                "batchLimit=" + batchLimit,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -82,8 +85,7 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
         assertVersionedDeleteThrows(100, 2);
     }
 
-    private void assertUnversionedDeleteTolerated(int batchLimit,
-        int entityCount) {
+    private void assertUnversionedDeleteTolerated(int batchLimit, int entityCount) {
         EntityManagerFactory emf = newEmf(batchLimit);
         try {
             EntityManager em = emf.createEntityManager();
@@ -94,8 +96,7 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            DeleteUnversionedEntity[] entities =
-                new DeleteUnversionedEntity[entityCount];
+            DeleteUnversionedEntity[] entities = new DeleteUnversionedEntity[entityCount];
             for (int i = 1; i <= entityCount; i++) {
                 entities[i - 1] = em.find(DeleteUnversionedEntity.class, i);
                 assertNotNull(entities[i - 1]);
@@ -112,8 +113,7 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
         }
     }
 
-    private void assertVersionedDeleteThrows(int batchLimit,
-        int entityCount) {
+    private void assertVersionedDeleteThrows(int batchLimit, int entityCount) {
         EntityManagerFactory emf = newEmf(batchLimit);
         try {
             EntityManager em = emf.createEntityManager();
@@ -124,8 +124,7 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            DeleteVersionedEntity[] entities =
-                new DeleteVersionedEntity[entityCount];
+            DeleteVersionedEntity[] entities = new DeleteVersionedEntity[entityCount];
             for (int i = 1; i <= entityCount; i++) {
                 entities[i - 1] = em.find(DeleteVersionedEntity.class, i);
                 assertNotNull(entities[i - 1]);
@@ -136,8 +135,7 @@ class TestDeleteMissingRecord extends AbstractPersistenceTestCase {
             }
             try {
                 em.flush();
-                fail("Expected an OptimisticLockException because the "
-                    + "versioned row was concurrently deleted");
+                fail("Expected an OptimisticLockException because the " + "versioned row was concurrently deleted");
             } catch (OptimisticLockException expected) {
             } finally {
                 em.getTransaction().rollback();

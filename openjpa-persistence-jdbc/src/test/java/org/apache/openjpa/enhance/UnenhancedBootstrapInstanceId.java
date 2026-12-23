@@ -26,9 +26,7 @@ public class UnenhancedBootstrapInstanceId implements Serializable {
     private long billVersion;
     private long billRevision;
 
-    public UnenhancedBootstrapInstanceId() {
-
-    }
+    public UnenhancedBootstrapInstanceId() {}
 
     public UnenhancedBootstrapInstanceId(final long number, final long version, final long revision) {
         this.billNumber = number;
@@ -61,22 +59,27 @@ public class UnenhancedBootstrapInstanceId implements Serializable {
     }
 
     public boolean equals(final Object obj) {
-        if (obj == this)
+        if (obj == this) {
             return true;
+        }
 
-        if (!(obj instanceof UnenhancedBootstrapInstanceId))
+        if (!(obj instanceof UnenhancedBootstrapInstanceId)) {
             return false;
+        }
 
         final UnenhancedBootstrapInstanceId pk = (UnenhancedBootstrapInstanceId) obj;
 
-        if (billNumber != pk.billNumber)
+        if (billNumber != pk.billNumber) {
             return false;
+        }
 
-        if (billVersion != pk.billVersion)
+        if (billVersion != pk.billVersion) {
             return false;
+        }
 
-        if (billRevision != pk.billRevision)
+        if (billRevision != pk.billRevision) {
             return false;
+        }
 
         return true;
     }

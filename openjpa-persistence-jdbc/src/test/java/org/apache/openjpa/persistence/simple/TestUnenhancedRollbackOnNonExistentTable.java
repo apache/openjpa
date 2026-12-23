@@ -47,9 +47,12 @@ class TestUnenhancedRollbackOnNonExistentTable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedDoesNotExistEntity.class,
-              "openjpa.RuntimeUnenhancedClasses", "supported",
-              "openjpa.jdbc.SynchronizeMappings", "");
+        setUp(
+                UnenhancedDoesNotExistEntity.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.jdbc.SynchronizeMappings",
+                "");
     }
 
     /**
@@ -66,18 +69,16 @@ class TestUnenhancedRollbackOnNonExistentTable extends SingleEMFTestCase {
 
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaDelete<UnenhancedDoesNotExistEntity> cd =
-                cb.createCriteriaDelete(UnenhancedDoesNotExistEntity.class);
+                    cb.createCriteriaDelete(UnenhancedDoesNotExistEntity.class);
             cd.from(UnenhancedDoesNotExistEntity.class);
             Query q = em.createQuery(cd);
 
             try {
                 q.executeUpdate();
-                fail("RuntimeException should have been thrown for "
-                    + "CriteriaDelete on non-existent table");
+                fail("RuntimeException should have been thrown for " + "CriteriaDelete on non-existent table");
             } catch (RuntimeException e) {
                 // expected
-                assertTrue(em.getTransaction().getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
                 pass = true;
             }
         } finally {
@@ -103,21 +104,18 @@ class TestUnenhancedRollbackOnNonExistentTable extends SingleEMFTestCase {
 
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaUpdate<UnenhancedDoesNotExistEntity> cu =
-                cb.createCriteriaUpdate(UnenhancedDoesNotExistEntity.class);
-            Root<UnenhancedDoesNotExistEntity> root =
-                cu.from(UnenhancedDoesNotExistEntity.class);
+                    cb.createCriteriaUpdate(UnenhancedDoesNotExistEntity.class);
+            Root<UnenhancedDoesNotExistEntity> root = cu.from(UnenhancedDoesNotExistEntity.class);
             cu.where(cb.equal(root.get("id"), 1));
             cu.set(root.get("firstName"), "foobar");
             Query q = em.createQuery(cu);
 
             try {
                 q.executeUpdate();
-                fail("RuntimeException should have been thrown for "
-                    + "CriteriaUpdate on non-existent table");
+                fail("RuntimeException should have been thrown for " + "CriteriaUpdate on non-existent table");
             } catch (RuntimeException e) {
                 // expected
-                assertTrue(em.getTransaction().getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
                 pass = true;
             }
         } finally {

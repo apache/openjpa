@@ -46,8 +46,7 @@ public class RankedEntry {
     @Column(name = "\"LAG\"")
     private int lag;
 
-    public RankedEntry() {
-    }
+    public RankedEntry() {}
 
     public RankedEntry(int id, int rank, String window, int rowNumber) {
         this.id = id;

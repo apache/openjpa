@@ -25,9 +25,7 @@ import java.util.Map;
  *
  * @author Abe White
  */
-public class MapChangeTrackerImpl
-    extends AbstractChangeTracker
-    implements MapChangeTracker {
+public class MapChangeTrackerImpl extends AbstractChangeTracker implements MapChangeTracker {
 
     private final Map _map;
     private boolean _keys = true;
@@ -52,25 +50,27 @@ public class MapChangeTrackerImpl
 
     @Override
     public void added(Object key, Object val) {
-        if (_keys)
+        if (_keys) {
             super.added(key);
-        else
+        } else {
             super.added(val);
+        }
     }
 
     @Override
     public void removed(Object key, Object val) {
-        if (_keys)
+        if (_keys) {
             super.removed(key);
-        else
+        } else {
             super.removed(val);
+        }
     }
 
     @Override
     public void changed(Object key, Object oldVal, Object newVal) {
-        if (_keys)
+        if (_keys) {
             super.changed(key);
-        else {
+        } else {
             super.removed(oldVal);
             super.added(newVal);
         }
@@ -81,17 +81,19 @@ public class MapChangeTrackerImpl
         // if the key was previously removed and now added back, mark
         // it as a change; otherwise it's a new addition
         if (rem != null && rem.remove(obj)) {
-            if (change == null)
+            if (change == null) {
                 change = newSet();
+            }
             change.add(obj);
         } else {
             // after a point it becomes inefficient to track changes
-            if (getAutoOff() && getAdded().size() + getChanged().size()
-                + getRemoved().size() >= _map.size())
+            if (getAutoOff()
+                    && getAdded().size() + getChanged().size() + getRemoved().size() >= _map.size()) {
                 stopTracking();
-            else {
-                if (add == null)
+            } else {
+                if (add == null) {
                     add = newSet();
+                }
                 add.add(obj);
             }
         }
@@ -100,19 +102,21 @@ public class MapChangeTrackerImpl
     @Override
     protected void remove(Object obj) {
         // no longer a change, if it was before
-        if (change != null)
+        if (change != null) {
             change.remove(obj);
+        }
 
         // if it was a new addition, just forget it; otherwise remember
         // that it was removed
         if (add == null || !add.remove(obj)) {
             // after a point it becomes inefficient to track changes
-            if (getAutoOff() && getAdded().size() + getChanged().size()
-                + getRemoved().size() >= _map.size())
+            if (getAutoOff()
+                    && getAdded().size() + getChanged().size() + getRemoved().size() >= _map.size()) {
                 stopTracking();
-            else {
-                if (rem == null)
+            } else {
+                if (rem == null) {
                     rem = newSet();
+                }
                 rem.add(obj);
             }
         }
@@ -122,18 +126,19 @@ public class MapChangeTrackerImpl
     protected void change(Object key) {
         // if the key is already changed or the key is newly added, nothing
         // to do
-        if ((change != null && change.contains(key))
-            || (add != null && add.contains(key)))
+        if ((change != null && change.contains(key)) || (add != null && add.contains(key))) {
             return;
+        }
 
         // after a point it becomes inefficient to track changes
-        if (getAutoOff() && getAdded().size() + getChanged().size()
-            + getRemoved().size() >= _map.size())
+        if (getAutoOff()
+                && getAdded().size() + getChanged().size() + getRemoved().size() >= _map.size()) {
             stopTracking();
-        else {
+        } else {
             // record the change
-            if (change == null)
+            if (change == null) {
                 change = newSet();
+            }
             change.add(key);
         }
     }

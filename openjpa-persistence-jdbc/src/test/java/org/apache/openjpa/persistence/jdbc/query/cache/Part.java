@@ -34,46 +34,53 @@ import jakarta.persistence.Version;
 import org.apache.openjpa.persistence.DataCache;
 
 @Entity
-//@MappedSuperclass
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name="PARTTYPE")
-
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "PARTTYPE")
 @DataCache
-abstract public class Part {
+public abstract class Part {
 
-    @Id  int partno;
-    @Column(length=20)
+    @Id
+    int partno;
+
+    @Column(length = 20)
     String name;
+
     int inventory;
 
-    @OneToMany(mappedBy="child",cascade=CascadeType.PERSIST)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.PERSIST)
     protected Collection<Usage> usedIn = new ArrayList<>();
 
     @Version
     long version;
 
-
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
+
     public int getPartno() {
         return partno;
     }
+
     public void setPartno(int partno) {
         this.partno = partno;
     }
+
     public Collection<Usage> getUsedIn() {
         return usedIn;
     }
+
     public void setUsedIn(Collection<Usage> usedIn) {
         this.usedIn = usedIn;
     }
+
     public int getInventory() {
         return inventory;
     }
+
     public void setInventory(int inventory) {
         this.inventory = inventory;
     }

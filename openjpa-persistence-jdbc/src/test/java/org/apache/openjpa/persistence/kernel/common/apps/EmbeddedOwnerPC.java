@@ -41,8 +41,10 @@ public class EmbeddedOwnerPC {
 
     @Id
     private int id1;
+
     @Id
     private int id2;
+
     @Basic
     private String stringField;
 
@@ -53,8 +55,7 @@ public class EmbeddedOwnerPC {
     @Embedded
     private ComplexEmbeddedPC complexEmbedded;
 
-    protected EmbeddedOwnerPC() {
-    }
+    protected EmbeddedOwnerPC() {}
 
     public EmbeddedOwnerPC(int id1, int id2) {
         this.id1 = id1;
@@ -95,16 +96,14 @@ public class EmbeddedOwnerPC {
 
     public static class EmbKey implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public int id1;
         public int id2;
 
-        public EmbKey() {
-        }
+        public EmbKey() {}
 
         public EmbKey(String str) {
-            int index = str.indexOf(":");
+            int index = str.indexOf(':');
             if (index != -1) {
                 id1 = Integer.parseInt(str.substring(0, index));
                 id2 = Integer.parseInt(str.substring(index + 1));
@@ -113,8 +112,9 @@ public class EmbeddedOwnerPC {
 
         @Override
         public boolean equals(Object other) {
-            if (!(other instanceof EmbKey))
+            if (!(other instanceof EmbKey)) {
                 return false;
+            }
 
             EmbKey touse = (EmbKey) other;
             return touse.id1 == id1 && touse.id2 == id2;

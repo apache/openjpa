@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.tools.maven;
 
-
 import java.io.File;
 
 import org.apache.maven.plugin.MojoExecutionException;
@@ -34,7 +33,10 @@ import org.apache.openjpa.lib.util.Options;
  * @version $Id$
  * @since 1.0
  */
-@Mojo(name="schema", defaultPhase=LifecyclePhase.PROCESS_CLASSES, requiresDependencyResolution=ResolutionScope.COMPILE,
+@Mojo(
+        name = "schema",
+        defaultPhase = LifecyclePhase.PROCESS_CLASSES,
+        requiresDependencyResolution = ResolutionScope.COMPILE,
         threadSafe = true)
 public class OpenJpaSchemaMojo extends AbstractOpenJpaMappingToolMojo {
 
@@ -52,7 +54,7 @@ public class OpenJpaSchemaMojo extends AbstractOpenJpaMappingToolMojo {
      * <li>validate (see MappingTool#ACTION_VALIDATE)</li>
      * </ul>
      */
-    @Parameter(defaultValue="add")
+    @Parameter(defaultValue = "add")
     protected String schemaAction;
     /**
      * used for passing the schemaAction parameter to the mapping tool
@@ -64,7 +66,7 @@ public class OpenJpaSchemaMojo extends AbstractOpenJpaMappingToolMojo {
      * rather than modify the database. The document can then be manipulated and
      * committed to the database with the schema tool
      */
-    @Parameter(defaultValue="${project.build.directory}/schema.xml")
+    @Parameter(defaultValue = "${project.build.directory}/schema.xml")
     protected File schemaFile;
     /**
      * used for passing the schemaFile parameter to the mapping tool

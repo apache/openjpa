@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import java.util.HashSet;
 import java.util.Set;
 
-public class NonPKJoinPC3
-    extends NonPKJoinPC2 {
+public class NonPKJoinPC3 extends NonPKJoinPC2 {
 
     private PartialJoinPC3 partial3;
     private Set partial2s = new HashSet();

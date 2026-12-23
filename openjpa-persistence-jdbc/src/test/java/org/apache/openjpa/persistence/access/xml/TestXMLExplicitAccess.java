@@ -38,10 +38,8 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)");
+        super.setUp(CLEAR_TABLES, "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)");
     }
-
 
     @Override
     protected String getPersistenceUnitName() {
@@ -73,7 +71,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLFieldAccess.query");
         qry.setParameter("id", fa.getId());
         qry.setParameter("strVal", "XMLFieldAccess");
-        XMLFieldAccess fa2 = (XMLFieldAccess)qry.getSingleResult();
+        XMLFieldAccess fa2 = (XMLFieldAccess) qry.getSingleResult();
         assertEquals(fa.getId(), fa2.getId());
 
         em.close();
@@ -104,7 +102,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLPropAccess.query");
         qry.setParameter("id", pa.getId());
         qry.setParameter("strVal", "PropertyAccess");
-        XMLPropAccess pa2 = (XMLPropAccess)qry.getSingleResult();
+        XMLPropAccess pa2 = (XMLPropAccess) qry.getSingleResult();
         assertEquals(pa, pa2);
 
         em.close();
@@ -116,7 +114,6 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
      * defined at the class level and field access defined
      * on specific methods.
      */
-
     @Test
     void classSpecifiedMixedSinglePCFieldAccess() {
 
@@ -139,8 +136,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLDFMPA.query");
         qry.setParameter("id", dfmpa.getId());
         qry.setParameter("strVal", "XMLDFMPA");
-        XMLDefFieldMixedPropAccess dfmpa2 =
-            (XMLDefFieldMixedPropAccess)qry.getSingleResult();
+        XMLDefFieldMixedPropAccess dfmpa2 = (XMLDefFieldMixedPropAccess) qry.getSingleResult();
         assertEquals(dfmpa, dfmpa2);
         assertEquals("XMLDFMPA", dfmpa2.getStringField());
 
@@ -150,11 +146,12 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "XMLDFMPA");
             qry.getSingleResult();
             fail("Execution of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"strField\" in \"XMLDefFieldMixedPropAccess\"",
-                "[id, stringField, version]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"strField\" in \"XMLDefFieldMixedPropAccess\"",
+                    "[id, stringField, version]");
         } finally {
             em.close();
         }
@@ -186,8 +183,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLDPMFA.query");
         qry.setParameter("id", dpmfa.getId());
         qry.setParameter("strVal", "XMLDPMFA");
-        XMLDefPropMixedFieldAccess dpmfa2 =
-            (XMLDefPropMixedFieldAccess)qry.getSingleResult();
+        XMLDefPropMixedFieldAccess dpmfa2 = (XMLDefPropMixedFieldAccess) qry.getSingleResult();
         assertEquals(dpmfa, dpmfa2);
         assertEquals("XMLDPMFA", dpmfa2.getStrProp());
 
@@ -197,11 +193,12 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "XMLDPMFA");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"strProp\" in \"XMLDefPropMixedFieldAccess\"",
-                "[id, strField, version]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"strProp\" in \"XMLDefPropMixedFieldAccess\"",
+                    "[id, strField, version]");
         } finally {
             em.close();
         }
@@ -214,10 +211,8 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
     @Test
     void abstractMappedSuperField() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-XML",
-            "org/apache/openjpa/persistence/access/" +
-            "access-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-XML", "org/apache/openjpa/persistence/access/" + "access-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
 
@@ -240,8 +235,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "AbsMappedSuperName");
         qry.setParameter("crtDate", now);
-        XMLPropertySub ps2 =
-            (XMLPropertySub)qry.getSingleResult();
+        XMLPropertySub ps2 = (XMLPropertySub) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("AbsMappedSuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -253,11 +247,12 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"crtDate\" in \"XMLPropertySub\"",
-                "[createDate, id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"crtDate\" in \"XMLPropertySub\"",
+                    "[createDate, id, name]");
         } finally {
             em.close();
             clear(emf1);
@@ -273,10 +268,8 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
     void abstractMappedSuperProperty() {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-XML",
-            "org/apache/openjpa/persistence/access/" +
-            "access-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-XML", "org/apache/openjpa/persistence/access/" + "access-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
 
@@ -299,8 +292,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "AbsMappedSuperName");
         qry.setParameter("crtDate", now);
-        XMLFieldSub fs2 =
-            (XMLFieldSub)qry.getSingleResult();
+        XMLFieldSub fs2 = (XMLFieldSub) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("AbsMappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -312,11 +304,12 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"createDate\" in \"XMLFieldSub\"",
-                "[crtDate, id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"createDate\" in \"XMLFieldSub\"",
+                    "[crtDate, id, name]");
         } finally {
             em.close();
             clear(emf1);
@@ -333,10 +326,8 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
     void mappedSuperField() {
 
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-XML",
-            "org/apache/openjpa/persistence/access/" +
-            "access-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-XML", "org/apache/openjpa/persistence/access/" + "access-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
 
@@ -359,8 +350,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "MappedSuperName");
         qry.setParameter("crtDate", now);
-        XMLPropertySub2 ps2 =
-            (XMLPropertySub2)qry.getSingleResult();
+        XMLPropertySub2 ps2 = (XMLPropertySub2) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("MappedSuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -372,9 +362,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"crtDate\" in \"XMLPropertySub2\"",
                     "[createDate, id, name]");
         } finally {
@@ -413,8 +404,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "MappedSuperName");
         qry.setParameter("crtDate", now);
-        XMLFieldSub2 fs2 =
-            (XMLFieldSub2)qry.getSingleResult();
+        XMLFieldSub2 fs2 = (XMLFieldSub2) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("MappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -426,9 +416,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"createDate\" in \"XMLFieldSub2\"",
                     "[crtDate, id, name]");
         } finally {
@@ -466,8 +457,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "XMLMixedMappedSuperName");
         qry.setParameter("crtDate", now);
         qry.setParameter("myField", "MyFieldName");
-        XMLMixedFieldSub fs2 =
-            (XMLMixedFieldSub)qry.getSingleResult();
+        XMLMixedFieldSub fs2 = (XMLMixedFieldSub) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("XMLMixedMappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -479,9 +469,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("myField", "MyFieldName");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"myFieldProp\" in \"XMLMixedFieldSub\"",
                     "[createDate, mid, myField, name]");
         } finally {
@@ -521,8 +512,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "EntitySuperName");
         qry.setParameter("crtDate", now);
-        XMLFieldSub3 fs2 =
-            (XMLFieldSub3)qry.getSingleResult();
+        XMLFieldSub3 fs2 = (XMLFieldSub3) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("EntitySuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -534,9 +524,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"createDate\" in \"XMLFieldSub3\"",
                     "[crtDate, id, name]");
         }
@@ -544,8 +535,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("XMLSuperPropertyEntity.query");
         qry.setParameter("id", spe.getId());
         qry.setParameter("name", "SuperPropertyEntity");
-        XMLSuperPropertyEntity spe2 =
-            (XMLSuperPropertyEntity)qry.getSingleResult();
+        XMLSuperPropertyEntity spe2 = (XMLSuperPropertyEntity) qry.getSingleResult();
         assertEquals(spe, spe2);
         assertEquals("SuperPropertyEntity", spe2.getName());
 
@@ -559,9 +549,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"crtDate\" in \"XMLSuperPropertyEntity\"",
                     "[id, name]");
         } finally {
@@ -601,8 +592,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "EntitySuperName");
         qry.setParameter("crtDate", now);
-        XMLPropertySub3 ps2 =
-            (XMLPropertySub3)qry.getSingleResult();
+        XMLPropertySub3 ps2 = (XMLPropertySub3) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("EntitySuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -614,9 +604,10 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"crtDate\" in \"XMLPropertySub3\"",
                     "[createDate, id, name]");
         }
@@ -624,8 +615,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("XMLSuperFieldEntity.query");
         qry.setParameter("id", sfe.getId());
         qry.setParameter("name", "SuperFieldEntity");
-        XMLSuperFieldEntity sfe2 =
-            (XMLSuperFieldEntity)qry.getSingleResult();
+        XMLSuperFieldEntity sfe2 = (XMLSuperFieldEntity) qry.getSingleResult();
         assertEquals(sfe2, sfe2);
         assertEquals("SuperFieldEntity", sfe2.getName());
 
@@ -639,11 +629,9 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                    "No field named \"crtDate\" in \"XMLSuperFieldEntity\"",
-                    "[id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e, ArgumentException.class, "No field named \"crtDate\" in \"XMLSuperFieldEntity\"", "[id, name]");
         } finally {
             em.close();
         }
@@ -653,8 +641,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
      * Validates an embeddable with field access can be used within an
      * entity with property access
      */
-    @AllowFailure(value = true,
-        message = "Support for explicit Access on embeddables is not complete.")
+    @AllowFailure(value = true, message = "Support for explicit Access on embeddables is not complete.")
     @Test
     void embeddablesField() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
@@ -678,7 +665,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "PropEmbedEntity");
         qry.setParameter("firstName", "J");
         qry.setParameter("lastName", "Tolkien");
-        XMLPropEmbedEntity pe2 = (XMLPropEmbedEntity)qry.getSingleResult();
+        XMLPropEmbedEntity pe2 = (XMLPropEmbedEntity) qry.getSingleResult();
         assertEquals(pe, pe2);
         assertEquals(efa, pe2.getEmbedProp());
 
@@ -691,7 +678,9 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"firstName\" in \"XMLEmbedFieldAccess\"",
                     "[fName, lName]");
         } finally {
@@ -703,8 +692,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
      * Validates an embeddable with property access can be used within an
      * entity with field access
      */
-    @AllowFailure(value = true,
-        message = "Support for explicit Access on embeddables is not complete.")
+    @AllowFailure(value = true, message = "Support for explicit Access on embeddables is not complete.")
     @Test
     void embeddablesProperty() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
@@ -728,7 +716,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "FieldEmbedEntity");
         qry.setParameter("firstName", "Walt");
         qry.setParameter("lastName", "Whitman");
-        XMLFieldEmbedEntity fe2 = (XMLFieldEmbedEntity)qry.getSingleResult();
+        XMLFieldEmbedEntity fe2 = (XMLFieldEmbedEntity) qry.getSingleResult();
         fe2.getEPA().getFirstName();
         fe2.getEPA().getLastName();
         assertEquals(fe, fe2);
@@ -743,7 +731,9 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"fName\" in \"XMLEmbedPropAccess\"",
                     "[firstName, lastName]");
         } finally {
@@ -755,8 +745,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
      * Validates an embeddable with mixed access can be used within an
      * entity with mixed access
      */
-    @AllowFailure(value = true,
-        message = "Support for explicit Access on embeddables is not complete.")
+    @AllowFailure(value = true, message = "Support for explicit Access on embeddables is not complete.")
     @Test
     void mixedEmbeddables() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
@@ -782,7 +771,7 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("firstName", "J");
         qry.setParameter("lastName", "Tolkien");
         qry.setParameter("middleName", "R");
-        XMLPropMixedEntity pm2 = (XMLPropMixedEntity)qry.getSingleResult();
+        XMLPropMixedEntity pm2 = (XMLPropMixedEntity) qry.getSingleResult();
         assertEquals(pm, pm2);
         assertEquals(ema, pm2.getEmbedProp());
 
@@ -796,9 +785,11 @@ class TestXMLExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"middleName\" in \"XMLEmbedMixedAccess\"",
-                "[firstName, lastName, mName]");
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"middleName\" in \"XMLEmbedMixedAccess\"",
+                    "[firstName, lastName, mName]");
         } finally {
             em.close();
         }

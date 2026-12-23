@@ -27,7 +27,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="OrderTbl")
+@Table(name = "OrderTbl")
 public class Order {
     @Id
     @GeneratedValue
@@ -36,19 +36,21 @@ public class Order {
     double amount;
     boolean delivered;
 
-    @ManyToOne (fetch=FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     Customer customer;
 
     @Version
     long version;
 
-    public Order(){}
+    public Order() {}
 
-    public Order(  double amt, boolean delivered, Customer c){
-        amount=amt;
-        this.delivered=delivered;
-        customer=c;
-        if (c!=null) c.getOrders().add(this);
+    public Order(double amt, boolean delivered, Customer c) {
+        amount = amt;
+        this.delivered = delivered;
+        customer = c;
+        if (c != null) {
+            c.getOrders().add(this);
+        }
     }
 
     public double getAmount() {
@@ -80,8 +82,8 @@ public class Order {
     }
 
     @Override
-    public String toString(){
-        return "Order:" + oid + " amount:" + amount + " delivered:" + delivered
-            + " customer:" + ( customer != null ? customer.getCid() : -1 );
+    public String toString() {
+        return "Order:" + oid + " amount:" + amount + " delivered:" + delivered + " customer:"
+                + (customer != null ? customer.getCid() : -1);
     }
 }

@@ -25,44 +25,40 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class BinaryOperatorExpression extends ExpressionImpl {
-	
+
     private static final long serialVersionUID = 1L;
     protected final Expression _e1;
-	protected final Expression _e2;
-	protected final BinaryFunctionalOperator   _op;
+    protected final Expression _e2;
+    protected final BinaryFunctionalOperator _op;
 
-    public BinaryOperatorExpression(Expression e1, BinaryFunctionalOperator op,
-		Expression e2) {
-		_e1 = e1;
-		_e2 = e2;
-		_op = op;
-	}
+    public BinaryOperatorExpression(Expression e1, BinaryFunctionalOperator op, Expression e2) {
+        _e1 = e1;
+        _e2 = e2;
+        _op = op;
+    }
 
-	public Expression getOperand1() {
-		return _e1;
-	}
+    public Expression getOperand1() {
+        return _e1;
+    }
 
-	public Expression getOperand2() {
-		return _e2;
-	}
+    public Expression getOperand2() {
+        return _e2;
+    }
 
-	public BinaryFunctionalOperator getOperator() {
-		return _op;
-	}
+    public BinaryFunctionalOperator getOperator() {
+        return _op;
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		return ((Visitable)_e1).asExpression(ctx)
-			+ _op
-		    + ((Visitable)_e2).asExpression(ctx);
-	}
+        return ((Visitable) _e1).asExpression(ctx) + _op + ((Visitable) _e2).asExpression(ctx);
+    }
 
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
-		return ((Visitable)_e1).asProjection(ctx)
-			 + _op
-		     + (((Visitable)_e2).asProjection(ctx))
-		     + (ctx.hasAlias(this) ? " as " + ctx.getAlias(this) : "");
-
-	}
+        return ((Visitable) _e1).asProjection(ctx)
+                + _op
+                + (((Visitable) _e2).asProjection(ctx))
+                + (ctx.hasAlias(this) ? " as " + ctx.getAlias(this) : "");
+    }
 }

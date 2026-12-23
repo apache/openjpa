@@ -107,8 +107,7 @@ public interface StateManager {
      *
      * @return true if managed fields also written to stream
      */
-    boolean writeDetached(ObjectOutput out)
-        throws IOException;
+    boolean writeDetached(ObjectOutput out) throws IOException;
 
     /**
      * Proxy the given detached field after deserialization.
@@ -123,68 +122,57 @@ public interface StateManager {
     /**
      * Setting state callback.
      */
-    void settingBooleanField(PersistenceCapable pc, int idx,
-        boolean cur, boolean next, int set);
+    void settingBooleanField(PersistenceCapable pc, int idx, boolean cur, boolean next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingCharField(PersistenceCapable pc, int idx, char cur,
-        char next, int set);
+    void settingCharField(PersistenceCapable pc, int idx, char cur, char next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingByteField(PersistenceCapable pc, int idx, byte cur,
-        byte next, int set);
+    void settingByteField(PersistenceCapable pc, int idx, byte cur, byte next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingShortField(PersistenceCapable pc, int idx, short cur,
-        short next, int set);
+    void settingShortField(PersistenceCapable pc, int idx, short cur, short next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingIntField(PersistenceCapable pc, int idx, int cur,
-        int next, int set);
+    void settingIntField(PersistenceCapable pc, int idx, int cur, int next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingLongField(PersistenceCapable pc, int idx, long cur,
-        long next, int set);
+    void settingLongField(PersistenceCapable pc, int idx, long cur, long next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingFloatField(PersistenceCapable pc, int idx, float cur,
-        float next, int set);
+    void settingFloatField(PersistenceCapable pc, int idx, float cur, float next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingDoubleField(PersistenceCapable pc, int idx, double cur,
-        double next, int set);
+    void settingDoubleField(PersistenceCapable pc, int idx, double cur, double next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingStringField(PersistenceCapable pc, int idx, String cur,
-        String next, int set);
+    void settingStringField(PersistenceCapable pc, int idx, String cur, String next, int set);
 
     /**
      * Setting state callback.
      */
-    void settingObjectField(PersistenceCapable pc, int idx, Object cur,
-        Object next, int set);
+    void settingObjectField(PersistenceCapable pc, int idx, Object cur, Object next, int set);
 
     /**
      * Provide state callback.
      */
-    void providedBooleanField(PersistenceCapable pc, int idx,
-        boolean cur);
+    void providedBooleanField(PersistenceCapable pc, int idx, boolean cur);
 
     /**
      * Provide state callback.
@@ -219,20 +207,17 @@ public interface StateManager {
     /**
      * Provide state callback.
      */
-    void providedDoubleField(PersistenceCapable pc, int idx,
-        double cur);
+    void providedDoubleField(PersistenceCapable pc, int idx, double cur);
 
     /**
      * Provide state callback.
      */
-    void providedStringField(PersistenceCapable pc, int idx,
-        String cur);
+    void providedStringField(PersistenceCapable pc, int idx, String cur);
 
     /**
      * Provide state callback.
      */
-    void providedObjectField(PersistenceCapable pc, int idx,
-        Object cur);
+    void providedObjectField(PersistenceCapable pc, int idx, Object cur);
 
     /**
      * Replace state callback.
@@ -279,8 +264,8 @@ public interface StateManager {
      */
     String replaceStringField(PersistenceCapable pc, int idx);
 
-	/**
-	 * Replace state callback.
-	 */
-    Object replaceObjectField (PersistenceCapable pc, int idx);
+    /**
+     * Replace state callback.
+     */
+    Object replaceObjectField(PersistenceCapable pc, int idx);
 }

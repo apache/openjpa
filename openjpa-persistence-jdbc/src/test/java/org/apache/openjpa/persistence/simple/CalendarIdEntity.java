@@ -40,8 +40,7 @@ public class CalendarIdEntity {
 
     private String name;
 
-    public CalendarIdEntity() {
-    }
+    public CalendarIdEntity() {}
 
     public CalendarIdEntity(Calendar id, String name) {
         this.id = id;

@@ -35,13 +35,14 @@ public class ExternalValues {
     private float floatToBoolean;
     private double doubleToByte;
     private char charToInt;
+
     @Column(length = 50)
     private String stringToLong;
+
     @Id
     private int id;
 
-    public ExternalValues() {
-    }
+    public ExternalValues() {}
 
     public ExternalValues(int id) {
         this.id = id;

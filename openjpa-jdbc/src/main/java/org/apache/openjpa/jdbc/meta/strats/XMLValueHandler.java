@@ -26,6 +26,7 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
+
 import javax.xml.transform.stream.StreamSource;
 
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
@@ -43,9 +44,8 @@ import org.apache.openjpa.util.InternalException;
  * @author Catalina Wei
  * @since 1.0
  */
-public class XMLValueHandler
-    extends AbstractValueHandler {
-    
+public class XMLValueHandler extends AbstractValueHandler {
+
     private static final long serialVersionUID = 1L;
     private static final String PROXY_SUFFIX = "$proxy";
 
@@ -54,46 +54,43 @@ public class XMLValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaTypes.STRING);
         col.setSize(-1);
-        col.setTypeIdentifier(DBIdentifier.newColumnDefinition(vm.getMappingRepository().getDBDictionary()
-            .xmlTypeName));
+        col.setTypeIdentifier(
+                DBIdentifier.newColumnDefinition(vm.getMappingRepository().getDBDictionary().xmlTypeName));
         col.setXML(true);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         // check for null value.
-        if (val == null)
+        if (val == null) {
             return null;
+        }
         try {
             JAXBContext jc = JAXBContext.newInstance(
-                // on update val is a proxy, that can not be marshalled.
-                // so we get original type if val is a proxy.
-                (val.getClass().getName().endsWith(PROXY_SUFFIX))
-                     ? val.getClass().getSuperclass()
-                     : val.getClass());
+                    // on update val is a proxy, that can not be marshalled.
+                    // so we get original type if val is a proxy.
+                    (val.getClass().getName().endsWith(PROXY_SUFFIX))
+                            ? val.getClass().getSuperclass()
+                            : val.getClass());
             Marshaller m = jc.createMarshaller();
             // Some DBs, like MS SQL Server, require a different encoding than the JAXB default of UTF-8
             m.setProperty("jaxb.encoding", store.getDBDictionary().getXMLTypeEncoding());
             Writer result = new StringWriter();
-            m.marshal( val, result );
+            m.marshal(val, result);
             return result.toString();
-        }
-        catch (JAXBException je) {
+        } catch (JAXBException je) {
             throw new InternalException(je);
         }
     }
@@ -101,10 +98,11 @@ public class XMLValueHandler
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
         // check for null value.
-        if (val == null)
+        if (val == null) {
             return null;
+        }
         try {
-            String className  = vm.getDeclaredType().getName();
+            String className = vm.getDeclaredType().getName();
             int i = className.lastIndexOf('.');
             String packageName = className;
             if (i != -1) {
@@ -112,10 +110,8 @@ public class XMLValueHandler
             }
             JAXBContext jc = JAXBContext.newInstance(packageName);
             Unmarshaller u = jc.createUnmarshaller();
-            return u.unmarshal(new StreamSource(new StringReader
-                    (val.toString())));
-        }
-        catch (JAXBException je) {
+            return u.unmarshal(new StreamSource(new StringReader(val.toString())));
+        } catch (JAXBException je) {
             throw new InternalException(je);
         }
     }

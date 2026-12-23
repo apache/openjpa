@@ -46,8 +46,7 @@ class TestSchemaVersionValidation {
     // so only a generic exception is detected.
     @Test
     void bad20PersistenceXml() {
-        assertThrows(Exception.class, () ->
-            doCreateEmf(null, "persistence-2_0-no-pu.xml", false));
+        assertThrows(Exception.class, () -> doCreateEmf(null, "persistence-2_0-no-pu.xml", false));
     }
 
     /**
@@ -81,13 +80,12 @@ class TestSchemaVersionValidation {
      */
     @Test
     void offline666Persistence22OrmXml() {
-        assertThrows(GeneralException.class, () ->
-            doCreateEmf("XSDTest", "offline_persistence-66_6-orm-2_2.xml"));
+        assertThrows(GeneralException.class, () -> doCreateEmf("XSDTest", "offline_persistence-66_6-orm-2_2.xml"));
     }
 
     /**
      * Verify a version 2.1 persistence.xml with bad URL can reference and the provider can
-     * parse a version 2.2 orm.xml with bad URL 
+     * parse a version 2.2 orm.xml with bad URL
      */
     @Test
     void offline21Persistence22OrmXml() {
@@ -104,8 +102,8 @@ class TestSchemaVersionValidation {
     }
 
     private void doCreateEmf(String name, String xml, boolean createEm) {
-        OpenJPAEntityManagerFactory emf = OpenJPAPersistence.
-                createEntityManagerFactory(name, "org/apache/openjpa/persistence/xml/" + xml);
+        OpenJPAEntityManagerFactory emf =
+                OpenJPAPersistence.createEntityManagerFactory(name, "org/apache/openjpa/persistence/xml/" + xml);
         if (createEm) {
             OpenJPAEntityManager em = emf.createEntityManager();
             em.close();

@@ -21,6 +21,7 @@ package org.apache.openjpa.slice;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,22 +47,21 @@ class TestXA extends SliceTestCase {
 
     @Test
     void persistIndependentObjects() {
-		EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
         int before = count(PObject.class);
-		int N = 2;
-		em.getTransaction().begin();
-		for (int i=0; i<N; i++)
-			em.persist(new PObject());
-		em.getTransaction().commit();
-		em.clear();
-		int after = count(PObject.class);
-		assertEquals(before+N, after);
-	}
+        int N = 2;
+        em.getTransaction().begin();
+        for (int i = 0; i < N; i++) {
+            em.persist(new PObject());
+        }
+        em.getTransaction().commit();
+        em.clear();
+        int after = count(PObject.class);
+        assertEquals(before + N, after);
+    }
 
     @Override
     protected String getPersistenceUnitName() {
         return "XA";
     }
-
-
 }

@@ -44,10 +44,16 @@ class TestAutoApplyConverterExclusions extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, ConvertExcludedEntity.class, ConvertExcludedKey.class,
-            ConvertPlainEmbedEntity.class, ConvertAddress.class, ConvertSelfAddress.class,
-            AutoApplyStringConverter.class, AutoApplyColorConverter.class,
-            AutoApplyDateConverter.class);
+        setUp(
+                DROP_TABLES,
+                ConvertExcludedEntity.class,
+                ConvertExcludedKey.class,
+                ConvertPlainEmbedEntity.class,
+                ConvertAddress.class,
+                ConvertSelfAddress.class,
+                AutoApplyStringConverter.class,
+                AutoApplyColorConverter.class,
+                AutoApplyDateConverter.class);
     }
 
     @Test
@@ -55,19 +61,19 @@ class TestAutoApplyConverterExclusions extends SingleEMFTestCase {
         ClassMapping cm = getMapping(ConvertExcludedEntity.class);
         assertNull(cm.getFieldMapping("color").getConverter());
         assertNull(cm.getFieldMapping("created").getConverter());
-        FieldMapping code = cm.getFieldMapping("key").getEmbeddedMapping()
-            .getFieldMapping("code");
+        FieldMapping code = cm.getFieldMapping("key").getEmbeddedMapping().getFieldMapping("code");
         assertNull(code.getConverter());
-        assertNull(getMapping(ConvertPlainEmbedEntity.class).getFieldMapping("id")
-            .getConverter());
+        assertNull(
+                getMapping(ConvertPlainEmbedEntity.class).getFieldMapping("id").getConverter());
 
         // attributes without these annotations still get the converters
-        assertEquals(AutoApplyColorConverter.class,
-            cm.getFieldMapping("convertedColor").getConverter());
-        assertEquals(AutoApplyDateConverter.class,
-            cm.getFieldMapping("convertedCreated").getConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("name").getConverter());
+        assertEquals(
+                AutoApplyColorConverter.class,
+                cm.getFieldMapping("convertedColor").getConverter());
+        assertEquals(
+                AutoApplyDateConverter.class,
+                cm.getFieldMapping("convertedCreated").getConverter());
+        assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("name").getConverter());
     }
 
     @Test
@@ -81,8 +87,8 @@ class TestAutoApplyConverterExclusions extends SingleEMFTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             Object[] row = (Object[]) em.createNativeQuery(
-                "SELECT CODE, COLOR, CONVERTEDCOLOR, CONVERTEDCREATED, NAME FROM CONV_EXCLUDED")
-                .getSingleResult();
+                            "SELECT CODE, COLOR, CONVERTEDCOLOR, CONVERTEDCREATED, NAME FROM CONV_EXCLUDED")
+                    .getSingleResult();
             assertEquals("k1", row[0]);
             assertEquals("RED", row[1]);
             assertEquals("C_RED", row[2]);
@@ -90,8 +96,7 @@ class TestAutoApplyConverterExclusions extends SingleEMFTestCase {
             assertEquals(CREATED.getTime(), ((Number) row[3]).longValue());
             assertEquals("AA_abc", row[4]);
 
-            ConvertExcludedEntity found = em.find(ConvertExcludedEntity.class,
-                new ConvertExcludedKey("k1"));
+            ConvertExcludedEntity found = em.find(ConvertExcludedEntity.class, new ConvertExcludedKey("k1"));
             assertEquals("k1", found.getKey().getCode());
             assertEquals(ConvertColor.RED, found.getColor());
             assertEquals(ConvertColor.RED, found.getConvertedColor());

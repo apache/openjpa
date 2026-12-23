@@ -50,6 +50,7 @@ public class QueryExpressions implements Serializable {
      * Map of {@link FieldMetaData},{@link Value} for update statements.
      */
     public Map<Path, Value> updates = Collections.emptyMap();
+
     public int distinct = DISTINCT_AUTO;
     public String alias = null;
     public Value[] projections = EMPTY_VALUES;
@@ -77,7 +78,7 @@ public class QueryExpressions implements Serializable {
     public int[] nullPrecedence = StoreQuery.EMPTY_INTS;
     public String[] orderingClauses = StoreQuery.EMPTY_STRINGS;
     public String[] orderingAliases = StoreQuery.EMPTY_STRINGS;
-    public OrderedMap<Object,Class<?>> parameterTypes = StoreQuery.EMPTY_ORDERED_PARAMS;
+    public OrderedMap<Object, Class<?>> parameterTypes = StoreQuery.EMPTY_ORDERED_PARAMS;
     public int operation = QueryOperations.OP_SELECT;
     public ClassMetaData[] accessPath = StoreQuery.EMPTY_METAS;
     public String[] fetchPaths = StoreQuery.EMPTY_STRINGS;
@@ -117,8 +118,9 @@ public class QueryExpressions implements Serializable {
      */
     public void useResultOfFirstSetOperand() {
         QueryExpressions first = setOperands[0];
-        while (first.setOperationType != SET_OP_NONE)
+        while (first.setOperationType != SET_OP_NONE) {
             first = first.setOperands[0];
+        }
         projections = first.projections;
         projectionAliases = first.projectionAliases;
         projectionClauses = first.projectionClauses;
@@ -131,11 +133,12 @@ public class QueryExpressions implements Serializable {
      * Whether this is an aggregate results.
      */
     public boolean isAggregate() {
-        if (projections.length == 0 || setOperationType != SET_OP_NONE)
+        if (projections.length == 0 || setOperationType != SET_OP_NONE) {
             return false;
-        if (_aggregate == null)
-            _aggregate = (AggregateExpressionVisitor.isAggregate(projections))
-                ? Boolean.TRUE : Boolean.FALSE;
+        }
+        if (_aggregate == null) {
+            _aggregate = (AggregateExpressionVisitor.isAggregate(projections)) ? Boolean.TRUE : Boolean.FALSE;
+        }
         return _aggregate;
     }
 
@@ -156,16 +159,16 @@ public class QueryExpressions implements Serializable {
      * Add an update.
      */
     public void putUpdate(Path path, Value val) {
-        if (updates == Collections.EMPTY_MAP)
+        if (updates == Collections.EMPTY_MAP) {
             updates = new LinkedHashMap<>();
+        }
         updates.put(path, val);
     }
 
     /**
      * Visitor to determine whether our projections are aggregates.
      */
-    private static class AggregateExpressionVisitor
-        extends AbstractExpressionVisitor {
+    private static class AggregateExpressionVisitor extends AbstractExpressionVisitor {
 
         private Value _sub = null;
         private boolean _agg = false;
@@ -174,29 +177,35 @@ public class QueryExpressions implements Serializable {
          * Return whether the given values include projections.
          */
         public static boolean isAggregate(Value[] vals) {
-            if (vals.length == 0)
+            if (vals.length == 0) {
                 return false;
+            }
             AggregateExpressionVisitor v = new AggregateExpressionVisitor();
-            for (int i = 0; i < vals.length && !v._agg; i++)
+            for (int i = 0; i < vals.length && !v._agg; i++) {
                 vals[i].acceptVisit(v);
+            }
             return v._agg;
         }
 
         @Override
         public void enter(Value val) {
-            if (_agg)
+            if (_agg) {
                 return;
+            }
             if (_sub == null) {
-                if (val.isAggregate())
+                if (val.isAggregate()) {
                     _agg = true;
-            } else if (val instanceof Subquery)
+                }
+            } else if (val instanceof Subquery) {
                 _sub = val;
+            }
         }
 
         @Override
         public void exit(Value val) {
-            if (val == _sub)
+            if (val == _sub) {
                 _sub = null;
+            }
         }
     }
 
@@ -218,7 +227,7 @@ public class QueryExpressions implements Serializable {
                     _collected.add(_parameterized);
                 }
             } else if (val instanceof Path) {
-                _parameterized = ((Path)val).last();
+                _parameterized = ((Path) val).last();
             } else {
                 _parameterized = null;
             }
@@ -232,6 +241,5 @@ public class QueryExpressions implements Serializable {
             e.acceptVisit(visitor);
             return visitor._collected;
         }
-
     }
 }

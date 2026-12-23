@@ -27,6 +27,7 @@ public class StringIdEntity {
     @Id
     @Column(length = 12)
     private String id;
+
     private int data;
 
     public String getId() {

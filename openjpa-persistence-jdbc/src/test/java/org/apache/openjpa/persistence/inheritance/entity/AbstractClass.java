@@ -39,9 +39,9 @@ public abstract class AbstractClass {
         return id;
     }
 
-    abstract public void setVersion(int version);
+    public abstract void setVersion(int version);
 
-    abstract public int getVersion();
+    public abstract int getVersion();
 
     public void setName(String name) {
         this.name = name;
@@ -53,7 +53,6 @@ public abstract class AbstractClass {
 
     @Override
     public String toString() {
-        return "Id=" + id +
-               ";Name=" + name;
+        return "Id=" + id + ";Name=" + name;
     }
 }

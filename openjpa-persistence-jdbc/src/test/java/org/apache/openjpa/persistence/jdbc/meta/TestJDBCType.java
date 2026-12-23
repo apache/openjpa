@@ -60,24 +60,21 @@ class TestJDBCType extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTe
         ClassMapping mapping = repos.getMapping(Column.class, null, true);
 
         Class cls;
-        if (dict.getPreferredType(JavaSQLTypes.CLOB) ==  JavaSQLTypes.CLOB) {
+        if (dict.getPreferredType(JavaSQLTypes.CLOB) == JavaSQLTypes.CLOB) {
             if (dict.maxEmbeddedClobSize > 0) {
-                cls = mapping.getFieldMapping("toClob").getStrategy().
-                    getClass();
-                assertTrue(MaxEmbeddedClobFieldStrategy.class.isAssignableFrom(cls),
-                    cls.getName());
+                cls = mapping.getFieldMapping("toClob").getStrategy().getClass();
+                assertTrue(MaxEmbeddedClobFieldStrategy.class.isAssignableFrom(cls), cls.getName());
             } else {
-                cls = mapping.getFieldMapping("toClob").getHandler().
-                    getClass();
-                assertTrue(ClobValueHandler.class.isAssignableFrom(cls),
-                    cls.getName());
+                cls = mapping.getFieldMapping("toClob").getHandler().getClass();
+                assertTrue(ClobValueHandler.class.isAssignableFrom(cls), cls.getName());
             }
-        } else
-            assertInstanceOf(StringFieldStrategy.class, mapping.getFieldMapping("toClob").getStrategy());
+        } else {
+            assertInstanceOf(
+                    StringFieldStrategy.class, mapping.getFieldMapping("toClob").getStrategy());
+        }
 
         cls = mapping.getFieldMapping("toBlob").getHandler().getClass();
-        assertTrue(BlobValueHandler.class.isAssignableFrom(cls),
-            cls.getName());
+        assertTrue(BlobValueHandler.class.isAssignableFrom(cls), cls.getName());
 
         SchemaGroup schema = repos.getSchemaGroup();
         Table table = schema.getSchemas()[0].getTables()[0];
@@ -85,21 +82,20 @@ class TestJDBCType extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTe
         for (Column col : cols) {
             if (col.getName().equalsIgnoreCase("id")
                     || col.getName().equalsIgnoreCase("versn")
-                    || col.getName().equalsIgnoreCase("typ"))
+                    || col.getName().equalsIgnoreCase("typ")) {
                 continue;
-            if ("longToInt".equalsIgnoreCase(col.getName()))
-                assertEquals(dict.getPreferredType(JavaTypes.INT),
-                        col.getType());
-            else if ("longToSQL".equalsIgnoreCase(col.getName()))
+            }
+            if ("longToInt".equalsIgnoreCase(col.getName())) {
+                assertEquals(dict.getPreferredType(JavaTypes.INT), col.getType());
+            } else if ("longToSQL".equalsIgnoreCase(col.getName())) {
                 assertEquals("varchar", col.getTypeName());
-            else if ("toClob".equalsIgnoreCase(col.getName()))
-                assertEquals(dict.getPreferredType(JavaSQLTypes.CLOB),
-                        col.getType());
-            else if ("toBlob".equalsIgnoreCase(col.getName()))
-                assertEquals(dict.getPreferredType(JavaSQLTypes.BLOB),
-                        col.getType());
-            else
+            } else if ("toClob".equalsIgnoreCase(col.getName())) {
+                assertEquals(dict.getPreferredType(JavaSQLTypes.CLOB), col.getType());
+            } else if ("toBlob".equalsIgnoreCase(col.getName())) {
+                assertEquals(dict.getPreferredType(JavaSQLTypes.BLOB), col.getType());
+            } else {
                 fail("Unknown column:" + col.getName());
+            }
         }
     }
 }

@@ -30,7 +30,7 @@ import jakarta.persistence.Entity;
  */
 @Entity
 public class DerivedB extends EntityB {
-	@Basic
-	@Column(name="xyz")
-	private String data;
+    @Basic
+    @Column(name = "xyz")
+    private String data;
 }

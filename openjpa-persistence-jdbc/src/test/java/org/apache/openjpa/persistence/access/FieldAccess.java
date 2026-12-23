@@ -29,10 +29,10 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Version;
 
 @Entity
-@Access(value=FIELD)
-@NamedQuery(name="FieldAccess.query",
-    query="SELECT fa FROM FieldAccess fa WHERE " +
-        "fa.id = :id AND fa.strField = :strVal")
+@Access(value = FIELD)
+@NamedQuery(
+        name = "FieldAccess.query",
+        query = "SELECT fa FROM FieldAccess fa WHERE " + "fa.id = :id AND fa.strField = :strVal")
 public class FieldAccess {
 
     @Id
@@ -72,9 +72,8 @@ public class FieldAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof FieldAccess) {
-            FieldAccess fa = (FieldAccess)obj;
-            return id == fa.getId() &&
-              getStrField().equals(fa.getStringField());
+            FieldAccess fa = (FieldAccess) obj;
+            return id == fa.getId() && getStrField().equals(fa.getStringField());
         }
         return false;
     }

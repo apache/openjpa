@@ -24,12 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import jakarta.persistence.SchemaManager;
+import jakarta.persistence.SchemaValidationException;
+
 import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
 import org.apache.openjpa.kernel.AbstractBrokerFactory;
 import org.apache.openjpa.kernel.StoreManager;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.SchemaManager;
-import jakarta.persistence.SchemaValidationException;
 
 /**
  * Tests that {@link SchemaManagerImpl} reports a store which does not implement the
@@ -102,8 +103,7 @@ class TestSchemaManagerImpl {
     void validateReportsUnsupportedOperationInsteadOfValidationFailure() {
         SchemaManager schemaManager = new SchemaManagerImpl(new NoSchemaBrokerFactory());
 
-        UnsupportedOperationException uoe =
-                assertThrows(UnsupportedOperationException.class, schemaManager::validate);
+        UnsupportedOperationException uoe = assertThrows(UnsupportedOperationException.class, schemaManager::validate);
         assertNotNull(uoe.getMessage(), "the unsupported operation must carry a message");
         assertTrue(uoe.getMessage().contains("schema validation"), uoe.getMessage());
     }
@@ -121,8 +121,7 @@ class TestSchemaManagerImpl {
     void validateWrapsRealValidationFailures() {
         SchemaManager schemaManager = new SchemaManagerImpl(new FailingBrokerFactory());
 
-        SchemaValidationException sve =
-                assertThrows(SchemaValidationException.class, schemaManager::validate);
+        SchemaValidationException sve = assertThrows(SchemaValidationException.class, schemaManager::validate);
         assertEquals("Schema could not be validated: column FOO is missing", sve.getMessage());
         assertEquals(1, sve.getFailures().length);
         assertSame(FailingBrokerFactory.FAILURE, sve.getFailures()[0]);
@@ -132,8 +131,7 @@ class TestSchemaManagerImpl {
     void validateNeverReportsANullMessage() {
         SchemaManager schemaManager = new SchemaManagerImpl(new SilentlyFailingBrokerFactory());
 
-        SchemaValidationException sve =
-                assertThrows(SchemaValidationException.class, schemaManager::validate);
+        SchemaValidationException sve = assertThrows(SchemaValidationException.class, schemaManager::validate);
         assertEquals("Schema could not be validated: java.lang.IllegalStateException", sve.getMessage());
     }
 }

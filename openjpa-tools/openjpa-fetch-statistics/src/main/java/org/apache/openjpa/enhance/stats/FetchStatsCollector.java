@@ -41,7 +41,7 @@ public final class FetchStatsCollector {
     private static Log _log;
     private static final Localizer _loc = Localizer.forPackage(FetchStatsCollector.class);
     // default to 10 min
-    private final static int DEFAULT_INTERVAL = 10 * 60 * 1000;
+    private static final int DEFAULT_INTERVAL = 10 * 60 * 1000;
     private static Timer timer;
 
     public static void setlogger(Log log) {
@@ -102,12 +102,11 @@ public final class FetchStatsCollector {
         Set<String> zeroAccessFieldSet = getStatistics();
 
         StringBuilder message = new StringBuilder();
-        message.append(_loc.get("fields-never-fetched",
-            new Object[] { _entities, zeroAccessFieldSet.size()}).getMessage());
+        message.append(_loc.get("fields-never-fetched", new Object[] {_entities, zeroAccessFieldSet.size()})
+                .getMessage());
 
         for (String field : zeroAccessFieldSet) {
             message.append("\n\t" + field);
-
         }
         _log.info(message);
     }

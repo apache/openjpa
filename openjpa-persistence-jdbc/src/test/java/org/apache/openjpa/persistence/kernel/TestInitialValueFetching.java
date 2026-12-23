@@ -68,14 +68,11 @@ class TestInitialValueFetching extends BaseKernelTest {
         RuntimeTest1 rt1 = getObject(pm);
         OpenJPAStateManager sm = getStateManager(rt1, pm);
         FieldMetaData fmd = sm.getMetaData().getField("stringField");
-        assertEquals("TestInitialValueFetching",
-            sm.fetchInitialField(fmd.getIndex()));
+        assertEquals("TestInitialValueFetching", sm.fetchInitialField(fmd.getIndex()));
         rt1.setStringField("TestInitialValueFetching-2");
-        assertEquals("TestInitialValueFetching",
-            sm.fetchInitialField(fmd.getIndex()));
+        assertEquals("TestInitialValueFetching", sm.fetchInitialField(fmd.getIndex()));
         endTx(pm);
-        assertEquals("TestInitialValueFetching-2",
-            sm.fetchInitialField(fmd.getIndex()));
+        assertEquals("TestInitialValueFetching-2", sm.fetchInitialField(fmd.getIndex()));
         endEm(pm);
     }
 
@@ -86,14 +83,11 @@ class TestInitialValueFetching extends BaseKernelTest {
         RuntimeTest1 rt1 = getObject(pm);
         OpenJPAStateManager sm = getStateManager(rt1, pm);
         FieldMetaData fmd = sm.getMetaData().getField("intField1");
-        assertEquals(10,
-            ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
+        assertEquals(10, ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
         rt1.setIntField1(11);
-        assertEquals(10,
-            ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
+        assertEquals(10, ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
         endTx(pm);
-        assertEquals(11,
-            ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
+        assertEquals(11, ((Integer) sm.fetchInitialField(fmd.getIndex())).intValue());
         endEm(pm);
     }
 
@@ -137,16 +131,14 @@ class TestInitialValueFetching extends BaseKernelTest {
         assertEquals(d, sm.fetchInitialField(fmd.getIndex()));
 
         // == should pass here since we haven't made any modifications.
-        assertSame(d, sm.fetchInitialField(fmd.getIndex()),
-            "mutable object fails == test; should not");
+        assertSame(d, sm.fetchInitialField(fmd.getIndex()), "mutable object fails == test; should not");
 
         Date d2 = new Date();
         rt1.setDateField(d2);
         assertEquals(d, sm.fetchInitialField(fmd.getIndex()));
         endTx(pm);
         assertEquals(d2, sm.fetchInitialField(fmd.getIndex()));
-        assertNotSame(d2, sm.fetchInitialField(fmd.getIndex()),
-            "mutable object passes == test; should not");
+        assertNotSame(d2, sm.fetchInitialField(fmd.getIndex()), "mutable object passes == test; should not");
         endEm(pm);
     }
 
@@ -169,13 +161,13 @@ class TestInitialValueFetching extends BaseKernelTest {
     }
 
     private RuntimeTest1 getObject(OpenJPAEntityManager pm) {
-//        return (RuntimeTest1) ((Collection)
-//        		pm.createNativeQuery( "stringField == "
-//              +"\"TestInitialValueFetching\"",RuntimeTest1.class)
-//              .getResultList()).iterator().next();
+        //        return (RuntimeTest1) ((Collection)
+        //        		pm.createNativeQuery( "stringField == "
+        //              +"\"TestInitialValueFetching\"",RuntimeTest1.class)
+        //              .getResultList()).iterator().next();
 
-        OpenJPAQuery q = pm.createQuery("SELECT o FROM RuntimeTest1 o "
-                + "WHERE o.stringField = \'TestInitialValueFetching\'");
+        OpenJPAQuery q =
+                pm.createQuery("SELECT o FROM RuntimeTest1 o " + "WHERE o.stringField = \'TestInitialValueFetching\'");
         List l = q.getResultList();
 
         return (RuntimeTest1) l.iterator().next();

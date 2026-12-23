@@ -36,9 +36,7 @@ import org.apache.openjpa.lib.conf.Configuration;
  *
  * @author Abe White
  */
-public class DynamicSchemaFactory
-    extends SchemaGroup
-    implements SchemaFactory, Configurable {
+public class DynamicSchemaFactory extends SchemaGroup implements SchemaFactory, Configurable {
 
     private static final long serialVersionUID = 1L;
     private transient DBDictionary _dict = null;
@@ -52,12 +50,10 @@ public class DynamicSchemaFactory
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
     public SchemaGroup readSchema() {
@@ -90,8 +86,9 @@ public class DynamicSchemaFactory
     }
 
     public Table findTable(DBIdentifier name) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(name);
         return findTable(path);
@@ -99,12 +96,14 @@ public class DynamicSchemaFactory
 
     @Override
     public Table findTable(QualifiedDBIdentifier path) {
-        if (DBIdentifier.isNull(path))
+        if (DBIdentifier.isNull(path)) {
             return null;
+        }
 
         Table table = super.findTable(path);
-        if (table != null)
+        if (table != null) {
             return table;
+        }
 
         // if full name, split
         DBIdentifier schemaName = DBIdentifier.NULL;
@@ -122,26 +121,24 @@ public class DynamicSchemaFactory
 
         // Ensure only valid table name(s) are added to the schema
         if (tableName.getName().length() > _dict.maxTableNameLength) {
-            return schema.addTable(tableName,
-                _dict.getValidTableName(tableName, getSchema(schemaName)));
+            return schema.addTable(tableName, _dict.getValidTableName(tableName, getSchema(schemaName)));
         }
 
         return schema.addTable(tableName);
     }
 
-
-//    protected Table newTable(String name, Schema schema) {
-//        return new DynamicTable(name, schema);
-//    }
+    //    protected Table newTable(String name, Schema schema) {
+    //        return new DynamicTable(name, schema);
+    //    }
 
     @Override
     protected Table newTable(DBIdentifier name, Schema schema) {
         return new DynamicTable(name, schema);
     }
 
-//    protected Column newColumn(String name, Table table) {
-//        return new DynamicColumn(name, table);
-//    }
+    //    protected Column newColumn(String name, Table table) {
+    //        return new DynamicColumn(name, table);
+    //    }
 
     @Override
     protected Column newColumn(DBIdentifier name, Table table) {
@@ -151,10 +148,8 @@ public class DynamicSchemaFactory
     /**
      * Table type that adds columns when {@link #getColumn} is called.
      */
-    private class DynamicTable
-        extends Table {
+    private class DynamicTable extends Table {
 
-        
         private static final long serialVersionUID = 1L;
 
         public DynamicTable(String name, Schema schema) {
@@ -189,8 +184,9 @@ public class DynamicSchemaFactory
          */
         @Deprecated
         public Column getColumn(String name, DBDictionary dict) {
-            if (name == null)
+            if (name == null) {
                 return null;
+            }
             return getColumn(DBIdentifier.newColumn(name), dict);
         }
 
@@ -199,19 +195,20 @@ public class DynamicSchemaFactory
         }
 
         public Column getColumn(DBIdentifier name, DBDictionary dict, boolean create) {
-            if (DBIdentifier.isNull(name))
+            if (DBIdentifier.isNull(name)) {
                 return null;
+            }
 
             Column col = super.getColumn(name);
-            if (col != null || !create)
+            if (col != null || !create) {
                 return col;
+            }
 
             // Ensure only valid column name(s) are added to the table
-            if ((name.getName().length() > _dict.maxColumnNameLength) ||
-                _dict.getInvalidColumnWordSet().contains(
-                    DBIdentifier.toUpper(name).getName())) {
-                return addColumn(name,
-                    _dict.getValidColumnName(name, this));
+            if ((name.getName().length() > _dict.maxColumnNameLength)
+                    || _dict.getInvalidColumnWordSet()
+                            .contains(DBIdentifier.toUpper(name).getName())) {
+                return addColumn(name, _dict.getValidColumnName(name, this));
             }
 
             return addColumn(name);
@@ -221,10 +218,8 @@ public class DynamicSchemaFactory
     /**
      * Column type that sets its type when {@link #isCompatible} is called.
      */
-    private class DynamicColumn
-        extends Column {
+    private class DynamicColumn extends Column {
 
-        
         private static final long serialVersionUID = 1L;
 
         /**
@@ -241,17 +236,21 @@ public class DynamicSchemaFactory
 
         @Override
         public boolean isCompatible(int type, String typeName, int size, int decimals) {
-            if (getType() != Types.OTHER)
+            if (getType() != Types.OTHER) {
                 return super.isCompatible(type, typeName, size, decimals);
+            }
 
-            if (type == Types.VARCHAR && size <= 0)
+            if (type == Types.VARCHAR && size <= 0) {
                 size = _dict.characterColumnSize;
+            }
             setType(type);
             setSize(size);
-            if (typeName != null)
+            if (typeName != null) {
                 setTypeIdentifier(DBIdentifier.newColumnDefinition(typeName));
-            if (decimals != 0)
+            }
+            if (decimals != 0) {
                 setDecimalDigits(decimals);
+            }
             return true;
         }
     }

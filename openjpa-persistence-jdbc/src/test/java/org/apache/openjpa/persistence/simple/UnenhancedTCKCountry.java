@@ -31,8 +31,7 @@ public class UnenhancedTCKCountry implements java.io.Serializable {
     private String country;
     private String code;
 
-    public UnenhancedTCKCountry() {
-    }
+    public UnenhancedTCKCountry() {}
 
     public UnenhancedTCKCountry(String country, String code) {
         this.country = country;

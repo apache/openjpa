@@ -39,8 +39,7 @@ public class TypePathVehicle {
     @Column(name = "ID")
     private long id;
 
-    public TypePathVehicle() {
-    }
+    public TypePathVehicle() {}
 
     public TypePathVehicle(long id) {
         this.id = id;

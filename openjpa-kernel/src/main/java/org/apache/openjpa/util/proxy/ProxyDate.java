@@ -26,8 +26,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public interface ProxyDate
-    extends Proxy {
+public interface ProxyDate extends Proxy {
 
     /**
      * Return a new instance of this date type.

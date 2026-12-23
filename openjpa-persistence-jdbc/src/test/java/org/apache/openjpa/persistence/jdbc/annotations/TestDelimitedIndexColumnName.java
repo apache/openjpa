@@ -18,11 +18,11 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-import jakarta.persistence.EntityManager;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
@@ -45,8 +45,8 @@ class TestDelimitedIndexColumnName extends SingleEMFTestCase {
     @Test
     void defaultIndexName() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance()
-            .getMapping(EntityWithDelimitedIndexColumn.class, null, true);
+        ClassMapping cls =
+                conf.getMappingRepositoryInstance().getMapping(EntityWithDelimitedIndexColumn.class, null, true);
         Table table = cls.getTable();
 
         Index idx = null;

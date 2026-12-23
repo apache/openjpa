@@ -19,11 +19,11 @@
 package org.apache.openjpa.event;
 
 public interface BeanWrapper<T> {
-	
-	T instance();
-	
-	boolean cacheable();
-	
-	default void dispose() {};
 
+    T instance();
+
+    boolean cacheable();
+
+    default void dispose() {}
+    ;
 }

@@ -33,8 +33,7 @@ import org.apache.openjpa.util.GeneralException;
  */
 public abstract class AbstractManagedRuntime implements ManagedRuntime {
 
-    private static Localizer _loc =
-        Localizer.forPackage(AbstractManagedRuntime.class);
+    private static Localizer _loc = Localizer.forPackage(AbstractManagedRuntime.class);
     /**
      * Returns a transaction key that can be used to associate transactions
      * and Brokers.
@@ -64,17 +63,14 @@ public abstract class AbstractManagedRuntime implements ManagedRuntime {
      *            occurs when suspending or resuming the transaction.
      */
     @Override
-    public void doNonTransactionalWork(Runnable runnable) throws
-            NotSupportedException {
+    public void doNonTransactionalWork(Runnable runnable) throws NotSupportedException {
         TransactionManager tm = null;
         Transaction transaction = null;
 
         try {
             tm = getTransactionManager();
-        }
-        catch(Exception e) {
-            NotSupportedException nse =
-                new NotSupportedException(e.getMessage());
+        } catch (Exception e) {
+            NotSupportedException nse = new NotSupportedException(e.getMessage());
             nse.initCause(e);
             throw nse;
         }
@@ -94,16 +90,13 @@ public abstract class AbstractManagedRuntime implements ManagedRuntime {
         } catch (Exception e) {
             try {
                 transaction.setRollbackOnly();
-            }
-            catch(SystemException se2) {
+            } catch (SystemException se2) {
                 throw new GeneralException(se2);
             }
-            NotSupportedException nse =
-                new NotSupportedException(
-                        _loc.get("exc-resume-tran", e.getClass()).getMessage());
+            NotSupportedException nse = new NotSupportedException(
+                    _loc.get("exc-resume-tran", e.getClass()).getMessage());
             nse.initCause(e);
             throw nse;
         }
-
     }
 }

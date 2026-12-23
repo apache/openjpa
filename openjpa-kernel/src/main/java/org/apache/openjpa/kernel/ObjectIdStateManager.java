@@ -41,8 +41,7 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-public class ObjectIdStateManager
-    implements OpenJPAStateManager {
+public class ObjectIdStateManager implements OpenJPAStateManager {
 
     private static final Byte ZERO_BYTE = (byte) 0;
     private static final Character ZERO_CHAR = (char) 0;
@@ -59,8 +58,7 @@ public class ObjectIdStateManager
      *
      * @param owner may be null
      */
-    public ObjectIdStateManager(Object oid, OpenJPAStateManager owner,
-        ValueMetaData ownerVal) {
+    public ObjectIdStateManager(Object oid, OpenJPAStateManager owner, ValueMetaData ownerVal) {
         _oid = oid;
         _owner = owner;
         _vmd = ownerVal;
@@ -152,8 +150,7 @@ public class ObjectIdStateManager
     }
 
     @Override
-    public boolean writeDetached(ObjectOutput out)
-        throws IOException {
+    public boolean writeDetached(ObjectOutput out) throws IOException {
         throw new UnsupportedOperationException();
     }
 
@@ -163,68 +160,57 @@ public class ObjectIdStateManager
     }
 
     @Override
-    public void settingBooleanField(PersistenceCapable pc, int idx,
-        boolean cur, boolean next, int set) {
+    public void settingBooleanField(PersistenceCapable pc, int idx, boolean cur, boolean next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingCharField(PersistenceCapable pc, int idx, char cur,
-        char next, int set) {
+    public void settingCharField(PersistenceCapable pc, int idx, char cur, char next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingByteField(PersistenceCapable pc, int idx, byte cur,
-        byte next, int set) {
+    public void settingByteField(PersistenceCapable pc, int idx, byte cur, byte next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingShortField(PersistenceCapable pc, int idx, short cur,
-        short next, int set) {
+    public void settingShortField(PersistenceCapable pc, int idx, short cur, short next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingIntField(PersistenceCapable pc, int idx, int cur,
-        int next, int set) {
+    public void settingIntField(PersistenceCapable pc, int idx, int cur, int next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingLongField(PersistenceCapable pc, int idx, long cur,
-        long next, int set) {
+    public void settingLongField(PersistenceCapable pc, int idx, long cur, long next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingFloatField(PersistenceCapable pc, int idx, float cur,
-        float next, int set) {
+    public void settingFloatField(PersistenceCapable pc, int idx, float cur, float next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingDoubleField(PersistenceCapable pc, int idx, double cur,
-        double next, int set) {
+    public void settingDoubleField(PersistenceCapable pc, int idx, double cur, double next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingStringField(PersistenceCapable pc, int idx, String cur,
-        String next, int set) {
+    public void settingStringField(PersistenceCapable pc, int idx, String cur, String next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingObjectField(PersistenceCapable pc, int idx, Object cur,
-        Object next, int set) {
+    public void settingObjectField(PersistenceCapable pc, int idx, Object cur, Object next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void providedBooleanField(PersistenceCapable pc, int idx,
-        boolean cur) {
+    public void providedBooleanField(PersistenceCapable pc, int idx, boolean cur) {
         throw new UnsupportedOperationException();
     }
 
@@ -259,20 +245,17 @@ public class ObjectIdStateManager
     }
 
     @Override
-    public void providedDoubleField(PersistenceCapable pc, int idx,
-        double cur) {
+    public void providedDoubleField(PersistenceCapable pc, int idx, double cur) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void providedStringField(PersistenceCapable pc, int idx,
-        String cur) {
+    public void providedStringField(PersistenceCapable pc, int idx, String cur) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void providedObjectField(PersistenceCapable pc, int idx,
-        Object cur) {
+    public void providedObjectField(PersistenceCapable pc, int idx, Object cur) {
         throw new UnsupportedOperationException();
     }
 
@@ -347,8 +330,7 @@ public class ObjectIdStateManager
 
     @Override
     public PersistenceCapable getPersistenceCapable() {
-        return ImplHelper.toPersistenceCapable(_oid,
-            _vmd.getRepository().getConfiguration());
+        return ImplHelper.toPersistenceCapable(_oid, _vmd.getRepository().getConfiguration());
     }
 
     @Override
@@ -419,8 +401,9 @@ public class ObjectIdStateManager
     @Override
     public boolean isDefaultValue(int field) {
         Object val = getValue(field);
-        if (val == null)
+        if (val == null) {
             return true;
+        }
 
         FieldMetaData fmd = getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
@@ -710,8 +693,9 @@ public class ObjectIdStateManager
     @Override
     public Object fetch(int field) {
         Object ret = getValue(field);
-        if (ret == null)
+        if (ret == null) {
             ret = getDefaultValue(field);
+        }
         return ret;
     }
 
@@ -780,11 +764,9 @@ public class ObjectIdStateManager
         store(field, value);
     }
 
-    public void lock() {
-    }
+    public void lock() {}
 
-    public void unlock() {
-    }
+    public void unlock() {}
 
     /**
      * Return the default value of the given field based on its type.
@@ -819,24 +801,25 @@ public class ObjectIdStateManager
      * during enhancement.
      */
     private Object getValue(int field) {
-        if (_oid == null)
+        if (_oid == null) {
             return null;
+        }
 
         FieldMetaData fmd = getMetaData().getField(field);
         Object val = null;
-        if (fmd.getBackingMember() instanceof Field)
+        if (fmd.getBackingMember() instanceof Field) {
             val = Reflection.get(_oid, (Field) fmd.getBackingMember());
-        else if (fmd.getBackingMember() instanceof Method)
+        } else if (fmd.getBackingMember() instanceof Method) {
             val = Reflection.get(_oid, (Method) fmd.getBackingMember());
-        else if (AccessCode.isField(fmd.getDefiningMetaData().getAccessType()))
-            val = Reflection.get(_oid, Reflection.findField(_oid.getClass(),
-                fmd.getName(), true));
-        else
-            val = Reflection.get(_oid, Reflection.findGetter(_oid.getClass(),
-            fmd.getName(), true));
+        } else if (AccessCode.isField(fmd.getDefiningMetaData().getAccessType())) {
+            val = Reflection.get(_oid, Reflection.findField(_oid.getClass(), fmd.getName(), true));
+        } else {
+            val = Reflection.get(_oid, Reflection.findGetter(_oid.getClass(), fmd.getName(), true));
+        }
 
-        if (fmd.getValue().getEmbeddedMetaData() != null)
+        if (fmd.getValue().getEmbeddedMetaData() != null) {
             return new ObjectIdStateManager(val, null, fmd);
+        }
         return val;
     }
 
@@ -852,19 +835,20 @@ public class ObjectIdStateManager
             } catch (Exception e) {
                 throw new GeneralException(e);
             }
-        } else if (_oid == null)
+        } else if (_oid == null) {
             return;
+        }
 
         FieldMetaData fmd = getMetaData().getField(field);
-        if (fmd.getBackingMember() instanceof Field)
+        if (fmd.getBackingMember() instanceof Field) {
             Reflection.set(_oid, (Field) fmd.getBackingMember(), val);
-        else if (AccessCode.isField(fmd.getDefiningMetaData().getAccessType()))
-            Reflection.set(_oid, Reflection.findField(_oid.getClass(),
-                fmd.getName(), true), val);
-        else
-            Reflection.set(_oid, Reflection.findSetter(_oid.getClass(),
-                fmd.getName(), fmd.getDeclaredType(), true), val);
-	}
+        } else if (AccessCode.isField(fmd.getDefiningMetaData().getAccessType())) {
+            Reflection.set(_oid, Reflection.findField(_oid.getClass(), fmd.getName(), true), val);
+        } else {
+            Reflection.set(
+                    _oid, Reflection.findSetter(_oid.getClass(), fmd.getName(), fmd.getDeclaredType(), true), val);
+        }
+    }
 
     @Override
     public boolean isDelayed(int field) {

@@ -35,23 +35,23 @@ import jakarta.persistence.Version;
 public class DMCustomer {
 
     private static long idCounter = System.currentTimeMillis();
-    @Id private long id = idCounter++;
+
+    @Id
+    private long id = idCounter++;
+
     private String firstName;
     private String lastName;
 
-    @Version int version;
+    @Version
+    int version;
 
-    @OneToMany(mappedBy="customer",
-            fetch=FetchType.EAGER,
-            cascade=CascadeType.ALL)
-            private List<DMCustomerInventory> customerInventories =
-                new ArrayList<>();
+    @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<DMCustomerInventory> customerInventories = new ArrayList<>();
 
     @Temporal(TemporalType.TIMESTAMP)
     Calendar cal;
 
-    public DMCustomer() {
-    }
+    public DMCustomer() {}
 
     public long getId() {
         return id;
@@ -81,14 +81,15 @@ public class DMCustomer {
         return customerInventories;
     }
 
-    public void setCustomerInventories(
-            List<DMCustomerInventory> customerInventories) {
+    public void setCustomerInventories(List<DMCustomerInventory> customerInventories) {
         this.customerInventories = customerInventories;
     }
-    public void setCal(Calendar c){
+
+    public void setCal(Calendar c) {
         cal = c;
     }
-    public Calendar getCal(){
+
+    public Calendar getCal() {
         return cal;
     }
 }

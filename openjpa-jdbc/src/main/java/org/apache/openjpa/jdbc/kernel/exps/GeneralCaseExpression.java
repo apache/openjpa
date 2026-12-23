@@ -37,10 +37,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Catalina Wei
  */
-public class GeneralCaseExpression
-    extends AbstractVal {
+public class GeneralCaseExpression extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp[] _exp;
     private final Val _val;
@@ -67,39 +65,42 @@ public class GeneralCaseExpression
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Class type = _val.getType();
-        for (Exp exp : _exp)
-            type = Filters.promote(type,
-                    ((WhenCondition) exp).getVal().getType());
-        if (type == Raw.class)
+        for (Exp exp : _exp) {
+            type = Filters.promote(type, ((WhenCondition) exp).getVal().getType());
+        }
+        if (type == Raw.class) {
             return String.class;
+        }
         return type;
     }
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState[] states = new ExpState[_exp.length+1];
+        ExpState[] states = new ExpState[_exp.length + 1];
         Joins joins = null;
         int i = 0;
         for (; i < _exp.length; i++) {
             states[i] = _exp[i].initialize(sel, ctx, null);
-            if (joins == null)
+            if (joins == null) {
                 joins = states[i].joins;
-            else
+            } else {
                 joins = sel.and(joins, states[i].joins);
+            }
         }
         states[i] = _val.initialize(sel, ctx, 0);
-        if (joins == null)
+        if (joins == null) {
             joins = states[i].joins;
-        else
+        } else {
             joins = sel.and(joins, states[i].joins);
+        }
         return new GeneralCaseExpState(joins, states);
     }
 
-    private static class GeneralCaseExpState
-        extends ExpState {
+    private static class GeneralCaseExpState extends ExpState {
 
         public ExpState[] states;
 
@@ -110,14 +111,14 @@ public class GeneralCaseExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
         GeneralCaseExpState cstate = (GeneralCaseExpState) state;
 
         buf.append(" CASE ");
         int i = 0;
-        for (; i < _exp.length; i++)
+        for (; i < _exp.length; i++) {
             _exp[i].appendTo(sel, ctx, cstate.states[i], buf);
+        }
 
         buf.append(" ELSE ");
         appendResult(sel, ctx, cstate.states[i], buf, _val);
@@ -134,8 +135,9 @@ public class GeneralCaseExpression
      */
     static void appendResult(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, Val val) {
         DBDictionary dict = ctx.store.getDBDictionary();
-        if (dict.requiresCastForCaseStringResult && val instanceof Const constVal
-            && (val.getType() == String.class || constVal.getValue(ctx, state) instanceof String)) {
+        if (dict.requiresCastForCaseStringResult
+                && val instanceof Const constVal
+                && (val.getType() == String.class || constVal.getValue(ctx, state) instanceof String)) {
             SQLBuffer result = new SQLBuffer(dict);
             val.appendTo(sel, ctx, state, result, 0);
             dict.appendCast(buf, result, Types.VARCHAR);
@@ -145,12 +147,12 @@ public class GeneralCaseExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         GeneralCaseExpState cstate = (GeneralCaseExpState) state;
         int i = 0;
-        for (; i < _exp.length; i++)
+        for (; i < _exp.length; i++) {
             _exp[i].selectColumns(sel, ctx, cstate.states[i], pks);
+        }
         _val.selectColumns(sel, ctx, cstate.states[i], pks);
     }
 
@@ -170,16 +172,13 @@ public class GeneralCaseExpression
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         GeneralCaseExpState gstate = (GeneralCaseExpState) state;
         for (int i = 0; i < _exp.length; i++) {
             BinaryOpExpState bstate = (BinaryOpExpState) gstate.states[i];
-            ((WhenCondition) _exp[i]).getVal().calculateValue(sel, ctx,
-                bstate.state2, other, otherState);
+            ((WhenCondition) _exp[i]).getVal().calculateValue(sel, ctx, bstate.state2, other, otherState);
         }
-        _val.calculateValue(sel, ctx, gstate.states[_exp.length], other,
-            otherState);
+        _val.calculateValue(sel, ctx, gstate.states[_exp.length], other, otherState);
     }
 
     @Override
@@ -193,26 +192,24 @@ public class GeneralCaseExpression
     }
 
     private SQLBuffer newSQLBuffer(Select sel, ExpContext ctx, ExpState state) {
-        calculateValue(sel, ctx, state, (Val)other, otherState);
+        calculateValue(sel, ctx, state, (Val) other, otherState);
         SQLBuffer buf = new SQLBuffer(ctx.store.getDBDictionary());
         appendTo(sel, ctx, state, buf, 0);
         return buf;
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return Filters.convert(res.getObject(this, getLoadTypeCode(), null), getType());
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks){
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -230,6 +227,7 @@ public class GeneralCaseExpression
     public void setMetaData(ClassMetaData meta) {
         _meta = meta;
     }
+
     public void setOtherPath(Value other) {
         this.other = other;
     }
@@ -246,4 +244,3 @@ public class GeneralCaseExpression
         return otherState;
     }
 }
-

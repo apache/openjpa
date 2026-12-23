@@ -26,13 +26,13 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PER2_MBI")
+@Table(name = "PER2_MBI")
 public class Person2 {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     long ssn;
 
-    @OneToOne(mappedBy="patient")
+    @OneToOne(mappedBy = "patient")
     MedicalHistory2 medical;
 
     String name;
@@ -63,18 +63,31 @@ public class Person2 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Person2)) return false;
-        Person2 p0 = (Person2)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Person2)) {
+            return false;
+        }
+        Person2 p0 = (Person2) o;
         long ssn0 = p0.getSsn();
         String name0 = p0.getName();
         MedicalHistory2 medical0 = p0.getMedical();
-        if (ssn != ssn0) return false;
-        if (name != name0) return false;
-        if (medical != null && medical0 != null && medical.id != medical0.id)
+        if (ssn != ssn0) {
             return false;
-        if (medical == null && medical0 != null) return false;
-        if (medical != null && medical0 == null) return false;
+        }
+        if (name != name0) {
+            return false;
+        }
+        if (medical != null && medical0 != null && medical.id != medical0.id) {
+            return false;
+        }
+        if (medical == null && medical0 != null) {
+            return false;
+        }
+        if (medical != null && medical0 == null) {
+            return false;
+        }
         return true;
     }
 
@@ -82,8 +95,9 @@ public class Person2 {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + (int) ssn;
-        if (medical != null)
+        if (medical != null) {
             ret = ret * 31 + medical.hashCode();
+        }
         return ret;
     }
 }

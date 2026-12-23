@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class BaseSub2
-    extends Base {
+public class BaseSub2 extends Base {
 
     private int baseSub2Field;
 

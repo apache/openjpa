@@ -31,7 +31,7 @@ public class ReclinerId {
         this.id = id;
     }
 
-    @Column(name="RECID_ID")
+    @Column(name = "RECID_ID")
     public int getId() {
         return id;
     }
@@ -40,7 +40,7 @@ public class ReclinerId {
         this.color = color;
     }
 
-    @Column(name="RECID_COLOR")
+    @Column(name = "RECID_COLOR")
     public String getColor() {
         return color;
     }
@@ -48,9 +48,8 @@ public class ReclinerId {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof ReclinerId) {
-            ReclinerId rid = (ReclinerId)obj;
-            return rid.id == id &&
-                rid.color.equals(color);
+            ReclinerId rid = (ReclinerId) obj;
+            return rid.id == id && rid.color.equals(color);
         }
         return false;
     }

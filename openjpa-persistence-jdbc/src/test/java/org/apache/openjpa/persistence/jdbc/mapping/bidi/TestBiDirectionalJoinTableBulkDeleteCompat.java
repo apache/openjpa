@@ -34,16 +34,19 @@ import org.junit.jupiter.api.Test;
  *
  * @see <A HREF="https://issues.apache.org/jira/browse/OPENJPA-2990">OPENJPA-2990</A>
  */
-class TestBiDirectionalJoinTableBulkDeleteCompat
-    extends SQLListenerTestCase {
+class TestBiDirectionalJoinTableBulkDeleteCompat extends SQLListenerTestCase {
 
     private static final long SSN = 123456789;
     private static final String[] PHONES = {"+1-23-456", "+2-34-567"};
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Person.class, Address.class,
-            "openjpa.Compatibility", "CleanupOwnedTablesOnBulkDelete=false");
+        super.setUp(
+                CLEAR_TABLES,
+                Person.class,
+                Address.class,
+                "openjpa.Compatibility",
+                "CleanupOwnedTablesOnBulkDelete=false");
         createData();
         sql.clear();
     }
@@ -51,10 +54,13 @@ class TestBiDirectionalJoinTableBulkDeleteCompat
     @Test
     void bulkDeleteFallsBackToTheInMemoryPath() {
         try (EntityManager em = emf.createEntityManager()) {
-	        em.getTransaction().begin();
-	        assertEquals(1, em.createQuery("delete from Person p where p.ssn=:ssn")
-	            .setParameter("ssn", SSN).executeUpdate());
-	        em.getTransaction().commit();
+            em.getTransaction().begin();
+            assertEquals(
+                    1,
+                    em.createQuery("delete from Person p where p.ssn=:ssn")
+                            .setParameter("ssn", SSN)
+                            .executeUpdate());
+            em.getTransaction().commit();
         }
 
         assertEquals(0, count(Person.class));
@@ -68,19 +74,19 @@ class TestBiDirectionalJoinTableBulkDeleteCompat
 
     private void createData() {
         try (EntityManager em = emf.createEntityManager()) {
-	        em.getTransaction().begin();
-	        Person person = new Person();
-	        person.setSsn(SSN);
-	        person.setName("person");
-	        for (String phone : PHONES) {
-	            Address address = new Address();
-	            address.setPhone(phone);
-	            address.setCity("city");
-	            person.addAddress(address);
-	            em.persist(address);
-	        }
-	        em.persist(person);
-	        em.getTransaction().commit();
+            em.getTransaction().begin();
+            Person person = new Person();
+            person.setSsn(SSN);
+            person.setName("person");
+            for (String phone : PHONES) {
+                Address address = new Address();
+                address.setPhone(phone);
+                address.setCity("city");
+                person.addAddress(address);
+                em.persist(address);
+            }
+            em.persist(person);
+            em.getTransaction().commit();
         }
     }
 }

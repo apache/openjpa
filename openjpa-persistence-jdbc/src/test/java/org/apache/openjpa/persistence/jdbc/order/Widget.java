@@ -30,17 +30,16 @@ import jakarta.persistence.ManyToMany;
 public class Widget {
 
     @Id
-    @GeneratedValue(generator="uuid-hex")
+    @GeneratedValue(generator = "uuid-hex")
     private String id;
 
     @Basic
     private String name;
 
-    @ManyToMany(mappedBy="widgets")
+    @ManyToMany(mappedBy = "widgets")
     private Collection<Owner> owners;
 
-    public Widget() {
-    }
+    public Widget() {}
 
     public Widget(String name) {
         this.name = name;
@@ -73,9 +72,8 @@ public class Widget {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Widget) {
-            Widget widget = (Widget)obj;
-            return getId().equals(widget.getId()) &&
-                getName().equals(widget.getName());
+            Widget widget = (Widget) obj;
+            return getId().equals(widget.getId()) && getName().equals(widget.getName());
         }
         return false;
     }

@@ -31,7 +31,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 public class TestXMLCaseConversions {
 
-	private static final Logger logger = Logger.getLogger(TestXMLCaseConversions.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestXMLCaseConversions.class.getCanonicalName());
 
     @ParameterizedTest(name = "#{index} toXMLName(\"{0}\") = \"{1}\"")
     @CsvSource({
@@ -51,13 +51,14 @@ public class TestXMLCaseConversions {
     }
 
     public static void main(String[] args) throws IOException {
-    	try (BufferedReader r = new BufferedReader (new FileReader(new File(args[0])))) {
-    		while (true) {
-    			String s = r.readLine();
-    			if (s == null)
-    				break;
-    			logger.fine(() -> String.format("%s: %s", s, ConfigurationImpl.toXMLName(s)));
-    		}
-    	}
+        try (BufferedReader r = new BufferedReader(new FileReader(new File(args[0])))) {
+            while (true) {
+                String s = r.readLine();
+                if (s == null) {
+                    break;
+                }
+                logger.fine(() -> String.format("%s: %s", s, ConfigurationImpl.toXMLName(s)));
+            }
+        }
     }
 }

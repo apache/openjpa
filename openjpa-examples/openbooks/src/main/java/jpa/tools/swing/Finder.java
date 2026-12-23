@@ -53,9 +53,9 @@ public class Finder {
 
     private static void usage() {
         System.err.println("Searches a given class in the given directories."
-        + "\r\nIf a given directory contains jar then searches within the jar."
-        + "\r\nIf a given directory contains other directories then searches "
-        + "recursively.\r\n");
+                + "\r\nIf a given directory contains jar then searches within the jar."
+                + "\r\nIf a given directory contains other directories then searches "
+                + "recursively.\r\n");
         System.err.println("\r\n Usage:");
         System.err.println(" $ java find.Finder class dir [dir...]");
         System.err.println(" where");
@@ -84,11 +84,12 @@ public class Finder {
                 return path.getName().endsWith(CLASS_SUFFIX);
             }
         });
-        String clsName = cls+CLASS_SUFFIX;
+        String clsName = cls + CLASS_SUFFIX;
         for (File c : classes) {
             String name = c.getName().replace(File.separatorChar, DOT);
-            if (name.endsWith(clsName))
+            if (name.endsWith(clsName)) {
                 System.err.println(cls + " found in " + c.getAbsolutePath());
+            }
         }
 
         File[] jars = dir.listFiles(new FileFilter() {
@@ -109,8 +110,9 @@ public class Finder {
                 return path.isDirectory();
             }
         });
-        for (File cdir : dirs)
+        for (File cdir : dirs) {
             scan(cdir, cls);
+        }
     }
 
     private void scan(JarFile jar, String cls) {
@@ -120,16 +122,18 @@ public class Finder {
         while (entries.hasMoreElements()) {
             JarEntry entry = entries.nextElement();
             String entryName = entry.getName();
-            if (entryName.endsWith(CLASS_SUFFIX))
+            if (entryName.endsWith(CLASS_SUFFIX)) {
                 debug("  " + entryName);
-            if (entryName.equals(clsName))
+            }
+            if (entryName.equals(clsName)) {
                 System.err.println(cls + " found in " + jar.getName());
+            }
         }
     }
 
     private void debug(String s) {
-        if (DEBUG)
+        if (DEBUG) {
             System.err.println(s);
+        }
     }
 }
-

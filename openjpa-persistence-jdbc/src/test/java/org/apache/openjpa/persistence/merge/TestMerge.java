@@ -30,8 +30,7 @@ import org.junit.jupiter.api.Test;
 class TestMerge extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, Parent.class,
-            Child.class, GrandChild.class);
+        setUp(CLEAR_TABLES, Parent.class, Child.class, GrandChild.class);
         assertNotNull(emf);
         populate();
     }

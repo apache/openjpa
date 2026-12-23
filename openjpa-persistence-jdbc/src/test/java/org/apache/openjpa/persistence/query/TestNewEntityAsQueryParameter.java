@@ -46,102 +46,100 @@ import org.junit.jupiter.api.Test;
  */
 public class TestNewEntityAsQueryParameter extends SingleEMFTestCase {
 
-	public static final String ID_PROJEKT1 = "OpenJPA";
-	public static final String ID_PROJEKT2 = "Tomcat";
+    public static final String ID_PROJEKT1 = "OpenJPA";
+    public static final String ID_PROJEKT2 = "Tomcat";
 
-	public static final int MEMBER_COUNT_PROJEKT1 = 6;
-	public static final int MEMBER_COUNT_PROJEKT2 = 4;
-	public static final int MEMBER_COUNT_TOTAL    = 8;
+    public static final int MEMBER_COUNT_PROJEKT1 = 6;
+    public static final int MEMBER_COUNT_PROJEKT2 = 4;
+    public static final int MEMBER_COUNT_TOTAL = 8;
 
     @BeforeEach
     public void setUp() throws Exception {
-		super.setUp(CLEAR_TABLES, Osoba.class, Projekt.class);
-		createData();
-	}
+        super.setUp(CLEAR_TABLES, Osoba.class, Projekt.class);
+        createData();
+    }
 
-	private void createData() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
+    private void createData() {
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
 
-		Osoba[] osoby = new Osoba[MEMBER_COUNT_TOTAL];
-		for (int i=0; i<MEMBER_COUNT_TOTAL; i++) {
-			osoby[i] = new Osoba("Osoba-"+(i+1), 20+i);
-			em.persist(osoby[i]);
-		}
+        Osoba[] osoby = new Osoba[MEMBER_COUNT_TOTAL];
+        for (int i = 0; i < MEMBER_COUNT_TOTAL; i++) {
+            osoby[i] = new Osoba("Osoba-" + (i + 1), 20 + i);
+            em.persist(osoby[i]);
+        }
 
+        Projekt projekt1 = new Projekt(ID_PROJEKT1);
+        Projekt projekt2 = new Projekt(ID_PROJEKT2);
+        em.persist(projekt1);
+        em.persist(projekt2);
 
-		Projekt projekt1 = new Projekt(ID_PROJEKT1);
-		Projekt projekt2 = new Projekt(ID_PROJEKT2);
-		em.persist(projekt1);
-		em.persist(projekt2);
+        for (int i = 0; i < MEMBER_COUNT_PROJEKT1; i++) {
+            link(osoby[i], projekt1);
+        }
+        for (int i = 0; i < MEMBER_COUNT_PROJEKT2; i++) {
+            link(osoby[osoby.length - i - 1], projekt2);
+        }
 
-		for (int i=0; i<MEMBER_COUNT_PROJEKT1; i++)
-			link(osoby[i], projekt1);
-		for (int i=0; i<MEMBER_COUNT_PROJEKT2; i++)
-			link(osoby[osoby.length-i-1], projekt2);
-
-		em.getTransaction().commit();
-		em.clear();
-	}
+        em.getTransaction().commit();
+        em.clear();
+    }
 
     @AfterEach
     public void tearDown() throws Exception {
-		super.tearDown();
-	}
+        super.tearDown();
+    }
 
     @Test
     void queryWithTransientInstanceAsParameter() {
-		Projekt projekt1 = new Projekt(ID_PROJEKT1);
-		Projekt projekt2 = new Projekt(ID_PROJEKT2);
+        Projekt projekt1 = new Projekt(ID_PROJEKT1);
+        Projekt projekt2 = new Projekt(ID_PROJEKT2);
 
-		EntityManager em = emf.createEntityManager();
-		queryWithParameter(em, projekt1, projekt2);
-	}
+        EntityManager em = emf.createEntityManager();
+        queryWithParameter(em, projekt1, projekt2);
+    }
 
     @Test
     void queryWithUnmanagedPersistentInstanceAsParameter() {
-		EntityManager em = emf.createEntityManager();
-		Projekt projekt1 = em.find(Projekt.class, ID_PROJEKT1);
-		Projekt projekt2 = em.find(Projekt.class, ID_PROJEKT2);
-		em.clear();
-		assertFalse(em.contains(projekt1));
-		assertFalse(em.contains(projekt2));
+        EntityManager em = emf.createEntityManager();
+        Projekt projekt1 = em.find(Projekt.class, ID_PROJEKT1);
+        Projekt projekt2 = em.find(Projekt.class, ID_PROJEKT2);
+        em.clear();
+        assertFalse(em.contains(projekt1));
+        assertFalse(em.contains(projekt2));
 
-		queryWithParameter(em, projekt1, projekt2);
-	}
+        queryWithParameter(em, projekt1, projekt2);
+    }
 
     @Test
     void queryWithManagedPersistentInstanceAsParameter() {
-		EntityManager em = emf.createEntityManager();
-		Projekt projekt1 = em.find(Projekt.class, ID_PROJEKT1);
-		Projekt projekt2 = em.find(Projekt.class, ID_PROJEKT2);
-		assertTrue(em.contains(projekt1));
-		assertTrue(em.contains(projekt2));
+        EntityManager em = emf.createEntityManager();
+        Projekt projekt1 = em.find(Projekt.class, ID_PROJEKT1);
+        Projekt projekt2 = em.find(Projekt.class, ID_PROJEKT2);
+        assertTrue(em.contains(projekt1));
+        assertTrue(em.contains(projekt2));
 
-		queryWithParameter(em, projekt1, projekt2);
-	}
+        queryWithParameter(em, projekt1, projekt2);
+    }
 
-	@SuppressWarnings("unchecked")
-    void queryWithParameter(EntityManager em, Projekt projekt1,
-            Projekt projekt2) {
-		String jpql =
-           "SELECT DISTINCT o FROM Osoba o WHERE :projekt MEMBER OF o.projekty";
-		em.getTransaction().begin();
-		Query query = em.createQuery(jpql);
+    @SuppressWarnings("unchecked")
+    void queryWithParameter(EntityManager em, Projekt projekt1, Projekt projekt2) {
+        String jpql = "SELECT DISTINCT o FROM Osoba o WHERE :projekt MEMBER OF o.projekty";
+        em.getTransaction().begin();
+        Query query = em.createQuery(jpql);
 
-		query.setParameter("projekt", projekt1);
-		List<Osoba> osoby = query.getResultList();
-		assertEquals(MEMBER_COUNT_PROJEKT1, osoby.size());
+        query.setParameter("projekt", projekt1);
+        List<Osoba> osoby = query.getResultList();
+        assertEquals(MEMBER_COUNT_PROJEKT1, osoby.size());
 
-		query.setParameter("projekt", projekt2);
-		osoby = query.getResultList();
-		assertEquals(MEMBER_COUNT_PROJEKT2, osoby.size());
-		em.getTransaction().rollback();
-	}
+        query.setParameter("projekt", projekt2);
+        osoby = query.getResultList();
+        assertEquals(MEMBER_COUNT_PROJEKT2, osoby.size());
+        em.getTransaction().rollback();
+    }
 
-	void link(Osoba o, Projekt p) {
-		o.addProjekty(p);
-		p.addOsoba(o);
-	}
-
+    void link(Osoba o, Projekt p) {
+        o.addProjekty(p);
+        p.addOsoba(o);
+    }
 }

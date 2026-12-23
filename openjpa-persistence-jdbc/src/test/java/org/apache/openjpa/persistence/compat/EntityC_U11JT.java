@@ -22,7 +22,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
-
 @Entity
 public class EntityC_U11JT {
 
@@ -46,15 +45,21 @@ public class EntityC_U11JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EntityC_U11JT)) return false;
-        EntityC_U11JT c = (EntityC_U11JT)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
+        if (!(o instanceof EntityC_U11JT)) {
+            return false;
+        }
+        EntityC_U11JT c = (EntityC_U11JT) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
         return true;
     }
 }

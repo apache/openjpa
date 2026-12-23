@@ -21,14 +21,11 @@ package org.apache.openjpa.persistence.criteria;
 import java.util.Collection;
 import java.util.Objects;
 
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.ParameterExpression;
-import jakarta.persistence.criteria.Predicate;
 
 import org.apache.openjpa.kernel.exps.ExpressionFactory;
 import org.apache.openjpa.kernel.exps.Value;
 import org.apache.openjpa.lib.util.OrderedMap;
-
 
 /**
  * Parameter of a criteria query.
@@ -42,8 +39,7 @@ import org.apache.openjpa.lib.util.OrderedMap;
  *
  * @param <T> the type of value held by this parameter.
  */
-class ParameterExpressionImpl<T> extends ExpressionImpl<T>
-    implements ParameterExpression<T>, BindableParameter {
+class ParameterExpressionImpl<T> extends ExpressionImpl<T> implements ParameterExpression<T>, BindableParameter {
     private final String _name;
     private int _index = 0; // index of the parameter as seen by the kernel, not position
     private Object value;
@@ -88,8 +84,9 @@ class ParameterExpressionImpl<T> extends ExpressionImpl<T>
     public String toString() {
         StringBuilder buf = new StringBuilder("ParameterExpression");
         buf.append("<" + getJavaType().getSimpleName() + ">");
-        if (_name != null)
-            buf.append("('"+ _name +"')");
+        if (_name != null) {
+            buf.append("('" + _name + "')");
+        }
 
         return buf.toString();
     }
@@ -108,14 +105,12 @@ class ParameterExpressionImpl<T> extends ExpressionImpl<T>
     public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         Class<?> clzz = getJavaType();
         Object paramKey = _name == null ? _index : _name;
-        boolean isCollectionValued  = Collection.class.isAssignableFrom(clzz);
+        boolean isCollectionValued = Collection.class.isAssignableFrom(clzz);
         org.apache.openjpa.kernel.exps.Parameter param = isCollectionValued
-            ? factory.newCollectionValuedParameter(paramKey, clzz)
-            : factory.newParameter(paramKey, clzz);
+                ? factory.newCollectionValuedParameter(paramKey, clzz)
+                : factory.newParameter(paramKey, clzz);
 
-        int index = _name != null
-            ? findIndexWithSameName(q)
-            : _index;
+        int index = _name != null ? findIndexWithSameName(q) : _index;
         param.setIndex(index);
 
         return param;
@@ -144,11 +139,13 @@ class ParameterExpressionImpl<T> extends ExpressionImpl<T>
     }
 
     public boolean paramEquals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
+        }
 
-        if (o == null || getClass() != o.getClass())
+        if (o == null || getClass() != o.getClass()) {
             return false;
+        }
 
         ParameterExpressionImpl<?> that = (ParameterExpressionImpl<?>) o;
 
@@ -160,14 +157,14 @@ class ParameterExpressionImpl<T> extends ExpressionImpl<T>
         }
 
         // if name is given, then we ignore the index
-        if (_name == null && _index != that._index)
+        if (_name == null && _index != that._index) {
             return false;
+        }
 
-        if (getParameterType() != ((ParameterExpressionImpl<?>) o).getParameterType() )
+        if (getParameterType() != ((ParameterExpressionImpl<?>) o).getParameterType()) {
             return false;
+        }
 
         return Objects.equals(value, that.value);
     }
-
-
 }

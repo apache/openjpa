@@ -31,18 +31,18 @@ class TestCacheMarshaller extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(new Object[] { "openjpa.CacheMarshallers",
+        setUp(new Object[] {
+            "openjpa.CacheMarshallers",
             "default(Id=" + getClass().getName() + ", ValidationPolicy="
-                + OpenJPAVersionAndConfigurationTypeValidationPolicy.class
-                    .getName()
-                + ", InputURL=file:target/test-classes/"
-                + getClass().getName() + ".ser"
-                + ", OutputFile=target/test-classes/"
-                + getClass().getName() + ".ser)"
+                    + OpenJPAVersionAndConfigurationTypeValidationPolicy.class.getName()
+                    + ", InputURL=file:target/test-classes/"
+                    + getClass().getName() + ".ser"
+                    + ", OutputFile=target/test-classes/"
+                    + getClass().getName() + ".ser)"
         });
         emf.createEntityManager().close();
-        cm = CacheMarshallersValue.getMarshallerById(emf.getConfiguration(),
-            getClass().getName());
+        cm = CacheMarshallersValue.getMarshallerById(
+                emf.getConfiguration(), getClass().getName());
     }
 
     @Test
@@ -58,8 +58,7 @@ class TestCacheMarshaller extends SingleEMFTestCase {
     @Test
     void validation() {
         ValidationPolicy vp = ((CacheMarshallerImpl) cm).getValidationPolicy();
-        assertEquals(OpenJPAVersionAndConfigurationTypeValidationPolicy.class,
-            vp.getClass());
+        assertEquals(OpenJPAVersionAndConfigurationTypeValidationPolicy.class, vp.getClass());
         Object[] cached = (Object[]) vp.getCacheableData(this);
 
         assertEquals(3, cached.length);
@@ -79,9 +78,8 @@ class TestCacheMarshaller extends SingleEMFTestCase {
 
     @Test
     void testendConfiguration() {
-        ((CacheMarshallerImpl)cm).setInputURL(null);
-        ((CacheMarshallerImpl)cm)
-            .setInputResource(getClass().getName() + ".ser");
-        ((CacheMarshallerImpl)cm).endConfiguration();
+        ((CacheMarshallerImpl) cm).setInputURL(null);
+        ((CacheMarshallerImpl) cm).setInputResource(getClass().getName() + ".ser");
+        ((CacheMarshallerImpl) cm).endConfiguration();
     }
 }

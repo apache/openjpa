@@ -29,21 +29,18 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.QueryHint;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSESngTblConNormal"
-            , query="SELECT c FROM LSESngTblCon c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSESngTblConExtended"
-            , query="SELECT c FROM LSESngTblCon c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSESngTblConNormal",
+                    query = "SELECT c FROM LSESngTblCon c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSESngTblConExtended",
+                    query = "SELECT c FROM LSESngTblCon c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
 public class LSESngTblCon extends LSESngTblAbs implements Externalizable {
 
@@ -60,13 +57,12 @@ public class LSESngTblCon extends LSESngTblAbs implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + super.toString()
-            + ", last=" + getLastName();
+                + Integer.toHexString(System.identityHashCode(this)) + super.toString()
+                + ", last=" + getLastName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         super.readExternal(in);
         lastName = (String) in.readObject();
     }

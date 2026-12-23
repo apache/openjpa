@@ -24,10 +24,9 @@ import jakarta.persistence.FetchType;
 
 import org.apache.openjpa.persistence.models.company.IFullTimeEmployee;
 
-@Entity(name="LAZ_FullTimeEmployee")
-public class FullTimeEmployee extends Employee
-    implements IFullTimeEmployee {
-    @Basic(fetch=FetchType.LAZY)
+@Entity(name = "LAZ_FullTimeEmployee")
+public class FullTimeEmployee extends Employee implements IFullTimeEmployee {
+    @Basic(fetch = FetchType.LAZY)
     private float salary;
 
     @Override

@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.jdbc.sql.identifier;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -100,12 +101,12 @@ class TestDBIdentifiers {
         assertEquals(tName.getName(), path.getBaseName());
         assertEquals(sName.getName(), path.getSchemaName().getName());
 
-        QualifiedDBIdentifier p1 = QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"),
-            DBIdentifier.newTable("my table"));
-        QualifiedDBIdentifier p2 = QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"),
-            DBIdentifier.newTable("\"my table\""));
-        QualifiedDBIdentifier p3 = QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"),
-            DBIdentifier.newTable("my_table"));
+        QualifiedDBIdentifier p1 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"), DBIdentifier.newTable("my table"));
+        QualifiedDBIdentifier p2 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"), DBIdentifier.newTable("\"my table\""));
+        QualifiedDBIdentifier p3 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("schema"), DBIdentifier.newTable("my_table"));
         assertEquals(p1, p2);
         assertNotEquals(p1, p3);
         assertNotEquals(p2, p3);
@@ -135,7 +136,6 @@ class TestDBIdentifiers {
         DBIdentifier t2 = DBIdentifier.newTable("table.2", true);
         DBIdentifier p2 = QualifiedDBIdentifier.newPath(t2, c2);
         assertEquals("\"table.2\".\"column_2\"", p2.getName());
-
     }
 
     @Test
@@ -143,17 +143,17 @@ class TestDBIdentifiers {
 
         // Test truncate
         DBIdentifier n1 = DBIdentifier.newColumn("abcdefgh");
-        n1 = DBIdentifier.truncate(n1,6);
+        n1 = DBIdentifier.truncate(n1, 6);
         assertEquals("ab", n1.getName());
 
         // Test truncate with delimiters
         DBIdentifier n2 = DBIdentifier.newColumn("\"abcd efgh\"");
-        n2 = DBIdentifier.truncate(n2,3);
+        n2 = DBIdentifier.truncate(n2, 3);
         assertEquals("\"abcd e\"", n2.getName());
 
         // Test append
         DBIdentifier n3 = DBIdentifier.newColumn("abcdefgh");
-        n3 = DBIdentifier.append(n3,"ijk");
+        n3 = DBIdentifier.append(n3, "ijk");
         assertEquals("abcdefghijk", n3.getName());
 
         // Test append with the base name delimited
@@ -194,32 +194,31 @@ class TestDBIdentifiers {
         // Test delimit operation on create
         DBIdentifier dName = DBIdentifier.newColumn("\"ITEMNAME\"", true);
         assertEquals("\"ITEMNAME\"", dName.getName());
-
     }
 
     @Test
     void pathOps() {
 
         // Test equals operator with case insensitive names
-        QualifiedDBIdentifier p1 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"),
-            DBIdentifier.newColumn("mycol"));
-        QualifiedDBIdentifier p2 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MYTABLE"),
-            DBIdentifier.newColumn("MYCOL"));
+        QualifiedDBIdentifier p1 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"), DBIdentifier.newColumn("mycol"));
+        QualifiedDBIdentifier p2 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MYTABLE"), DBIdentifier.newColumn("MYCOL"));
         assertTrue(DBIdentifier.equal(p1, p1));
 
         // Test equals operator with delimited, case sensitive names
-        QualifiedDBIdentifier p3 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("\"MyTable\""),
-            DBIdentifier.newColumn("\"mycol\""));
-        QualifiedDBIdentifier p4 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MYTABLE"),
-            DBIdentifier.newColumn("MYCOL"));
-        QualifiedDBIdentifier p5 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("\"MyTable\""),
-            DBIdentifier.newColumn("\"mycol\""));
+        QualifiedDBIdentifier p3 = QualifiedDBIdentifier.newPath(
+                DBIdentifier.newTable("\"MyTable\""), DBIdentifier.newColumn("\"mycol\""));
+        QualifiedDBIdentifier p4 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MYTABLE"), DBIdentifier.newColumn("MYCOL"));
+        QualifiedDBIdentifier p5 = QualifiedDBIdentifier.newPath(
+                DBIdentifier.newTable("\"MyTable\""), DBIdentifier.newColumn("\"mycol\""));
         assertFalse(DBIdentifier.equal(p3, p4));
         assertTrue(DBIdentifier.equal(p3, p5));
 
         // Test setPath method
-        QualifiedDBIdentifier p6 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"),
-            DBIdentifier.newColumn("mycol"));
+        QualifiedDBIdentifier p6 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"), DBIdentifier.newColumn("mycol"));
         DBIdentifier n1 = DBIdentifier.newSchema("Schema_1");
         DBIdentifier n2 = DBIdentifier.newTable("Table_1");
         DBIdentifier n3 = DBIdentifier.newColumn("Column_1");
@@ -236,38 +235,37 @@ class TestDBIdentifiers {
         assertEquals(DBIdentifierType.COLUMN, n3.getType());
 
         // Test isDelimited method
-        QualifiedDBIdentifier p7 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"),
-            DBIdentifier.newColumn("mycol"));
+        QualifiedDBIdentifier p7 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("MyTable"), DBIdentifier.newColumn("mycol"));
         assertFalse(p7.isDelimited());
         // All identifiers not delimited
-        QualifiedDBIdentifier p8 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("My Table"),
-            DBIdentifier.newColumn("mycol"));
+        QualifiedDBIdentifier p8 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("My Table"), DBIdentifier.newColumn("mycol"));
         assertFalse(p8.isDelimited());
         // All identifiers delimited by default
-        QualifiedDBIdentifier p9 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("My Table"),
-            DBIdentifier.newColumn("my col"));
+        QualifiedDBIdentifier p9 =
+                QualifiedDBIdentifier.newPath(DBIdentifier.newTable("My Table"), DBIdentifier.newColumn("my col"));
         assertTrue(p9.isDelimited());
 
         // All identifiers specifically delimited
-        QualifiedDBIdentifier p10 = QualifiedDBIdentifier.newPath(DBIdentifier.newTable("\"MyTable\""),
-            DBIdentifier.newColumn("\"my col\""));
+        QualifiedDBIdentifier p10 = QualifiedDBIdentifier.newPath(
+                DBIdentifier.newTable("\"MyTable\""), DBIdentifier.newColumn("\"my col\""));
         assertTrue(p10.isDelimited());
 
         // All identifiers specifically delimited sch + tbl + col
-        QualifiedDBIdentifier p11 = QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("\"MySchema\""),
-            DBIdentifier.newTable("\"my tbl\""));
+        QualifiedDBIdentifier p11 = QualifiedDBIdentifier.newPath(
+                DBIdentifier.newSchema("\"MySchema\""), DBIdentifier.newTable("\"my tbl\""));
         assertTrue(p11.isDelimited());
 
         // Table identifier not delimited
-        QualifiedDBIdentifier p12 = QualifiedDBIdentifier.newPath(DBIdentifier.newSchema("\"MySchema\""),
-            DBIdentifier.newTable("mytbl"),
-            DBIdentifier.newColumn("\"my col\""));
+        QualifiedDBIdentifier p12 = QualifiedDBIdentifier.newPath(
+                DBIdentifier.newSchema("\"MySchema\""),
+                DBIdentifier.newTable("mytbl"),
+                DBIdentifier.newColumn("\"my col\""));
         assertFalse(p12.isDelimited());
-
     }
 
-    private void assertTableEquals(DBIdentifier[] names, String schema,
-        String table) {
+    private void assertTableEquals(DBIdentifier[] names, String schema, String table) {
         assertNotNull(names);
         assertEquals((schema == null ? 1 : 2), names.length);
         int idx = 0;
@@ -277,10 +275,8 @@ class TestDBIdentifiers {
             idx++;
         } else {
             assertEquals(DBIdentifierType.TABLE, names[idx].getType());
-            String path = DBIdentifier.join(DBIdentifier.newSchema(schema),
-                DBIdentifier.newTable(table));
+            String path = DBIdentifier.join(DBIdentifier.newSchema(schema), DBIdentifier.newTable(table));
             assertEquals(names[idx].getName(), path);
         }
     }
-
 }

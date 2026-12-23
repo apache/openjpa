@@ -30,7 +30,6 @@ import java.io.InputStream;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 public class InputStreamWrapper extends InputStream {
 
     private InputStream is;

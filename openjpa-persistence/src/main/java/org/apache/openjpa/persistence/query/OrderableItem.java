@@ -24,30 +24,29 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class OrderableItem extends AbstractVisitable
-    implements OrderByItem, Visitable {
-	
+public class OrderableItem extends AbstractVisitable implements OrderByItem, Visitable {
+
     private static final long serialVersionUID = 1L;
     private final Boolean _asc;
-	private final ExpressionImpl _e;
+    private final ExpressionImpl _e;
 
-	OrderableItem(ExpressionImpl path) {
-		this(path, null);
-	}
+    OrderableItem(ExpressionImpl path) {
+        this(path, null);
+    }
 
-	public ExpressionImpl getExpression() {
-		return _e;
-	}
+    public ExpressionImpl getExpression() {
+        return _e;
+    }
 
-	OrderableItem(ExpressionImpl path, Boolean asc) {
-		super();
-		this._asc = asc;
-		this._e = path;
-	}
+    OrderableItem(ExpressionImpl path, Boolean asc) {
+        super();
+        this._asc = asc;
+        this._e = path;
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
         return (ctx.hasAlias(_e) ? ctx.getAlias(_e) : _e.asExpression(ctx))
-		    + (_asc == null ? "" : (_asc ? " ASC " : " DESC"));
-	}
+                + (_asc == null ? "" : (_asc ? " ASC " : " DESC"));
+    }
 }

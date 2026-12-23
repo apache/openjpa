@@ -47,12 +47,10 @@ public class TimestampedEntity {
     @Version
     private int version;
 
-    @Column(nullable = false, insertable = false,
-        columnDefinition = "DATE default '2008-01-01'")
+    @Column(nullable = false, insertable = false, columnDefinition = "DATE default '2008-01-01'")
     private Date nonInsertableNonNullableDate;
 
-    @Column(nullable = false, updatable = false,
-        columnDefinition = "DATE default '2008-01-01'")
+    @Column(nullable = false, updatable = false, columnDefinition = "DATE default '2008-01-01'")
     private Date nonUpdatableNonNullableDate;
 
     public TimestampedEntity() {
@@ -79,8 +77,7 @@ public class TimestampedEntity {
         return nonInsertableNonNullableDate;
     }
 
-    public void setNonInsertableNonNullableDate(
-        Date nonInsertableNonNullableDate) {
+    public void setNonInsertableNonNullableDate(Date nonInsertableNonNullableDate) {
         this.nonInsertableNonNullableDate = nonInsertableNonNullableDate;
     }
 
@@ -88,8 +85,7 @@ public class TimestampedEntity {
         return nonUpdatableNonNullableDate;
     }
 
-    public void setNonUpdatableNonNullableDate(
-        Date nonUpdatableNonNullableDate) {
+    public void setNonUpdatableNonNullableDate(Date nonUpdatableNonNullableDate) {
         this.nonUpdatableNonNullableDate = nonUpdatableNonNullableDate;
     }
 }

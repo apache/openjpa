@@ -29,7 +29,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EmpEmbedTest")
+@Table(name = "EmpEmbedTest")
 public class Employee {
     @Id
     int empId;
@@ -44,7 +44,7 @@ public class Employee {
     LocationDetails location;
 
     @ElementCollection // use default table (PERSON_NICKNAMES)
-    @Column(name="name", length=50)
+    @Column(name = "name", length = 50)
     protected Set<String> nickNames = new HashSet<>();
 
     public int getEmpId() {

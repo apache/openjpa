@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.GeneratedValue;
@@ -72,14 +71,14 @@ public class EmbeddedIdClass {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof EmbeddedIdClass))
+        }
+        if (!(other instanceof EmbeddedIdClass)) {
             return false;
+        }
 
         EmbeddedIdClass id = (EmbeddedIdClass) other;
-        return id.pk1 == pk1
-            && id.pk2 == pk2
-            && id.pk3 == pk3;
+        return id.pk1 == pk1 && id.pk2 == pk2 && id.pk3 == pk3;
     }
 }

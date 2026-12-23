@@ -28,24 +28,20 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test for InheritanceType.JOINED
  *
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestJoinedInheritance extends AnnotationTestCase
-{
+public class TestJoinedInheritance extends AnnotationTestCase {
 
-	public TestJoinedInheritance()
-	{
-		super("annotationcactusapp");
-	}
+    public TestJoinedInheritance() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
-    void setUp()
-    {
+    void setUp() {
         new AnnoTest1();
         new AnnoTest2();
         new AnnoTest3();
@@ -56,7 +52,7 @@ public class TestJoinedInheritance extends AnnotationTestCase
 
     @Test
     void inheritance() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest3 pc = new AnnoTest3();
         pc.setPk(1L);
@@ -74,7 +70,7 @@ public class TestJoinedInheritance extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc2 = em.find(AnnoTest2.class, new AnnoTest2.Oid(2, "bar"));
         pc = (AnnoTest3) pc2.getInverseOneOne();
         assertEquals(pc.getInverseOwnerOneOne(), pc2);

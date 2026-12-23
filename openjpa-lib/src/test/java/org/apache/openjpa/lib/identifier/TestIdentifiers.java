@@ -54,6 +54,4 @@ class TestIdentifiers extends AbstractTestCase {
         String cn3 = nu.convertFull(newConfig, "DEFAULT", n3);
         assertEquals("`TABLE`:`SCHEMA`", cn3);
     }
-
-
 }

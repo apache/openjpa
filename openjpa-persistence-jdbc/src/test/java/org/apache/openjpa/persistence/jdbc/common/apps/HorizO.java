@@ -21,10 +21,8 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class HorizO
-    extends HorizN {
+public class HorizO extends HorizN {
 
-    
     private static final long serialVersionUID = 1L;
     private String stringO;
     private int intO;
@@ -45,6 +43,3 @@ public class HorizO
         return this.intO;
     }
 }
-
-
-

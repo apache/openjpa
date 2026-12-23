@@ -29,12 +29,13 @@ import jakarta.persistence.Enumerated;
 public class EntityWithEnum {
 
     public enum SampleEnum {
-        Option1, Option2, Option3
+        Option1,
+        Option2,
+        Option3
     }
 
     @Enumerated(EnumType.STRING)
     private SampleEnum myEnum;
-
 
     public SampleEnum getMyEnum() {
         return myEnum;

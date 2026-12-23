@@ -23,8 +23,9 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class ArrayMember {
-	@Basic
-	private Byte[] Array;
-	@Basic
-	private byte[] array;
+    @Basic
+    private Byte[] Array;
+
+    @Basic
+    private byte[] array;
 }

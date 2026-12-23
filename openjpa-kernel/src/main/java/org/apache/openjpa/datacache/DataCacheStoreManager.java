@@ -111,8 +111,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      * Evict all members of the given classes.
      */
     private void evictTypes(Collection<Class<?>> classes) {
-        if (classes.isEmpty())
+        if (classes.isEmpty()) {
             return;
+        }
 
         MetaDataRepository mdr = _ctx.getConfiguration().getMetaDataRepositoryInstance();
         ClassLoader loader = _ctx.getClassLoader();
@@ -120,8 +121,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         DataCache cache;
         for (Class<?> cls : classes) {
             cache = mdr.getMetaData(cls, loader, false).getDataCache();
-            if (cache != null && cache.getEvictOnBulkUpdate())
+            if (cache != null && cache.getEvictOnBulkUpdate()) {
                 cache.removeAll(cls, false);
+            }
         }
     }
 
@@ -129,11 +131,12 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      * Update all caches with the committed inserts, updates, and deletes.
      */
     private void updateCaches() {
-        if(_ctx.getFetchConfiguration().getCacheStoreMode() != DataCacheStoreMode.BYPASS ) {
+        if (_ctx.getFetchConfiguration().getCacheStoreMode() != DataCacheStoreMode.BYPASS) {
             // map each data cache to the modifications we need to perform
-            Map<DataCache,Modifications> modMap = null;
-            if ((_ctx.getPopulateDataCache() && _inserts != null) || _updates != null || _deletes != null)
+            Map<DataCache, Modifications> modMap = null;
+            if ((_ctx.getPopulateDataCache() && _inserts != null) || _updates != null || _deletes != null) {
                 modMap = new HashMap<>();
+            }
             Modifications mods;
             DataCachePCData data;
             DataCache cache;
@@ -142,8 +145,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
             if (_ctx.getPopulateDataCache() && _inserts != null) {
                 for (OpenJPAStateManager sm : _inserts) {
                     cache = _mgr.selectCache(sm);
-                    if (cache == null)
+                    if (cache == null) {
                         continue;
+                    }
 
                     mods = getModifications(modMap, cache);
                     data = newPCData(sm, cache);
@@ -151,7 +155,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                     mods.additions.add(new PCDataHolder(data, sm));
                     CacheStatistics stats = cache.getStatistics();
                     if (stats.isEnabled()) {
-                        ((CacheStatisticsSPI)stats).newPut(data.getType());
+                        ((CacheStatisticsSPI) stats).newPut(data.getType());
                     }
                 }
             }
@@ -190,7 +194,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                     }
                     CacheStatistics stats = cache.getStatistics();
                     if (stats.isEnabled()) {
-                        ((CacheStatisticsSPI)stats).newPut(data.getType());
+                        ((CacheStatisticsSPI) stats).newPut(data.getType());
                     }
                 }
             }
@@ -199,8 +203,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
             if (_deletes != null) {
                 for (OpenJPAStateManager sm : _deletes) {
                     cache = _mgr.selectCache(sm);
-                    if (cache == null)
+                    if (cache == null) {
                         continue;
+                    }
 
                     mods = getModifications(modMap, cache);
                     mods.deletes.add(sm.getObjectId());
@@ -209,7 +214,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
 
             // notify the caches of the changes
             if (modMap != null) {
-                for (Map.Entry<DataCache,Modifications> entry : modMap.entrySet()) {
+                for (Map.Entry<DataCache, Modifications> entry : modMap.entrySet()) {
                     cache = entry.getKey();
                     mods = entry.getValue();
 
@@ -234,7 +239,6 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                 evictTypes(_ctx.getDeletedTypes());
                 evictTypes(_ctx.getUpdatedTypes());
             }
-
         }
     }
 
@@ -244,7 +248,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      */
     private List<DataCachePCData> transformToVersionSafePCDatas(DataCache cache, List<PCDataHolder> holders) {
         List<DataCachePCData> transformed = new ArrayList<>(holders.size());
-        Map<Object,Integer> ids = new HashMap<>(holders.size());
+        Map<Object, Integer> ids = new HashMap<>(holders.size());
         // this list could be removed if DataCache.getAll() took a Collection
         List<Object> idList = new ArrayList<>(holders.size());
         int i = 0;
@@ -253,16 +257,17 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
             idList.add(holder.sm.getObjectId());
         }
 
-        Map<Object,DataCachePCData> pcdatas = cache.getAll(idList);
-        for (Entry<Object,DataCachePCData> entry : pcdatas.entrySet()) {
+        Map<Object, DataCachePCData> pcdatas = cache.getAll(idList);
+        for (Entry<Object, DataCachePCData> entry : pcdatas.entrySet()) {
             Integer index = ids.get(entry.getKey());
             DataCachePCData oldpc = entry.getValue();
             PCDataHolder holder = holders.get(index);
-            if (oldpc != null && compareVersion(holder.sm,
-                holder.sm.getVersion(), oldpc.getVersion()) == VERSION_EARLIER)
+            if (oldpc != null
+                    && compareVersion(holder.sm, holder.sm.getVersion(), oldpc.getVersion()) == VERSION_EARLIER) {
                 continue;
-            else
+            } else {
                 transformed.add(holder.pcdata);
+            }
         }
         return transformed;
     }
@@ -272,7 +277,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      * to the given cache, creating and caching the instance if it does
      * not already exist in the given map.
      */
-    private static Modifications getModifications(Map<DataCache,Modifications> modMap, DataCache cache) {
+    private static Modifications getModifications(Map<DataCache, Modifications> modMap, DataCache cache) {
         Modifications mods = (Modifications) modMap.get(cache);
         if (mods == null) {
             mods = new Modifications();
@@ -285,11 +290,11 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
     public boolean exists(OpenJPAStateManager sm, Object edata) {
         DataCache cache = _mgr.selectCache(sm);
         CacheStatistics stats = (cache == null) ? null : cache.getStatistics();
-        if (cache != null && !isLocking(null) && cache.contains(sm.getObjectId())){
+        if (cache != null && !isLocking(null) && cache.contains(sm.getObjectId())) {
             if (stats != null && stats.isEnabled()) {
                 // delay this call ONLY if stats collection is enabled
                 Class<?> cls = sm.getMetaData().getDescribedType();
-                ((CacheStatisticsSPI)stats).newGet(cls, false);
+                ((CacheStatisticsSPI) stats).newGet(cls, false);
             }
             return true;
         }
@@ -297,7 +302,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         if (stats != null && stats.isEnabled()) {
             // delay this call ONLY if stats collection is enabled
             Class<?> cls = sm.getMetaData().getDescribedType();
-            ((CacheStatisticsSPI)stats).newGet(cls, false);
+            ((CacheStatisticsSPI) stats).newGet(cls, false);
         }
         return super.exists(sm, edata);
     }
@@ -308,14 +313,14 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         DataCache cache = _mgr.getSystemDataCache();
         if (cache != null && !isLocking(null)) {
             // BitSet size is not consistent.
-            for(int i = 0; i < oids.size(); i++) {
+            for (int i = 0; i < oids.size(); i++) {
                 Object oid = oids.get(i);
                 // Only check the cache if we haven't found the current oid.
                 if (!edata.get(i) && cache.contains(oid)) {
                     edata.set(i);
                 }
             }
-            if (edata.cardinality() == oids.size()){
+            if (edata.cardinality() == oids.size()) {
                 return true;
             }
         }
@@ -337,13 +342,14 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         DataCachePCData data;
         Object version = null;
         data = cache.get(sm.getObjectId());
-        if (!isLocking(null) && data != null)
+        if (!isLocking(null) && data != null) {
             version = data.getVersion();
+        }
 
         // if we have a cached version update from there
         if (version != null) {
             if (stats != null && stats.isEnabled()) {
-                ((CacheStatisticsSPI)stats).newGet(data.getType(), true);
+                ((CacheStatisticsSPI) stats).newGet(data.getType(), true);
             }
             if (!version.equals(sm.getVersion())) {
                 sm.setVersion(version);
@@ -352,7 +358,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
             return true;
         }
 
-        if(stats.isEnabled()){
+        if (stats.isEnabled()) {
             Class<?> cls = (data == null) ? sm.getMetaData().getDescribedType() : data.getType();
             ((CacheStatisticsSPI) stats).newGet(cls, false);
         }
@@ -372,14 +378,14 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         boolean fromDatabase = false;
         boolean alreadyCached = data != null;
         if (sm.isEmbedded()
-         || fetch.getCacheRetrieveMode() == DataCacheRetrieveMode.BYPASS
-         || fetch.getCacheStoreMode() == DataCacheStoreMode.REFRESH) {
+                || fetch.getCacheRetrieveMode() == DataCacheRetrieveMode.BYPASS
+                || fetch.getCacheStoreMode() == DataCacheStoreMode.REFRESH) {
             // stats -- Skipped reading from the cache, noop
             fromDatabase = super.initialize(sm, state, fetch, edata);
         } else {
             if (alreadyCached && !isLocking(fetch)) {
                 if (stats.isEnabled()) {
-                    ((CacheStatisticsSPI)stats).newGet(data.getType(), true);
+                    ((CacheStatisticsSPI) stats).newGet(data.getType(), true);
                 }
                 sm.initialize(data.getType(), state);
                 data.load(sm, fetch, edata);
@@ -387,16 +393,17 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                 if (!alreadyCached) {
                     if (stats.isEnabled()) {
                         // Get the classname from MetaData... but this won't be right in every case.
-                        ((CacheStatisticsSPI)stats).newGet(sm.getMetaData().getDescribedType(), false);
+                        ((CacheStatisticsSPI) stats).newGet(sm.getMetaData().getDescribedType(), false);
                     }
                 }
                 fromDatabase = super.initialize(sm, state, fetch, edata);
             }
         }
         // update cache if the result came from the database and configured to use or refresh the cache.
-        boolean updateCache = fromDatabase && _ctx.getPopulateDataCache()
-                           && ((fetch.getCacheStoreMode() == DataCacheStoreMode.USE && !alreadyCached)
-                            || (fetch.getCacheStoreMode() == DataCacheStoreMode.REFRESH));
+        boolean updateCache = fromDatabase
+                && _ctx.getPopulateDataCache()
+                && ((fetch.getCacheStoreMode() == DataCacheStoreMode.USE && !alreadyCached)
+                        || (fetch.getCacheStoreMode() == DataCacheStoreMode.REFRESH));
         if (updateCache) {
             // It is possible that the "cacheability" of the provided SM changed after hitting the DB. This can happen
             // when we are operating against an Entity that is in some sort of inheritance structure.
@@ -441,8 +448,7 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object edata) {
+    public boolean load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object edata) {
         DataCache cache = _mgr.selectCache(sm);
 
         boolean found = false;
@@ -457,19 +463,20 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
 
         CacheStatistics stats = cache.getStatistics();
         DataCachePCData data = cache.get(sm.getObjectId());
-        if (lockLevel == LockLevels.LOCK_NONE && !isLocking(fetch) && data != null)
+        if (lockLevel == LockLevels.LOCK_NONE && !isLocking(fetch) && data != null) {
             data.load(sm, fields, fetch, edata);
-        if (fields.length() == 0){
+        }
+        if (fields.length() == 0) {
             if (stats.isEnabled()) {
                 Class<?> cls = (data == null) ? sm.getMetaData().getDescribedType() : data.getType();
-                ((CacheStatisticsSPI)stats).newGet(cls, true);
+                ((CacheStatisticsSPI) stats).newGet(cls, true);
             }
             return true;
         }
 
         // load from store manager; clone the set of still-unloaded fields
         // so that if the store manager decides to modify it it won't affect us
-        found = super.load(sm,(BitSet) fields.clone() , fetch, lockLevel, edata);
+        found = super.load(sm, (BitSet) fields.clone(), fetch, lockLevel, edata);
 
         int loadedFieldsAfter = sm.getLoaded().cardinality();
         boolean changed = loadedFieldsAfter > loadedFieldsBefore;
@@ -487,11 +494,13 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      * @param sm the state manager
      * @param fetch fetch configuration
      */
-    private void updateDataCache(boolean found, OpenJPAStateManager sm, FetchConfiguration fetch,
-        boolean loadedFieldsChanged) {
+    private void updateDataCache(
+            boolean found, OpenJPAStateManager sm, FetchConfiguration fetch, boolean loadedFieldsChanged) {
 
-        if (!_ctx.getPopulateDataCache() || sm == null || sm.isEmbedded()
-            || fetch.getCacheStoreMode() == DataCacheStoreMode.BYPASS) {
+        if (!_ctx.getPopulateDataCache()
+                || sm == null
+                || sm.isEmbedded()
+                || fetch.getCacheStoreMode() == DataCacheStoreMode.BYPASS) {
             return;
         }
 
@@ -524,15 +533,15 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
     }
 
     @Override
-    public Collection<Object> loadAll(Collection<OpenJPAStateManager> sms, PCState state, int load,
-        FetchConfiguration fetch, Object edata) {
+    public Collection<Object> loadAll(
+            Collection<OpenJPAStateManager> sms, PCState state, int load, FetchConfiguration fetch, Object edata) {
         if (bypass(fetch, load)) {
             return super.loadAll(sms, state, load, fetch, edata);
         }
 
         Map<OpenJPAStateManager, BitSet> unloaded = null;
         List<OpenJPAStateManager> smList = null;
-        Map<DataCache,List<OpenJPAStateManager>> caches = new HashMap<>();
+        Map<DataCache, List<OpenJPAStateManager>> caches = new HashMap<>();
         DataCache cache;
         DataCachePCData data;
         BitSet fields;
@@ -544,16 +553,15 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                 continue;
             }
 
-            if (sm.getManagedInstance() == null
-                || load != FORCE_LOAD_NONE
-                || sm.getPCState() == PCState.HOLLOW) {
+            if (sm.getManagedInstance() == null || load != FORCE_LOAD_NONE || sm.getPCState() == PCState.HOLLOW) {
                 smList = caches.computeIfAbsent(cache, k -> new ArrayList<>());
                 smList.add(sm);
-            } else if (!cache.contains(sm.getObjectId()))
+            } else if (!cache.contains(sm.getObjectId())) {
                 unloaded = addUnloaded(sm, null, unloaded);
+            }
         }
 
-    for(Entry<DataCache,List<OpenJPAStateManager>> entry : caches.entrySet()){
+        for (Entry<DataCache, List<OpenJPAStateManager>> entry : caches.entrySet()) {
             cache = entry.getKey();
             smList = entry.getValue();
             List<Object> oidList = new ArrayList<>(smList.size());
@@ -562,15 +570,15 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                 oidList.add((OpenJPAId) sm.getObjectId());
             }
 
-            Map<Object,DataCachePCData> dataMap = cache.getAll(oidList);
+            Map<Object, DataCachePCData> dataMap = cache.getAll(oidList);
 
             for (OpenJPAStateManager sm : smList) {
                 data = dataMap.get(sm.getObjectId());
                 CacheStatistics stats = cache.getStatistics();
                 if (sm.getManagedInstance() == null) {
                     if (data != null) {
-                        //### the 'data.type' access here probably needs
-                        //### to be addressed for bug 511
+                        // ### the 'data.type' access here probably needs
+                        // ### to be addressed for bug 511
                         if (stats.isEnabled()) {
                             ((CacheStatisticsSPI) stats).newGet(data.getType(), true);
                         }
@@ -579,55 +587,58 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                     } else {
                         unloaded = addUnloaded(sm, null, unloaded);
                         if (stats.isEnabled()) {
-                            ((CacheStatisticsSPI)stats).newGet(sm.getMetaData().getDescribedType(), false);
+                            ((CacheStatisticsSPI) stats).newGet(sm.getMetaData().getDescribedType(), false);
                         }
                     }
-                } else if (load != FORCE_LOAD_NONE
-                        || sm.getPCState() == PCState.HOLLOW) {
+                } else if (load != FORCE_LOAD_NONE || sm.getPCState() == PCState.HOLLOW) {
                     data = cache.get(sm.getObjectId());
                     if (data != null) {
                         // load unloaded fields
                         fields = sm.getUnloaded(fetch);
                         data.load(sm, fields, fetch, edata);
-                        if (fields.length() > 0){
+                        if (fields.length() > 0) {
                             unloaded = addUnloaded(sm, fields, unloaded);
                             if (stats.isEnabled()) {
-                                ((CacheStatisticsSPI)stats).newGet(data.getType(), false);
+                                ((CacheStatisticsSPI) stats).newGet(data.getType(), false);
                             }
-                        }else{
+                        } else {
                             if (stats.isEnabled()) {
-                                ((CacheStatisticsSPI)stats).newGet(data.getType(), true);
+                                ((CacheStatisticsSPI) stats).newGet(data.getType(), true);
                             }
                         }
-                    } else{
+                    } else {
                         unloaded = addUnloaded(sm, null, unloaded);
                         if (stats.isEnabled()) {
-                            ((CacheStatisticsSPI)stats).newGet(sm.getMetaData().getDescribedType(), false);
+                            ((CacheStatisticsSPI) stats).newGet(sm.getMetaData().getDescribedType(), false);
                         }
                     }
                 }
             }
         }
 
-        if (unloaded == null)
+        if (unloaded == null) {
             return Collections.emptyList();
+        }
 
         // load with delegate
         Collection<Object> failed = super.loadAll(unloaded.keySet(), state, load, fetch, edata);
-        if (!_ctx.getPopulateDataCache())
+        if (!_ctx.getPopulateDataCache()) {
             return failed;
+        }
 
         // for each loaded instance, merge loaded state into cached data
 
         boolean isNew;
 
-        for(Map.Entry<OpenJPAStateManager, BitSet> entry : unloaded.entrySet()) {
+        for (Map.Entry<OpenJPAStateManager, BitSet> entry : unloaded.entrySet()) {
             OpenJPAStateManager sm = entry.getKey();
             fields = entry.getValue();
 
             cache = _mgr.selectCache(sm);
-            if (cache == null || sm.isEmbedded() || hasUncommittedState(sm) || (failed != null
-                && failed.contains(sm.getId()))) {
+            if (cache == null
+                    || sm.isEmbedded()
+                    || hasUncommittedState(sm)
+                    || (failed != null && failed.contains(sm.getId()))) {
                 continue;
             }
 
@@ -635,21 +646,23 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
             cache.writeLock();
             try {
                 data = cache.get(sm.getObjectId());
-                if (data != null && compareVersion(sm, sm.getVersion(),
-                    data.getVersion()) == VERSION_EARLIER)
+                if (data != null && compareVersion(sm, sm.getVersion(), data.getVersion()) == VERSION_EARLIER) {
                     continue;
+                }
 
                 isNew = data == null;
-                if (isNew)
+                if (isNew) {
                     data = newPCData(sm, cache);
+                }
                 storeLoadedState(data, sm, fields);
-                if (isNew)
+                if (isNew) {
                     cache.put(data);
-                else
+                } else {
                     cache.update(data);
+                }
                 CacheStatistics stats = cache.getStatistics();
                 if (stats.isEnabled()) {
-                    ((CacheStatisticsSPI)stats).newPut(data.getType());
+                    ((CacheStatisticsSPI) stats).newPut(data.getType());
                 }
             } finally {
                 cache.writeUnlock();
@@ -697,10 +710,11 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
     /**
      * Helper method to add an unloaded instance to the given map.
      */
-    private static Map<OpenJPAStateManager, BitSet> addUnloaded(OpenJPAStateManager sm, BitSet fields,
-        Map<OpenJPAStateManager, BitSet> unloaded) {
-        if (unloaded == null)
+    private static Map<OpenJPAStateManager, BitSet> addUnloaded(
+            OpenJPAStateManager sm, BitSet fields, Map<OpenJPAStateManager, BitSet> unloaded) {
+        if (unloaded == null) {
             unloaded = new HashMap<>();
+        }
         unloaded.put(sm, fields);
         return unloaded;
     }
@@ -712,15 +726,17 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         // if there were errors evict bad instances and don't record changes
         if (!exceps.isEmpty()) {
             for (Exception e : exceps) {
-                if (e instanceof OptimisticException)
+                if (e instanceof OptimisticException) {
                     notifyOptimisticLockFailure((OptimisticException) e);
+                }
             }
             return exceps;
         }
 
         // if large transaction mode don't record individual changes
-        if (_ctx.isTrackChangesByType())
+        if (_ctx.isTrackChangesByType()) {
             return exceps;
+        }
 
         for (OpenJPAStateManager sm : states) {
             if (sm.getPCState() == PCState.PNEW && !sm.isFlushed()) {
@@ -734,11 +750,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                     _deletes.remove(sm);
                 }
             } else if (_inserts != null
-                && (sm.getPCState() == PCState.PNEWDELETED
-                || sm.getPCState() == PCState.PNEWFLUSHEDDELETED)) {
+                    && (sm.getPCState() == PCState.PNEWDELETED || sm.getPCState() == PCState.PNEWFLUSHEDDELETED)) {
                 _inserts.remove(sm);
-            }
-            else if (sm.getPCState() == PCState.PDIRTY) {
+            } else if (sm.getPCState() == PCState.PDIRTY) {
                 if (_updates == null) {
                     _updates = new HashMap<>();
                 }
@@ -769,8 +783,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
     private void notifyOptimisticLockFailure(OptimisticException e) {
         Object o = e.getFailedObject();
         OpenJPAStateManager sm = _ctx.getStateManager(o);
-        if (sm == null)
+        if (sm == null) {
             return;
+        }
         Object oid = sm.getId();
         boolean remove;
 
@@ -778,14 +793,16 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         // all the cache->oid changes, and then use DataCache.removeAll()
         // and less write locks to do the mutation.
         DataCache cache = _mgr.selectCache(sm);
-        if (cache == null)
+        if (cache == null) {
             return;
+        }
 
         cache.writeLock();
         try {
             DataCachePCData data = cache.get(oid);
-            if (data == null)
+            if (data == null) {
                 return;
+            }
 
             switch (compareVersion(sm, sm.getVersion(), data.getVersion())) {
                 case StoreManager.VERSION_LATER:
@@ -816,18 +833,18 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
                     remove = true;
                     break;
             }
-            if (remove)
+            if (remove) {
                 // remove directly instead of via the RemoteCommitListener
                 // since we have a write lock here already, so this is more
                 // efficient than read-locking and then write-locking later.
                 cache.remove(sm.getId());
+            }
         } finally {
             cache.writeUnlock();
         }
 
         // fire off a remote commit stalenesss detection event.
-        _ctx.getConfiguration().getRemoteCommitEventManager()
-            .fireLocalStaleNotification(oid);
+        _ctx.getConfiguration().getRemoteCommitEventManager().fireLocalStaleNotification(oid);
     }
 
     /**
@@ -835,8 +852,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      */
     private DataCachePCData newPCData(OpenJPAStateManager sm, DataCache cache) {
         ClassMetaData meta = sm.getMetaData();
-        if (_gen != null)
+        if (_gen != null) {
             return (DataCachePCData) _gen.generatePCData(sm.getObjectId(), meta);
+        }
         return new DataCachePCDataImpl(sm.fetchObjectId(), meta, cache.getName());
     }
 
@@ -847,14 +865,18 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      */
     boolean bypass(FetchConfiguration fetch, int load) {
         // Order of checks are important
-        if (isLocking(fetch))
+        if (isLocking(fetch)) {
             return true;
-        if (_ctx.getConfiguration().getRefreshFromDataCache())
+        }
+        if (_ctx.getConfiguration().getRefreshFromDataCache()) {
             return false;
-        if (fetch.getCacheRetrieveMode() == DataCacheRetrieveMode.BYPASS)
+        }
+        if (fetch.getCacheRetrieveMode() == DataCacheRetrieveMode.BYPASS) {
             return true;
-        if (load == StoreManager.FORCE_LOAD_REFRESH)
+        }
+        if (load == StoreManager.FORCE_LOAD_REFRESH) {
             return true;
+        }
         return false;
     }
 
@@ -862,8 +884,9 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
      * Return whether the context is locking loaded data.
      */
     private boolean isLocking(FetchConfiguration fetch) {
-        if (fetch == null)
+        if (fetch == null) {
             fetch = _ctx.getFetchConfiguration();
+        }
         return fetch.getReadLockLevel() > LockLevels.LOCK_NONE;
     }
 
@@ -890,7 +913,6 @@ public class DataCacheStoreManager extends DelegatingStoreManager {
         public PCDataHolder(DataCachePCData pcdata, OpenJPAStateManager sm) {
             this.pcdata = pcdata;
             this.sm = sm;
-		}
-	}
+        }
+    }
 }
-

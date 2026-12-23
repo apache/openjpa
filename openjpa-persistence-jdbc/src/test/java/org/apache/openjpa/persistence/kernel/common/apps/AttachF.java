@@ -41,16 +41,17 @@ import org.apache.openjpa.persistence.PersistentCollection;
 @DiscriminatorValue("ATTACH_F")
 @IdClass(AttachF.ID.class)
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "e", recursionDepth = 0),
-@FetchAttribute(name = "strings"),
-@FetchAttribute(name = "embeddedC", recursionDepth = 0)
-    })
-    })
-@Table(name="K_ATTACHF")
+    @FetchGroup(
+            name = "all",
+            attributes = {
+                @FetchAttribute(name = "e", recursionDepth = 0),
+                @FetchAttribute(name = "strings"),
+                @FetchAttribute(name = "embeddedC", recursionDepth = 0)
+            })
+})
+@Table(name = "K_ATTACHF")
 public class AttachF implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -118,8 +119,7 @@ public class AttachF implements Serializable {
         public int id1;
         public String id2;
 
-        public ID() {
-        }
+        public ID() {}
 
         public ID(String str) {
             StringTokenizer tok = new StringTokenizer(str, ":");
@@ -140,9 +140,8 @@ public class AttachF implements Serializable {
         @Override
         public boolean equals(Object other) {
             return other instanceof ID
-                && ((ID) other).id1 == id1
-                && (id2 == null ? ((ID) other).id2 == null
-                : id2.equals(((ID) other).id2));
+                    && ((ID) other).id1 == id1
+                    && (id2 == null ? ((ID) other).id2 == null : id2.equals(((ID) other).id2));
         }
     }
 

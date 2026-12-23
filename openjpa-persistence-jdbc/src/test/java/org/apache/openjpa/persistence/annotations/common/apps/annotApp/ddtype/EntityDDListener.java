@@ -18,20 +18,16 @@
  */
 package org.apache.openjpa.persistence.annotations.common.apps.annotApp.ddtype;
 
-public class EntityDDListener
-{
-	public EntityDDListener()
-	{}
+public class EntityDDListener {
+    public EntityDDListener() {}
 
-	public void verifyPostRemove(Object lcd)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifypor");
-	}
+    public void verifyPostRemove(Object lcd) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifypor");
+    }
 
-	public void verifyPostUpdate(Object lcd)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifypou");
-	}
+    public void verifyPostUpdate(Object lcd) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifypou");
+    }
 }

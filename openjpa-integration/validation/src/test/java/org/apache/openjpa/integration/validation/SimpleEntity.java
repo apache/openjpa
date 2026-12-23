@@ -34,24 +34,26 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 
-@NamedQueries( {
-    @NamedQuery(name="FindOne",
-            query="select s from simple s where s.name = ?1"),
-    @NamedQuery(name="FindAll", query="select s from simple s")
+@NamedQueries({
+    @NamedQuery(name = "FindOne", query = "select s from simple s where s.name = ?1"),
+    @NamedQuery(name = "FindAll", query = "select s from simple s")
 })
-
-@NamedNativeQueries( {
-    @NamedNativeQuery(name = "findSimpleEntitites",
-        query = "SELECT ID, NAME, VALUE FROM SIMPLE_ENTITY",
-        resultSetMapping = "simpleEntitiesResult") })
-
-@SqlResultSetMapping(name = "simpleEntitiesResult",
-    entities = @EntityResult(
-    entityClass = org.apache.openjpa.integration.validation.SimpleEntity.class,
-    fields = {@FieldResult(name = "id", column = "ID"),
-        @FieldResult(name = "name", column = "NAME"),
-        @FieldResult(name = "value", column = "VALUE") }))
-
+@NamedNativeQueries({
+    @NamedNativeQuery(
+            name = "findSimpleEntitites",
+            query = "SELECT ID, NAME, VALUE FROM SIMPLE_ENTITY",
+            resultSetMapping = "simpleEntitiesResult")
+})
+@SqlResultSetMapping(
+        name = "simpleEntitiesResult",
+        entities =
+                @EntityResult(
+                        entityClass = org.apache.openjpa.integration.validation.SimpleEntity.class,
+                        fields = {
+                            @FieldResult(name = "id", column = "ID"),
+                            @FieldResult(name = "name", column = "NAME"),
+                            @FieldResult(name = "value", column = "VALUE")
+                        }))
 @Entity(name = "simple")
 @Table(name = "SIMPLE_ENTITY")
 public class SimpleEntity implements Serializable {
@@ -70,8 +72,7 @@ public class SimpleEntity implements Serializable {
     @Column(name = "VALUE")
     private String value;
 
-    public SimpleEntity() {
-    }
+    public SimpleEntity() {}
 
     public SimpleEntity(String name, String value) {
         this();
@@ -103,4 +104,3 @@ public class SimpleEntity implements Serializable {
         this.value = value;
     }
 }
-

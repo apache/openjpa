@@ -33,7 +33,7 @@ import java.lang.annotation.Target;
  * @since 0.4.0
  * @published
  */
-@Target({ TYPE, METHOD, FIELD })
+@Target({TYPE, METHOD, FIELD})
 @Retention(RUNTIME)
 public @interface Strategy {
 

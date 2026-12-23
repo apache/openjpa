@@ -1,4 +1,3 @@
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -18,7 +17,6 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
-
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,17 +44,17 @@ import org.apache.openjpa.persistence.jdbc.common.apps.RawSQL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestRawSQL extends BaseJDBCTest {
 
     /** Creates a new instance of TestRawSQL */
     private Object[] _oids = new Object[3];
-    private String[] _strings = new String[]{ "a", "b", "c" };
-    private int[] _ints = new int[]{ 1, 2, 3 };
+
+    private String[] _strings = new String[] {"a", "b", "c"};
+    private int[] _ints = new int[] {1, 2, 3};
 
     @BeforeEach
     void setUp() {
-       deleteAll(RawSQL.class);
+        deleteAll(RawSQL.class);
         EntityManager em = currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
 
@@ -73,22 +71,18 @@ class TestRawSQL extends BaseJDBCTest {
     }
 
     @Test
-    void loadWithResult()
-        throws Exception {
+    void loadWithResult() throws Exception {
 
         EntityManager em = currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
 
-        JDBCStore store = (JDBCStore)broker.getStoreManager();
+        JDBCStore store = (JDBCStore) broker.getStoreManager();
 
         Connection conn = store.getConnection();
         Statement stmnt = conn.createStatement();
-        ResultSet rs = stmnt.executeQuery("SELECT * FROM RAWSQL "
-        + "ORDER BY INTFIELD");
-        ResultSetResult res = new ResultSetResult(rs,
-        store.getConfiguration().getDBDictionaryInstance());
-        ResultObjectProvider rop = new GenericResultObjectProvider
-        (RawSQL.class, store, null, res);
+        ResultSet rs = stmnt.executeQuery("SELECT * FROM RAWSQL " + "ORDER BY INTFIELD");
+        ResultSetResult res = new ResultSetResult(rs, store.getConfiguration().getDBDictionaryInstance());
+        ResultObjectProvider rop = new GenericResultObjectProvider(RawSQL.class, store, null, res);
         ResultList rl = new EagerResultList(rop);
         check(rl, broker);
         rl.close();
@@ -97,8 +91,7 @@ class TestRawSQL extends BaseJDBCTest {
     }
 
     @Test
-    void loadWithPCROP()
-        throws Exception {
+    void loadWithPCROP() throws Exception {
 
         EntityManager em = currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
@@ -127,8 +120,7 @@ class TestRawSQL extends BaseJDBCTest {
             }
 
             @Override
-            public void close() {
-            }
+            public void close() {}
 
             @Override
             public void handleCheckedException(Exception e) {
@@ -146,13 +138,10 @@ class TestRawSQL extends BaseJDBCTest {
             }
 
             @Override
-            protected void load(OpenJPAStateManager sm,
-                FetchConfiguration fetch) {
+            protected void load(OpenJPAStateManager sm, FetchConfiguration fetch) {
                 ClassMetaData meta = sm.getMetaData();
-                sm.storeStringField(meta.getField("stringField").getIndex(),
-                    _strings[_row]);
-                sm.storeIntField(meta.getField("intField").getIndex(),
-                    _ints[_row]);
+                sm.storeStringField(meta.getField("stringField").getIndex(), _strings[_row]);
+                sm.storeIntField(meta.getField("intField").getIndex(), _ints[_row]);
 
                 // note that we're not loading version info here, so the system
                 // will go out and get it after this intial load; kinda neat
@@ -163,8 +152,6 @@ class TestRawSQL extends BaseJDBCTest {
         rl.close();
         broker.close();
     }
-
-
 
     private void check(ResultList rl, Broker broker) {
         RawSQL raw;
@@ -181,6 +168,4 @@ class TestRawSQL extends BaseJDBCTest {
         assertEquals(_oids.length, i);
         assertEquals(_oids.length, rl.size());
     }
-
-
 }

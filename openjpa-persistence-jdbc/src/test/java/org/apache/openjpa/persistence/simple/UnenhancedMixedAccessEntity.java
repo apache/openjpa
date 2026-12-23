@@ -74,8 +74,7 @@ public class UnenhancedMixedAccessEntity implements java.io.Serializable {
     @Transient
     private int intData2;
 
-    public UnenhancedMixedAccessEntity() {
-    }
+    public UnenhancedMixedAccessEntity() {}
 
     public UnenhancedMixedAccessEntity(int id) {
         this.id = id;

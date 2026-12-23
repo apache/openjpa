@@ -34,10 +34,8 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-class InMemoryValueOrder
-    implements Order, Comparator {
+class InMemoryValueOrder implements Order, Comparator {
 
-    
     private static final long serialVersionUID = 1L;
     private final boolean _asc;
     private final OpenJPAConfiguration _conf;
@@ -64,17 +62,19 @@ class InMemoryValueOrder
 
     @Override
     public int compare(Object o1, Object o2) {
-        if (o1 == o2)
+        if (o1 == o2) {
             return 0;
-        if (o1 == null)
+        }
+        if (o1 == null) {
             return (_asc) ? -1 : 1;
-        if (o2 == null)
+        }
+        if (o2 == null) {
             return (_asc) ? 1 : -1;
+        }
 
         // non-pc values must be comparable
         int cmp;
-        if (!(ImplHelper.isManageable(o1))
-            || !(ImplHelper.isManageable(o2))) {
+        if (!(ImplHelper.isManageable(o1)) || !(ImplHelper.isManageable(o2))) {
             cmp = ((Comparable) o1).compareTo(o2);
             return (_asc) ? cmp : -cmp;
         }
@@ -84,22 +84,27 @@ class InMemoryValueOrder
         PersistenceCapable pc2 = ImplHelper.toPersistenceCapable(o2, _conf);
         OpenJPAStateManager sm1 = (OpenJPAStateManager) pc1.pcGetStateManager();
         OpenJPAStateManager sm2 = (OpenJPAStateManager) pc2.pcGetStateManager();
-        if (sm1 == null || sm2 == null)
+        if (sm1 == null || sm2 == null) {
             return 0;
+        }
 
         Object[] pk1 = toPKValues(sm1);
         Object[] pk2 = toPKValues(sm2);
         int len = Math.min(pk1.length, pk2.length);
         for (int i = 0; i < len; i++) {
-            if (pk1[i] == pk2[i])
+            if (pk1[i] == pk2[i]) {
                 return 0;
-            if (pk1[i] == null)
+            }
+            if (pk1[i] == null) {
                 return (_asc) ? -1 : 1;
-            if (pk2[i] == null)
+            }
+            if (pk2[i] == null) {
                 return (_asc) ? 1 : -1;
+            }
             cmp = ((Comparable) pk1[i]).compareTo(pk2[i]);
-            if (cmp != 0)
+            if (cmp != 0) {
                 return (_asc) ? cmp : -cmp;
+            }
         }
 
         cmp = pk1.length - pk2.length;
@@ -111,13 +116,14 @@ class InMemoryValueOrder
      * primary key values.
      */
     private static Object[] toPKValues(OpenJPAStateManager sm) {
-        if (sm.getMetaData().getIdentityType() != ClassMetaData.ID_APPLICATION)
-            return new Object[]{ sm.getObjectId() };
+        if (sm.getMetaData().getIdentityType() != ClassMetaData.ID_APPLICATION) {
+            return new Object[] {sm.getObjectId()};
+        }
 
-        Object[] pks = ApplicationIds.toPKValues(sm.getObjectId(),
-            sm.getMetaData());
-        if (pks == null)
-            pks = new Object[]{ null };
+        Object[] pks = ApplicationIds.toPKValues(sm.getObjectId(), sm.getMetaData());
+        if (pks == null) {
+            pks = new Object[] {null};
+        }
         return pks;
     }
 }

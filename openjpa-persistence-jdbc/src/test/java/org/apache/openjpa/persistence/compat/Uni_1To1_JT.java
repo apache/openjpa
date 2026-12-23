@@ -36,12 +36,9 @@ public class Uni_1To1_JT {
 
     @OneToOne
     @JoinTable(
-        name="Uni11JT_C",
-        joinColumns=
-          @JoinColumn(name="U_ID", referencedColumnName="ID"),
-        inverseJoinColumns=
-          @JoinColumn(name="C_ID", referencedColumnName="ID")
-    )
+            name = "Uni11JT_C",
+            joinColumns = @JoinColumn(name = "U_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "ID"))
     private EntityC_U11JT entityC;
 
     public long getId() {
@@ -66,17 +63,27 @@ public class Uni_1To1_JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_1To1_JT)) return false;
-        Uni_1To1_JT u = (Uni_1To1_JT)o;
-        if (!u.name.equals(name)) return false;
-        if (u.id != id) return false;
-        if (u.entityC == null && entityC == null) return true;
-        if (u.entityC.getId() != entityC.getId()) return false;
+        if (!(o instanceof Uni_1To1_JT)) {
+            return false;
+        }
+        Uni_1To1_JT u = (Uni_1To1_JT) o;
+        if (!u.name.equals(name)) {
+            return false;
+        }
+        if (u.id != id) {
+            return false;
+        }
+        if (u.entityC == null && entityC == null) {
+            return true;
+        }
+        if (u.entityC.getId() != entityC.getId()) {
+            return false;
+        }
         return true;
     }
 }

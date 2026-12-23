@@ -54,8 +54,9 @@ class TestBadAutoDetachProperty extends AbstractPersistenceTestCase {
             Throwable cause = e.getCause();
             if (cause != null) {
                 // Geronimo Persistence.class single provider semantics
-                while (cause instanceof PersistenceException)
+                while (cause instanceof PersistenceException) {
                     cause = ((PersistenceException) cause).getCause();
+                }
                 if (!(cause instanceof ParseException)) {
                     fail("Should have caught PersistenceException whose cause was " + "a ParseException. "
                             + "Instead the cause was: " + cause);
@@ -63,13 +64,13 @@ class TestBadAutoDetachProperty extends AbstractPersistenceTestCase {
             } else {
                 // Geronimo Persistence.class multiple providers semantics
                 String msg = e.getMessage();
-                if (msg.indexOf("org.apache.openjpa.lib.util.ParseException") == -1)
+                if (msg.indexOf("org.apache.openjpa.lib.util.ParseException") == -1) {
                     fail("Should have caught PersistenceException whose cause was " + "a ParseException. "
                             + "Instead the cause was: " + cause);
+                }
             }
         } catch (RuntimeException e) {
-            fail("Should have caught a PersistenceException, instead caught: "
-                    + e);
+            fail("Should have caught a PersistenceException, instead caught: " + e);
         } finally {
             clear(emf);
             closeEMF(emf);
@@ -89,8 +90,9 @@ class TestBadAutoDetachProperty extends AbstractPersistenceTestCase {
             Throwable cause = e.getCause();
             if (cause != null) {
                 // Geronimo Persistence.class single provider semantics
-                while (cause instanceof PersistenceException)
+                while (cause instanceof PersistenceException) {
                     cause = ((PersistenceException) cause).getCause();
+                }
                 if (!(cause instanceof ParseException)) {
                     fail("Should have caught PersistenceException whose cause was " + "a ParseException. "
                             + "Instead the cause was: " + cause);
@@ -98,13 +100,13 @@ class TestBadAutoDetachProperty extends AbstractPersistenceTestCase {
             } else {
                 // Geronimo Persistence.class multiple providers semantics
                 String msg = e.getMessage();
-                if (msg.indexOf("org.apache.openjpa.lib.util.ParseException") == -1)
+                if (msg.indexOf("org.apache.openjpa.lib.util.ParseException") == -1) {
                     fail("Should have caught PersistenceException whose cause was " + "a ParseException. "
                             + "Instead the cause was: " + cause);
+                }
             }
         } catch (RuntimeException e) {
-            fail("Should have caught a PersistenceException, instead caught: "
-                    + e);
+            fail("Should have caught a PersistenceException, instead caught: " + e);
         } finally {
             clear(emf);
             closeEMF(emf);

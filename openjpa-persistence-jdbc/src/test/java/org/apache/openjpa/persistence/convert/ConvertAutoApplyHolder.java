@@ -120,8 +120,7 @@ public class ConvertAutoApplyHolder {
     @MapKey(name = "name")
     private Map<String, ConvertAutoApplyChild> namedChildren = new HashMap<>();
 
-    public ConvertAutoApplyHolder() {
-    }
+    public ConvertAutoApplyHolder() {}
 
     public ConvertAutoApplyHolder(long id) {
         this.id = id;

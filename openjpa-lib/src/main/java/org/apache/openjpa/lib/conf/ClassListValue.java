@@ -57,13 +57,15 @@ public class ClassListValue extends Value {
             return;
         }
         final ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        set(Stream.of(vals).map(v -> {
-            try {
-                return loader.loadClass(v.trim());
-            } catch (final ClassNotFoundException e) {
-                throw new IllegalStateException(e);
-            }
-        }).toArray(Class<?>[]::new));
+        set(Stream.of(vals)
+                .map(v -> {
+                    try {
+                        return loader.loadClass(v.trim());
+                    } catch (final ClassNotFoundException e) {
+                        throw new IllegalStateException(e);
+                    }
+                })
+                .toArray(Class<?>[]::new));
     }
 
     @Override

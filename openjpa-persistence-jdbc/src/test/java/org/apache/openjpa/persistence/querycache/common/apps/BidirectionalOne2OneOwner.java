@@ -43,48 +43,47 @@ import jakarta.persistence.Version;
  */
 @Entity
 public class BidirectionalOne2OneOwner {
-	@Id
-	private long id;
+    @Id
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToOne
-	private BidirectionalOne2OneOwned owned;
+    @OneToOne
+    private BidirectionalOne2OneOwned owned;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public BidirectionalOne2OneOwned getOwned() {
-		return owned;
-	}
+    public BidirectionalOne2OneOwned getOwned() {
+        return owned;
+    }
 
-	public void setOwned(BidirectionalOne2OneOwned owned) {
-		this.owned = owned;
-	}
+    public void setOwned(BidirectionalOne2OneOwned owned) {
+        this.owned = owned;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return this.getClass().getSimpleName() + ":" + id + ":" + name;
-	}
-
+        return this.getClass().getSimpleName() + ":" + id + ":" + name;
+    }
 }

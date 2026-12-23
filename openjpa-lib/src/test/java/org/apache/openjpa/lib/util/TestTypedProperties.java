@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.lib.util;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -103,5 +104,4 @@ class TestTypedProperties {
         assertEquals(2.2D, _defs.getDoubleProperty("double", 3.3D), 0.01D);
         assertEquals("2.2", _defs.getProperty("double", "3.3"));
     }
-
 }

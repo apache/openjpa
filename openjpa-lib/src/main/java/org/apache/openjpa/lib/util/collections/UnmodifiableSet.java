@@ -33,9 +33,7 @@ import java.util.function.Predicate;
  * @param <E> the type of the elements in this set
  * @since 3.0
  */
-public final class UnmodifiableSet<E>
-        extends AbstractSerializableSetDecorator<E>
-        implements Unmodifiable {
+public final class UnmodifiableSet<E> extends AbstractSerializableSetDecorator<E> implements Unmodifiable {
 
     /** Serialization version */
     private static final long serialVersionUID = 6499119872185240161L;
@@ -58,7 +56,7 @@ public final class UnmodifiableSet<E>
         return new UnmodifiableSet<>(set);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that wraps (not copies).
      *
@@ -70,7 +68,7 @@ public final class UnmodifiableSet<E>
         super((Set<E>) set);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public Iterator<E> iterator() {
         return UnmodifiableIterator.unmodifiableIterator(decorated().iterator());
@@ -113,5 +111,4 @@ public final class UnmodifiableSet<E>
     public boolean retainAll(final Collection<?> coll) {
         throw new UnsupportedOperationException();
     }
-
 }

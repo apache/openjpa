@@ -81,8 +81,7 @@ class ECleanState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return EDIRTY;
     }
 
@@ -101,4 +100,3 @@ class ECleanState extends PCState {
         return "Embedded-Clean";
     }
 }
-

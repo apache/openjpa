@@ -44,39 +44,53 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "FKA_OWNER")
-@AssociationOverride(name = "ref", joinColumns = @JoinColumn(name = "FKA_REF_ID"),
-    foreignKey = @ForeignKey(name = "FKA_ASSOC_FK"))
+@AssociationOverride(
+        name = "ref",
+        joinColumns = @JoinColumn(name = "FKA_REF_ID"),
+        foreignKey = @ForeignKey(name = "FKA_ASSOC_FK"))
 public class FkAnnoOwner extends FkAnnoBase {
 
     @Id
     private long id;
 
     @ElementCollection
-    @CollectionTable(name = "FKA_TAGS", joinColumns = @JoinColumn(name = "FKA_TAGS_OWNER"),
-        foreignKey = @ForeignKey(name = "FKA_COLL_FK"))
+    @CollectionTable(
+            name = "FKA_TAGS",
+            joinColumns = @JoinColumn(name = "FKA_TAGS_OWNER"),
+            foreignKey = @ForeignKey(name = "FKA_COLL_FK"))
     @Column(name = "FKA_TAG")
     private List<String> tags = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "FKA_RANKS", joinColumns = @JoinColumn(name = "FKA_RANKS_OWNER"),
-        foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    @CollectionTable(
+            name = "FKA_RANKS",
+            joinColumns = @JoinColumn(name = "FKA_RANKS_OWNER"),
+            foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     @MapKeyJoinColumn(name = "FKA_RANK_KEY", foreignKey = @ForeignKey(name = "FKA_MAPKEY_FK"))
     @Column(name = "FKA_RANK")
     private Map<FkAnnoTarget, String> ranks = new HashMap<>();
 
     @ManyToOne
-    @JoinColumns(value = @JoinColumn(name = "FKA_OTHER_ID", referencedColumnName = "ID"),
-        foreignKey = @ForeignKey(name = "FKA_JOINCOLS_FK"))
+    @JoinColumns(
+            value = @JoinColumn(name = "FKA_OTHER_ID", referencedColumnName = "ID"),
+            foreignKey = @ForeignKey(name = "FKA_JOINCOLS_FK"))
     private FkAnnoTarget other;
 
     @ManyToOne
-    @JoinColumn(name = "FKA_DEF_ID", foreignKey = @ForeignKey(name = "FKA_DEF_FK",
-        foreignKeyDefinition = "FOREIGN KEY (FKA_DEF_ID) REFERENCES FKA_TARGET (ID) ON DELETE CASCADE"))
+    @JoinColumn(
+            name = "FKA_DEF_ID",
+            foreignKey =
+                    @ForeignKey(
+                            name = "FKA_DEF_FK",
+                            foreignKeyDefinition =
+                                    "FOREIGN KEY (FKA_DEF_ID) REFERENCES FKA_TARGET (ID) ON DELETE CASCADE"))
     private FkAnnoTarget defined;
 
     @Embedded
-    @AssociationOverride(name = "target", joinColumns = @JoinColumn(name = "FKA_EMB_ID"),
-        foreignKey = @ForeignKey(name = "FKA_EMB_FK"))
+    @AssociationOverride(
+            name = "target",
+            joinColumns = @JoinColumn(name = "FKA_EMB_ID"),
+            foreignKey = @ForeignKey(name = "FKA_EMB_FK"))
     private FkAnnoEmbed embed = new FkAnnoEmbed();
 
     public long getId() {

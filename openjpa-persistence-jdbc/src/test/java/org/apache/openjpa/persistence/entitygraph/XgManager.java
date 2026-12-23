@@ -30,8 +30,7 @@ public class XgManager extends XgEmployee {
     @Basic(fetch = FetchType.LAZY)
     private String bonus;
 
-    public XgManager() {
-    }
+    public XgManager() {}
 
     public XgManager(long id, String name, XgDepartment dept, String bonus) {
         super(id, name, dept);

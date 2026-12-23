@@ -19,22 +19,22 @@
 package org.apache.openjpa.persistence.embed.attrOverrides;
 
 public class ZipcodeXml {
-	protected String zip;
-	protected String plusFour;
+    protected String zip;
+    protected String plusFour;
 
-	public String getZip() {
-		return zip;
-	}
+    public String getZip() {
+        return zip;
+    }
 
-	public void setZip(String zip) {
-		this.zip = zip;
-	}
+    public void setZip(String zip) {
+        this.zip = zip;
+    }
 
-	public String getPlusFour() {
-		return plusFour;
-	}
+    public String getPlusFour() {
+        return plusFour;
+    }
 
-	public void setPlusFour(String plusFour) {
-		this.plusFour = plusFour;
-	}
+    public void setPlusFour(String plusFour) {
+        this.plusFour = plusFour;
+    }
 }

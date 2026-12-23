@@ -37,15 +37,11 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @author Abe White
  */
-public abstract class AbstractDiscriminatorStrategy
-    extends AbstractStrategy
-    implements DiscriminatorStrategy {
+public abstract class AbstractDiscriminatorStrategy extends AbstractStrategy implements DiscriminatorStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractDiscriminatorStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractDiscriminatorStrategy.class);
 
     /**
      * The owning discriminator.
@@ -74,12 +70,12 @@ public abstract class AbstractDiscriminatorStrategy
      * its list of subclasses on its own.
      */
     @Override
-    public void loadSubclasses(JDBCStore store)
-        throws SQLException, ClassNotFoundException {
+    public void loadSubclasses(JDBCStore store) throws SQLException, ClassNotFoundException {
         if (!isFinal) {
             Log log = disc.getMappingRepository().getLog();
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(_loc.get("cant-init-subs", disc.getClassMapping()));
+            }
         }
 
         // don't need to call this method again
@@ -88,7 +84,7 @@ public abstract class AbstractDiscriminatorStrategy
 
     @Override
     public Class getClass(JDBCStore store, ClassMapping base, Result result)
-        throws SQLException, ClassNotFoundException {
+            throws SQLException, ClassNotFoundException {
         return base.getDescribedType();
     }
 
@@ -98,8 +94,7 @@ public abstract class AbstractDiscriminatorStrategy
     }
 
     @Override
-    public SQLBuffer getClassConditions(Select sel, Joins joins,
-        ClassMapping base, boolean subs) {
+    public SQLBuffer getClassConditions(Select sel, Joins joins, ClassMapping base, boolean subs) {
         return null;
     }
 }

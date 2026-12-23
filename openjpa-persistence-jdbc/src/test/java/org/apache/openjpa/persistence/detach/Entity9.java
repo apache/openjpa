@@ -25,10 +25,10 @@ import jakarta.persistence.Id;
 public class Entity9 {
     @Id
     private long id;
+
     private String name;
 
-    public Entity9() {
-    }
+    public Entity9() {}
 
     public Entity9(long id, String name) {
         this.id = id;

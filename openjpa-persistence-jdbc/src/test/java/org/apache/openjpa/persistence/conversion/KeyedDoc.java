@@ -28,8 +28,7 @@ public class KeyedDoc {
     private String key;
     private String body;
 
-    public KeyedDoc() {
-    }
+    public KeyedDoc() {}
 
     public KeyedDoc(String key, String body) {
         this.key = key;

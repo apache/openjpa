@@ -47,8 +47,9 @@ public class WindowResultList extends AbstractNonSequentialResultList {
     public WindowResultList(ResultObjectProvider rop, int windowSize) {
         _rop = rop;
 
-        if (windowSize <= 0)
+        if (windowSize <= 0) {
             windowSize = 10;
+        }
         _window = new Object[windowSize];
 
         try {
@@ -84,8 +85,9 @@ public class WindowResultList extends AbstractNonSequentialResultList {
     @Override
     public int size() {
         assertOpen();
-        if (_size != -1)
+        if (_size != -1) {
             return _size;
+        }
         try {
             _size = _rop.size();
             return _size;
@@ -102,14 +104,16 @@ public class WindowResultList extends AbstractNonSequentialResultList {
     @Override
     public Object getInternal(int index) {
         // out of range?
-        if (index < 0 || (_size != -1 && index >= _size))
+        if (index < 0 || (_size != -1 && index >= _size)) {
             return PAST_END;
+        }
 
         try {
             // if this is before window range, move window back
             if (index < _pos) {
-                if (!_random || index == 0)
+                if (!_random || index == 0) {
                     _rop.reset();
+                }
                 _pos = -1;
             }
 
@@ -117,22 +121,25 @@ public class WindowResultList extends AbstractNonSequentialResultList {
             if (_pos == -1 || index >= _pos + _window.length) {
                 // position result provider just before requested index
                 if (_random && index != 0) {
-                    if (!_rop.absolute(index - 1))
+                    if (!_rop.absolute(index - 1)) {
                         return PAST_END;
+                    }
                 } else {
                     int begin = (_pos == -1) ? 0 : _pos + _window.length;
-                    for (int i = begin; i < index; i++)
-                        if (!_rop.next())
+                    for (int i = begin; i < index; i++) {
+                        if (!_rop.next()) {
                             return PAST_END;
+                        }
+                    }
                 }
 
                 // create window starting at requested index
                 int end = -1;
                 for (int i = 0; i < _window.length; i++) {
-                    if (end == -1 && !_rop.next())
+                    if (end == -1 && !_rop.next()) {
                         end = i;
-                    _window[i] = (end == -1) ? _rop.getResultObject()
-                        : PAST_END;
+                    }
+                    _window[i] = (end == -1) ? _rop.getResultObject() : PAST_END;
                 }
                 _pos = index;
 
@@ -166,8 +173,9 @@ public class WindowResultList extends AbstractNonSequentialResultList {
     }
 
     public Object writeReplace() throws ObjectStreamException {
-        if (_state != OPEN)
+        if (_state != OPEN) {
             return this;
+        }
 
         // load results into list
         List list = new ArrayList();

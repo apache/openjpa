@@ -37,8 +37,7 @@ public class LoadScriptEntity {
     @Column(name = "ITEM_NAME")
     private String name;
 
-    public LoadScriptEntity() {
-    }
+    public LoadScriptEntity() {}
 
     public LoadScriptEntity(long id, String name) {
         this.id = id;

@@ -33,8 +33,7 @@ public class OuterJoinValuePC {
 
     private int id;
 
-    public OuterJoinValuePC() {
-    }
+    public OuterJoinValuePC() {}
 
     public OuterJoinValuePC(int id) {
         this.id = id;

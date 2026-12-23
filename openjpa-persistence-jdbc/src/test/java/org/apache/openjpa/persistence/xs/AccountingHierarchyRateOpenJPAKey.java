@@ -26,102 +26,105 @@ import java.io.Serializable;
  * org.apache.openjpa.enhance.ApplicationIdTool
  */
 public class AccountingHierarchyRateOpenJPAKey implements Serializable {
-	
-	private static final long serialVersionUID = -2345673847908844341L;
 
-	static {
-		// register persistent class in JVM
-		try { Class.forName("org.apache.openjpa.persistence.xs.AccountingHierarchyRate"); }
-		catch(Exception e) {}
-	}
+    private static final long serialVersionUID = -2345673847908844341L;
 
-	public String accountingHierarchy;
-	public String id;
+    static {
+        // register persistent class in JVM
+        try {
+            Class.forName("org.apache.openjpa.persistence.xs.AccountingHierarchyRate");
+        } catch (Exception e) {
+        }
+    }
 
-	public AccountingHierarchyRateOpenJPAKey() {
-	}
+    public String accountingHierarchy;
+    public String id;
 
-	public AccountingHierarchyRateOpenJPAKey(String str) {
-		fromString(str);
-	}
+    public AccountingHierarchyRateOpenJPAKey() {}
 
-	public String getAccountingHierarchy() {
-		return accountingHierarchy;
-	}
+    public AccountingHierarchyRateOpenJPAKey(String str) {
+        fromString(str);
+    }
 
-	public void setAccountingHierarchy(String accountingHierarchy) {
-		this.accountingHierarchy = accountingHierarchy;
-	}
+    public String getAccountingHierarchy() {
+        return accountingHierarchy;
+    }
 
-	public String getId() {
-		return id;
-	}
+    public void setAccountingHierarchy(String accountingHierarchy) {
+        this.accountingHierarchy = accountingHierarchy;
+    }
 
-	public void setId(String id) {
-		this.id = id;
-	}
+    public String getId() {
+        return id;
+    }
 
-	@Override
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    @Override
     public String toString() {
-		return accountingHierarchy
-			+ "::" + id;
-	}
+        return accountingHierarchy + "::" + id;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		int rs = 17;
-		rs = rs * 37 + ((accountingHierarchy == null) ? 0 : accountingHierarchy.hashCode());
-		rs = rs * 37 + ((id == null) ? 0 : id.hashCode());
-		return rs;
-	}
+        int rs = 17;
+        rs = rs * 37 + ((accountingHierarchy == null) ? 0 : accountingHierarchy.hashCode());
+        rs = rs * 37 + ((id == null) ? 0 : id.hashCode());
+        return rs;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		if(this == obj)
-			return true;
-		if(obj == null || obj.getClass() != getClass())
-			return false;
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || obj.getClass() != getClass()) {
+            return false;
+        }
 
-		AccountingHierarchyRateOpenJPAKey other = (AccountingHierarchyRateOpenJPAKey) obj;
-		return ((accountingHierarchy == null && other.accountingHierarchy == null)
-			|| (accountingHierarchy != null && accountingHierarchy.equals(other.accountingHierarchy)))
-			&& ((id == null && other.id == null)
-			|| (id != null && id.equals(other.id)));
-	}
+        AccountingHierarchyRateOpenJPAKey other = (AccountingHierarchyRateOpenJPAKey) obj;
+        return ((accountingHierarchy == null && other.accountingHierarchy == null)
+                        || (accountingHierarchy != null && accountingHierarchy.equals(other.accountingHierarchy)))
+                && ((id == null && other.id == null) || (id != null && id.equals(other.id)));
+    }
 
-	private void fromString(String str) {
-		Tokenizer toke = new Tokenizer(str);
-		str = toke.nextToken();
-		if("null".equals(str))
-			accountingHierarchy = null;
-		else
-			accountingHierarchy = str;
-		str = toke.nextToken();
-		if("null".equals(str))
-			id = null;
-		else
-			id = str;
-	}
+    private void fromString(String str) {
+        Tokenizer toke = new Tokenizer(str);
+        str = toke.nextToken();
+        if ("null".equals(str)) {
+            accountingHierarchy = null;
+        } else {
+            accountingHierarchy = str;
+        }
+        str = toke.nextToken();
+        if ("null".equals(str)) {
+            id = null;
+        } else {
+            id = str;
+        }
+    }
 
-	protected static class Tokenizer {
-		private final String str;
-		private int last;
+    protected static class Tokenizer {
+        private final String str;
+        private int last;
 
-		public Tokenizer (String str) {
-			this.str = str;
-		}
+        public Tokenizer(String str) {
+            this.str = str;
+        }
 
-		public String nextToken () {
-			int next = str.indexOf("::", last);
-			String part;
-			if(next == -1) {
-				part = str.substring(last);
-				last = str.length();
-			} else {
-				part = str.substring(last, next);
-				last = next + 2;
-			}
-			return part;
-		}
-	}
+        public String nextToken() {
+            int next = str.indexOf("::", last);
+            String part;
+            if (next == -1) {
+                part = str.substring(last);
+                last = str.length();
+            } else {
+                part = str.substring(last, next);
+                last = next + 2;
+            }
+            return part;
+        }
+    }
 }

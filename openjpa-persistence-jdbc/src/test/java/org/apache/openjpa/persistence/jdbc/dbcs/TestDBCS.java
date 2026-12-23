@@ -23,10 +23,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* This test will verify that when a double byte charater set (DBCS) character
-* is used in an entity, that quotes are not added to the identifier.  See
-* JIRA OPENJPA-2535.
-*/
+ * This test will verify that when a double byte charater set (DBCS) character
+ * is used in an entity, that quotes are not added to the identifier.  See
+ * JIRA OPENJPA-2535.
+ */
 class TestDBCS extends SQLListenerTestCase {
 
     @BeforeEach
@@ -34,21 +34,19 @@ class TestDBCS extends SQLListenerTestCase {
         setUp(MyDBCSEntity.class);
     }
 
-
     @Test
     void test() {
         // Test test is disabled as most won't have their environment configured to support UTF-8 chars
-//        EntityManager em = emf.createEntityManager();
-//        String qStr = "SELECT m FROM MyDBCSEntity m WHERE m.閉塞フラグ = '0' ORDER BY m.業務id";
-//
-//        Query query = em.createQuery(qStr);
-//        resetSQL();
-//        query.getResultList();
-//
-//        //Prior to OPENJPA-2535 the identifies with DBCS characters would be quoted.
-//        //Verify the identifies don't contain quotes.
-//        assertContainsSQL(".業務id");
-//        assertContainsSQL(".閉塞フラグ");
+        //        EntityManager em = emf.createEntityManager();
+        //        String qStr = "SELECT m FROM MyDBCSEntity m WHERE m.閉塞フラグ = '0' ORDER BY m.業務id";
+        //
+        //        Query query = em.createQuery(qStr);
+        //        resetSQL();
+        //        query.getResultList();
+        //
+        //        //Prior to OPENJPA-2535 the identifies with DBCS characters would be quoted.
+        //        //Verify the identifies don't contain quotes.
+        //        assertContainsSQL(".業務id");
+        //        assertContainsSQL(".閉塞フラグ");
     }
 }
-

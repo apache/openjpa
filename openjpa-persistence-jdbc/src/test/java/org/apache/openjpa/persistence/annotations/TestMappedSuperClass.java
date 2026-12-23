@@ -67,9 +67,9 @@ public class TestMappedSuperClass extends AnnotationTestCase {
     }
 
     private void createSite() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         boolean persistSuccess = true;
-        try{
+        try {
             startTx(em);
 
             Site s = new Site();
@@ -83,18 +83,18 @@ public class TestMappedSuperClass extends AnnotationTestCase {
             em.persist(s);
 
             endTx(em);
-        }catch(Exception e) {
+        } catch (Exception e) {
             persistSuccess = false;
-        }finally{
+        } finally {
             assertTrue(persistSuccess);
         }
         endEm(em);
     }
 
     private void createStore() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         boolean persistSuccess = true;
-        try{
+        try {
             startTx(em);
 
             Site site = em.find(Site.class, pkey);
@@ -115,18 +115,18 @@ public class TestMappedSuperClass extends AnnotationTestCase {
 
             em.persist(store);
             endTx(em);
-        }catch(Exception e) {
+        } catch (Exception e) {
             persistSuccess = false;
-        }finally {
+        } finally {
             assertTrue(persistSuccess);
         }
         endEm(em);
     }
 
     private void createSite1() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         boolean persistSuccess = true;
-        try{
+        try {
             startTx(em);
 
             Site1 s = new Site1();
@@ -141,18 +141,18 @@ public class TestMappedSuperClass extends AnnotationTestCase {
             em.persist(s);
 
             endTx(em);
-        }catch(Exception e) {
+        } catch (Exception e) {
             persistSuccess = false;
-        }finally {
+        } finally {
             assertTrue(persistSuccess);
         }
         endEm(em);
     }
 
     private void createStore1() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         boolean persistSuccess = true;
-        try{
+        try {
             startTx(em);
 
             Site1 site = em.find(Site1.class, pid);
@@ -173,11 +173,11 @@ public class TestMappedSuperClass extends AnnotationTestCase {
 
             em.persist(store);
             endTx(em);
-    }catch(Exception e) {
-        persistSuccess = false;
-    }finally {
-        assertTrue(persistSuccess);
-    }
+        } catch (Exception e) {
+            persistSuccess = false;
+        } finally {
+            assertTrue(persistSuccess);
+        }
         endEm(em);
     }
 }

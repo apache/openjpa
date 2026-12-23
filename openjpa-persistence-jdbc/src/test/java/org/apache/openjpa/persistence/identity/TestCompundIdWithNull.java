@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.sql.Connection;
 import java.util.List;
-import java.util.stream.Stream;
 
 import jakarta.persistence.EntityManager;
 
@@ -51,7 +50,6 @@ import org.junit.jupiter.api.Test;
  * @author Pinaki Poddar
  * @author Michael Vorburger
  */
-
 @DatabasePlatform("org.apache.derby.jdbc.EmbeddedDriver")
 class TestCompundIdWithNull extends SingleEMFTestCase {
     private static boolean tablesCreated = false;
@@ -73,27 +71,26 @@ class TestCompundIdWithNull extends SingleEMFTestCase {
     }
 
     @Test
-    void simpleCompoundIdTestEntity() throws Exception  {
-            EntityManager em = emf.createEntityManager();
-            String jpql = "SELECT o FROM SimpleCompoundIdTestEntity o ORDER BY o.secondId";
-            List<SimpleCompoundIdTestEntity> list = em.createQuery(jpql,SimpleCompoundIdTestEntity.class)
-                .getResultList();
-            assertEquals(2, list.size());
-            assertEquals(Long.valueOf(123), list.get(0).getSecondId());
+    void simpleCompoundIdTestEntity() throws Exception {
+        EntityManager em = emf.createEntityManager();
+        String jpql = "SELECT o FROM SimpleCompoundIdTestEntity o ORDER BY o.secondId";
+        List<SimpleCompoundIdTestEntity> list =
+                em.createQuery(jpql, SimpleCompoundIdTestEntity.class).getResultList();
+        assertEquals(2, list.size());
+        assertEquals(Long.valueOf(123), list.get(0).getSecondId());
 
-            SimpleCompoundIdTestEntity secondResult = list.get(1);
-            assertNotNull(secondResult, "BUG (JIRA-1397)! Result list contains null in second element");
-            assertNull(secondResult.getSecondId());
-            em.close();
+        SimpleCompoundIdTestEntity secondResult = list.get(1);
+        assertNotNull(secondResult, "BUG (JIRA-1397)! Result list contains null in second element");
+        assertNull(secondResult.getSecondId());
+        em.close();
     }
 
-
     @Test
-    void complexCompoundIdTestEntity() throws Exception  {
+    void complexCompoundIdTestEntity() throws Exception {
         EntityManager em = emf.createEntityManager();
         String jpql = "SELECT o FROM ComplexCompoundIdTestEntity o ORDER BY o.type";
-        List<ComplexCompoundIdTestEntity> list = em.createQuery(jpql,ComplexCompoundIdTestEntity.class)
-            .getResultList();
+        List<ComplexCompoundIdTestEntity> list =
+                em.createQuery(jpql, ComplexCompoundIdTestEntity.class).getResultList();
         assertEquals(2, list.size());
         ComplexCompoundIdTestEntity secondResult = list.get(1);
         assertNotNull(secondResult, "Result list contains null in second element");
@@ -125,8 +122,9 @@ class TestCompundIdWithNull extends SingleEMFTestCase {
         conn.createStatement().execute("INSERT INTO test_simple(firstId, secondId) VALUES (1, 123)");
         conn.createStatement().execute("INSERT INTO test_simple(firstId, secondId) VALUES (1, NULL)");
 
-        conn.createStatement().execute("CREATE TABLE test_type(id NUMERIC CONSTRAINT test_type_pk PRIMARY KEY, " +
-                "code VARCHAR(16))");
+        conn.createStatement()
+                .execute("CREATE TABLE test_type(id NUMERIC CONSTRAINT test_type_pk PRIMARY KEY, "
+                        + "code VARCHAR(16))");
         conn.createStatement().execute("INSERT INTO test_type(id, code) VALUES (987, 'ABC')");
 
         conn.createStatement().execute("CREATE TABLE test_complex(id NUMERIC, type_id NUMERIC)");
@@ -139,5 +137,4 @@ class TestCompundIdWithNull extends SingleEMFTestCase {
         em.getTransaction().commit();
         em.close();
     }
-
 }

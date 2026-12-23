@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * @author Abe White
  * @author Paulo Cristovão Filho
  */
-class Replace
-    extends Val {
+class Replace extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _orig;
     private final Val _patt;
@@ -50,16 +48,14 @@ class Replace
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         String str = _orig.eval(candidate, orig, ctx, params).toString();
         String patt = _patt.eval(candidate, orig, ctx, params).toString();
         String repl = _repl.eval(candidate, orig, ctx, params).toString();
-    	return str == null ? null : str.replace(patt, repl);
+        return str == null ? null : str.replace(patt, repl);
     }
 
     @Override

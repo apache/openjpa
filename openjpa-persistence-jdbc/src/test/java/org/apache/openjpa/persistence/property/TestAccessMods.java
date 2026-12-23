@@ -28,14 +28,12 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestAccessMods
-    extends SingleEMFTestCase {
+class TestAccessMods extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-            setUp("openjpa.Compatibility", "PrivatePersistentProperties=false",
-                DROP_TABLES, AccessModsEntity.class);
-        }
+        setUp("openjpa.Compatibility", "PrivatePersistentProperties=false", DROP_TABLES, AccessModsEntity.class);
+    }
 
     /**
      * Verifies that when the PrivatePersistentProperties compat option
@@ -44,26 +42,26 @@ class TestAccessMods
      */
     @Test
     void accessMods() {
-            EntityManager em = emf.createEntityManager();
+        EntityManager em = emf.createEntityManager();
 
-            AccessModsEntity ame = new AccessModsEntity();
+        AccessModsEntity ame = new AccessModsEntity();
 
-            // Set all properties
-            ame.setPubString("Public");
-            ame.setProtString("Protected");
-            ame.setPubPrivString("Private");
-            // Persist the entity.  Public and protected properties should
-            // get persisted.  Private should not.
-            em.getTransaction().begin();
-            em.persist(ame);
-            em.getTransaction().commit();
-            em.clear();
+        // Set all properties
+        ame.setPubString("Public");
+        ame.setProtString("Protected");
+        ame.setPubPrivString("Private");
+        // Persist the entity.  Public and protected properties should
+        // get persisted.  Private should not.
+        em.getTransaction().begin();
+        em.persist(ame);
+        em.getTransaction().commit();
+        em.clear();
 
-            ame = em.find(AccessModsEntity.class, ame.getId());
-            assertNotNull(ame);
-            assertEquals("Public", ame.getPubString());
-            assertEquals("Protected", ame.getProtString());
-            assertNull(ame.getPubPrivString());
-            em.close();
-        }
+        ame = em.find(AccessModsEntity.class, ame.getId());
+        assertNotNull(ame);
+        assertEquals("Public", ame.getPubString());
+        assertEquals("Protected", ame.getProtString());
+        assertNull(ame.getPubPrivString());
+        em.close();
+    }
 }

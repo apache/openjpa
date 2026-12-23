@@ -45,14 +45,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class MaxEmbeddedCharArrayFieldStrategy
-    extends MaxEmbeddedLobFieldStrategy {
+public class MaxEmbeddedCharArrayFieldStrategy extends MaxEmbeddedLobFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MaxEmbeddedCharArrayFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(MaxEmbeddedCharArrayFieldStrategy.class);
 
     private int _maxSize = 0;
 
@@ -62,46 +59,40 @@ public class MaxEmbeddedCharArrayFieldStrategy
     }
 
     @Override
-    protected void update(OpenJPAStateManager sm, Row row)
-        throws SQLException {
-        char[] c = PrimitiveWrapperArrays.
-            toCharArray(sm.fetchObject(field.getIndex()));
-        if (c == null || c.length > _maxSize)
+    protected void update(OpenJPAStateManager sm, Row row) throws SQLException {
+        char[] c = PrimitiveWrapperArrays.toCharArray(sm.fetchObject(field.getIndex()));
+        if (c == null || c.length > _maxSize) {
             row.setNull(field.getColumns()[0], true);
-        else
-            row.setCharacterStream(field.getColumns()[0],
-                new CharArrayReader(c), c.length);
+        } else {
+            row.setCharacterStream(field.getColumns()[0], new CharArrayReader(c), c.length);
+        }
     }
 
     @Override
     protected Boolean isCustom(OpenJPAStateManager sm, JDBCStore store) {
         Object val = sm.fetchObject(field.getIndex());
-        return (val != null && Array.getLength(val) > _maxSize) ? null
-            : Boolean.FALSE;
+        return (val != null && Array.getLength(val) > _maxSize) ? null : Boolean.FALSE;
     }
 
     @Override
-    protected void putData(OpenJPAStateManager sm, ResultSet rs,
-        DBDictionary dict)
-        throws SQLException {
+    protected void putData(OpenJPAStateManager sm, ResultSet rs, DBDictionary dict) throws SQLException {
         Clob clob = rs.getClob(1);
-        dict.putChars(clob, PrimitiveWrapperArrays.
-            toCharArray(sm.fetchObject(field.getIndex())));
+        dict.putChars(clob, PrimitiveWrapperArrays.toCharArray(sm.fetchObject(field.getIndex())));
     }
 
     @Override
-    protected Object load(Column col, Result res, Joins joins)
-        throws SQLException {
+    protected Object load(Column col, Result res, Joins joins) throws SQLException {
         Reader reader = res.getCharacterStream(col, joins);
-        if (reader == null)
+        if (reader == null) {
             return null;
+        }
 
         try {
             CharArrayWriter writer = new CharArrayWriter();
-            for (int c; (c = reader.read()) != -1;)
+            for (int c; (c = reader.read()) != -1; ) {
                 writer.write(c);
-            return PrimitiveWrapperArrays.toObjectValue(field,
-                writer.toCharArray());
+            }
+            return PrimitiveWrapperArrays.toObjectValue(field, writer.toCharArray());
         } catch (IOException ioe) {
             throw new SQLException(ioe.toString());
         }
@@ -109,9 +100,9 @@ public class MaxEmbeddedCharArrayFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (field.getType() != char[].class
-            && field.getType() != Character[].class)
+        if (field.getType() != char[].class && field.getType() != Character[].class) {
             throw new MetaDataException(_loc.get("not-chars", field));
+        }
         super.map(adapt);
     }
 
@@ -123,11 +114,11 @@ public class MaxEmbeddedCharArrayFieldStrategy
 
     @Override
     protected Object getValue(OpenJPAStateManager sm) {
-        char[] c = PrimitiveWrapperArrays.
-        toCharArray(sm.fetchObject(field.getIndex()));
-        if (c == null || c.length > _maxSize)
+        char[] c = PrimitiveWrapperArrays.toCharArray(sm.fetchObject(field.getIndex()));
+        if (c == null || c.length > _maxSize) {
             return null;
-        else
+        } else {
             return c;
+        }
     }
 }

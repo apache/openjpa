@@ -26,10 +26,10 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 public class GrandChildClass extends ChildChildClass {
 
-    @Basic(fetch=FetchType.EAGER)
+    @Basic(fetch = FetchType.EAGER)
     private String someUnloadedField;
 
     public String getSomeUnloadedString() {
@@ -41,4 +41,3 @@ public class GrandChildClass extends ChildChildClass {
         return super.toString() + "SomeUnloadedField: " + someUnloadedField + "\n";
     }
 }
-

@@ -51,11 +51,13 @@ public class FullPhoneName {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof FullPhoneName)) return false;
+        if (!(o instanceof FullPhoneName)) {
+            return false;
+        }
         FullPhoneName other = (FullPhoneName) o;
-        if (fName.equals(other.fName) &&
-                lName.equals(other.lName))
+        if (fName.equals(other.fName) && lName.equals(other.lName)) {
             return true;
+        }
         return false;
     }
 

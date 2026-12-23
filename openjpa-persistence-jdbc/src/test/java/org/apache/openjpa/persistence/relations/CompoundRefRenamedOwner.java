@@ -40,8 +40,8 @@ public class CompoundRefRenamedOwner {
 
     @ManyToOne
     @JoinColumns({
-            @JoinColumn(name = "b_id1", referencedColumnName = "KEY_1"),
-            @JoinColumn(name = "b_id2", referencedColumnName = "KEY_2")
+        @JoinColumn(name = "b_id1", referencedColumnName = "KEY_1"),
+        @JoinColumn(name = "b_id2", referencedColumnName = "KEY_2")
     })
     private CompoundRefRenamedTarget b;
 
@@ -51,8 +51,7 @@ public class CompoundRefRenamedOwner {
     @Column(name = "b_id2", insertable = false, updatable = false)
     private String bId2;
 
-    public CompoundRefRenamedOwner() {
-    }
+    public CompoundRefRenamedOwner() {}
 
     public CompoundRefRenamedOwner(long id) {
         this.id = id;

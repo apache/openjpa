@@ -79,7 +79,6 @@ public interface Embeddable {
      * value will be an object array of the corresponding length. The value
      * does not have to be loaded immediately; it may be stored as impl data.
      */
-    void loadEmbedded(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object val)
-        throws SQLException;
+    void loadEmbedded(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object val)
+            throws SQLException;
 }

@@ -142,10 +142,11 @@ public class SLF4JLogFactory extends LogFactoryAdapter {
         }
 
         private String objectToString(Object o) {
-            if (o == null)
+            if (o == null) {
                 return (String) o;
-            else
+            } else {
                 return o.toString();
+            }
         }
     }
 }

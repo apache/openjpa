@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test;
 
 class TestPropertiesParser {
 
-    private static final String LS = System.getProperty( "line.separator" );
+    private static final String LS = System.getProperty("line.separator");
 
     @Test
     void simpleProperties() throws Exception {
@@ -58,8 +58,7 @@ class TestPropertiesParser {
         buf.append("key: value" + LS);
         buf.append("key2: value2"); // no EOL -- this is intentional
         Properties p = toProperties(buf.toString());
-        assertProperties(new String[][]{
-            { "key", "value" }, { "key2", "value2" } }, p);
+        assertProperties(new String[][] {{"key", "value"}, {"key2", "value2"}}, p);
     }
 
     @Test
@@ -84,22 +83,20 @@ class TestPropertiesParser {
         buf.append("! and with a ! delimiter" + LS);
         buf.append("! and with escape \t chars" + LS);
         Properties p = toProperties(buf.toString());
-        assertProperties(new String[][]{ { "foo", "bar#baz" } }, p);
+        assertProperties(new String[][] {{"foo", "bar#baz"}}, p);
     }
 
     @Test
     void multiLineInput() throws Exception {
         String s = "foo: bar\\" + LS + "more line goes here";
         Properties p = toProperties(s);
-        assertProperties(
-            new String[][]{ { "foo", "barmore line goes here" } }, p);
+        assertProperties(new String[][] {{"foo", "barmore line goes here"}}, p);
     }
 
     @Test
     void emptyLines() throws Exception {
         Properties p = toProperties(LS + "foo: bar" + LS + LS + "baz: val");
-        assertProperties(new String[][]{ { "foo", "bar" }, { "baz", "val" } },
-            p);
+        assertProperties(new String[][] {{"foo", "bar"}, {"baz", "val"}}, p);
     }
 
     @Test
@@ -107,49 +104,47 @@ class TestPropertiesParser {
         // intentionally left out the trailing end line
         String s = "foo: bar" + LS + "baz: val";
         Properties p = toProperties(s);
-        assertProperties(new String[][]{ { "foo", "bar" }, { "baz", "val" } },
-            p);
+        assertProperties(new String[][] {{"foo", "bar"}, {"baz", "val"}}, p);
 
         p.put("new-key", "val1");
         p.put("new-key-2", "val2");
         p.put("another-new-key", "val3");
-        assertRoundTrip(s + LS + "new-key: val1" + LS + "new-key-2: val2" + LS +
-            "another-new-key: val3" + LS, p);
+        assertRoundTrip(s + LS + "new-key: val1" + LS + "new-key-2: val2" + LS + "another-new-key: val3" + LS, p);
     }
 
     @Test
     void addAndMutateProperties() throws Exception {
         // intentionally left out the trailing end line
         Properties p = toProperties("foo: bar" + LS + "baz: val");
-        assertProperties(new String[][]{ { "foo", "bar" }, { "baz", "val" } },
-            p);
+        assertProperties(new String[][] {{"foo", "bar"}, {"baz", "val"}}, p);
 
         p.put("new-key", "new value");
         p.put("foo", "barbar");
-        assertRoundTrip("foo: barbar" + LS + "baz: val" + LS
-            + "new-key: new value" + LS, p);
+        assertRoundTrip("foo: barbar" + LS + "baz: val" + LS + "new-key: new value" + LS, p);
     }
 
     @Test
     void escapedEquals() throws Exception {
         Properties p = toProperties("foo=bar\\=WARN,baz\\=TRACE");
-        assertProperties(new String[][]{ { "foo", "bar=WARN,baz=TRACE" } }, p);
+        assertProperties(new String[][] {{"foo", "bar=WARN,baz=TRACE"}}, p);
     }
 
     @Test
     void lineTypes() throws Exception {
         StringBuilder buf = new StringBuilder();
         buf.append("   !comment" + LS + " \t  " + LS + "name = no" + LS + "    "
-            + "#morec\tomm\\" + LS + "ents" + LS + LS + "  dog=no\\cat   " + LS
-            + "burps    :" + LS + "test=" + LS + "date today" + LS + LS + LS
-            + "long\\" + LS + "   value=tryin \\" + LS + " "
-            + "gto" + LS + "4:vier" + LS + "vier     :4");
+                + "#morec\tomm\\" + LS + "ents" + LS + LS + "  dog=no\\cat   " + LS
+                + "burps    :" + LS + "test=" + LS + "date today" + LS + LS + LS
+                + "long\\" + LS + "   value=tryin \\" + LS + " "
+                + "gto" + LS + "4:vier" + LS + "vier     :4");
         Properties p = toProperties(buf.toString());
-        assertProperties(new String[][]{
-            { "name", "no" }, { "ents", "" }, { "dog", "nocat   " },
-            { "burps", "" }, { "test", "" }, { "date", "today" },
-            { "longvalue", "tryin gto" }, { "4", "vier" }, { "vier", "4" },
-        }, p);
+        assertProperties(
+                new String[][] {
+                    {"name", "no"}, {"ents", ""}, {"dog", "nocat   "},
+                    {"burps", ""}, {"test", ""}, {"date", "today"},
+                    {"longvalue", "tryin gto"}, {"4", "vier"}, {"vier", "4"},
+                },
+                p);
     }
 
     @Test
@@ -168,21 +163,29 @@ class TestPropertiesParser {
      * against a normal Properties instance(for validation of the test case).
      * @param value whether to test the key or the value
      */
-    private void testSpecialChars(boolean formattingProps, boolean value)
-        throws Throwable {
-        List<String> valueList = new ArrayList<>(Arrays.asList(new String[]{
-            "xxyy", "xx\\yy", "xx" + LS + "yy", "xx\\nyy", "xx\tyy", "xx\\tyy",
-            "xx\ryy", "xx\\ryy", "xx\fyy", "xx\\fyy", "xx\r" + LS + "\\\t\r\t"
-            + LS + "yy",
+    private void testSpecialChars(boolean formattingProps, boolean value) throws Throwable {
+        List<String> valueList = new ArrayList<>(Arrays.asList(new String[] {
+            "xxyy",
+            "xx\\yy",
+            "xx" + LS + "yy",
+            "xx\\nyy",
+            "xx\tyy",
+            "xx\\tyy",
+            "xx\ryy",
+            "xx\\ryy",
+            "xx\fyy",
+            "xx\\fyy",
+            "xx\r" + LS + "\\\t\r\t" + LS + "yy",
             "xx\\r" + LS + "\\\t\\r\t\\nyy",
             "xx\r" + LS + "\\\\\\\\\\\\\\\\\\\\\\\\\\\t\r\t" + LS + "yy",
-            "C:\\Program Files\\Some Application\\OpenJPA\\My File.dat", }));
+            "C:\\Program Files\\Some Application\\OpenJPA\\My File.dat",
+        }));
 
         // also store every individual character
         for (char c = 'a'; c < 'Z'; c++) {
-            valueList.add(new String(new char[]{ c }));
-            valueList.add(new String(new char[]{ c, '\\', c }));
-            valueList.add(new String(new char[]{ '\\', c }));
+            valueList.add(new String(new char[] {c}));
+            valueList.add(new String(new char[] {c, '\\', c}));
+            valueList.add(new String(new char[] {'\\', c}));
         }
 
         String[] values = (String[]) valueList.toArray(new String[0]);
@@ -194,14 +197,12 @@ class TestPropertiesParser {
             String val = value ? s : dummy;
             String key = value ? dummy : s;
 
-            Properties p = formattingProps ?
-                    new FormatPreservingProperties() : new Properties();
+            Properties p = formattingProps ? new FormatPreservingProperties() : new Properties();
             if (p instanceof FormatPreservingProperties) {
                 // set these properties so we behave the same way as
                 // java.util.Properties
                 ((FormatPreservingProperties) p).setDefaultEntryDelimiter('=');
-                ((FormatPreservingProperties) p).
-                        setAddWhitespaceAfterDelimiter(false);
+                ((FormatPreservingProperties) p).setAddWhitespaceAfterDelimiter(false);
             }
 
             p.setProperty(key, val);
@@ -213,11 +214,9 @@ class TestPropertiesParser {
             ByteArrayOutputStream copyOut = new ByteArrayOutputStream();
             copy.store(copyOut, null);
 
-            p = formattingProps ?
-                    new FormatPreservingProperties() : new Properties();
+            p = formattingProps ? new FormatPreservingProperties() : new Properties();
 
-            InputStream in = new BufferedInputStream
-                    (new ByteArrayInputStream(out.toByteArray()));
+            InputStream in = new BufferedInputStream(new ByteArrayInputStream(out.toByteArray()));
 
             try {
                 // make sure that the 2 properties serialized are the same
@@ -227,13 +226,12 @@ class TestPropertiesParser {
 
                 p.load(in);
 
-                assertNotNull(p.getProperty(key),
-                        "Property \"" + key + "\" was null");
+                assertNotNull(p.getProperty(key), "Property \"" + key + "\" was null");
                 assertEquals(val.trim(), p.getProperty(key).trim());
-            }
-            catch (Throwable ioe) {
-                if (!formattingProps)
+            } catch (Throwable ioe) {
+                if (!formattingProps) {
                     throw ioe;
+                }
 
                 // bug(1211, ioe,
                 // "Cannot store backslash in FormatPreservingProperties");
@@ -243,20 +241,21 @@ class TestPropertiesParser {
     }
 
     static Character randomChar() {
-        char [] TEST_CHAR_ARRAY = new char []{
+        char[] TEST_CHAR_ARRAY = new char[] {
             'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
             'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r',
             's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1',
-            '2', '3', '4', '5', '6', '7', '8', '9' };
+            '2', '3', '4', '5', '6', '7', '8', '9'
+        };
 
-        return TEST_CHAR_ARRAY[
-                (int) (Math.random() * TEST_CHAR_ARRAY.length)];
+        return TEST_CHAR_ARRAY[(int) (Math.random() * TEST_CHAR_ARRAY.length)];
     }
 
     static String randomString(int len) {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < (int) (Math.random() * len) + 1; i++)
+        for (int i = 0; i < (int) (Math.random() * len) + 1; i++) {
             buf.append(randomChar());
+        }
         return buf.toString();
     }
 
@@ -268,22 +267,21 @@ class TestPropertiesParser {
         ((FormatPreservingProperties) p2).setDefaultEntryDelimiter('=');
         ((FormatPreservingProperties) p2).setAddWhitespaceAfterDelimiter(false);
 
-        String[] values =
-            new String[] {
-                "x",
-                "x" + LS + "y",
-                "x\\ny",
-                "x\ty",
-                "x\\ty",
-                "x\fy",
-                "x\\fy",
-                "x\ry",
-                "x\\ry",
-                "C:\\Foo Bar\\Baz",
-                randomString(5).replace('a', '\\'),
-                randomString(500).replace('a', '\\'),
-                randomString(5000).replace('a', '\\'),
-                };
+        String[] values = new String[] {
+            "x",
+            "x" + LS + "y",
+            "x\\ny",
+            "x\ty",
+            "x\\ty",
+            "x\fy",
+            "x\\fy",
+            "x\ry",
+            "x\\ry",
+            "C:\\Foo Bar\\Baz",
+            randomString(5).replace('a', '\\'),
+            randomString(500).replace('a', '\\'),
+            randomString(5000).replace('a', '\\'),
+        };
 
         for (String value : values) {
             p1.clear();
@@ -301,20 +299,19 @@ class TestPropertiesParser {
             String s1 = new String(out1.toByteArray());
             String s2 = new String(out2.toByteArray());
 
-            assertTrue(s1.indexOf(s2) != -1,
-                    "Expected <" + s1 + "> but was <" + s2 + ">");
+            assertTrue(s1.indexOf(s2) != -1, "Expected <" + s1 + "> but was <" + s2 + ">");
         }
     }
 
     static String stripComments(byte[] bytes) throws IOException {
-        BufferedReader reader = new BufferedReader(new InputStreamReader
-            (new ByteArrayInputStream(bytes)));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(bytes)));
         StringBuilder sbuf = new StringBuilder();
         String line;
         while ((line = reader.readLine()) != null) {
             // skip comments
-            if (line.trim().startsWith("#"))
+            if (line.trim().startsWith("#")) {
                 continue;
+            }
 
             sbuf.append(line);
             sbuf.append(LS);
@@ -337,7 +334,7 @@ class TestPropertiesParser {
         p = new FormatPreservingProperties();
         p.setAllowDuplicates(true);
         toProperties("foo=bar" + LS + "foo=baz", p);
-        assertProperties(new String[][]{ { "foo", "baz" } }, p);
+        assertProperties(new String[][] {{"foo", "baz"}}, p);
     }
 
     @Test
@@ -354,13 +351,11 @@ class TestPropertiesParser {
         assertPropertiesSame(vanilla, p);
     }
 
-    protected FormatPreservingProperties toProperties(String s)
-        throws IOException {
+    protected FormatPreservingProperties toProperties(String s) throws IOException {
         return toProperties(s, new FormatPreservingProperties());
     }
 
-    protected FormatPreservingProperties toProperties(String s,
-        FormatPreservingProperties p) throws IOException {
+    protected FormatPreservingProperties toProperties(String s, FormatPreservingProperties p) throws IOException {
         Properties vanilla = new Properties();
         vanilla.load(new StringBufferInputStream(s));
 
@@ -382,10 +377,8 @@ class TestPropertiesParser {
         new ObjectOutputStream(bout).writeObject(p);
 
         try {
-            FormatPreservingProperties deserialized =
-                (FormatPreservingProperties) new ObjectInputStream
-                    (new ByteArrayInputStream(bout.toByteArray())).
-                    readObject();
+            FormatPreservingProperties deserialized = (FormatPreservingProperties)
+                    new ObjectInputStream(new ByteArrayInputStream(bout.toByteArray())).readObject();
             assertEquals(p, deserialized);
 
             out = new ByteArrayOutputStream();
@@ -396,13 +389,14 @@ class TestPropertiesParser {
         }
     }
 
-
     private void assertPropertiesSame(Properties vanilla, Properties p) {
         assertEquals(vanilla, p);
     }
 
     protected void assertProperties(String[][] strings, Properties p) {
-        for (String[] string : strings) assertEquals(string[1], p.get(string[0]));
+        for (String[] string : strings) {
+            assertEquals(string[1], p.get(string[0]));
+        }
 
         assertEquals(strings.length, p.size());
     }

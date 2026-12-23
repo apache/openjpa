@@ -46,11 +46,18 @@ public abstract class AbstractCacheTestCase extends AbstractPersistenceTestCase 
     protected static OpenJPAEntityManagerFactorySPI emf = null;
 
     abstract OpenJPAEntityManagerFactorySPI getEntityManagerFactory();
+
     abstract JDBCListener getListener();
 
-    protected static Class<?>[] persistentTypes =
-        { CacheableEntity.class, UncacheableEntity.class, UnspecifiedEntity.class, NegatedCachableEntity.class,
-            NegatedUncacheableEntity.class, XmlCacheableEntity.class, XmlUncacheableEntity.class };
+    protected static Class<?>[] persistentTypes = {
+        CacheableEntity.class,
+        UncacheableEntity.class,
+        UnspecifiedEntity.class,
+        NegatedCachableEntity.class,
+        NegatedUncacheableEntity.class,
+        XmlCacheableEntity.class,
+        XmlUncacheableEntity.class
+    };
 
     public void populate() throws IllegalAccessException, InstantiationException {
         EntityManager em = getEntityManagerFactory().createEntityManager();
@@ -66,10 +73,10 @@ public abstract class AbstractCacheTestCase extends AbstractPersistenceTestCase 
         em.close();
     }
 
-    public OpenJPAEntityManagerFactorySPI createEntityManagerFactory(String puName,
-        Map<String, Object> additionalProperties) {
-        Map<String, Object> propertiesMap = getPropertiesMap( persistentTypes,
-            "openjpa.jdbc.JDBCListeners", new JDBCListener [] { getListener() });
+    public OpenJPAEntityManagerFactorySPI createEntityManagerFactory(
+            String puName, Map<String, Object> additionalProperties) {
+        Map<String, Object> propertiesMap =
+                getPropertiesMap(persistentTypes, "openjpa.jdbc.JDBCListeners", new JDBCListener[] {getListener()});
         if (additionalProperties != null) {
             Set<String> keys = additionalProperties.keySet();
             for (String key : keys) {
@@ -77,8 +84,8 @@ public abstract class AbstractCacheTestCase extends AbstractPersistenceTestCase 
             }
         }
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(puName,
-                "META-INF/caching-persistence.xml", propertiesMap );
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        puName, "META-INF/caching-persistence.xml", propertiesMap);
         return emf;
     }
 
@@ -109,6 +116,4 @@ public abstract class AbstractCacheTestCase extends AbstractPersistenceTestCase 
         em.getTransaction().commit();
         em.close();
     }
-
 }
-

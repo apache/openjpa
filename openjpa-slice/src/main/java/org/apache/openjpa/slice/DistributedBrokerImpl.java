@@ -95,11 +95,12 @@ public class DistributedBrokerImpl extends FinalizingBrokerImpl implements Distr
         if (!SliceImplHelper.isSliceAssigned(sm)) {
             if (info == null) {
                 info = replicated
-                     ? SliceImplHelper.getSlicesByPolicy(pc, getConfiguration(), this)
-                     : _rootSlice != null ? new SliceInfo(_rootSlice) : null;
+                        ? SliceImplHelper.getSlicesByPolicy(pc, getConfiguration(), this)
+                        : _rootSlice != null ? new SliceInfo(_rootSlice) : null;
             }
-            if (info != null)
+            if (info != null) {
                 info.setInto(sm);
+            }
         }
         return sm;
     }
@@ -150,13 +151,12 @@ public class DistributedBrokerImpl extends FinalizingBrokerImpl implements Distr
      * A virtual datastore need not be opened.
      */
     @Override
-    public void beginStore() {
-    }
+    public void beginStore() {}
 
     @Override
     protected void flush(int reason) {
-    	setStatusFlag(2 << 8);
-    	super.flush(reason);
+        setStatusFlag(2 << 8);
+        super.flush(reason);
     }
 
     /**
@@ -169,9 +169,11 @@ public class DistributedBrokerImpl extends FinalizingBrokerImpl implements Distr
             FinderTargetPolicy policy = _conf.getFinderTargetPolicyInstance();
             if (policy != null) {
                 if (oid instanceof OpenJPAId) {
-                    String[] targets = policy.getTargets(((OpenJPAId) oid).getType(),
+                    String[] targets = policy.getTargets(
+                            ((OpenJPAId) oid).getType(),
                             ((OpenJPAId) oid).getIdObject(),
-                            _conf.getActiveSliceNames(), this);
+                            _conf.getActiveSliceNames(),
+                            this);
                     fetch.setTargets(targets);
                 }
             }

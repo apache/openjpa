@@ -44,8 +44,9 @@ public class BooleanValue extends Value {
         assertChangeable();
         boolean oldValue = this.value;
         this.value = value;
-        if (oldValue != value)
+        if (oldValue != value) {
             valueChanged();
+        }
     }
 
     /**
@@ -68,9 +69,10 @@ public class BooleanValue extends Value {
 
     @Override
     protected void setInternalObject(Object obj) {
-        if (obj == null)
+        if (obj == null) {
             set(false);
-        else
+        } else {
             set((Boolean) obj);
+        }
     }
 }

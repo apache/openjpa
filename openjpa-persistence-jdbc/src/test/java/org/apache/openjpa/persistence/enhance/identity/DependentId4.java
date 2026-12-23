@@ -24,14 +24,20 @@ public class DependentId4 {
 
     @Override
     public boolean equals(Object o) {
-    	if (!(o instanceof DependentId4)) return false;
-    	if (id != ((DependentId4)o).id) return false;
-       	if (parent != ((DependentId4)o).parent) return false;
-       	return true;
+        if (!(o instanceof DependentId4)) {
+            return false;
+        }
+        if (id != ((DependentId4) o).id) {
+            return false;
+        }
+        if (parent != ((DependentId4) o).parent) {
+            return false;
+        }
+        return true;
     }
 
     @Override
     public int hashCode() {
-    	return (int) (id + 31 * parent);
+        return (int) (id + 31 * parent);
     }
 }

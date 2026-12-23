@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -48,7 +47,7 @@ public class Author {
 
     private String name;
 
-    @ManyToMany(mappedBy="authors")
+    @ManyToMany(mappedBy = "authors")
     private Set<Book> books;
 
     @Version
@@ -71,8 +70,9 @@ public class Author {
     }
 
     public void addBook(Book book) {
-        if (books == null)
+        if (books == null) {
             books = new HashSet<>();
+        }
         books.add(book);
     }
 

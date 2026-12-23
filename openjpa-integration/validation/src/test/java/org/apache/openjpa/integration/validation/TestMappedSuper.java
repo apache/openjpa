@@ -34,7 +34,6 @@ import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.Test;
 
-
 class TestMappedSuper extends AbstractPersistenceTestCase {
 
     /*
@@ -42,10 +41,9 @@ class TestMappedSuper extends AbstractPersistenceTestCase {
      */
     @Test
     void mappedSuperXMLConstraint() {
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "XMLConstraintPU",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "XMLConstraintPU", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         OpenJPAEntityManager em = emf.createEntityManager();
         assertNotNull(em);
@@ -56,32 +54,28 @@ class TestMappedSuper extends AbstractPersistenceTestCase {
             em.persist(be);
             em.getTransaction().commit();
             fail("Should have caught a ConstraintViolationException");
-        }
-        catch (ConstraintViolationException e) {
+        } catch (ConstraintViolationException e) {
             checkCVE(e, "superStrValue", "strValue");
             if (em.getTransaction().isActive()) {
                 em.getTransaction().setRollbackOnly();
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             fail("Should have caught a ConstraintViolationException, but instead caught Exception=" + e);
-        }
-        finally {
+        } finally {
             closeEM(em);
             closeEMF(emf);
         }
     }
 
-    private void checkCVE(ConstraintViolationException e,
-        String... vioProperties) {
-        Set<ConstraintViolation<?>>cvs = e.getConstraintViolations();
-        if (vioProperties.length == 0 && cvs == null)
+    private void checkCVE(ConstraintViolationException e, String... vioProperties) {
+        Set<ConstraintViolation<?>> cvs = e.getConstraintViolations();
+        if (vioProperties.length == 0 && cvs == null) {
             return;
+        }
         assertEquals(vioProperties.length, cvs.size());
-        Iterator<ConstraintViolation<?>> i =
-            (Iterator<ConstraintViolation<?>>) cvs.iterator();
+        Iterator<ConstraintViolation<?>> i = (Iterator<ConstraintViolation<?>>) cvs.iterator();
         while (i.hasNext()) {
-            ConstraintViolation<?> v = (ConstraintViolation<?>)i.next();
+            ConstraintViolation<?> v = (ConstraintViolation<?>) i.next();
             boolean found = false;
             for (String vio : vioProperties) {
                 if (v.getPropertyPath().toString().compareTo(vio) == 0) {
@@ -90,10 +84,8 @@ class TestMappedSuper extends AbstractPersistenceTestCase {
                 }
             }
             if (!found) {
-                fail("Unexpected ConstraintViolation for: " +
-                    v.getPropertyPath());
+                fail("Unexpected ConstraintViolation for: " + v.getPropertyPath());
             }
         }
     }
-
 }

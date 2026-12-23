@@ -24,7 +24,6 @@ import org.apache.openjpa.slice.DistributionPolicy;
 import org.apache.openjpa.slice.PObject;
 import org.apache.openjpa.slice.Person;
 
-
 /**
  * Exemplar {@link DistributionPolicy} that maintains closure and distributes
  * based on attributes of the given instance.
@@ -34,45 +33,47 @@ import org.apache.openjpa.slice.Person;
  */
 public class UserDistributionPolicy implements DistributionPolicy {
 
-	/**
-	 * Distribute the given instance.
-	 * Assumes that two configured slices are named as <em>One</em> and
-	 * <em>Two</em>.<br>
+    /**
+     * Distribute the given instance.
+     * Assumes that two configured slices are named as <em>One</em> and
+     * <em>Two</em>.<br>
      * The policy is only implemented for PObject and Person i.e. two of three
      * known classes. No policy is implemented for Address because Address is
      * persisted always by cascade and hence Slice should assign automatically
-	 * the same slice as its owner Person.
-	 *
-	 */
+     * the same slice as its owner Person.
+     *
+     */
     @Override
     public String distribute(Object pc, List<String> slices, Object context) {
-		assertValidSlices(slices);
-		if (pc instanceof PObject)
-			return distribute((PObject)pc);
-		if (pc instanceof Person) {
-			return distribute((Person)pc);
-		}
-		throw new RuntimeException("No policy for " + pc.getClass());
-	}
+        assertValidSlices(slices);
+        if (pc instanceof PObject) {
+            return distribute((PObject) pc);
+        }
+        if (pc instanceof Person) {
+            return distribute((Person) pc);
+        }
+        throw new RuntimeException("No policy for " + pc.getClass());
+    }
 
-	void assertValidSlices(List<String> slices) {
-		if (slices.contains("One") && slices.contains("Two"))
-			return;
-        throw new RuntimeException("This policy assumes two slices named " +
-                "One and Two. But configured slices are " + slices);
-	}
+    void assertValidSlices(List<String> slices) {
+        if (slices.contains("One") && slices.contains("Two")) {
+            return;
+        }
+        throw new RuntimeException(
+                "This policy assumes two slices named " + "One and Two. But configured slices are " + slices);
+    }
 
-	/**
-	 * Distribute PObject based on odd-even value of its id.
-	 */
-	String distribute(PObject pc) {
-		return (pc.getId()%2 == 0) ? "One" : "Two";
-	}
+    /**
+     * Distribute PObject based on odd-even value of its id.
+     */
+    String distribute(PObject pc) {
+        return (pc.getId() % 2 == 0) ? "One" : "Two";
+    }
 
-	/**
-	 * Distribute Person based on first character of its name.
-	 */
-	String distribute(Person pc) {
-		return (pc.getName().startsWith("A")) ? "One" : "Two";
-	}
+    /**
+     * Distribute Person based on first character of its name.
+     */
+    String distribute(Person pc) {
+        return (pc.getName().startsWith("A")) ? "One" : "Two";
+    }
 }

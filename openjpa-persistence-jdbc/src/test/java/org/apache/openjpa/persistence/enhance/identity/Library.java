@@ -44,11 +44,11 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
 @Entity
 @VersionColumn
 public class Library implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Column(name="LIBRARY_NAME", nullable = false)
+    @Column(name = "LIBRARY_NAME", nullable = false)
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "library")
@@ -56,7 +56,7 @@ public class Library implements Serializable {
 
     private String location;
 
-	public String getName() {
+    public String getName() {
         return name;
     }
 
@@ -65,11 +65,11 @@ public class Library implements Serializable {
     }
 
     public Set<Book> getBooks() {
-		return books;
-	}
+        return books;
+    }
 
     public Book getBook(String name) {
-        for (Book b: books) {
+        for (Book b : books) {
             if (b.getName().equals(name)) {
                 return b;
             }
@@ -83,13 +83,13 @@ public class Library implements Serializable {
         books.add(book);
     }
 
-	public String getLocation() {
-		return location;
-	}
+    public String getLocation() {
+        return location;
+    }
 
-	public void setLocation(String location) {
-		this.location = location;
-	}
+    public void setLocation(String location) {
+        this.location = location;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -97,7 +97,7 @@ public class Library implements Serializable {
             return false;
         }
 
-        Library other = (Library)o;
+        Library other = (Library) o;
 
         if (!getName().equals(other.getName())) {
             return false;

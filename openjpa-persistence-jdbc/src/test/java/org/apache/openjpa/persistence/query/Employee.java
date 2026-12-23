@@ -28,18 +28,19 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
-@NamedQueries( {
-    @NamedQuery(name = "Employee.findByName",
-        query = "Select e from Employee e where e.name LIKE :name") ,
-    @NamedQuery(name = "Employee.findByNameEscaped",
-        query = "Select e from Employee e where e.name LIKE :name ESCAPE '\\'")
-    })
+@NamedQueries({
+    @NamedQuery(name = "Employee.findByName", query = "Select e from Employee e where e.name LIKE :name"),
+    @NamedQuery(
+            name = "Employee.findByNameEscaped",
+            query = "Select e from Employee e where e.name LIKE :name ESCAPE '\\'")
+})
 @Entity
-@Table(name="SUBQ_EMPLOYEE")
+@Table(name = "SUBQ_EMPLOYEE")
 public class Employee {
 
     @Id
     private long empId;
+
     private String name;
 
     private long someLong;
@@ -110,5 +111,4 @@ public class Employee {
     public void setHireTimestamp(Date hireTimestamp) {
         this.hireTimestamp = hireTimestamp;
     }
-
 }

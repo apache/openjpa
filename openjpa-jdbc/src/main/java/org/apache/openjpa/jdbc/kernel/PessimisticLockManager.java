@@ -49,14 +49,11 @@ import org.apache.openjpa.util.StoreException;
  *
  * @author Marc Prud'hommeaux
  */
-public class PessimisticLockManager
-    extends VersionLockManager
-    implements JDBCLockManager {
+public class PessimisticLockManager extends VersionLockManager implements JDBCLockManager {
 
     public static final int LOCK_DATASTORE_ONLY = 1;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PessimisticLockManager.class);
+    private static final Localizer _loc = Localizer.forPackage(PessimisticLockManager.class);
 
     protected JDBCStore _store;
 
@@ -73,19 +70,20 @@ public class PessimisticLockManager
 
     @Override
     public boolean selectForUpdate(Select sel, int lockLevel) {
-        if (lockLevel == LOCK_NONE)
+        if (lockLevel == LOCK_NONE) {
             return false;
+        }
 
         DBDictionary dict = _store.getDBDictionary();
-        if (dict.simulateLocking)
+        if (dict.simulateLocking) {
             return false;
-        dict.assertSupport(dict.supportsSelectForUpdate,
-            "SupportsSelectForUpdate");
+        }
+        dict.assertSupport(dict.supportsSelectForUpdate, "SupportsSelectForUpdate");
 
         if (!sel.supportsLocking()) {
-            if (log.isInfoEnabled())
-                log.info(_loc.get("cant-lock-on-load",
-                    sel.toSelect(false, null).getSQL()));
+            if (log.isInfoEnabled()) {
+                log.info(_loc.get("cant-lock-on-load", sel.toSelect(false, null).getSQL()));
+            }
             return false;
         }
 
@@ -98,20 +96,22 @@ public class PessimisticLockManager
         // we set a low lock level to indicate that we don't need datastore
         // locking, but we don't necessarily have a read or write lock
         // according to our superclass
-        if (getLockLevel(sm) == LOCK_NONE)
+        if (getLockLevel(sm) == LOCK_NONE) {
             setLockLevel(sm, LOCK_DATASTORE_ONLY);
+        }
     }
 
     @Override
-    protected void lockInternal(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata, boolean postVersionCheck) {
+    protected void lockInternal(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postVersionCheck) {
         // we can skip any already-locked instance regardless of level because
         // we treat all locks the same (though super doesn't).
 
         // only need to lock if not loaded from locking result
         ConnectionInfo info = (ConnectionInfo) sdata;
-        if (info == null || info.result == null || !info.result.isLocking())
+        if (info == null || info.result == null || !info.result.isLocking()) {
             lockRow(sm, timeout, level);
+        }
         optimisticLockInternal(sm, level, timeout, sdata, postVersionCheck);
     }
 
@@ -125,23 +125,25 @@ public class PessimisticLockManager
         // exception, then just return without locking
         DBDictionary dict = _store.getDBDictionary();
         JDBCFetchConfiguration fetch = _store.getFetchConfiguration();
-        if (dict.simulateLocking)
+        if (dict.simulateLocking) {
             return;
+        }
         dict.assertSupport(dict.supportsSelectForUpdate, "SupportsSelectForUpdate");
 
         Object id = sm.getObjectId();
         ClassMapping mapping = (ClassMapping) sm.getMetaData();
 
-        //Code changed for OPENJPA-2449, code updated for OPENJPA-2547.  OPENJPA-2547 added
-        //one check to determine if the lock is a value of LockLevels.LOCK_NONE.  The first
-        //time a thread attempts to get a lock the lock will be null.  If the thread can't
-        //get the lock because another thread holds it, the lock will be non-null and have
-        //a value of LockLevels.LOCK_NONE.
+        // Code changed for OPENJPA-2449, code updated for OPENJPA-2547.  OPENJPA-2547 added
+        // one check to determine if the lock is a value of LockLevels.LOCK_NONE.  The first
+        // time a thread attempts to get a lock the lock will be null.  If the thread can't
+        // get the lock because another thread holds it, the lock will be non-null and have
+        // a value of LockLevels.LOCK_NONE.
         List<SQLBuffer> sqls = (sm.getLock() == null || sm.getLock().equals(LockLevels.LOCK_NONE))
-            ?  getLockRows(dict, id, mapping, fetch, _store.getSQLFactory())
-            : new ArrayList<>();
-        if (ctx.getFetchConfiguration().getLockScope() == LockScopes.LOCKSCOPE_EXTENDED)
+                ? getLockRows(dict, id, mapping, fetch, _store.getSQLFactory())
+                : new ArrayList<>();
+        if (ctx.getFetchConfiguration().getLockScope() == LockScopes.LOCKSCOPE_EXTENDED) {
             lockJoinTables(sqls, dict, id, mapping, fetch, _store.getSQLFactory());
+        }
 
         ensureStoreManagerTransaction();
         Connection conn = _store.getConnection();
@@ -157,22 +159,34 @@ public class PessimisticLockManager
         } catch (SQLException se) {
             LockException e = new LockException(sm.getPersistenceCapable(), timeout, level);
             e.setCause(se);
-            e.setFatal(dict.isFatalException(StoreException.LOCK, se)
-                    || level >= MixedLockLevels.LOCK_PESSIMISTIC_READ);
+            e.setFatal(
+                    dict.isFatalException(StoreException.LOCK, se) || level >= MixedLockLevels.LOCK_PESSIMISTIC_READ);
             throw e;
         } finally {
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se) {}
-            if (rs != null)
-                try { rs.close(); } catch (SQLException se) {}
-            try { conn.close(); } catch (SQLException se) {}
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException se) {
+                }
+            }
+            try {
+                conn.close();
+            } catch (SQLException se) {
+            }
         }
     }
 
-    protected List<SQLBuffer> getLockRows(DBDictionary dict, Object id, ClassMapping mapping,
-            JDBCFetchConfiguration fetch, SQLFactory factory) {
-        while (mapping.getJoinablePCSuperclassMapping() != null)
+    protected List<SQLBuffer> getLockRows(
+            DBDictionary dict, Object id, ClassMapping mapping, JDBCFetchConfiguration fetch, SQLFactory factory) {
+        while (mapping.getJoinablePCSuperclassMapping() != null) {
             mapping = mapping.getJoinablePCSuperclassMapping();
+        }
         // select only the PK columns, since we just want to lock
         Select select = factory.newSelect();
         select.select(mapping.getPrimaryKeyColumns());
@@ -182,8 +196,13 @@ public class PessimisticLockManager
         return sqls;
     }
 
-    protected void lockJoinTables(List<SQLBuffer> sqls, DBDictionary dict, Object id, ClassMapping mapping,
-            JDBCFetchConfiguration fetch, SQLFactory factory) {
+    protected void lockJoinTables(
+            List<SQLBuffer> sqls,
+            DBDictionary dict,
+            Object id,
+            ClassMapping mapping,
+            JDBCFetchConfiguration fetch,
+            SQLFactory factory) {
         FieldMapping[] fms = mapping.getFieldMappings();
         for (FieldMapping fm : fms) {
             Strategy strat = fm.getStrategy();
@@ -206,8 +225,9 @@ public class PessimisticLockManager
     private void ensureStoreManagerTransaction() {
         if (!_store.getContext().isStoreActive()) {
             _store.getContext().beginStore();
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("start-trans-for-lock"));
+            }
         }
     }
 
@@ -219,8 +239,7 @@ public class PessimisticLockManager
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer sql)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer sql) throws SQLException {
         return sql.prepareStatement(conn);
     }
 
@@ -228,8 +247,7 @@ public class PessimisticLockManager
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing query.
      */
-    protected ResultSet executeQuery(Connection conn, PreparedStatement stmnt,
-        SQLBuffer sql) throws SQLException {
+    protected ResultSet executeQuery(Connection conn, PreparedStatement stmnt, SQLBuffer sql) throws SQLException {
         return stmnt.executeQuery();
     }
 
@@ -237,10 +255,10 @@ public class PessimisticLockManager
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of checking lock from the result set.
      */
-    protected void checkLock(ResultSet rs, OpenJPAStateManager sm, int timeout)
-        throws SQLException {
-        if (!rs.next())
+    protected void checkLock(ResultSet rs, OpenJPAStateManager sm, int timeout) throws SQLException {
+        if (!rs.next()) {
             throw new LockException(sm.getManagedInstance(), timeout);
+        }
         return;
     }
 }

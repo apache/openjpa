@@ -29,76 +29,70 @@ import jakarta.persistence.Id;
  * BillingNoteId entity. @author MyEclipse Persistence Tools
  */
 @Embeddable
-public class EmbeddableEntityWithIDAnnotation implements java.io.Serializable
-{
+public class EmbeddableEntityWithIDAnnotation implements java.io.Serializable {
 
-	private static final long serialVersionUID = 558333273831654654L;
+    private static final long serialVersionUID = 558333273831654654L;
 
-	private Long id;
+    private Long id;
 
     private Long seqNo = 2012L;
 
-    public EmbeddableEntityWithIDAnnotation( )
-    {
-    }
+    public EmbeddableEntityWithIDAnnotation() {}
 
-    public EmbeddableEntityWithIDAnnotation( Long id, Long seqNo )
-    {
+    public EmbeddableEntityWithIDAnnotation(Long id, Long seqNo) {
         this.id = id;
         this.seqNo = seqNo;
     }
 
     // Property accessors
     @Id
-    @Column(unique=true, nullable=false, precision=12, scale=0)
-    public Long getId()
-    {
+    @Column(unique = true, nullable = false, precision = 12, scale = 0)
+    public Long getId() {
         return this.id;
     }
 
-    public void setId( Long id )
-    {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    @Column( name = "EmbeddableEntitySeqNo", nullable = false, precision = 12, scale = 0 )
-    public Long getSeqNo()
-    {
+    @Column(name = "EmbeddableEntitySeqNo", nullable = false, precision = 12, scale = 0)
+    public Long getSeqNo() {
         return this.seqNo;
     }
 
-    public void setSeqNo( Long seqNo )
-    {
+    public void setSeqNo(Long seqNo) {
         this.seqNo = seqNo;
     }
 
     @Override
-    public boolean equals( Object other )
-    {
-        if ( ( this == other ) )
+    public boolean equals(Object other) {
+        if ((this == other)) {
             return true;
-        if ( ( other == null ) )
+        }
+        if ((other == null)) {
             return false;
-        if ( !( other instanceof EmbeddableEntityWithIDAnnotation ) )
+        }
+        if (!(other instanceof EmbeddableEntityWithIDAnnotation)) {
             return false;
-        EmbeddableEntityWithIDAnnotation castOther = ( EmbeddableEntityWithIDAnnotation ) other;
+        }
+        EmbeddableEntityWithIDAnnotation castOther = (EmbeddableEntityWithIDAnnotation) other;
 
-        return ( ( this.getId( ) == castOther.getId( ) )
-        		|| ( this.getId( ) != null && castOther.getId( ) != null
-        		&& this.getId( ).equals( castOther.getId( ) ) ) )
-                && ( ( this.getSeqNo( ) == castOther.getSeqNo( ) )
-                		|| ( this.getSeqNo( ) != null && castOther.getSeqNo( ) != null
-                		&& this.getSeqNo( ).equals( castOther.getSeqNo( ) ) ) );
+        return ((this.getId() == castOther.getId())
+                        || (this.getId() != null
+                                && castOther.getId() != null
+                                && this.getId().equals(castOther.getId())))
+                && ((this.getSeqNo() == castOther.getSeqNo())
+                        || (this.getSeqNo() != null
+                                && castOther.getSeqNo() != null
+                                && this.getSeqNo().equals(castOther.getSeqNo())));
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         int result = 17;
 
-        result = 37 * result + ( getId( ) == null ? 0 : this.getId( ).hashCode( ) );
-        result = 37 * result + ( getSeqNo( ) == null ? 0 : this.getSeqNo( ).hashCode( ) );
+        result = 37 * result + (getId() == null ? 0 : this.getId().hashCode());
+        result = 37 * result + (getSeqNo() == null ? 0 : this.getSeqNo().hashCode());
         return result;
     }
-
 }

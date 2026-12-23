@@ -25,17 +25,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="PRT3_MBI")
+@Table(name = "PRT3_MBI")
 public class Parent3 {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     int pid;
 
     String name;
 
-    @OneToOne(mappedBy="parent")
+    @OneToOne(mappedBy = "parent")
     Dependent3 dependent;
 
     public int getPid() {
@@ -60,14 +59,26 @@ public class Parent3 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Parent3)) return false;
-        Parent3 e = (Parent3)o;
-        if (pid != e.getPid()) return false;
-        if (name != null && !name.equals(e.getName())) return false;
-        if (name == null && e.getName() != null) return false;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Parent3)) {
+            return false;
+        }
+        Parent3 e = (Parent3) o;
+        if (pid != e.getPid()) {
+            return false;
+        }
+        if (name != null && !name.equals(e.getName())) {
+            return false;
+        }
+        if (name == null && e.getName() != null) {
+            return false;
+        }
         Dependent3 d0 = e.getDependent();
-        if (!dependent.id.equals(d0.id)) return false;
+        if (!dependent.id.equals(d0.id)) {
+            return false;
+        }
         return true;
     }
 
@@ -76,8 +87,9 @@ public class Parent3 {
         int ret = 0;
         ret = ret * 31 + pid;
         ret = ret * 31 + name.hashCode();
-        if (dependent != null)
+        if (dependent != null) {
             ret = ret * 31 + dependent.id.hashCode();
+        }
         return ret;
     }
 }

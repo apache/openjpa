@@ -31,10 +31,9 @@ import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.jdbc.common.apps.EagerOuterJoinPC;
 import org.apache.openjpa.persistence.jdbc.common.apps.EagerOuterJoinPC2;
 import org.apache.openjpa.persistence.jdbc.common.apps.HelperPC;
+import org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest;
 
 public class TestRangeQuery extends BaseJDBCTest {
 
@@ -46,21 +45,20 @@ public class TestRangeQuery extends BaseJDBCTest {
     @BeforeEach
     void setUp() {
 
-       deleteAll(HelperPC.class);
-       deleteAll(EagerOuterJoinPC2.class);
-       deleteAll(EagerOuterJoinPC.class);
+        deleteAll(HelperPC.class);
+        deleteAll(EagerOuterJoinPC2.class);
+        deleteAll(EagerOuterJoinPC.class);
     }
 
     @Test
     void queryRange() {
         insertManyStringList();
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) em.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringList");
         fetch.setFetchBatchSize(3);
-        OpenJPAQuery q = em.createQuery(JPQLParser.LANG_JPQL,
-                "select x from EagerOuterJoinPC x order by x.name asc");
+        OpenJPAQuery q = em.createQuery(JPQLParser.LANG_JPQL, "select x from EagerOuterJoinPC x order by x.name asc");
         q.setFirstResult(5).setMaxResults(15);
 
         List results = (List) q.getResultList();
@@ -77,7 +75,7 @@ public class TestRangeQuery extends BaseJDBCTest {
 
     @SuppressWarnings("unchecked")
     private void insertManyStringList() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         for (int i = 0; i < 10; i++) {
             EagerOuterJoinPC pc = new EagerOuterJoinPC();

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
 
-class TestValue  {
+class TestValue {
 
     private static class SimpleValue extends Value {
 
@@ -40,19 +40,15 @@ class TestValue  {
         }
 
         @Override
-        protected void setInternalObject(Object obj) {
-
-        }
+        protected void setInternalObject(Object obj) {}
 
         @Override
-        protected void setInternalString(String str) {
-        }
+        protected void setInternalString(String str) {}
 
         @Override
         public Object get() {
             return null;
         }
-
     }
 
     @Test
@@ -60,13 +56,12 @@ class TestValue  {
         String alias = "alias";
         String aName = "Johnny";
         String bName = "Pete";
-        String [] aStrings = { alias, aName };
+        String[] aStrings = {alias, aName};
 
         SimpleValue sValue = new SimpleValue();
         sValue.setAliases(aStrings);
         sValue.setAlias(alias, bName);
-        assertEquals(bName, sValue.getAliases()[1],
-                "Did not set the new alias");
+        assertEquals(bName, sValue.getAliases()[1], "Did not set the new alias");
         assertEquals(aName, aStrings[1], "Array of aliases not set by value");
     }
 

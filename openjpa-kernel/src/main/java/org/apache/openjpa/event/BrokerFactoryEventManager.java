@@ -30,14 +30,11 @@ import org.apache.openjpa.lib.util.concurrent.AbstractConcurrentEventManager;
  *
  * @since 1.0.0
  */
-public class BrokerFactoryEventManager
-    extends AbstractConcurrentEventManager {
+public class BrokerFactoryEventManager extends AbstractConcurrentEventManager {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage(
-        BrokerFactoryEventManager.class);
+    private static final Localizer _loc = Localizer.forPackage(BrokerFactoryEventManager.class);
 
     private final Configuration _conf;
 
@@ -51,8 +48,7 @@ public class BrokerFactoryEventManager
             BrokerFactoryEvent e = (BrokerFactoryEvent) event;
             ((BrokerFactoryListener) listener).eventFired(e);
         } catch (Exception e) {
-            _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME).warn(
-                _loc.get("broker-factory-listener-exception"), e);
+            _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME).warn(_loc.get("broker-factory-listener-exception"), e);
         }
     }
 }

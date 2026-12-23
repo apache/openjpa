@@ -28,10 +28,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-public class ToLowerCase
-    extends StringFunction {
+public class ToLowerCase extends StringFunction {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -42,8 +40,7 @@ public class ToLowerCase
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
 
         DBDictionary dict = ctx.store.getDBDictionary();
         String func = dict.toLowerCaseFunction;

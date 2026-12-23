@@ -90,8 +90,7 @@ public class IngresDictionary extends DBDictionary {
         sequenceSchemaSQL = "seq_owner = ?";
         nextSequenceQuery = "SELECT NEXT VALUE FOR {0}";
 
-        systemTables =
-            "iiaccess, iialt_columns, iiattribute, iiaudit, iiaudittables, "
+        systemTables = "iiaccess, iialt_columns, iiattribute, iiaudit, iiaudittables, "
                 + "iicdbid_idx, iicolumns, iiconstraint_indexes, "
                 + "iiconstraints, iidatabase, iidatabase_info, iidb_comments, "
                 + "iidb_subcomments, iidbcapabilities, iidbconstants, "
@@ -138,11 +137,9 @@ public class IngresDictionary extends DBDictionary {
                 + "ii_sequence_values, ii_sqlatts, ii_sqltables, "
                 + "ii_srcobj_encoded, ii_stored_bitmaps, ii_stored_strings, "
                 + "ii_trim, ii_vqjoins, ii_vqtabcols, ii_vqtables";
-        fixedSizeTypeNames =
-            "INTEGER,INTEGER1,INTEGER2,INTEGER4,INTEGER8,TINYINT,SMALLINT,"
+        fixedSizeTypeNames = "INTEGER,INTEGER1,INTEGER2,INTEGER4,INTEGER8,TINYINT,SMALLINT,"
                 + "BIGINT,FLOAT,FLOAT4,FLOAT8,REAL,DATE,INGRESDATE,ANSIDATE";
-        reservedWords =
-            "ABORT,BYREF,CALLPROC,COMMENT,COPY,DEFINE,DISABLE,DO,ELSEIF,"
+        reservedWords = "ABORT,BYREF,CALLPROC,COMMENT,COPY,DEFINE,DISABLE,DO,ELSEIF,"
                 + "ENABLE,ENDIF,ENDLOOP,ENDWHILE,EXCLUDING,IF,IMPORT,INDEX,"
                 + "INTEGRITY,MESSAGE,MODIFY,PERMIT,RAISE,REFERENCING,REGISTER,"
                 + "RELOCATE,REMOVE,REPEAT,RETURN,SAVE,SAVEPOINT,UNTIL,WHILE";
@@ -158,22 +155,22 @@ public class IngresDictionary extends DBDictionary {
     public void connectedConfiguration(Connection conn) throws SQLException {
         super.connectedConfiguration(conn);
 
-        if (isVersion9_2orLater(conn))
+        if (isVersion9_2orLater(conn)) {
             supportsSelectStartIndex = true;
+        }
     }
 
-    boolean isVersion9_2orLater(Connection conn) throws SQLException
-    {
+    boolean isVersion9_2orLater(Connection conn) throws SQLException {
         DatabaseMetaData meta = conn.getMetaData();
 
         int dbMajorVersion = meta.getDatabaseMajorVersion();
         int dbMinorVersion = meta.getDatabaseMinorVersion();
 
-        if ((dbMajorVersion == 9 && dbMinorVersion >= 2) ||
-                dbMajorVersion > 9)
+        if ((dbMajorVersion == 9 && dbMinorVersion >= 2) || dbMajorVersion > 9) {
             return true;
-        else
+        } else {
             return false;
+        }
     }
 
     /**
@@ -193,17 +190,18 @@ public class IngresDictionary extends DBDictionary {
      *            - Is the SQL query part of a subselect statement?
      */
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
-        if (!supportsSelectStartIndex && start > 0)
-            throw new IllegalArgumentException(
-                "Ingres does not support start indexes for Select Ranges");
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
+        if (!supportsSelectStartIndex && start > 0) {
+            throw new IllegalArgumentException("Ingres does not support start indexes for Select Ranges");
+        }
 
-        if (start > 0 && start != Long.MAX_VALUE && !subselect)
+        if (start > 0 && start != Long.MAX_VALUE && !subselect) {
             buf.append(" OFFSET ").append(Long.toString(start));
+        }
 
-        if (end > 0 && end != Long.MAX_VALUE && !subselect)
+        if (end > 0 && end != Long.MAX_VALUE && !subselect) {
             buf.append(" FETCH NEXT ").append(Long.toString(end)).append(" ROWS ONLY");
+        }
     }
 
     /**
@@ -218,15 +216,18 @@ public class IngresDictionary extends DBDictionary {
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
         StringBuilder buf = new StringBuilder();
         buf.append(sequenceSQL);
-        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName)) {
             buf.append(" WHERE ");
+        }
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(sequenceSchemaSQL);
-            if (sequenceName != null)
+            if (sequenceName != null) {
                 buf.append(" AND ");
+            }
         }
-        if (!DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(sequenceName)) {
             buf.append(sequenceNameSQL);
+        }
         return buf.toString();
     }
 
@@ -263,16 +264,16 @@ public class IngresDictionary extends DBDictionary {
      *            start at the beginning
      */
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("(POSITION((");
         find.appendTo(buf);
         buf.append(") IN (");
 
-        if (start != null)
+        if (start != null) {
             substring(buf, str, start, null);
-        else
+        } else {
             str.appendTo(buf);
+        }
 
         buf.append("))");
 
@@ -291,8 +292,7 @@ public class IngresDictionary extends DBDictionary {
      *  org.apache.openjpa.jdbc.kernel.exps.FilterValue)
      */
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         buf.append(substringFunctionName).append("(");
         str.appendTo(buf);
         buf.append(", ");

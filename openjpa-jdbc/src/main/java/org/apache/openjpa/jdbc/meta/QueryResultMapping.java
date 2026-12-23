@@ -46,11 +46,9 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Pinaki Poddar
  * @author Abe White
  */
-public class QueryResultMapping
-    implements MetaDataModes, SourceTracker, Commentable {
+public class QueryResultMapping implements MetaDataModes, SourceTracker, Commentable {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (QueryResultMapping.class);
+    private static final Localizer _loc = Localizer.forPackage(QueryResultMapping.class);
 
     private final String _name;
     private final MappingRepository _repos;
@@ -63,8 +61,8 @@ public class QueryResultMapping
     private Class<?> _class = null;
     private int _idx = 0;
     private String[] _comments = null;
-    private List<Object> _colList = null;  // list of column ids, typically the column name.
-    private List<Class<?>> _colTypeList = null;  // Java types of the column ids, null entries for none.
+    private List<Object> _colList = null; // list of column ids, typically the column name.
+    private List<Class<?>> _colTypeList = null; // Java types of the column ids, null entries for none.
     private List<PCResult> _pcList = null;
     private List<ConstructorResultInfo> _constructorResults = null;
 
@@ -110,10 +108,11 @@ public class QueryResultMapping
     public Object[] getColumnResults() {
         if (_cols == null) {
             Object[] cols;
-            if (_colList == null)
+            if (_colList == null) {
                 cols = new Object[0];
-            else
+            } else {
                 cols = _colList.toArray();
+            }
             _cols = cols;
         }
         return _cols;
@@ -173,8 +172,7 @@ public class QueryResultMapping
             PCResult[] pcs;
             if (_pcList == null) {
                 pcs = new PCResult[0];
-            }
-            else {
+            } else {
                 pcs = _pcList.toArray(new PCResult[_pcList.size()]);
             }
             _pcs = pcs;
@@ -186,18 +184,19 @@ public class QueryResultMapping
      * Return the mapped constructor results in the query result.
      */
     public ConstructorResultInfo[] getConstructorResults() {
-        if (_constructorResults == null)
+        if (_constructorResults == null) {
             return new ConstructorResultInfo[0];
-        return _constructorResults.toArray(
-            new ConstructorResultInfo[_constructorResults.size()]);
+        }
+        return _constructorResults.toArray(new ConstructorResultInfo[_constructorResults.size()]);
     }
 
     /**
      * Add a mapped constructor result with the given target class.
      */
     public ConstructorResultInfo addConstructorResult(Class<?> targetClass) {
-        if (_constructorResults == null)
+        if (_constructorResults == null) {
             _constructorResults = new ArrayList<>();
+        }
         ConstructorResultInfo cr = new ConstructorResultInfo(targetClass);
         _constructorResults.add(cr);
         return cr;
@@ -365,8 +364,9 @@ public class QueryResultMapping
          * Candidate mapping.
          */
         public ClassMapping getCandidateTypeMapping() {
-            if (_candidateMap == null)
+            if (_candidateMap == null) {
                 _candidateMap = _repos.getMapping(_candidate, null, true);
+            }
             return _candidateMap;
         }
 
@@ -394,9 +394,9 @@ public class QueryResultMapping
          * Map the given path to the given result id.
          */
         public void addMapping(String path, Object id) {
-            if (StringUtil.isEmpty(path))
-                throw new MetaDataException(_loc.get("null-path",
-                    QueryResultMapping.this, _candidate));
+            if (StringUtil.isEmpty(path)) {
+                throw new MetaDataException(_loc.get("null-path", QueryResultMapping.this, _candidate));
+            }
 
             _mappings = null;
             _eager = null;
@@ -482,7 +482,7 @@ public class QueryResultMapping
             _mappings = new HashMap<>();
             _fetchInfo = new FetchInfo(getCandidateTypeMapping());
 
-            for(Map.Entry<String, Object>  entry : _rawMappings.entrySet()) {
+            for (Map.Entry<String, Object> entry : _rawMappings.entrySet()) {
                 resolveMapping(entry.getKey(), entry.getValue());
             }
         }
@@ -498,18 +498,20 @@ public class QueryResultMapping
             FieldMapping fm = null;
             for (int i = 0; i < tokens.length - 1; i++) {
                 fm = candidate.getFieldMapping(tokens[i]);
-                if (fm == null)
-                    throw new MetaDataException(_loc.get("bad-path",
-                        QueryResultMapping.this, _candidate, path));
+                if (fm == null) {
+                    throw new MetaDataException(_loc.get("bad-path", QueryResultMapping.this, _candidate, path));
+                }
 
                 if (fm.getEmbeddedMapping() != null) {
                     recordIncluded(candidate, rpath, fm);
                     candidate = fm.getEmbeddedMapping();
-                } else
+                } else {
                     candidate = fm.getTypeMapping();
-                if (candidate == null)
-                    throw new MetaDataException(_loc.get("untraversable-path",
-                        QueryResultMapping.this, _candidate, path));
+                }
+                if (candidate == null) {
+                    throw new MetaDataException(
+                            _loc.get("untraversable-path", QueryResultMapping.this, _candidate, path));
+                }
                 rpath.add(fm);
             }
 
@@ -521,9 +523,10 @@ public class QueryResultMapping
                 _mappings.put(rpath, new SingleColumnMap(id));
             } else {
                 FieldMapping last = candidate.getFieldMapping(lastToken);
-                if (last == null)
-                    throw new MetaDataException(_loc.get("untraversable-path",
-                        QueryResultMapping.this, _candidate, path));
+                if (last == null) {
+                    throw new MetaDataException(
+                            _loc.get("untraversable-path", QueryResultMapping.this, _candidate, path));
+                }
                 Column[] cols = last.getColumns();
                 assertSingleColumn(cols, path);
                 Column col = cols[0];
@@ -540,15 +543,15 @@ public class QueryResultMapping
                     // relation's foreign key, map to relation field path.
                     // otherwise, record that we have an eager result
                     Column fkCol = fm.getForeignKey().getColumn(col);
-                    if (fkCol != null)
-                        addComplexColumnMapping(fm, new ArrayList<>(rpath),
-                            fkCol, id);
-                    else {
+                    if (fkCol != null) {
+                        addComplexColumnMapping(fm, new ArrayList<>(rpath), fkCol, id);
+                    } else {
                         recordEager(candidate, rpath, fm);
                         recordIncluded(candidate, rpath, last);
                     }
-                } else
+                } else {
                     recordIncluded(candidate, rpath, last);
+                }
 
                 // map to related field path. because the SingleColumnMap
                 // doesn't test the requested column, it will accept
@@ -561,11 +564,10 @@ public class QueryResultMapping
         /**
          * Create an appropriate column mapping for the given field.
          */
-        private void addComplexColumnMapping(FieldMapping fm, List<MetaDataContext> rpath,
-            Column col, Object id) {
-            if (fm.getColumns().length == 1)
+        private void addComplexColumnMapping(FieldMapping fm, List<MetaDataContext> rpath, Column col, Object id) {
+            if (fm.getColumns().length == 1) {
                 _mappings.put(rpath, new SingleColumnMap(id));
-            else {
+            } else {
                 MultiColumnMap mcm = (MultiColumnMap) _mappings.get(rpath);
                 if (mcm == null) {
                     mcm = new MultiColumnMap(fm.getColumns());
@@ -580,28 +582,29 @@ public class QueryResultMapping
          * future we might introduce a syntax to map multiple columns.
          */
         private void assertSingleColumn(Column[] cols, String path) {
-            if (cols.length != 1)
-                throw new MetaDataException(_loc.get("num-cols-path",
-                    QueryResultMapping.this, _candidate, path));
+            if (cols.length != 1) {
+                throw new MetaDataException(_loc.get("num-cols-path", QueryResultMapping.this, _candidate, path));
+            }
         }
 
         /**
          * Record that there may be eager data for the given field at the given
          * path.
          */
-        private void recordEager(ClassMapping candidate, List<MetaDataContext> path,
-            FieldMapping fm) {
+        private void recordEager(ClassMapping candidate, List<MetaDataContext> path, FieldMapping fm) {
             if (path.size() == 1) {
                 _fetchInfo.eager.set(fm.getIndex());
                 _fetchInfo.excludes.clear(fm.getIndex());
             } else {
                 // record at previous path
                 List<MetaDataContext> copy = new ArrayList<>(path.size() - 1);
-                for (int i = 0; i < copy.size(); i++)
+                for (int i = 0; i < copy.size(); i++) {
                     copy.add(path.get(i));
+                }
 
-                if (_eager == null)
+                if (_eager == null) {
                     _eager = new HashMap<>();
+                }
                 FetchInfo info = _eager.get(copy);
                 if (info == null) {
                     info = new FetchInfo(candidate);
@@ -615,13 +618,13 @@ public class QueryResultMapping
         /**
          * Record that the field at the given path is included in the results.
          */
-        private void recordIncluded(ClassMapping candidate, List<MetaDataContext> path,
-            FieldMapping fm) {
-            if (path.isEmpty())
+        private void recordIncluded(ClassMapping candidate, List<MetaDataContext> path, FieldMapping fm) {
+            if (path.isEmpty()) {
                 _fetchInfo.excludes.clear(fm.getIndex());
-            else {
-                if (_eager == null)
+            } else {
+                if (_eager == null) {
                     _eager = new HashMap<>();
+                }
                 FetchInfo info = _eager.get(path);
                 if (info == null) {
                     info = new FetchInfo(candidate);
@@ -706,9 +709,11 @@ public class QueryResultMapping
             FieldMapping[] fms = type.getFieldMappings();
             eager = new BitSet(fms.length);
             excludes = new BitSet(fms.length);
-            for (int i = 0; i < fms.length; i++)
-                if (!fms[i].isPrimaryKey())
+            for (int i = 0; i < fms.length; i++) {
+                if (!fms[i].isPrimaryKey()) {
                     excludes.set(i);
+                }
+            }
         }
     }
 
@@ -727,8 +732,7 @@ public class QueryResultMapping
     /**
      * {@link ColumnMap} specialized for a single column.
      */
-    private static class SingleColumnMap
-        implements ColumnMap {
+    private static class SingleColumnMap implements ColumnMap {
 
         private final Object _id;
 
@@ -751,8 +755,7 @@ public class QueryResultMapping
      * {@link ColumnMap} specialized for a multiple columns.
      * Maps columns in linear time.
      */
-    private static class MultiColumnMap
-        implements ColumnMap {
+    private static class MultiColumnMap implements ColumnMap {
 
         private final List<Column> _cols;
         private final Object[] _ids;
@@ -770,8 +773,9 @@ public class QueryResultMapping
 
         public void set(Column col, Object id) {
             int idx = _cols.indexOf(col);
-            if (idx != -1)
+            if (idx != -1) {
                 _ids[idx] = id;
+            }
         }
 
         @Override

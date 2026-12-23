@@ -35,12 +35,10 @@ public class SequenceAssigned3 {
 
     public static class Id implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public Long pk;
 
-        public Id() {
-        }
+        public Id() {}
 
         public Id(String str) {
             pk = Long.valueOf(str);
@@ -48,8 +46,7 @@ public class SequenceAssigned3 {
 
         @Override
         public int hashCode() {
-            return (int) (pk == null ? 0 : pk
-                % (long) Integer.MAX_VALUE);
+            return (int) (pk == null ? 0 : pk % (long) Integer.MAX_VALUE);
         }
 
         @Override
@@ -59,8 +56,9 @@ public class SequenceAssigned3 {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof Id))
+            if (o == null || !(o instanceof Id)) {
                 return false;
+            }
             return pk == ((Id) o).pk;
         }
     }

@@ -60,10 +60,14 @@ class TestDecimalScale extends SingleEMFTestCase {
         super.setUp(DROP_TABLES, DecimalScaleEntity.class);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.persist(new DecimalScaleEntity(1, new BigDecimal("2.5"), new BigDecimal("1234.5678"),
-                new BigDecimal("0.125"), new BigInteger("1234567890123"), 7.25));
-            em.persist(new DecimalScaleEntity(2, new BigDecimal("100"), new BigDecimal("100"),
-                null, null, null));
+            em.persist(new DecimalScaleEntity(
+                    1,
+                    new BigDecimal("2.5"),
+                    new BigDecimal("1234.5678"),
+                    new BigDecimal("0.125"),
+                    new BigInteger("1234567890123"),
+                    7.25));
+            em.persist(new DecimalScaleEntity(2, new BigDecimal("100"), new BigDecimal("100"), null, null, null));
             em.getTransaction().commit();
         }
     }
@@ -95,14 +99,18 @@ class TestDecimalScale extends SingleEMFTestCase {
     @Test
     void fractionIsComparedInQuery() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Long> ids = em.createQuery("SELECT e.id FROM DecimalScaleEntity e "
-                + "WHERE e.amount = :amount AND e.unsized > 1234.5", Long.class)
-                .setParameter("amount", new BigDecimal("2.5"))
-                .getResultList();
+            List<Long> ids = em.createQuery(
+                            "SELECT e.id FROM DecimalScaleEntity e "
+                                    + "WHERE e.amount = :amount AND e.unsized > 1234.5",
+                            Long.class)
+                    .setParameter("amount", new BigDecimal("2.5"))
+                    .getResultList();
             assertEquals(List.of(1L), ids);
 
-            BigDecimal sum = em.createQuery("SELECT e.amount + e.scaleOnly FROM DecimalScaleEntity e "
-                + "WHERE e.id = 1", BigDecimal.class).getSingleResult();
+            BigDecimal sum = em.createQuery(
+                            "SELECT e.amount + e.scaleOnly FROM DecimalScaleEntity e " + "WHERE e.id = 1",
+                            BigDecimal.class)
+                    .getSingleResult();
             assertDecimal("2.625", sum);
         }
     }
@@ -122,8 +130,9 @@ class TestDecimalScale extends SingleEMFTestCase {
     @Test
     void quotientHasLimitedDigits() {
         try (EntityManager em = emf.createEntityManager()) {
-            BigDecimal quot = em.createQuery("SELECT e.unsized / 3 FROM DecimalScaleEntity e "
-                + "WHERE e.id = 2", BigDecimal.class).getSingleResult();
+            BigDecimal quot = em.createQuery(
+                            "SELECT e.unsized / 3 FROM DecimalScaleEntity e " + "WHERE e.id = 2", BigDecimal.class)
+                    .getSingleResult();
             assertEquals(0, new BigDecimal("33.3").compareTo(quot.setScale(1, RoundingMode.DOWN)));
             assertTrue(quot.toPlainString().length() < 100, quot.toPlainString());
         }
@@ -163,8 +172,7 @@ class TestDecimalScale extends SingleEMFTestCase {
      */
     @Test
     void columnTypesOnSQLServer() throws Exception {
-        if (!(((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance()
-            instanceof SQLServerDictionary)) {
+        if (!(((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance() instanceof SQLServerDictionary)) {
             return;
         }
         Map<String, int[]> cols = getColumnSizes();
@@ -176,12 +184,15 @@ class TestDecimalScale extends SingleEMFTestCase {
 
     private Map<String, int[]> getColumnSizes() throws SQLException {
         Map<String, int[]> cols = new HashMap<>();
-        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration()).getDataSource2(null).getConnection()) {
+        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration())
+                .getDataSource2(null)
+                .getConnection()) {
             DatabaseMetaData meta = conn.getMetaData();
             try (ResultSet rs = meta.getColumns(conn.getCatalog(), null, "MAP_DECSCALE", null)) {
                 while (rs.next()) {
-                    cols.put(rs.getString("COLUMN_NAME").toUpperCase(Locale.ENGLISH),
-                        new int[] { rs.getInt("COLUMN_SIZE"), rs.getInt("DECIMAL_DIGITS") });
+                    cols.put(
+                            rs.getString("COLUMN_NAME").toUpperCase(Locale.ENGLISH),
+                            new int[] {rs.getInt("COLUMN_SIZE"), rs.getInt("DECIMAL_DIGITS")});
                 }
             }
         }

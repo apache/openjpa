@@ -43,7 +43,7 @@ public class TestNativeSeqGenerator extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(EntityE2.class,DROP_TABLES);
+        super.setUp(EntityE2.class, DROP_TABLES);
         assertNotNull(emf);
         conf = (JDBCConfiguration) emf.getConfiguration();
         dict = conf.getDBDictionaryInstance();
@@ -62,7 +62,7 @@ public class TestNativeSeqGenerator extends SQLListenerTestCase {
         em.persist(entityE2);
         em.getTransaction().commit();
         int genId = entityE2.getId();
-        int nextId = (int)((Long)em.getIdGenerator(EntityE2.class).next()).longValue();
+        int nextId = (int) ((Long) em.getIdGenerator(EntityE2.class).next()).longValue();
         assertTrue(nextId >= genId + 1, "Next value should depend on previous genid");
         em.close();
     }

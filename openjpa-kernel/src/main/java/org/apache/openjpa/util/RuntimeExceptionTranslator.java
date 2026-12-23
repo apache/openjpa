@@ -25,8 +25,7 @@ import java.io.Serializable;
  *
  * @author Abe White
  */
-public interface RuntimeExceptionTranslator
-    extends Serializable {
+public interface RuntimeExceptionTranslator extends Serializable {
 
     /**
      * Translate the given exception.

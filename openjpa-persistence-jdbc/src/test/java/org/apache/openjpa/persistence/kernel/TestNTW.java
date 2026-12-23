@@ -67,8 +67,7 @@ class TestNTW extends BaseKernelTest {
     void nonTransactionalWrite() throws Exception {
         OpenJPAEntityManagerFactory factory = broker();
         OpenJPAEntityManager em = factory.createEntityManager();
-        OpenJPAQuery q = em.createQuery(
-            "SELECT o FROM RuntimeTest1 o ORDER BY o.stringField ASC");
+        OpenJPAQuery q = em.createQuery("SELECT o FROM RuntimeTest1 o ORDER BY o.stringField ASC");
         q.setSubclasses(false);
         Collection c = (Collection) q.getResultList();
 
@@ -82,8 +81,7 @@ class TestNTW extends BaseKernelTest {
         startTx(em);
         endTx(em);
 
-        q = em.createQuery(
-            "SELECT o FROM RuntimeTest1 o ORDER BY o.stringField ASC");
+        q = em.createQuery("SELECT o FROM RuntimeTest1 o ORDER BY o.stringField ASC");
         q.setSubclasses(false);
         Collection results = (Collection) q.getResultList();
         assertEquals(5, results.size());
@@ -97,8 +95,7 @@ class TestNTW extends BaseKernelTest {
         map.put("OpenJPA.NontransactionalWrite", "true");
 
         if (factory == null) {
-            factory = OpenJPAPersistence
-                .createEntityManagerFactory("TestConv", null, map);
+            factory = OpenJPAPersistence.createEntityManagerFactory("TestConv", null, map);
         }
         return factory;
     }

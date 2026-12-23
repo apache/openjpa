@@ -57,75 +57,72 @@ public class CacheObjectA {
 
     private long age = 0;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private CacheObjectA relatedObj = null;
 
     @PersistentCollection
-    @ContainerTable(name = "CACHE_STRINGCOLL",
-        joinColumns = @XJoinColumn(name = "ID"))
+    @ContainerTable(name = "CACHE_STRINGCOLL", joinColumns = @XJoinColumn(name = "ID"))
     @ElementJoinColumn(name = "ELEMENT")
     /*
-      * @ManyToMany @JoinTable(name="CACHE_STRINGCOLL",
-      * joinColumns=@JoinColumn(name="ID"),
-      * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
-      */
+     * @ManyToMany @JoinTable(name="CACHE_STRINGCOLL",
+     * joinColumns=@JoinColumn(name="ID"),
+     * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
+     */
     private Collection<String> stringColl = new LinkedList();
 
     /*
-      * @ManyToMany @JoinTable(name="CACHE_RELATEDCOLL",
-      * joinColumns=@JoinColumn(name="ID"),
-      * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
-      */
+     * @ManyToMany @JoinTable(name="CACHE_RELATEDCOLL",
+     * joinColumns=@JoinColumn(name="ID"),
+     * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
+     */
     @PersistentCollection
-    @ContainerTable(name = "CACHE_RELATEDCOLL",
-        joinColumns = @XJoinColumn(name = "ID"))
+    @ContainerTable(name = "CACHE_RELATEDCOLL", joinColumns = @XJoinColumn(name = "ID"))
     @ElementJoinColumn(name = "ELEMENT")
     private Collection<CacheObjectA> relatedColl = new LinkedList();
 
     /*
-      * @PersistentCollection @ContainerTable(name="CACHE_AS",
-      * joinColumns=@XJoinColumn(name="ID")) @ElementJoinColumn(name="ELEMENT")
-      * @OrderColumn(name="ORDR")
-      */
+     * @PersistentCollection @ContainerTable(name="CACHE_AS",
+     * joinColumns=@XJoinColumn(name="ID")) @ElementJoinColumn(name="ELEMENT")
+     * @OrderColumn(name="ORDR")
+     */
     @ManyToMany
-    @JoinTable(name = "CACHE_AS", joinColumns = @JoinColumn(name = "ID"),
-        inverseJoinColumns = @JoinColumn(name = "ELEMENT"))
+    @JoinTable(
+            name = "CACHE_AS",
+            joinColumns = @JoinColumn(name = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "ELEMENT"))
     private CacheObjectA[] as;
 
     @PersistentCollection
-    @ContainerTable(name = "CACHE_STRINGARRAY",
-        joinColumns = @XJoinColumn(name = "ID"))
+    @ContainerTable(name = "CACHE_STRINGARRAY", joinColumns = @XJoinColumn(name = "ID"))
     @ElementJoinColumn(name = "ELEMENT")
     @OrderColumn(name = "ORDR")
     /*
-      * @ManyToMany @JoinTable(name="CACHE_STRINGARRAY",
-      * joinColumns=@JoinColumn(name="ID"),
-      * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
-      */
+     * @ManyToMany @JoinTable(name="CACHE_STRINGARRAY",
+     * joinColumns=@JoinColumn(name="ID"),
+     * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
+     */
     private String[] stringArray;
 
     @PersistentCollection
-    @ContainerTable(name = "CACHE_PRIMITIVEARRAY",
-        joinColumns = @XJoinColumn(name = "ID"))
+    @ContainerTable(name = "CACHE_PRIMITIVEARRAY", joinColumns = @XJoinColumn(name = "ID"))
     @ElementJoinColumn(name = "ELEMENT")
     @OrderColumn(name = "ORDR")
     /*
-      * @ManyToMany @JoinTable(name="CACHE_PRIMITIVEARRAY",
-      * joinColumns=@JoinColumn(name="ID"),
-      * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
-      */
+     * @ManyToMany @JoinTable(name="CACHE_PRIMITIVEARRAY",
+     * joinColumns=@JoinColumn(name="ID"),
+     * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
+     */
     private float[] primitiveArray;
 
     @PersistentCollection
-    @ContainerTable(name = "CACHE_DATEARRAY",
-        joinColumns = @XJoinColumn(name = "ID"))
+    @ContainerTable(name = "CACHE_DATEARRAY", joinColumns = @XJoinColumn(name = "ID"))
     @ElementJoinColumn(name = "ELEMENT")
     @OrderColumn(name = "ORDR")
     /*
-      * @ManyToMany @JoinTable(name="CACHE_DATEARRAY",
-      * joinColumns=@JoinColumn(name="ID"),
-      * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
-      */
+     * @ManyToMany @JoinTable(name="CACHE_DATEARRAY",
+     * joinColumns=@JoinColumn(name="ID"),
+     * inverseJoinColumns=@JoinColumn(name="ELEMENT"))
+     */
     private Date[] dateArray;
 
     @Temporal(TemporalType.DATE)
@@ -133,14 +130,15 @@ public class CacheObjectA {
 
     private Locale locale;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private CacheObjectB relatedB = null;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = { CascadeType.ALL })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private CacheObjectInterface relatedInterface = null;
 
-    public CacheObjectA() {
-    }
+    public CacheObjectA() {}
 
     public CacheObjectA(String name, long age) {
         this.name = name;
@@ -254,12 +252,9 @@ public class CacheObjectA {
     @Override
     public String toString() {
         try {
-            return "CacheObjectA: " + super.toString() + "; name: " + name
-                + "; age: " + age;
-        }
-        catch (Exception e) {
-            return "CacheObjectA: " + super.toString() + "; "
-                + "Exception in toString(): " + e;
+            return "CacheObjectA: " + super.toString() + "; name: " + name + "; age: " + age;
+        } catch (Exception e) {
+            return "CacheObjectA: " + super.toString() + "; " + "Exception in toString(): " + e;
         }
     }
 }

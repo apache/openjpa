@@ -65,7 +65,6 @@ import org.apache.openjpa.util.UserException;
  */
 public class PCPath extends CandidatePath implements JDBCPath {
 
-    
     private static final long serialVersionUID = 1L;
     protected static final String TRUE = "1 = 1";
     protected static final String FALSE = "1 <> 1";
@@ -144,8 +143,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
 
     @Override
     public void setSchemaAlias(String schemaAlias) {
-        if (_schemaAlias == null)
+        if (_schemaAlias == null) {
             _schemaAlias = schemaAlias;
+        }
     }
 
     @Override
@@ -156,8 +156,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
     @Override
     public void setSubqueryContext(Context context, String correlationVar) {
         Action action = lastFieldAction();
-        if (action == null)
+        if (action == null) {
             return;
+        }
         action.context = context;
         _correlationVar = correlationVar;
     }
@@ -215,11 +216,12 @@ public class PCPath extends CandidatePath implements JDBCPath {
      * proper contains id before initialization.
      */
     public synchronized void setContainsId(String id) {
-        if (_cid)
+        if (_cid) {
             return;
+        }
 
         Action last = _actions == null ? null : (Action) _actions.getLast();
-        if (last != null && last.op == Action.VAR && ((String)last.data).equals(last.var)) {
+        if (last != null && last.op == Action.VAR && ((String) last.data).equals(last.var)) {
             _cid = true;
             return;
         }
@@ -228,8 +230,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
         Action action = new Action();
         action.op = Action.VAR;
         action.data = id;
-        if (_actions == null)
+        if (_actions == null) {
             _actions = new LinkedList();
+        }
         _actions.add(action);
         _cid = true;
     }
@@ -261,9 +264,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
         // Skip variable actions since they are not part of the xpath
         // until we reach the first xpath action.
         // The first xpath action maps to the root of an xml document.
-        do
+        do {
             action = (Action) itr.next();
-        while (action.op != Action.GET_XPATH);
+        } while (action.op != Action.GET_XPATH);
 
         // Skip XmlRootElement:
         // We can't rely on the accuracy of the name of the root element,
@@ -272,54 +275,62 @@ public class PCPath extends CandidatePath implements JDBCPath {
         // we build the remaining xpath that follows the root element.
         while (itr.hasNext()) {
             action = (Action) itr.next();
-            if (((XMLMetaData) action.data).getXmlname() != null)
+            if (((XMLMetaData) action.data).getXmlname() != null) {
                 xpath.append(((XMLMetaData) action.data).getXmlname());
-            else
+            } else {
                 xpath.append("*");
-            if (itr.hasNext())
+            }
+            if (itr.hasNext()) {
                 xpath.append("/");
+            }
         }
         return xpath.toString();
     }
 
     public String getPCPathString() {
-        if (_actions == null)
+        if (_actions == null) {
             return (_varName == null) ? "" : _varName + ".";
+        }
 
         StringBuilder path = new StringBuilder();
         Action action;
         for (Object o : _actions) {
             action = (Action) o;
-            if (action.op == Action.VAR || action.op == Action.SUBQUERY)
+            if (action.op == Action.VAR || action.op == Action.SUBQUERY) {
                 path.append(action.data);
-            else if (action.op == Action.UNBOUND_VAR)
+            } else if (action.op == Action.UNBOUND_VAR) {
                 path.append(((Variable) action.data).getName());
-            else
+            } else {
                 path.append(((FieldMapping) action.data).getName());
+            }
             path.append('.');
         }
-        if (_varName != null)
+        if (_varName != null) {
             path.append(_varName).append('.');
+        }
         return path.toString();
     }
 
     public ClassMapping getClassMapping(ExpState state) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             return _class;
+        }
         if (_key) {
-            if (pstate.field.getKey().getTypeCode() == JavaTypes.PC)
+            if (pstate.field.getKey().getTypeCode() == JavaTypes.PC) {
                 return pstate.field.getKeyMapping().getTypeMapping();
+            }
             return null;
         }
         if (pstate.field.getElement().getTypeCode() == JavaTypes.PC) {
-            if (pstate.field.isElementCollection() &&
-                pstate.field.getElement().isEmbedded())
+            if (pstate.field.isElementCollection() && pstate.field.getElement().isEmbedded()) {
                 pstate.isEmbedElementColl = true;
+            }
             return pstate.field.getElementMapping().getTypeMapping();
         }
-        if (pstate.field.getTypeCode() == JavaTypes.PC)
+        if (pstate.field.getTypeCode() == JavaTypes.PC) {
             return pstate.field.getTypeMapping();
+        }
         return null;
     }
 
@@ -329,8 +340,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
 
     public Column[] getColumns(ExpState state) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.cols == null)
+        if (pstate.cols == null) {
             pstate.cols = calculateColumns(pstate);
+        }
         return pstate.cols;
     }
 
@@ -338,16 +350,15 @@ public class PCPath extends CandidatePath implements JDBCPath {
      * The columns used by this path.
      */
     private Column[] calculateColumns(PathExpState pstate) {
-        if (_key ||
-            (_keyPath && pstate.field.getKey() != null &&
-                !pstate.field.getKey().isEmbedded())) {
-            if (!pstate.joinedRel
-                && pstate.field.getKey().getValueMappedBy() != null)
+        if (_key
+                || (_keyPath
+                        && pstate.field.getKey() != null
+                        && !pstate.field.getKey().isEmbedded())) {
+            if (!pstate.joinedRel && pstate.field.getKey().getValueMappedBy() != null) {
                 joinRelation(pstate, _key, false, false);
-            else if (pstate.joinedRel
-                && pstate.field.getKey().getTypeCode() == JavaTypes.PC)
-                return pstate.field.getKeyMapping().getTypeMapping().
-                    getPrimaryKeyColumns();
+            } else if (pstate.joinedRel && pstate.field.getKey().getTypeCode() == JavaTypes.PC) {
+                return pstate.field.getKeyMapping().getTypeMapping().getPrimaryKeyColumns();
+            }
             return pstate.field.getKeyMapping().getColumns();
         }
         if (pstate.field != null) {
@@ -356,60 +367,66 @@ public class PCPath extends CandidatePath implements JDBCPath {
                 case JavaTypes.ARRAY:
                 case JavaTypes.COLLECTION:
                     ValueMapping elem = pstate.field.getElementMapping();
-                    if (pstate.field.isElementCollection() && pstate.field.getElement().isEmbedded()) {
+                    if (pstate.field.isElementCollection()
+                            && pstate.field.getElement().isEmbedded()) {
                         Strategy strategy = pstate.field.getStrategy();
                         if (strategy instanceof HandlerCollectionTableFieldStrategy) {
-                            return ((HandlerCollectionTableFieldStrategy) strategy).
-                                getElementColumns(elem.getTypeMapping());
+                            return ((HandlerCollectionTableFieldStrategy) strategy)
+                                    .getElementColumns(elem.getTypeMapping());
                         } else if (strategy instanceof HandlerHandlerMapTableFieldStrategy) {
-                            return ((HandlerHandlerMapTableFieldStrategy) strategy).
-                            getValueColumns(elem.getTypeMapping());
+                            return ((HandlerHandlerMapTableFieldStrategy) strategy)
+                                    .getValueColumns(elem.getTypeMapping());
                         }
                     }
-                    if (pstate.joinedRel && elem.getTypeCode() == JavaTypes.PC)
+                    if (pstate.joinedRel && elem.getTypeCode() == JavaTypes.PC) {
                         return elem.getTypeMapping().getPrimaryKeyColumns();
-                    if (elem.getColumns().length > 0)
+                    }
+                    if (elem.getColumns().length > 0) {
                         return elem.getColumns();
+                    }
                     return pstate.field.getColumns();
                 case JavaTypes.PC:
-                    if (pstate.joinedRel)
-                        return pstate.field.getTypeMapping().
-                            getPrimaryKeyColumns();
+                    if (pstate.joinedRel) {
+                        return pstate.field.getTypeMapping().getPrimaryKeyColumns();
+                    }
                     return pstate.field.getColumns();
                 default:
                     return pstate.field.getColumns();
             }
         }
-        return (_class == null) ? Schemas.EMPTY_COLUMNS
-            : _class.getPrimaryKeyColumns();
+        return (_class == null) ? Schemas.EMPTY_COLUMNS : _class.getPrimaryKeyColumns();
     }
 
     @Override
     public boolean isVariable() {
-        if (_actions == null)
+        if (_actions == null) {
             return false;
+        }
         Action action = (Action) _actions.getLast();
         return action.op == Action.UNBOUND_VAR || action.op == Action.VAR;
     }
 
     @Override
     public void get(FieldMetaData field, boolean nullTraversal) {
-        if (_actions == null)
+        if (_actions == null) {
             _actions = new LinkedList();
+        }
         Action action = new Action();
         action.op = (nullTraversal) ? Action.GET_OUTER : Action.GET;
         action.data = field;
         _actions.add(action);
-        if (_type == UNACCESSED_VAR)
+        if (_type == UNACCESSED_VAR) {
             _type = BOUND_VAR;
+        }
         _cast = null;
         _key = false;
     }
 
     @Override
     public void get(FieldMetaData fmd, XMLMetaData meta) {
-        if (_actions == null)
+        if (_actions == null) {
             _actions = new LinkedList();
+        }
         Action action = new Action();
         action.op = Action.GET_XPATH;
         action.data = meta;
@@ -434,15 +451,17 @@ public class PCPath extends CandidatePath implements JDBCPath {
     @Override
     public XMLMetaData getXmlMapping() {
         Action act = (Action) _actions.getLast();
-        if (act != null)
+        if (act != null) {
             return (XMLMetaData) act.data;
+        }
         return null;
     }
 
     @Override
     public synchronized void getKey() {
-        if (_cid)
+        if (_cid) {
             return;
+        }
 
         // replace the last field action to a get key
         Action action = lastFieldAction();
@@ -460,54 +479,58 @@ public class PCPath extends CandidatePath implements JDBCPath {
     private void checkObjectPathInheritanceTypeJoined(PathExpState pstate) {
         // if this mapping is in InheritanceType.JOINED,
         // then add joins
-         ClassMapping base = _class;
-         while (base.getJoinablePCSuperclassMapping() != null)
-             base = base.getJoinablePCSuperclassMapping();
-         if (base != _class) {
-             ClassMapping from = _class;
-             ClassMapping to = base;
-             _type = OBJECT_PATH;
-             for (; from != null && from != to; from = from.getJoinablePCSuperclassMapping()) {
-                 pstate.joins = from.joinSuperclass(pstate.joins, false);
-             }
-         }
+        ClassMapping base = _class;
+        while (base.getJoinablePCSuperclassMapping() != null) {
+            base = base.getJoinablePCSuperclassMapping();
+        }
+        if (base != _class) {
+            ClassMapping from = _class;
+            ClassMapping to = base;
+            _type = OBJECT_PATH;
+            for (; from != null && from != to; from = from.getJoinablePCSuperclassMapping()) {
+                pstate.joins = from.joinSuperclass(pstate.joins, false);
+            }
+        }
     }
 
     @Override
     public FieldMetaData last() {
         Action act = lastFieldAction();
-        return (act == null) ? null : isXPath() ?
-            _xmlfield : (FieldMetaData) act.data;
+        return (act == null) ? null : isXPath() ? _xmlfield : (FieldMetaData) act.data;
     }
 
     /**
      * Return the last action that gets a field.
      */
     private Action lastFieldAction() {
-        if (_actions == null)
+        if (_actions == null) {
             return null;
+        }
 
-        if (isXPath())
+        if (isXPath()) {
             return (Action) _actions.getLast();
+        }
 
         ListIterator itr = _actions.listIterator(_actions.size());
         Action prev;
         while (itr.hasPrevious()) {
             prev = (Action) itr.previous();
-            if (prev.op == Action.GET || prev.op == Action.GET_OUTER
-                || prev.op == Action.GET_KEY)
+            if (prev.op == Action.GET || prev.op == Action.GET_OUTER || prev.op == Action.GET_KEY) {
                 return prev;
+            }
         }
         return null;
     }
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Action act = lastFieldAction();
-        if (act != null && act.op == Action.GET_XPATH)
+        if (act != null && act.op == Action.GET_XPATH) {
             return ((XMLMetaData) act.data).getType();
+        }
 
         FieldMetaData fld = (act == null) ? null : (FieldMetaData) act.data;
         boolean key = act != null && act.op == Action.GET_KEY;
@@ -515,14 +538,16 @@ public class PCPath extends CandidatePath implements JDBCPath {
             switch (fld.getDeclaredTypeCode()) {
                 case JavaTypes.ARRAY:
                     if (fld.getDeclaredType() == byte[].class
-                        || fld.getDeclaredType() == Byte[].class
-                        || fld.getDeclaredType() == char[].class
-                        || fld.getDeclaredType() == Character[].class)
+                            || fld.getDeclaredType() == Byte[].class
+                            || fld.getDeclaredType() == char[].class
+                            || fld.getDeclaredType() == Character[].class) {
                         return fld.getDeclaredType();
+                    }
                     return fld.getElement().getDeclaredType();
                 case JavaTypes.MAP:
-                    if (key)
+                    if (key) {
                         return fld.getKey().getDeclaredType();
+                    }
                     return fld.getElement().getDeclaredType();
                 case JavaTypes.COLLECTION:
                     return fld.getElement().getDeclaredType();
@@ -530,8 +555,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
                     return fld.getDeclaredType();
             }
         }
-        if (_class != null)
+        if (_class != null) {
             return _class.getDescribedType();
+        }
         return Object.class;
     }
 
@@ -565,62 +591,58 @@ public class PCPath extends CandidatePath implements JDBCPath {
 
             // treat subqueries like variables for alias generation purposes
             if (action.op == Action.VAR) {
-                if (sel.getParent() != null && action.var != null &&
-                    prevaction != null && prevaction.data != null &&
-                    sel.ctx().getVariable(action.var) == null) {
+                if (sel.getParent() != null
+                        && action.var != null
+                        && prevaction != null
+                        && prevaction.data != null
+                        && sel.ctx().getVariable(action.var) == null) {
                     isCorrelatedPath = true;
                     pstate.joins = pstate.joins.setCorrelatedVariable(action.var);
-                } else
+                } else {
                     pstate.joins = pstate.joins.setVariable((String) action.data);
-            }
-            else if (action.op == Action.SUBQUERY) {
+                }
+            } else if (action.op == Action.SUBQUERY) {
                 pstate.joins = pstate.joins.setSubselect((String) action.data);
-            }
-            else if (action.op == Action.UNBOUND_VAR) {
+            } else if (action.op == Action.UNBOUND_VAR) {
                 // unbound vars are cross-joined to the candidate table
                 var = (Variable) action.data;
                 rel = (ClassMapping) var.getMetaData();
-                if (rel == null)
-                	throw new IllegalArgumentException(_loc.get(
-                	    "invalid-unbound-var", var.getName()).toString());
+                if (rel == null) {
+                    throw new IllegalArgumentException(
+                            _loc.get("invalid-unbound-var", var.getName()).toString());
+                }
 
-                if (sel.getParent() != null && action.var != null &&
-                    sel.ctx().getVariable(action.var) == null) {
-                    //System.out.println("Correlated action var="+action.var);
+                if (sel.getParent() != null && action.var != null && sel.ctx().getVariable(action.var) == null) {
+                    // System.out.println("Correlated action var="+action.var);
                     isCorrelatedPath = true;
                     pstate.joins = pstate.joins.setCorrelatedVariable(var.getName());
                 } else {
-                    if (var.isEntityJoin() && sel.ctx() != null
-                        && sel.ctx().subquery != null) {
+                    if (var.isEntityJoin() && sel.ctx() != null && sel.ctx().subquery != null) {
                         // join from the alias of the root of the subquery
-                        pstate.joins = pstate.joins.setSubselect(
-                            sel.ctx().subquery.getCandidateAlias());
+                        pstate.joins =
+                                pstate.joins.setSubselect(sel.ctx().subquery.getCandidateAlias());
                     }
                     pstate.joins = pstate.joins.setVariable(var.getName());
                 }
 
                 if (var.isEntityJoin()) {
-                    pstate.joins = pstate.joins.entityJoin(
-                        _candidate.getTable(), rel.getTable(),
-                        var.isOuterEntityJoin());
+                    pstate.joins =
+                            pstate.joins.entityJoin(_candidate.getTable(), rel.getTable(), var.isOuterEntityJoin());
                 } else {
-                    pstate.joins = pstate.joins.crossJoin(
-                        _candidate.getTable(), rel.getTable());
+                    pstate.joins = pstate.joins.crossJoin(_candidate.getTable(), rel.getTable());
                 }
                 if (!itr.hasNext() && isVariable()) {
                     checkObjectPathInheritanceTypeJoined(pstate);
                 }
             } else {
                 // move past the previous field, if any
-                field = (FieldMapping) ((action.op == Action.GET_XPATH) ?
-                    _xmlfield : action.data);
+                field = (FieldMapping) ((action.op == Action.GET_XPATH) ? _xmlfield : action.data);
 
                 if (pstate.field != null) {
                     // if this is the second-to-last field and the last is
                     // the related field this field joins to, no need to
                     // traverse: just use this field's fk columns
-                    if (!itr.hasNext() && (flags & JOIN_REL) == 0
-                        && isJoinedField(pstate.field, key, field)) {
+                    if (!itr.hasNext() && (flags & JOIN_REL) == 0 && isJoinedField(pstate.field, key, field)) {
                         pstate.cmpfield = field;
                         break;
                     }
@@ -631,8 +653,11 @@ public class PCPath extends CandidatePath implements JDBCPath {
                         pstate.joins.setJoinContext(null);
                     }
 
-                    rel = traverseField(pstate, key, forceOuter ||
-                              ctx.store.getDBDictionary().fullResultCollectionInOrderByRelation, false);
+                    rel = traverseField(
+                            pstate,
+                            key,
+                            forceOuter || ctx.store.getDBDictionary().fullResultCollectionInOrderByRelation,
+                            false);
                 }
 
                 // mark if the next traversal should go through
@@ -640,24 +665,23 @@ public class PCPath extends CandidatePath implements JDBCPath {
                 key = action.op == Action.GET_KEY;
                 forceOuter |= action.op == Action.GET_OUTER;
 
-                if (key && itr.hasNext())
+                if (key && itr.hasNext()) {
                     _keyPath = true;
+                }
 
                 // get mapping for the current field
                 pstate.field = field;
 
                 owner = pstate.field.getDefiningMapping();
-                if (pstate.field.getManagement()
-                    != FieldMetaData.MANAGE_PERSISTENT)
-                    throw new UserException(_loc.get("non-pers-field",
-                        pstate.field));
+                if (pstate.field.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
+                    throw new UserException(_loc.get("non-pers-field", pstate.field));
+                }
 
                 // find the most-derived type between the declared relation
                 // type and the field's owner, and join from that type to
                 // the lesser derived type
                 if (rel != owner && rel != null) {
-                    if (rel.getDescribedType().isAssignableFrom
-                        (owner.getDescribedType())) {
+                    if (rel.getDescribedType().isAssignableFrom(owner.getDescribedType())) {
                         from = owner;
                         to = rel;
                     } else {
@@ -665,19 +689,19 @@ public class PCPath extends CandidatePath implements JDBCPath {
                         to = owner;
                     }
 
-                    for (; from != null && from != to;
-                        from = from.getJoinablePCSuperclassMapping()) {
-                    	FieldMapping cast = from.getFieldMapping(pstate.field
-                    			.getName());
-                    	if (cast != null)
-                    		pstate.field = cast;
+                    for (; from != null && from != to; from = from.getJoinablePCSuperclassMapping()) {
+                        FieldMapping cast = from.getFieldMapping(pstate.field.getName());
+                        if (cast != null) {
+                            pstate.field = cast;
+                        }
                         pstate.joins = from.joinSuperclass(pstate.joins, false);
                     }
                 }
                 // nothing more to do from here on as we encountered an xpath
                 // action
-                if (action.op == Action.GET_XPATH)
+                if (action.op == Action.GET_XPATH) {
                     break;
+                }
             }
             prevaction = action;
             if (prevaction != null && prevaction.context != null) {
@@ -685,19 +709,21 @@ public class PCPath extends CandidatePath implements JDBCPath {
                 pstate.joins = pstate.joins.setJoinContext(jCtx);
             }
         }
-        if (_varName != null)
+        if (_varName != null) {
             pstate.joins = pstate.joins.setVariable(_varName);
+        }
 
         // if we're not comparing to null or doing an isEmpty, then
         // join into the data on the final field; obviously we can't do these
         // joins when comparing to null b/c the whole purpose is to see
         // whether the joins even exist
-        if ((flags & NULL_CMP) == 0)
+        if ((flags & NULL_CMP) == 0) {
             traverseField(pstate, key, forceOuter, true);
+        }
         pstate.joinedRel = false;
-        if ((flags & JOIN_REL) != 0)
-            joinRelation(pstate, key, forceOuter || (flags & FORCE_OUTER) != 0,
-                false);
+        if ((flags & JOIN_REL) != 0) {
+            joinRelation(pstate, key, forceOuter || (flags & FORCE_OUTER) != 0, false);
+        }
         if (isCorrelatedPath) {
             // check if there are joins that belong to parent
             pstate.joins.moveJoinsToParent();
@@ -727,13 +753,16 @@ public class PCPath extends CandidatePath implements JDBCPath {
 
     private String findSubqAlias(Select sel) {
         Select pSel = sel.getParent();
-        if (pSel == null)
+        if (pSel == null) {
             return null;
+        }
         Context pCtx = pSel.ctx();
-        if (pCtx.subquery == null)
+        if (pCtx.subquery == null) {
             return null;
-        if (pCtx.getSchema(_schemaAlias) != null)
-            return ((SubQ)pCtx.subquery).getCandidateAlias();
+        }
+        if (pCtx.getSchema(_schemaAlias) != null) {
+            return ((SubQ) pCtx.subquery).getCandidateAlias();
+        }
         return findSubqAlias(pSel);
     }
 
@@ -743,18 +772,20 @@ public class PCPath extends CandidatePath implements JDBCPath {
      * must happen in the main select.
      */
     private boolean navigateFromParentRootInSubselect(Select sel) {
-        if (sel.getParent() == null)
+        if (sel.getParent() == null) {
             return false;
+        }
         Iterator itr = (_actions == null) ? null : _actions.iterator();
 
         boolean hasVar = false;
         boolean startsWithSubquery = false;
         while (itr != null && itr.hasNext()) {
             Action action = (Action) itr.next();
-            if (action.op == Action.VAR)
+            if (action.op == Action.VAR) {
                 hasVar = true;
-            else if (action.op == Action.SUBQUERY)
+            } else if (action.op == Action.SUBQUERY) {
                 startsWithSubquery = true;
+            }
         }
         return !hasVar && !startsWithSubquery && sel.ctx().getSchema(_schemaAlias) == null;
     }
@@ -762,8 +793,7 @@ public class PCPath extends CandidatePath implements JDBCPath {
     /**
      * Return whether the given source field joins to the given target field.
      */
-    private static boolean isJoinedField(FieldMapping src, boolean key,
-        FieldMapping target) {
+    private static boolean isJoinedField(FieldMapping src, boolean key, FieldMapping target) {
         ValueMapping vm;
         switch (src.getTypeCode()) {
             case JavaTypes.ARRAY:
@@ -776,28 +806,33 @@ public class PCPath extends CandidatePath implements JDBCPath {
             default:
                 vm = src;
         }
-        if (vm.getJoinDirection() != ValueMapping.JOIN_FORWARD)
+        if (vm.getJoinDirection() != ValueMapping.JOIN_FORWARD) {
             return false;
+        }
         ForeignKey fk = vm.getForeignKey();
-        if (fk == null)
+        if (fk == null) {
             return false;
+        }
 
         // foreign key must join to target columns
         Column[] rels = fk.getColumns();
         Column[] pks = target.getColumns();
-        if (rels.length != pks.length)
+        if (rels.length != pks.length) {
             return false;
-        for (int i = 0; i < rels.length; i++)
-            if (fk.getPrimaryKeyColumn(rels[i]) != pks[i])
+        }
+        for (int i = 0; i < rels.length; i++) {
+            if (fk.getPrimaryKeyColumn(rels[i]) != pks[i]) {
                 return false;
+            }
+        }
         return true;
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        if (_actions == null)
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        if (_actions == null) {
             return candidate;
+        }
 
         Action action;
         OpenJPAStateManager sm;
@@ -806,30 +841,29 @@ public class PCPath extends CandidatePath implements JDBCPath {
             action = (Action) o;
             sm = null;
             tmpBroker = null;
-            if (ImplHelper.isManageable(candidate))
-                sm = (OpenJPAStateManager) (ImplHelper.toPersistenceCapable(
-                        candidate, ctx.getConfiguration())).
-                        pcGetStateManager();
+            if (ImplHelper.isManageable(candidate)) {
+                sm = (OpenJPAStateManager)
+                        (ImplHelper.toPersistenceCapable(candidate, ctx.getConfiguration())).pcGetStateManager();
+            }
             if (sm == null) {
                 tmpBroker = ctx.getBroker();
                 tmpBroker.transactional(candidate, false, null);
                 sm = tmpBroker.getStateManager(candidate);
             }
-            if (action.op != Action.GET && action.op != Action.GET_OUTER)
+            if (action.op != Action.GET && action.op != Action.GET_OUTER) {
                 continue;
+            }
             try {
-                candidate = sm.fetchField(
-                        ((FieldMapping) action.data).getIndex(), true);
-            }
-            catch (ClassCastException cce) {
+                candidate = sm.fetchField(((FieldMapping) action.data).getIndex(), true);
+            } catch (ClassCastException cce) {
                 throw new RuntimeException(action.data + " not a field path");
-            }
-            finally {
+            } finally {
                 // transactional does not clear the state, which is
                 // important since tmpCandidate might be also managed by
                 // another broker if it's a proxied non-pc instance
-                if (tmpBroker != null)
+                if (tmpBroker != null) {
                     tmpBroker.nontransactional(sm.getManagedInstance(), null);
+                }
             }
         }
         return candidate;
@@ -838,8 +872,7 @@ public class PCPath extends CandidatePath implements JDBCPath {
     /**
      * Expression state.
      */
-    public static class PathExpState
-        extends ExpState {
+    public static class PathExpState extends ExpState {
 
         public FieldMapping field = null;
         public FieldMapping cmpfield = null;
@@ -858,100 +891,99 @@ public class PCPath extends CandidatePath implements JDBCPath {
      * @param last whether this is the last field in the path
      * @return the mapping of the related type, or null
      */
-    private ClassMapping traverseField(PathExpState pstate, boolean key,
-        boolean forceOuter, boolean last) {
-        if (pstate.field == null)
+    private ClassMapping traverseField(PathExpState pstate, boolean key, boolean forceOuter, boolean last) {
+        if (pstate.field == null) {
             return null;
+        }
 
         // traverse into field value
-        if (key)
+        if (key) {
             pstate.joins = pstate.field.joinKey(pstate.joins, forceOuter);
-        else
+        } else {
             pstate.joins = pstate.field.join(pstate.joins, forceOuter);
+        }
 
         // if this isn't the last field, traverse into the relation
-        if (!last)
+        if (!last) {
             joinRelation(pstate, key, forceOuter, true);
+        }
 
         // return the maping of the related type, if any
-        if (key)
+        if (key) {
             return pstate.field.getKeyMapping().getTypeMapping();
-        if (pstate.field.getElement().getTypeCode() == JavaTypes.PC)
+        }
+        if (pstate.field.getElement().getTypeCode() == JavaTypes.PC) {
             return pstate.field.getElementMapping().getTypeMapping();
+        }
         return pstate.field.getTypeMapping();
     }
 
     /**
      * Join into the relation represented by the current field, if any.
      */
-    private void joinRelation(PathExpState pstate, boolean key,
-        boolean forceOuter, boolean traverse) {
-        if (pstate.field == null)
+    private void joinRelation(PathExpState pstate, boolean key, boolean forceOuter, boolean traverse) {
+        if (pstate.field == null) {
             return;
-        if (key)
-            pstate.joins = pstate.field.joinKeyRelation(pstate.joins,
-                forceOuter, traverse);
-        else
-            pstate.joins = pstate.field.joinRelation(pstate.joins, forceOuter,
-                traverse);
+        }
+        if (key) {
+            pstate.joins = pstate.field.joinKeyRelation(pstate.joins, forceOuter, traverse);
+        } else {
+            pstate.joins = pstate.field.joinRelation(pstate.joins, forceOuter, traverse);
+        }
         pstate.joinedRel = true;
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
         PathExpState pstate = (PathExpState) state;
-        FieldMapping field = (pstate.cmpfield != null) ? pstate.cmpfield
-            : pstate.field;
-        if (isXPath())
+        FieldMapping field = (pstate.cmpfield != null) ? pstate.cmpfield : pstate.field;
+        if (isXPath()) {
             return val;
+        }
         if (field != null) {
-            if (_key)
+            if (_key) {
                 return field.toKeyDataStoreValue(val, ctx.store);
-            if (field.getElement().getDeclaredTypeCode() != JavaTypes.OBJECT)
+            }
+            if (field.getElement().getDeclaredTypeCode() != JavaTypes.OBJECT) {
                 return field.toDataStoreValue(val, ctx.store);
+            }
 
             // A null in a query means SQL NULL and is not passed through an
             // AttributeConverter: the converter is consulted on the store and
             // load paths only, so that a literal "x IS NULL", a null bound to
             // a parameter and a bulk "SET x = NULL" all keep the same meaning.
-            if (val != null)
+            if (val != null) {
                 val = field.getExternalValue(val, ctx.store.getContext());
+            }
             return field.toDataStoreValue(val, ctx.store);
         }
-        return _class.toDataStoreValue(val, _class.getPrimaryKeyColumns(),
-            ctx.store);
+        return _class.toDataStoreValue(val, _class.getPrimaryKeyColumns(), ctx.store);
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         selectColumns(sel, ctx, state, pks);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.setSchemaAlias(_schemaAlias);
         ClassMapping mapping = getClassMapping(state);
         PathExpState pstate = (PathExpState) state;
-        if (_type != OBJECT_PATH && (mapping == null || !pstate.joinedRel ||
-            pstate.isEmbedElementColl))
+        if (_type != OBJECT_PATH && (mapping == null || !pstate.joinedRel || pstate.isEmbedElementColl)) {
             sel.select(getColumns(state), pstate.joins);
-        else if (_key && pstate.field.getKey().isEmbedded())
+        } else if (_key && pstate.field.getKey().isEmbedded()) {
             selectEmbeddedMapKey(sel, ctx, state);
-        else if (pks)
+        } else if (pks) {
             sel.select(mapping.getPrimaryKeyColumns(), pstate.joins);
-        else {
+        } else {
             // select the mapping; allow any subs because we know this must
             // be either a relation, in which case it will already be
             // constrained by the joins, or 'this', in which case the
             // JDBCExpressionFactory takes care of adding class conditions for
             // the candidate class on the select
-            int subs = (_type == UNBOUND_VAR) ? Select.SUBS_JOINABLE
-                : Select.SUBS_ANY_JOINABLE;
-            sel.select(mapping, subs, ctx.store, ctx.fetch,
-                EagerFetchModes.EAGER_NONE, sel.outer(pstate.joins));
+            int subs = (_type == UNBOUND_VAR) ? Select.SUBS_JOINABLE : Select.SUBS_ANY_JOINABLE;
+            sel.select(mapping, subs, ctx.store, ctx.fetch, EagerFetchModes.EAGER_NONE, sel.outer(pstate.joins));
         }
     }
 
@@ -959,51 +991,44 @@ public class PCPath extends CandidatePath implements JDBCPath {
     public void groupBy(Select sel, ExpContext ctx, ExpState state) {
         ClassMapping mapping = getClassMapping(state);
         PathExpState pstate = (PathExpState) state;
-        if (mapping == null || !pstate.joinedRel)
+        if (mapping == null || !pstate.joinedRel) {
             sel.groupBy(getColumns(state), sel.outer(pstate.joins));
-        else {
-            int subs = (_type == UNBOUND_VAR) ? Select.SUBS_JOINABLE
-                : Select.SUBS_ANY_JOINABLE;
-            sel.groupBy(mapping, subs, ctx.store, ctx.fetch,
-                sel.outer(pstate.joins));
+        } else {
+            int subs = (_type == UNBOUND_VAR) ? Select.SUBS_JOINABLE : Select.SUBS_ANY_JOINABLE;
+            sel.groupBy(mapping, subs, ctx.store, ctx.fetch, sel.outer(pstate.joins));
         }
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(getColumns(state), asc, sel.outer(state.joins), false);
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return load(ctx, state, res, false);
     }
 
-    Object load(ExpContext ctx, ExpState state, Result res, boolean pks)
-        throws SQLException {
+    Object load(ExpContext ctx, ExpState state, Result res, boolean pks) throws SQLException {
         ClassMapping mapping = getClassMapping(state);
         PathExpState pstate = (PathExpState) state;
-        if (mapping != null && (pstate.field == null
-            || !pstate.field.isEmbedded())) {
-            if (pks)
-                return mapping.getObjectId(ctx.store, res, null, true,
-                    pstate.joins);
-            if (_key && pstate.field.getKey().isEmbedded())
+        if (mapping != null && (pstate.field == null || !pstate.field.isEmbedded())) {
+            if (pks) {
+                return mapping.getObjectId(ctx.store, res, null, true, pstate.joins);
+            }
+            if (_key && pstate.field.getKey().isEmbedded()) {
                 return loadEmbeddedMapKey(ctx, state, res);
-            if (pstate.isEmbedElementColl)
-                return pstate.field.loadProjection(ctx.store, ctx.fetch, res,
-                    pstate.joins);
+            }
+            if (pstate.isEmbedElementColl) {
+                return pstate.field.loadProjection(ctx.store, ctx.fetch, res, pstate.joins);
+            }
             return res.load(mapping, ctx.store, ctx.fetch, pstate.joins);
         }
 
         Object ret;
-        if (_key && pstate.field.getKeyMapping().getHandler()
-            instanceof ConverterElementHandler) {
+        if (_key && pstate.field.getKeyMapping().getHandler() instanceof ConverterElementHandler) {
             // the key handler converts the key
-            ret = pstate.field.loadKeyProjection(ctx.store, ctx.fetch, res,
-                pstate.joins);
+            ret = pstate.field.loadKeyProjection(ctx.store, ctx.fetch, res, pstate.joins);
         } else if (_key) {
             // Map key is a java primitive type
             // example: Map<Integer, Employee> emps
@@ -1016,41 +1041,35 @@ public class PCPath extends CandidatePath implements JDBCPath {
             ret = pstate.field.getFieldValue(ret, ctx.store.getContext());
         }
 
-        if (_cast != null)
+        if (_cast != null) {
             ret = Filters.convert(ret, _cast);
+        }
         return ret;
     }
 
     private void validateMapStrategy(Strategy strategy) {
-        if (strategy == null ||
-            !(strategy instanceof LRSMapFieldStrategy))
-            throw new RuntimeException("Invalid map field strategy:"+strategy);
+        if (strategy == null || !(strategy instanceof LRSMapFieldStrategy)) {
+            throw new RuntimeException("Invalid map field strategy:" + strategy);
+        }
     }
 
-    private void selectEmbeddedMapKey(Select sel, ExpContext ctx,
-        ExpState state) {
+    private void selectEmbeddedMapKey(Select sel, ExpContext ctx, ExpState state) {
         PathExpState pstate = (PathExpState) state;
         validateMapStrategy(pstate.field.getStrategy());
-        LRSMapFieldStrategy strategy = (LRSMapFieldStrategy)
-            pstate.field.getStrategy();
+        LRSMapFieldStrategy strategy = (LRSMapFieldStrategy) pstate.field.getStrategy();
         ClassMapping mapping = pstate.field.getKeyMapping().getTypeMapping();
-        strategy.selectKey(sel, mapping, null, ctx.store, ctx.fetch,
-            pstate.joins);
+        strategy.selectKey(sel, mapping, null, ctx.store, ctx.fetch, pstate.joins);
     }
 
-    private Object loadEmbeddedMapKey(ExpContext ctx, ExpState state,
-        Result res) throws SQLException {
+    private Object loadEmbeddedMapKey(ExpContext ctx, ExpState state, Result res) throws SQLException {
         PathExpState pstate = (PathExpState) state;
         validateMapStrategy(pstate.field.getStrategy());
-        LRSMapFieldStrategy strategy =
-            (LRSMapFieldStrategy) pstate.field.getStrategy();
-        return strategy.loadKey(null, ctx.store, ctx.fetch, res,
-            pstate.joins);
+        LRSMapFieldStrategy strategy = (LRSMapFieldStrategy) pstate.field.getStrategy();
+        return strategy.loadKey(null, ctx.store, ctx.fetch, res, pstate.joins);
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         // we don't create the SQL b/c it forces the Select to cache aliases
         // for the tables we use, and these aliases might not ever be used if
         // we eventually call appendIsEmpty or appendIsNull rather than appendTo
@@ -1059,8 +1078,9 @@ public class PCPath extends CandidatePath implements JDBCPath {
     public void verifyIndexedField() {
         Action lastAction = (Action) lastFieldAction();
         FieldMapping fm = (FieldMapping) lastAction.data;
-        if (fm.getOrderColumn() == null)
+        if (fm.getOrderColumn() == null) {
             throw new UserException(_loc.get("no-order-column", fm.getName()));
+        }
     }
 
     @Override
@@ -1068,83 +1088,85 @@ public class PCPath extends CandidatePath implements JDBCPath {
         return getColumns(state).length;
     }
 
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         Column[] cols = getColumns(state);
         for (int i = 0; i < cols.length; i++) {
             appendTo(sel, state, sql, cols[i]);
-            if (i < cols.length -1)
-            sql.append(", ");
+            if (i < cols.length - 1) {
+                sql.append(", ");
+            }
         }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         Column col = getColumns(state)[index];
         appendTo(sel, state, sql, col);
     }
 
     public void appendTo(Select sel, ExpState state, SQLBuffer sql, Column col) {
-        if (sel != null)
+        if (sel != null) {
             sel.setSchemaAlias(_schemaAlias);
+        }
 
         // if select is null, it means we are not aliasing columns
         // (e.g., during a bulk update)
-        if (sel == null)
+        if (sel == null) {
             sql.append(col.getIdentifier());
-        else if (_type == XPATH)
+        } else if (_type == XPATH) {
             // if this is an xpath, append xpath string
             sql.append(getXPath());
-        else
+        } else {
             sql.append(sel.getColumnAlias(col, state.joins));
+        }
     }
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append(FALSE);
-        else
+        } else {
             pstate.field.appendIsEmpty(sql, sel, pstate.joins);
+        }
     }
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append(FALSE);
-        else
+        } else {
             pstate.field.appendIsNotEmpty(sql, sel, pstate.joins);
+        }
     }
 
     @Override
-    public void appendIndex(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIndex(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append("1");
-        else
+        } else {
             pstate.field.appendIndex(sql, sel, pstate.joins);
+        }
     }
 
     @Override
-    public void appendType(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendType(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         Discriminator disc = null;
         ClassMapping sup = _class;
-        while (sup.getMappedPCSuperclassMapping() != null)
+        while (sup.getMappedPCSuperclassMapping() != null) {
             sup = sup.getMappedPCSuperclassMapping();
+        }
 
         disc = sup.getDiscriminator();
 
         Column[] cols = null;
-        if (disc != null)
+        if (disc != null) {
             cols = disc.getColumns();
-        else
+        } else {
             cols = getColumns(state);
+        }
 
         if (cols == null || cols.length == 0) {
             sql.append("1");
@@ -1152,52 +1174,52 @@ public class PCPath extends CandidatePath implements JDBCPath {
         }
 
         for (int i = 0; i < cols.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 sql.append(", ");
+            }
             sql.append(sel.getColumnAlias(cols[i], state.joins));
         }
     }
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append("1");
-        else
+        } else {
             pstate.field.appendSize(sql, sel, pstate.joins);
+        }
     }
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append(FALSE);
-        else if (_key)
+        } else if (_key) {
             appendKeyIsNull(sel, state, sql, true);
-        else
+        } else {
             pstate.field.appendIsNull(sql, sel, pstate.joins);
+        }
     }
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         PathExpState pstate = (PathExpState) state;
-        if (pstate.field == null)
+        if (pstate.field == null) {
             sql.append(TRUE);
-        else if (_key)
+        } else if (_key) {
             appendKeyIsNull(sel, state, sql, false);
-        else
+        } else {
             pstate.field.appendIsNotNull(sql, sel, pstate.joins);
+        }
     }
 
     /**
      * Tests the key columns of the map of a KEY(m) path for null, instead
      * of testing the map field itself, which would test it for emptiness.
      */
-    private void appendKeyIsNull(Select sel, ExpState state, SQLBuffer sql,
-        boolean isNull) {
+    private void appendKeyIsNull(Select sel, ExpState state, SQLBuffer sql, boolean isNull) {
         sel.setSchemaAlias(_schemaAlias);
         DBDictionary dict = sel.getDictionary();
         Column[] cols = getColumns(state);
@@ -1209,8 +1231,10 @@ public class PCPath extends CandidatePath implements JDBCPath {
                 sql.append(isNull ? " AND " : " OR ");
             }
             String alias = sel.getColumnAlias(cols[i], state.joins);
-            sql.append(isNull ? dict.getIsNullSQL(alias, cols[i].getType())
-                : dict.getIsNotNullSQL(alias, cols[i].getType()));
+            sql.append(
+                    isNull
+                            ? dict.getIsNullSQL(alias, cols[i].getType())
+                            : dict.getIsNotNullSQL(alias, cols[i].getType()));
         }
         if (cols.length > 1) {
             sql.append(")");
@@ -1218,28 +1242,30 @@ public class PCPath extends CandidatePath implements JDBCPath {
     }
 
     public boolean isSubqueryPath() {
-        if (_actions != null && _actions.size() == 1 &&
-           ((Action)_actions.get(0)).op == Action.SUBQUERY)
+        if (_actions != null && _actions.size() == 1 && ((Action) _actions.get(0)).op == Action.SUBQUERY) {
             return true;
+        }
         return false;
     }
 
     @Override
     public int hashCode() {
-        if (_actions == null)
+        if (_actions == null) {
             return _candidate.hashCode();
+        }
         return _candidate.hashCode() ^ _actions.hashCode();
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof PCPath))
+        }
+        if (!(other instanceof PCPath)) {
             return false;
+        }
         PCPath path = (PCPath) other;
-        return Objects.equals(_candidate, path._candidate)
-            && Objects.equals(_actions, path._actions);
+        return Objects.equals(_candidate, path._candidate) && Objects.equals(_actions, path._actions);
     }
 
     @Override
@@ -1247,14 +1273,11 @@ public class PCPath extends CandidatePath implements JDBCPath {
         return Val.VAL;
     }
 
-
     /**
      * Helper class representing an action.
      */
-    private static class Action
-        implements Serializable {
+    private static class Action implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public static final int GET = 0;
         public static final int GET_OUTER = 1;
@@ -1277,20 +1300,22 @@ public class PCPath extends CandidatePath implements JDBCPath {
 
         @Override
         public int hashCode() {
-            if (data == null)
+            if (data == null) {
                 return op;
+            }
             return op ^ data.hashCode();
         }
 
         @Override
         public boolean equals(Object other) {
-            if (other == null)
+            if (other == null) {
                 return false;
-            if (other == this)
+            }
+            if (other == this) {
                 return true;
+            }
             Action a = (Action) other;
-            return op == a.op
-                && Objects.equals(data, a.data);
+            return op == a.op && Objects.equals(data, a.data);
         }
     }
 }

@@ -18,8 +18,8 @@
  */
 package org.apache.openjpa.enhance;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +29,6 @@ class TestPCSubclassNameConversion {
     void pCSubclassNameConversion() {
         String name = PCEnhancer.toPCSubclassName(Object.class);
         assertTrue(PCEnhancer.isPCSubclassName(name));
-        assertEquals(Object.class.getName(),
-            PCEnhancer.toManagedTypeName(name));
+        assertEquals(Object.class.getName(), PCEnhancer.toManagedTypeName(name));
     }
 }

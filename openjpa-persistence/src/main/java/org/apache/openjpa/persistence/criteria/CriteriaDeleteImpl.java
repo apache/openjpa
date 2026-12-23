@@ -90,7 +90,8 @@ class CriteriaDeleteImpl<T> implements CriteriaDelete<T>, Serializable {
      * time of the snapshot.
      */
     CriteriaDeleteImpl<T> snapshot() {
-        CriteriaDeleteImpl<T> copy = new CriteriaDeleteImpl<>(_model, _targetClass, _internalQuery.getTranslationLock());
+        CriteriaDeleteImpl<T> copy =
+                new CriteriaDeleteImpl<>(_model, _targetClass, _internalQuery.getTranslationLock());
         // Share the same root
         copy._root = this._root;
         // Add the root to the copy's internal query (for alias context)
@@ -188,8 +189,8 @@ class CriteriaDeleteImpl<T> implements CriteriaDelete<T>, Serializable {
         // Filter
         org.apache.openjpa.kernel.exps.Expression filter = null;
         for (Join<?, ?> join : _root.getJoins()) {
-            filter = Expressions.and(factory,
-                ((ExpressionImpl<?>) join).toKernelExpression(factory, _internalQuery), filter);
+            filter = Expressions.and(
+                    factory, ((ExpressionImpl<?>) join).toKernelExpression(factory, _internalQuery), filter);
         }
         PredicateImpl where = _internalQuery.getRestriction();
         if (where != null) {

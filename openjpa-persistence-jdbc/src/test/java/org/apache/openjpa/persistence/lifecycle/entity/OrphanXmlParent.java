@@ -37,8 +37,7 @@ public class OrphanXmlParent {
 
     private OrphanXmlDetail extra;
 
-    public OrphanXmlParent() {
-    }
+    public OrphanXmlParent() {}
 
     public OrphanXmlParent(int id) {
         this.id = id;

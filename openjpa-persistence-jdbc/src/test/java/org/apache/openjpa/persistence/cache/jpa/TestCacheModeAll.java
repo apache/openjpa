@@ -49,10 +49,10 @@ public class TestCacheModeAll extends AbstractCacheModeTestCase {
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
         if (emf == null) {
-            emf = createEntityManagerFactory("cache-mode-all",null);
+            emf = createEntityManagerFactory("cache-mode-all", null);
             assertNotNull(emf);
-            ConcurrentDataCache dataCache = (ConcurrentDataCache) emf.getConfiguration()
-                    .getDataCacheManagerInstance().getDataCache("default");
+            ConcurrentDataCache dataCache = (ConcurrentDataCache)
+                    emf.getConfiguration().getDataCacheManagerInstance().getDataCache("default");
             assertNotNull(dataCache);
             assertEquals(1000, dataCache.getCacheSize());
             assertEquals("true", emf.getConfiguration().getDataCache());

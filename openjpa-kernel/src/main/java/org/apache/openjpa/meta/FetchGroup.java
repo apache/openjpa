@@ -40,8 +40,7 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * Defines two <em>standard</em> fetch group named <tt>default</tt> and <tt>all</tt>.
  */
-public class FetchGroup
-    implements Serializable {
+public class FetchGroup implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -63,7 +62,7 @@ public class FetchGroup
     /**
      * Infinite depth.
      */
-	public static final int DEPTH_INFINITE = -1;
+    public static final int DEPTH_INFINITE = -1;
 
     /**
      *  Standard default fetch group.
@@ -78,13 +77,13 @@ public class FetchGroup
     private static final FieldMetaData[] EMPTY_FIELD_ARRAY = {};
     private static final Localizer _loc = Localizer.forPackage(FetchGroup.class);
 
-    private final String        _name;
+    private final String _name;
     private final ClassMetaData _meta;
-    private final boolean       _readOnly;
-    private List<String>        _includes;
-    private Set<String>         _containedBy;
-    private Map<FieldMetaData,Number> _depths;
-    private Boolean             _postLoad;
+    private final boolean _readOnly;
+    private List<String> _includes;
+    private Set<String> _containedBy;
+    private Map<FieldMetaData, Number> _depths;
+    private Boolean _postLoad;
 
     /**
      * Constructor; supply immutable name.
@@ -118,10 +117,10 @@ public class FetchGroup
             }
         }
         if (fg._containedBy != null) {
-        	this._containedBy = new HashSet<>(fg._containedBy);
+            this._containedBy = new HashSet<>(fg._containedBy);
         }
         if (fg._depths != null) {
-            for (Map.Entry<FieldMetaData,Number> entry : fg._depths.entrySet()) {
+            for (Map.Entry<FieldMetaData, Number> entry : fg._depths.entrySet()) {
                 setRecursionDepth(entry.getKey(), entry.getValue().intValue());
             }
         }
@@ -141,14 +140,18 @@ public class FetchGroup
      * Includes given fetch group within this receiver.
      */
     public void addDeclaredInclude(String fgName) {
-        if (_readOnly)
+        if (_readOnly) {
             throw new UnsupportedOperationException();
-        if (StringUtil.isEmpty(fgName))
+        }
+        if (StringUtil.isEmpty(fgName)) {
             throw new MetaDataException(_loc.get("null-include-fg", this));
-        if (_includes == null)
+        }
+        if (_includes == null) {
             _includes = new ArrayList<>();
-        if (!_includes.contains(fgName))
+        }
+        if (!_includes.contains(fgName)) {
             _includes.add(fgName);
+        }
     }
 
     /**
@@ -162,9 +165,10 @@ public class FetchGroup
     public boolean includes(String fgName, boolean recurse) {
         // check our includes
         if (_includes != null) {
-            if (_includes.contains(fgName))
+            if (_includes.contains(fgName)) {
                 return true;
-            if (recurse && _meta !=null) {
+            }
+            if (recurse && _meta != null) {
                 FetchGroup fg;
                 for (String included : _includes) {
                     fg = _meta.getFetchGroup(included);
@@ -179,8 +183,9 @@ public class FetchGroup
             ClassMetaData sup = _meta.getPCSuperclassMetaData();
             if (sup != null) {
                 FetchGroup supFG = sup.getFetchGroup(_name);
-                if (supFG != null)
+                if (supFG != null) {
                     return supFG.includes(fgName, recurse);
+                }
             }
         }
         return false;
@@ -199,10 +204,11 @@ public class FetchGroup
      * @since 1.1.0
      */
     public boolean addContainedBy(FetchGroup parent) {
-    	parent.addDeclaredInclude(this.getName());
-    	if (_containedBy==null)
-    		_containedBy = new HashSet<>();
-    	return _containedBy.add(parent.getName());
+        parent.addDeclaredInclude(this.getName());
+        if (_containedBy == null) {
+            _containedBy = new HashSet<>();
+        }
+        return _containedBy.add(parent.getName());
     }
 
     /**
@@ -213,9 +219,10 @@ public class FetchGroup
      * @since 1.1.0
      */
     public Set<String> getContainedBy() {
-        if (_containedBy == null)
+        if (_containedBy == null) {
             return Collections.emptySet();
-    	return Collections.unmodifiableSet(_containedBy);
+        }
+        return Collections.unmodifiableSet(_containedBy);
     }
 
     /**
@@ -231,13 +238,15 @@ public class FetchGroup
      * the same class as this one we can fetch through the given field.
      */
     public void setRecursionDepth(FieldMetaData fm, int depth) {
-        if (_readOnly)
+        if (_readOnly) {
             throw new UnsupportedOperationException();
-        if (depth < -1)
-            throw new MetaDataException(_loc.get("invalid-fg-depth", _name, fm,
-                depth));
-        if (_depths == null)
+        }
+        if (depth < -1) {
+            throw new MetaDataException(_loc.get("invalid-fg-depth", _name, fm, depth));
+        }
+        if (_depths == null) {
             _depths = new HashMap<>();
+        }
         _depths.put(fm, depth);
     }
 
@@ -264,8 +273,9 @@ public class FetchGroup
      */
     private Number findRecursionDepth(FieldMetaData fm) {
         Number depth = (_depths == null) ? null : _depths.get(fm);
-        if (depth != null)
+        if (depth != null) {
             return depth;
+        }
 
         // check for superclass declaration of depth
         Number max = null;
@@ -273,20 +283,23 @@ public class FetchGroup
             ClassMetaData sup = _meta.getPCSuperclassMetaData();
             if (sup != null) {
                 FetchGroup supFG = sup.getFetchGroup(_name);
-                if (supFG != null)
+                if (supFG != null) {
                     max = supFG.findRecursionDepth(fm);
+                }
             }
         }
-        if (_includes == null)
+        if (_includes == null) {
             return max;
+        }
 
         // find largest included depth
         FetchGroup fg;
         for (String included : _includes) {
             fg = _meta.getFetchGroup(included);
             depth = (fg == null) ? null : fg.findRecursionDepth(fm);
-            if (depth != null && (max == null || depth.intValue() > max.intValue()))
+            if (depth != null && (max == null || depth.intValue() > max.intValue())) {
                 max = depth;
+            }
         }
         return max;
     }
@@ -296,45 +309,51 @@ public class FetchGroup
      */
     public FieldMetaData[] getDeclaredRecursionDepthFields() {
         // used in serialization only; no need to cache
-        if (_depths == null)
+        if (_depths == null) {
             return EMPTY_FIELD_ARRAY;
-         return _depths.keySet().toArray(new FieldMetaData[_depths.size()]);
+        }
+        return _depths.keySet().toArray(new FieldMetaData[_depths.size()]);
     }
 
     /**
      * Whether loading this fetch group causes a post-load callback on the
      * loaded instance.
      */
-    public void setPostLoad (boolean flag) {
-        if (_readOnly && flag != isPostLoad())
+    public void setPostLoad(boolean flag) {
+        if (_readOnly && flag != isPostLoad()) {
             throw new UnsupportedOperationException();
-    	_postLoad = (flag) ? Boolean.TRUE : Boolean.FALSE;
+        }
+        _postLoad = (flag) ? Boolean.TRUE : Boolean.FALSE;
     }
 
     /**
      * Whether loading this fetch group causes a post-load callback on the
      * loaded instance.
      */
-    public boolean isPostLoad () {
-    	if (_postLoad != null)
+    public boolean isPostLoad() {
+        if (_postLoad != null) {
             return _postLoad;
+        }
 
         if (_meta != null) {
             ClassMetaData sup = _meta.getPCSuperclassMetaData();
             if (sup != null) {
                 FetchGroup supFG = sup.getFetchGroup(_name);
-                if (supFG != null && supFG.isPostLoad())
+                if (supFG != null && supFG.isPostLoad()) {
                     return true;
+                }
             }
         }
 
-        if (_includes == null)
+        if (_includes == null) {
             return false;
+        }
         FetchGroup fg;
         for (String included : _includes) {
             fg = _meta.getFetchGroup(included);
-            if (fg != null && fg.isPostLoad())
+            if (fg != null && fg.isPostLoad()) {
                 return true;
+            }
         }
         return false;
     }
@@ -350,19 +369,23 @@ public class FetchGroup
      * Resolve and validate fetch group meta-data.
      */
     public void resolve() {
-        if (_includes == null)
+        if (_includes == null) {
             return;
+        }
 
         // validate includes
         FetchGroup fg;
         for (String name : _includes) {
-            if (name.equals(_name))
+            if (name.equals(_name)) {
                 throw new MetaDataException(_loc.get("cyclic-fg", this, name));
+            }
             fg = _meta.getFetchGroup(name);
-            if (fg == null)
+            if (fg == null) {
                 throw new MetaDataException(_loc.get("bad-fg-include", this, name));
-            if (fg.includes(_name, true))
+            }
+            if (fg.includes(_name, true)) {
                 throw new MetaDataException(_loc.get("cyclic-fg", this, name));
+            }
         }
     }
 
@@ -371,13 +394,14 @@ public class FetchGroup
      */
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof FetchGroup))
+        }
+        if (!(other instanceof FetchGroup)) {
             return false;
+        }
         FetchGroup that = (FetchGroup) other;
-        return _name.equals(that._name)
-            && Objects.equals(_meta, that._meta);
+        return _name.equals(that._name) && Objects.equals(_meta, that._meta);
     }
 
     @Override
@@ -387,6 +411,6 @@ public class FetchGroup
 
     @Override
     public String toString() {
-        return ((_meta == null) ? "Builtin" : _meta.toString ()) + "." + _name;
+        return ((_meta == null) ? "Builtin" : _meta.toString()) + "." + _name;
     }
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 public class RawField {
 
     private String str;
@@ -30,5 +29,4 @@ public class RawField {
     public String getString() {
         return str;
     }
-
 }

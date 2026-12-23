@@ -44,8 +44,7 @@ public class PersistOneToOneA implements java.io.Serializable {
     @OneToOne(targetEntity = PersistOneToOneB.class, mappedBy = "a1")
     protected PersistOneToOneB b1;
 
-    public PersistOneToOneA() {
-    }
+    public PersistOneToOneA() {}
 
     public PersistOneToOneA(String id, String name, int value) {
         this.id = id;

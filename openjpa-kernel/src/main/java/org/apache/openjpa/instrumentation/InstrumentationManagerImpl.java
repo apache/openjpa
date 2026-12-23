@@ -33,8 +33,7 @@ import org.apache.openjpa.lib.instrumentation.InstrumentationProvider;
  */
 public class InstrumentationManagerImpl implements InstrumentationManager {
 
-    public Set<InstrumentationProvider> _providers =
-        Collections.synchronizedSet(new HashSet<>());
+    public Set<InstrumentationProvider> _providers = Collections.synchronizedSet(new HashSet<>());
 
     private boolean _closed = false;
 
@@ -44,7 +43,7 @@ public class InstrumentationManagerImpl implements InstrumentationManager {
     @Override
     public void initialize(OpenJPAConfiguration conf, PluginListValue pluginVal) {
         InstrumentationProvider[] providers =
-            (InstrumentationProvider[])pluginVal.instantiate(InstrumentationProvider.class, conf);
+                (InstrumentationProvider[]) pluginVal.instantiate(InstrumentationProvider.class, conf);
         _providers.addAll(Arrays.asList(providers));
     }
 

@@ -27,10 +27,8 @@ import org.apache.openjpa.util.OpenJPAId;
  * {@link OpenJPAId} wrapper. In-memory counterpart of
  * org.apache.openjpa.jdbc.kernel.exps.GetNativeObjectId.
  */
-class GetNativeObjectId
-    extends GetObjectId {
+class GetNativeObjectId extends GetObjectId {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -41,10 +39,10 @@ class GetNativeObjectId
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object oid = super.eval(candidate, orig, ctx, params);
         return (oid != null && OpenJPAId.class.isAssignableFrom(oid.getClass()))
-            ? ((OpenJPAId) oid).getIdObject() : oid;
+                ? ((OpenJPAId) oid).getIdObject()
+                : oid;
     }
 }

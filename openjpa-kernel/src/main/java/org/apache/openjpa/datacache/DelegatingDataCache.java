@@ -34,8 +34,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  *
  * @author Abe White
  */
-public class DelegatingDataCache
-    implements DataCache {
+public class DelegatingDataCache implements DataCache {
 
     private static final BitSet EMPTY_BITSET = new BitSet(0);
 
@@ -50,14 +49,14 @@ public class DelegatingDataCache
         this(cache, null);
     }
 
-    public DelegatingDataCache(DataCache cache,
-        RuntimeExceptionTranslator trans) {
+    public DelegatingDataCache(DataCache cache, RuntimeExceptionTranslator trans) {
         _cache = cache;
         _trans = trans;
-        if (cache instanceof DelegatingDataCache)
+        if (cache instanceof DelegatingDataCache) {
             _del = (DelegatingDataCache) _cache;
-        else
+        } else {
             _del = null;
+        }
     }
 
     /**
@@ -76,17 +75,20 @@ public class DelegatingDataCache
 
     @Override
     public int hashCode() {
-        if (_cache == null)
+        if (_cache == null) {
             return super.hashCode();
+        }
         return getInnermostDelegate().hashCode();
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingDataCache)
+        }
+        if (other instanceof DelegatingDataCache) {
             other = ((DelegatingDataCache) other).getInnermostDelegate();
+        }
         return Objects.equals(getInnermostDelegate(), other);
     }
 
@@ -99,8 +101,9 @@ public class DelegatingDataCache
 
     @Override
     public String getName() {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.getName();
         } catch (RuntimeException re) {
@@ -110,8 +113,9 @@ public class DelegatingDataCache
 
     @Override
     public void setName(String name) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.setName(name);
         } catch (RuntimeException re) {
@@ -121,8 +125,9 @@ public class DelegatingDataCache
 
     @Override
     public void initialize(DataCacheManager manager) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.initialize(manager);
         } catch (RuntimeException re) {
@@ -131,10 +136,14 @@ public class DelegatingDataCache
     }
 
     @Override
-    public void commit(Collection<DataCachePCData> additions, Collection<DataCachePCData> newUpdates,
-        Collection<DataCachePCData> existingUpdates, Collection<Object> deletes) {
-        if (_cache == null)
+    public void commit(
+            Collection<DataCachePCData> additions,
+            Collection<DataCachePCData> newUpdates,
+            Collection<DataCachePCData> existingUpdates,
+            Collection<Object> deletes) {
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.commit(additions, newUpdates, existingUpdates, deletes);
         } catch (RuntimeException re) {
@@ -144,8 +153,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean contains(Object oid) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.contains(oid);
         } catch (RuntimeException re) {
@@ -155,8 +165,9 @@ public class DelegatingDataCache
 
     @Override
     public BitSet containsAll(Collection<Object> oids) {
-        if (_cache == null)
+        if (_cache == null) {
             return EMPTY_BITSET;
+        }
         try {
             return _cache.containsAll(oids);
         } catch (RuntimeException re) {
@@ -166,8 +177,9 @@ public class DelegatingDataCache
 
     @Override
     public DataCachePCData get(Object oid) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.get(oid);
         } catch (RuntimeException re) {
@@ -177,8 +189,9 @@ public class DelegatingDataCache
 
     @Override
     public DataCachePCData put(DataCachePCData value) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.put(value);
         } catch (RuntimeException re) {
@@ -188,8 +201,9 @@ public class DelegatingDataCache
 
     @Override
     public void update(DataCachePCData value) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.update(value);
         } catch (RuntimeException re) {
@@ -199,8 +213,9 @@ public class DelegatingDataCache
 
     @Override
     public DataCachePCData remove(Object oid) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.remove(oid);
         } catch (RuntimeException re) {
@@ -210,8 +225,9 @@ public class DelegatingDataCache
 
     @Override
     public BitSet removeAll(Collection<Object> oids) {
-        if (_cache == null)
+        if (_cache == null) {
             return EMPTY_BITSET;
+        }
         try {
             return _cache.removeAll(oids);
         } catch (RuntimeException re) {
@@ -221,8 +237,9 @@ public class DelegatingDataCache
 
     @Override
     public void removeAll(Class<?> cls, boolean subclasses) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.removeAll(cls, subclasses);
         } catch (RuntimeException re) {
@@ -232,8 +249,9 @@ public class DelegatingDataCache
 
     @Override
     public void clear() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.clear();
         } catch (RuntimeException re) {
@@ -243,8 +261,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean pin(Object oid) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.pin(oid);
         } catch (RuntimeException re) {
@@ -254,8 +273,9 @@ public class DelegatingDataCache
 
     @Override
     public BitSet pinAll(Collection<Object> oids) {
-        if (_cache == null)
+        if (_cache == null) {
             return EMPTY_BITSET;
+        }
         try {
             return _cache.pinAll(oids);
         } catch (RuntimeException re) {
@@ -265,8 +285,9 @@ public class DelegatingDataCache
 
     @Override
     public void pinAll(Class<?> cls, boolean subs) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.pinAll(cls, subs);
         } catch (RuntimeException re) {
@@ -276,8 +297,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean unpin(Object oid) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.unpin(oid);
         } catch (RuntimeException re) {
@@ -287,8 +309,9 @@ public class DelegatingDataCache
 
     @Override
     public BitSet unpinAll(Collection<Object> oids) {
-        if (_cache == null)
+        if (_cache == null) {
             return EMPTY_BITSET;
+        }
         try {
             return _cache.unpinAll(oids);
         } catch (RuntimeException re) {
@@ -298,8 +321,9 @@ public class DelegatingDataCache
 
     @Override
     public void unpinAll(Class<?> cls, boolean subs) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.unpinAll(cls, subs);
         } catch (RuntimeException re) {
@@ -309,8 +333,9 @@ public class DelegatingDataCache
 
     @Override
     public void writeLock() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.writeLock();
         } catch (RuntimeException re) {
@@ -320,8 +345,9 @@ public class DelegatingDataCache
 
     @Override
     public void writeUnlock() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.writeUnlock();
         } catch (RuntimeException re) {
@@ -331,8 +357,9 @@ public class DelegatingDataCache
 
     @Override
     public void addExpirationListener(ExpirationListener listen) {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.addExpirationListener(listen);
         } catch (RuntimeException re) {
@@ -342,8 +369,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean removeExpirationListener(ExpirationListener listen) {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.removeExpirationListener(listen);
         } catch (RuntimeException re) {
@@ -353,19 +381,21 @@ public class DelegatingDataCache
 
     @Override
     public void close() {
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
         try {
             _cache.close();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 
     @Override
-    public Map<Object,DataCachePCData> getAll(List<Object> keys) {
-        if (_cache == null)
+    public Map<Object, DataCachePCData> getAll(List<Object> keys) {
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.getAll(keys);
         } catch (RuntimeException re) {
@@ -375,14 +405,14 @@ public class DelegatingDataCache
 
     @Override
     public CacheStatistics getStatistics() {
-    	return (_cache == null) ? null : _cache.getStatistics();
+        return (_cache == null) ? null : _cache.getStatistics();
     }
-
 
     @Override
     public DataCache getPartition(String name, boolean create) {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.getPartition(name, create);
         } catch (RuntimeException re) {
@@ -392,8 +422,9 @@ public class DelegatingDataCache
 
     @Override
     public Set<String> getPartitionNames() {
-        if (_cache == null)
+        if (_cache == null) {
             return null;
+        }
         try {
             return _cache.getPartitionNames();
         } catch (RuntimeException re) {
@@ -403,8 +434,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean isPartitioned() {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.isPartitioned();
         } catch (RuntimeException re) {
@@ -414,8 +446,9 @@ public class DelegatingDataCache
 
     @Override
     public boolean getEvictOnBulkUpdate() {
-        if (_cache == null)
+        if (_cache == null) {
             return false;
+        }
         try {
             return _cache.getEvictOnBulkUpdate();
         } catch (RuntimeException re) {

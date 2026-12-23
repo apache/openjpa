@@ -20,20 +20,19 @@ package org.apache.openjpa.persistence.proxy.entities;
 
 public interface IContact extends IAnnuityObject {
 
-	IAddress getAddress();
+    IAddress getAddress();
 
-	void setAddress(IAddress address);
+    void setAddress(IAddress address);
 
-	String getEmail();
+    String getEmail();
 
-	void setEmail(String email);
+    void setEmail(String email);
 
-	String getPhone();
+    String getPhone();
 
-	void setPhone(String phone);
+    void setPhone(String phone);
 
-	ContactType getContactType();
+    ContactType getContactType();
 
-	void setContactType(ContactType type);
-
+    void setContactType(ContactType type);
 }

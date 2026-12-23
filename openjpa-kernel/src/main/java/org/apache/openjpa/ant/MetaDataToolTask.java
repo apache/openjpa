@@ -38,11 +38,9 @@ import org.apache.tools.ant.types.EnumeratedAttribute;
  * <li><code>file</code></li>
  * </ul>
  */
-public class MetaDataToolTask
-    extends AbstractTask {
+public class MetaDataToolTask extends AbstractTask {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MetaDataToolTask.class);
+    private static final Localizer _loc = Localizer.forPackage(MetaDataToolTask.class);
 
     protected MetaDataTool.Flags flags = new MetaDataTool.Flags();
     protected String fileName = null;
@@ -67,23 +65,21 @@ public class MetaDataToolTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws IOException {
+    protected void executeOn(String[] files) throws IOException {
         ClassLoader loader = getClassLoader();
-        if ("stdout".equals(fileName))
+        if ("stdout".equals(fileName)) {
             flags.writer = new PrintWriter(System.out);
-        else if ("stderr".equals(fileName))
+        } else if ("stderr".equals(fileName)) {
             flags.writer = new PrintWriter(System.err);
-        else if (fileName != null)
+        } else if (fileName != null) {
             flags.file = Files.getFile(fileName, loader);
-        if (!MetaDataTool.run((OpenJPAConfiguration) getConfiguration(), files,
-            flags, null, loader))
-            throw new BuildException(_loc.get("bad-conf", "MetaDataToolTask")
-                .getMessage());
+        }
+        if (!MetaDataTool.run((OpenJPAConfiguration) getConfiguration(), files, flags, null, loader)) {
+            throw new BuildException(_loc.get("bad-conf", "MetaDataToolTask").getMessage());
+        }
     }
 
-    public static class Action
-        extends EnumeratedAttribute {
+    public static class Action extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {

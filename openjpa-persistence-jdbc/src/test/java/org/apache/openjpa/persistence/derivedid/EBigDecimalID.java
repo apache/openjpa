@@ -23,11 +23,12 @@ import java.math.BigDecimal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+
 @Entity
 public class EBigDecimalID {
     @Id
-    @Column(precision=20,scale=5)
-    private BigDecimal  id;
+    @Column(precision = 20, scale = 5)
+    private BigDecimal id;
 
     private String name;
 
@@ -35,7 +36,7 @@ public class EBigDecimalID {
 
     public EBigDecimalID(BigDecimal id) {
         this.id = id;
-        this.name = "BigDecimalID "+id;
+        this.name = "BigDecimalID " + id;
     }
 
     public BigDecimal getId() {

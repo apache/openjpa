@@ -36,8 +36,7 @@ public class SerialItem {
     @ManyToOne
     private SerialOwner owner;
 
-    public SerialItem() {
-    }
+    public SerialItem() {}
 
     public SerialItem(long id, String label, int price, SerialOwner owner) {
         this.id = id;

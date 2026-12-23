@@ -45,13 +45,10 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public abstract class InValueDiscriminatorStrategy
-    extends AbstractDiscriminatorStrategy {
+public abstract class InValueDiscriminatorStrategy extends AbstractDiscriminatorStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (InValueDiscriminatorStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(InValueDiscriminatorStrategy.class);
 
     /**
      * Return the Java type code from {@link JavaTypes} for the discriminator
@@ -67,15 +64,14 @@ public abstract class InValueDiscriminatorStrategy
     /**
      * Convert the given discriminator value to the corresponding class.
      */
-    protected abstract Class getClass(Object val, JDBCStore store)
-        throws ClassNotFoundException;
+    protected abstract Class getClass(Object val, JDBCStore store) throws ClassNotFoundException;
 
     @Override
     public void map(boolean adapt) {
         ClassMapping cls = disc.getClassMapping();
-        if (cls.getJoinablePCSuperclassMapping() != null
-            || cls.getEmbeddingMetaData() != null)
+        if (cls.getJoinablePCSuperclassMapping() != null || cls.getEmbeddingMetaData() != null) {
             throw new MetaDataException(_loc.get("not-base-disc", cls));
+        }
 
         DiscriminatorMappingInfo info = disc.getMappingInfo();
         info.assertNoJoin(disc, true);
@@ -88,7 +84,7 @@ public abstract class InValueDiscriminatorStrategy
         DBIdentifier typName = DBIdentifier.newColumn("typ", dict != null ? dict.delimitAll() : false);
         tmplate.setIdentifier(typName);
 
-        Column[] cols = info.getColumns(disc, new Column[]{ tmplate }, adapt);
+        Column[] cols = info.getColumns(disc, new Column[] {tmplate}, adapt);
         disc.setColumns(cols);
         disc.setColumnIO(info.getColumnIO());
 
@@ -97,26 +93,25 @@ public abstract class InValueDiscriminatorStrategy
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        Row row = rm.getRow(disc.getClassMapping().getTable(),
-            Row.ACTION_INSERT, sm, true);
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        Row row = rm.getRow(disc.getClassMapping().getTable(), Row.ACTION_INSERT, sm, true);
         Object cls = getDiscriminatorValue((ClassMapping) sm.getMetaData());
-        if (disc.getColumnIO().isInsertable(0, cls == null))
+        if (disc.getColumnIO().isInsertable(0, cls == null)) {
             row.setObject(disc.getColumns()[0], cls);
+        }
     }
 
     @Override
     public boolean select(Select sel, ClassMapping mapping) {
-        if (isFinal)
+        if (isFinal) {
             return false;
+        }
         sel.select(disc.getColumns());
         return true;
     }
 
     @Override
-    public Class getClass(JDBCStore store, ClassMapping base, Result res)
-        throws SQLException, ClassNotFoundException {
+    public Class getClass(JDBCStore store, ClassMapping base, Result res) throws SQLException, ClassNotFoundException {
         if (isFinal
                 || !useDiscrimColumn(base, res)
                 || (base.getPCSuperclass() == null && base.getJoinablePCSubclassMappings().length == 0)) {
@@ -142,47 +137,48 @@ public abstract class InValueDiscriminatorStrategy
     public boolean hasClassConditions(ClassMapping base, boolean subclasses) {
         // if selecting the first mapped class and all subclasses, no need
         // to limit the query
-        if (isFinal || (base.getJoinablePCSuperclassMapping() == null
-            && subclasses))
+        if (isFinal || (base.getJoinablePCSuperclassMapping() == null && subclasses)) {
             return false;
+        }
 
         // if no subclasses or superclass, no need for conditions
         ClassMapping[] subs = base.getJoinablePCSubclassMappings();
-        if (subs.length == 0 && base.getJoinablePCSuperclassMapping() == null)
+        if (subs.length == 0 && base.getJoinablePCSuperclassMapping() == null) {
             return false;
+        }
 
         return true;
     }
 
     @Override
-    public SQLBuffer getClassConditions(Select sel, Joins joins,
-        ClassMapping base, boolean subclasses) {
+    public SQLBuffer getClassConditions(Select sel, Joins joins, ClassMapping base, boolean subclasses) {
         Column col = disc.getColumns()[0];
-        SQLBuffer sql = new SQLBuffer(sel.getConfiguration().
-            getDBDictionaryInstance());
+        SQLBuffer sql = new SQLBuffer(sel.getConfiguration().getDBDictionaryInstance());
         String alias = sel.getColumnAlias(col, joins);
         boolean outer = joins != null && joins.isOuter();
-        if (outer)
+        if (outer) {
             sql.append("(");
+        }
         sql.append(alias);
 
         // if not selecting subclasses, limit to just the given class
         ClassMapping[] subs = base.getJoinablePCSubclassMappings();
-        if (!outer && (!subclasses || subs.length == 0))
-            return sql.append(" = ").appendValue(getDiscriminatorValue(base),
-                col);
+        if (!outer && (!subclasses || subs.length == 0)) {
+            return sql.append(" = ").appendValue(getDiscriminatorValue(base), col);
+        }
 
-        if (outer)
+        if (outer) {
             sql.append(" IS ").appendValue(null).append(" OR ").append(alias);
+        }
         sql.append(" IN (");
         sql.appendValue(getDiscriminatorValue(base), col);
         for (ClassMapping sub : subs) {
             sql.append(", ").appendValue(getDiscriminatorValue(sub), col);
         }
         sql.append(")");
-        if (outer)
+        if (outer) {
             sql.append(")");
+        }
         return sql;
     }
 }
-

@@ -19,16 +19,15 @@
 package org.apache.openjpa.persistence.query;
 
 public class IsEmptyExpression extends UnaryExpressionPredicate {
-	
+
     private static final long serialVersionUID = 1L;
 
     public IsEmptyExpression(Expression op) {
-		super(op, UnaryConditionalOperator.ISEMPTY,
-			UnaryConditionalOperator.ISEMPTY_NOT);
-	}
+        super(op, UnaryConditionalOperator.ISEMPTY, UnaryConditionalOperator.ISEMPTY_NOT);
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return ((Visitable)_e).asExpression(ctx) + SPACE + _op;
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return ((Visitable) _e).asExpression(ctx) + SPACE + _op;
+    }
 }

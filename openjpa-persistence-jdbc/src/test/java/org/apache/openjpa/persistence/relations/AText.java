@@ -35,56 +35,59 @@ import jakarta.persistence.OneToOne;
 @Entity
 public class AText {
 
-	private int id;
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	public int getId() {
-		return id;
-	}
+    private int id;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     private String name;
+
     public String getName() {
-    	return this.name;
+        return this.name;
     }
 
     public void setName(String name) {
-    	this.name = name;
+        this.name = name;
     }
 
-	private ACase aCase;
-	@OneToOne(fetch=FetchType.LAZY, cascade=CascadeType.MERGE)
-	@JoinColumn(name="ACASE_ID", nullable=false)
-	public ACase getACase() {
-		return aCase;
-	}
+    private ACase aCase;
 
-	public void setACase(ACase aCase) {
-		this.aCase = aCase;
-	}
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "ACASE_ID", nullable = false)
+    public ACase getACase() {
+        return aCase;
+    }
 
+    public void setACase(ACase aCase) {
+        this.aCase = aCase;
+    }
 
-	private Set<AEvident> aEvidents = new HashSet<>();
-	@OneToMany(targetEntity=AEvident.class, mappedBy="aText", cascade=CascadeType.MERGE)
-	public Set<AEvident> getAEvidents() {
-		return aEvidents;
-	}
+    private Set<AEvident> aEvidents = new HashSet<>();
 
-	public void setAEvidents(Set<AEvident> aEvidents) {
-		this.aEvidents = aEvidents;
-	}
+    @OneToMany(targetEntity = AEvident.class, mappedBy = "aText", cascade = CascadeType.MERGE)
+    public Set<AEvident> getAEvidents() {
+        return aEvidents;
+    }
 
-	private int aCaseId;
-	@Column(name="ACASE_ID", insertable=false, updatable=false, unique=true)
-	public int getACaseId() {
-	    return aCaseId;
-	}
+    public void setAEvidents(Set<AEvident> aEvidents) {
+        this.aEvidents = aEvidents;
+    }
 
-	public void setACaseId(int aCaseId) {
-	    this.aCaseId = aCaseId;
-	}
+    private int aCaseId;
 
+    @Column(name = "ACASE_ID", insertable = false, updatable = false, unique = true)
+    public int getACaseId() {
+        return aCaseId;
+    }
+
+    public void setACaseId(int aCaseId) {
+        this.aCaseId = aCaseId;
+    }
 }

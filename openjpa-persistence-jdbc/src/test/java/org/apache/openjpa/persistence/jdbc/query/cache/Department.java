@@ -40,44 +40,46 @@ import org.apache.openjpa.persistence.jdbc.ElementClassCriteria;
 @IdClass(DepartmentId.class)
 public class Department {
 
-	@Id
-	private String name;
+    @Id
+    private String name;
 
-	@OneToMany(mappedBy = "dept", cascade = CascadeType.PERSIST)
-	@ElementClassCriteria
-	private Collection<PartTimeEmployee> partTimeEmployees;
+    @OneToMany(mappedBy = "dept", cascade = CascadeType.PERSIST)
+    @ElementClassCriteria
+    private Collection<PartTimeEmployee> partTimeEmployees;
 
-	@OneToMany(mappedBy = "dept", cascade = CascadeType.PERSIST)
-	@ElementClassCriteria
-	private Collection<FullTimeEmployee> fullTimeEmployees;
+    @OneToMany(mappedBy = "dept", cascade = CascadeType.PERSIST)
+    @ElementClassCriteria
+    private Collection<FullTimeEmployee> fullTimeEmployees;
 
-	public Collection<FullTimeEmployee> getFullTimeEmployees() {
-		return fullTimeEmployees;
-	}
+    public Collection<FullTimeEmployee> getFullTimeEmployees() {
+        return fullTimeEmployees;
+    }
 
-	public void addEmployee(FullTimeEmployee e) {
-		if (fullTimeEmployees == null)
-			fullTimeEmployees = new ArrayList<>();
-		this.fullTimeEmployees.add(e);
-		e.setDept(this);
-	}
+    public void addEmployee(FullTimeEmployee e) {
+        if (fullTimeEmployees == null) {
+            fullTimeEmployees = new ArrayList<>();
+        }
+        this.fullTimeEmployees.add(e);
+        e.setDept(this);
+    }
 
-	public Collection<PartTimeEmployee> getPartTimeEmployees() {
-		return partTimeEmployees;
-	}
+    public Collection<PartTimeEmployee> getPartTimeEmployees() {
+        return partTimeEmployees;
+    }
 
-	public void addEmployee(PartTimeEmployee e) {
-		if (partTimeEmployees == null)
-			partTimeEmployees = new ArrayList<>();
-		this.partTimeEmployees.add(e);
-		e.setDept(this);
-	}
+    public void addEmployee(PartTimeEmployee e) {
+        if (partTimeEmployees == null) {
+            partTimeEmployees = new ArrayList<>();
+        }
+        this.partTimeEmployees.add(e);
+        e.setDept(this);
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

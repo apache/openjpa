@@ -31,6 +31,19 @@ import java.util.Scanner;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.NamedEntityGraph;
+import jakarta.persistence.NamedEntityGraphs;
+import jakarta.persistence.NamedNativeQueries;
+import jakarta.persistence.NamedNativeQuery;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.SqlResultSetMapping;
+import jakarta.persistence.SqlResultSetMappings;
+import jakarta.persistence.metamodel.StaticMetamodel;
+
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
@@ -43,18 +56,6 @@ import javax.lang.model.type.MirroredTypeException;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Elements;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Entity;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.NamedEntityGraph;
-import jakarta.persistence.NamedEntityGraphs;
-import jakarta.persistence.NamedNativeQueries;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.NamedQuery;
-import jakarta.persistence.NamedQueries;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.SqlResultSetMappings;
-import jakarta.persistence.metamodel.StaticMetamodel;
 import javax.tools.Diagnostic;
 import javax.tools.JavaFileObject;
 
@@ -63,7 +64,6 @@ import org.apache.openjpa.meta.MetaDataFactory;
 import org.apache.openjpa.persistence.PersistenceMetaDataFactory;
 import org.apache.openjpa.persistence.PersistentCollection;
 import org.apache.openjpa.persistence.util.SourceCode;
-
 
 /**
  * Annotation processing tool generates source code for a meta-model class given
@@ -106,15 +106,16 @@ import org.apache.openjpa.persistence.util.SourceCode;
 @SupportedAnnotationTypes({
     "jakarta.persistence.Entity",
     "jakarta.persistence.Embeddable",
-    "jakarta.persistence.MappedSuperclass" })
-@SupportedOptions({ "openjpa.log",
-                    "openjpa.source",
-                    "openjpa.naming",
-                    "openjpa.header",
-                    "openjpa.metamodel",
-                    "openjpa.addGeneratedAnnotation"
-                  })
-
+    "jakarta.persistence.MappedSuperclass"
+})
+@SupportedOptions({
+    "openjpa.log",
+    "openjpa.source",
+    "openjpa.naming",
+    "openjpa.header",
+    "openjpa.metamodel",
+    "openjpa.addGeneratedAnnotation"
+})
 public class AnnotationProcessor6 extends AbstractProcessor {
     private SourceAnnotationHandler handler;
     private MetaDataFactory factory;
@@ -122,7 +123,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     private CompileTimeLogger logger;
     private List<String> header = new ArrayList<>();
     private boolean active;
-    private static Localizer _loc =  Localizer.forPackage(AnnotationProcessor6.class);
+    private static Localizer _loc = Localizer.forPackage(AnnotationProcessor6.class);
     private SourceVersion supportedSourceVersion;
     private String addGeneratedOption;
     private Class<?> generatedAnnotation;
@@ -132,7 +133,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Category of members as per JPA 2.0 type system.
      *
      */
-    private static enum TypeCategory {
+    private enum TypeCategory {
         ATTRIBUTE("jakarta.persistence.metamodel.SingularAttribute"),
         COLLECTION("jakarta.persistence.metamodel.CollectionAttribute"),
         SET("jakarta.persistence.metamodel.SetAttribute"),
@@ -154,47 +155,56 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Enumerates available java.util.* collection classes to categorize them
      * into corresponding JPA meta-model member type.
      */
-    private static List<String> CLASSNAMES_LIST = Arrays.asList(
-        new String[]{
+    private static List<String> CLASSNAMES_LIST = Arrays.asList(new String[] {
         "java.util.List", "java.util.AbstractList",
         "java.util.AbstractSequentialList", "java.util.ArrayList",
-        "java.util.Stack", "java.util.Vector"});
-    private static List<String> CLASSNAMES_SET = Arrays.asList(
-        new String[]{
+        "java.util.Stack", "java.util.Vector"
+    });
+
+    private static List<String> CLASSNAMES_SET = Arrays.asList(new String[] {
         "java.util.Set", "java.util.AbstractSet", "java.util.EnumSet",
         "java.util.HashSet", "java.util.LinkedList", "java.util.LinkedHashSet",
-        "java.util.SortedSet", "java.util.TreeSet"});
-    private static List<String> CLASSNAMES_MAP = Arrays.asList(
-        new String[]{
-        "java.util.Map", "java.util.AbstractMap", "java.util.EnumMap",
-        "java.util.HashMap",  "java.util.Hashtable",
-        "java.util.IdentityHashMap",  "java.util.LinkedHashMap",
-        "java.util.Properties", "java.util.SortedMap",
-        "java.util.TreeMap"});
-    private static List<String> CLASSNAMES_COLLECTION = Arrays.asList(
-        new String[]{
+        "java.util.SortedSet", "java.util.TreeSet"
+    });
+    private static List<String> CLASSNAMES_MAP = Arrays.asList(new String[] {
+        "java.util.Map",
+        "java.util.AbstractMap",
+        "java.util.EnumMap",
+        "java.util.HashMap",
+        "java.util.Hashtable",
+        "java.util.IdentityHashMap",
+        "java.util.LinkedHashMap",
+        "java.util.Properties",
+        "java.util.SortedMap",
+        "java.util.TreeMap"
+    });
+    private static List<String> CLASSNAMES_COLLECTION = Arrays.asList(new String[] {
         "java.util.Collection", "java.util.AbstractCollection",
         "java.util.AbstractQueue", "java.util.Queue",
-        "java.util.PriorityQueue"});
+        "java.util.PriorityQueue"
+    });
 
     /**
      * Gets the fully-qualified name of member class in JPA 2.0 type system,
      * given the fully-qualified name of a Java class.
      *
      */
-    private TypeCategory toMetaModelTypeCategory(TypeMirror mirror,
-        String name, boolean persistentCollection) {
-        if (mirror.getKind() == TypeKind.ARRAY && persistentCollection ) {
+    private TypeCategory toMetaModelTypeCategory(TypeMirror mirror, String name, boolean persistentCollection) {
+        if (mirror.getKind() == TypeKind.ARRAY && persistentCollection) {
             return TypeCategory.LIST;
         }
-        if (CLASSNAMES_COLLECTION.contains(name))
+        if (CLASSNAMES_COLLECTION.contains(name)) {
             return TypeCategory.COLLECTION;
-        if (CLASSNAMES_LIST.contains(name))
+        }
+        if (CLASSNAMES_LIST.contains(name)) {
             return TypeCategory.LIST;
-        if (CLASSNAMES_SET.contains(name))
+        }
+        if (CLASSNAMES_SET.contains(name)) {
             return TypeCategory.SET;
-        if (CLASSNAMES_MAP.contains(name))
+        }
+        if (CLASSNAMES_MAP.contains(name)) {
             return TypeCategory.MAP;
+        }
         return TypeCategory.ATTRIBUTE;
     }
 
@@ -213,8 +223,9 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     public synchronized void init(ProcessingEnvironment processingEnv) {
         super.init(processingEnv);
         active = "true".equalsIgnoreCase(getOptionValue("openjpa.metamodel"));
-        if (!active)
+        if (!active) {
             return;
+        }
 
         final String supported = getOptionValue("openjpa.processor.supportedversion");
         if (supported != null) {
@@ -223,7 +234,9 @@ public class AnnotationProcessor6 extends AbstractProcessor {
             supportedSourceVersion = SourceVersion.latestSupported();
         }
 
-        processingEnv.getMessager().printMessage(Diagnostic.Kind.NOTE, _loc.get("mmg-tool-banner").toString());
+        processingEnv
+                .getMessager()
+                .printMessage(Diagnostic.Kind.NOTE, _loc.get("mmg-tool-banner").toString());
         logger = new CompileTimeLogger(processingEnv, getOptionValue("openjpa.log"));
         setSourceVersion();
         setNamingPolicy();
@@ -260,7 +273,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * @return true if code is generated for the given element. false otherwise.
      */
     private boolean process(TypeElement e) {
-    	if (!handler.isAnnotatedAsEntity(e)) {
+        if (!handler.isAnnotatedAsEntity(e)) {
             return false;
         }
 
@@ -286,38 +299,36 @@ public class AnnotationProcessor6 extends AbstractProcessor {
             for (Element m : members) {
                 boolean isPersistentCollection = m.getAnnotation(PersistentCollection.class) != null;
 
-                TypeMirror decl  = handler.getDeclaredType(m);
+                TypeMirror decl = handler.getDeclaredType(m);
                 String fieldName = handler.getPersistentMemberName(m);
                 String fieldType = handler.getDeclaredTypeName(decl, true, isPersistentCollection);
-                TypeCategory typeCategory =
-                    toMetaModelTypeCategory(decl, fieldType, isPersistentCollection);
+                TypeCategory typeCategory = toMetaModelTypeCategory(decl, fieldType, isPersistentCollection);
                 String metaModelType = typeCategory.getMetaModelType();
                 SourceCode.Field modelField = null;
                 switch (typeCategory) {
-                case ATTRIBUTE:
-                    modelField = modelClass.addField(fieldName, metaModelType);
-                    modelField.addParameter(originalSimpleClass)
-                              .addParameter(fieldType);
-                    break;
-                case COLLECTION:
-                case LIST:
-                case SET:
-                    TypeMirror param   = handler.getTypeParameter(m, decl, 0, true);
-                    String elementType = handler.getDeclaredTypeName(param);
-                    modelField = modelClass.addField(fieldName, metaModelType);
-                    modelField.addParameter(originalSimpleClass)
-                              .addParameter(elementType);
-                    break;
-                case MAP:
-                    TypeMirror key   = handler.getTypeParameter(m, decl, 0, false);
-                    TypeMirror value = handler.getTypeParameter(m, decl, 1, true);
-                    String keyType = handler.getDeclaredTypeName(key);
-                    String valueType = handler.getDeclaredTypeName(value);
-                    modelField = modelClass.addField(fieldName, metaModelType);
-                    modelField.addParameter(originalSimpleClass)
-                              .addParameter(keyType)
-                              .addParameter(valueType);
-                    break;
+                    case ATTRIBUTE:
+                        modelField = modelClass.addField(fieldName, metaModelType);
+                        modelField.addParameter(originalSimpleClass).addParameter(fieldType);
+                        break;
+                    case COLLECTION:
+                    case LIST:
+                    case SET:
+                        TypeMirror param = handler.getTypeParameter(m, decl, 0, true);
+                        String elementType = handler.getDeclaredTypeName(param);
+                        modelField = modelClass.addField(fieldName, metaModelType);
+                        modelField.addParameter(originalSimpleClass).addParameter(elementType);
+                        break;
+                    case MAP:
+                        TypeMirror key = handler.getTypeParameter(m, decl, 0, false);
+                        TypeMirror value = handler.getTypeParameter(m, decl, 1, true);
+                        String keyType = handler.getDeclaredTypeName(key);
+                        String valueType = handler.getDeclaredTypeName(value);
+                        modelField = modelClass.addField(fieldName, metaModelType);
+                        modelField
+                                .addParameter(originalSimpleClass)
+                                .addParameter(keyType)
+                                .addParameter(valueType);
+                        break;
                 }
                 modelField.makePublic().makeStatic().makeVolatile();
                 attributeNames.add(fieldName);
@@ -351,8 +362,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         }
     }
 
-    private void addManagedTypeConstant(TypeElement e, SourceCode.Class modelClass,
-            String originalSimpleClass) {
+    private void addManagedTypeConstant(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass) {
         String typeClass;
         if (e.getAnnotation(Entity.class) != null) {
             typeClass = "jakarta.persistence.metamodel.EntityType";
@@ -368,8 +378,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         classField.makePublic().makeStatic().makeVolatile();
     }
 
-    private void addNamedQueryConstants(TypeElement e, SourceCode.Class modelClass,
-            String originalSimpleClass) {
+    private void addNamedQueryConstants(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass) {
         NamedQuery nq = e.getAnnotation(NamedQuery.class);
         if (nq != null) {
             addQuery(e, modelClass, originalSimpleClass, nq.name(), nq::resultClass);
@@ -396,8 +405,12 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Adds the QUERY_ constant and the TypedQueryReference field of a named query. The type
      * argument of the field is the result class of the query, or Object if it declares none.
      */
-    private void addQuery(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass,
-            String queryName, Supplier<Class<?>> resultClass) {
+    private void addQuery(
+            TypeElement e,
+            SourceCode.Class modelClass,
+            String originalSimpleClass,
+            String queryName,
+            Supplier<Class<?>> resultClass) {
         addStringConstant(modelClass, "QUERY_" + toConstantName(queryName), queryName);
 
         String resultType = "java.lang.Object";
@@ -409,8 +422,12 @@ public class AnnotationProcessor6 extends AbstractProcessor {
                 resultType = handler.getDeclaredTypeName(mirror);
             }
         }
-        addReferenceField(modelClass, MetamodelImpl.toQueryReferenceFieldName(queryName),
-            "jakarta.persistence.TypedQueryReference", resultType, queryName);
+        addReferenceField(
+                modelClass,
+                MetamodelImpl.toQueryReferenceFieldName(queryName),
+                "jakarta.persistence.TypedQueryReference",
+                resultType,
+                queryName);
     }
 
     /**
@@ -425,8 +442,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         }
     }
 
-    private void addNamedEntityGraphConstants(TypeElement e, SourceCode.Class modelClass,
-            String originalSimpleClass) {
+    private void addNamedEntityGraphConstants(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass) {
         NamedEntityGraph neg = e.getAnnotation(NamedEntityGraph.class);
         if (neg != null) {
             addEntityGraph(e, modelClass, originalSimpleClass, neg);
@@ -443,24 +459,28 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Adds the GRAPH_ constant and the EntityGraph field of a named entity graph. A graph
      * without a name is named after the entity.
      */
-    private void addEntityGraph(TypeElement e, SourceCode.Class modelClass, String originalSimpleClass,
-            NamedEntityGraph graph) {
+    private void addEntityGraph(
+            TypeElement e, SourceCode.Class modelClass, String originalSimpleClass, NamedEntityGraph graph) {
         String graphName = graph.name();
         if (graphName.isEmpty()) {
             Entity entity = e.getAnnotation(Entity.class);
             graphName = entity != null && !entity.name().isEmpty() ? entity.name() : originalSimpleClass;
         }
         addStringConstant(modelClass, "GRAPH_" + toConstantName(graphName), graphName);
-        addReferenceField(modelClass, MetamodelImpl.toEntityGraphFieldName(graphName),
-            "jakarta.persistence.EntityGraph", originalSimpleClass, graphName);
+        addReferenceField(
+                modelClass,
+                MetamodelImpl.toEntityGraphFieldName(graphName),
+                "jakarta.persistence.EntityGraph",
+                originalSimpleClass,
+                graphName);
     }
 
     /**
      * Adds a static volatile field of the given parameterized type, skipping one whose name is
      * already taken.
      */
-    private void addReferenceField(SourceCode.Class modelClass, String fieldName, String type,
-            String typeArgument, String value) {
+    private void addReferenceField(
+            SourceCode.Class modelClass, String fieldName, String type, String typeArgument, String value) {
         SourceCode.Field f;
         try {
             f = modelClass.addField(fieldName, type);
@@ -532,8 +552,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
             char c = name.charAt(i);
             if (Character.isLetterOrDigit(c)) {
                 sb.append(Character.toUpperCase(c));
-                if (Character.isLowerCase(c) && i + 1 < name.length()
-                    && Character.isUpperCase(name.charAt(i + 1))) {
+                if (Character.isLowerCase(c) && i + 1 < name.length() && Character.isUpperCase(name.charAt(i + 1))) {
                     sb.append('_');
                 }
             } else {
@@ -545,8 +564,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
 
     private void annotate(SourceCode source, String originalClass) {
         SourceCode.Class cls = source.getTopLevelClass();
-        cls.addAnnotation(StaticMetamodel.class.getName())
-            .addArgument("value", originalClass + ".class", false);
+        cls.addAnnotation(StaticMetamodel.class.getName()).addArgument("value", originalClass + ".class", false);
 
         switch (this.addGeneratedOption) {
             case "false":
@@ -559,7 +577,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
                 break;
 
             case "auto":
-                // fall through
+            // fall through
             default:
                 // only add the annotation if it is on the classpath for Java 6+.
                 if (generatedAnnotation != null && generatedSourceVersion >= 6) {
@@ -572,8 +590,9 @@ public class AnnotationProcessor6 extends AbstractProcessor {
     }
 
     private void comment(SourceCode source) {
-        if (header.size() != 0)
+        if (header.size() != 0) {
             source.addComment(false, header.toArray(new String[header.size()]));
+        }
         String defaultHeader = _loc.get("mmg-tool-sign").getMessage();
         source.addComment(false, defaultHeader);
     }
@@ -601,7 +620,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
         String policy = getOptionValue("openjpa.naming");
         if (policy != null) {
             try {
-                factory = (MetaDataFactory)Class.forName(policy).newInstance();
+                factory = (MetaDataFactory) Class.forName(policy).newInstance();
             } catch (Throwable e) {
                 logger.warn(_loc.get("mmg-bad-naming", policy, e));
                 factory = new PersistenceMetaDataFactory();
@@ -656,8 +675,7 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Creates a file where source code of the given metaClass will be written.
      *
      */
-    private PrintWriter createSourceFile(String originalClass, String metaClass, TypeElement e)
-        throws IOException {
+    private PrintWriter createSourceFile(String originalClass, String metaClass, TypeElement e) throws IOException {
         JavaFileObject javaFile = processingEnv.getFiler().createSourceFile(metaClass, e);
         logger.info(_loc.get("mmg-process", javaFile.toUri().normalize()));
         return new PrintWriter(javaFile.openWriter());
@@ -667,10 +685,11 @@ public class AnnotationProcessor6 extends AbstractProcessor {
      * Get the value for the given keys, whoever matches first, in the current available options.
      */
     private String getOptionValue(String... keys) {
-        Map<String,String> options = processingEnv.getOptions();
+        Map<String, String> options = processingEnv.getOptions();
         for (String key : keys) {
-            if (options.containsKey(key))
+            if (options.containsKey(key)) {
                 return options.get(key);
+            }
         }
         return null;
     }

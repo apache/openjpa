@@ -49,7 +49,7 @@ public class ConvertedColumnTypeEntity {
 
     @Convert(converter = UuidStringConverter.class)
     private UUID converted;
-    
+
     @Basic
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID nativeUuid;
@@ -92,14 +92,14 @@ public class ConvertedColumnTypeEntity {
     }
 
     public UUID getNativeUuid() {
-		return nativeUuid;
-	}
+        return nativeUuid;
+    }
 
-	public void setNativeUuid(UUID nativeUuid) {
-		this.nativeUuid = nativeUuid;
-	}
+    public void setNativeUuid(UUID nativeUuid) {
+        this.nativeUuid = nativeUuid;
+    }
 
-	public Code getCode() {
+    public Code getCode() {
         return code;
     }
 

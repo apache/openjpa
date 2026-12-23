@@ -27,9 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
-
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.apache.openjpa.kernel.Bootstrap;

@@ -26,9 +26,7 @@ public class AnEmbeddable {
     @Basic
     private String eStrData;
 
-    public AnEmbeddable() {
-
-    }
+    public AnEmbeddable() {}
 
     public String geteStrData() {
         return eStrData;
@@ -42,6 +40,4 @@ public class AnEmbeddable {
     public String toString() {
         return "AnEmbeddable [eStrData=" + eStrData + "]";
     }
-
-
 }

@@ -27,13 +27,13 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Embeddable
-public class Certification  implements Serializable, Comparable<Certification> {
+public class Certification implements Serializable, Comparable<Certification> {
 
     private static final long serialVersionUID = 4989402309885734073L;
 
     private String name;
 
-    @Column(name="DC_CERT_LVL")
+    @Column(name = "DC_CERT_LVL")
     private String level;
 
     @Temporal(TemporalType.DATE)
@@ -65,8 +65,8 @@ public class Certification  implements Serializable, Comparable<Certification> {
 
     @Override
     public int compareTo(Certification o) {
-        String nameLevelDate = name+level+certDate;
-        String nameLevelDate2 = o.getName()+o.getLevel()+o.getCertDate();
+        String nameLevelDate = name + level + certDate;
+        String nameLevelDate2 = o.getName() + o.getLevel() + o.getCertDate();
         return nameLevelDate.compareTo(nameLevelDate2);
     }
 }

@@ -43,14 +43,10 @@ import org.apache.openjpa.persistence.PersistenceProductDerivation;
  *
  * @author Abe White
  */
-public class JDBCPersistenceProductDerivation
-    extends AbstractProductDerivation
-    implements OpenJPAProductDerivation {
-
+public class JDBCPersistenceProductDerivation extends AbstractProductDerivation implements OpenJPAProductDerivation {
 
     @Override
-    public void putBrokerFactoryAliases(Map<String,String> m) {
-    }
+    public void putBrokerFactoryAliases(Map<String, String> m) {}
 
     @Override
     public int getType() {
@@ -60,53 +56,50 @@ public class JDBCPersistenceProductDerivation
     @Override
     public void validate() throws Exception {
         // make sure JPA is available
-    	jakarta.persistence.EntityManagerFactory.class.getClassLoader();
+        jakarta.persistence.EntityManagerFactory.class.getClassLoader();
     }
 
     @Override
     public boolean beforeConfigurationLoad(Configuration c) {
         if (c instanceof OpenJPAConfiguration) {
-            ((OpenJPAConfiguration) c).getStoreFacadeTypeRegistry().
-                registerImplementation(FetchPlan.class, JDBCStoreManager.class,
-                JDBCFetchPlanImpl.class);
+            ((OpenJPAConfiguration) c)
+                    .getStoreFacadeTypeRegistry()
+                    .registerImplementation(FetchPlan.class, JDBCStoreManager.class, JDBCFetchPlanImpl.class);
         }
-        if (!(c instanceof JDBCConfigurationImpl))
+        if (!(c instanceof JDBCConfigurationImpl)) {
             return false;
+        }
 
         JDBCConfigurationImpl conf = (JDBCConfigurationImpl) c;
         Specification jpa = PersistenceProductDerivation.SPEC_JPA;
         Specification ejb = PersistenceProductDerivation.ALIAS_EJB;
 
-        conf.metaFactoryPlugin.setAlias(ejb.getName(),
-            PersistenceMappingFactory.class.getName());
-        conf.metaFactoryPlugin.setAlias(jpa.getName(),
-            PersistenceMappingFactory.class.getName());
+        conf.metaFactoryPlugin.setAlias(ejb.getName(), PersistenceMappingFactory.class.getName());
+        conf.metaFactoryPlugin.setAlias(jpa.getName(), PersistenceMappingFactory.class.getName());
 
-        conf.mappingFactoryPlugin.setAlias(ejb.getName(),
-            PersistenceMappingFactory.class.getName());
-        conf.mappingFactoryPlugin.setAlias(jpa.getName(),
-            PersistenceMappingFactory.class.getName());
+        conf.mappingFactoryPlugin.setAlias(ejb.getName(), PersistenceMappingFactory.class.getName());
+        conf.mappingFactoryPlugin.setAlias(jpa.getName(), PersistenceMappingFactory.class.getName());
 
-        conf.mappingDefaultsPlugin.setAlias(ejb.getName(),
-            PersistenceMappingDefaults.class.getName());
-        conf.mappingDefaultsPlugin.setAlias(jpa.getName(),
-            PersistenceMappingDefaults.class.getName());
+        conf.mappingDefaultsPlugin.setAlias(ejb.getName(), PersistenceMappingDefaults.class.getName());
+        conf.mappingDefaultsPlugin.setAlias(jpa.getName(), PersistenceMappingDefaults.class.getName());
 
         conf.lockManagerPlugin.setAlias("mixed", "org.apache.openjpa.jdbc.kernel.MixedLockManager");
 
-        conf.typesWithoutEnhancement.set(new Class<?>[]{ AttributeConverter.class });
+        conf.typesWithoutEnhancement.set(new Class<?>[] {AttributeConverter.class});
 
         return true;
     }
 
     @Override
     public boolean afterSpecificationSet(Configuration c) {
-        if (!(c instanceof JDBCConfigurationImpl))
+        if (!(c instanceof JDBCConfigurationImpl)) {
             return false;
+        }
         JDBCConfigurationImpl conf = (JDBCConfigurationImpl) c;
         Specification jpa = PersistenceProductDerivation.SPEC_JPA;
-        if (!jpa.getName().equals(conf.getSpecificationInstance().getName()))
+        if (!jpa.getName().equals(conf.getSpecificationInstance().getName())) {
             return false;
+        }
 
         conf.mappingDefaultsPlugin.setDefault(jpa.getName());
         conf.mappingDefaultsPlugin.setString(jpa.getName());
@@ -120,6 +113,7 @@ public class JDBCPersistenceProductDerivation
      * The fully qualified key is prefixed with <code>openjpa.jdbc</code>.
      */
     private static Set<String> _hints = new HashSet<>();
+
     static {
         _hints.add("openjpa.FetchPlan.EagerFetchMode");
         _hints.add("openjpa.FetchPlan.FetchDirection");
@@ -140,5 +134,4 @@ public class JDBCPersistenceProductDerivation
     public Set<String> getSupportedQueryHints() {
         return _hints;
     }
-
 }

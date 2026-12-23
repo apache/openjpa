@@ -28,10 +28,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-public class ToUpperCase
-    extends StringFunction {
+public class ToUpperCase extends StringFunction {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -42,8 +40,7 @@ public class ToUpperCase
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
 
         DBDictionary dict = ctx.store.getDBDictionary();
         String func = dict.toUpperCaseFunction;
@@ -66,4 +63,3 @@ public class ToUpperCase
         return Val.UPPER_VAL;
     }
 }
-

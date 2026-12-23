@@ -30,11 +30,11 @@ public class TestSJVMCache extends CacheTest {
 
     @Override
     protected String[] getConfs() {
-        return new String[]{
+        return new String[] {
             // the second cache is there solely to differentiate between
             // this PMF and the PMF created from confs2 below
             "openjpa.DataCache", "true",
-//            "openjpa.DataCache", "true, true(Name=differentiatingProperty1)",
+            //            "openjpa.DataCache", "true, true(Name=differentiatingProperty1)",
             "openjpa.QueryCache", "true",
             "openjpa.RemoteCommitProvider", "sjvm",
             "openjpa.BrokerImpl", CacheTestBroker.class.getName(),
@@ -43,11 +43,11 @@ public class TestSJVMCache extends CacheTest {
 
     @Override
     protected String[] getConfs2() {
-        return new String[]{
+        return new String[] {
             // the second cache is there solely to differentiate between
             // this PMF and the PMF created from confs above
             "openjpa.DataCache", "true",
-//            "openjpa.DataCache", "true, true(Name=differentiatingProperty2)",
+            //            "openjpa.DataCache", "true, true(Name=differentiatingProperty2)",
             "openjpa.QueryCache", "true",
             "openjpa.RemoteCommitProvider", "sjvm",
             "openjpa.BrokerImpl", CacheTestBroker.class.getName(),

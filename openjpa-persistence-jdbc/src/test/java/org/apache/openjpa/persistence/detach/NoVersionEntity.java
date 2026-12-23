@@ -26,6 +26,7 @@ public class NoVersionEntity {
 
     @Id
     private int id;
+
     private String name;
 
     public NoVersionEntity(int id) {
@@ -48,7 +49,5 @@ public class NoVersionEntity {
         this.name = name;
     }
 
-    public NoVersionEntity() {
-    }
-
+    public NoVersionEntity() {}
 }

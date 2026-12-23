@@ -38,7 +38,6 @@ import org.apache.openjpa.persistence.test.FilteringJDBCListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * This test case demonstrates that we currently do way too much sub selects
  * if &#064;Embedded fields with a &#064;Lob are involved.
@@ -83,17 +82,24 @@ public class TestDistinctJoin extends AbstractPersistenceTestCase {
     void joinOnly() throws Exception {
 
         log.error("THIS TEST IS CURRENTLY DISABLED!");
-        if (true) return;
+        if (true) {
+            return;
+        }
 
-
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(Course.class, Lecturer.class, LocalizedText.class,
-                "openjpa.jdbc.SchemaFactory", "native",
-                "openjpa.jdbc.SynchronizeMappings",  "buildSchema(ForeignKeys=true)",
-                "openjpa.jdbc.QuerySQLCache", "false",
-                "openjpa.DataCache", "false",
-                "openjpa.jdbc.JDBCListeners", new JDBCListener[] { new FilteringJDBCListener(sql) }
-        );
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                Course.class,
+                Lecturer.class,
+                LocalizedText.class,
+                "openjpa.jdbc.SchemaFactory",
+                "native",
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true)",
+                "openjpa.jdbc.QuerySQLCache",
+                "false",
+                "openjpa.DataCache",
+                "false",
+                "openjpa.jdbc.JDBCListeners",
+                new JDBCListener[] {new FilteringJDBCListener(sql)});
 
         Long id;
 
@@ -105,7 +111,6 @@ public class TestDistinctJoin extends AbstractPersistenceTestCase {
             em.createQuery("DELETE from Course as c").executeUpdate();
             tran.commit();
             em.close();
-
         }
 
         {
@@ -222,7 +227,6 @@ public class TestDistinctJoin extends AbstractPersistenceTestCase {
             em.close();
         }
 
-
         emf.close();
     }
 
@@ -235,7 +239,8 @@ public class TestDistinctJoin extends AbstractPersistenceTestCase {
             }
             log.error(sb.toString());
 
-            fail("got too many queries executed(" + queryCount + ") but only " + queriesAllowed+ " expected in " + msg);
+            fail("got too many queries executed(" + queryCount + ") but only " + queriesAllowed + " expected in "
+                    + msg);
         }
         resetSQL();
     }

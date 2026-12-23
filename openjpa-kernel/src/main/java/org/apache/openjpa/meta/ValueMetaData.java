@@ -27,8 +27,7 @@ import java.io.Serializable;
  * @since 0.4.0
  * @author Abe White
  */
-public interface ValueMetaData
-    extends MetaDataContext, MetaDataModes, Serializable {
+public interface ValueMetaData extends MetaDataContext, MetaDataModes, Serializable {
 
     /**
      * The operation is not cascaded to this field.
@@ -245,7 +244,6 @@ public interface ValueMetaData
      * @see #getCascadeDetach
      */
     void setCascadeDetach(int cascade);
-
 
     /**
      * Cascade behavior for refresh operation. Only applies to

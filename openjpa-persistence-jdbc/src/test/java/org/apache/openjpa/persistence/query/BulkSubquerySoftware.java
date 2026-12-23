@@ -28,8 +28,7 @@ public class BulkSubquerySoftware extends BulkSubqueryProduct {
 
     private String version;
 
-    public BulkSubquerySoftware() {
-    }
+    public BulkSubquerySoftware() {}
 
     public BulkSubquerySoftware(long id, int quantity) {
         super(id, quantity);

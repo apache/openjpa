@@ -52,15 +52,22 @@ public class TestTypedResults extends SingleEMFTestCase {
     private static final int N_ITEMS_PER_ORDER = 3;
 
     // use short data format
-    private static final String[] ORDER_DATES =
-        { "3/12/2008 1:00 PM", "10/01/2008 1:51 AM", "12/12/2008 10:01 AM", "5/21/2009 3:23 PM" };
+    private static final String[] ORDER_DATES = {
+        "3/12/2008 1:00 PM", "10/01/2008 1:51 AM", "12/12/2008 10:01 AM", "5/21/2009 3:23 PM"
+    };
 
     DateFormat df = DateFormat.getDateInstance(DateFormat.SHORT, Locale.US);
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(CLEAR_TABLES, Order.class, Item.class, Shop.class, Producer.class,
-             "openjpa.DynamicEnhancementAgent", "false");
+        setUp(
+                CLEAR_TABLES,
+                Order.class,
+                Item.class,
+                Shop.class,
+                Producer.class,
+                "openjpa.DynamicEnhancementAgent",
+                "false");
         populate();
     }
 
@@ -133,8 +140,7 @@ public class TestTypedResults extends SingleEMFTestCase {
         List<Order> typedCriteriaResults = typedCriteriaQuery.getResultList();
         assertEquals(N_ORDERS / 2, typedCriteriaResults.size());
 
-
-        DBDictionary dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         String sql = "SELECT * FROM CRIT_RES_ORD o WHERE (o.filled = 1)";
         if (dict instanceof PostgresDictionary || (dict instanceof H2Dictionary && dict.getMajorVersion() > 1)) {
             sql = "SELECT * FROM CRIT_RES_ORD o WHERE (o.filled = true)";
@@ -206,7 +212,7 @@ public class TestTypedResults extends SingleEMFTestCase {
         // get results from traditional JPQL
         EntityManager em = emf.createEntityManager();
         Query jpqlQuery =
-            em.createQuery("SELECT o, p from Order o JOIN o.items i JOIN i.producer p WHERE o.filled = true");
+                em.createQuery("SELECT o, p from Order o JOIN o.items i JOIN i.producer p WHERE o.filled = true");
         // don't suppress warnings.
         List<Object[]> jpqlResults = jpqlQuery.getResultList();
 

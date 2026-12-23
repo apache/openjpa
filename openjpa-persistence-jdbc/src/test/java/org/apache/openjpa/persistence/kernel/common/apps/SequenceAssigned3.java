@@ -31,8 +31,7 @@ public class SequenceAssigned3 {
     @Id
     private Long pk;
 
-    public SequenceAssigned3() {
-    }
+    public SequenceAssigned3() {}
 
     public SequenceAssigned3(Long pk) {
         this.pk = pk;
@@ -50,8 +49,7 @@ public class SequenceAssigned3 {
         private static final long serialVersionUID = 1L;
         public Long pk;
 
-        public seq3Id() {
-        }
+        public seq3Id() {}
 
         public seq3Id(String str) {
             pk = Long.valueOf(str);
@@ -59,8 +57,7 @@ public class SequenceAssigned3 {
 
         @Override
         public int hashCode() {
-            return (int) (pk == null ? 0 : pk
-                % Integer.MAX_VALUE);
+            return (int) (pk == null ? 0 : pk % Integer.MAX_VALUE);
         }
 
         @Override
@@ -70,8 +67,9 @@ public class SequenceAssigned3 {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof seq3Id))
+            if (o == null || !(o instanceof seq3Id)) {
                 return false;
+            }
             return pk == ((seq3Id) o).pk;
         }
     }

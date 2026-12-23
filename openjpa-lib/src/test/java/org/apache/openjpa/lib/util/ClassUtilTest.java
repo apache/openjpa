@@ -31,7 +31,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class ClassUtilTest {
 
-	private static final Logger logger = Logger.getLogger(ClassUtilTest.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(ClassUtilTest.class.getCanonicalName());
 
     @ParameterizedTest(name = "#{index} toClass(\"{0}\") = {1}")
     @MethodSource("toClassArguments")
@@ -41,22 +41,21 @@ class ClassUtilTest {
 
     private static Stream<Arguments> toClassArguments() {
         return Stream.of(
-            Arguments.of("org.apache.openjpa.lib.util.ClassUtilTest", ClassUtilTest.class),
-            Arguments.of("org.apache.openjpa.lib.util.ClassUtilTest[]", ClassUtilTest[].class),
-            Arguments.of("java.lang.Integer", Integer.class),
-            Arguments.of("byte", byte.class),
-            Arguments.of("char", char.class),
-            Arguments.of("double", double.class),
-            Arguments.of("float", float.class),
-            Arguments.of("int", int.class),
-            Arguments.of("long", long.class),
-            Arguments.of("short", short.class),
-            Arguments.of("boolean", boolean.class),
-            Arguments.of("void", void.class),
-            Arguments.of("float[]", float[].class),
-            Arguments.of("float[][]", float[][].class),
-            Arguments.of("long[][][]", long[][][].class)
-        );
+                Arguments.of("org.apache.openjpa.lib.util.ClassUtilTest", ClassUtilTest.class),
+                Arguments.of("org.apache.openjpa.lib.util.ClassUtilTest[]", ClassUtilTest[].class),
+                Arguments.of("java.lang.Integer", Integer.class),
+                Arguments.of("byte", byte.class),
+                Arguments.of("char", char.class),
+                Arguments.of("double", double.class),
+                Arguments.of("float", float.class),
+                Arguments.of("int", int.class),
+                Arguments.of("long", long.class),
+                Arguments.of("short", short.class),
+                Arguments.of("boolean", boolean.class),
+                Arguments.of("void", void.class),
+                Arguments.of("float[]", float[].class),
+                Arguments.of("float[][]", float[][].class),
+                Arguments.of("long[][][]", long[][][].class));
     }
 
     @Test
@@ -76,29 +75,28 @@ class ClassUtilTest {
 
     private static Stream<Arguments> getClassNameArguments() {
         return Stream.of(
-            // this test class and its inner classes
-            Arguments.of(ClassUtilTest.class, "ClassUtilTest"),
-            Arguments.of(MyInnerClass.class, "ClassUtilTest$MyInnerClass"),
-            // anonymous class
-            Arguments.of(INSTANCE.getClass(), "ClassUtilTest$1"),
-            // primitives
-            Arguments.of(byte.class, "byte"),
-            Arguments.of(char.class, "char"),
-            Arguments.of(double.class, "double"),
-            Arguments.of(float.class, "float"),
-            Arguments.of(int.class, "int"),
-            Arguments.of(long.class, "long"),
-            Arguments.of(short.class, "short"),
-            Arguments.of(boolean.class, "boolean"),
-            Arguments.of(void.class, "void"),
-            // arrays
-            Arguments.of(long[].class, "long[]"),
-            Arguments.of(long[][].class, "long[][]"),
-            Arguments.of(float[][][].class, "float[][][]"),
-            Arguments.of(ClassUtilTest[].class, "ClassUtilTest[]"),
-            Arguments.of(MyInnerClass[].class, "ClassUtilTest$MyInnerClass[]"),
-            Arguments.of(MyInnerClass[][].class, "ClassUtilTest$MyInnerClass[][]")
-        );
+                // this test class and its inner classes
+                Arguments.of(ClassUtilTest.class, "ClassUtilTest"),
+                Arguments.of(MyInnerClass.class, "ClassUtilTest$MyInnerClass"),
+                // anonymous class
+                Arguments.of(INSTANCE.getClass(), "ClassUtilTest$1"),
+                // primitives
+                Arguments.of(byte.class, "byte"),
+                Arguments.of(char.class, "char"),
+                Arguments.of(double.class, "double"),
+                Arguments.of(float.class, "float"),
+                Arguments.of(int.class, "int"),
+                Arguments.of(long.class, "long"),
+                Arguments.of(short.class, "short"),
+                Arguments.of(boolean.class, "boolean"),
+                Arguments.of(void.class, "void"),
+                // arrays
+                Arguments.of(long[].class, "long[]"),
+                Arguments.of(long[][].class, "long[][]"),
+                Arguments.of(float[][][].class, "float[][][]"),
+                Arguments.of(ClassUtilTest[].class, "ClassUtilTest[]"),
+                Arguments.of(MyInnerClass[].class, "ClassUtilTest$MyInnerClass[]"),
+                Arguments.of(MyInnerClass[][].class, "ClassUtilTest$MyInnerClass[][]"));
     }
 
     @Test
@@ -107,7 +105,7 @@ class ClassUtilTest {
 
         long start = System.nanoTime();
         for (int i = 1; i < 10000000; i++) {
-            //X String className = Strings.getClassName(MyInnerClass.class);
+            // X String className = Strings.getClassName(MyInnerClass.class);
             ClassUtil.getClassName(MyInnerClass.class);
         }
 
@@ -123,20 +121,17 @@ class ClassUtilTest {
 
     private static Stream<Arguments> getPackageNameArguments() {
         return Stream.of(
-            Arguments.of(ClassUtilTest.class, "org.apache.openjpa.lib.util"),
-            Arguments.of(MyInnerClass.class, "org.apache.openjpa.lib.util"),
-            Arguments.of(MyInnerClass[].class, "org.apache.openjpa.lib.util"),
-            Arguments.of(INSTANCE.getClass(), "org.apache.openjpa.lib.util"),
-            Arguments.of(long.class, ""),
-            Arguments.of(long[].class, "")
-        );
+                Arguments.of(ClassUtilTest.class, "org.apache.openjpa.lib.util"),
+                Arguments.of(MyInnerClass.class, "org.apache.openjpa.lib.util"),
+                Arguments.of(MyInnerClass[].class, "org.apache.openjpa.lib.util"),
+                Arguments.of(INSTANCE.getClass(), "org.apache.openjpa.lib.util"),
+                Arguments.of(long.class, ""),
+                Arguments.of(long[].class, ""));
     }
 
-    private static abstract class MyInnerClass {
+    private abstract static class MyInnerClass {
         // not needed
     }
 
-    private static final MyInnerClass INSTANCE = new MyInnerClass() {
-    };
-
+    private static final MyInnerClass INSTANCE = new MyInnerClass() {};
 }

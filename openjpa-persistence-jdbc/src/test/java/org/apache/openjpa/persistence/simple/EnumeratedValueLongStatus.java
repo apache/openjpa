@@ -25,7 +25,6 @@ import jakarta.persistence.EnumeratedValue;
  * the int range, so a mapping which narrows them to an int column is detected.
  */
 public enum EnumeratedValueLongStatus {
-
     ACTIVE(10000000000L),
     INACTIVE(20000000000L),
     PENDING(30000000000L);

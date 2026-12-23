@@ -32,19 +32,15 @@ import org.apache.openjpa.util.InternalException;
  * @author Steve Kim
  * @author Abe White
  */
-public class LifecycleMetaData
-    implements Serializable {
+public class LifecycleMetaData implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     public static final int IGNORE_NONE = 0;
     public static final int IGNORE_HIGH = 2 << 0;
     public static final int IGNORE_LOW = 2 << 1;
 
-    private static final LifecycleCallbacks[] EMPTY_CALLBACKS =
-        new LifecycleCallbacks[0];
-    private static final Localizer _loc = Localizer.forPackage
-        (LifecycleMetaData.class);
+    private static final LifecycleCallbacks[] EMPTY_CALLBACKS = new LifecycleCallbacks[0];
+    private static final Localizer _loc = Localizer.forPackage(LifecycleMetaData.class);
 
     private final ClassMetaData _meta;
     private LifecycleCallbacks[][] _declared = null;
@@ -105,8 +101,7 @@ public class LifecycleMetaData
      * Return the declared callbacks for the given event type.
      */
     public LifecycleCallbacks[] getDeclaredCallbacks(int eventType) {
-        return (_declared == null || _declared[eventType] == null)
-            ? EMPTY_CALLBACKS : _declared[eventType];
+        return (_declared == null || _declared[eventType] == null) ? EMPTY_CALLBACKS : _declared[eventType];
     }
 
     /**
@@ -115,8 +110,7 @@ public class LifecycleMetaData
      */
     public LifecycleCallbacks[] getCallbacks(int eventType) {
         resolve();
-        return (_all == null || _all[eventType] == null)
-            ? EMPTY_CALLBACKS : _all[eventType];
+        return (_all == null || _all[eventType] == null) ? EMPTY_CALLBACKS : _all[eventType];
     }
 
     /**
@@ -126,15 +120,13 @@ public class LifecycleMetaData
      * high priority callbacks will be returned before
      * non-high-priority superclass callbacks
      */
-    public void setDeclaredCallbacks(int eventType,
-        LifecycleCallbacks[] callbacks, int highPriority) {
-        if (_resolved)
-            throw new InternalException(_loc.get("lifecycle-resolved",
-                _meta, Arrays.asList(callbacks)));
+    public void setDeclaredCallbacks(int eventType, LifecycleCallbacks[] callbacks, int highPriority) {
+        if (_resolved) {
+            throw new InternalException(_loc.get("lifecycle-resolved", _meta, Arrays.asList(callbacks)));
+        }
 
         if (_declared == null) {
-            _declared = new LifecycleCallbacks
-                [LifecycleEvent.ALL_EVENTS.length][];
+            _declared = new LifecycleCallbacks[LifecycleEvent.ALL_EVENTS.length][];
             _high = new int[LifecycleEvent.ALL_EVENTS.length];
         }
         _declared[eventType] = callbacks;
@@ -145,10 +137,8 @@ public class LifecycleMetaData
     /**
      * Return the callbacks for the non-PC superclass.
      */
-    public LifecycleCallbacks[] getNonPCSuperclassCallbacks
-        (int eventType) {
-        return (_super == null || _super[eventType] == null)
-            ? EMPTY_CALLBACKS : _super[eventType];
+    public LifecycleCallbacks[] getNonPCSuperclassCallbacks(int eventType) {
+        return (_super == null || _super[eventType] == null) ? EMPTY_CALLBACKS : _super[eventType];
     }
 
     /**
@@ -160,15 +150,13 @@ public class LifecycleMetaData
      * high priority callbacks will be returned before
      * non-high-priority superclass callbacks
      */
-    public void setNonPCSuperclassCallbacks(int eventType,
-        LifecycleCallbacks[] callbacks, int highPriority) {
-        if (_resolved)
-            throw new InternalException(_loc.get("lifecycle-resolved",
-                _meta, Arrays.asList(callbacks)));
+    public void setNonPCSuperclassCallbacks(int eventType, LifecycleCallbacks[] callbacks, int highPriority) {
+        if (_resolved) {
+            throw new InternalException(_loc.get("lifecycle-resolved", _meta, Arrays.asList(callbacks)));
+        }
 
         if (_super == null) {
-            _super = new LifecycleCallbacks
-                [LifecycleEvent.ALL_EVENTS.length][];
+            _super = new LifecycleCallbacks[LifecycleEvent.ALL_EVENTS.length][];
             _superHigh = new int[LifecycleEvent.ALL_EVENTS.length];
         }
         _super[eventType] = callbacks;
@@ -192,18 +180,22 @@ public class LifecycleMetaData
      * reflect the combined callbacks rather than the declared ones.
      */
     private LifecycleCallbacks[][] combineCallbacks() {
-        if (_ignoreSups == (IGNORE_HIGH | IGNORE_LOW))
+        if (_ignoreSups == (IGNORE_HIGH | IGNORE_LOW)) {
             return _declared;
+        }
 
-        LifecycleMetaData supMeta = (_meta.getPCSuperclass() == null) ? null
-            : _meta.getPCSuperclassMetaData().getLifecycleMetaData();
-        if (supMeta == null && _super == null)
+        LifecycleMetaData supMeta = (_meta.getPCSuperclass() == null)
+                ? null
+                : _meta.getPCSuperclassMetaData().getLifecycleMetaData();
+        if (supMeta == null && _super == null) {
             return _declared;
+        }
 
         if (supMeta != null) {
             supMeta.resolve();
-            if (supMeta._all == null)
+            if (supMeta._all == null) {
                 return _declared;
+            }
             if (_declared == null && _ignoreSups == 0) {
                 _high = supMeta._high;
                 _activated = true;
@@ -214,8 +206,7 @@ public class LifecycleMetaData
             _superHigh = null;
         }
 
-        LifecycleCallbacks[][] all = new LifecycleCallbacks
-            [LifecycleEvent.ALL_EVENTS.length][];
+        LifecycleCallbacks[][] all = new LifecycleCallbacks[LifecycleEvent.ALL_EVENTS.length][];
         LifecycleCallbacks[] decs, sups;
         int supStart, supEnd, supHigh;
         int count;
@@ -231,42 +222,49 @@ public class LifecycleMetaData
             supStart = ((_ignoreSups & IGNORE_HIGH) != 0) ? supHigh : 0;
             supEnd = ((_ignoreSups & IGNORE_LOW) != 0) ? supHigh : sups.length;
 
-            if (supEnd - supStart == 0)
+            if (supEnd - supStart == 0) {
                 all[i] = decs;
-            else if (decs.length == 0) {
-                if (supEnd - supStart == sups.length)
+            } else if (decs.length == 0) {
+                if (supEnd - supStart == sups.length) {
                     all[i] = sups;
-                else {
+                } else {
                     all[i] = new LifecycleCallbacks[supEnd - supStart];
                     System.arraycopy(sups, supStart, all[i], 0, all[i].length);
                 }
-                if (_high == null)
+                if (_high == null) {
                     _high = new int[all.length];
+                }
                 _high[i] = supHigh - supStart;
             } else {
-                all[i] =
-                    new LifecycleCallbacks[decs.length + supEnd - supStart];
+                all[i] = new LifecycleCallbacks[decs.length + supEnd - supStart];
                 count = 0;
 
                 // add superclass high priority callbacks first
-                if ((_ignoreSups & IGNORE_HIGH) == 0)
-                    for (int j = 0; j < supHigh; j++)
+                if ((_ignoreSups & IGNORE_HIGH) == 0) {
+                    for (int j = 0; j < supHigh; j++) {
                         all[i][count++] = sups[j];
+                    }
+                }
                 // then our high priority
-                for (int j = 0; j < _high[i]; j++)
+                for (int j = 0; j < _high[i]; j++) {
                     all[i][count++] = decs[j];
+                }
                 // then superclass low priority
-                if ((_ignoreSups & IGNORE_LOW) == 0)
-                    for (int j = supHigh; j < sups.length; j++)
+                if ((_ignoreSups & IGNORE_LOW) == 0) {
+                    for (int j = supHigh; j < sups.length; j++) {
                         all[i][count++] = sups[j];
+                    }
+                }
                 // then our low priority
-                for (int j = _high[i]; j < decs.length; j++)
+                for (int j = _high[i]; j < decs.length; j++) {
                     all[i][count++] = decs[j];
+                }
 
-                if ((_ignoreSups & IGNORE_HIGH) == 0)
+                if ((_ignoreSups & IGNORE_HIGH) == 0) {
                     _high[i] += supHigh;
-			}
-		}
-		return all;
-	}
+                }
+            }
+        }
+        return all;
+    }
 }

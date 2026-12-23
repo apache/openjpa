@@ -30,7 +30,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_ODR")
+@Table(name = "CR_ODR")
 public class Order {
     @Id
     @GeneratedValue
@@ -39,7 +39,7 @@ public class Order {
     private int quantity;
     private double totalCost;
 
-    @Column(name="CNT")
+    @Column(name = "CNT")
     private int count;
 
     private String name;
@@ -47,7 +47,7 @@ public class Order {
     @ManyToOne
     private Customer customer;
 
-    @OneToMany(mappedBy="order")
+    @OneToMany(mappedBy = "order")
     private List<LineItem> lineItems;
 
     private boolean delivered;

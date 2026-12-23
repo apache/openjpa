@@ -37,21 +37,20 @@ import org.apache.openjpa.lib.util.Closeable;
  * @since 2.2.0
  */
 public interface Auditor extends Configurable, Closeable {
-	/**
-	 * OpenJPA runtime will invoke this method with the given parameters
-	 * within a transaction.
-	 *
-	 * @param broker the active persistence context.
-	 * @param newObjects the set of auditable objects being created. Can be empty, but never null.
-	 * @param updates the set of auditable objects being updated. Can be empty, but never null.
-	 * @param deletes the set of auditable objects being deleted. Can be empty, but never null.
-	 */
-	void audit(Broker broker, Collection<Audited> newObjects, Collection<Audited> updates,
-			Collection<Audited> deletes);
+    /**
+     * OpenJPA runtime will invoke this method with the given parameters
+     * within a transaction.
+     *
+     * @param broker the active persistence context.
+     * @param newObjects the set of auditable objects being created. Can be empty, but never null.
+     * @param updates the set of auditable objects being updated. Can be empty, but never null.
+     * @param deletes the set of auditable objects being deleted. Can be empty, but never null.
+     */
+    void audit(Broker broker, Collection<Audited> newObjects, Collection<Audited> updates, Collection<Audited> deletes);
 
-	/**
-	 * Affirm if the transaction be rolled back if {@link #audit(Broker, Collection, Collection, Collection) audit}
-	 * operation fails with an exception.
-	 */
-	boolean isRollbackOnError();
+    /**
+     * Affirm if the transaction be rolled back if {@link #audit(Broker, Collection, Collection, Collection) audit}
+     * operation fails with an exception.
+     */
+    boolean isRollbackOnError();
 }

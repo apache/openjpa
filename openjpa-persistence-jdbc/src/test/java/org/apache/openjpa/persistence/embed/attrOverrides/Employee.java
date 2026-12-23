@@ -37,53 +37,36 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EMP_ATTROVER")
+@Table(name = "EMP_ATTROVER")
 public class Employee {
     @Id
     int empId;
 
     @AssociationOverrides({
-    	@AssociationOverride (
-    		name="phoneNumbers",
-    		joinColumns={},
-    		joinTable=@JoinTable(
-    			name="EMPPHONES",
-    			joinColumns=@JoinColumn(name="EMP"),
-    			inverseJoinColumns=@JoinColumn(name="PHONE"))
-    	),
-    	@AssociationOverride (
-        	name="ecInfo.phoneNumber",
-        	joinColumns=@JoinColumn(name="EMERGENCY_PHONE")
-       	),
-    	@AssociationOverride (
-           	name="ecInfo.address",
-           	joinColumns=@JoinColumn(name="EMERGENCY_ADDR")
-       	),
-    	@AssociationOverride (
-           	name="address",
-           	joinColumns=@JoinColumn(name="EMP_ADDR")
-       	)
+        @AssociationOverride(
+                name = "phoneNumbers",
+                joinColumns = {},
+                joinTable =
+                        @JoinTable(
+                                name = "EMPPHONES",
+                                joinColumns = @JoinColumn(name = "EMP"),
+                                inverseJoinColumns = @JoinColumn(name = "PHONE"))),
+        @AssociationOverride(name = "ecInfo.phoneNumber", joinColumns = @JoinColumn(name = "EMERGENCY_PHONE")),
+        @AssociationOverride(name = "ecInfo.address", joinColumns = @JoinColumn(name = "EMERGENCY_ADDR")),
+        @AssociationOverride(name = "address", joinColumns = @JoinColumn(name = "EMP_ADDR"))
     })
     @AttributeOverrides({
-        @AttributeOverride(name="ecInfo.fName",
-       		column=@Column(name="EMERGENCY_FNAME")),
-        @AttributeOverride(name="ecInfo.lName",
-       		column=@Column(name="EMERGENCY_LNAME"))
+        @AttributeOverride(name = "ecInfo.fName", column = @Column(name = "EMERGENCY_FNAME")),
+        @AttributeOverride(name = "ecInfo.lName", column = @Column(name = "EMERGENCY_LNAME"))
     })
     @Embedded
     ContactInfo contactInfo;
 
     @ElementCollection
-    @CollectionTable(name="EMP_ATTROVER_jobInfos")
-  	@AssociationOverride (
-   		name="value.pm",
-   		joinColumns=@JoinColumn(name="PROGRAM_MGR")
-   	)
-  	@AttributeOverride (
-   		name="value.jobDescription",
-   		column=@Column(name="JOB_DESC")
-   	)
-   	@MapKeyColumn(name="JOB_KEY", length=20)
+    @CollectionTable(name = "EMP_ATTROVER_jobInfos")
+    @AssociationOverride(name = "value.pm", joinColumns = @JoinColumn(name = "PROGRAM_MGR"))
+    @AttributeOverride(name = "value.jobDescription", column = @Column(name = "JOB_DESC"))
+    @MapKeyColumn(name = "JOB_KEY", length = 20)
     Map<String, JobInfo> jobInfos = new HashMap<>();
 
     public int getEmpId() {

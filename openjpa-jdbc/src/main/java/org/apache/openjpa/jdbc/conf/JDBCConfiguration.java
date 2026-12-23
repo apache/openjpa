@@ -46,8 +46,7 @@ import org.apache.openjpa.meta.MetaDataFactory;
  *
  * @author Marc Prud'hommeaux
  */
-public interface JDBCConfiguration
-    extends OpenJPAConfiguration {
+public interface JDBCConfiguration extends OpenJPAConfiguration {
 
     /**
      * Name of the logger for SQL execution messages:
@@ -646,5 +645,4 @@ public interface JDBCConfiguration
      * @param util instance of the identifier utility
      */
     void setIdentifierUtil(DBIdentifierUtil util);
-
 }

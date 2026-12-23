@@ -46,8 +46,9 @@ public class FileValue extends Value {
         assertChangeable();
         File oldValue = this.value;
         this.value = value;
-        if (!Objects.equals(oldValue, value))
+        if (!Objects.equals(oldValue, value)) {
             valueChanged();
+        }
     }
 
     /**
@@ -73,4 +74,3 @@ public class FileValue extends Value {
         set((File) obj);
     }
 }
-

@@ -70,20 +70,20 @@ class TestPersistenceManagerFactoryImpl extends BaseKernelTest {
      * FIX ME: aokeke
      */
     /*    @Test void configurationFreeze()
+    {
+        OpenJPAEntityManagerFactory pmf =
+            getOpenJPAEntityManagerFactory(_conf.toProperties(false));
+        assertEquals("user", pmf.getConfiguration().getConnection2UserName());
+        assertEquals("url", pmf.getConfiguration().getConnection2URL());
+        try
         {
-            OpenJPAEntityManagerFactory pmf =
-                getOpenJPAEntityManagerFactory(_conf.toProperties(false));
-            assertEquals("user", pmf.getConfiguration().getConnection2UserName());
-            assertEquals("url", pmf.getConfiguration().getConnection2URL());
-            try
-            {
-                pmf.getConfiguration().setConnection2URL("url2");
-                fail("Allowed configuration change.");
-            }
-            catch (Exception e)
-            {
-            }
-        }*/
+            pmf.getConfiguration().setConnection2URL("url2");
+            fail("Allowed configuration change.");
+        }
+        catch (Exception e)
+        {
+        }
+    }*/
 
     /**
      * Test that persistence manager factories are being pooled.
@@ -135,38 +135,32 @@ class TestPersistenceManagerFactoryImpl extends BaseKernelTest {
      */
     @Test
     void factoryLifecycleListeners() {
-        OpenJPAEntityManagerFactory pmf =
-            (OpenJPAEntityManagerFactory) getEmf();
-        OpenJPAEntityManagerFactorySPI pmfSPI =
-            ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(pmf));
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf();
+        OpenJPAEntityManagerFactorySPI pmfSPI = ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(pmf));
 
-        //FIXME jthomas
+        // FIXME jthomas
         LoadListener listener = new LoadListener() {
             @Override
-            public void afterLoad(LifecycleEvent ev) {
-            }
+            public void afterLoad(LifecycleEvent ev) {}
 
             @Override
-            public void afterRefresh(LifecycleEvent ev) {
-            }
+            public void afterRefresh(LifecycleEvent ev) {}
         };
 
-        pmfSPI
-            .addLifecycleListener(listener, new Class[]{ RuntimeTest4.class });
+        pmfSPI.addLifecycleListener(listener, new Class[] {RuntimeTest4.class});
 
         try {
-            BrokerImpl broker = (BrokerImpl) JPAFacadeHelper.toBroker
-                (pmf.createEntityManager());
-            MetaDataRepository repos = broker.getConfiguration().
-                getMetaDataRepositoryInstance();
-            assertTrue(broker.getLifecycleEventManager().hasLoadListeners(
-                    new RuntimeTest4("foo"),
-                    repos.getMetaData(RuntimeTest4.class, null, true)),
-                "no listeners defined added to Runtimetest4");
-            assertFalse(broker.getLifecycleEventManager().hasLoadListeners
-                    (new RuntimeTest1(), repos.getMetaData
-                        (RuntimeTest1.class, null, true)),
-                "there should be listeners def for runtimetest1");
+            BrokerImpl broker = (BrokerImpl) JPAFacadeHelper.toBroker(pmf.createEntityManager());
+            MetaDataRepository repos = broker.getConfiguration().getMetaDataRepositoryInstance();
+            assertTrue(
+                    broker.getLifecycleEventManager()
+                            .hasLoadListeners(
+                                    new RuntimeTest4("foo"), repos.getMetaData(RuntimeTest4.class, null, true)),
+                    "no listeners defined added to Runtimetest4");
+            assertFalse(
+                    broker.getLifecycleEventManager()
+                            .hasLoadListeners(new RuntimeTest1(), repos.getMetaData(RuntimeTest1.class, null, true)),
+                    "there should be listeners def for runtimetest1");
             broker.close();
         } finally {
             pmfSPI.removeLifecycleListener(listener);
@@ -196,8 +190,7 @@ class TestPersistenceManagerFactoryImpl extends BaseKernelTest {
      */
     @Test
     void platform() {
-        OpenJPAEntityManagerFactory pmf =
-            (OpenJPAEntityManagerFactory) getEmf();
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf();
         assertNotNull(pmf.getProperties().get("Platform"));
     }
 
@@ -209,17 +202,15 @@ class TestPersistenceManagerFactoryImpl extends BaseKernelTest {
 
     public static class BrokerFactoryTest extends AbstractBrokerFactory {
 
-
         private static final long serialVersionUID = 1L;
 
         // standard brokerfactory getter implemented by subclasses
-        public static synchronized BrokerFactoryTest getInstance(
-            ConfigurationProvider cp) {
+        public static synchronized BrokerFactoryTest getInstance(ConfigurationProvider cp) {
             Object key = toPoolKey(cp.getProperties());
-            BrokerFactoryTest factory =
-                (BrokerFactoryTest) getPooledFactoryForKey(key);
-            if (factory != null)
+            BrokerFactoryTest factory = (BrokerFactoryTest) getPooledFactoryForKey(key);
+            if (factory != null) {
                 return factory;
+            }
 
             factory = newInstance(cp);
             pool(key, factory);

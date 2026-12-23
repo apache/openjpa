@@ -50,10 +50,11 @@ class TestDetachNoCascade extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(Entity1.class,    // references Entity14
-            Entity7.class,
-            Entity14.class,
-            CLEAR_TABLES);
+        setUp(
+                Entity1.class, // references Entity14
+                Entity7.class,
+                Entity14.class,
+                CLEAR_TABLES);
         assertNotNull(emf);
         em = emf.createEntityManager();
         assertNotNull(em);
@@ -61,12 +62,11 @@ class TestDetachNoCascade extends SingleEMFTestCase {
         compat.setFlushBeforeDetach(true);
         compat.setCopyOnDetach(false);
         compat.setCascadeWithDetach(false);
-
     }
 
     private void create(int id) {
         allEntities.clear();
-        e1 = new Entity1(id,"entity1");
+        e1 = new Entity1(id, "entity1");
         allEntities.add(e1);
         e7 = new Entity7(id, "entity7");
         allEntities.add(e7);
@@ -92,16 +92,12 @@ class TestDetachNoCascade extends SingleEMFTestCase {
         em.persistAll(allEntities);
         em.getTransaction().commit();
 
-        MetaDataRepository repos = emf.getConfiguration()
-            .getMetaDataRepositoryInstance();
+        MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getCachedMetaData(Entity1.class);
         assertNotNull(meta);
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("id").getCascadeDetach());
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("name").getCascadeDetach());
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("e14").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("id").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("name").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("e14").getCascadeDetach());
     }
 
     // Test clear() to clear all entities.
@@ -111,9 +107,9 @@ class TestDetachNoCascade extends SingleEMFTestCase {
         em.getTransaction().begin();
         create(id);
         em.persistAll(allEntities);
-        assertEquals(allEntities.size(),em.getManagedObjects().size());
+        assertEquals(allEntities.size(), em.getManagedObjects().size());
         em.clear();
-        assertEquals(0,em.getManagedObjects().size());
+        assertEquals(0, em.getManagedObjects().size());
         assertFalse(em.contains(e1));
         em.getTransaction().commit();
     }
@@ -172,7 +168,7 @@ class TestDetachNoCascade extends SingleEMFTestCase {
 
         em.getTransaction().begin();
         e1 = em.find(Entity1.class, id);
-        assertEquals("entity1",e1.getName());
+        assertEquals("entity1", e1.getName());
         e1.setName("new name");
         em.detach(e1);
         em.getTransaction().commit();
@@ -301,7 +297,7 @@ class TestDetachNoCascade extends SingleEMFTestCase {
 
         em.getTransaction().begin();
         e1 = em.find(Entity1.class, id);
-        assertEquals("entity1",e1.getName());
+        assertEquals("entity1", e1.getName());
         e1.setName("new name");
         em.detach(e1);
         em.getTransaction().commit();

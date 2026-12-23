@@ -22,28 +22,27 @@ import java.io.Serializable;
 
 public interface IAddress extends Serializable {
 
-	String getCity();
+    String getCity();
 
-	void setCity(String city);
+    void setCity(String city);
 
-	String getCountry();
+    String getCountry();
 
-	void setCountry(String country);
+    void setCountry(String country);
 
-	String getLine1();
+    String getLine1();
 
-	void setLine1(String line1);
+    void setLine1(String line1);
 
-	String getLine2();
+    String getLine2();
 
-	void setLine2(String line2);
+    void setLine2(String line2);
 
-	String getState();
+    String getState();
 
-	void setState(String state);
+    void setState(String state);
 
-	String getZipCode();
+    String getZipCode();
 
-	void setZipCode(String zipCode);
-
+    void setZipCode(String zipCode);
 }

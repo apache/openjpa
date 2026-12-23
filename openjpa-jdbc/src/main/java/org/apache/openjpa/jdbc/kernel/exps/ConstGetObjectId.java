@@ -27,10 +27,8 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-class ConstGetObjectId
-    extends Const {
+class ConstGetObjectId extends Const {
 
-    
     private static final long serialVersionUID = 1L;
     private final Const _constant;
 
@@ -47,23 +45,24 @@ class ConstGetObjectId
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public Object getValue(Object[] params) {
         Object o = _constant.getValue(params);
-        if (!(ImplHelper.isManageable(o)))
+        if (!(ImplHelper.isManageable(o))) {
             return null;
-        return (ImplHelper.toPersistenceCapable(o,
-            this.getMetaData().getRepository().getConfiguration()))
-            .pcFetchObjectId();
+        }
+        return (ImplHelper.toPersistenceCapable(
+                        o, this.getMetaData().getRepository().getConfiguration()))
+                .pcFetchObjectId();
     }
 
     @Override
     public Object getValue(ExpContext ctx, ExpState state) {
-        return ctx.store.getContext().getObjectId(_constant.getValue(ctx,
-            ((ConstGetObjectIdExpState) state).constantState));
+        return ctx.store
+                .getContext()
+                .getObjectId(_constant.getValue(ctx, ((ConstGetObjectIdExpState) state).constantState));
     }
 
     @Override
@@ -77,36 +76,33 @@ class ConstGetObjectId
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, other, otherState);
         ConstGetObjectIdExpState cstate = (ConstGetObjectIdExpState) state;
         _constant.calculateValue(sel, ctx, cstate.constantState, null, null);
-        Object oid = ctx.store.getContext().getObjectId(_constant.getValue(ctx,
-            cstate.constantState));
+        Object oid = ctx.store.getContext().getObjectId(_constant.getValue(ctx, cstate.constantState));
         if (other != null) {
             cstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState, oid);
             cstate.otherLength = other.length(sel, ctx, otherState);
-        } else
+        } else {
             cstate.sqlValue = oid;
+        }
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ConstGetObjectIdExpState cstate = (ConstGetObjectIdExpState) state;
-        if (cstate.otherLength > 1)
-            sql.appendValue(((Object[]) cstate.sqlValue)[index],
-                cstate.getColumn(index));
-        else
+        if (cstate.otherLength > 1) {
+            sql.appendValue(((Object[]) cstate.sqlValue)[index], cstate.getColumn(index));
+        } else {
             sql.appendValue(cstate.sqlValue, cstate.getColumn(index));
+        }
     }
 
     /**
      * Expression state.
      */
-    private static class ConstGetObjectIdExpState
-        extends ConstExpState {
+    private static class ConstGetObjectIdExpState extends ConstExpState {
 
         public final ExpState constantState;
         public Object sqlValue = null;

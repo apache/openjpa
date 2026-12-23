@@ -27,26 +27,28 @@ import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 
 @DynamicEnhancementTest
 class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(C.class, CM.class, D.class,
-            E.class, VC.class, VCS.class,
-            //"openjpa.Log", "SQL=TRACE",
-            CLEAR_TABLES);
+        setUp(
+                C.class,
+                CM.class,
+                D.class,
+                E.class,
+                VC.class,
+                VCS.class,
+                // "openjpa.Log", "SQL=TRACE",
+                CLEAR_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            List<E> es = em.createQuery("Select e from E e", E.class)
-                .getResultList();
+            List<E> es = em.createQuery("Select e from E e", E.class).getResultList();
             for (E e : es) {
                 em.remove(e);
             }
@@ -94,7 +96,6 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
         }
     }
 
-
     @Test
     void unboundEntities() {
         EntityManager em = emf.createEntityManager();
@@ -109,8 +110,9 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
         } catch (Exception e) {
             // test pass
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
 
         em.getTransaction().begin();
@@ -123,8 +125,9 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
         } catch (Exception e) {
             // test pass
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
 
         em.getTransaction().begin();
@@ -137,8 +140,9 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
         } catch (Exception e) {
             // test pass
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
 
         em.getTransaction().begin();
@@ -151,8 +155,9 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
         } catch (Exception e) {
             // test pass
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
         }
 
         em.close();
@@ -161,8 +166,8 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
     @Test
     void query() {
         EntityManager em = emf.createEntityManager();
-        List<E> es = em.createQuery("Select e from E e where e.name='E1'", E.class)
-            .getResultList();
+        List<E> es =
+                em.createQuery("Select e from E e where e.name='E1'", E.class).getResultList();
         assertEquals(1, es.size());
         E e = (E) es.get(0);
         assertEquals("E1", e.getName());
@@ -172,8 +177,8 @@ class TestRelationFieldAsPrimaryKeyAndForeignKey extends SingleEMFTestCase {
 
         // Get virtual container set and check that it has a reference to the
         // ensemble
-        List<VCS> vcss = em.createQuery("Select vcset from VCS vcset where vcset.vcsId='VCS1'",
-            VCS.class).getResultList();
+        List<VCS> vcss = em.createQuery("Select vcset from VCS vcset where vcset.vcsId='VCS1'", VCS.class)
+                .getResultList();
         assertEquals(1, vcss.size());
         assertEquals(e, ((VCS) vcss.get(0)).getE());
         em.close();

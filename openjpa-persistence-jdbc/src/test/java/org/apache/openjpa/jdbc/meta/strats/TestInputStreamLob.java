@@ -21,7 +21,6 @@ package org.apache.openjpa.jdbc.meta.strats;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
 
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.PostgresDictionary;
@@ -33,7 +32,6 @@ import org.apache.openjpa.jdbc.sql.PostgresDictionary;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 public class TestInputStreamLob extends AbstractLobTest {
 
     @Override
@@ -82,7 +80,7 @@ public class TestInputStreamLob extends AbstractLobTest {
             if (read == -1) {
                 return content;
             }
-            content = content + (new String(bs)).substring(0, read);
+            content += (new String(bs)).substring(0, read);
         } while (true);
     }
 

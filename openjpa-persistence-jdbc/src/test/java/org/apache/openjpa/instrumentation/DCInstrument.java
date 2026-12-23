@@ -31,7 +31,7 @@ public class DCInstrument extends AbstractDataCacheInstrument {
 
     @Override
     public void initialize() {
-        OpenJPAConfiguration config = (OpenJPAConfiguration)getProvider().getConfiguration();
+        OpenJPAConfiguration config = (OpenJPAConfiguration) getProvider().getConfiguration();
         setDataCache(config.getDataCacheManagerInstance().getSystemDataCache());
     }
 

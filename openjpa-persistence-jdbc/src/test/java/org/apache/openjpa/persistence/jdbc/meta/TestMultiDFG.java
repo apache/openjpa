@@ -38,16 +38,15 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MultiB;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestMultiDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     private Object boid;
 
     @BeforeEach
     void setUp() {
 
-       deleteAll(MultiB.class);
+        deleteAll(MultiB.class);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         EntityTransaction t = pm.getTransaction();
         t.begin();
         MultiB b = new MultiB();
@@ -59,18 +58,16 @@ class TestMultiDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTe
 
     @Test
     void dfg() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         MultiB b = (MultiB) pm.getObjectId(boid);
 
         // check the non-dfg fields
         OpenJPAStateManager sm = getStateManager(b, pm);
         FieldMetaData fmd = sm.getMetaData().getField("bString");
-        assertFalse(sm.getLoaded().get(fmd.getIndex()),
-                "bString should not be loaded");
+        assertFalse(sm.getLoaded().get(fmd.getIndex()), "bString should not be loaded");
 
         fmd = sm.getMetaData().getField("bInt");
-        assertFalse(sm.getLoaded().get(fmd.getIndex()),
-                "bInt should not be loaded");
+        assertFalse(sm.getLoaded().get(fmd.getIndex()), "bInt should not be loaded");
 
         // Getting values
         b.getBString();
@@ -81,6 +78,4 @@ class TestMultiDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTe
 
         pm.close();
     }
-
-
 }

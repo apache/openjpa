@@ -38,7 +38,7 @@ import java.util.Set;
  * @param <K>
  * @param <V>
  */
-public class IndexedMap<K,V> implements Map<K, V> {
+public class IndexedMap<K, V> implements Map<K, V> {
     private final List<K> _keys = new ArrayList<>();
     private final List<V> _values = new ArrayList<>();
     private final Set<K> _nulls = new HashSet<>();
@@ -49,12 +49,10 @@ public class IndexedMap<K,V> implements Map<K, V> {
         _values.clear();
     }
 
-
     @Override
     public boolean containsKey(Object key) {
         return _keys.contains(key) && !_nulls.contains(key);
     }
-
 
     @Override
     public boolean containsValue(Object value) {
@@ -68,7 +66,6 @@ public class IndexedMap<K,V> implements Map<K, V> {
     public Set<java.util.Map.Entry<K, V>> entrySet() {
         throw new UnsupportedOperationException();
     }
-
 
     @Override
     public V get(Object key) {
@@ -112,7 +109,7 @@ public class IndexedMap<K,V> implements Map<K, V> {
     @SuppressWarnings("unchecked")
     public V remove(Object key) {
         V v = get(key);
-        _nulls.add((K)key);
+        _nulls.add((K) key);
         return v;
     }
 
@@ -125,8 +122,9 @@ public class IndexedMap<K,V> implements Map<K, V> {
     public Collection<V> values() {
         Collection<V> result = new ArrayList<>();
         for (int i = 0; i < _values.size(); i++) {
-            if (!_nulls.contains(_keys.get(i)))
+            if (!_nulls.contains(_keys.get(i))) {
                 result.add(_values.get(i));
+            }
         }
         return result;
     }

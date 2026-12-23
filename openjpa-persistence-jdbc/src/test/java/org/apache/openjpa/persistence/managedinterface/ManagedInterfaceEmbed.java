@@ -26,5 +26,6 @@ import org.apache.openjpa.persistence.ManagedInterface;
 @Embeddable
 public interface ManagedInterfaceEmbed {
     int getEmbedIntField();
+
     void setEmbedIntField(int i);
 }

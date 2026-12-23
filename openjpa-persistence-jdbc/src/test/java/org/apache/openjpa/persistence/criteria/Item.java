@@ -27,16 +27,16 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_ITEM")
+@Table(name = "CR_ITEM")
 public class Item {
     @Id
     @GeneratedValue
     private int id;
 
-	private String name;
+    private String name;
 
     @OneToMany
-	private Map<String, Photo> photos;
+    private Map<String, Photo> photos;
 
     public long getId() {
         return id;
@@ -65,6 +65,4 @@ public class Item {
     public void setName(String name) {
         this.name = name;
     }
-
-
 }

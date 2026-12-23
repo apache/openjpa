@@ -20,7 +20,6 @@ package org.apache.openjpa.persistence.jpql.entities;
 
 import java.util.List;
 
-
 public interface IOrderedElements {
 
     int getId();
@@ -37,5 +36,6 @@ public interface IOrderedElements {
 
     void insertListElements(int location, String name);
 
-    @Override String toString();
+    @Override
+    String toString();
 }

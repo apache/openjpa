@@ -51,5 +51,4 @@ public class TopLevel implements Serializable {
     public void setContMultSEColl(Collection<ContainsMultSimpleEntity> contMultSEColl) {
         this.contMultSEColl = contMultSEColl;
     }
-
 }

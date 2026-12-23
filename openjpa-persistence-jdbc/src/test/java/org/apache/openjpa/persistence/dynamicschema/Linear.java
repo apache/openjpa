@@ -40,8 +40,7 @@ public class Linear {
 
     private int ntile;
 
-    public Linear() {
-    }
+    public Linear() {}
 
     public Linear(int id, int offset, int limit, int ntile) {
         this.id = id;

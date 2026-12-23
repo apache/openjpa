@@ -30,10 +30,11 @@ import jakarta.persistence.Version;
 @Entity
 public class IntVersionEntity implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
+
     @Id
     private int id;
+
     private String name;
 
     @Version
@@ -43,7 +44,7 @@ public class IntVersionEntity implements Serializable {
         return version;
     }
 
-    @OneToOne(cascade=CascadeType.PERSIST, fetch=FetchType.EAGER)
+    @OneToOne(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
     private TimestampVersionEntity e2;
 
     public IntVersionEntity(int id) {
@@ -74,7 +75,5 @@ public class IntVersionEntity implements Serializable {
         this.e2 = e2;
     }
 
-    public IntVersionEntity() {
-    }
-
+    public IntVersionEntity() {}
 }

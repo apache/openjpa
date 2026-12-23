@@ -25,10 +25,10 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 
-@Entity(name="D_F_Person")
-@Table(name="D_F_PERSON")
+@Entity(name = "D_F_Person")
+@Table(name = "D_F_PERSON")
 @Inheritance(strategy = InheritanceType.JOINED)
-@DiscriminatorValue(value="P")
+@DiscriminatorValue(value = "P")
 public abstract class Person {
     @Id
     private int id;

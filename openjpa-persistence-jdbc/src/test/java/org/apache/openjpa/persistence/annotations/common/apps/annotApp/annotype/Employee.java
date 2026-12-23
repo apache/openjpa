@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.logging.Logger;
 
@@ -35,92 +34,80 @@ import jakarta.persistence.PostUpdate;
 import jakarta.persistence.Transient;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 @EntityListeners({NameValidator.class, LongNameValidator.class})
-public class Employee implements NamedEntity
-{
-	
-	private static final Logger logger = Logger.getLogger(Employee.class.getCanonicalName());
-	
-	@Id
-	private int id;
+public class Employee implements NamedEntity {
 
-	@Basic
-	protected String name;
+    private static final Logger logger = Logger.getLogger(Employee.class.getCanonicalName());
 
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	protected int lifecheck;
+    @Id
+    private int id;
 
-	@Transient
-	protected long syncTime;
+    @Basic
+    protected String name;
 
-	public Employee()
-	{}
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    protected int lifecheck;
 
-	public Employee(int id, String name)
-	{
-		this.id = id;
-		this.name = name;
-	}
+    @Transient
+    protected long syncTime;
 
-	@Override
-    public String getName()
-	{
-		return name;
-	}
+    public Employee() {}
 
-	public void setName(String name)
-	{
-		this.name = name;
-	}
+    public Employee(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
 
-	public void setId(int id)
-	{
-		this.id = id;
-	}
+    @Override
+    public String getName() {
+        return name;
+    }
 
-	public int getId()
-	{
-		return id;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	@PostPersist
-	private void resetSyncTime()
-	{
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    @PostPersist
+    private void resetSyncTime() {
         logger.fine("resetSyncTime is running on " + this + "GEN #: " + lifecheck);
-		syncTime = System.currentTimeMillis();
+        syncTime = System.currentTimeMillis();
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepop");
-		store.getClist().add("gen#"+lifecheck);
-	}
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepop");
+        store.getClist().add("gen#" + lifecheck);
+    }
 
-	@PostLoad
-	public void pload()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepol");
-	}
+    @PostLoad
+    public void pload() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepol");
+    }
 
-	@PostUpdate
-	public void pupdate()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("employeepou");
-	}
+    @PostUpdate
+    public void pupdate() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("employeepou");
+    }
 
-	@Override
-    public String toString()
-	{
-        return "Name: " + name + " of " + this.getClass().getName()
-            + " Id: " + id + " Synctime: " + syncTime;
-	}
+    @Override
+    public String toString() {
+        return "Name: " + name + " of " + this.getClass().getName() + " Id: " + id + " Synctime: " + syncTime;
+    }
 
-	public int getCheck() {
-		return this.lifecheck;
-	}
+    public int getCheck() {
+        return this.lifecheck;
+    }
 
-	public void setCheck(int check) {
-		this.lifecheck = check;
-	}
+    public void setCheck(int check) {
+        this.lifecheck = check;
+    }
 }

@@ -62,8 +62,8 @@ public abstract class DynamicTCPRemoteCommitProvider extends TCPRemoteCommitProv
 
     @Override
     public final void setAddresses(final String names) throws UnknownHostException {
-        throw new UnknownHostException("Do not set Addresses on this instance; "
-                + "did you expect " + TCPRemoteCommitProvider.class.getSimpleName() + " ?");
+        throw new UnknownHostException("Do not set Addresses on this instance; " + "did you expect "
+                + TCPRemoteCommitProvider.class.getSimpleName() + " ?");
     }
 
     @Override
@@ -144,30 +144,33 @@ public abstract class DynamicTCPRemoteCommitProvider extends TCPRemoteCommitProv
                         HostAddress podAddress = new HostAddress(dynamic);
                         if (_addresses.contains(podAddress)) {
                             if (log.isTraceEnabled()) {
-                                log.trace(s_loc.get("dyntcp-address-not-set",
+                                log.trace(s_loc.get(
+                                        "dyntcp-address-not-set",
                                         podAddress.getAddress().getHostAddress() + ":" + podAddress.getPort()));
                             }
                         } else {
                             _addresses.add(podAddress);
 
                             if (log.isTraceEnabled()) {
-                                log.trace(s_loc.get("dyntcp-address-set",
+                                log.trace(s_loc.get(
+                                        "dyntcp-address-set",
                                         podAddress.getAddress().getHostAddress() + ":" + podAddress.getPort()));
                             }
                         }
                     }
                 }
 
-                List<HostAddress> toCloseAndRemove = _addresses.stream().
-                        filter(address -> !dynamicAddresses.contains(address.getAddress().getHostAddress())).
-                        collect(Collectors.toList());
+                List<HostAddress> toCloseAndRemove = _addresses.stream()
+                        .filter(address ->
+                                !dynamicAddresses.contains(address.getAddress().getHostAddress()))
+                        .collect(Collectors.toList());
                 toCloseAndRemove.forEach(address -> {
                     address.close();
                     _addresses.remove(address);
 
                     if (log.isTraceEnabled()) {
-                        log.trace(s_loc.get("tcp-address-unset",
-                                address.getAddress().getHostAddress() + ":" + address.getPort()));
+                        log.trace(s_loc.get(
+                                "tcp-address-unset", address.getAddress().getHostAddress() + ":" + address.getPort()));
                     }
                 });
             } catch (Exception e) {

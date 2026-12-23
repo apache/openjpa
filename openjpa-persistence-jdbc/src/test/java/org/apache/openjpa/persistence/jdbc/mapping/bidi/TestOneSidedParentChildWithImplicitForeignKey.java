@@ -45,142 +45,138 @@ import org.junit.jupiter.api.Test;
  *
  * @author Pinaki Poddar
  */
-public class TestOneSidedParentChildWithImplicitForeignKey extends
-		SingleEMFTestCase {
-	private EntityManager em;
-	private static Class[] PARENT_ID_TYPES = {
-		ParentWithAppIdentity.class,      // ValueStrategies.NONE = 0
+public class TestOneSidedParentChildWithImplicitForeignKey extends SingleEMFTestCase {
+    private EntityManager em;
+    private static Class[] PARENT_ID_TYPES = {
+        ParentWithAppIdentity.class, // ValueStrategies.NONE = 0
         ParentWithSequenceIdentity.class, // ValueStrategies.SEQUENCE = 2
-        ParentWithAutoIdentity.class,     // ValueStrategies.AUTOASSIGN = 3
-	};
-	private static int[] VALUE_STRATEGIES = {
-		ValueStrategies.NONE,
-		ValueStrategies.SEQUENCE,
-		ValueStrategies.AUTOASSIGN };
+        ParentWithAutoIdentity.class, // ValueStrategies.AUTOASSIGN = 3
+    };
+    private static int[] VALUE_STRATEGIES = {ValueStrategies.NONE, ValueStrategies.SEQUENCE, ValueStrategies.AUTOASSIGN
+    };
 
-	private static long[] PARENT_IDS = new long[PARENT_ID_TYPES.length];
+    private static long[] PARENT_IDS = new long[PARENT_ID_TYPES.length];
 
-	private static long PARENT_ID_COUNTER = System.currentTimeMillis();
-	private static long CHILD_ID_COUNTER = System.currentTimeMillis();
-	private static int CHILD_COUNT = 3;
+    private static long PARENT_ID_COUNTER = System.currentTimeMillis();
+    private static long CHILD_ID_COUNTER = System.currentTimeMillis();
+    private static int CHILD_COUNT = 3;
 
     @BeforeEach
     public void setUp() {
-		super.setUp(DROP_TABLES, ParentWithAppIdentity.class,
-                ParentWithSequenceIdentity.class, ParentWithAutoIdentity.class,
-				Child.class);
-		em = emf.createEntityManager();
-		createData(CHILD_COUNT);
-	}
+        super.setUp(
+                DROP_TABLES,
+                ParentWithAppIdentity.class,
+                ParentWithSequenceIdentity.class,
+                ParentWithAutoIdentity.class,
+                Child.class);
+        em = emf.createEntityManager();
+        createData(CHILD_COUNT);
+    }
 
-	public void xtestStrategies() {
-		MetaDataRepository repos = emf.getConfiguration()
-				.getMetaDataRepositoryInstance();
-		for (int i = 0; i < VALUE_STRATEGIES.length; i++) {
-            ClassMetaData meta = repos.getMetaData(PARENT_ID_TYPES[i], null,
-                    true);
-			FieldMetaData fmd = meta.getPrimaryKeyFields()[0];
-            assertEquals(VALUE_STRATEGIES[i],
-                    fmd.getValueStrategy(), fmd + " strategy is " + fmd.getValueStrategy());
-		}
-	}
+    public void xtestStrategies() {
+        MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
+        for (int i = 0; i < VALUE_STRATEGIES.length; i++) {
+            ClassMetaData meta = repos.getMetaData(PARENT_ID_TYPES[i], null, true);
+            FieldMetaData fmd = meta.getPrimaryKeyFields()[0];
+            assertEquals(VALUE_STRATEGIES[i], fmd.getValueStrategy(), fmd + " strategy is " + fmd.getValueStrategy());
+        }
+    }
 
-	void createData(int nChild) {
-		em.getTransaction().begin();
+    void createData(int nChild) {
+        em.getTransaction().begin();
 
-		Child[] children = new Child[CHILD_COUNT];
-		for (int j = 0; j < CHILD_COUNT; j++) {
-			Child child = new Child();
-			child.setId(CHILD_ID_COUNTER++);
-			child.setName("Child" + j);
-			children[j] = child;
-		}
+        Child[] children = new Child[CHILD_COUNT];
+        for (int j = 0; j < CHILD_COUNT; j++) {
+            Child child = new Child();
+            child.setId(CHILD_ID_COUNTER++);
+            child.setName("Child" + j);
+            children[j] = child;
+        }
 
-		for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
-			IParent parent = newParent(i);
-			if (VALUE_STRATEGIES[i] == ValueStrategies.NONE)
-				parent.setId(++PARENT_ID_COUNTER);
-			for (int j = 0; j < CHILD_COUNT; j++) {
-				parent.addChild(children[j]);
-			}
-			em.persist(parent);
-			em.flush();
-			PARENT_IDS[i] = parent.getId();
-		}
+        for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
+            IParent parent = newParent(i);
+            if (VALUE_STRATEGIES[i] == ValueStrategies.NONE) {
+                parent.setId(++PARENT_ID_COUNTER);
+            }
+            for (int j = 0; j < CHILD_COUNT; j++) {
+                parent.addChild(children[j]);
+            }
+            em.persist(parent);
+            em.flush();
+            PARENT_IDS[i] = parent.getId();
+        }
 
-		em.getTransaction().commit();
-	}
+        em.getTransaction().commit();
+    }
 
     @Test
     void persist() {
-		em.getTransaction().begin();
+        em.getTransaction().begin();
 
-		for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
-			IParent parent = findParent(i);
-			assertFalse(parent.getId() == 0);
-			assertFalse(parent.getChildren().isEmpty());
-			assertEquals(CHILD_COUNT, parent.getChildren().size());
-			for (Child child : parent.getChildren()) {
+        for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
+            IParent parent = findParent(i);
+            assertFalse(parent.getId() == 0);
+            assertFalse(parent.getChildren().isEmpty());
+            assertEquals(CHILD_COUNT, parent.getChildren().size());
+            for (Child child : parent.getChildren()) {
                 assertFalse(child.getParentIdType(VALUE_STRATEGIES[i]) == 0);
-                assertEquals(child.getParentIdType(VALUE_STRATEGIES[i]), parent
-                    .getId());
-			}
-		}
-		em.getTransaction().commit();
-	}
+                assertEquals(child.getParentIdType(VALUE_STRATEGIES[i]), parent.getId());
+            }
+        }
+        em.getTransaction().commit();
+    }
 
     @Test
     void update() {
-		em.getTransaction().begin();
+        em.getTransaction().begin();
 
-		Child newChild = new Child();
-		newChild.setId(CHILD_ID_COUNTER++);
-		newChild.setName("New Child");
-		for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
-			IParent parent = findParent(i);
-			parent.addChild(newChild);
-			em.merge(parent);
-		}
-		em.flush();
-		em.getTransaction().commit();
-		em.clear();
+        Child newChild = new Child();
+        newChild.setId(CHILD_ID_COUNTER++);
+        newChild.setName("New Child");
+        for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
+            IParent parent = findParent(i);
+            parent.addChild(newChild);
+            em.merge(parent);
+        }
+        em.flush();
+        em.getTransaction().commit();
+        em.clear();
 
-		em.getTransaction().begin();
-		for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
-			IParent parent = findParent(i);
-			assertFalse(parent.getId() == 0);
-			assertFalse(parent.getChildren().isEmpty());
+        em.getTransaction().begin();
+        for (int i = 0; i < PARENT_ID_TYPES.length; i++) {
+            IParent parent = findParent(i);
+            assertFalse(parent.getId() == 0);
+            assertFalse(parent.getChildren().isEmpty());
             assertEquals(CHILD_COUNT + 1, parent.getChildren().size());
-			for (Child child : parent.getChildren()) {
+            for (Child child : parent.getChildren()) {
                 assertFalse(child.getParentIdType(VALUE_STRATEGIES[i]) == 0);
-                assertEquals(child.getParentIdType(VALUE_STRATEGIES[i]), parent
-                    .getId());
-			}
-		}
-		em.getTransaction().commit();
-	}
+                assertEquals(child.getParentIdType(VALUE_STRATEGIES[i]), parent.getId());
+            }
+        }
+        em.getTransaction().commit();
+    }
 
     @AfterEach
     public void tearDown() throws Exception {
-	    closeEM(em);
-	    super.tearDown();
-	}
+        closeEM(em);
+        super.tearDown();
+    }
 
-	public IParent newParent(int parentType) {
-		try {
-            IParent parent = (IParent)PARENT_ID_TYPES[parentType].newInstance();
-            if (VALUE_STRATEGIES[parentType] == ValueStrategies.NONE)
-				parent.setId(++PARENT_ID_COUNTER);
+    public IParent newParent(int parentType) {
+        try {
+            IParent parent = (IParent) PARENT_ID_TYPES[parentType].newInstance();
+            if (VALUE_STRATEGIES[parentType] == ValueStrategies.NONE) {
+                parent.setId(++PARENT_ID_COUNTER);
+            }
             parent.setName(PARENT_ID_TYPES[parentType].getSimpleName());
-			return parent;
-		} catch (Exception e) {
-			fail(e.toString());
-		}
-		return null;
-	}
+            return parent;
+        } catch (Exception e) {
+            fail(e.toString());
+        }
+        return null;
+    }
 
-	public IParent findParent(int parentType) {
-		return (IParent) em.find(PARENT_ID_TYPES[parentType],
-				PARENT_IDS[parentType]);
-	}
+    public IParent findParent(int parentType) {
+        return (IParent) em.find(PARENT_ID_TYPES[parentType], PARENT_IDS[parentType]);
+    }
 }

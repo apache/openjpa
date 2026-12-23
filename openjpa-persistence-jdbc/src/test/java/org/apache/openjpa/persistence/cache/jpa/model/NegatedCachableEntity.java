@@ -28,13 +28,13 @@ import jakarta.persistence.Version;
  * configuration
  */
 @Entity
-public class NegatedCachableEntity implements CacheEntity  {
+public class NegatedCachableEntity implements CacheEntity {
     @Id
-    @Column(name="ID")
+    @Column(name = "ID")
     private int id;
 
     @Version
-    @Column(name="VERSN")
+    @Column(name = "VERSN")
     private int version;
 
     private String name;

@@ -21,6 +21,4 @@ package org.apache.openjpa.persistence.meta.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class MetaTest4 {
-
-}
+public class MetaTest4 {}

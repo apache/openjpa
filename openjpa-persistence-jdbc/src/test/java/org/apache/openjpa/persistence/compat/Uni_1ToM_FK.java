@@ -34,7 +34,6 @@ import jakarta.persistence.OneToMany;
  * with @OneToMany.
  * @author faywang
  */
-
 @Entity
 public class Uni_1ToM_FK {
 
@@ -44,8 +43,8 @@ public class Uni_1ToM_FK {
 
     private String name;
 
-    @OneToMany(fetch=FetchType.EAGER)
-    @JoinColumn(name="Uni1MFK_ID")
+    @OneToMany(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Uni1MFK_ID")
     private List<EntityC_U1MFK> entityCs = null;
 
     public long getId() {
@@ -75,13 +74,20 @@ public class Uni_1ToM_FK {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_1ToM_FK)) return false;
-        Uni_1ToM_FK b = (Uni_1ToM_FK)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Uni_1ToM_FK)) {
+            return false;
+        }
+        Uni_1ToM_FK b = (Uni_1ToM_FK) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         if (b.entityCs.size() == 1) {
-            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName()))
+            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName())) {
                 return false;
+            }
         }
         return true;
     }

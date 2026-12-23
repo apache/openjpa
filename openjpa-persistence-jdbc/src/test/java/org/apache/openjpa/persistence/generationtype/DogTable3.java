@@ -29,16 +29,20 @@ import jakarta.persistence.TableGenerator;
 
 @Entity(name = "DogTable3")
 @Table(name = "DOGTABLES", schema = "SCHEMA3")
-public class DogTable3 implements Serializable
+public class DogTable3 implements Serializable {
 
-{
-    
     private static final long serialVersionUID = 1L;
 
     @Id
-    @TableGenerator(name = "Dog_Gen3", table = "ID_Gen3", schema="SCHEMA3G",
-            pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL",
-            pkColumnValue = "ID2", initialValue = 100, allocationSize = 10)
+    @TableGenerator(
+            name = "Dog_Gen3",
+            table = "ID_Gen3",
+            schema = "SCHEMA3G",
+            pkColumnName = "GEN_NAME",
+            valueColumnName = "GEN_VAL",
+            pkColumnValue = "ID2",
+            initialValue = 100,
+            allocationSize = 10)
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "Dog_Gen3")
     private int id2;
 
@@ -50,12 +54,10 @@ public class DogTable3 implements Serializable
 
     public DogTable3() {
         super();
-
     }
 
     public DogTable3(String name) {
         this.name = name;
-
     }
 
     public int getId2() {

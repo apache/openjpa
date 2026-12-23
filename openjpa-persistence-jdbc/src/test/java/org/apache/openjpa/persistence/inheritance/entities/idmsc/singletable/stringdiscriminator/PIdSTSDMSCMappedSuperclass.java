@@ -24,8 +24,7 @@ import jakarta.persistence.MappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.MSC;
 
 @MappedSuperclass
-public class PIdSTSDMSCMappedSuperclass
-extends PIdSTSDMSCRootEntity implements MSC {
+public class PIdSTSDMSCMappedSuperclass extends PIdSTSDMSCRootEntity implements MSC {
     private String mappedSuperclassData;
 
     @Override

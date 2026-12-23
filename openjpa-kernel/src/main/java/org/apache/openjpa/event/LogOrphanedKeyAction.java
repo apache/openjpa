@@ -31,11 +31,9 @@ import org.apache.openjpa.meta.ValueMetaData;
  * @author Abe White
  * @since 0.3.2.2
  */
-public class LogOrphanedKeyAction
-    implements OrphanedKeyAction {
+public class LogOrphanedKeyAction implements OrphanedKeyAction {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (LogOrphanedKeyAction.class);
+    private static final Localizer _loc = Localizer.forPackage(LogOrphanedKeyAction.class);
 
     private String _channel = OpenJPAConfiguration.LOG_RUNTIME;
     private short _level = Log.WARN;
@@ -78,33 +76,37 @@ public class LogOrphanedKeyAction
     }
 
     @Override
-    public Object orphan(Object oid, OpenJPAStateManager sm,
-        ValueMetaData vmd) {
+    public Object orphan(Object oid, OpenJPAStateManager sm, ValueMetaData vmd) {
         Log log = vmd.getRepository().getConfiguration().getLog(_channel);
         Object owner = (sm == null) ? null : sm.getId();
         String msg = (owner == null) ? "orphaned-key" : "orphaned-key-owner";
         switch (_level) {
             case Log.TRACE:
-                if (log.isTraceEnabled())
+                if (log.isTraceEnabled()) {
                     log.trace(_loc.get(msg, oid, vmd, owner));
+                }
                 break;
             case Log.INFO:
-                if (log.isInfoEnabled())
+                if (log.isInfoEnabled()) {
                     log.info(_loc.get(msg, oid, vmd, owner));
+                }
                 break;
             case Log.WARN:
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(_loc.get(msg, oid, vmd, owner));
+                }
                 break;
             case Log.ERROR:
-                if (log.isErrorEnabled())
+                if (log.isErrorEnabled()) {
                     log.error(_loc.get(msg, oid, vmd, owner));
+                }
                 break;
             case Log.FATAL:
-                if (log.isFatalEnabled())
+                if (log.isFatalEnabled()) {
                     log.fatal(_loc.get(msg, oid, vmd, owner));
+                }
                 break;
         }
         return null;
-	}
+    }
 }

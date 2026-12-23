@@ -150,7 +150,6 @@ import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 
-
 /**
  * Custom SAX parser used by the system to quickly parse persistence
  * metadata files. This parser may invoke
@@ -160,9 +159,7 @@ import org.xml.sax.SAXException;
  * @author Steve Kim
  * @author Pinaki Poddar
  */
-public class XMLPersistenceMetaDataParser
-    extends CFMetaDataParser
-    implements PersistenceMetaDataFactory.Parser {
+public class XMLPersistenceMetaDataParser extends CFMetaDataParser implements PersistenceMetaDataFactory.Parser {
 
     // parse constants
     protected static final String ELEM_PKG = "package";
@@ -187,18 +184,15 @@ public class XMLPersistenceMetaDataParser
         SEQUENCE_GEN_SCHEMA
     }
 
-    private static final Map<String, Object> _elems =
-        new HashMap<>();
+    private static final Map<String, Object> _elems = new HashMap<>();
 
     // Map for storing deferred metadata which needs to be populated
     // after embeddables are loaded. This is parse state and must not be
     // static: parsers of different repositories may run concurrently in the
     // same JVM (e.g. the enhancer in a parallel Maven build). Nested parsers
     // of a multi-level parse share it, see shareDeferredEmbeddables().
-    private Map<Class<?>, ArrayList<MetaDataContext>>
-        _embeddables = new HashMap<>();
-    private Map<Class<?>, Integer>
-        _embeddableAccess = new HashMap<>();
+    private Map<Class<?>, ArrayList<MetaDataContext>> _embeddables = new HashMap<>();
+    private Map<Class<?>, Integer> _embeddableAccess = new HashMap<>();
 
     // Hold fetch group info
     private FetchGroupImpl[] _fgs = null;
@@ -233,8 +227,7 @@ public class XMLPersistenceMetaDataParser
         _elems.put("post-update", POST_UPDATE);
         _elems.put("post-load", POST_LOAD);
         _elems.put("exclude-default-listeners", EXCLUDE_DEFAULT_LISTENERS);
-        _elems.put("exclude-superclass-listeners",
-            EXCLUDE_SUPERCLASS_LISTENERS);
+        _elems.put("exclude-superclass-listeners", EXCLUDE_SUPERCLASS_LISTENERS);
 
         _elems.put("named-query", QUERY);
         _elems.put("named-native-query", NATIVE_QUERY);
@@ -290,10 +283,9 @@ public class XMLPersistenceMetaDataParser
         _elems.put("referenced-fetch-group", REFERENCED_FETCH_GROUP);
 
         _elems.put("openjpa-version", OPENJPA_VERSION);
-}
+    }
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLPersistenceMetaDataParser.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLPersistenceMetaDataParser.class);
 
     private final OpenJPAConfiguration _conf;
     private MetaDataRepository _repos = null;
@@ -366,7 +358,7 @@ public class XMLPersistenceMetaDataParser
      * The annotation parser. When class is discovered in an XML file,
      * we first parse any annotations present, then override with the XML.
      */
-    public void setAnnotationParser(AnnotationPersistenceMetaDataParser parser){
+    public void setAnnotationParser(AnnotationPersistenceMetaDataParser parser) {
         _parser = parser;
     }
 
@@ -379,10 +371,12 @@ public class XMLPersistenceMetaDataParser
         if (_repos == null) {
             MetaDataRepository repos = _conf.newMetaDataRepositoryInstance();
             MetaDataFactory mdf = repos.getMetaDataFactory();
-            if (mdf instanceof DelegatingMetaDataFactory)
+            if (mdf instanceof DelegatingMetaDataFactory) {
                 mdf = ((DelegatingMetaDataFactory) mdf).getInnermostDelegate();
-            if (mdf instanceof PersistenceMetaDataFactory)
+            }
+            if (mdf instanceof PersistenceMetaDataFactory) {
                 ((PersistenceMetaDataFactory) mdf).setXMLParser(this);
+            }
             _repos = repos;
         }
         return _repos;
@@ -393,16 +387,16 @@ public class XMLPersistenceMetaDataParser
      */
     public void setRepository(MetaDataRepository repos) {
         _repos = repos;
-        if (repos != null
-            && (repos.getValidate() & MetaDataRepository.VALIDATE_RUNTIME) != 0)
+        if (repos != null && (repos.getValidate() & MetaDataRepository.VALIDATE_RUNTIME) != 0) {
             setParseComments(false);
+        }
 
         if (repos != null) {
             // Determine if the Thread Context Classloader needs to be temporally overridden to the Classloader
             // that loaded the OpenJPA classes, to avoid a potential deadlock issue with the way Xerces
             // handles parsers and classloaders.
-            this.setOverrideContextClassloader(repos.getConfiguration().getCompatibilityInstance().
-                getOverrideContextClassloader());
+            this.setOverrideContextClassloader(
+                    repos.getConfiguration().getCompatibilityInstance().getOverrideContextClassloader());
         }
     }
 
@@ -456,12 +450,13 @@ public class XMLPersistenceMetaDataParser
      * The parse mode according to the expected document type.
      */
     public void setMode(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             setMode(MODE_NONE);
-        else if (on)
+        } else if (on) {
             setMode(_mode | mode);
-        else
+        } else {
             setMode(_mode & ~mode);
+        }
     }
 
     /**
@@ -470,8 +465,9 @@ public class XMLPersistenceMetaDataParser
     @Override
     public void setMode(int mode) {
         _mode = mode;
-        if (_parser != null)
+        if (_parser != null) {
             _parser.setMode(mode);
+        }
     }
 
     @Override
@@ -483,10 +479,10 @@ public class XMLPersistenceMetaDataParser
             _ormVersion = vp.getVersion();
             _schemaLocation = vp.getSchemaLocation();
         } catch (Throwable t) {
-                Log log = getLog();
-                if (log.isInfoEnabled())
-                    log.trace(_loc.get("version-check-error",
-                        url.toString()));
+            Log log = getLog();
+            if (log.isInfoEnabled()) {
+                log.trace(_loc.get("version-check-error", url.toString()));
+            }
         }
         super.parse(url);
     }
@@ -500,10 +496,10 @@ public class XMLPersistenceMetaDataParser
             _ormVersion = vp.getVersion();
             _schemaLocation = vp.getSchemaLocation();
         } catch (Throwable t) {
-                Log log = getLog();
-                if (log.isInfoEnabled())
-                    log.trace(_loc.get("version-check-error",
-                        file.toString()));
+            Log log = getLog();
+            if (log.isInfoEnabled()) {
+                log.trace(_loc.get("version-check-error", file.toString()));
+            }
         }
         super.parse(file);
     }
@@ -566,8 +562,9 @@ public class XMLPersistenceMetaDataParser
      * field metadata, query metadata, etc.
      */
     protected Object currentElement() {
-        if (_elements.isEmpty())
+        if (_elements.isEmpty()) {
             return null;
+        }
         return _elements.peek();
     }
 
@@ -582,8 +579,9 @@ public class XMLPersistenceMetaDataParser
      * Return the tag of the current parent element.
      */
     protected Object currentParent() {
-        if (_parents.isEmpty())
+        if (_parents.isEmpty()) {
             return null;
+        }
         return _parents.peek();
     }
 
@@ -591,8 +589,7 @@ public class XMLPersistenceMetaDataParser
      * Return whether we're running the parser at runtime.
      */
     protected boolean isRuntime() {
-        return (getRepository().getValidate()
-            & MetaDataRepository.VALIDATE_RUNTIME) != 0;
+        return (getRepository().getValidate() & MetaDataRepository.VALIDATE_RUNTIME) != 0;
     }
 
     @Override
@@ -635,22 +632,18 @@ public class XMLPersistenceMetaDataParser
 
         if (useExtendedSchema) {
             // Get the extendable schema
-            InputStream extendableXSDIS =
-                    XMLPersistenceMetaDataParser.class.getResourceAsStream("extendable-orm.xsd");
+            InputStream extendableXSDIS = XMLPersistenceMetaDataParser.class.getResourceAsStream("extendable-orm.xsd");
             if (extendableXSDIS != null) {
                 schema.add(extendableXSDIS);
-            }
-            else {
+            } else {
                 // TODO: log/trace
             }
 
             // Get the openjpa extended schema
-            InputStream openjpaXSDIS =
-                    XMLPersistenceMetaDataParser.class.getResourceAsStream("openjpa-orm.xsd");
+            InputStream openjpaXSDIS = XMLPersistenceMetaDataParser.class.getResourceAsStream("openjpa-orm.xsd");
             if (openjpaXSDIS != null) {
                 schema.add(openjpaXSDIS);
-            }
-            else {
+            } else {
                 // TODO: log/trace
             }
         }
@@ -675,14 +668,12 @@ public class XMLPersistenceMetaDataParser
 
     @Override
     protected boolean isClassElementName(String name) {
-        return "entity".equals(name)
-            || "embeddable".equals(name)
-            || "mapped-superclass".equals(name);
+        return "entity".equals(name) || "embeddable".equals(name) || "mapped-superclass".equals(name);
     }
 
     @Override
     protected void reset() {
-    	// Add all remaining deferred embeddable metadata
+        // Add all remaining deferred embeddable metadata
         addDeferredEmbeddableMetaData();
 
         super.reset();
@@ -704,13 +695,13 @@ public class XMLPersistenceMetaDataParser
     }
 
     @Override
-    protected boolean startSystemElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startSystemElement(String name, Attributes attrs) throws SAXException {
         Object tag = _elems.get(name);
         boolean ret = false;
         if (tag == null) {
-            if (isMappingOverrideMode())
+            if (isMappingOverrideMode()) {
                 tag = startSystemMappingElement(name, attrs);
+            }
             ret = tag != null;
         } else if (tag instanceof MetaDataTag) {
             switch ((MetaDataTag) tag) {
@@ -750,37 +741,40 @@ public class XMLPersistenceMetaDataParser
                 default:
                     warnUnsupportedTag(name);
             }
-        } else if (tag == ELEM_PU_META || tag == ELEM_PU_DEF)
+        } else if (tag == ELEM_PU_META || tag == ELEM_PU_DEF) {
             ret = isMetaDataMode();
-        else if (tag == ELEM_XML_MAP_META_COMPLETE) {
+        } else if (tag == ELEM_XML_MAP_META_COMPLETE) {
             setAnnotationParser(null);
             _isXMLMappingMetaDataComplete = true;
-        }
-        else if (tag == ELEM_ACCESS)
+        } else if (tag == ELEM_ACCESS) {
             ret = _mode != MODE_QUERY;
-        else if (tag == ELEM_LISTENER)
+        } else if (tag == ELEM_LISTENER) {
             ret = startEntityListener(attrs);
-        else if (tag == ELEM_DELIM_IDS)
+        } else if (tag == ELEM_DELIM_IDS) {
             ret = startDelimitedIdentifiers();
-        else if (tag == ELEM_CASCADE)
+        } else if (tag == ELEM_CASCADE) {
             ret = isMetaDataMode();
-        else if (tag == ELEM_CASCADE_ALL || tag == ELEM_CASCADE_PER
-            || tag == ELEM_CASCADE_MER || tag == ELEM_CASCADE_REM
-            || tag == ELEM_CASCADE_REF || tag == ELEM_CASCADE_DET)
+        } else if (tag == ELEM_CASCADE_ALL
+                || tag == ELEM_CASCADE_PER
+                || tag == ELEM_CASCADE_MER
+                || tag == ELEM_CASCADE_REM
+                || tag == ELEM_CASCADE_REF
+                || tag == ELEM_CASCADE_DET) {
             ret = startCascade(tag, attrs);
+        }
 
-        if (ret)
+        if (ret) {
             _parents.push(tag);
+        }
         return ret;
     }
 
     @Override
-    protected void endSystemElement(String name)
-        throws SAXException {
+    protected void endSystemElement(String name) throws SAXException {
         Object tag = _elems.get(name);
-        if (tag == null && isMappingOverrideMode())
+        if (tag == null && isMappingOverrideMode()) {
             endSystemMappingElement(name);
-        else if (tag instanceof MetaDataTag) {
+        } else if (tag instanceof MetaDataTag) {
             switch ((MetaDataTag) tag) {
                 case QUERY:
                     endNamedQuery();
@@ -798,10 +792,11 @@ public class XMLPersistenceMetaDataParser
                     endSequenceGenerator();
                     break;
             }
-        } else if (tag == ELEM_ACCESS)
+        } else if (tag == ELEM_ACCESS) {
             endAccess();
-        else if (tag == ELEM_LISTENER)
+        } else if (tag == ELEM_LISTENER) {
             endEntityListener();
+        }
 
         _parents.pop();
     }
@@ -811,26 +806,23 @@ public class XMLPersistenceMetaDataParser
      *
      * @return the tag for the given element, or null to skip the element
      */
-    protected Object startSystemMappingElement(String name, Attributes attrs)
-        throws SAXException {
+    protected Object startSystemMappingElement(String name, Attributes attrs) throws SAXException {
         return null;
     }
 
     /**
      * Implement to parse a mapping element outside of any class.
      */
-    protected void endSystemMappingElement(String name)
-        throws SAXException {
-    }
+    protected void endSystemMappingElement(String name) throws SAXException {}
 
     @Override
-    protected boolean startClassElement(String name, Attributes attrs)
-        throws SAXException {
+    protected boolean startClassElement(String name, Attributes attrs) throws SAXException {
         Object tag = _elems.get(name);
         boolean ret = false;
         if (tag == null) {
-            if (isMappingOverrideMode())
+            if (isMappingOverrideMode()) {
                 tag = startClassMappingElement(name, attrs);
+            }
             ret = tag != null;
         } else if (tag instanceof MetaDataTag) {
             switch ((MetaDataTag) tag) {
@@ -956,41 +948,44 @@ public class XMLPersistenceMetaDataParser
             }
         } else if (tag instanceof PersistenceStrategy ps) {
             if (_openjpaNamespace > 0) {
-                if (ps == PERS
-                    || ps == PERS_COLL
-                    || ps == PERS_MAP)
+                if (ps == PERS || ps == PERS_COLL || ps == PERS_MAP) {
                     ret = startStrategy(ps, attrs);
-                else
+                } else {
                     ret = startExtendedStrategy(ps, attrs);
-            }
-            else {
+                }
+            } else {
                 ret = startStrategy(ps, attrs);
             }
-            if (ret)
+            if (ret) {
                 _strategy = ps;
-        } else if (tag == ELEM_LISTENER)
+            }
+        } else if (tag == ELEM_LISTENER) {
             ret = startEntityListener(attrs);
-        else if (tag == ELEM_ATTRS)
+        } else if (tag == ELEM_ATTRS) {
             ret = _mode != MODE_QUERY;
-        else if (tag == ELEM_CASCADE)
+        } else if (tag == ELEM_CASCADE) {
             ret = isMetaDataMode();
-        else if (tag == ELEM_CASCADE_ALL || tag == ELEM_CASCADE_PER
-            || tag == ELEM_CASCADE_MER || tag == ELEM_CASCADE_REM
-            || tag == ELEM_CASCADE_REF || tag == ELEM_CASCADE_DET)
+        } else if (tag == ELEM_CASCADE_ALL
+                || tag == ELEM_CASCADE_PER
+                || tag == ELEM_CASCADE_MER
+                || tag == ELEM_CASCADE_REM
+                || tag == ELEM_CASCADE_REF
+                || tag == ELEM_CASCADE_DET) {
             ret = startCascade(tag, attrs);
+        }
 
-        if (ret)
+        if (ret) {
             _parents.push(tag);
+        }
         return ret;
     }
 
     @Override
-    protected void endClassElement(String name)
-        throws SAXException {
+    protected void endClassElement(String name) throws SAXException {
         Object tag = _elems.get(name);
-        if (tag == null && isMappingOverrideMode())
+        if (tag == null && isMappingOverrideMode()) {
             endClassMappingElement(name);
-        else if (tag instanceof MetaDataTag) {
+        } else if (tag instanceof MetaDataTag) {
             switch ((MetaDataTag) tag) {
                 case GENERATED_VALUE:
                     endGeneratedValue();
@@ -1054,15 +1049,14 @@ public class XMLPersistenceMetaDataParser
         } else if (tag instanceof PersistenceStrategy ps) {
             if (_openjpaNamespace > 0) {
                 endExtendedStrategy(ps);
-            }
-            else {
+            } else {
                 endStrategy(ps);
             }
-        }
-        else if (tag == ELEM_ACCESS)
+        } else if (tag == ELEM_ACCESS) {
             endAccess();
-        else if (tag == ELEM_LISTENER)
+        } else if (tag == ELEM_LISTENER) {
             endEntityListener();
+        }
 
         _parents.pop();
     }
@@ -1072,8 +1066,9 @@ public class XMLPersistenceMetaDataParser
      */
     private void warnUnsupportedTag(String name) {
         Log log = getLog();
-        if (log.isInfoEnabled())
+        if (log.isInfoEnabled()) {
             log.trace(_loc.get("unsupported-tag", name));
+        }
     }
 
     /**
@@ -1081,38 +1076,32 @@ public class XMLPersistenceMetaDataParser
      *
      * @return the tag for the given element, or null to skip element
      */
-    protected Object startClassMappingElement(String name, Attributes attrs)
-        throws SAXException {
+    protected Object startClassMappingElement(String name, Attributes attrs) throws SAXException {
         return null;
     }
 
     /**
      * Implement to parse a mapping element within a class.
      */
-    protected void endClassMappingElement(String name)
-        throws SAXException {
-    }
+    protected void endClassMappingElement(String name) throws SAXException {}
 
     boolean isMetaDataComplete(Attributes attrs) {
-    	return attrs != null
-    	    && "true".equals(attrs.getValue("metadata-complete"));
+        return attrs != null && "true".equals(attrs.getValue("metadata-complete"));
     }
 
     void resetAnnotationParser() {
-    	setAnnotationParser(((PersistenceMetaDataFactory)getRepository()
-    			.getMetaDataFactory()).getAnnotationParser());
+        setAnnotationParser(((PersistenceMetaDataFactory) getRepository().getMetaDataFactory()).getAnnotationParser());
     }
 
     @Override
-    protected boolean startClass(String elem, Attributes attrs)
-        throws SAXException {
+    protected boolean startClass(String elem, Attributes attrs) throws SAXException {
         boolean metaDataComplete = false;
         super.startClass(elem, attrs);
         if (isMetaDataComplete(attrs)) {
             metaDataComplete = true;
-        	setAnnotationParser(null);
-        } else if (!_isXMLMappingMetaDataComplete){
-        	resetAnnotationParser();
+            setAnnotationParser(null);
+        } else if (!_isXMLMappingMetaDataComplete) {
+            resetAnnotationParser();
         }
 
         // query mode only?
@@ -1124,7 +1113,7 @@ public class XMLPersistenceMetaDataParser
         }
 
         if (_mode == MODE_QUERY) {
-            if(_conf.getCompatibilityInstance().getParseAnnotationsForQueryMode()){
+            if (_conf.getCompatibilityInstance().getParseAnnotationsForQueryMode()) {
                 if (_parser != null) {
                     _parser.parse(_cls);
                 }
@@ -1133,23 +1122,23 @@ public class XMLPersistenceMetaDataParser
         }
 
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-class", _cls.getName()));
+        }
 
         MetaDataRepository repos = getRepository();
         ClassMetaData meta = repos.getCachedMetaData(_cls);
         if (meta != null
-            && ((isMetaDataMode() && (meta.getSourceMode() & MODE_META) != 0)
-            || (isMappingMode() && (meta.getSourceMode() & MODE_MAPPING) != 0)))
-        {
-            if(isDuplicateClass(meta)) {
+                && ((isMetaDataMode() && (meta.getSourceMode() & MODE_META) != 0)
+                        || (isMappingMode() && (meta.getSourceMode() & MODE_MAPPING) != 0))) {
+            if (isDuplicateClass(meta)) {
                 if (log.isWarnEnabled()) {
                     log.warn(_loc.get("dup-metadata", _cls, getSourceName()));
                 }
-                if(log.isTraceEnabled()) {
+                if (log.isTraceEnabled()) {
                     log.trace(String.format(
-                        "MetaData originally obtained from source: %s under mode: %d with scope: %s, and type: %d",
-                        meta.getSourceName(), meta.getSourceMode(), meta.getSourceScope(), meta.getSourceType()));
+                            "MetaData originally obtained from source: %s under mode: %d with scope: %s, and type: %d",
+                            meta.getSourceName(), meta.getSourceMode(), meta.getSourceScope(), meta.getSourceType()));
                 }
             }
             _cls = null;
@@ -1162,8 +1151,9 @@ public class XMLPersistenceMetaDataParser
             // if access not specified and access was specified at
             // the system level, use the system default (which may
             // be UNKNOWN)
-            if (accessCode == AccessCode.UNKNOWN)
+            if (accessCode == AccessCode.UNKNOWN) {
                 accessCode = _access;
+            }
             meta = repos.addMetaData(_cls, accessCode, metaDataComplete);
             FieldMetaData[] fmds = meta.getFields();
             if (metaDataComplete) {
@@ -1186,7 +1176,7 @@ public class XMLPersistenceMetaDataParser
 
         if (isMetaDataMode()) {
             Locator locator = getLocation().getLocator();
-            meta.setSource(getSourceFile(), SourceTracker.SRC_XML, locator != null ? locator.getSystemId() : "" );
+            meta.setSource(getSourceFile(), SourceTracker.SRC_XML, locator != null ? locator.getSystemId() : "");
             meta.setSourceMode(MODE_META, true);
 
             if (locator != null) {
@@ -1195,8 +1185,9 @@ public class XMLPersistenceMetaDataParser
             }
             meta.setListingIndex(_clsPos);
             String name = attrs.getValue("name");
-            if (!StringUtil.isEmpty(name))
+            if (!StringUtil.isEmpty(name)) {
                 meta.setTypeAlias(name);
+            }
             meta.setAbstract(mappedSuper);
             meta.setEmbeddedOnly(mappedSuper || embeddable);
 
@@ -1210,12 +1201,15 @@ public class XMLPersistenceMetaDataParser
             meta.setCacheEnabled(Boolean.valueOf(attrs.getValue("cacheable")));
         }
 
-        if (isMappingMode())
+        if (isMappingMode()) {
             meta.setSourceMode(MODE_MAPPING, true);
-        if (isMappingOverrideMode())
+        }
+        if (isMappingOverrideMode()) {
             startClassMapping(meta, mappedSuper, attrs);
-        if (isQueryMode())
+        }
+        if (isQueryMode()) {
             meta.setSourceMode(MODE_QUERY, true);
+        }
 
         _clsPos++;
         _fieldPos = 0;
@@ -1225,14 +1219,14 @@ public class XMLPersistenceMetaDataParser
     }
 
     @Override
-    protected void endClass(String elem)
-        throws SAXException {
+    protected void endClass(String elem) throws SAXException {
         if (_mode != MODE_QUERY) {
             ClassMetaData meta = (ClassMetaData) popElement();
             storeCallbacks(meta);
 
-            if (isMappingOverrideMode())
+            if (isMappingOverrideMode()) {
                 endClassMapping(meta);
+            }
         }
         _cls = null;
         super.endClass(elem);
@@ -1241,17 +1235,13 @@ public class XMLPersistenceMetaDataParser
     /**
      * Implement to add mapping attributes to class.
      */
-    protected void startClassMapping(ClassMetaData mapping,
-        boolean mappedSuper, Attributes attrs)
-        throws SAXException {
-    }
+    protected void startClassMapping(ClassMetaData mapping, boolean mappedSuper, Attributes attrs)
+            throws SAXException {}
 
     /**
      * Implement to finalize class mapping.
      */
-    protected void endClassMapping(ClassMetaData mapping)
-        throws SAXException {
-    }
+    protected void endClassMapping(ClassMetaData mapping) throws SAXException {}
 
     /**
      * Default access element.
@@ -1265,20 +1255,22 @@ public class XMLPersistenceMetaDataParser
      * default if string is empty.
      */
     private int toAccessType(String str) {
-        if (StringUtil.isEmpty(str))
+        if (StringUtil.isEmpty(str)) {
             return AccessCode.UNKNOWN;
-        if ("PROPERTY".equals(str))
+        }
+        if ("PROPERTY".equals(str)) {
             return AccessCode.EXPLICIT | AccessCode.PROPERTY;
+        }
         return AccessCode.EXPLICIT | AccessCode.FIELD;
     }
     /**
      * Parse flush-mode element.
      */
-    private boolean startFlushMode(Attributes attrs)
-        throws SAXException {
+    private boolean startFlushMode(Attributes attrs) throws SAXException {
         Log log = getLog();
-        if (log.isWarnEnabled())
+        if (log.isWarnEnabled()) {
             log.warn(_loc.get("unsupported", "flush-mode", getSourceName()));
+        }
         return false;
     }
 
@@ -1286,17 +1278,20 @@ public class XMLPersistenceMetaDataParser
      * Parse sequence-generator.
      */
     protected boolean startSequenceGenerator(Attributes attrs) {
-        if (!isMappingOverrideMode())
+        if (!isMappingOverrideMode()) {
             return false;
+        }
 
         String name = attrs.getValue("name");
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-sequence", name));
+        }
 
         SequenceMetaData meta = getRepository().getCachedSequenceMetaData(name);
-        if (meta != null && log.isWarnEnabled())
+        if (meta != null && log.isWarnEnabled()) {
             log.warn(_loc.get("override-sequence", name));
+        }
 
         meta = getRepository().addSequenceMetaData(name);
         String seq = attrs.getValue("sequence-name");
@@ -1307,7 +1302,7 @@ public class XMLPersistenceMetaDataParser
             seq = name;
         }
         // Do not normalize the sequence name if it appears to be a plugin
-        if (seq.indexOf('(') == -1){
+        if (seq.indexOf('(') == -1) {
             seq = normalizeSequenceName(seq);
         }
         String val = attrs.getValue("initial-value");
@@ -1336,8 +1331,7 @@ public class XMLPersistenceMetaDataParser
         meta.setCatalog(catalog);
 
         Object cur = currentElement();
-        Object scope = (cur instanceof ClassMetaData)
-            ? ((ClassMetaData) cur).getDescribedType() : null;
+        Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
         meta.setSource(getSourceFile(), scope, SourceTracker.SRC_XML);
         Locator locator = getLocation().getLocator();
         if (locator != null) {
@@ -1347,53 +1341,49 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    protected void endSequenceGenerator() {
-    }
+    protected void endSequenceGenerator() {}
 
     /**
      * Parse id.
      */
-    protected boolean startId(Attributes attrs)
-        throws SAXException {
+    protected boolean startId(Attributes attrs) throws SAXException {
         FieldMetaData fmd = parseField(attrs);
         fmd.setExplicit(true);
         fmd.setPrimaryKey(true);
         return true;
     }
 
-    protected void endId()
-        throws SAXException {
+    protected void endId() throws SAXException {
         finishField();
     }
 
     /**
      * Parse embedded-id.
      */
-    protected boolean startEmbeddedId(Attributes attrs)
-        throws SAXException {
+    protected boolean startEmbeddedId(Attributes attrs) throws SAXException {
         FieldMetaData fmd = parseField(attrs);
         fmd.setExplicit(true);
         fmd.setPrimaryKey(true);
         fmd.setEmbedded(true);
         fmd.setSerialized(false);
-        if (fmd.getEmbeddedMetaData() == null)
-//            fmd.addEmbeddedMetaData();
+        if (fmd.getEmbeddedMetaData() == null) {
+            //            fmd.addEmbeddedMetaData();
             deferEmbeddable(fmd.getDeclaredType(), fmd);
+        }
         return true;
     }
 
-    protected void endEmbeddedId()
-        throws SAXException {
+    protected void endEmbeddedId() throws SAXException {
         finishField();
     }
 
     /**
      * Parse id-class.
      */
-    protected boolean startIdClass(Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    protected boolean startIdClass(Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
+        }
 
         ClassMetaData meta = (ClassMetaData) currentElement();
         String cls = attrs.getValue("class");
@@ -1413,72 +1403,66 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    protected void endIdClass()
-        throws SAXException {
-    }
+    protected void endIdClass() throws SAXException {}
 
     /**
      * Parse lob.
      */
-    protected boolean startLob(Attributes attrs)
-        throws SAXException {
+    protected boolean startLob(Attributes attrs) throws SAXException {
         FieldMetaData fmd = (FieldMetaData) currentElement();
         int typeCode = fmd.isElementCollection() ? fmd.getElement().getDeclaredTypeCode() : fmd.getDeclaredTypeCode();
         Class<?> type = fmd.isElementCollection() ? fmd.getElement().getDeclaredType() : fmd.getDeclaredType();
         if (typeCode != JavaTypes.STRING
-            && type != char[].class
-            && type != Character[].class
-            && type != byte[].class
-            && type != Byte[].class)
+                && type != char[].class
+                && type != Character[].class
+                && type != byte[].class
+                && type != Byte[].class) {
             fmd.setSerialized(true);
+        }
         return true;
     }
 
-    protected void endLob()
-        throws SAXException {
-    }
+    protected void endLob() throws SAXException {}
 
     /**
      * Parse generated-value.
      */
-    protected boolean startGeneratedValue(Attributes attrs)
-        throws SAXException {
-        if (!isMappingOverrideMode())
+    protected boolean startGeneratedValue(Attributes attrs) throws SAXException {
+        if (!isMappingOverrideMode()) {
             return false;
+        }
 
         String strategy = attrs.getValue("strategy");
         String generator = attrs.getValue("generator");
-        GenerationType type = StringUtil.isEmpty(strategy)
-            ? GenerationType.AUTO : GenerationType.valueOf(strategy);
+        GenerationType type = StringUtil.isEmpty(strategy) ? GenerationType.AUTO : GenerationType.valueOf(strategy);
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
-        AnnotationPersistenceMetaDataParser.parseGeneratedValue(fmd, type,
-            generator);
+        AnnotationPersistenceMetaDataParser.parseGeneratedValue(fmd, type, generator);
         return true;
     }
 
-    protected void endGeneratedValue()
-        throws SAXException {
-    }
+    protected void endGeneratedValue() throws SAXException {}
 
     /**
      * Lazily parse cascades.
      */
-    protected boolean startCascade(Object tag, Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    protected boolean startCascade(Object tag, Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
+        }
 
         boolean puDefault = false;
 
         Set<CascadeType> cascades = null;
         if (currentElement() instanceof FieldMetaData) {
-            if (_cascades == null)
+            if (_cascades == null) {
                 _cascades = EnumSet.noneOf(CascadeType.class);
+            }
             cascades = _cascades;
         } else {
-            if (_pkgCascades == null)
+            if (_pkgCascades == null) {
                 _pkgCascades = EnumSet.noneOf(CascadeType.class);
+            }
             cascades = _pkgCascades;
             puDefault = true;
         }
@@ -1491,14 +1475,18 @@ public class XMLPersistenceMetaDataParser
             }
         }
 
-        if (all || ELEM_CASCADE_REM == tag)
+        if (all || ELEM_CASCADE_REM == tag) {
             cascades.add(REMOVE);
-        if (all || ELEM_CASCADE_MER == tag)
+        }
+        if (all || ELEM_CASCADE_MER == tag) {
             cascades.add(MERGE);
-        if (all || ELEM_CASCADE_REF == tag)
+        }
+        if (all || ELEM_CASCADE_REF == tag) {
             cascades.add(REFRESH);
-        if (all || ELEM_CASCADE_DET == tag)
+        }
+        if (all || ELEM_CASCADE_DET == tag) {
             cascades.add(DETACH);
+        }
         return true;
     }
 
@@ -1507,10 +1495,12 @@ public class XMLPersistenceMetaDataParser
      */
     protected void setCascades(FieldMetaData fmd) {
         Set<CascadeType> cascades = _cascades;
-        if (_cascades == null)
+        if (_cascades == null) {
             cascades = _pkgCascades;
-        if (cascades == null)
+        }
+        if (cascades == null) {
             return;
+        }
 
         ValueMetaData vmd = fmd;
         if (_strategy == ONE_MANY || _strategy == MANY_MANY) {
@@ -1541,8 +1531,7 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse common field attributes.
      */
-    private FieldMetaData parseField(Attributes attrs)
-        throws SAXException {
+    private FieldMetaData parseField(Attributes attrs) throws SAXException {
         ClassMetaData meta = (ClassMetaData) currentElement();
         String name = attrs.getValue("name");
         FieldMetaData field = meta.getDeclaredField(name);
@@ -1550,13 +1539,10 @@ public class XMLPersistenceMetaDataParser
         // If the access defined in XML is not the same as what was defined
         // by default or annotation, find the appropriate backing member and
         // replace what is currently defined in metadata.
-        if ((field == null || field.getDeclaredType() == Object.class ||
-             field.getAccessType() != fldAccess)
-            && meta.getDescribedType() != Object.class) {
-            Member member = _repos.getMetaDataFactory().getDefaults()
-     	        .getMemberByProperty(meta, name, fldAccess, false);
-            Class<?> type = member instanceof Field ?
-                ((Field)member).getType() : ((Method)member).getReturnType();
+        if ((field == null || field.getDeclaredType() == Object.class || field.getAccessType() != fldAccess)
+                && meta.getDescribedType() != Object.class) {
+            Member member = _repos.getMetaDataFactory().getDefaults().getMemberByProperty(meta, name, fldAccess, false);
+            Class<?> type = member instanceof Field ? ((Field) member).getType() : ((Method) member).getReturnType();
 
             if (field == null) {
                 field = meta.addDeclaredField(name, type);
@@ -1572,31 +1558,33 @@ public class XMLPersistenceMetaDataParser
             PersistenceMetaDataDefaults.setCascadeNone(field.getElement());
         }
 
-        if (isMetaDataMode())
+        if (isMetaDataMode()) {
             field.setListingIndex(_fieldPos);
+        }
 
         _fieldPos++;
         pushElement(field);
         addComments(field);
 
-        if (isMappingOverrideMode())
+        if (isMappingOverrideMode()) {
             startFieldMapping(field, attrs);
+        }
         return field;
     }
 
     /**
      * Pops field element.
      */
-    private void finishField()
-        throws SAXException {
+    private void finishField() throws SAXException {
         FieldMetaData field = (FieldMetaData) popElement();
         setCascades(field);
         if (_orphanRemoval != null) {
             setOrphanRemoval(_orphanRemoval, true);
             _orphanRemoval = null;
         }
-        if (isMappingOverrideMode())
+        if (isMappingOverrideMode()) {
             endFieldMapping(field);
+        }
         _strategy = null;
     }
 
@@ -1610,10 +1598,12 @@ public class XMLPersistenceMetaDataParser
     private int getFieldAccess(FieldMetaData field, Attributes attrs) {
         if (attrs != null) {
             String access = attrs.getValue("access");
-            if ("PROPERTY".equals(access))
+            if ("PROPERTY".equals(access)) {
                 return AccessCode.EXPLICIT | AccessCode.PROPERTY;
-            if ("FIELD".equals(access))
+            }
+            if ("FIELD".equals(access)) {
                 return AccessCode.EXPLICIT | AccessCode.FIELD;
+            }
         }
         // Check access defined on field, if provided
         if (field != null) {
@@ -1630,72 +1620,61 @@ public class XMLPersistenceMetaDataParser
     /**
      * Implement to add field mapping data. Does nothing by default.
      */
-    protected void startFieldMapping(FieldMetaData field, Attributes attrs)
-        throws SAXException {
-    }
+    protected void startFieldMapping(FieldMetaData field, Attributes attrs) throws SAXException {}
 
     /**
      * Implement to finalize field mapping. Does nothing by default.
      */
-    protected void endFieldMapping(FieldMetaData field)
-        throws SAXException {
-    }
+    protected void endFieldMapping(FieldMetaData field) throws SAXException {}
 
     /**
      * Parse version.
      */
-    protected boolean startVersion(Attributes attrs)
-        throws SAXException {
+    protected boolean startVersion(Attributes attrs) throws SAXException {
         FieldMetaData fmd = parseField(attrs);
         fmd.setExplicit(true);
         fmd.setVersion(true);
         return true;
     }
 
-    protected void endVersion()
-        throws SAXException {
+    protected void endVersion() throws SAXException {
         finishField();
     }
 
     /**
      * Parse strategy element.
      */
-    private boolean startStrategy(PersistenceStrategy strategy,
-        Attributes attrs)
-        throws SAXException {
+    private boolean startStrategy(PersistenceStrategy strategy, Attributes attrs) throws SAXException {
         FieldMetaData fmd = parseField(attrs);
         fmd.setExplicit(true);
         fmd.setManagement(FieldMetaData.MANAGE_PERSISTENT);
 
         String val = attrs.getValue("optional");
-        if ("false".equals(val))
+        if ("false".equals(val)) {
             fmd.setNullValue(FieldMetaData.NULL_EXCEPTION);
-        else if ("true".equals(val)
-                && fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION) {
+        } else if ("true".equals(val) && fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION) {
             // Reset value if the field was annotated with optional=false.
             // Otherwise leave it alone.
             fmd.setNullValue(FieldMetaData.NULL_UNSET);
         }
         if (isMappingOverrideMode()) {
             val = attrs.getValue("mapped-by");
-            if (val != null)
+            if (val != null) {
                 fmd.setMappedBy(val);
+            }
         }
         parseStrategy(fmd, strategy, attrs);
         return true;
     }
 
-    private void endStrategy(PersistenceStrategy strategy)
-        throws SAXException {
+    private void endStrategy(PersistenceStrategy strategy) throws SAXException {
         finishField();
     }
 
     /**
      * Parse strategy specific attributes.
      */
-    private void parseStrategy(FieldMetaData fmd,
-        PersistenceStrategy strategy, Attributes attrs)
-        throws SAXException {
+    private void parseStrategy(FieldMetaData fmd, PersistenceStrategy strategy, Attributes attrs) throws SAXException {
         switch (strategy) {
             case BASIC:
                 parseBasic(fmd, attrs);
@@ -1740,8 +1719,7 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse basic.
      */
-    protected void parseBasic(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseBasic(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("fetch");
         if (val != null) {
             fmd.setInDefaultFetchGroup("EAGER".equals(val));
@@ -1751,33 +1729,32 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse embedded.
      */
-    protected void parseEmbedded(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseEmbedded(FieldMetaData fmd, Attributes attrs) throws SAXException {
         assertPC(fmd, "Embedded");
         fmd.setInDefaultFetchGroup(true);
         fmd.setEmbedded(true);
         fmd.setSerialized(false); // override any Lob annotation
 
-        if (fmd.getEmbeddedMetaData() == null)
-//            fmd.addEmbeddedMetaData();
+        if (fmd.getEmbeddedMetaData() == null) {
+            //            fmd.addEmbeddedMetaData();
             deferEmbeddable(fmd.getDeclaredType(), fmd);
+        }
     }
 
     /**
      * Throw proper exception if given value is not possibly persistence
      * capable.
      */
-    private void assertPC(FieldMetaData fmd, String attr)
-        throws SAXException {
-        if (!JavaTypes.maybePC(fmd))
+    private void assertPC(FieldMetaData fmd, String attr) throws SAXException {
+        if (!JavaTypes.maybePC(fmd)) {
             throw getException(_loc.get("bad-meta-anno", fmd, attr));
+        }
     }
 
     /**
      * Parse one-to-one.
      */
-    protected void parseOneToOne(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseOneToOne(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("fetch");
         boolean dfg = val == null || !val.equals("LAZY");
 
@@ -1788,25 +1765,25 @@ public class XMLPersistenceMetaDataParser
         fmd.setDefaultFetchGroupExplicit(false);
 
         val = attrs.getValue("target-entity");
-        if (val != null)
+        if (val != null) {
             fmd.setTypeOverride(AnnotationPersistenceMetaDataParser.toOverrideType(classForName(val)));
+        }
         assertPC(fmd, "OneToOne");
         fmd.setSerialized(false); // override any Lob annotation
-        boolean orphanRemoval = Boolean.valueOf(attrs.getValue(
-            "orphan-removal"));
+        boolean orphanRemoval = Boolean.valueOf(attrs.getValue("orphan-removal"));
         if (orphanRemoval) {
             _orphanRemoval = fmd;
         }
         String mapsId = attrs.getValue("maps-id");
-        if (mapsId != null)
+        if (mapsId != null) {
             fmd.setMappedByIdValue(mapsId);
+        }
     }
 
     /**
      * Parse many-to-one.
      */
-    protected void parseManyToOne(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseManyToOne(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("fetch");
         boolean dfg = val == null || !val.equals("LAZY");
 
@@ -1817,27 +1794,29 @@ public class XMLPersistenceMetaDataParser
         fmd.setDefaultFetchGroupExplicit(false);
 
         val = attrs.getValue("target-entity");
-        if (val != null)
+        if (val != null) {
             fmd.setTypeOverride(AnnotationPersistenceMetaDataParser.toOverrideType(classForName(val)));
+        }
         assertPC(fmd, "ManyToOne");
         fmd.setSerialized(false); // override any Lob annotation
         String mapsId = attrs.getValue("maps-id");
-        if (mapsId != null)
+        if (mapsId != null) {
             fmd.setMappedByIdValue(mapsId);
+        }
     }
 
     /**
      * Parse many-to-many.
      */
-    protected void parseManyToMany(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseManyToMany(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("fetch");
         if (val != null) {
             fmd.setInDefaultFetchGroup("EAGER".equals(val));
         }
         val = attrs.getValue("target-entity");
-        if (val != null)
+        if (val != null) {
             fmd.getElement().setDeclaredType(classForName(val));
+        }
         assertPCCollection(fmd, "ManyToMany");
         fmd.setSerialized(false); // override Lob in annotation
     }
@@ -1846,15 +1825,15 @@ public class XMLPersistenceMetaDataParser
      * Throw exception if given field not a collection of possible persistence
      * capables.
      */
-    private void assertPCCollection(FieldMetaData fmd, String attr)
-        throws SAXException {
+    private void assertPCCollection(FieldMetaData fmd, String attr) throws SAXException {
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.ARRAY:
             case JavaTypes.COLLECTION:
             case JavaTypes.MAP:
-                if (JavaTypes.maybePC(fmd.getElement()))
+                if (JavaTypes.maybePC(fmd.getElement())) {
                     break;
-                // no break
+                }
+            // no break
             default:
                 throw getException(_loc.get("bad-meta-anno", fmd, attr));
         }
@@ -1863,19 +1842,18 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse one-to-many.
      */
-    protected void parseOneToMany(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseOneToMany(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("fetch");
         if (val != null) {
             fmd.setInDefaultFetchGroup("EAGER".equals(val));
         }
         val = attrs.getValue("target-entity");
-        if (val != null)
+        if (val != null) {
             fmd.getElement().setDeclaredType(classForName(val));
+        }
         assertPCCollection(fmd, "OneToMany");
         fmd.setSerialized(false); // override any Lob annotation
-        boolean orphanRemoval = Boolean.valueOf(attrs.getValue(
-            "orphan-removal"));
+        boolean orphanRemoval = Boolean.valueOf(attrs.getValue("orphan-removal"));
         if (orphanRemoval) {
             _orphanRemoval = fmd.getElement();
         }
@@ -1888,60 +1866,62 @@ public class XMLPersistenceMetaDataParser
      * together with its owner.
      */
     protected void setOrphanRemoval(ValueMetaData vmd, boolean orphanRemoval) {
-        if (orphanRemoval)
+        if (orphanRemoval) {
             vmd.setCascadeDelete(ValueMetaData.CASCADE_AUTO);
+        }
     }
 
-    protected void parseElementCollection(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseElementCollection(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String val = attrs.getValue("target-class");
-        if (val != null)
+        if (val != null) {
             fmd.getElement().setDeclaredType(classForName(val));
+        }
 
-        if (fmd.getDeclaredTypeCode() != JavaTypes.COLLECTION &&
-            fmd.getDeclaredTypeCode() != JavaTypes.MAP)
-            throw getException(_loc.get("bad-meta-anno", fmd,
-                    "ElementCollection"));
+        if (fmd.getDeclaredTypeCode() != JavaTypes.COLLECTION && fmd.getDeclaredTypeCode() != JavaTypes.MAP) {
+            throw getException(_loc.get("bad-meta-anno", fmd, "ElementCollection"));
+        }
 
         val = attrs.getValue("fetch");
-        if (val != null)
+        if (val != null) {
             fmd.setInDefaultFetchGroup("EAGER".equals(val));
+        }
         fmd.setElementCollection(true);
         fmd.setSerialized(false);
-        if (JavaTypes.maybePC(fmd.getElement()) && !fmd.getElement().getDeclaredType().isEnum()) {
+        if (JavaTypes.maybePC(fmd.getElement())
+                && !fmd.getElement().getDeclaredType().isEnum()) {
             fmd.getElement().setEmbedded(true);
-            if (fmd.getElement().getEmbeddedMetaData() == null)
-//                fmd.getElement().addEmbeddedMetaData();
-                deferEmbeddable(fmd.getElement().getDeclaredType(),
-                    fmd.getElement());
+            if (fmd.getElement().getEmbeddedMetaData() == null) {
+                //                fmd.getElement().addEmbeddedMetaData();
+                deferEmbeddable(fmd.getElement().getDeclaredType(), fmd.getElement());
+            }
         }
     }
 
     /**
      * Parse map-key.
      */
-    private boolean startMapKey(Attributes attrs)
-        throws SAXException {
-        if (!isMappingOverrideMode())
+    private boolean startMapKey(Attributes attrs) throws SAXException {
+        if (!isMappingOverrideMode()) {
             return false;
+        }
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String mapKey = attrs.getValue("name");
-        if (mapKey == null)
+        if (mapKey == null) {
             fmd.getKey().setValueMappedBy(ValueMetaData.MAPPED_BY_PK);
-        else
+        } else {
             fmd.getKey().setValueMappedBy(mapKey);
+        }
         return true;
     }
-
 
     /**
      * Parse map-key-class.
      */
-    private boolean startMapKeyClass(Attributes attrs)
-    throws SAXException {
-        if (!isMappingOverrideMode())
+    private boolean startMapKeyClass(Attributes attrs) throws SAXException {
+        if (!isMappingOverrideMode()) {
             return false;
+        }
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String mapKeyClass = attrs.getValue("class");
@@ -1952,9 +1932,9 @@ public class XMLPersistenceMetaDataParser
             } catch (ClassNotFoundException e) {
                 throw new IllegalArgumentException("Class not found");
             }
-        } else
-            throw new IllegalArgumentException(
-            "The value of the MapKeyClass cannot be null");
+        } else {
+            throw new IllegalArgumentException("The value of the MapKeyClass cannot be null");
+        }
         return true;
     }
 
@@ -1963,25 +1943,21 @@ public class XMLPersistenceMetaDataParser
      * its auto-apply attribute or else its {@link Converter} annotation says
      * so. It replaces an annotated auto-apply converter of the same type.
      */
-    private boolean startConverter(Attributes attrs)
-        throws SAXException {
+    private boolean startConverter(Attributes attrs) throws SAXException {
         if (!isMetaDataMode() || !applyXmlConverters()) {
             return false;
         }
         Class<?> converter = converterForName(attrs.getValue("class"));
         String val = attrs.getValue("auto-apply");
         Converter anno = converter.getAnnotation(Converter.class);
-        boolean autoApply = val != null ? Boolean.parseBoolean(val)
-            : anno != null && anno.autoApply();
-        Class<?> type = PersistenceMetaDataFactory.getAutoApplyEntityType(
-            _repos.getConfiguration(), converter);
+        boolean autoApply = val != null ? Boolean.parseBoolean(val) : anno != null && anno.autoApply();
+        Class<?> type = PersistenceMetaDataFactory.getAutoApplyEntityType(_repos.getConfiguration(), converter);
         if (type == null) {
             return true;
         }
         Class<?> current = _repos.getAutoApplyConverter(type);
         if (autoApply) {
-            if (current != null && current != converter
-                && isAnnotatedAutoApply(current)) {
+            if (current != null && current != converter && isAnnotatedAutoApply(current)) {
                 // overrides the annotated converter without a warning
                 _repos.removeAutoApplyConverter(type);
             }
@@ -1993,8 +1969,7 @@ public class XMLPersistenceMetaDataParser
     }
 
     private boolean applyXmlConverters() {
-        return _repos.getConfiguration().getCompatibilityInstance()
-            .getApplyXmlConverters();
+        return _repos.getConfiguration().getCompatibilityInstance().getApplyXmlConverters();
     }
 
     private static boolean isAnnotatedAutoApply(Class<?> converter) {
@@ -2007,8 +1982,7 @@ public class XMLPersistenceMetaDataParser
      * named attribute, on a field to the field, the named attribute of its
      * embeddable or, for map-key-convert, to its map key.
      */
-    private boolean startConvert(Attributes attrs, boolean mapKey)
-        throws SAXException {
+    private boolean startConvert(Attributes attrs, boolean mapKey) throws SAXException {
         if (!isMetaDataMode() || !applyXmlConverters()) {
             return false;
         }
@@ -2024,20 +1998,16 @@ public class XMLPersistenceMetaDataParser
         String attrName = attrs.getValue("attribute-name");
         if (mapKey) {
             // a basic map key ("key") is not converted yet, see OPENJPA-3154
-            attrName = attrName == null || attrName.isEmpty() ? "key"
-                : "key." + attrName;
+            attrName = attrName == null || attrName.isEmpty() ? "key" : "key." + attrName;
         }
         if (cur instanceof FieldMetaData fmd) {
             if (attrName == null || attrName.isEmpty()) {
                 // overrides a class-level Convert annotation of the field
-                fmd.getDeclaringMetaData().removeConverterOverride(
-                    fmd.getName());
+                fmd.getDeclaringMetaData().removeConverterOverride(fmd.getName());
             }
-            AnnotationPersistenceMetaDataParser.applyFieldConvert(fmd,
-                converter, attrName);
+            AnnotationPersistenceMetaDataParser.applyFieldConvert(fmd, converter, attrName);
         } else if (cur instanceof ClassMetaData meta) {
-            AnnotationPersistenceMetaDataParser.applyClassLevelConvert(meta,
-                converter, attrName);
+            AnnotationPersistenceMetaDataParser.applyClassLevelConvert(meta, converter, attrName);
         }
         return true;
     }
@@ -2045,8 +2015,7 @@ public class XMLPersistenceMetaDataParser
     /**
      * Load the given AttributeConverter class.
      */
-    private Class<?> converterForName(String name)
-        throws SAXException {
+    private Class<?> converterForName(String name) throws SAXException {
         Class<?> converter = classForName(name);
         if (!AttributeConverter.class.isAssignableFrom(converter)) {
             throw getException(_loc.get("bad-converter", name));
@@ -2057,23 +2026,20 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse order-by.
      */
-    private void endOrderBy()
-        throws SAXException {
+    private void endOrderBy() throws SAXException {
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String dec = currentText();
-        if (fmd.isElementCollection() &&
-            fmd.getElement().getEmbeddedMetaData() != null ||
-            isDeferredEmbeddable(fmd.getElement().getDeclaredType(),
-                fmd.getElement())) {
-            if (dec.length() == 0 || dec.equals("ASC") ||
-                dec.equals("DESC"))
-                throw new MetaDataException(_loc.get(
-                    "invalid-orderBy", fmd));
+        if (fmd.isElementCollection() && fmd.getElement().getEmbeddedMetaData() != null
+                || isDeferredEmbeddable(fmd.getElement().getDeclaredType(), fmd.getElement())) {
+            if (dec.isEmpty() || dec.equals("ASC") || dec.equals("DESC")) {
+                throw new MetaDataException(_loc.get("invalid-orderBy", fmd));
+            }
         }
-        if (StringUtil.isEmpty(dec) || dec.equals("ASC"))
+        if (StringUtil.isEmpty(dec) || dec.equals("ASC")) {
             dec = Order.ELEMENT + " asc";
-        else if (dec.equals("DESC"))
+        } else if (dec.equals("DESC")) {
             dec = Order.ELEMENT + " desc";
+        }
 
         fmd.setOrderDeclaration(dec);
     }
@@ -2081,22 +2047,22 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse named-query.
      */
-    protected boolean startNamedQuery(Attributes attrs)
-        throws SAXException {
-        if (!isQueryMode())
+    protected boolean startNamedQuery(Attributes attrs) throws SAXException {
+        if (!isQueryMode()) {
             return false;
+        }
 
         String name = attrs.getValue("name");
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-query", name));
+        }
 
         QueryMetaData meta = getRepository().searchQueryMetaDataByName(name);
         if (meta != null) {
-        	Class<?> defType = meta.getDefiningType();
+            Class<?> defType = meta.getDefiningType();
             if ((defType != _cls) && log.isWarnEnabled()) {
-                log.warn(_loc.get("dup-query", name, currentLocation(),
-            	        defType));
+                log.warn(_loc.get("dup-query", name, currentLocation(), defType));
             }
             pushElement(meta);
             return true;
@@ -2117,15 +2083,15 @@ public class XMLPersistenceMetaDataParser
             meta.setColNumber(locator.getColumnNumber());
         }
         Object cur = currentElement();
-        Object scope = (cur instanceof ClassMetaData)
-            ? ((ClassMetaData) cur).getDescribedType() : null;
+        Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
         meta.setSource(getSourceFile(), scope, SourceTracker.SRC_XML, locator == null ? "" : locator.getSystemId());
-        if (isMetaDataMode())
+        if (isMetaDataMode()) {
             meta.setSourceMode(MODE_META);
-        else if (isMappingMode())
+        } else if (isMappingMode()) {
             meta.setSourceMode(MODE_MAPPING);
-        else
+        } else {
             meta.setSourceMode(MODE_QUERY);
+        }
         pushElement(meta);
         return true;
     }
@@ -2147,8 +2113,8 @@ public class XMLPersistenceMetaDataParser
             if (lm.contains("pessimistic")) {
                 if (lmt == LockModeType.NONE && !optimistic) {
                     if (log != null && log.isWarnEnabled()) {
-                        log.warn(_loc.get("override-named-query-lock-mode", new String[] { "xml", queryName,
-                            _cls.getName() }));
+                        log.warn(_loc.get(
+                                "override-named-query-lock-mode", new String[] {"xml", queryName, _cls.getName()}));
                     }
                     lmt = LockModeType.READ;
                 }
@@ -2158,8 +2124,7 @@ public class XMLPersistenceMetaDataParser
         return lmt;
     }
 
-    protected void endNamedQuery()
-        throws SAXException {
+    protected void endNamedQuery() throws SAXException {
         popElement();
     }
 
@@ -2168,8 +2133,7 @@ public class XMLPersistenceMetaDataParser
      * {@code @NamedEntityGraph} annotations of the entity and overrides an
      * annotation with the same name.
      */
-    protected boolean startNamedEntityGraph(Attributes attrs)
-        throws SAXException {
+    protected boolean startNamedEntityGraph(Attributes attrs) throws SAXException {
         if (!isMetaDataMode() && !isQueryMode()) {
             return false;
         }
@@ -2188,8 +2152,7 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    protected void endNamedEntityGraph()
-        throws SAXException {
+    protected void endNamedEntityGraph() throws SAXException {
         EntityGraphMetaData graph = (EntityGraphMetaData) popElement();
         getRepository().addEntityGraphMetaData(graph.getName(), graph);
     }
@@ -2197,10 +2160,9 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse named-attribute-node of a named-entity-graph or of one of its subgraphs.
      */
-    protected boolean startNamedAttributeNode(Attributes attrs)
-        throws SAXException {
+    protected boolean startNamedAttributeNode(Attributes attrs) throws SAXException {
         EntityGraphMetaData.AttributeNodeData node = new EntityGraphMetaData.AttributeNodeData(
-            attrs.getValue("name"), attrs.getValue("subgraph"), attrs.getValue("key-subgraph"));
+                attrs.getValue("name"), attrs.getValue("subgraph"), attrs.getValue("key-subgraph"));
         Object cur = currentElement();
         if (cur instanceof EntityGraphMetaData graph) {
             graph.getAttributeNodes().add(node);
@@ -2215,8 +2177,7 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse subgraph or subclass-subgraph of a named-entity-graph.
      */
-    protected boolean startNamedSubgraph(MetaDataTag tag, Attributes attrs)
-        throws SAXException {
+    protected boolean startNamedSubgraph(MetaDataTag tag, Attributes attrs) throws SAXException {
         if (!(currentElement() instanceof EntityGraphMetaData graph)) {
             return false;
         }
@@ -2232,18 +2193,15 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    protected void endNamedSubgraph()
-        throws SAXException {
+    protected void endNamedSubgraph() throws SAXException {
         popElement();
     }
 
-    protected boolean startQueryString(Attributes attrs)
-        throws SAXException {
+    protected boolean startQueryString(Attributes attrs) throws SAXException {
         return true;
     }
 
-    protected void endQueryString()
-        throws SAXException {
+    protected void endQueryString() throws SAXException {
         QueryMetaData meta = (QueryMetaData) currentElement();
         meta.setQueryString(currentText());
     }
@@ -2251,32 +2209,30 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse query-hint.
      */
-    protected boolean startQueryHint(Attributes attrs)
-        throws SAXException {
+    protected boolean startQueryHint(Attributes attrs) throws SAXException {
         QueryMetaData meta = (QueryMetaData) currentElement();
         meta.addHint(attrs.getValue("name"), attrs.getValue("value"));
         return true;
     }
 
-    protected void endQueryHint()
-        throws SAXException {
-    }
+    protected void endQueryHint() throws SAXException {}
 
     /**
      * Parse native-named-query.
      */
-    protected boolean startNamedNativeQuery(Attributes attrs)
-        throws SAXException {
-        if (!isQueryMode())
+    protected boolean startNamedNativeQuery(Attributes attrs) throws SAXException {
+        if (!isQueryMode()) {
             return false;
+        }
 
         String name = attrs.getValue("name");
         Log log = getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-native-query", name));
+        }
 
         QueryMetaData meta = getRepository().getCachedQueryMetaData(name);
-        if (meta != null && isDuplicateQuery(meta) ) {
+        if (meta != null && isDuplicateQuery(meta)) {
             log.warn(_loc.get("override-query", name, currentLocation()));
         }
 
@@ -2287,15 +2243,17 @@ public class XMLPersistenceMetaDataParser
         String val = attrs.getValue("result-class");
         if (val != null) {
             Class<?> type = classForName(val);
-            if (ImplHelper.isManagedType(getConfiguration(), type))
+            if (ImplHelper.isManagedType(getConfiguration(), type)) {
                 meta.setCandidateType(type);
-            else
+            } else {
                 meta.setResultType(type);
+            }
         }
 
         val = attrs.getValue("result-set-mapping");
-        if (val != null)
+        if (val != null) {
             meta.setResultSetMappingName(val);
+        }
 
         Object cur = currentElement();
         Object scope = (cur instanceof ClassMetaData) ? ((ClassMetaData) cur).getDescribedType() : null;
@@ -2305,46 +2263,47 @@ public class XMLPersistenceMetaDataParser
             meta.setLineNumber(locator.getLineNumber());
             meta.setColNumber(locator.getColumnNumber());
         }
-        if (isMetaDataMode())
+        if (isMetaDataMode()) {
             meta.setSourceMode(MODE_META);
-        else if (isMappingMode())
+        } else if (isMappingMode()) {
             meta.setSourceMode(MODE_MAPPING);
-        else
+        } else {
             meta.setSourceMode(MODE_QUERY);
+        }
         pushElement(meta);
         return true;
     }
 
-    protected void endNamedNativeQuery()
-        throws SAXException {
+    protected void endNamedNativeQuery() throws SAXException {
         popElement();
     }
 
     /**
      * Start entity-listeners
      */
-    private boolean startEntityListeners(Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    private boolean startEntityListeners(Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
-        if (currentElement() == null)
+        }
+        if (currentElement() == null) {
             return true;
+        }
 
         // reset listeners declared in annotations.
-        LifecycleMetaData meta = ((ClassMetaData) currentElement()).
-            getLifecycleMetaData();
-        for (int i = 0; i < LifecycleEvent.ALL_EVENTS.length; i++)
+        LifecycleMetaData meta = ((ClassMetaData) currentElement()).getLifecycleMetaData();
+        for (int i = 0; i < LifecycleEvent.ALL_EVENTS.length; i++) {
             meta.setDeclaredCallbacks(i, null, 0);
+        }
         return true;
     }
 
     /**
      * Parse exclude-default-listeners.
      */
-    private boolean startExcludeDefaultListeners(Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    private boolean startExcludeDefaultListeners(Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
+        }
         ClassMetaData meta = (ClassMetaData) currentElement();
         meta.getLifecycleMetaData().setIgnoreSystemListeners(true);
         return true;
@@ -2353,76 +2312,78 @@ public class XMLPersistenceMetaDataParser
     /**
      * Parse exclude-superclass-listeners.
      */
-    private boolean startExcludeSuperclassListeners(Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    private boolean startExcludeSuperclassListeners(Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
+        }
         ClassMetaData meta = (ClassMetaData) currentElement();
-        meta.getLifecycleMetaData().setIgnoreSuperclassCallbacks
-            (LifecycleMetaData.IGNORE_HIGH);
+        meta.getLifecycleMetaData().setIgnoreSuperclassCallbacks(LifecycleMetaData.IGNORE_HIGH);
         return true;
     }
 
     /**
      * Parse entity-listener.
      */
-    private boolean startEntityListener(Attributes attrs)
-        throws SAXException {
+    private boolean startEntityListener(Attributes attrs) throws SAXException {
         _listener = classForName(attrs.getValue("class"));
         if (!_conf.getCallbackOptionsInstance().getAllowsDuplicateListener()) {
-            if (_listeners == null)
+            if (_listeners == null) {
                 _listeners = new ArrayList<>();
-            if (_listeners.contains(_listener))
+            }
+            if (_listeners.contains(_listener)) {
                 return true;
+            }
             _listeners.add(_listener);
         }
 
         boolean system = currentElement() == null;
         Collection<LifecycleCallbacks>[] parsed =
-            AnnotationPersistenceMetaDataParser.parseCallbackMethods(_listener,
-                null, true, true, _repos);
-        if (parsed == null)
+                AnnotationPersistenceMetaDataParser.parseCallbackMethods(_listener, null, true, true, _repos);
+        if (parsed == null) {
             return true;
+        }
 
         if (_callbacks == null) {
-            _callbacks = (Collection<LifecycleCallbacks>[])
-                new Collection[LifecycleEvent.ALL_EVENTS.length];
-            if (!system)
+            _callbacks = (Collection<LifecycleCallbacks>[]) new Collection[LifecycleEvent.ALL_EVENTS.length];
+            if (!system) {
                 _highs = new int[LifecycleEvent.ALL_EVENTS.length];
+            }
         }
         for (int i = 0; i < parsed.length; i++) {
-            if (parsed[i] == null)
+            if (parsed[i] == null) {
                 continue;
-            if (_callbacks[i] == null)
+            }
+            if (_callbacks[i] == null) {
                 _callbacks[i] = parsed[i];
-            else
+            } else {
                 _callbacks[i].addAll(parsed[i]);
-            if (!system)
+            }
+            if (!system) {
                 _highs[i] += parsed[i].size();
+            }
         }
         return true;
     }
 
-    private void endEntityListener()
-        throws SAXException {
+    private void endEntityListener() throws SAXException {
         // should be in endEntityListeners I think to merge callbacks
         // into a single listener.  But then the user cannot remove.
         if (currentElement() == null && _callbacks != null) {
             String key = _listener != null ? _listener.getName() : null;
-            _repos.addSystemListener(new PersistenceListenerAdapter
-                (_callbacks), key);
+            _repos.addSystemListener(new PersistenceListenerAdapter(_callbacks), key);
             _callbacks = null;
         }
         _listener = null;
     }
 
-    private boolean startCallback(MetaDataTag callback, Attributes attrs)
-        throws SAXException {
-        if (!isMetaDataMode())
+    private boolean startCallback(MetaDataTag callback, Attributes attrs) throws SAXException {
+        if (!isMetaDataMode()) {
             return false;
+        }
         int[] events = MetaDataParsers.getEventTypes(callback, _conf);
-        if (events == null)
+        if (events == null) {
             return false;
+        }
 
         boolean system = currentElement() == null;
 
@@ -2432,57 +2393,63 @@ public class XMLPersistenceMetaDataParser
             return false;
         }
 
-        Class<?> type = currentElement() == null ? null :
-            ((ClassMetaData) currentElement()).getDescribedType();
-        if (type == null)
+        Class<?> type = currentElement() == null ? null : ((ClassMetaData) currentElement()).getDescribedType();
+        if (type == null) {
             type = Object.class;
+        }
 
         if (_callbacks == null) {
-            _callbacks = (Collection<LifecycleCallbacks>[])
-                new Collection[LifecycleEvent.ALL_EVENTS.length];
-            if (!system)
+            _callbacks = (Collection<LifecycleCallbacks>[]) new Collection[LifecycleEvent.ALL_EVENTS.length];
+            if (!system) {
                 _highs = new int[LifecycleEvent.ALL_EVENTS.length];
+            }
         }
 
         LifecycleCallbacks adapter;
-        if (_listener != null)
-            adapter = new BeanLifecycleCallbacks(_listener,
-                attrs.getValue("method-name"), false, type, 
-                getRepository().getConfiguration().getBeanWrapperFactory());
-        else
-            adapter = new MethodLifecycleCallbacks(_cls,
-                attrs.getValue("method-name"), false);
+        if (_listener != null) {
+            adapter = new BeanLifecycleCallbacks(
+                    _listener,
+                    attrs.getValue("method-name"),
+                    false,
+                    type,
+                    getRepository().getConfiguration().getBeanWrapperFactory());
+        } else {
+            adapter = new MethodLifecycleCallbacks(_cls, attrs.getValue("method-name"), false);
+        }
 
         for (int event : events) {
             if (_listener != null) {
-                MetaDataParsers.validateMethodsForSameCallback(_listener,
-                        _callbacks[event], ((BeanLifecycleCallbacks) adapter).
-                                getCallbackMethod(), callback, _conf, getLog());
+                MetaDataParsers.validateMethodsForSameCallback(
+                        _listener,
+                        _callbacks[event],
+                        ((BeanLifecycleCallbacks) adapter).getCallbackMethod(),
+                        callback,
+                        _conf,
+                        getLog());
+            } else {
+                MetaDataParsers.validateMethodsForSameCallback(
+                        _cls,
+                        _callbacks[event],
+                        ((MethodLifecycleCallbacks) adapter).getCallbackMethod(),
+                        callback,
+                        _conf,
+                        getLog());
             }
-            else {
-                MetaDataParsers.validateMethodsForSameCallback(_cls,
-                        _callbacks[event], ((MethodLifecycleCallbacks) adapter).
-                                getCallbackMethod(), callback, _conf, getLog());
-
-            }
-            if (_callbacks[event] == null)
+            if (_callbacks[event] == null) {
                 _callbacks[event] = new ArrayList<>(3);
+            }
 
             // JPA spec: XML callback declarations override annotation-based
             // callbacks for the same method. Remove any annotation-parsed
             // callback that targets the same method to prevent duplicates.
             if (_listener != null && _callbacks[event] != null) {
-                Method xmlMethod = ((BeanLifecycleCallbacks) adapter)
-                    .getCallbackMethod();
+                Method xmlMethod = ((BeanLifecycleCallbacks) adapter).getCallbackMethod();
                 int sizeBefore = _callbacks[event].size();
                 _callbacks[event].removeIf(existing -> {
                     if (existing instanceof MethodLifecycleCallbacks) {
-                        Method existingMethod = ((MethodLifecycleCallbacks)
-                            existing).getCallbackMethod();
-                        return existingMethod.getName().equals(
-                            xmlMethod.getName())
-                            && existingMethod.getDeclaringClass().equals(
-                                xmlMethod.getDeclaringClass());
+                        Method existingMethod = ((MethodLifecycleCallbacks) existing).getCallbackMethod();
+                        return existingMethod.getName().equals(xmlMethod.getName())
+                                && existingMethod.getDeclaringClass().equals(xmlMethod.getDeclaringClass());
                     }
                     return false;
                 });
@@ -2494,8 +2461,9 @@ public class XMLPersistenceMetaDataParser
             }
 
             _callbacks[event].add(adapter);
-            if (!system && _listener != null)
+            if (!system && _listener != null) {
                 _highs[event]++;
+            }
         }
         return true;
     }
@@ -2508,72 +2476,67 @@ public class XMLPersistenceMetaDataParser
         Class<?> supCls = cls.getDescribedType().getSuperclass();
         Collection<LifecycleCallbacks>[] supCalls = null;
         if (!Object.class.equals(supCls)) {
-            supCalls = AnnotationPersistenceMetaDataParser.parseCallbackMethods
-                (supCls, null, true, false, _repos);
+            supCalls = AnnotationPersistenceMetaDataParser.parseCallbackMethods(supCls, null, true, false, _repos);
         }
         if (supCalls != null) {
             for (int event : LifecycleEvent.ALL_EVENTS) {
-                if (supCalls[event] == null)
+                if (supCalls[event] == null) {
                     continue;
-                meta.setNonPCSuperclassCallbacks(event, supCalls[event].toArray
-                    (new LifecycleCallbacks[supCalls[event].size()]), 0);
+                }
+                meta.setNonPCSuperclassCallbacks(
+                        event, supCalls[event].toArray(new LifecycleCallbacks[supCalls[event].size()]), 0);
             }
         }
-        if (_callbacks == null)
+        if (_callbacks == null) {
             return;
+        }
 
         for (int event : LifecycleEvent.ALL_EVENTS) {
-            if (_callbacks[event] == null)
+            if (_callbacks[event] == null) {
                 continue;
-            meta.setDeclaredCallbacks(event, _callbacks[event].toArray
-                (new LifecycleCallbacks[_callbacks[event].size()]),
-                _highs[event]);
+            }
+            meta.setDeclaredCallbacks(
+                    event, _callbacks[event].toArray(new LifecycleCallbacks[_callbacks[event].size()]), _highs[event]);
         }
         _callbacks = null;
         _highs = null;
     }
 
-    protected boolean startOrderColumn(Attributes attrs)
-        throws SAXException {
+    protected boolean startOrderColumn(Attributes attrs) throws SAXException {
         return true;
     }
 
     /**
      * Instantiate the given class, taking into account the default package.
-	 */
-	protected Class<?> classForName(String name)
-		throws SAXException {
-		if ("Entity".equals(name))
-			return PersistenceCapable.class;
-		return super.classForName(name, isRuntime());
-	}
+     */
+    protected Class<?> classForName(String name) throws SAXException {
+        if ("Entity".equals(name)) {
+            return PersistenceCapable.class;
+        }
+        return super.classForName(name, isRuntime());
+    }
 
-	/**
-	 * Process all deferred embeddables using an unknown access type.
-	 */
-	protected void addDeferredEmbeddableMetaData() {
-	    if (_embeddables != null && _embeddables.size() > 0) {
-	        // Reverse iterate the array of remaining deferred embeddables
-	        // since elements will be removed as they are processed.
-	        Class<?>[] classes = _embeddables.keySet().toArray(
-	            new Class<?>[_embeddables.size()]);
-	        for (int i = classes.length - 1 ; i >= 0; i--) {
-	            try {
-	                Integer access = _embeddableAccess.get(classes[i]);
-	                if (access == null) {
-	                    access = AccessCode.UNKNOWN;
-	                }
-	                addDeferredEmbeddableMetaData(classes[i],
-	                    access);
-	            }
-	            catch (Exception e) {
-	                throw new MetaDataException(
-	                    _loc.get("no-embeddable-metadata",
-	                        classes[i].getName()), e);
-	            }
-	        }
-	    }
-	}
+    /**
+     * Process all deferred embeddables using an unknown access type.
+     */
+    protected void addDeferredEmbeddableMetaData() {
+        if (_embeddables != null && _embeddables.size() > 0) {
+            // Reverse iterate the array of remaining deferred embeddables
+            // since elements will be removed as they are processed.
+            Class<?>[] classes = _embeddables.keySet().toArray(new Class<?>[_embeddables.size()]);
+            for (int i = classes.length - 1; i >= 0; i--) {
+                try {
+                    Integer access = _embeddableAccess.get(classes[i]);
+                    if (access == null) {
+                        access = AccessCode.UNKNOWN;
+                    }
+                    addDeferredEmbeddableMetaData(classes[i], access);
+                } catch (Exception e) {
+                    throw new MetaDataException(_loc.get("no-embeddable-metadata", classes[i].getName()), e);
+                }
+            }
+        }
+    }
 
     /**
      * Process all deferred embeddables and embeddable mapping overrides
@@ -2584,15 +2547,13 @@ public class XMLPersistenceMetaDataParser
      * @param access class level access for embeddable
      * @throws SAXException
      */
-    protected void addDeferredEmbeddableMetaData(Class<?> embedType,
-        int access) throws SAXException {
+    protected void addDeferredEmbeddableMetaData(Class<?> embedType, int access) throws SAXException {
         ArrayList<MetaDataContext> fmds = _embeddables.get(embedType);
         if (fmds != null && fmds.size() > 0) {
             for (MetaDataContext md : fmds) {
                 if (md instanceof FieldMetaData fmd) {
                     fmd.addEmbeddedMetaData(access);
-                }
-                else if (md instanceof ValueMetaData vmd) {
+                } else if (md instanceof ValueMetaData vmd) {
                     vmd.addEmbeddedMetaData(access);
                 }
             }
@@ -2602,8 +2563,8 @@ public class XMLPersistenceMetaDataParser
             _embeddables.remove(embedType);
         }
     }
-    protected void setDeferredEmbeddableAccessType(Class<?> embedType,
-        int access) {
+
+    protected void setDeferredEmbeddableAccessType(Class<?> embedType, int access) {
         _embeddableAccess.put(embedType, access);
     }
 
@@ -2619,8 +2580,7 @@ public class XMLPersistenceMetaDataParser
     /*
      * Determines whether the embeddable type is deferred.
      */
-    protected boolean isDeferredEmbeddable(Class<?> embedType,
-        MetaDataContext fmd) {
+    protected boolean isDeferredEmbeddable(Class<?> embedType, MetaDataContext fmd) {
         ArrayList<MetaDataContext> fmds = _embeddables.get(embedType);
         if (fmds != null) {
             return fmds.contains(fmd);
@@ -2652,16 +2612,15 @@ public class XMLPersistenceMetaDataParser
     /*
      * Apply any deferred overrides.
      */
-    protected void applyDeferredEmbeddableOverrides(Class<?> cls)
-        throws SAXException {
-    }
+    protected void applyDeferredEmbeddableOverrides(Class<?> cls) throws SAXException {}
 
-	/*
-	 * Add the array of classes to the active parse list.
-	 */
+    /*
+     * Add the array of classes to the active parse list.
+     */
     public void addToParseList(ArrayList<Class<?>> parseList) {
-        if (parseList == null)
+        if (parseList == null) {
             return;
+        }
         _parseList.addAll(parseList);
     }
 
@@ -2669,8 +2628,9 @@ public class XMLPersistenceMetaDataParser
      * Add the class to the active parse list.
      */
     public void addToParseList(Class<?> parentCls) {
-        if (parentCls == null)
+        if (parentCls == null) {
             return;
+        }
         _parseList.add(parentCls);
     }
 
@@ -2678,8 +2638,9 @@ public class XMLPersistenceMetaDataParser
      * Whether the active parse list contains the specified class.
      */
     public boolean parseListContains(Class<?> cls) {
-        if (_parseList.size() == 0)
+        if (_parseList.isEmpty()) {
             return false;
+        }
         return _parseList.contains(cls);
     }
 
@@ -2734,83 +2695,72 @@ public class XMLPersistenceMetaDataParser
      * @return true if the QueryMetaData was defined in a different place - e.g. another line in orm.xml.
      */
     protected boolean isDuplicateQuery(QueryMetaData meta) {
-        if(! Objects.equals(getSourceName(), meta.getSourceName())) {
+        if (!Objects.equals(getSourceName(), meta.getSourceName())) {
             return true;
         }
         return getLineNum() != meta.getLineNumber();
-
     }
 
     private int getLineNum() {
         int lineNum = 0;
         Locator loc = getLocation().getLocator();
-        if(loc != null ) {
+        if (loc != null) {
             lineNum = loc.getLineNumber();
         }
         return lineNum;
     }
 
-    private boolean startDatastoreId(Attributes attrs)
-            throws SAXException {
+    private boolean startDatastoreId(Attributes attrs) throws SAXException {
         MetaDataRepository repos = getRepository();
         ClassMetaData meta = repos.getCachedMetaData(_cls);
 
-        //Set default value if not specified
+        // Set default value if not specified
         String strategy = attrs.getValue("strategy");
         if (StringUtil.isEmpty(strategy)) {
-            strategy ="AUTO"    ;
+            strategy = "AUTO";
         }
         GenerationType stratType = GenerationType.valueOf(strategy);
 
-        AnnotationPersistenceMetaDataParser.parseDataStoreId(meta, stratType,
-            attrs.getValue("generator"));
+        AnnotationPersistenceMetaDataParser.parseDataStoreId(meta, stratType, attrs.getValue("generator"));
 
         return true;
     }
 
-    private boolean startDataCache(Attributes attrs)
-            throws SAXException {
+    private boolean startDataCache(Attributes attrs) throws SAXException {
         String enabledStr = attrs.getValue("enabled");
         boolean enabled = StringUtil.isEmpty(enabledStr) || Boolean.parseBoolean(enabledStr);
 
         String timeoutStr = attrs.getValue("timeout");
-        int timeout = StringUtil.isEmpty(timeoutStr) ? Integer.MIN_VALUE :
-            Integer.parseInt(timeoutStr);
+        int timeout = StringUtil.isEmpty(timeoutStr) ? Integer.MIN_VALUE : Integer.parseInt(timeoutStr);
 
         String name = attrs.getValue("name");
         name = StringUtil.isEmpty(name) ? "" : name;
 
-        AnnotationPersistenceMetaDataParser.parseDataCache(getRepository().getCachedMetaData(_cls),
-            enabled, name, timeout);
+        AnnotationPersistenceMetaDataParser.parseDataCache(
+                getRepository().getCachedMetaData(_cls), enabled, name, timeout);
 
         return true;
     }
 
-    private boolean startExtendedStrategy(PersistenceStrategy ps, Attributes attrs)
-        throws SAXException {
+    private boolean startExtendedStrategy(PersistenceStrategy ps, Attributes attrs) throws SAXException {
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
-            parseExtendedStrategy(fmd, ps, attrs);
+        parseExtendedStrategy(fmd, ps, attrs);
 
         return true;
     }
 
-    private void endExtendedStrategy(PersistenceStrategy ps)
-        throws SAXException {
-        if (ps == PERS
-            || ps == PERS_COLL
-            || ps == PERS_MAP) {
+    private void endExtendedStrategy(PersistenceStrategy ps) throws SAXException {
+        if (ps == PERS || ps == PERS_COLL || ps == PERS_MAP) {
             finishField();
         }
-
     }
 
     /**
      * Parse strategy specific attributes.
      */
-    private void parseExtendedStrategy(FieldMetaData fmd,
-        PersistenceStrategy strategy, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedStrategy(FieldMetaData fmd, PersistenceStrategy strategy, Attributes attrs)
+            throws SAXException {
 
         // The following attributes will be temporarily parsed for all strategy types. This
         // is because it is not clear which attributes should be supported for which strategies.
@@ -2852,53 +2802,45 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    private void parseExtendedBasic(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedBasic(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
 
     }
 
-    private void parseExtendedEmbedded(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedEmbedded(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
     }
 
-    private void parseExtendedOneToOne(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedOneToOne(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
     }
 
-    private void parseExtendedManyToOne(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedManyToOne(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
     }
 
-    private void parseExtendedManyToMany(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedManyToMany(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
     }
 
-    private void parseExtendedOneToMany(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedOneToMany(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
 
     }
 
-    private void parseExtendedElementCollection(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseExtendedElementCollection(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         // TODO: Handle specific attributes
 
     }
 
-    private void parsePersistent(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parsePersistent(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         parseTypeAttr(fmd, attrs);
         // TODO - handle attributes
@@ -2908,29 +2850,27 @@ public class XMLPersistenceMetaDataParser
         }
 
         switch (fmd.getDeclaredTypeCode()) {
-        case JavaTypes.ARRAY:
-            if (fmd.getDeclaredType() == byte[].class
-                || fmd.getDeclaredType() == Byte[].class
-                || fmd.getDeclaredType() == char[].class
-                || fmd.getDeclaredType() == Character[].class)
-                break;
+            case JavaTypes.ARRAY:
+                if (fmd.getDeclaredType() == byte[].class
+                        || fmd.getDeclaredType() == Byte[].class
+                        || fmd.getDeclaredType() == char[].class
+                        || fmd.getDeclaredType() == Character[].class) {
+                    break;
+                }
             // no break
-        case JavaTypes.COLLECTION:
-        case JavaTypes.MAP:
-            throw new MetaDataException(_loc.get("bad-meta-anno", fmd,
-                "Persistent"));
+            case JavaTypes.COLLECTION:
+            case JavaTypes.MAP:
+                throw new MetaDataException(_loc.get("bad-meta-anno", fmd, "Persistent"));
         }
     }
 
-    private void parsePersistentCollection(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parsePersistentCollection(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         parseElementTypeAttr(fmd, attrs);
         // TODO - handle attributes and field type
     }
 
-    private void parsePersistentMap(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parsePersistentMap(FieldMetaData fmd, Attributes attrs) throws SAXException {
         parseCommonExtendedAttributes(fmd, attrs);
         parseElementTypeAttr(fmd, attrs);
         parseKeyTypeAttr(fmd, attrs);
@@ -2956,85 +2896,73 @@ public class XMLPersistenceMetaDataParser
         parseStrategy(fmd, attrs);
     }
 
-    protected void parseStrategy(FieldMetaData fmd, Attributes attrs) {
+    protected void parseStrategy(FieldMetaData fmd, Attributes attrs) {}
 
-    }
-
-    private boolean startReadOnly(Attributes attrs)
-        throws SAXException {
+    private boolean startReadOnly(Attributes attrs) throws SAXException {
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String updateAction = attrs.getValue("update-action");
 
         if (updateAction.equalsIgnoreCase("RESTRICT")) {
             fmd.setUpdateStrategy(UpdateStrategies.RESTRICT);
-        }
-        else if (updateAction.equalsIgnoreCase("IGNORE")) {
+        } else if (updateAction.equalsIgnoreCase("IGNORE")) {
             fmd.setUpdateStrategy(UpdateStrategies.IGNORE);
-        }
-        else
+        } else {
             throw new InternalException();
+        }
 
         return true;
     }
 
-    private void parseDependentAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseDependentAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String dependentStr = attrs.getValue("dependent");
         if (!StringUtil.isEmpty(dependentStr)) {
             boolean dependent = Boolean.parseBoolean(dependentStr);
             if (dependent) {
                 fmd.setCascadeDelete(ValueMetaData.CASCADE_AUTO);
-            }
-            else {
+            } else {
                 fmd.setCascadeDelete(ValueMetaData.CASCADE_NONE);
             }
         }
     }
 
-    private void parseElementDependentAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseElementDependentAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String elementDependentStr = attrs.getValue("element-dependent");
         if (!StringUtil.isEmpty(elementDependentStr)) {
             boolean elementDependent = Boolean.parseBoolean(elementDependentStr);
             if (elementDependent) {
                 fmd.getElement().setCascadeDelete(ValueMetaData.CASCADE_AUTO);
-            }
-            else {
+            } else {
                 fmd.getElement().setCascadeDelete(ValueMetaData.CASCADE_NONE);
             }
         }
     }
 
-    private void parseKeyDependentAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseKeyDependentAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String keyDependentStr = attrs.getValue("key-dependent");
         if (!StringUtil.isEmpty(keyDependentStr)) {
             boolean keyDependent = Boolean.parseBoolean(keyDependentStr);
             if (keyDependent) {
                 fmd.getKey().setCascadeDelete(ValueMetaData.CASCADE_AUTO);
-            }
-            else {
+            } else {
                 fmd.getKey().setCascadeDelete(ValueMetaData.CASCADE_NONE);
             }
         }
     }
 
-    protected void parseElementClassCriteriaAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    protected void parseElementClassCriteriaAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
-//        String elementClassCriteriaString = attrs.getValue("element-class-criteria");
-//        if (!StringUtil.isEmpty(elementClassCriteriaString)) {
-//            FieldMapping fm = (FieldMapping) fmd;
-//            boolean elementClassCriteria = Boolean.parseBoolean(elementClassCriteriaString);
-//            fm.getElementMapping().getValueInfo().setUseClassCriteria(elementClassCriteria);
-//        }
+        //        String elementClassCriteriaString = attrs.getValue("element-class-criteria");
+        //        if (!StringUtil.isEmpty(elementClassCriteriaString)) {
+        //            FieldMapping fm = (FieldMapping) fmd;
+        //            boolean elementClassCriteria = Boolean.parseBoolean(elementClassCriteriaString);
+        //            fm.getElementMapping().getValueInfo().setUseClassCriteria(elementClassCriteria);
+        //        }
     }
 
-    private void parseTypeAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseTypeAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String typeStr = attrs.getValue("type");
         if (!StringUtil.isEmpty(typeStr)) {
@@ -3047,8 +2975,7 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    private void parseLRSAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseLRSAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
         String lrsStr = attrs.getValue("lrs");
         if (!StringUtil.isEmpty(lrsStr)) {
             boolean lrs = Boolean.parseBoolean(lrsStr);
@@ -3056,8 +2983,7 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    private void parseElementTypeAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseElementTypeAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String typeStr = attrs.getValue("element-type");
         if (!StringUtil.isEmpty(typeStr)) {
@@ -3070,8 +2996,7 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    private void parseKeyTypeAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseKeyTypeAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String typeStr = attrs.getValue("key-type");
         if (!StringUtil.isEmpty(typeStr)) {
@@ -3084,35 +3009,26 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    private Class<?> parseTypeStr(String typeStr)
-        throws SAXException {
+    private Class<?> parseTypeStr(String typeStr) throws SAXException {
         Class<?> typeCls = null;
         try {
             if (typeStr.equalsIgnoreCase("int")) {
                 typeCls = int.class;
-            }
-            else if (typeStr.equalsIgnoreCase("byte")) {
+            } else if (typeStr.equalsIgnoreCase("byte")) {
                 typeCls = byte.class;
-            }
-            else if (typeStr.equalsIgnoreCase("short")) {
+            } else if (typeStr.equalsIgnoreCase("short")) {
                 typeCls = short.class;
-            }
-            else if (typeStr.equalsIgnoreCase("long")) {
+            } else if (typeStr.equalsIgnoreCase("long")) {
                 typeCls = long.class;
-            }
-            else if (typeStr.equalsIgnoreCase("float")) {
+            } else if (typeStr.equalsIgnoreCase("float")) {
                 typeCls = float.class;
-            }
-            else if (typeStr.equalsIgnoreCase("double")) {
+            } else if (typeStr.equalsIgnoreCase("double")) {
                 typeCls = double.class;
-            }
-            else if (typeStr.equalsIgnoreCase("boolean")) {
+            } else if (typeStr.equalsIgnoreCase("boolean")) {
                 typeCls = boolean.class;
-            }
-            else if (typeStr.equalsIgnoreCase("char")) {
+            } else if (typeStr.equalsIgnoreCase("char")) {
                 typeCls = char.class;
-            }
-            else {
+            } else {
                 typeCls = Class.forName(typeStr);
             }
         } catch (ClassNotFoundException e) {
@@ -3122,8 +3038,7 @@ public class XMLPersistenceMetaDataParser
         return typeCls;
     }
 
-    private void parseInverseLogicalAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
+    private void parseInverseLogicalAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {
 
         String inverseLogical = attrs.getValue("inverse-logical");
         if (!StringUtil.isEmpty(inverseLogical)) {
@@ -3131,27 +3046,22 @@ public class XMLPersistenceMetaDataParser
         }
     }
 
-    protected void parseEagerFetchModeAttr(FieldMetaData fmd, Attributes attrs)
-        throws SAXException {
-    }
+    protected void parseEagerFetchModeAttr(FieldMetaData fmd, Attributes attrs) throws SAXException {}
 
-    private boolean startExternalValues(Attributes attrs)
-        throws SAXException {
+    private boolean startExternalValues(Attributes attrs) throws SAXException {
 
         _externalValues = new StringBuffer(10);
 
         return true;
     }
 
-    private void endExternalValues()
-        throws SAXException {
+    private void endExternalValues() throws SAXException {
         FieldMetaData fmd = (FieldMetaData) currentElement();
         fmd.setExternalValues(_externalValues.toString());
         _externalValues = null;
     }
 
-    private boolean startExternalValue(Attributes attrs)
-        throws SAXException {
+    private boolean startExternalValue(Attributes attrs) throws SAXException {
 
         if (_externalValues.length() > 0) {
             _externalValues.append(',');
@@ -3163,59 +3073,52 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    private boolean startExternalizer(Attributes attrs)
-        throws SAXException {
+    private boolean startExternalizer(Attributes attrs) throws SAXException {
 
         return true;
     }
 
-    private void endExternalizer()
-        throws SAXException {
+    private void endExternalizer() throws SAXException {
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String externalizer = currentText();
         fmd.setExternalizer(externalizer);
     }
 
-    private boolean startFactory(Attributes attrs)
-        throws SAXException {
+    private boolean startFactory(Attributes attrs) throws SAXException {
 
         return true;
     }
 
-    private void endFactory()
-        throws SAXException {
+    private void endFactory() throws SAXException {
 
         FieldMetaData fmd = (FieldMetaData) currentElement();
         String factory = currentText();
         fmd.setFactory(factory);
     }
 
-    private boolean startFetchGroups(Attributes attrs)
-        throws SAXException {
+    private boolean startFetchGroups(Attributes attrs) throws SAXException {
         if (_fgList == null) {
             _fgList = new ArrayList<>();
         }
         return true;
     }
 
-    private boolean startFetchGroup(Attributes attrs)
-        throws SAXException {
+    private boolean startFetchGroup(Attributes attrs) throws SAXException {
 
         if (_fgList == null) {
             _fgList = new ArrayList<>();
         }
-        _currentFg = new AnnotationPersistenceMetaDataParser.FetchGroupImpl(attrs.getValue("name"),
-            Boolean.parseBoolean(attrs.getValue("post-load")));
+        _currentFg = new AnnotationPersistenceMetaDataParser.FetchGroupImpl(
+                attrs.getValue("name"), Boolean.parseBoolean(attrs.getValue("post-load")));
 
         return true;
     }
 
-    private void endFetchGroup()
-        throws SAXException {
+    private void endFetchGroup() throws SAXException {
 
         String[] referencedFetchGroups = {};
-        if (_referencedFgList != null &&_referencedFgList.size() > 0) {
+        if (_referencedFgList != null && _referencedFgList.size() > 0) {
             referencedFetchGroups = _referencedFgList.toArray(referencedFetchGroups);
         }
         _currentFg.setFetchGroups(referencedFetchGroups);
@@ -3232,22 +3135,20 @@ public class XMLPersistenceMetaDataParser
         _fetchAttrList = null;
     }
 
-    private boolean startFetchAttribute(Attributes attrs)
-        throws SAXException {
+    private boolean startFetchAttribute(Attributes attrs) throws SAXException {
         if (_fetchAttrList == null) {
             _fetchAttrList = new ArrayList<>();
         }
 
-        FetchAttributeImpl fetchAttribute = new FetchAttributeImpl(attrs.getValue("name"),
-            Integer.parseInt(attrs.getValue("recursion-depth")));
+        FetchAttributeImpl fetchAttribute =
+                new FetchAttributeImpl(attrs.getValue("name"), Integer.parseInt(attrs.getValue("recursion-depth")));
 
         _fetchAttrList.add(fetchAttribute);
 
         return true;
     }
 
-    private boolean startReferencedFetchGroup(Attributes attrs)
-        throws SAXException {
+    private boolean startReferencedFetchGroup(Attributes attrs) throws SAXException {
 
         if (_referencedFgList == null) {
             _referencedFgList = new ArrayList<>();
@@ -3256,8 +3157,7 @@ public class XMLPersistenceMetaDataParser
         return true;
     }
 
-    private void endReferencedFetchGroup()
-        throws SAXException {
+    private void endReferencedFetchGroup() throws SAXException {
 
         _referencedFgList.add(currentText());
     }
@@ -3268,7 +3168,7 @@ public class XMLPersistenceMetaDataParser
 
         if (_fgList != null) {
             // Handle fetch groups
-            _fgs = new FetchGroupImpl[]{};
+            _fgs = new FetchGroupImpl[] {};
             _fgs = _fgList.toArray(_fgs);
             AnnotationPersistenceMetaDataParser.parseFetchGroups(meta, _fgs);
             _fgList = null;

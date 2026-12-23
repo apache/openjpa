@@ -31,8 +31,19 @@ public class Document {
     @ManyToOne
     private Author author;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public Author getAuthor() { return author; }
-    public void setAuthor(Author author) { this.author = author; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Author getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(Author author) {
+        this.author = author;
+    }
 }

@@ -26,16 +26,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-import org.apache.openjpa.lib.util.Localizer;
-import org.apache.openjpa.persistence.meta.MetamodelImpl;
-
+import jakarta.persistence.AttributeNode;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.Subgraph;
-import jakarta.persistence.AttributeNode;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.MapAttribute;
 import jakarta.persistence.metamodel.PluralAttribute;
+
+import org.apache.openjpa.lib.util.Localizer;
+import org.apache.openjpa.persistence.meta.MetamodelImpl;
 
 /**
  * Implementation of {@link EntityGraph}.
@@ -107,8 +107,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
         validateAttribute(attributeName);
         AttributeNodeImpl<?> node = nodes.get(attributeName);
         if (node == null) {
-            throw new NoSuchElementException(
-                "No attribute node for: " + attributeName);
+            throw new NoSuchElementException("No attribute node for: " + attributeName);
         }
         return (AttributeNode<Y>) node;
     }
@@ -118,8 +117,7 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     public <Y> AttributeNode<Y> getAttributeNode(Attribute<? super T, Y> attribute) {
         AttributeNodeImpl<?> node = nodes.get(attribute.getName());
         if (node == null) {
-            throw new NoSuchElementException(
-                "No attribute node for: " + attribute.getName());
+            throw new NoSuchElementException("No attribute node for: " + attribute.getName());
         }
         return (AttributeNode<Y>) node;
     }
@@ -139,7 +137,9 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     @Override
     public void removeAttributeNodes(Attribute.PersistentAttributeType nodeTypes) {
         assertMutable();
-        if (metamodel == null) return;
+        if (metamodel == null) {
+            return;
+        }
         try {
             ManagedType<T> managedType = metamodel.managedType(entityType);
             nodes.entrySet().removeIf(entry -> {
@@ -246,7 +246,8 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <E> Subgraph<E> addTreatedElementSubgraph(PluralAttribute<? super T, ?, ? super E> attribute, Class<E> type) {
+    public <E> Subgraph<E> addTreatedElementSubgraph(
+            PluralAttribute<? super T, ?, ? super E> attribute, Class<E> type) {
         assertMutable();
         String attrName = attribute.getName();
         AttributeNodeImpl<?> node = nodes.computeIfAbsent(attrName, AttributeNodeImpl::new);
@@ -385,8 +386,9 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
      */
     private <S> SubgraphImpl<S> validatedTreatedSubgraph(Class<S> type) {
         if (type == null || !entityType.isAssignableFrom(type)) {
-            throw new IllegalArgumentException(_loc.get("graph-treated-not-subtype",
-                type == null ? null : type.getName(), entityType.getName()).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("graph-treated-not-subtype", type == null ? null : type.getName(), entityType.getName())
+                            .getMessage());
         }
         if (metamodel != null) {
             // throws IllegalArgumentException if the type is not an entity type
@@ -401,15 +403,18 @@ public class EntityGraphImpl<T> implements EntityGraph<T> {
     }
 
     private void validateAttribute(String attributeName) {
-        if (metamodel == null) return;
+        if (metamodel == null) {
+            return;
+        }
         try {
             ManagedType<T> managedType = metamodel.managedType(entityType);
             managedType.getAttribute(attributeName);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                "The attribute [" + attributeName
-                + "] is not present in the managed type ["
-                + entityType.getName() + "]", e);
+                    "The attribute [" + attributeName
+                            + "] is not present in the managed type ["
+                            + entityType.getName() + "]",
+                    e);
         }
     }
 

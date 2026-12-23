@@ -40,8 +40,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @author Abe White
  */
-public abstract class AbstractJDBCSeq
-    implements JDBCSeq {
+public abstract class AbstractJDBCSeq implements JDBCSeq {
 
     protected int type = TYPE_DEFAULT;
     protected Object current = null;
@@ -102,22 +101,18 @@ public abstract class AbstractJDBCSeq
      * No-op.
      */
     @Override
-    public void addSchema(ClassMapping mapping, SchemaGroup group) {
-    }
+    public void addSchema(ClassMapping mapping, SchemaGroup group) {}
 
     /**
      * No-op.
      */
     @Override
-    public void close() {
-    }
+    public void close() {}
 
     /**
      * Return the next sequence object.
      */
-    protected abstract Object nextInternal(JDBCStore store,
-        ClassMapping mapping)
-        throws Exception;
+    protected abstract Object nextInternal(JDBCStore store, ClassMapping mapping) throws Exception;
 
     /**
      * Return the {@link JDBCConfiguration} for this sequence.
@@ -129,18 +124,14 @@ public abstract class AbstractJDBCSeq
      * sequence value used, or null if no sequence values have been requested
      * yet. Default implementation is not threadsafe.
      */
-    protected Object currentInternal(JDBCStore store, ClassMapping mapping)
-        throws Exception {
+    protected Object currentInternal(JDBCStore store, ClassMapping mapping) throws Exception {
         return current;
     }
 
     /**
      * Allocate additional sequence values. Does nothing by default.
      */
-    protected void allocateInternal(int additional, JDBCStore store,
-        ClassMapping mapping)
-        throws Exception {
-    }
+    protected void allocateInternal(int additional, JDBCStore store, ClassMapping mapping) throws Exception {}
 
     /**
      * Extract the store from the given context.
@@ -148,7 +139,6 @@ public abstract class AbstractJDBCSeq
     private JDBCStore getStore(StoreContext ctx) {
         return (JDBCStore) ctx.getStoreManager().getInnermostDelegate();
     }
-
 
     /**
      * @see #getConnection(JDBCStore, boolean) but without forcing a connection.
@@ -170,8 +160,7 @@ public abstract class AbstractJDBCSeq
      * returning the connection.</P>
      * @param forceNewConnection if {@code true} a new connection will be forced
      */
-    protected Connection getConnection(JDBCStore store, boolean forceNewConnection)
-        throws SQLException {
+    protected Connection getConnection(JDBCStore store, boolean forceNewConnection) throws SQLException {
         if (!forceNewConnection && (type == TYPE_TRANSACTIONAL || type == TYPE_CONTIGUOUS)) {
             // Also increments ref count.
             Connection conn = store.getConnection();
@@ -186,13 +175,13 @@ public abstract class AbstractJDBCSeq
                 throw se;
             }
             return conn;
-        }
-        else {
+        } else {
             JDBCConfiguration conf = store.getConfiguration();
             DataSource ds = conf.getDataSource2(store.getContext());
             Connection conn = ds.getConnection();
-            if (conn.getAutoCommit())
+            if (conn.getAutoCommit()) {
                 conn.setAutoCommit(false);
+            }
             return conn;
         }
     }
@@ -204,27 +193,29 @@ public abstract class AbstractJDBCSeq
      * committed and then closed.
      */
     protected void closeConnection(Connection conn) {
-        if (conn == null)
+        if (conn == null) {
             return;
+        }
         if (type == TYPE_TRANSACTIONAL || type == TYPE_CONTIGUOUS) {
             // The seq is part of the business transaction however we need
             // to decrement the ref count so that the connection may be
             // closed appropriately.
-          	try {
-           		conn.close();
-           	}
-           	catch(SQLException se) {
-           		throw SQLExceptions.getStore(se);
-           	}
+            try {
+                conn.close();
+            } catch (SQLException se) {
+                throw SQLExceptions.getStore(se);
+            }
             return;
-        }
-        else {
+        } else {
             try {
                 conn.commit();
             } catch (SQLException se) {
                 throw SQLExceptions.getStore(se);
             } finally {
-                try { conn.close(); } catch (SQLException se) {}
+                try {
+                    conn.close();
+                } catch (SQLException se) {
+                }
             }
         }
     }
@@ -234,7 +225,7 @@ public abstract class AbstractJDBCSeq
      * a managed environment.
      */
     protected boolean suspendInJTA() {
-        return getConfiguration().isConnectionFactoryModeManaged() &&
-            getConfiguration().getConnectionFactory2() == null;
+        return getConfiguration().isConnectionFactoryModeManaged()
+                && getConfiguration().getConnectionFactory2() == null;
     }
 }

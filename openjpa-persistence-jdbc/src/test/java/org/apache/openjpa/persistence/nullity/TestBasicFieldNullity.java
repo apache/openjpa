@@ -52,99 +52,98 @@ class TestBasicFieldNullity extends AbstractNullityTestCase {
     @BeforeEach
     public void setUp() {
         setUp(CLEAR_TABLES, RETAIN_DATA, NullValues.class);
-        dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
     }
 
     @Test
     void nullOnOptionalFieldIsAllowed() {
-    	NullValues pc = new NullValues();
-    	pc.setOptional(null);
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        pc.setOptional(null);
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnNonOptionalFieldIsDisallowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNotOptional(null);
-    	assertCommitFails(pc, NEW, InvalidStateException.class);
+        NullValues pc = new NullValues();
+        pc.setNotOptional(null);
+        assertCommitFails(pc, NEW, InvalidStateException.class);
     }
 
     @Test
     void notNullOnOptionalFieldIsAllowed() {
-    	NullValues pc = new NullValues();
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void notNullOnNonOptionalFieldIsAllowed() {
-    	NullValues pc = new NullValues();
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnNullableColumnAllowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNullable(null);
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        pc.setNullable(null);
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnNonNullableColumnIsDisallowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNotNullable(null);
-    	assertCommitFails(pc, NEW, RollbackException.class);
+        NullValues pc = new NullValues();
+        pc.setNotNullable(null);
+        assertCommitFails(pc, NEW, RollbackException.class);
     }
 
     @Test
     void notNullOnNullableColumnIsAllowed() {
-    	NullValues pc = new NullValues();
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void notNullOnNonNullableColumnIsAllowed() {
-    	NullValues pc = new NullValues();
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnOptionalBlobFieldIsAllowed() {
-    	NullValues pc = new NullValues();
-    	pc.setOptionalBlob(null);
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        pc.setOptionalBlob(null);
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnNonOptionalBlobFieldIsDisallowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNotOptionalBlob(null);
-    	assertCommitFails(pc, NEW, InvalidStateException.class);
+        NullValues pc = new NullValues();
+        pc.setNotOptionalBlob(null);
+        assertCommitFails(pc, NEW, InvalidStateException.class);
     }
 
     @Test
     void nullOnNullableBlobColumnAllowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNullableBlob(null);
-    	assertCommitSucceeds(pc, NEW);
+        NullValues pc = new NullValues();
+        pc.setNullableBlob(null);
+        assertCommitSucceeds(pc, NEW);
     }
 
     @Test
     void nullOnNonNullableBlobColumnIsDisallowed() {
-    	NullValues pc = new NullValues();
-    	pc.setNotNullableBlob(null);
-    	assertCommitFails(pc, NEW, RollbackException.class);
+        NullValues pc = new NullValues();
+        pc.setNotNullableBlob(null);
+        assertCommitFails(pc, NEW, RollbackException.class);
     }
 
     @Test
     void x() {
-    	NullValues pc = new NullValues();
-    	assertCommitSucceeds(pc, NEW);
-    	OpenJPAPersistence.getEntityManager(pc).close();
+        NullValues pc = new NullValues();
+        assertCommitSucceeds(pc, NEW);
+        OpenJPAPersistence.getEntityManager(pc).close();
 
-    	pc.setNotNullableBlob(null);
-    	assertCommitFails(pc, !NEW, RollbackException.class);
+        pc.setNotNullableBlob(null);
+        assertCommitFails(pc, !NEW, RollbackException.class);
     }
-
 
     @Test
     void uniqueStringColumnCanBeNull() {
@@ -167,12 +166,12 @@ class TestBasicFieldNullity extends AbstractNullityTestCase {
 
         String jpql = "select n from NullValues n where n.uniqueNullable = :p";
         EntityManager em = emf.createEntityManager();
-        List<NullValues> result = em.createQuery(jpql, NullValues.class)
-                                    .setParameter("p", null)
-                                    .getResultList();
+        List<NullValues> result =
+                em.createQuery(jpql, NullValues.class).setParameter("p", null).getResultList();
         assertFalse(result.isEmpty());
-        for (NullValues n : result)
+        for (NullValues n : result) {
             assertNull(n.getUniqueNullable());
+        }
     }
 
     @Test
@@ -183,30 +182,29 @@ class TestBasicFieldNullity extends AbstractNullityTestCase {
         assertCommitSucceeds(pc, NEW);
 
         String jpql = "select n from NullValues n where n.uniqueNullable = :p";
-        if (dict instanceof OracleDictionary)
+        if (dict instanceof OracleDictionary) {
             jpql = "select n from NullValues n where n.uniqueNullable IS NULL";
+        }
         EntityManager em = emf.createEntityManager();
-        Query  query = em.createQuery(jpql, NullValues.class);
-        if (!(dict instanceof OracleDictionary))
+        Query query = em.createQuery(jpql, NullValues.class);
+        if (!(dict instanceof OracleDictionary)) {
             query.setParameter("p", EMPTY_STRING);
+        }
         List<NullValues> result = query.getResultList();
         assertFalse(result.isEmpty());
         for (NullValues n : result) {
             if (dict instanceof OracleDictionary) {
                 assertNull(n.getUniqueNullable());
-            }
-            else if (dict instanceof SybaseDictionary) {
+            } else if (dict instanceof SybaseDictionary) {
                 // Sybase converts empty strings to ""
                 assertEquals(" ", n.getUniqueNullable());
-            }
-            else {
+            } else {
                 assertEquals(EMPTY_STRING, n.getUniqueNullable());
             }
         }
     }
 
     boolean isUniqueColumnNullable() {
-        return ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance().supportsNullUniqueColumn;
+        return ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsNullUniqueColumn;
     }
 }
-

@@ -26,8 +26,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Marc Prud'hommeaux
  */
-public interface ProxyCalendar
-    extends Proxy {
+public interface ProxyCalendar extends Proxy {
 
     /**
      * Return a new instance of this calendar type.

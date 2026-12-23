@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestAbstractSchemaName
-    extends SingleEMFTestCase {
+class TestAbstractSchemaName extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {

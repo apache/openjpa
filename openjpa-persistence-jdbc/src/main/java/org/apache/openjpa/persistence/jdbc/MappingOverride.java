@@ -33,7 +33,7 @@ import jakarta.persistence.Column;
  * @since 0.4.0
  * @published
  */
-@Target({ TYPE })
+@Target({TYPE})
 @Retention(RUNTIME)
 public @interface MappingOverride {
 

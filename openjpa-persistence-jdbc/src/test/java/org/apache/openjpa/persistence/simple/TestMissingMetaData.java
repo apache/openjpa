@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.openjpa.persistence.ArgumentException;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactory;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.junit.jupiter.api.AfterEach;
@@ -43,8 +42,7 @@ class TestMissingMetaData {
         // This test case uses a different persistence xml file because
         // modifying the current persistence.xml file with a bad class would
         // cause the TestEnhancementWithMultiplePUs test case to fail.
-        emf = OpenJPAPersistence.createEntityManagerFactory(
-            "test-missing-metadata", "persistence2.xml", props);
+        emf = OpenJPAPersistence.createEntityManagerFactory("test-missing-metadata", "persistence2.xml", props);
     }
 
     /**

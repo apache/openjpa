@@ -32,9 +32,7 @@ public class WASRegistryManagedRuntime extends RegistryManagedRuntime {
     // value taken from com.ibm.websphere.uow.UOWSynchronizationRegistry
     private static final int WEBSPHERE_UOW_TYPE_LOCAL_TRANSACTION = 0;
 
-
-    public WASRegistryManagedRuntime() {
-    }
+    public WASRegistryManagedRuntime() {}
 
     /**
      * <P>
@@ -47,13 +45,11 @@ public class WASRegistryManagedRuntime extends RegistryManagedRuntime {
         try {
             UOWManager uowManager = UOWManagerFactory.getUOWManager();
             uowManager.runUnderUOW(WEBSPHERE_UOW_TYPE_LOCAL_TRANSACTION, false, new DelegatingUOWAction(runnable));
-        }
-        catch(Exception e ) {
+        } catch (Exception e) {
             RuntimeException re = new RuntimeException(e.getMessage(), e);
             throw re;
         }
     }
-
 
     /**
      * Delegate for the WebSphere proprietary UOWAction interface. Enables a

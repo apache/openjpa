@@ -21,25 +21,25 @@ package org.apache.openjpa.persistence.inheritance.mappedsuperclass.idclass;
 import java.io.Serializable;
 
 public class TIdClass implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
     private int id;
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		return super.equals(obj);
-	}
+        return super.equals(obj);
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		return super.hashCode();
-	}
+        return super.hashCode();
+    }
 }

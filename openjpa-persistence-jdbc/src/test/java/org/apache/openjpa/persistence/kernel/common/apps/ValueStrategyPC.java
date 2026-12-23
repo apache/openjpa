@@ -32,19 +32,23 @@ public class ValueStrategyPC {
 
     @Column(length = 35)
     private String uuid;
+
     @Column(length = 35)
     private String uuidHex;
+
     @Column(length = 35)
     private String name;
+
     @Column(name = "ignupdate")
     private int ignoreUpdate;
+
     @Column(name = "resupdate")
     private int restrictUpdate;
+
     private int version;
     private int sequence;
 
-    public ValueStrategyPC() {
-    }
+    public ValueStrategyPC() {}
 
     public ValueStrategyPC(int id) {
         this.id = id;

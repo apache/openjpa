@@ -35,8 +35,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Test that query pagination works properly.
  */
-class TestQueryPagination
-    extends SQLListenerTestCase {
+class TestQueryPagination extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -89,10 +88,11 @@ class TestQueryPagination
         Query q = em.createQuery("select e from simple e order by e.value");
         sql.clear();
         List<SimpleEntity> fullList = q.getResultList();
-        if (firstFirst)
+        if (firstFirst) {
             q.setFirstResult(first).setMaxResults(max);
-        else
+        } else {
             q.setMaxResults(max).setFirstResult(first);
+        }
         List<SimpleEntity> list = q.getResultList();
         checkSQL();
         assertEquals(expected, list.size());
@@ -106,11 +106,11 @@ class TestQueryPagination
         assertEquals(2, sql.size());
         String noRange = this.sql.get(0);
         String withRange = this.sql.get(1);
-        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance();
-        if (dict.supportsSelectStartIndex || dict.supportsSelectEndIndex)
+        DBDictionary dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
+        if (dict.supportsSelectStartIndex || dict.supportsSelectEndIndex) {
             assertNotEquals(noRange, withRange);
-        else
+        } else {
             assertEquals(noRange, withRange);
+        }
     }
 }

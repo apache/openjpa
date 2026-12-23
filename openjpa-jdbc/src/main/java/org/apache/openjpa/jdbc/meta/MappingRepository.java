@@ -46,15 +46,14 @@ import org.apache.openjpa.jdbc.meta.strats.HandlerHandlerMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.HandlerRelationMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.ImmutableValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.InstantVersionStrategy;
-import org.apache.openjpa.jdbc.meta.strats.LocalDateTimeVersionStrategy;
 import org.apache.openjpa.jdbc.meta.strats.LobFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.LocalDateTimeVersionStrategy;
 import org.apache.openjpa.jdbc.meta.strats.MaxEmbeddedBlobFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.MaxEmbeddedByteArrayFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.MaxEmbeddedCharArrayFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.MaxEmbeddedClobFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.MultiColumnVersionStrategy;
-import org.apache.openjpa.jdbc.meta.strats.
-        NanoPrecisionTimestampVersionStrategy;
+import org.apache.openjpa.jdbc.meta.strats.NanoPrecisionTimestampVersionStrategy;
 import org.apache.openjpa.jdbc.meta.strats.NoneClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.NoneDiscriminatorStrategy;
 import org.apache.openjpa.jdbc.meta.strats.NoneFieldStrategy;
@@ -63,15 +62,13 @@ import org.apache.openjpa.jdbc.meta.strats.NumberVersionStrategy;
 import org.apache.openjpa.jdbc.meta.strats.ObjectIdClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.ObjectIdValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.PrimitiveFieldStrategy;
-import org.apache.openjpa.jdbc.meta.strats.
-        RelationCollectionInverseKeyFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationCollectionInverseKeyFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.RelationCollectionTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.RelationFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.RelationHandlerMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.RelationMapInverseKeyFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.RelationMapTableFieldStrategy;
-import org.apache.openjpa.jdbc.meta.strats.
-        RelationRelationMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationRelationMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.StateComparisonVersionStrategy;
 import org.apache.openjpa.jdbc.meta.strats.StringFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.SubclassJoinDiscriminatorStrategy;
@@ -106,11 +103,9 @@ import org.apache.openjpa.util.UserException;
  */
 public class MappingRepository extends MetaDataRepository {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MappingRepository.class);
+    private static final Localizer _loc = Localizer.forPackage(MappingRepository.class);
 
     private transient DBDictionary _dict = null;
     private transient MappingDefaults _defaults = null;
@@ -155,13 +150,19 @@ public class MappingRepository extends MetaDataRepository {
     public SchemaGroup getSchemaGroup() {
         if (_locking) {
             synchronized (this) {
-                if (_schema == null)
-                    _schema = ((JDBCConfiguration) getConfiguration()).getSchemaFactoryInstance().readSchema();
+                if (_schema == null) {
+                    _schema = ((JDBCConfiguration) getConfiguration())
+                            .getSchemaFactoryInstance()
+                            .readSchema();
+                }
                 return _schema;
             }
         } else {
-            if (_schema == null)
-                _schema = ((JDBCConfiguration) getConfiguration()).getSchemaFactoryInstance().readSchema();
+            if (_schema == null) {
+                _schema = ((JDBCConfiguration) getConfiguration())
+                        .getSchemaFactoryInstance()
+                        .readSchema();
+            }
             return _schema;
         }
     }
@@ -185,13 +186,15 @@ public class MappingRepository extends MetaDataRepository {
     public StrategyInstaller getStrategyInstaller() {
         if (_locking) {
             synchronized (this) {
-                if (_installer == null)
+                if (_installer == null) {
                     _installer = new RuntimeStrategyInstaller(this);
+                }
                 return _installer;
             }
         } else {
-            if (_installer == null)
+            if (_installer == null) {
                 _installer = new RuntimeStrategyInstaller(this);
+            }
             return _installer;
         }
     }
@@ -221,8 +224,9 @@ public class MappingRepository extends MetaDataRepository {
         } else {
             res = getQueryResultMappingInternal(cls, name, loader);
         }
-        if (res == null && mustExist)
+        if (res == null && mustExist) {
             throw new MetaDataException(_loc.get("no-query-res", cls, name));
+        }
         return res;
     }
 
@@ -230,27 +234,31 @@ public class MappingRepository extends MetaDataRepository {
      * Returned the query result mapping with the given name.
      */
     private QueryResultMapping getQueryResultMappingInternal(Class<?> cls, String name, ClassLoader envLoader) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         // check cache
         Object key = getQueryResultKey(cls, name);
         QueryResultMapping res = _results.get(key);
-        if (res != null)
+        if (res != null) {
             return res;
+        }
 
         // get metadata for class, which will find results in metadata file
         if (cls != null && getMetaData(cls, envLoader, false) != null) {
             res = _results.get(key);
-            if (res != null)
+            if (res != null) {
                 return res;
+            }
         }
-        if ((getSourceMode() & MODE_QUERY) == 0)
+        if ((getSourceMode() & MODE_QUERY) == 0) {
             return null;
+        }
 
-        if (cls == null)
-            cls = getMetaDataFactory()
-                    .getResultSetMappingScope(name, envLoader);
+        if (cls == null) {
+            cls = getMetaDataFactory().getResultSetMappingScope(name, envLoader);
+        }
         // not in cache; load
         getMetaDataFactory().load(cls, MODE_META | MODE_MAPPING, envLoader);
         return _results.get(key);
@@ -324,13 +332,15 @@ public class MappingRepository extends MetaDataRepository {
     public boolean removeQueryResultMapping(Class cls, String name) {
         if (_locking) {
             synchronized (this) {
-                if (name == null)
+                if (name == null) {
                     return false;
+                }
                 return _results.remove(getQueryResultKey(cls, name)) != null;
             }
         } else {
-            if (name == null)
+            if (name == null) {
                 return false;
+            }
             return _results.remove(getQueryResultKey(cls, name)) != null;
         }
     }
@@ -339,8 +349,9 @@ public class MappingRepository extends MetaDataRepository {
      * Return a unique key for the given mapping.
      */
     private static Object getQueryResultKey(QueryResultMapping res) {
-        if (res == null)
+        if (res == null) {
             return null;
+        }
         return getQueryResultKey(res.getDefiningType(), res.getName());
     }
 
@@ -352,8 +363,7 @@ public class MappingRepository extends MetaDataRepository {
         return getQueryKey(cls, name);
     }
 
-    public ClassMapping getMapping(Class<?> cls, ClassLoader envLoader,
-        boolean mustExist) {
+    public ClassMapping getMapping(Class<?> cls, ClassLoader envLoader, boolean mustExist) {
         return (ClassMapping) super.getMetaData(cls, envLoader, mustExist);
     }
 
@@ -361,15 +371,12 @@ public class MappingRepository extends MetaDataRepository {
         return (ClassMapping[]) super.getMetaDatas();
     }
 
-    public ClassMapping getMapping(Object oid, ClassLoader envLoader,
-        boolean mustExist) {
+    public ClassMapping getMapping(Object oid, ClassLoader envLoader, boolean mustExist) {
         return (ClassMapping) super.getMetaData(oid, envLoader, mustExist);
     }
 
-    public ClassMapping[] getImplementorMappings(Class<?> cls,
-        ClassLoader envLoader, boolean mustExist) {
-        return (ClassMapping[]) super.getImplementorMetaDatas(cls, envLoader,
-            mustExist);
+    public ClassMapping[] getImplementorMappings(Class<?> cls, ClassLoader envLoader, boolean mustExist) {
+        return (ClassMapping[]) super.getImplementorMetaDatas(cls, envLoader, mustExist);
     }
 
     @Override
@@ -393,28 +400,28 @@ public class MappingRepository extends MetaDataRepository {
         // resolved this mapping
         ClassMapping mapping = (ClassMapping) meta;
         ClassMapping sup = mapping.getPCSuperclassMapping();
-        if (sup != null && (mapping.getResolve() & MODE_MAPPING) != 0)
+        if (sup != null && (mapping.getResolve() & MODE_MAPPING) != 0) {
             return;
+        }
 
         // if this mapping is not for a managed interface, ensure that if
         // we have an inheritance hierarchy there is a default strategy
         // applied to the root class
-        if (!mapping.getDescribedType().isInterface() &&
-            !mapping.isEmbeddedOnly()) {
+        if (!mapping.getDescribedType().isInterface() && !mapping.isEmbeddedOnly()) {
             // if an inheritance strategy has not been set on this mapping
             // determine if needs one and if so, set it
             if (!hasInheritanceStrategy(mapping)) {
                 ClassMapping baseMapping = findBaseClassMapping(mapping);
-                if (baseMapping != null)
+                if (baseMapping != null) {
                     setDefaultInheritanceStrategy(baseMapping);
+                }
             }
         }
 
         // define superclass fields after mapping class, so we can tell whether
         // the class is mapped and needs to redefine abstract superclass fields
         getStrategyInstaller().installStrategy(mapping);
-        mapping.defineSuperclassFields(mapping.getJoinablePCSuperclassMapping()
-            == null);
+        mapping.defineSuperclassFields(mapping.getJoinablePCSuperclassMapping() == null);
 
         // resolve everything that doesn't involve relations to allow relation
         // mappings to use the others as joinables
@@ -432,8 +439,7 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     @Override
-    protected FieldMetaData newFieldMetaData(String name, Class<?> type,
-        ClassMetaData owner) {
+    protected FieldMetaData newFieldMetaData(String name, Class<?> type, ClassMetaData owner) {
         return new FieldMapping(name, type, (ClassMapping) owner);
     }
 
@@ -463,10 +469,8 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     @Override
-    protected Order newRelatedFieldOrder(FieldMetaData owner,
-        FieldMetaData rel, boolean asc) {
-        return new JDBCRelatedFieldOrder((FieldMapping) owner,
-            (FieldMapping) rel, asc);
+    protected Order newRelatedFieldOrder(FieldMetaData owner, FieldMetaData rel, boolean asc) {
+        return new JDBCRelatedFieldOrder((FieldMapping) owner, (FieldMapping) rel, asc);
     }
 
     @Override
@@ -537,34 +541,35 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Return the strategy for the given name.
      */
-    protected ClassStrategy instantiateClassStrategy(String name,
-        ClassMapping cls) {
-        if (name == null)
+    protected ClassStrategy instantiateClassStrategy(String name, ClassMapping cls) {
+        if (name == null) {
             return null;
-        if (NoneClassStrategy.ALIAS.equals(name))
+        }
+        if (NoneClassStrategy.ALIAS.equals(name)) {
             return NoneClassStrategy.getInstance();
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
         Class<?> strat = null;
 
         // base and vertical strategies use same alias; differentiate on join
-        if (FullClassStrategy.ALIAS.equals(name))
+        if (FullClassStrategy.ALIAS.equals(name)) {
             strat = FullClassStrategy.class;
-        else if (FlatClassStrategy.ALIAS.equals(name))
+        } else if (FlatClassStrategy.ALIAS.equals(name)) {
             strat = FlatClassStrategy.class;
-        else if (VerticalClassStrategy.ALIAS.equals(name))
+        } else if (VerticalClassStrategy.ALIAS.equals(name)) {
             strat = VerticalClassStrategy.class;
+        }
         try {
-            if (strat == null)
+            if (strat == null) {
                 strat = JavaTypes.classForName(name, cls, ClassStrategy.class.getClassLoader(), false);
+            }
             ClassStrategy strategy = (ClassStrategy) J2DoPrivHelper.newInstance(strat);
-            Configurations.configureInstance(strategy, getConfiguration(),
-                props);
+            Configurations.configureInstance(strategy, getConfiguration(), props);
             return strategy;
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-cls-strategy",
-                cls, name), e);
+            throw new MetaDataException(_loc.get("bad-cls-strategy", cls, name), e);
         }
     }
 
@@ -572,14 +577,15 @@ public class MappingRepository extends MetaDataRepository {
      * Instantiate the given field's named strategy, or return null if no
      * named strategy.
      */
-    protected FieldStrategy namedStrategy(FieldMapping field,
-        boolean installHandlers) {
+    protected FieldStrategy namedStrategy(FieldMapping field, boolean installHandlers) {
         String name = field.getMappingInfo().getStrategy();
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
-        if (NoneFieldStrategy.ALIAS.equals(name))
+        if (NoneFieldStrategy.ALIAS.equals(name)) {
             return NoneFieldStrategy.getInstance();
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
@@ -587,22 +593,19 @@ public class MappingRepository extends MetaDataRepository {
             Class<?> c = JavaTypes.classForName(name, field, FieldStrategy.class.getClassLoader(), false);
             if (FieldStrategy.class.isAssignableFrom(c)) {
                 FieldStrategy strat = (FieldStrategy) J2DoPrivHelper.newInstance(c);
-                Configurations.configureInstance(strat, getConfiguration(),
-                    props);
+                Configurations.configureInstance(strat, getConfiguration(), props);
                 return strat;
             }
 
             // must be named handler
             if (installHandlers) {
                 ValueHandler vh = (ValueHandler) J2DoPrivHelper.newInstance(c);
-                Configurations.configureInstance(vh, getConfiguration(),
-                    props);
+                Configurations.configureInstance(vh, getConfiguration(), props);
                 field.setHandler(vh);
             }
             return new HandlerFieldStrategy();
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-field-strategy",
-                field, name), e);
+            throw new MetaDataException(_loc.get("bad-field-strategy", field, name), e);
         }
     }
 
@@ -612,18 +615,22 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected DiscriminatorStrategy namedStrategy(Discriminator discrim) {
         String name = discrim.getMappingInfo().getStrategy();
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         // if there is a named strategy present, discard it if it matches
         // the base strategy, so that we won't create an independent instance
         ClassMapping cls = discrim.getClassMapping();
-        while (cls.getJoinablePCSuperclassMapping() != null)
+        while (cls.getJoinablePCSuperclassMapping() != null) {
             cls = cls.getJoinablePCSuperclassMapping();
+        }
         Discriminator base = cls.getDiscriminator();
-        if (base != discrim && base.getStrategy() != null
-            && name.equals(base.getStrategy().getAlias()))
+        if (base != discrim
+                && base.getStrategy() != null
+                && name.equals(base.getStrategy().getAlias())) {
             return null;
+        }
 
         return instantiateDiscriminatorStrategy(name, discrim);
     }
@@ -631,33 +638,33 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Instantiate the given discriminator strategy.
      */
-    protected DiscriminatorStrategy instantiateDiscriminatorStrategy
-        (String name, Discriminator discrim) {
-        if (NoneDiscriminatorStrategy.ALIAS.equals(name))
+    protected DiscriminatorStrategy instantiateDiscriminatorStrategy(String name, Discriminator discrim) {
+        if (NoneDiscriminatorStrategy.ALIAS.equals(name)) {
             return NoneDiscriminatorStrategy.getInstance();
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
         Class<?> strat = null;
 
-        if (ClassNameDiscriminatorStrategy.ALIAS.equals(name))
+        if (ClassNameDiscriminatorStrategy.ALIAS.equals(name)) {
             strat = ClassNameDiscriminatorStrategy.class;
-        else if (ValueMapDiscriminatorStrategy.ALIAS.equals(name))
+        } else if (ValueMapDiscriminatorStrategy.ALIAS.equals(name)) {
             strat = ValueMapDiscriminatorStrategy.class;
-        else if (SubclassJoinDiscriminatorStrategy.ALIAS.equals(name))
+        } else if (SubclassJoinDiscriminatorStrategy.ALIAS.equals(name)) {
             strat = SubclassJoinDiscriminatorStrategy.class;
+        }
 
         try {
-            if (strat == null)
-                strat = JavaTypes.classForName(name,
-                    discrim.getClassMapping(), DiscriminatorStrategy.class.getClassLoader(), false);
+            if (strat == null) {
+                strat = JavaTypes.classForName(
+                        name, discrim.getClassMapping(), DiscriminatorStrategy.class.getClassLoader(), false);
+            }
             DiscriminatorStrategy strategy = (DiscriminatorStrategy) J2DoPrivHelper.newInstance(strat);
-            Configurations.configureInstance(strategy, getConfiguration(),
-                props);
+            Configurations.configureInstance(strategy, getConfiguration(), props);
             return strategy;
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-discrim-strategy",
-                discrim.getClassMapping(), name), e);
+            throw new MetaDataException(_loc.get("bad-discrim-strategy", discrim.getClassMapping(), name), e);
         }
     }
 
@@ -667,18 +674,22 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected VersionStrategy namedStrategy(Version version) {
         String name = version.getMappingInfo().getStrategy();
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         // if there is a named strategy present, discard it if it matches
         // the base strategy, so that we won't create an independent instance
         ClassMapping cls = version.getClassMapping();
-        while (cls.getJoinablePCSuperclassMapping() != null)
+        while (cls.getJoinablePCSuperclassMapping() != null) {
             cls = cls.getJoinablePCSuperclassMapping();
+        }
         Version base = cls.getVersion();
-        if (base != version && base.getStrategy() != null
-            && name.equals(base.getStrategy().getAlias()))
+        if (base != version
+                && base.getStrategy() != null
+                && name.equals(base.getStrategy().getAlias())) {
             return null;
+        }
 
         return instantiateVersionStrategy(name, version);
     }
@@ -686,36 +697,38 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Instantiate the given version strategy.
      */
-    protected VersionStrategy instantiateVersionStrategy(String name,
-        Version version) {
-        if (NoneVersionStrategy.ALIAS.equals(name))
+    protected VersionStrategy instantiateVersionStrategy(String name, Version version) {
+        if (NoneVersionStrategy.ALIAS.equals(name)) {
             return NoneVersionStrategy.getInstance();
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
         Class<?> strat = null;
 
-        if (NumberVersionStrategy.ALIAS.equals(name))
+        if (NumberVersionStrategy.ALIAS.equals(name)) {
             strat = NumberVersionStrategy.class;
-        else if (MultiColumnVersionStrategy.ALIAS.equals(name))
-        	strat = MultiColumnVersionStrategy.class;
-        else if (TimestampVersionStrategy.ALIAS.equals(name))
+        } else if (MultiColumnVersionStrategy.ALIAS.equals(name)) {
+            strat = MultiColumnVersionStrategy.class;
+        } else if (TimestampVersionStrategy.ALIAS.equals(name)) {
             strat = TimestampVersionStrategy.class;
-        else if (NanoPrecisionTimestampVersionStrategy.ALIAS.equals(name))
+        } else if (NanoPrecisionTimestampVersionStrategy.ALIAS.equals(name)) {
             strat = NanoPrecisionTimestampVersionStrategy.class;
-        else if (StateComparisonVersionStrategy.ALIAS.equals(name))
+        } else if (StateComparisonVersionStrategy.ALIAS.equals(name)) {
             strat = StateComparisonVersionStrategy.class;
-        else if (LocalDateTimeVersionStrategy.ALIAS.equals(name))
+        } else if (LocalDateTimeVersionStrategy.ALIAS.equals(name)) {
             strat = LocalDateTimeVersionStrategy.class;
-        else if (InstantVersionStrategy.ALIAS.equals(name))
+        } else if (InstantVersionStrategy.ALIAS.equals(name)) {
             strat = InstantVersionStrategy.class;
+        }
 
         try {
-            if (strat == null)
-                strat = JavaTypes.classForName(name, version.getClassMapping(), VersionStrategy.class.getClassLoader(), false);
+            if (strat == null) {
+                strat = JavaTypes.classForName(
+                        name, version.getClassMapping(), VersionStrategy.class.getClassLoader(), false);
+            }
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-version-strategy",
-                version.getClassMapping(), name), e);
+            throw new MetaDataException(_loc.get("bad-version-strategy", version.getClassMapping(), name), e);
         }
 
         return instantiateVersionStrategy(strat, version, props);
@@ -724,16 +737,13 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Instantiate the given version strategy.
      */
-    protected VersionStrategy instantiateVersionStrategy(Class<?> strat,
-        Version version, String props) {
+    protected VersionStrategy instantiateVersionStrategy(Class<?> strat, Version version, String props) {
         try {
             VersionStrategy strategy = (VersionStrategy) J2DoPrivHelper.newInstance(strat);
-            Configurations.configureInstance(strategy, getConfiguration(),
-                props);
+            Configurations.configureInstance(strategy, getConfiguration(), props);
             return strategy;
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-version-strategy",
-                version.getClassMapping(), strat + ""), e);
+            throw new MetaDataException(_loc.get("bad-version-strategy", version.getClassMapping(), strat + ""), e);
         }
     }
 
@@ -749,48 +759,53 @@ public class MappingRepository extends MetaDataRepository {
      * Determine the default strategy to use for the given class. Does
      * not take into account the current strategy, if any.
      */
-    protected ClassStrategy defaultStrategy(ClassMapping cls,
-        boolean adapting) {
+    protected ClassStrategy defaultStrategy(ClassMapping cls, boolean adapting) {
         ValueMapping embed = cls.getEmbeddingMapping();
         if (embed != null) {
             // superclass of embedded class isn't mapped
             if (embed.getType() != cls.getDescribedType()
-                || embed.getFieldMapping().getStrategy()
-                == NoneFieldStrategy.getInstance())
+                    || embed.getFieldMapping().getStrategy() == NoneFieldStrategy.getInstance()) {
                 return NoneClassStrategy.getInstance();
-            if (embed.getTypeCode() == JavaTypes.OID)
+            }
+            if (embed.getTypeCode() == JavaTypes.OID) {
                 return new ObjectIdClassStrategy();
+            }
             return new EmbeddedClassStrategy();
         }
-        if (cls.isEmbeddedOnly())
+        if (cls.isEmbeddedOnly()) {
             return NoneClassStrategy.getInstance();
+        }
 
         Object strat = _defaults.getStrategy(cls, adapting);
-        if (strat instanceof String)
+        if (strat instanceof String) {
             return instantiateClassStrategy((String) strat, cls);
-        if (strat != null)
+        }
+        if (strat != null) {
             return (ClassStrategy) strat;
+        }
 
         // see if there is a declared hierarchy strategy
         ClassStrategy hstrat = null;
-        for (ClassMapping base = cls; base != null && hstrat == null;) {
-            hstrat = instantiateClassStrategy(base.getMappingInfo().
-                getHierarchyStrategy(), cls);
+        for (ClassMapping base = cls; base != null && hstrat == null; ) {
+            hstrat = instantiateClassStrategy(base.getMappingInfo().getHierarchyStrategy(), cls);
             base = base.getMappedPCSuperclassMapping();
         }
 
         // the full strategy as applied to a hierarchy is a
         // table-per-concrete-class strategy, so don't map abstract types
         if (hstrat instanceof FullClassStrategy
-            && !cls.isManagedInterface()
-            && Modifier.isAbstract(cls.getDescribedType().getModifiers()))
+                && !cls.isManagedInterface()
+                && Modifier.isAbstract(cls.getDescribedType().getModifiers())) {
             return NoneClassStrategy.getInstance();
+        }
 
         ClassMapping sup = cls.getMappedPCSuperclassMapping();
-        if (sup == null)
+        if (sup == null) {
             return new FullClassStrategy();
-        if (hstrat != null)
+        }
+        if (hstrat != null) {
             return hstrat;
+        }
         return new FlatClassStrategy();
     }
 
@@ -800,10 +815,8 @@ public class MappingRepository extends MetaDataRepository {
      * non-null strategy is returned, this method may as a side effect install
      * value handlers on the field's value mappings.
      */
-    protected FieldStrategy defaultStrategy(FieldMapping field,
-        boolean installHandlers) {
-        return defaultStrategy(field, installHandlers,
-            getStrategyInstaller().isAdapting());
+    protected FieldStrategy defaultStrategy(FieldMapping field, boolean installHandlers) {
+        return defaultStrategy(field, installHandlers, getStrategyInstaller().isAdapting());
     }
 
     /**
@@ -812,15 +825,14 @@ public class MappingRepository extends MetaDataRepository {
      * non-null strategy is returned, this method may as a side effect install
      * value handlers on the field's value mappings.
      */
-    protected FieldStrategy defaultStrategy(FieldMapping field,
-        boolean installHandlers, boolean adapting) {
+    protected FieldStrategy defaultStrategy(FieldMapping field, boolean installHandlers, boolean adapting) {
         // not persistent?
-        if (field.getManagement() != FieldMetaData.MANAGE_PERSISTENT
-            || field.isVersion())
+        if (field.getManagement() != FieldMetaData.MANAGE_PERSISTENT || field.isVersion()) {
             return NoneFieldStrategy.getInstance();
-        if (field.getDefiningMapping().getStrategy() ==
-            NoneClassStrategy.getInstance())
+        }
+        if (field.getDefiningMapping().getStrategy() == NoneClassStrategy.getInstance()) {
             return NoneFieldStrategy.getInstance();
+        }
 
         // For @EmbeddedId fields that contain a non-@Embeddable @IdClass
         // type with @MapsId columns: the FK columns from @MapsId provide
@@ -828,17 +840,18 @@ public class MappingRepository extends MetaDataRepository {
         // This handles JPA 2.4.1.3 ex2b: @EmbeddedId with @MapsId
         // where the embedded field type is a plain @IdClass (not @Embeddable).
         if (field.getDefiningMetaData().getEmbeddingMetaData() != null
-            && !isEmbeddableType(field.getDeclaredType())
-            && field.getDeclaredTypeCode() == JavaTypes.OBJECT
-            && hasMapsIdColumnsOnField(field)) {
+                && !isEmbeddableType(field.getDeclaredType())
+                && field.getDeclaredTypeCode() == JavaTypes.OBJECT
+                && hasMapsIdColumnsOnField(field)) {
             return NoneFieldStrategy.getInstance();
         }
 
         // check for named handler first
         ValueHandler handler = namedHandler(field);
         if (handler != null) {
-            if (installHandlers)
+            if (installHandlers) {
                 field.setHandler(handler);
+            }
             return new HandlerFieldStrategy();
         }
 
@@ -850,14 +863,11 @@ public class MappingRepository extends MetaDataRepository {
         // Arrays (e.g. char[]) with an explicit converter are also handled.
         if (field.getConverter() != null) {
             int tc = field.getDeclaredTypeCode();
-            if (tc != JavaTypes.COLLECTION && tc != JavaTypes.MAP
-                || field.convertsWholeValue()) {
+            if (tc != JavaTypes.COLLECTION && tc != JavaTypes.MAP || field.convertsWholeValue()) {
                 Class<?> dbType = field.getConverterDatabaseType();
                 if (dbType != null && dbType != Object.class) {
                     if (installHandlers) {
-                        field.setHandler(
-                            new org.apache.openjpa.jdbc.meta.strats
-                                .ConverterValueHandler(dbType));
+                        field.setHandler(new org.apache.openjpa.jdbc.meta.strats.ConverterValueHandler(dbType));
                     }
                     return new HandlerFieldStrategy();
                 }
@@ -867,11 +877,13 @@ public class MappingRepository extends MetaDataRepository {
         // check for an explicitly mapped strategy
         Object explicitStrat = mappedStrategy(field, field.getType(), adapting);
         if (explicitStrat != null) {
-            if (explicitStrat instanceof FieldStrategy)
+            if (explicitStrat instanceof FieldStrategy) {
                 return (FieldStrategy) explicitStrat;
+            }
             if (explicitStrat != null) {
-                if (installHandlers)
+                if (installHandlers) {
                     field.setHandler((ValueHandler) explicitStrat);
+                }
                 return new HandlerFieldStrategy();
             }
         }
@@ -880,43 +892,43 @@ public class MappingRepository extends MetaDataRepository {
             if (_dict.maxEmbeddedBlobSize != -1) {
                 handler = defaultHandler(field, adapting);
                 if (handler != null) {
-                    if (installHandlers)
+                    if (installHandlers) {
                         field.setHandler(handler);
+                    }
                 }
                 return new MaxEmbeddedBlobFieldStrategy();
             }
         }
 
         // check for known field strategies
-        if (!field.isSerialized() && (field.getType() == byte[].class
-            || field.getType() == Byte[].class)) {
+        if (!field.isSerialized() && (field.getType() == byte[].class || field.getType() == Byte[].class)) {
             if (_dict.maxEmbeddedBlobSize != -1) {
                 handler = defaultHandler(field, adapting);
                 if (handler != null) {
-                    if (installHandlers)
+                    if (installHandlers) {
                         field.setHandler(handler);
+                    }
                 }
                 return new MaxEmbeddedByteArrayFieldStrategy();
             }
-        } else if (!field.isSerialized()
-            && (field.getType() == char[].class
-            || field.getType() == Character[].class)) {
+        } else if (!field.isSerialized() && (field.getType() == char[].class || field.getType() == Character[].class)) {
             if (_dict.maxEmbeddedClobSize != -1 && isClob(field, false)) {
                 handler = defaultHandler(field, adapting);
                 if (handler != null) {
-                    if (installHandlers)
+                    if (installHandlers) {
                         field.setHandler(handler);
+                    }
                 }
                 return new MaxEmbeddedCharArrayFieldStrategy();
             }
         } else if (!field.isSerialized()) {
-            FieldStrategy strat = defaultTypeStrategy(field, installHandlers,
-                adapting);
+            FieldStrategy strat = defaultTypeStrategy(field, installHandlers, adapting);
             if (strat != null) {
                 handler = defaultHandler(field, adapting);
                 if (handler != null) {
-                    if (installHandlers)
+                    if (installHandlers) {
                         field.setHandler(handler);
+                    }
                 }
                 return strat;
             }
@@ -925,20 +937,23 @@ public class MappingRepository extends MetaDataRepository {
         // check for default handler
         handler = defaultHandler(field, adapting);
         if (handler != null) {
-            if (installHandlers)
+            if (installHandlers) {
                 field.setHandler(handler);
+            }
             return new HandlerFieldStrategy();
         }
 
         // default to blob
         if (installHandlers) {
-            if (getLog().isWarnEnabled())
+            if (getLog().isWarnEnabled()) {
                 getLog().warn(_loc.get("no-field-strategy", field));
+            }
             field.setSerialized(true);
         }
         if (_dict.maxEmbeddedBlobSize == -1) {
-            if (installHandlers)
+            if (installHandlers) {
                 field.setHandler(BlobValueHandler.getInstance());
+            }
             return new HandlerFieldStrategy();
         }
         return new MaxEmbeddedBlobFieldStrategy();
@@ -966,20 +981,21 @@ public class MappingRepository extends MetaDataRepository {
      */
     private static boolean isMapsIdTarget(FieldMapping field) {
         ClassMetaData embeddedMeta = field.getDefiningMetaData();
-        if (embeddedMeta == null || embeddedMeta.getEmbeddingMetaData() == null)
+        if (embeddedMeta == null || embeddedMeta.getEmbeddingMetaData() == null) {
             return false;
-        FieldMetaData embeddingField = embeddedMeta.getEmbeddingMetaData()
-            .getFieldMetaData();
-        if (embeddingField == null)
+        }
+        FieldMetaData embeddingField = embeddedMeta.getEmbeddingMetaData().getFieldMetaData();
+        if (embeddingField == null) {
             return false;
+        }
         ClassMetaData ownerMeta = embeddingField.getDefiningMetaData();
-        if (ownerMeta == null)
+        if (ownerMeta == null) {
             return false;
+        }
         String fieldName = field.getName();
         FieldMetaData[] ownerFields = ownerMeta.getFields();
         for (FieldMetaData of : ownerFields) {
-            if (of.isMappedById()
-                && fieldName.equals(of.getMappedByIdValue())) {
+            if (of.isMappedById() && fieldName.equals(of.getMappedByIdValue())) {
                 return true;
             }
         }
@@ -1008,16 +1024,14 @@ public class MappingRepository extends MetaDataRepository {
      * or values of a map through the given AttributeConverter, or null if
      * there is none.
      */
-    private ValueHandler converterHandler(FieldMapping field,
-        Class<?> converter) {
+    private ValueHandler converterHandler(FieldMapping field, Class<?> converter) {
         if (converter == null) {
             return null;
         }
         Class<?> dbType = field.getConverterDatabaseType(converter);
         if (dbType == null || dbType == Object.class) {
             if (getLog().isWarnEnabled()) {
-                getLog().warn(_loc.get("map-converter-no-db-type", field,
-                    converter.getName()));
+                getLog().warn(_loc.get("map-converter-no-db-type", field, converter.getName()));
             }
             return null;
         }
@@ -1027,8 +1041,7 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Return the built-in strategy for the field's type, or null if none.
      */
-    protected FieldStrategy defaultTypeStrategy(FieldMapping field,
-        boolean installHandlers, boolean adapting) {
+    protected FieldStrategy defaultTypeStrategy(FieldMapping field, boolean installHandlers, boolean adapting) {
         switch (field.getTypeCode()) {
             case JavaTypes.BOOLEAN:
             case JavaTypes.BYTE:
@@ -1040,17 +1053,20 @@ public class MappingRepository extends MetaDataRepository {
             case JavaTypes.SHORT:
                 return new PrimitiveFieldStrategy();
             case JavaTypes.STRING:
-                if (!isClob(field, false))
+                if (!isClob(field, false)) {
                     return new StringFieldStrategy();
-                if (_dict.maxEmbeddedClobSize != -1)
+                }
+                if (_dict.maxEmbeddedClobSize != -1) {
                     return new MaxEmbeddedClobFieldStrategy();
+                }
                 break;
             case JavaTypes.PC:
-                if (field.isEmbeddedPC())
+                if (field.isEmbeddedPC()) {
                     return new EmbedFieldStrategy();
-                if (field.getTypeMapping().isMapped()
-                    || !useUntypedPCHandler(field))
+                }
+                if (field.getTypeMapping().isMapped() || !useUntypedPCHandler(field)) {
                     return new RelationFieldStrategy();
+                }
                 break;
             case JavaTypes.ARRAY:
             case JavaTypes.COLLECTION:
@@ -1060,15 +1076,16 @@ public class MappingRepository extends MetaDataRepository {
                     // element collection with a converter of its elements
                     ehandler = converterHandler(field, field.getConverter());
                 }
-                if (ehandler == null)
+                if (ehandler == null) {
                     ehandler = defaultHandler(elem);
-                if (ehandler != null)
-                    return handlerCollectionStrategy(field, ehandler,
-                        installHandlers);
-                if (elem.getTypeCode() == JavaTypes.PC
-                    && !elem.isSerialized() && !elem.isEmbeddedPC()) {
-                    if (useInverseKeyMapping(field))
+                }
+                if (ehandler != null) {
+                    return handlerCollectionStrategy(field, ehandler, installHandlers);
+                }
+                if (elem.getTypeCode() == JavaTypes.PC && !elem.isSerialized() && !elem.isEmbeddedPC()) {
+                    if (useInverseKeyMapping(field)) {
                         return new RelationCollectionInverseKeyFieldStrategy();
+                    }
                     return new RelationCollectionTableFieldStrategy();
                 }
                 break;
@@ -1078,8 +1095,9 @@ public class MappingRepository extends MetaDataRepository {
                 if (khandler == null) {
                     khandler = converterHandler(field, field.getKeyConverter());
                 }
-                if (khandler == null)
+                if (khandler == null) {
                     khandler = defaultHandler(key);
+                }
                 ValueMapping val = field.getElementMapping();
                 ValueHandler vhandler = namedHandler(val);
                 if (vhandler == null) {
@@ -1091,30 +1109,35 @@ public class MappingRepository extends MetaDataRepository {
                     }
                     vhandler = converterHandler(field, vconverter);
                 }
-                if (vhandler == null)
+                if (vhandler == null) {
                     vhandler = defaultHandler(val);
+                }
                 boolean krel = khandler == null
-                    && key.getTypeCode() == JavaTypes.PC
-                    && !key.isSerialized() && !key.isEmbeddedPC();
+                        && key.getTypeCode() == JavaTypes.PC
+                        && !key.isSerialized()
+                        && !key.isEmbeddedPC();
                 boolean vrel = vhandler == null
-                    && val.getTypeCode() == JavaTypes.PC
-                    && !val.isSerialized() && !val.isEmbeddedPC();
+                        && val.getTypeCode() == JavaTypes.PC
+                        && !val.isSerialized()
+                        && !val.isEmbeddedPC();
                 if (vrel && key.getValueMappedBy() != null) {
-                    if (useInverseKeyMapping(field))
+                    if (useInverseKeyMapping(field)) {
                         return new RelationMapInverseKeyFieldStrategy();
+                    }
                     return new RelationMapTableFieldStrategy();
                 }
-                //TODO: in JPA 2.0 if MapKeyClass type is not specified
+                // TODO: in JPA 2.0 if MapKeyClass type is not specified
                 // an exception is thrown. In OpenJpa 1.x, the map will
                 // be serialized to a blob (the null value returned by
                 // this method will lead to a strategy to serialize
                 // the map).
-                if (!krel && khandler == null)
+                if (!krel && khandler == null) {
                     break;
-                if (!vrel && vhandler == null)
+                }
+                if (!vrel && vhandler == null) {
                     break;
-                return handlerMapStrategy(field, khandler, vhandler, krel,
-                    vrel, installHandlers);
+                }
+                return handlerMapStrategy(field, khandler, vhandler, krel, vrel, installHandlers);
             case JavaTypes.INPUT_STREAM:
             case JavaTypes.INPUT_READER:
                 return new LobFieldStrategy();
@@ -1129,24 +1152,25 @@ public class MappingRepository extends MetaDataRepository {
      * @see org.apache.openjpa.conf.Compatibility#getAutoApplyToPrimitivesAndCollections
      */
     private boolean isMapValueConverted(FieldMapping field, ValueMapping val) {
-        return field.isElementCollection() && !field.convertsWholeValue()
-            && val.getTypeCode() != JavaTypes.PC
-            && getConfiguration().getCompatibilityInstance()
-                .getAutoApplyToPrimitivesAndCollections();
+        return field.isElementCollection()
+                && !field.convertsWholeValue()
+                && val.getTypeCode() != JavaTypes.PC
+                && getConfiguration().getCompatibilityInstance().getAutoApplyToPrimitivesAndCollections();
     }
 
     /**
      * Return the collection strategy for the given element handler, or null
      * if none.
      */
-    protected FieldStrategy handlerCollectionStrategy(FieldMapping field,
-        ValueHandler ehandler, boolean installHandlers) {
+    protected FieldStrategy handlerCollectionStrategy(
+            FieldMapping field, ValueHandler ehandler, boolean installHandlers) {
         // TODO: JPA 2.0 should ignore this flag and not to serialize
-        if (getConfiguration().getCompatibilityInstance()
-            .getStoreMapCollectionInEntityAsBlob())
+        if (getConfiguration().getCompatibilityInstance().getStoreMapCollectionInEntityAsBlob()) {
             return null;
-        if (installHandlers)
+        }
+        if (installHandlers) {
             field.getElementMapping().setHandler(ehandler);
+        }
         return new HandlerCollectionTableFieldStrategy();
     }
 
@@ -1154,23 +1178,30 @@ public class MappingRepository extends MetaDataRepository {
      * Return the map strategy for the given key and value handlers / relations,
      * or null if none.
      */
-    protected FieldStrategy handlerMapStrategy(FieldMapping field,
-        ValueHandler khandler, ValueHandler vhandler, boolean krel,
-        boolean vrel,  boolean installHandlers) {
+    protected FieldStrategy handlerMapStrategy(
+            FieldMapping field,
+            ValueHandler khandler,
+            ValueHandler vhandler,
+            boolean krel,
+            boolean vrel,
+            boolean installHandlers) {
         // TODO: JPA 2.0 should ignore this flag and not to serialize
-        if (getConfiguration().getCompatibilityInstance()
-            .getStoreMapCollectionInEntityAsBlob())
+        if (getConfiguration().getCompatibilityInstance().getStoreMapCollectionInEntityAsBlob()) {
             return null;
+        }
         if (installHandlers) {
             field.getKeyMapping().setHandler(khandler);
             field.getElementMapping().setHandler(vhandler);
         }
-        if (!krel && !vrel)
+        if (!krel && !vrel) {
             return new HandlerHandlerMapTableFieldStrategy();
-        if (!krel && vrel)
+        }
+        if (!krel && vrel) {
             return new HandlerRelationMapTableFieldStrategy();
-        if (krel && !vrel)
+        }
+        if (krel && !vrel) {
             return new RelationHandlerMapTableFieldStrategy();
+        }
         return new RelationRelationMapTableFieldStrategy();
     }
 
@@ -1181,15 +1212,17 @@ public class MappingRepository extends MetaDataRepository {
     private boolean useInverseKeyMapping(FieldMapping field) {
         FieldMapping mapped = field.getMappedByMapping();
         if (mapped != null) {
-            //bi-/M-1/JoinTable ==> join table strategy
-            if (isBiMTo1JT(field))
+            // bi-/M-1/JoinTable ==> join table strategy
+            if (isBiMTo1JT(field)) {
                 return false;
-            if (mapped.getTypeCode() == JavaTypes.PC || mapped.getTypeCode() == JavaTypes.PC_UNTYPED)
+            }
+            if (mapped.getTypeCode() == JavaTypes.PC || mapped.getTypeCode() == JavaTypes.PC_UNTYPED) {
                 return true;
-            if (mapped.getElement().getTypeCode() == JavaTypes.PC)
+            }
+            if (mapped.getElement().getTypeCode() == JavaTypes.PC) {
                 return false;
-            throw new MetaDataException(_loc.get("bad-mapped-by", field,
-                mapped));
+            }
+            throw new MetaDataException(_loc.get("bad-mapped-by", field, mapped));
         }
 
         // without a mapped-by, we have to look for clues as to the mapping.
@@ -1198,8 +1231,9 @@ public class MappingRepository extends MetaDataRepository {
         // an association table
         FieldMappingInfo info = field.getMappingInfo();
         ValueMapping elem = field.getElementMapping();
-        boolean useInverseKeyMapping = DBIdentifier.isNull(info.getTableIdentifier()) && info.getColumns().isEmpty()
-            && !elem.getValueInfo().getColumns().isEmpty();
+        boolean useInverseKeyMapping = DBIdentifier.isNull(info.getTableIdentifier())
+                && info.getColumns().isEmpty()
+                && !elem.getValueInfo().getColumns().isEmpty();
 
         // JPA 2.0: non-default mapping: uni-/1-M/JoinColumn ==> foreign key strategy
         if (isUni1ToMFK(field)) {
@@ -1214,10 +1248,10 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     public boolean isUniMTo1JT(FieldMapping field) {
-        if (isNonDefaultMappingAllowed() &&
-            field.getAssociationType() == FieldMetaData.MANY_TO_ONE &&
-            hasJoinTable(field) &&
-            !isBidirectional(field))  {
+        if (isNonDefaultMappingAllowed()
+                && field.getAssociationType() == FieldMetaData.MANY_TO_ONE
+                && hasJoinTable(field)
+                && !isBidirectional(field)) {
             List<Column> cols = field.getElementMapping().getValueInfo().getColumns();
             if (cols != null && cols.size() > 0) {
                 field.getValueMapping().getValueInfo().setColumns(cols);
@@ -1228,10 +1262,10 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     public boolean isUni1To1JT(FieldMapping field) {
-        if (isNonDefaultMappingAllowed() &&
-            field.getAssociationType() == FieldMetaData.ONE_TO_ONE &&
-            hasJoinTable(field) &&
-            !isBidirectional(field)) {
+        if (isNonDefaultMappingAllowed()
+                && field.getAssociationType() == FieldMetaData.ONE_TO_ONE
+                && hasJoinTable(field)
+                && !isBidirectional(field)) {
             List<Column> cols = field.getElementMapping().getValueInfo().getColumns();
             if (cols != null && cols.size() > 0) {
                 field.getValueMapping().getValueInfo().setColumns(cols);
@@ -1242,10 +1276,10 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     public boolean isBi1To1JT(FieldMapping field) {
-        if (isNonDefaultMappingAllowed() &&
-            field.getAssociationType() == FieldMetaData.ONE_TO_ONE &&
-            hasJoinTable(field) &&
-            isBidirectional(field)) {
+        if (isNonDefaultMappingAllowed()
+                && field.getAssociationType() == FieldMetaData.ONE_TO_ONE
+                && hasJoinTable(field)
+                && isBidirectional(field)) {
             List<Column> cols = field.getElementMapping().getValueInfo().getColumns();
             if (cols != null && cols.size() > 0) {
                 field.getValueMapping().getValueInfo().setColumns(cols);
@@ -1256,11 +1290,13 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     public boolean isUni1ToMFK(FieldMapping field) {
-        if (isNonDefaultMappingAllowed() &&
-            field.getAssociationType() == FieldMetaData.ONE_TO_MANY &&
-            hasJoinColumn(field) &&
-            !isBidirectional(field)) {
-            field.getElementMapping().getValueInfo().setColumns(field.getValueInfo().getColumns());
+        if (isNonDefaultMappingAllowed()
+                && field.getAssociationType() == FieldMetaData.ONE_TO_MANY
+                && hasJoinColumn(field)
+                && !isBidirectional(field)) {
+            field.getElementMapping()
+                    .getValueInfo()
+                    .setColumns(field.getValueInfo().getColumns());
             return true;
         }
         return false;
@@ -1269,12 +1305,14 @@ public class MappingRepository extends MetaDataRepository {
     public boolean isBiMTo1JT(FieldMapping field) {
         FieldMapping mapped = field.getMappedByMapping();
         if (isNonDefaultMappingAllowed()) {
-            if (field.getAssociationType() == FieldMetaData.ONE_TO_MANY ) {
-                if (mapped != null && hasJoinTable(mapped))
+            if (field.getAssociationType() == FieldMetaData.ONE_TO_MANY) {
+                if (mapped != null && hasJoinTable(mapped)) {
                     return true;
+                }
             } else if (field.getAssociationType() == FieldMetaData.MANY_TO_ONE) {
-                if (getBi_1ToM_JoinTableField(field) != null)
+                if (getBi_1ToM_JoinTableField(field) != null) {
                     return true;
+                }
             }
         }
         return false;
@@ -1286,16 +1324,19 @@ public class MappingRepository extends MetaDataRepository {
         if (isNonDefaultMappingAllowed()) {
             if (field.getAssociationType() == FieldMetaData.ONE_TO_MANY) {
                 FieldMapping mappedBy = field.getMappedByMapping();
-                if (mappedBy != null && hasJoinTable(mappedBy))
+                if (mappedBy != null && hasJoinTable(mappedBy)) {
                     return field;
+                }
             } else if (field.getAssociationType() == FieldMetaData.MANY_TO_ONE) {
-                if (!hasJoinTable(field))
+                if (!hasJoinTable(field)) {
                     return null;
+                }
                 ClassMapping inverse = field.getValueMapping().getTypeMapping();
                 FieldMapping[] fmds = inverse.getFieldMappings();
                 for (FieldMapping fmd : fmds) {
-                    if (field == fmd.getMappedByMapping())
+                    if (field == fmd.getMappedByMapping()) {
                         return fmd;
+                    }
                 }
             }
         }
@@ -1307,14 +1348,17 @@ public class MappingRepository extends MetaDataRepository {
     public FieldMapping getBi_MTo1_JoinTableField(FieldMapping field) {
         if (isNonDefaultMappingAllowed()) {
             if (field.getAssociationType() == FieldMetaData.MANY_TO_ONE) {
-                if (!hasJoinTable(field))
+                if (!hasJoinTable(field)) {
                     return null;
-                if (isBidirectional(field))
+                }
+                if (isBidirectional(field)) {
                     return field;
-             } else if (field.getAssociationType() == FieldMetaData.ONE_TO_MANY) {
+                }
+            } else if (field.getAssociationType() == FieldMetaData.ONE_TO_MANY) {
                 FieldMapping mappedBy = field.getMappedByMapping();
-                if (mappedBy != null && hasJoinTable(mappedBy))
+                if (mappedBy != null && hasJoinTable(mappedBy)) {
                     return mappedBy;
+                }
             }
         }
         return null;
@@ -1331,15 +1375,17 @@ public class MappingRepository extends MetaDataRepository {
     }
 
     public boolean isBidirectional(FieldMapping field) {
-        if (field.getMappedByMapping() != null) return true;
+        if (field.getMappedByMapping() != null) {
+            return true;
+        }
         int assoType = field.getAssociationType();
-        if (assoType == FieldMetaData.ONE_TO_ONE ||
-            assoType == FieldMetaData.MANY_TO_ONE) {
+        if (assoType == FieldMetaData.ONE_TO_ONE || assoType == FieldMetaData.MANY_TO_ONE) {
             ClassMapping inverse = field.getValueMapping().getTypeMapping();
             FieldMapping[] fmds = inverse.getFieldMappings();
             for (FieldMapping fmd : fmds) {
-                if (field == fmd.getMappedByMapping())
+                if (field == fmd.getMappedByMapping()) {
                     return true;
+                }
             }
         }
         return false;
@@ -1348,23 +1394,26 @@ public class MappingRepository extends MetaDataRepository {
     /**
      * Check the given value against mapped strategies.
      */
-    private Object mappedStrategy(ValueMapping val, Class<?> type,
-        boolean adapting) {
-        if (type == null || type == Object.class)
+    private Object mappedStrategy(ValueMapping val, Class<?> type, boolean adapting) {
+        if (type == null || type == Object.class) {
             return null;
+        }
 
         Object strat = _defaults.getStrategy(val, type, adapting);
 
         // recurse on superclass so that, for example, a registered handler
         // for java.lang.Enum will work on all enums
-        if (strat == null)
+        if (strat == null) {
             return mappedStrategy(val, type.getSuperclass(), adapting);
-        if (!(strat instanceof String))
+        }
+        if (!(strat instanceof String)) {
             return strat;
+        }
 
         String name = (String) strat;
-        if (NoneFieldStrategy.ALIAS.equals(name))
+        if (NoneFieldStrategy.ALIAS.equals(name)) {
             return NoneFieldStrategy.getInstance();
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
@@ -1384,8 +1433,9 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected ValueHandler namedHandler(ValueMapping val) {
         String name = val.getValueInfo().getStrategy();
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         String props = Configurations.getProperties(name);
         name = Configurations.getClassName(name);
@@ -1393,14 +1443,12 @@ public class MappingRepository extends MetaDataRepository {
             Class<?> c = JavaTypes.classForName(name, val, ValueHandler.class.getClassLoader(), false);
             if (ValueHandler.class.isAssignableFrom(c)) {
                 ValueHandler vh = (ValueHandler) J2DoPrivHelper.newInstance(c);
-                Configurations.configureInstance(vh, getConfiguration(),
-                    props);
+                Configurations.configureInstance(vh, getConfiguration(), props);
                 return vh;
             }
             return null; // named field strategy
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("bad-value-handler",
-                val, name), e);
+            throw new MetaDataException(_loc.get("bad-value-handler", val, name), e);
         }
     }
 
@@ -1418,25 +1466,27 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected ValueHandler defaultHandler(ValueMapping val, boolean adapting) {
         if (val.isSerialized()) {
-            if (_dict.maxEmbeddedBlobSize != -1)
+            if (_dict.maxEmbeddedBlobSize != -1) {
                 warnMaxEmbedded(val, _dict.maxEmbeddedBlobSize);
+            }
             return BlobValueHandler.getInstance();
         }
 
         Object handler = mappedStrategy(val, val.getType(), adapting);
-        if (handler instanceof ValueHandler)
+        if (handler instanceof ValueHandler) {
             return (ValueHandler) handler;
+        }
 
-        if (val.getType() == byte[].class
-            || val.getType() == Byte[].class) {
-            if (_dict.maxEmbeddedBlobSize != -1)
+        if (val.getType() == byte[].class || val.getType() == Byte[].class) {
+            if (_dict.maxEmbeddedBlobSize != -1) {
                 warnMaxEmbedded(val, _dict.maxEmbeddedBlobSize);
+            }
             return ByteArrayValueHandler.getInstance();
         }
-        if (val.getType() == char[].class
-            || val.getType() == Character[].class) {
-            if (isClob(val, true))
+        if (val.getType() == char[].class || val.getType() == Character[].class) {
+            if (isClob(val, true)) {
                 return CharArrayStreamValueHandler.getInstance();
+            }
             return CharArrayValueHandler.getInstance();
         }
 
@@ -1473,23 +1523,24 @@ public class MappingRepository extends MetaDataRepository {
             case JavaTypes.UUID_OBJ:
                 return ImmutableValueHandler.getInstance();
             case JavaTypes.STRING:
-                if (isClob(val, true))
+                if (isClob(val, true)) {
                     return ClobValueHandler.getInstance();
+                }
                 return ImmutableValueHandler.getInstance();
             case JavaTypes.PC:
-                if (!val.getTypeMapping().isMapped()
-                    && useUntypedPCHandler(val))
+                if (!val.getTypeMapping().isMapped() && useUntypedPCHandler(val)) {
                     return UntypedPCValueHandler.getInstance();
+                }
                 break;
             case JavaTypes.PC_UNTYPED:
                 return UntypedPCValueHandler.getInstance();
             case JavaTypes.OID:
                 return new ObjectIdValueHandler();
         }
-        if (!getConfiguration().getCompatibilityInstance()
-            .getStoreMapCollectionInEntityAsBlob()
-            && val.isEmbeddedPC())
+        if (!getConfiguration().getCompatibilityInstance().getStoreMapCollectionInEntityAsBlob()
+                && val.isEmbeddedPC()) {
             return new ElementEmbedValueHandler();
+        }
         return null;
     }
 
@@ -1500,10 +1551,11 @@ public class MappingRepository extends MetaDataRepository {
     private boolean useUntypedPCHandler(ValueMapping val) {
         ClassMapping rel = val.getTypeMapping();
         return rel.getIdentityType() == ClassMetaData.ID_UNKNOWN
-            || (rel.getIdentityType() == ClassMetaData.ID_APPLICATION
-            && (rel.getPrimaryKeyFields().length == 0
-            || (!rel.isOpenJPAIdentity() && Modifier.isAbstract
-            (rel.getObjectIdType().getModifiers()))));
+                || (rel.getIdentityType() == ClassMetaData.ID_APPLICATION
+                        && (rel.getPrimaryKeyFields().length == 0
+                                || (!rel.isOpenJPAIdentity()
+                                        && Modifier.isAbstract(
+                                                rel.getObjectIdType().getModifiers()))));
     }
 
     /**
@@ -1511,18 +1563,22 @@ public class MappingRepository extends MetaDataRepository {
      */
     private boolean isClob(ValueMapping val, boolean warn) {
         List<Column> cols = val.getValueInfo().getColumns();
-        if (cols.size() != 1)
+        if (cols.size() != 1) {
             return false;
+        }
 
         Column col = (Column) cols.get(0);
-        if (col.getSize() != -1 && col.getType() != Types.CLOB)
+        if (col.getSize() != -1 && col.getType() != Types.CLOB) {
             return false;
+        }
 
-        if (_dict.getPreferredType(Types.CLOB) != Types.CLOB)
+        if (_dict.getPreferredType(Types.CLOB) != Types.CLOB) {
             return false;
+        }
 
-        if (warn && _dict.maxEmbeddedClobSize != -1)
+        if (warn && _dict.maxEmbeddedClobSize != -1) {
             warnMaxEmbedded(val, _dict.maxEmbeddedClobSize);
+        }
         return true;
     }
 
@@ -1531,9 +1587,9 @@ public class MappingRepository extends MetaDataRepository {
      * be able to store large lobs.
      */
     private void warnMaxEmbedded(ValueMapping val, int size) {
-        if (getLog().isWarnEnabled())
-            getLog().warn(_loc.get("max-embed-lob", val,
-                String.valueOf(size)));
+        if (getLog().isWarnEnabled()) {
+            getLog().warn(_loc.get("max-embed-lob", val, String.valueOf(size)));
+        }
     }
 
     /**
@@ -1548,35 +1604,42 @@ public class MappingRepository extends MetaDataRepository {
      * Determine the default strategy to use for the given discriminator.
      * Does not take into account the current strategy, if any.
      */
-    protected DiscriminatorStrategy defaultStrategy(Discriminator discrim,
-        boolean adapting) {
+    protected DiscriminatorStrategy defaultStrategy(Discriminator discrim, boolean adapting) {
         ClassMapping cls = discrim.getClassMapping();
-        if (cls.getEmbeddingMetaData() != null)
+        if (cls.getEmbeddingMetaData() != null) {
             return NoneDiscriminatorStrategy.getInstance();
+        }
         if (cls.getJoinablePCSuperclassMapping() == null
-            && (cls.getStrategy() == NoneClassStrategy.getInstance()
-            || Modifier.isFinal(discrim.getClassMapping().getDescribedType().
-            getModifiers())))
+                && (cls.getStrategy() == NoneClassStrategy.getInstance()
+                        || Modifier.isFinal(
+                                discrim.getClassMapping().getDescribedType().getModifiers()))) {
             return NoneDiscriminatorStrategy.getInstance();
+        }
 
         Object strat = _defaults.getStrategy(discrim, adapting);
-        if (strat instanceof String)
+        if (strat instanceof String) {
             return instantiateDiscriminatorStrategy((String) strat, discrim);
-        if (strat != null)
+        }
+        if (strat != null) {
             return (DiscriminatorStrategy) strat;
+        }
 
-        if (cls.getJoinablePCSuperclassMapping() != null)
+        if (cls.getJoinablePCSuperclassMapping() != null) {
             return new SuperclassDiscriminatorStrategy();
-        if (discrim.getMappingInfo().getValue() != null)
+        }
+        if (discrim.getMappingInfo().getValue() != null) {
             return new ValueMapDiscriminatorStrategy();
-        if (cls.getMappedPCSuperclassMapping() != null)
+        }
+        if (cls.getMappedPCSuperclassMapping() != null) {
             return NoneDiscriminatorStrategy.getInstance();
-        if (adapting || _defaults.defaultMissingInfo())
+        }
+        if (adapting || _defaults.defaultMissingInfo()) {
             return new ClassNameDiscriminatorStrategy();
-        DBDictionary dict = ((JDBCConfiguration) getConfiguration()).
-            getDBDictionaryInstance();
-        if (dict.joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL)
+        }
+        DBDictionary dict = ((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance();
+        if (dict.joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL) {
             return NoneDiscriminatorStrategy.getInstance();
+        }
         return new SubclassJoinDiscriminatorStrategy();
     }
 
@@ -1592,38 +1655,41 @@ public class MappingRepository extends MetaDataRepository {
      * Determine the default strategy to use for the given version.
      * Does not take into account the current strategy, if any.
      */
-    protected VersionStrategy defaultStrategy(Version version,
-        boolean adapting) {
+    protected VersionStrategy defaultStrategy(Version version, boolean adapting) {
         ClassMapping cls = version.getClassMapping();
-        if (cls.getEmbeddingMetaData() != null)
+        if (cls.getEmbeddingMetaData() != null) {
             return NoneVersionStrategy.getInstance();
-        if (cls.getJoinablePCSuperclassMapping() == null
-            && cls.getStrategy() == NoneClassStrategy.getInstance())
+        }
+        if (cls.getJoinablePCSuperclassMapping() == null && cls.getStrategy() == NoneClassStrategy.getInstance()) {
             return NoneVersionStrategy.getInstance();
+        }
 
         Object strat = _defaults.getStrategy(version, adapting);
-        if (strat instanceof String)
+        if (strat instanceof String) {
             return instantiateVersionStrategy((String) strat, version);
-        if (strat != null)
+        }
+        if (strat != null) {
             return (VersionStrategy) strat;
+        }
 
-        if (cls.getJoinablePCSuperclassMapping() != null)
+        if (cls.getJoinablePCSuperclassMapping() != null) {
             return new SuperclassVersionStrategy();
+        }
 
-        FieldMapping vfield = version.getClassMapping().
-            getVersionFieldMapping();
-        if (vfield != null)
+        FieldMapping vfield = version.getClassMapping().getVersionFieldMapping();
+        if (vfield != null) {
             return defaultStrategy(version, vfield);
-        if (adapting || _defaults.defaultMissingInfo())
+        }
+        if (adapting || _defaults.defaultMissingInfo()) {
             return new NumberVersionStrategy();
+        }
         return NoneVersionStrategy.getInstance();
     }
 
     /**
      * Return the default version strategy, given a version field.
      */
-    protected VersionStrategy defaultStrategy(Version vers,
-        FieldMapping vfield) {
+    protected VersionStrategy defaultStrategy(Version vers, FieldMapping vfield) {
         switch (vfield.getTypeCode()) {
             case JavaTypes.DATE:
             case JavaTypes.CALENDAR:
@@ -1653,8 +1719,9 @@ public class MappingRepository extends MetaDataRepository {
 
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
         _dict = conf.getDBDictionaryInstance();
-        if (_defaults == null)
+        if (_defaults == null) {
             _defaults = conf.getMappingDefaultsInstance();
+        }
         if (_schema != null && _schema instanceof Configurable) {
             ((Configurable) _schema).setConfiguration(conf);
             ((Configurable) _schema).startConfiguration();
@@ -1673,40 +1740,38 @@ public class MappingRepository extends MetaDataRepository {
         if (sup == null) {
             // no superclass metadata was provided.  check to see if this class
             // has any persistent subclasses.
-            if (mapping.getPCSubclasses().length > 0)
+            if (mapping.getPCSubclasses().length > 0) {
                 baseMapping = mapping;
-            else {
+            } else {
                 // persistent subclasses may not have been resolved yet.
                 // run through the persistent types to see if any of them
                 // or their superclass is a subclass of this class.
-                Collection<Class<?>> classes = loadPersistentTypes(false,
-                        mapping.getEnvClassLoader());
+                Collection<Class<?>> classes = loadPersistentTypes(false, mapping.getEnvClassLoader());
                 Class<?> cls;
                 for (Class<?> aClass : classes) {
                     cls = aClass;
                     Class<?> supcl = cls.getSuperclass();
-                    while (supcl != null &&
-                            !supcl.equals(Object.class)) {
-                        if (!supcl.isInterface() &&
-                                supcl.equals(mapping.getDescribedType())) {
+                    while (supcl != null && !supcl.equals(Object.class)) {
+                        if (!supcl.isInterface() && supcl.equals(mapping.getDescribedType())) {
                             baseMapping = mapping;
                             break;
                         }
                         supcl = supcl.getSuperclass();
                     }
-                    if (baseMapping != null) break;
+                    if (baseMapping != null) {
+                        break;
+                    }
                 }
             }
         } else if (!sup.getDescribedType().isInterface()) {
             // if the superclass is not a managed interface, find the root
             // superclass and get its mapping info
             ClassMapping supcm = sup;
-            while (supcm != null &&
-                    !supcm.getDescribedType().isInterface() &&
-                    !supcm.isEmbeddedOnly()) {
+            while (supcm != null && !supcm.getDescribedType().isInterface() && !supcm.isEmbeddedOnly()) {
                 ClassMapping supcm2 = supcm.getPCSuperclassMapping();
-                if (supcm2 == null)
+                if (supcm2 == null) {
                     baseMapping = supcm;
+                }
                 supcm = supcm2;
             }
         }
@@ -1720,8 +1785,9 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected void setDefaultInheritanceStrategy(ClassMapping mapping) {
         ClassMappingInfo info = mapping.getMappingInfo();
-        if (info != null && info.getHierarchyStrategy() == null)
+        if (info != null && info.getHierarchyStrategy() == null) {
             info.setHierarchyStrategy(FlatClassStrategy.ALIAS);
+        }
     }
 
     /**
@@ -1730,8 +1796,9 @@ public class MappingRepository extends MetaDataRepository {
      */
     protected boolean hasInheritanceStrategy(ClassMapping mapping) {
         ClassMappingInfo info = mapping.getMappingInfo();
-        if (info != null && info.getHierarchyStrategy() != null)
+        if (info != null && info.getHierarchyStrategy() != null) {
             return true;
+        }
         return false;
     }
 }

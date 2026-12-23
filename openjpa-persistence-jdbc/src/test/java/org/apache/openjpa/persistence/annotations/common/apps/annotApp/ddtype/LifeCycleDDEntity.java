@@ -25,67 +25,56 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class LifeCycleDDEntity
-{
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int id;
+public class LifeCycleDDEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	@Basic
-	private String surname;
+    @Basic
+    private String surname;
 
-	public LifeCycleDDEntity()
-	{}
+    public LifeCycleDDEntity() {}
 
-	public LifeCycleDDEntity(String name, String surname)
-	{
-		this.name = name;
-		this.surname = surname;
-	}
-
-	public void verifyPrePersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifyprp");
-	}
-
-	public void verifyPostPersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifypop");
-	}
-
-    public void verifyPreRemove()
-    {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifyprr");
+    public LifeCycleDDEntity(String name, String surname) {
+        this.name = name;
+        this.surname = surname;
     }
 
-    public int getId()
-    {
-    	return id;
+    public void verifyPrePersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifyprp");
     }
 
-    public void setName(String name)
-    {
-    	this.name = name;
+    public void verifyPostPersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifypop");
     }
 
-    public String getName()
-    {
-    	return name;
+    public void verifyPreRemove() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifyprr");
     }
 
-    public void setSurName(String name)
-    {
-    	this.surname = name;
+    public int getId() {
+        return id;
     }
 
-    public String getSurName()
-    {
-    	return surname;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setSurName(String name) {
+        this.surname = name;
+    }
+
+    public String getSurName() {
+        return surname;
     }
 }

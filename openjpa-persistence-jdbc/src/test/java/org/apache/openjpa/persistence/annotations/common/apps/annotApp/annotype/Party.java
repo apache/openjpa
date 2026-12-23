@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.Date;
 
@@ -33,29 +32,25 @@ public class Party {
     protected String ArchiveStatus;
     protected Date CreateDate;
 
-
     public Long getPartyId() {
         return this.PartyId;
     }
 
-    public void setPartyId(Long id){
+    public void setPartyId(Long id) {
         this.PartyId = id;
     }
 
-    public void setArchiveStatus(String s){
+    public void setArchiveStatus(String s) {
         this.ArchiveStatus = s;
-
     }
 
     public void setStatus(String s) {
         this.Status = s;
     }
 
-
     public String getStatus() {
         return this.Status;
     }
-
 
     public String getArchiveStatus() {
         return this.ArchiveStatus;
@@ -64,7 +59,6 @@ public class Party {
     public void setCreateDate(Date d) {
         this.CreateDate = d;
     }
-
 
     public Date getCreateDate() {
         return this.CreateDate;

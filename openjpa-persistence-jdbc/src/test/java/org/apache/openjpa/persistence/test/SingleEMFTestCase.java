@@ -104,8 +104,8 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
      */
     protected ClassMapping getMapping(String name) {
         return (ClassMapping) emf.getConfiguration()
-                .getMetaDataRepositoryInstance().getMetaData(name,
-                        getClass().getClassLoader(), true);
+                .getMetaDataRepositoryInstance()
+                .getMetaData(name, getClass().getClassLoader(), true);
     }
 
     /**
@@ -118,15 +118,16 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
      */
     protected ClassMapping getMapping(Class<?> entityClass) {
         return (ClassMapping) emf.getConfiguration()
-                .getMetaDataRepositoryInstance().getMetaData(entityClass,
-                        getClass().getClassLoader(), true);
+                .getMetaDataRepositoryInstance()
+                .getMetaData(entityClass, getClass().getClassLoader(), true);
     }
 
     /**
      * Get number of instances by an aggregate query with the given alias.
      */
     public int count(String alias) {
-        return emf.createEntityManager().createQuery("SELECT COUNT(p) FROM " + alias + " p", Number.class)
+        return emf.createEntityManager()
+                .createQuery("SELECT COUNT(p) FROM " + alias + " p", Number.class)
                 .getSingleResult()
                 .intValue();
     }
@@ -145,8 +146,9 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
      */
     @SuppressWarnings("unchecked")
     public <T> List<T> getAll(Class<T> t) {
-        return (List<T>)emf.createEntityManager().createQuery(
-                "SELECT p FROM " + getAlias(t) + " p").getResultList();
+        return (List<T>) emf.createEntityManager()
+                .createQuery("SELECT p FROM " + getAlias(t) + " p")
+                .getResultList();
     }
 
     /**
@@ -155,23 +157,25 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
      */
     @SuppressWarnings("unchecked")
     public <T> List<T> getAll(EntityManager em, Class<T> t) {
-        return (List<T>)em.createQuery("SELECT p FROM " + getAlias(t) + " p")
-                .getResultList();
+        return (List<T>) em.createQuery("SELECT p FROM " + getAlias(t) + " p").getResultList();
     }
 
     public String getAlias(Class<?> t) {
-        return emf.getConfiguration().getMetaDataRepositoryInstance()
-            .getMetaData(t, null, true).getTypeAlias();
+        return emf.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(t, null, true)
+                .getTypeAlias();
     }
 
-    protected ClassMapping [] getMappings() {
-        return (ClassMapping [] ) emf.getConfiguration().getMetaDataRepositoryInstance().getMetaDatas();
+    protected ClassMapping[] getMappings() {
+        return (ClassMapping[])
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaDatas();
     }
 
     @Override
     protected boolean isTestsDisabled() {
         try (OpenJPAEntityManagerFactorySPI tempEMF = createEMF()) {
-            return !isSupported(((JDBCConfiguration)tempEMF.getConfiguration()).getDBDictionaryInstance());
+            return !isSupported(((JDBCConfiguration) tempEMF.getConfiguration()).getDBDictionaryInstance());
         } catch (Exception e) {
             // no-op
         }
@@ -198,7 +202,7 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
     }
 
     protected DBDictionary getDBDictionary() {
-        return  ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
+        return ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
     }
 
     protected String repeatString(String val, int nr) {
@@ -210,4 +214,3 @@ public abstract class SingleEMFTestCase extends AbstractCachedEMFTestCase {
         return sb.toString();
     }
 }
-

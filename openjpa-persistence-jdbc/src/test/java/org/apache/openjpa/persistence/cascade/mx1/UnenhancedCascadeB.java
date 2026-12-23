@@ -40,13 +40,11 @@ public class UnenhancedCascadeB implements java.io.Serializable {
     @Basic
     protected int value;
 
-    @ManyToOne(targetEntity = UnenhancedCascadeA.class,
-        cascade = CascadeType.ALL, optional = true)
+    @ManyToOne(targetEntity = UnenhancedCascadeA.class, cascade = CascadeType.ALL, optional = true)
     @JoinColumn(name = "FK_FOR_A")
     protected UnenhancedCascadeA a1;
 
-    public UnenhancedCascadeB() {
-    }
+    public UnenhancedCascadeB() {}
 
     public UnenhancedCascadeB(String id, String name, int value) {
         this.id = id;
@@ -54,8 +52,7 @@ public class UnenhancedCascadeB implements java.io.Serializable {
         this.value = value;
     }
 
-    public UnenhancedCascadeB(String id, String name, int value,
-            UnenhancedCascadeA a1) {
+    public UnenhancedCascadeB(String id, String name, int value, UnenhancedCascadeA a1) {
         this.id = id;
         this.name = name;
         this.value = value;
@@ -71,8 +68,9 @@ public class UnenhancedCascadeB implements java.io.Serializable {
     }
 
     public UnenhancedCascadeA getA1Info() {
-        if (getA1() != null)
+        if (getA1() != null) {
             return getA1();
+        }
         return null;
     }
 
