@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.logging.Logger;
 
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
@@ -43,6 +44,9 @@ import org.apache.openjpa.lib.util.StringUtil;
  * @author Pinaki Poddar
  */
 public class ProductDerivations {
+
+    // Uses default java.util.logging.Logging because the default Log factory will not be initialized in this point
+    private static final Logger log = Logger.getLogger(ProductDerivations.class.getName());
 
     private static final Localizer _loc = Localizer.forPackage(ProductDerivations.class);
 
@@ -84,19 +88,18 @@ public class ProductDerivations {
                     "derivations");
         }
 
-        // START - ALLOW PRINT STATEMENTS
         // if some derivations weren't instantiable, warn
         if (errors) {
-            System.err.println(_loc.get("bad-product-derivations", ProductDerivations.class.getName()));
+            log.warning(() -> _loc.get("bad-product-derivations", ProductDerivations.class.getName())
+                    .toString());
         }
         for (int i = 0; i < _derivationErrors.length; i++) {
             if (_derivationErrors[i] == null) {
                 continue;
             }
-            System.err.println(_derivationNames[i] + ":" + _derivationErrors[i]);
+            log.warning(_derivationNames[i] + ":" + _derivationErrors[i]);
             break;
         }
-        // STOP - ALLOW PRINT STATEMENTS
 
         Collections.sort(derivations, new ProductDerivationComparator());
         _derivations = derivations.toArray(new ProductDerivation[derivations.size()]);
@@ -467,9 +470,7 @@ public class ProductDerivations {
      * Prints product derivation information.
      */
     public static void main(String[] args) {
-        // START - ALLOW PRINT STATEMENTS
-        System.err.println(derivationErrorsToString());
-        // STOP - ALLOW PRINT STATEMENTS
+        log.warning(() -> derivationErrorsToString());
     }
 
     /**

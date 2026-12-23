@@ -11,6 +11,7 @@ nbactions*.xml
 .checkstyle
 .vscode
 .mavengem
+.rewrite-cache
 
 .claude
 CLAUDE.md

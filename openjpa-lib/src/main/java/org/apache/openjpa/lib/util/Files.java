@@ -219,12 +219,14 @@ public class Files {
         if (file == null) {
             return null;
         }
+        // spotless:off
         if ("stdout".equals(file)) {
             return new PrintWriter(System.out);
         }
         if ("stderr".equals(file)) {
             return new PrintWriter(System.err);
         }
+        // spotless:on
         try {
             return new FileWriter(getFile(file, loader));
         } catch (IOException ioe) {
@@ -248,6 +250,7 @@ public class Files {
         }
 
         try {
+            // spotless:off
             if ("stdout".equals(file)) {
                 return new PrintWriter(new OutputStreamWriter(System.out, enc));
             } else if ("stderr".equals(file)) {
@@ -255,6 +258,7 @@ public class Files {
             } else {
                 return new BufferedWriter(new OutputStreamWriter(getOutputStream(file, loader), enc));
             }
+            // spotless:on
         } catch (IOException ioe) {
             throw new RuntimeException(ioe);
         }
@@ -270,12 +274,14 @@ public class Files {
         if (file == null) {
             return null;
         }
+        // spotless:off
         if ("stdout".equals(file)) {
             return System.out;
         }
         if ("stderr".equals(file)) {
             return System.err;
         }
+        // spotless:on
         try {
             return new FileOutputStream(getFile(file, loader));
         } catch (IOException ioe) {

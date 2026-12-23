@@ -280,9 +280,9 @@ public class SQLFormatter {
     public static void main(String[] args) {
         SQLFormatter formatter = new SQLFormatter();
         for (String arg : args) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(formatter.prettyPrint(arg));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 }

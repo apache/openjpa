@@ -77,10 +77,12 @@ public class LogFactoryImpl implements LogFactory, GenericConfigurable, Configur
      */
     private Map<String, Short> _configuredLevels = new HashMap<>();
 
+    // spotless:off
     /**
      * The stream to write to. Defaults to System.err.
      */
     private PrintStream _out = System.err;
+    // spotless:on
 
     /**
      * A token to add to all log messages. If <code>null</code>, the
@@ -167,6 +169,7 @@ public class LogFactoryImpl implements LogFactory, GenericConfigurable, Configur
         return _diagContext;
     }
 
+    // spotless:off
     /**
      * The stream to write to. Recognized values are: <code>stdout</code>
      * and <code>stderr</code>. Any other value will be considered a file name.
@@ -185,6 +188,7 @@ public class LogFactoryImpl implements LogFactory, GenericConfigurable, Configur
             }
         }
     }
+    // spotless:on
 
     /**
      * The stream to write to.
